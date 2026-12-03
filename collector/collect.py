@@ -1,0 +1,144 @@
+"""텔레그램 공개 채널 + RSS에서 뉴스를 모아 docs/news.json 에 저장합니다.
+
+docs/index.html (투자 뉴스 보드)이 이 파일을 읽어 보여줍니다.
+GitHub Actions가 10분마다 실행합니다.
+"""
+import hashlib
+import html
+import json
+import re
+import sys
+import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import feedparser
+import requests
+from bs4 import BeautifulSoup
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "docs" / "news.json"
+KEEP_HOURS = 72          # 화면에 보관할 기간
+MAX_ITEMS = 1500
+LEGACY = {"코인": "가상자산", "국장": "국내주식", "미장": "미국주식"}
+UA = "Mozilla/5.0 (compatible; crypto-news-dashboard/1.0)"
+
+
+def read_rows(name):
+    rows = []
+    for line in (ROOT / "collector" / name).read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#"):
+            parts = [p.strip() for p in line.split("|")]
+            if len(parts) >= 2:
+                rows.append((parts[0], parts[1], LEGACY.get(parts[2], parts[2]) if len(parts) > 2 else "가상자산"))
+    return rows
+
+
+def get(url):
+    r = requests.get(url, headers={"User-Agent": UA}, timeout=20)
+    r.raise_for_status()
+    return r
+
+
+def squash(s):
+    return re.sub(r"\s+", " ", s or "").strip()
+
+
+def split_text(lines):
+    """첫 줄 = 헤드라인, 나머지 = 요약"""
+    lines = [squash(l) for l in lines if squash(l)]
+    if not lines:
+        return "", ""
+    head = lines[0]
+    rest = " ".join(lines[1:])
+    if len(head) > 140:  # 한 덩어리 글이면 앞부분을 헤드라인으로
+        rest, head = head[140:] + " " + rest, head[:140] + "…"
+    return head, rest[:400]
+
+
+def telegram(channel_id, name, market):
+    channel_id = channel_id.lstrip("@").replace("https://t.me/", "").replace("s/", "").strip("/")
+    soup = BeautifulSoup(get(f"https://t.me/s/{channel_id}").text, "html.parser")
+    out = []
+    for msg in soup.select("div.tgme_widget_message[data-post]"):
+        body = msg.select_one(".tgme_widget_message_text")
+        tm = msg.select_one("time[datetime]")
+        if not body or not tm:
+            continue
+        for br in body.find_all("br"):
+            br.replace_with("\n")
+        head, summary = split_text(body.get_text().split("\n"))
+        if not head:
+            continue
+        link = next((a["href"] for a in body.select("a[href^=http]")
+                     if "t.me" not in a["href"]), "")
+        out.append({
+            "id": "tg:" + msg["data-post"],
+            "market": market, "source": name,
+            "time": datetime.fromisoformat(tm["datetime"]).astimezone(timezone.utc).isoformat(),
+            "title": head, "summary": summary,
+            "url": f"https://t.me/{msg['data-post']}", "link": link,
+        })
+    return out
+
+
+def rss(url, name, market):
+    parsed = feedparser.parse(get(url).content)
+    out = []
+    for e in parsed.entries[:40]:
+        t = e.get("published_parsed") or e.get("updated_parsed")
+        if not t:
+            continue
+        link = e.get("link", "")
+        summary = BeautifulSoup(e.get("summary", ""), "html.parser").get_text(" ")
+        out.append({
+            "id": "rss:" + hashlib.md5(link.encode()).hexdigest()[:16],
+            "market": market, "source": name,
+            "time": datetime.fromtimestamp(time.mktime(t), timezone.utc).isoformat(),
+            "title": squash(html.unescape(e.get("title", ""))),
+            "summary": squash(summary)[:400], "url": link, "link": "",
+        })
+    return out
+
+
+def main():
+    old = {}
+    if OUT.exists():
+        try:
+            old = {it["id"]: it for it in json.loads(OUT.read_text(encoding="utf-8"))["items"]}
+        except Exception:
+            pass
+    status = []
+    for name, cid, market in read_rows("channels.txt"):
+        try:
+            items = telegram(cid, name, market)
+            status.append({"source": name, "ok": True, "count": len(items)})
+            for it in items:
+                old[it["id"]] = it
+        except Exception as e:
+            status.append({"source": name, "ok": False, "error": str(e)[:200]})
+    for name, url, market in read_rows("feeds.txt"):
+        try:
+            items = rss(url, name, market)
+            status.append({"source": name, "ok": True, "count": len(items)})
+            for it in items:
+                old[it["id"]] = it
+        except Exception as e:
+            status.append({"source": name, "ok": False, "error": str(e)[:200]})
+
+    cutoff = (datetime.now(timezone.utc) - timedelta(hours=KEEP_HOURS)).isoformat()
+    items = sorted((i for i in old.values() if i["time"] >= cutoff),
+                   key=lambda i: i["time"], reverse=True)[:MAX_ITEMS]
+    OUT.parent.mkdir(exist_ok=True)
+    OUT.write_text(json.dumps({
+        "updated": datetime.now(timezone.utc).isoformat(),
+        "sources": status, "items": items,
+    }, ensure_ascii=False, indent=0), encoding="utf-8")
+    for s in status:
+        print(("OK  " if s["ok"] else "FAIL"), s["source"], s.get("count", s.get("error")))
+    print(f"총 {len(items)}건 저장")
+
+
+if __name__ == "__main__":
+    main()
