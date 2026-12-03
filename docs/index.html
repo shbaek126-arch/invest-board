@@ -42,7 +42,8 @@ table{border-collapse:collapse;width:100%}
 th{position:sticky;top:0;background:var(--sheet);z-index:1;font-size:12px;font-weight:500;color:var(--mute);text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule2);white-space:nowrap}
 td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .r{text-align:right}
-.segs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:10px 12px 0}
+.segs{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;padding:10px 12px 0}
+.segs button{grid-column:span 3}.segs button.w{grid-column:span 4}.segs button i{font-style:normal;font-weight:400;opacity:.8}
 .segs button{border:1.5px solid var(--c);color:var(--c);background:transparent;padding:7px 4px;cursor:pointer;font-weight:700;font-size:13px;white-space:nowrap}
 .segs button[aria-pressed=true]{background:var(--c);color:var(--sheet)}
 .segs button:not([aria-pressed=true]):hover{background:color-mix(in srgb,var(--c) 12%,transparent)}
@@ -179,7 +180,7 @@ html,body{height:auto}body{overflow:auto}
 main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:10px}
 .sheet{overflow:visible}.news .scroll{overflow:visible}
 .mkp .scroll{max-height:62vh}
-.segs{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.segs button{font-size:12px;padding:7px 2px}
+.segs{gap:4px}.segs button{font-size:12px;padding:7px 2px}
 .mk td.vol,.mk th.vol{display:none}
 #newsgrid>table>thead{display:none}
 #news tr{display:grid;grid-template-columns:auto auto 1fr;column-gap:8px;padding:10px 12px;border-bottom:1px solid var(--rule)}
@@ -223,7 +224,10 @@ const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const num=s=>{const v=parseFloat(String(s??"").replace(/,/g,""));return isNaN(v)?null:v};
 
-const SEGS=[["watch","★ 관심종목"],["kr","국내주식"],["us","미국주식"],["idx","해외지표"],["coin","코인"]];
+const SEGS=[["wkr","★ 국내 관심"],["wus","★ 해외 관심"],["wcoin","★ 코인 관심"],["kr","국내주식"],["us","미국주식"],["idx","해외지표"],["coin","코인"]];
+const WG={wkr:k=>k.startsWith("kr:"),wus:k=>k.startsWith("us:")||k.startsWith("idx:"),wcoin:k=>k.startsWith("coin:")||k.startsWith("cg:")};
+const isW=s=>s in WG;
+const WHINT={wkr:"국내 주식 이름이나 종목코드(예: 삼성전자, 005930)",wus:"미국 주식이나 해외 지표(예: 애플, AAPL, 나스닥, 금)",wcoin:"코인 이름이나 기호(예: 비트코인, BTC)"};
 const KLABEL={kr:"국내주식",us:"미국주식",idx:"지표",coin:"코인"};
 const NEWSCAT={"국내주식":"kr","미국주식":"us","가상자산":"coin"};
 const NEWSCAT_REV={kr:"국내주식",us:"미국주식",coin:"가상자산"};
@@ -237,7 +241,7 @@ let watch=store.get("watch2",DEFAULT_WATCH),lastSeen=store.get("seen","");
 const all=new Map();          // key -> item
 const lists={kr:[],us:[],idx:[],coin:[]};
 let coinsCfg=[],items=[],snapAt="",watchRx=[];
-if(!SEGS.some(s=>s[0]===seg))seg="watch";if(!CATS.some(c=>c[0]===cat))cat="all";
+if(!SEGS.some(s=>s[0]===seg))seg=["wkr","wus","wcoin"].find(g=>watch.some(WG[g]))||"wkr";if(!CATS.some(c=>c[0]===cat))cat="all";
 
 /* ---------- 표시 ---------- */
 const won=v=>v==null?"-":v.toLocaleString("ko-KR",{maximumFractionDigits:v<100?2:0})+"원";
@@ -275,27 +279,28 @@ function currentRows(){
     for(const it of all.values()){const n=it.name.toLowerCase(),c=(it.code||"").toUpperCase();let s=-1;
       if(c===Q)s=0;else if(n===ql)s=1;else if(c.startsWith(Q))s=2;else if(n.startsWith(ql))s=3;else if(n.includes(ql)||(it.alt||"").toLowerCase().includes(ql))s=4;
       if(s>=0)out.push([s,it])}
-    return{rows:out.sort((a,b)=>a[0]-b[0]).slice(0,80).map(x=>x[1]),kind:true,search:true}}
-  if(seg==="watch")return{rows:watch.map(k=>all.get(k)).filter(Boolean),kind:true};
+    let res=out.sort((a,b)=>a[0]-b[0]).map(x=>x[1]);if(isW(seg))res=res.filter(it=>WG[seg](it.key));
+    return{rows:res.slice(0,80),kind:true,search:true}}
+  if(isW(seg))return{rows:watch.filter(WG[seg]).map(k=>all.get(k)).filter(Boolean),kind:true};
   return{rows:lists[seg],kind:false};
 }
-function renderSegs(){$("segs").innerHTML=SEGS.map(([k,l])=>`<button class="k-${k}" aria-pressed="${k===seg}" data-seg="${k}">${l}${k==="watch"?` ${watch.length}`:""}</button>`).join("")}
+function renderSegs(){$("segs").innerHTML=SEGS.map(([k,l])=>`<button class="k-${isW(k)?"watch w":k}" aria-pressed="${k===seg}" data-seg="${k}">${l}${isW(k)?` <i>${watch.filter(WG[k]).length}</i>`:""}</button>`).join("")}
 function renderMkt(){
   if(dragK)return;
   const {rows,kind,search}=currentRows();$("fclr").hidden=!$("fq").value;
   let html="";
-  if(!rows.length)html=`<tr><td colspan="5" class="empty">${search?"찾는 종목이 없어요.":seg==="watch"?"☆를 눌러 관심종목을 추가하세요.":"시세를 불러오는 중이에요."}</td></tr>`;
-  else if(seg==="watch"&&!search){const n=rows.length;
+  if(!rows.length)html=`<tr><td colspan="5" class="empty">${search?"찾는 종목이 없어요.":isW(seg)?"위 검색창에서 찾아 + 관심종목 추가를 누르세요.":"시세를 불러오는 중이에요."}</td></tr>`;
+  else if(isW(seg)&&!search){const n=rows.length;
     html=(removed?`<tr class="undo"><td colspan="5">${esc(removed.name)}을(를) 관심종목에서 뺐어요.<button data-undo>되돌리기</button></td></tr>`:"")+rows.map((it,i)=>row(it,true,false,n===1?"only":i===0?"first":i===n-1?"last":"mid")).join("");
-    html+=`<tr class="hint"><td colspan="5">위 검색창에서 국내주식·미국주식·코인을 찾아 <b>+ 관심종목 추가</b>를 누르세요. 순서는 ▲▼ 버튼이나, PC에서는 줄을 끌어서 바꿀 수 있어요.</td></tr>`}
+    html+=`<tr class="hint"><td colspan="5">위 검색창에서 ${WHINT[seg]}를 찾아 <b>+ 관심종목 추가</b>를 누르세요. 순서는 ▲▼ 버튼이나, PC에서는 줄을 끌어서 바꿀 수 있어요.</td></tr>`}
   else if(search){html=rows.slice(0,limit).map(it=>row(it,true,true)).join("")}
-  else if(seg==="idx"&&!search){let g="";for(const it of rows){if(it.group!==g){g=it.group;html+=`<tr class="grp"><td colspan="5">${esc(g)}</td></tr>`}html+=row(it,false)}}
+  else if(seg==="idx"&&!search){let g="";for(const it of rows){if(it.price==null)continue;if(it.group!==g){g=it.group;html+=`<tr class="grp"><td colspan="5">${esc(g)}</td></tr>`}html+=row(it,false)}}
   else{html=rows.slice(0,limit).map(it=>row(it,kind)).join("");if(rows.length>limit)html+=`<tr class="more"><td colspan="5"><button data-more>더 보기 (${(rows.length-limit).toLocaleString()}개 남음)</button></td></tr>`}
   $("mkt").innerHTML=html;
-  $("fq").placeholder=seg==="watch"?"관심종목 추가: 종목명·코드 검색 (삼성전자, AAPL, BTC)":"종목명 또는 코드 (예: 삼성전자, 005930, AAPL, BTC)";
+  $("fq").placeholder=isW(seg)?{wkr:"추가할 종목 검색 (삼성전자, 005930)",wus:"추가할 종목·지표 검색 (애플, AAPL, 금)",wcoin:"추가할 코인 검색 (비트코인, BTC)"}[seg]:"종목명 또는 코드 (예: 삼성전자, 005930, AAPL, BTC)";
   const live=RELAY?"실시간":"10분 간격";
   $("pxsrc").className=RELAY?"live":"";
-  $("pxsrc").textContent=seg==="coin"?"업비트 실시간":seg==="watch"?`주식 ${live} · 코인 실시간`:`네이버 증권 · ${live}`+(RELAY||!snapAt?"":" ("+hhmm(new Date(snapAt))+" 기준)");
+  $("pxsrc").textContent=seg==="coin"||seg==="wcoin"?"업비트 실시간":`네이버 증권 · ${live}`+(RELAY||!snapAt?"":" ("+hhmm(new Date(snapAt))+" 기준)");
 }
 
 /* ---------- 관심종목 뉴스 ---------- */
@@ -344,7 +349,7 @@ async function loadSnapshots(){
   try{const j=await getJSON("market/us.json?t="+Date.now());
     lists.us=j.rows.map(([id,sym,name,eng,ex,price,ratio,val])=>put({t:"us",id,code:sym,name,alt:eng,sub:sym+" · "+ex,price,ratio,value:String(val).replace(/(\d)\s*원$/,"$1원"),terms:[name.replace(/\s*(ADR|클래스\s*\w|보통주)$/,""),sym]}))}catch{}
   try{const j=await getJSON("market/idx.json?t="+Date.now());
-    lists.idx=j.rows.map(([name,group,url,price,ratio])=>put({t:"idx",id:name,name,group,url,sub:group,price,ratio,unit:/환율/.test(name)?"원":/금리/.test(name)?"%":"",terms:[name]}))}catch{}
+    lists.idx=j.rows.map(([name,group,url,price,ratio])=>put({t:"idx",id:name,name,group,url,sub:group,price,ratio,unit:/^원\//.test(name)?"원":/금리/.test(name)?"%":"",terms:[name]}))}catch{}
 }
 async function loadCoins(){
   try{coinsCfg=(await getJSON("coins.json")).coins||[]}catch{coinsCfg=[]}
@@ -383,7 +388,8 @@ async function tickRelay(){
 }
 async function tickIdx(){
   if(!RELAY||document.hidden)return;
-  await Promise.allSettled(lists.idx.map(it=>relayJSON(it.url).then(d=>{d=d.exchangeInfo||d.result||d;it.price=num(d.closePrice);it.ratio=num(d.fluctuationsRatio)})));
+  const vis=visibleKeys();
+  await Promise.allSettled(lists.idx.filter(it=>vis.has(it.key)||/코스피|코스닥|나스닥 종합|S&P 500|원\/달러/.test(it.name)).map(it=>relayJSON(it.url).then(d=>{d=d.exchangeInfo||d.result||d;it.price=num(d.closePrice);it.ratio=num(d.fluctuationsRatio)})));
 }
 async function loadNews(){
   try{const j=await getJSON("news.json?t="+Date.now());items=j.items||[];const bad=(j.sources||[]).filter(s=>!s.ok).map(s=>s.source);
@@ -445,7 +451,7 @@ function renderIndustry(){
 async function loadInsights(){try{insights=await getJSON("insights.json?t="+Date.now())}catch{}if(cat==="insight"||cat==="industry")renderNews()}
 
 /* ---------- 이벤트 ---------- */
-function moveWatch(k,d){const i=watch.indexOf(k),j=i+d;if(i<0||j<0||j>=watch.length)return;[watch[i],watch[j]]=[watch[j],watch[i]];saveWatch()}
+function moveWatch(k,d){const g=Object.values(WG).find(f=>f(k));const sub=watch.filter(g);const a=sub.indexOf(k),b=a+d;if(a<0||b<0||b>=sub.length)return;const i=watch.indexOf(k),j=watch.indexOf(sub[b]);[watch[i],watch[j]]=[watch[j],watch[i]];saveWatch()}
 
 $("mkt").addEventListener("dragstart",e=>{const tr=e.target.closest("tr[draggable]");if(!tr)return;dragK=tr.dataset.k;tr.classList.add("drag");e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",dragK)}catch{}});
 $("mkt").addEventListener("dragover",e=>{const tr=e.target.closest("tr[draggable]");if(!dragK||!tr)return;e.preventDefault();document.querySelectorAll("#mkt tr.over").forEach(x=>x.classList.remove("over"));if(tr.dataset.k!==dragK)tr.classList.add("over")});
@@ -458,7 +464,7 @@ document.addEventListener("click",e=>{
   const mvb=e.target.closest("[data-mv]");if(mvb){e.stopPropagation();moveWatch(mvb.dataset.key,+mvb.dataset.mv);return}
   const st=e.target.closest("[data-star]");if(st){removed=null;e.stopPropagation();const k=st.dataset.star;watch=watch.includes(k)?watch.filter(x=>x!==k):[...watch,k];saveWatch();if(!k.startsWith("coin")&&!k.startsWith("cg"))tickRelay().then(renderMkt);return}
   if(e.target.closest("a"))return;
-  const sg=e.target.closest("[data-seg]");if(sg){seg=sg.dataset.seg;store.set("seg",seg);if(seg==="watch"){cat="watch";store.set("cat",cat);renderNews()}limit=100;$("fq").value="";renderSegs();renderMkt();$("mkscroll").scrollTop=0;tickRelay().then(renderMkt);return}
+  const sg=e.target.closest("[data-seg]");if(sg){seg=sg.dataset.seg;store.set("seg",seg);if(isW(seg)){cat="watch";store.set("cat",cat);renderNews()}limit=100;$("fq").value="";renderSegs();renderMkt();$("mkscroll").scrollTop=0;tickRelay().then(renderMkt);return}
   if(e.target.closest("[data-more]")){limit+=200;renderMkt();tickRelay().then(renderMkt);return}
   const ik=e.target.closest("[data-ik]");if(ik){pick=ik.dataset.ik;cat=NEWSCAT_REV[ik.closest(".card").className.match(/k-(\w+)/)[1]]||"all";store.set("cat",cat);renderMkt();renderNews();$("newsgrid").scrollTop=0;return}
   const sr=e.target.closest("[data-sec]");if(sr){openSec=openSec===sr.dataset.sec?null:sr.dataset.sec;renderIndustry();return}

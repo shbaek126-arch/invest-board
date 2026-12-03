@@ -15,24 +15,64 @@ H = {"User-Agent": "Mozilla/5.0", "Referer": "https://m.stock.naver.com/"}
 US_PAGES = {"NASDAQ": 15, "NYSE": 15, "AMEX": 4}   # 시가총액 상위 100개씩 페이지
 
 INDICATORS = [
-    # (이름, 그룹, 주소)
-    ("코스피", "국내지수", "https://m.stock.naver.com/api/index/KOSPI/basic"),
-    ("코스닥", "국내지수", "https://m.stock.naver.com/api/index/KOSDAQ/basic"),
-    ("코스피 200", "국내지수", "https://m.stock.naver.com/api/index/KPI200/basic"),
-    ("다우존스", "미국지수", "https://api.stock.naver.com/index/.DJI/basic"),
-    ("나스닥 종합", "미국지수", "https://api.stock.naver.com/index/.IXIC/basic"),
-    ("S&P 500", "미국지수", "https://api.stock.naver.com/index/.INX/basic"),
-    ("필라델피아 반도체", "미국지수", "https://api.stock.naver.com/index/.SOX/basic"),
-    ("니케이 225", "아시아지수", "https://api.stock.naver.com/index/.N225/basic"),
-    ("항셍", "아시아지수", "https://api.stock.naver.com/index/.HSI/basic"),
-    ("상해종합", "아시아지수", "https://api.stock.naver.com/index/.SSEC/basic"),
-    ("원/달러 환율", "환율", "https://api.stock.naver.com/marketindex/exchange/FX_USDKRW"),
-    ("원/엔(100엔) 환율", "환율", "https://api.stock.naver.com/marketindex/exchange/FX_JPYKRW"),
-    ("원/유로 환율", "환율", "https://api.stock.naver.com/marketindex/exchange/FX_EURKRW"),
-    ("달러 인덱스", "환율", "https://api.stock.naver.com/marketindex/exchange/.DXY"),
-    ("미국 국채 10년 금리", "금리", "https://api.stock.naver.com/marketindex/bond/US10YT=RR"),
-    ("WTI 유가", "원자재", "https://api.stock.naver.com/marketindex/energy/CLcv1"),
-    ("국제 금", "원자재", "https://api.stock.naver.com/marketindex/metals/GCcv1"),
+    # (이름, 그룹, [주소 후보들]) — 앞에서부터 되는 주소를 씀
+    ('코스피', '국내지수', ['https://m.stock.naver.com/api/index/KOSPI/basic']),
+    ('코스닥', '국내지수', ['https://m.stock.naver.com/api/index/KOSDAQ/basic']),
+    ('코스피 200', '국내지수', ['https://m.stock.naver.com/api/index/KPI200/basic']),
+    ('다우존스', '미국지수', ['https://api.stock.naver.com/index/.DJI/basic']),
+    ('나스닥 종합', '미국지수', ['https://api.stock.naver.com/index/.IXIC/basic']),
+    ('S&P 500', '미국지수', ['https://api.stock.naver.com/index/.INX/basic']),
+    ('나스닥 100', '미국지수', ['https://api.stock.naver.com/index/.NDX/basic']),
+    ('러셀 2000', '미국지수', ['https://api.stock.naver.com/index/.RUT/basic']),
+    ('필라델피아 반도체', '미국지수', ['https://api.stock.naver.com/index/.SOX/basic']),
+    ('VIX 공포지수', '미국지수', ['https://api.stock.naver.com/index/.VIX/basic']),
+    ('유로스톡스 50', '유럽지수', ['https://api.stock.naver.com/index/.STOXX50E/basic']),
+    ('독일 DAX', '유럽지수', ['https://api.stock.naver.com/index/.GDAXI/basic']),
+    ('영국 FTSE 100', '유럽지수', ['https://api.stock.naver.com/index/.FTSE/basic']),
+    ('프랑스 CAC 40', '유럽지수', ['https://api.stock.naver.com/index/.FCHI/basic']),
+    ('니케이 225', '아시아·태평양지수', ['https://api.stock.naver.com/index/.N225/basic']),
+    ('상해종합', '아시아·태평양지수', ['https://api.stock.naver.com/index/.SSEC/basic']),
+    ('중국 CSI 300', '아시아·태평양지수', ['https://api.stock.naver.com/index/.CSI300/basic']),
+    ('항셍', '아시아·태평양지수', ['https://api.stock.naver.com/index/.HSI/basic']),
+    ('대만 가권', '아시아·태평양지수', ['https://api.stock.naver.com/index/.TWII/basic']),
+    ('인도 센섹스', '아시아·태평양지수', ['https://api.stock.naver.com/index/.BSESN/basic']),
+    ('베트남 VN', '아시아·태평양지수', ['https://api.stock.naver.com/index/.VNI/basic']),
+    ('싱가포르 STI', '아시아·태평양지수', ['https://api.stock.naver.com/index/.STI/basic']),
+    ('인도네시아 종합', '아시아·태평양지수', ['https://api.stock.naver.com/index/.JKSE/basic']),
+    ('호주 S&P/ASX 200', '아시아·태평양지수', ['https://api.stock.naver.com/index/.AXJO/basic']),
+    ('캐나다 S&P/TSX', '미주·신흥국지수', ['https://api.stock.naver.com/index/.GSPTSE/basic']),
+    ('브라질 보베스파', '미주·신흥국지수', ['https://api.stock.naver.com/index/.BVSP/basic']),
+    ('멕시코 IPC', '미주·신흥국지수', ['https://api.stock.naver.com/index/.MXX/basic']),
+    ('원/달러 환율', '환율', ['https://api.stock.naver.com/marketindex/exchange/FX_USDKRW']),
+    ('원/엔(100엔) 환율', '환율', ['https://api.stock.naver.com/marketindex/exchange/FX_JPYKRW']),
+    ('원/유로 환율', '환율', ['https://api.stock.naver.com/marketindex/exchange/FX_EURKRW']),
+    ('원/위안 환율', '환율', ['https://api.stock.naver.com/marketindex/exchange/FX_CNYKRW']),
+    ('원/파운드 환율', '환율', ['https://api.stock.naver.com/marketindex/exchange/FX_GBPKRW']),
+    ('원/베트남 동(100동) 환율', '환율', ['https://api.stock.naver.com/marketindex/exchange/FX_VNDKRW']),
+    ('달러 인덱스', '환율', ['https://api.stock.naver.com/marketindex/exchange/.DXY']),
+    ('유로/달러', '환율', ['https://api.stock.naver.com/marketindex/exchange/FX_EURUSD', 'https://api.stock.naver.com/marketindex/exchange/EURUSD']),
+    ('달러/엔', '환율', ['https://api.stock.naver.com/marketindex/exchange/FX_USDJPY', 'https://api.stock.naver.com/marketindex/exchange/JPY=']),
+    ('달러/위안', '환율', ['https://api.stock.naver.com/marketindex/exchange/FX_USDCNY', 'https://api.stock.naver.com/marketindex/exchange/CNY=']),
+    ('미국 국채 2년 금리', '금리', ['https://api.stock.naver.com/marketindex/bond/US2YT=RR']),
+    ('미국 국채 10년 금리', '금리', ['https://api.stock.naver.com/marketindex/bond/US10YT=RR']),
+    ('미국 국채 30년 금리', '금리', ['https://api.stock.naver.com/marketindex/bond/US30YT=RR']),
+    ('한국 국채 10년 금리', '금리', ['https://api.stock.naver.com/marketindex/bond/KR10YT=RR']),
+    ('일본 국채 10년 금리', '금리', ['https://api.stock.naver.com/marketindex/bond/JP10YT=RR']),
+    ('독일 국채 10년 금리', '금리', ['https://api.stock.naver.com/marketindex/bond/DE10YT=RR']),
+    ('중국 국채 10년 금리', '금리', ['https://api.stock.naver.com/marketindex/bond/CN10YT=RR']),
+    ('WTI 유가', '에너지', ['https://api.stock.naver.com/marketindex/energy/CLcv1']),
+    ('브렌트유', '에너지', ['https://api.stock.naver.com/marketindex/energy/LCOcv1']),
+    ('천연가스', '에너지', ['https://api.stock.naver.com/marketindex/energy/NGcv1']),
+    ('휘발유', '에너지', ['https://api.stock.naver.com/marketindex/energy/RBcv1']),
+    ('국제 금', '금속', ['https://api.stock.naver.com/marketindex/metals/GCcv1']),
+    ('국제 은', '금속', ['https://api.stock.naver.com/marketindex/metals/SIcv1']),
+    ('구리', '금속', ['https://api.stock.naver.com/marketindex/metals/HGcv1']),
+    ('백금', '금속', ['https://api.stock.naver.com/marketindex/metals/PLcv1']),
+    ('팔라듐', '금속', ['https://api.stock.naver.com/marketindex/metals/PAcv1']),
+    ('옥수수', '농산물', ['https://api.stock.naver.com/marketindex/agricultural/Ccv1']),
+    ('밀', '농산물', ['https://api.stock.naver.com/marketindex/agricultural/Wcv1']),
+    ('대두', '농산물', ['https://api.stock.naver.com/marketindex/agricultural/Scv1']),
+    ('커피', '농산물', ['https://api.stock.naver.com/marketindex/agricultural/KCcv1']),
 ]
 
 
@@ -89,15 +129,20 @@ def us_all(pool):
 
 
 def indicator(item):
-    name, group, url = item
-    try:
-        d = get(url)
-        d = d.get("exchangeInfo") or d.get("result") or d
-        chg = d.get("compareToPreviousClosePrice") or d.get("fluctuations")
-        return [name, group, url, num(d.get("closePrice")), num(d.get("fluctuationsRatio")), num(chg), d.get("localTradedAt", "")]
-    except Exception as e:
-        print("[지표 실패]", name, e, file=sys.stderr)
-        return [name, group, url, None, None, None, ""]
+    name, group, urls = item
+    err = None
+    for url in urls:
+        try:
+            d = get(url)
+            d = d.get("exchangeInfo") or d.get("result") or d
+            if num(d.get("closePrice")) is None:
+                raise ValueError("가격 없음")
+            chg = d.get("compareToPreviousClosePrice") or d.get("fluctuations")
+            return [name, group, url, num(d.get("closePrice")), num(d.get("fluctuationsRatio")), num(chg), d.get("localTradedAt", "")]
+        except Exception as e:  # noqa: BLE001
+            err = e
+    print("[지표 실패]", name, err, file=sys.stderr)
+    return [name, group, urls[0], None, None, None, ""]
 
 
 def main():
