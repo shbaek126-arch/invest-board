@@ -112,6 +112,38 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .news td.s{width:140px;color:var(--mute);font-size:12px;padding-top:11px}
 .news tr:hover td{background:color-mix(in srgb,var(--ink) 4%,transparent)}
 .news tr.new td.t{color:var(--c-watch);font-weight:700}
+.ins{padding:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-content:start}
+.ins[hidden]{display:none}
+.card{border:1px solid var(--rule2);border-top:3px solid var(--c);padding:12px 14px;display:flex;flex-direction:column;gap:12px}
+.card h3{margin:0;font-size:16px;color:var(--c);display:flex;align-items:baseline;gap:8px}
+.card h3 small{margin-left:auto;font-size:12px;font-weight:400;color:var(--mute)}
+.card h4{margin:0 0 5px;font-size:12px;font-weight:500;color:var(--mute)}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.kv div{border:1px solid var(--rule);padding:6px 8px}
+.kv span{display:block;font-size:12px;color:var(--mute)}.kv b{font-size:14px;white-space:nowrap}
+.verdict{font-size:15px;font-weight:700}
+.bar{display:flex;height:10px;margin:6px 0 4px;background:var(--rule)}
+.bar i{display:block;height:100%}
+.bar .p{background:var(--up)}.bar .n{background:var(--rule2)}.bar .m{background:var(--down)}
+.legend{font-size:12px;color:var(--mute);display:flex;gap:10px;flex-wrap:wrap}
+.vol{font-size:13px}
+.tops{list-style:none;margin:0;padding:0}
+.tops li{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--rule);cursor:pointer;font-size:13px}
+.tops li:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.tops li em{font-style:normal;width:14px;flex:none;color:var(--mute);font-size:12px}
+.tops li b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tops li .gauge{width:30px;flex:none;height:6px;background:var(--rule)}.tops li .gauge i{display:block;height:100%;background:var(--c)}
+.tops li small{width:36px;flex:none;text-align:right;color:var(--mute)}.tops li .r{width:58px;flex:none}
+.kv small.alt{display:block;font-size:12px;font-weight:400;color:var(--mute)}
+.words{display:flex;flex-wrap:wrap;gap:5px}
+.words button{border:1px solid color-mix(in srgb,var(--c) 50%,transparent);background:transparent;color:var(--c);font-size:12px;padding:2px 8px;cursor:pointer}
+.words button:hover{background:color-mix(in srgb,var(--c) 10%,transparent)}
+.heads{margin:0;padding:0;list-style:none}.heads li{padding:4px 0;border-bottom:1px solid var(--rule);font-size:13px;line-height:1.4}
+.heads a{text-decoration:none}.heads a:hover{text-decoration:underline;text-decoration-color:var(--mute);text-underline-offset:3px}
+.heads small{color:var(--mute);margin-left:4px}
+.card .up{color:var(--up)}.card .down{color:var(--down)}
+.insnote{grid-column:1/-1;font-size:12px;color:var(--mute);margin:0}
+@media(max-width:1300px){.ins{grid-template-columns:minmax(0,1fr)}}
 .src{display:none;color:var(--mute);font-size:12px;font-weight:400;margin-left:6px}
 @media(max-width:1100px){.news td.s,.news th.s{display:none}.src{display:inline}.mk td.vol,.mk th.vol{display:none}}
 @media(max-width:760px){
@@ -154,7 +186,7 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
     <div class="scroll" id="newsgrid"><table>
       <thead><tr><th>시각</th><th>분류</th><th>헤드라인 · 요약</th><th class="s">출처</th></tr></thead>
       <tbody id="news"></tbody>
-    </table></div>
+    </table><div class="ins" id="ins" hidden></div></div>
   </section>
 </main>
 <script>
@@ -168,8 +200,9 @@ const num=s=>{const v=parseFloat(String(s??"").replace(/,/g,""));return isNaN(v)
 const SEGS=[["watch","★ 관심종목"],["kr","국내주식"],["us","미국주식"],["idx","해외지표"],["coin","코인"]];
 const KLABEL={kr:"국내주식",us:"미국주식",idx:"지표",coin:"코인"};
 const NEWSCAT={"국내주식":"kr","미국주식":"us","가상자산":"coin"};
+const NEWSCAT_REV={kr:"국내주식",us:"미국주식",coin:"가상자산"};
 const LEGACY={"국장":"국내주식","미장":"미국주식","코인":"가상자산"};
-const CATS=[["all","전체"],["breaking","⚡ 속보"],["국내주식","국내주식"],["미국주식","미국주식"],["가상자산","가상자산"],["watch","★ 관심종목"]];
+const CATS=[["all","전체"],["breaking","⚡ 속보"],["국내주식","국내주식"],["미국주식","미국주식"],["가상자산","가상자산"],["watch","★ 관심종목"],["insight","📊 인사이트"]];
 const DEFAULT_WATCH=["coin:KRW-BTC","coin:KRW-ETH","coin:KRW-XRP","coin:KRW-SOL","coin:KRW-DOGE","coin:KRW-USDT","coin:KRW-XLM","cg:hyperliquid"];
 
 var dragK=null,removed=null;
@@ -258,7 +291,9 @@ function renderNews(){
   const q=$("q").value.trim().toLowerCase();const pickW=pick&&all.get(pick)?termRx(all.get(pick).terms||[all.get(pick).name]):null;
   const counts={all:items.length,watch:0};const hitsById=new Map();
   for(const it of items){const m=mkt(it);counts[m]=(counts[m]||0)+1;if(it.breaking)counts.breaking=(counts.breaking||0)+1;const h=watchHits(it);if(h.length){hitsById.set(it.id,h);counts.watch++}}
-  $("filters").innerHTML=CATS.map(([k,l])=>`<button aria-pressed="${k===cat}" data-c="${k}">${l}<i>${counts[k]||0}</i></button>`).join("");
+  $("filters").innerHTML=CATS.map(([k,l])=>`<button aria-pressed="${k===cat}" data-c="${k}">${l}${k==="insight"?"":`<i>${counts[k]||0}</i>`}</button>`).join("");
+  const isIns=cat==="insight";$("ins").hidden=!isIns;$("newsgrid").querySelector("table").hidden=isIns;
+  if(isIns){renderInsights();return}
   const list=items.filter(it=>{const text=it.title+" "+(it.summary||"");
     if(cat==="watch"){if(!hitsById.has(it.id))return false}else if(cat==="breaking"){if(!it.breaking)return false}else if(cat!=="all"&&mkt(it)!==cat)return false;
     if(pickW&&!((pickW[0]&&pickW[0].test(text))||(pickW[1]&&pickW[1].test(text))))return false;
@@ -331,6 +366,37 @@ async function loadNews(){
   renderNews();if(items[0])setTimeout(()=>{lastSeen=items[0].time;store.set("seen",lastSeen)},5000);
 }
 
+/* ---------- 인사이트 ---------- */
+let insights=null;
+const INS=[["국내주식","국내주식","kr",["idx:코스피","idx:코스닥"]],["미국주식","해외주식 (미국)","us",["idx:나스닥 종합","idx:S&P 500"]],["가상자산","가상자산 (코인)","coin",["coin:KRW-BTC","coin:KRW-ETH"]]];
+function pctTxt(r){if(r==null||isNaN(r))return '<span class="mono">-</span>';const c=r>0?"up":r<0?"down":"";return `<span class="mono ${c}">${r>0?"+":""}${(+r).toFixed(2)}%</span>`}
+function renderInsights(){
+  const box=$("ins");
+  if(!insights){box.innerHTML='<p class="empty insnote">인사이트를 불러오는 중이에요.</p>';$("cnt").textContent="";return}
+  const up=new Date(insights.updated);$("cnt").textContent="최근 6시간 기준 · "+hhmm(up)+" 집계";
+  box.innerHTML=INS.map(([k,label,cls,keys])=>{const c=insights.cats[k];if(!c)return"";
+    const tot=c.pos+c.neg+c.neutral||1,pp=c.pos/tot*100,mp=c.neg/tot*100;
+    const verdict=c.pos+c.neg<5?["판단 보류 (감정 표현 적음)",""]:c.pos>=c.neg*1.5?["긍정 우세","up"]:c.neg>=c.pos*1.5?["부정 우세","down"]:["혼조 (긍정·부정 비슷)",""];
+    const diff=c.rate_prev?Math.round((c.count6/c.rate_prev-1)*100):null;
+    const volTxt=diff==null?"":diff>=20?`평소보다 <b class="up">${diff}% 많음</b>, 관심이 커지는 중`:diff<=-20?`평소보다 <b class="down">${-diff}% 적음</b>, 조용한 편`:"평소와 비슷한 수준";
+    const kv=keys.map(key=>{const it=all.get(key);return it?`<div><span>${esc(it.name)}</span><b class="mono">${it.price!=null?fmtPrice(it):"-"}</b> ${pctTxt(it.ratio)}</div>`:""}).join("");
+    const max=Math.max(1,...c.top.map(t=>t.count));
+    const tops=c.top.slice(0,8).map((t,i)=>{const it=all.get(t.key);return `<li data-ik="${esc(t.key)}" title="${esc(t.name)} 관련 뉴스 보기"><em>${i+1}</em><b>${esc(t.name)}</b><span class="gauge"><i style="width:${t.count/max*100}%"></i></span><small>${t.count}건</small><span class="r">${it?pctTxt(it.ratio):""}</span></li>`}).join("")||'<li>집계된 종목이 없어요</li>';
+    const words=c.rising.slice(0,12).map(w=>`<button data-iw="${esc(w.word)}" title="최근 6시간 ${w.count}회">${esc(w.word)}</button>`).join("")||'<span class="legend">눈에 띄게 늘어난 단어가 없어요</span>';
+    const heads=c.headlines.slice(0,5).map(h=>`<li>${h.breaking?'<span class="brk">속보</span>':""}<a href="${esc(/^https?:/.test(h.url)?h.url:"#")}" target="_blank" rel="noopener">${esc(h.title)}</a><small>${esc(h.source)} · ${hhmm(new Date(h.time))}</small></li>`).join("");
+    return `<div class="card k-${cls}"><h3>${label}<small>뉴스 ${c.count6}건</small></h3>
+      <div class="kv">${kv}</div>
+      <div><h4>뉴스 분위기</h4><div class="verdict ${verdict[1]}">${verdict[0]}</div>
+        <div class="bar"><i class="p" style="width:${pp}%"></i><i class="n" style="width:${100-pp-mp}%"></i><i class="m" style="width:${mp}%"></i></div>
+        <div class="legend"><span>긍정 ${c.pos}건</span><span>중립 ${c.neutral}건</span><span>부정 ${c.neg}건</span></div></div>
+      <div><h4>뉴스 양</h4><div class="vol">${volTxt}</div></div>
+      <div><h4>많이 언급된 종목 (누르면 관련 뉴스)</h4><ul class="tops">${tops}</ul></div>
+      <div><h4>요즘 갑자기 늘어난 단어 (누르면 검색)</h4><div class="words">${words}</div></div>
+      <div><h4>주요 헤드라인</h4><ul class="heads">${heads}</ul></div></div>`}).join("")+
+    '<p class="insnote">뉴스 제목·요약에 나온 단어를 세어 만든 통계예요. 긍정·부정은 "상승·급등·호재" 같은 단어와 "하락·급락·악재" 같은 단어로 판단해요. 투자 판단의 참고용으로만 보세요. (10분마다 갱신)</p>';
+}
+async function loadInsights(){try{insights=await getJSON("insights.json?t="+Date.now())}catch{}if(cat==="insight")renderNews()}
+
 /* ---------- 이벤트 ---------- */
 function moveWatch(k,d){const i=watch.indexOf(k),j=i+d;if(i<0||j<0||j>=watch.length)return;[watch[i],watch[j]]=[watch[j],watch[i]];saveWatch()}
 
@@ -347,6 +413,8 @@ document.addEventListener("click",e=>{
   if(e.target.closest("a"))return;
   const sg=e.target.closest("[data-seg]");if(sg){seg=sg.dataset.seg;store.set("seg",seg);if(seg==="watch"){cat="watch";store.set("cat",cat);renderNews()}limit=100;$("fq").value="";renderSegs();renderMkt();$("mkscroll").scrollTop=0;tickRelay().then(renderMkt);return}
   if(e.target.closest("[data-more]")){limit+=200;renderMkt();tickRelay().then(renderMkt);return}
+  const ik=e.target.closest("[data-ik]");if(ik){pick=ik.dataset.ik;cat=NEWSCAT_REV[ik.closest(".card").className.match(/k-(\w+)/)[1]]||"all";store.set("cat",cat);renderMkt();renderNews();$("newsgrid").scrollTop=0;return}
+  const iw=e.target.closest("[data-iw]");if(iw){pick=null;renderMkt();$("q").value=iw.dataset.iw;cat="all";store.set("cat",cat);renderNews();$("newsgrid").scrollTop=0;return}
   const f=e.target.closest("[data-c]");if(f){cat=f.dataset.c;store.set("cat",cat);renderNews();$("newsgrid").scrollTop=0;return}
   const r=e.target.closest("tr.row");if(r){pick=pick===r.dataset.k?null:r.dataset.k;renderMkt();renderNews()}
 });
@@ -355,7 +423,7 @@ $("fq").addEventListener("input",()=>{limit=100;renderMkt();clearTimeout(window.
 $("fclr").addEventListener("click",()=>{$("fq").value="";renderMkt()});
 $("q").addEventListener("input",renderNews);
 $("rf").addEventListener("click",async()=>{const b=$("rf");b.disabled=true;b.textContent="↻ 받는 중";
-  await Promise.allSettled([loadNews(),loadSnapshots(),tickCoins(),tickGecko(),tickRelay(),tickIdx()]);renderMkt();b.disabled=false;b.textContent="↻ 새로고침"});
+  await Promise.allSettled([loadNews(),loadInsights(),loadSnapshots(),tickCoins(),tickGecko(),tickRelay(),tickIdx()]);renderMkt();b.disabled=false;b.textContent="↻ 새로고침"});
 function tick(){const d=new Date();$("clock").textContent=d.toLocaleDateString("ko-KR",{month:"long",day:"numeric",weekday:"short"})+" "+d.toLocaleTimeString("ko-KR",{hour12:false})}
 tick();setInterval(tick,1000);
 
@@ -364,14 +432,14 @@ tick();setInterval(tick,1000);
   RELAY=store.get("relay",RELAY)||RELAY;
   renderSegs();renderMkt();
   await Promise.all([loadSnapshots(),loadCoins()]);
-  buildWatchRx();renderMkt();loadNews();
+  buildWatchRx();renderMkt();loadNews();loadInsights();
   await Promise.all([tickCoins(),tickGecko(),tickRelay(),tickIdx()]);renderMkt();
   setInterval(()=>tickCoins().then(renderMkt),5000);
   setInterval(()=>tickRelay().then(renderMkt),7000);
   setInterval(()=>tickIdx().then(renderMkt),60000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden){tickRelay().then(renderMkt);tickIdx().then(renderMkt)}});
   setInterval(()=>tickGecko().then(renderMkt),60000);
-  setInterval(loadNews,60000);
+  setInterval(loadNews,60000);setInterval(loadInsights,120000);
   setInterval(()=>{if(!RELAY)loadSnapshots().then(renderMkt)},120000);
 })();
 }
