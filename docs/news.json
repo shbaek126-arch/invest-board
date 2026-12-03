@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-03T07:30:26.116211+00:00",
+"updated": "2026-12-03T07:33:38.603597+00:00",
 "sources": [
 {
 "source": "제이티의 주식뉴스",
@@ -16,7 +16,7 @@
 {
 "source": "FOMO 4가투",
 "ok": true,
-"count": 17,
+"count": 16,
 "title": "FOMO 4가투"
 },
 {
@@ -149,28 +149,28 @@
 },
 {
 "source": "뉴스1 증권",
-"ok": false,
-"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:news1.kr+(%EC%A6%9D%EC%8B%9C+OR+%EC%BD%94%EC%8A%A4%ED%94%BC+OR+%EC%A3%BC%EA%B0%80)+when:1d&hl=ko&gl=KR&ceid=KR:"
+"ok": true,
+"count": 40
 },
 {
 "source": "머니투데이 증권",
-"ok": false,
-"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:news.mt.co.kr+(%EC%A6%9D%EC%8B%9C+OR+%EC%BD%94%EC%8A%A4%ED%94%BC+OR+%EC%A3%BC%EA%B0%80)+when:1d&hl=ko&gl=KR&cei"
+"ok": true,
+"count": 1
 },
 {
 "source": "서울경제 증권",
-"ok": false,
-"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:sedaily.com+(%EC%A6%9D%EC%8B%9C+OR+%EC%BD%94%EC%8A%A4%ED%94%BC+OR+%EC%A3%BC%EA%B0%80)+when:1d&hl=ko&gl=KR&ceid="
+"ok": true,
+"count": 40
 },
 {
 "source": "조선비즈 증권",
-"ok": false,
-"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:biz.chosun.com+(%EC%A6%9D%EC%8B%9C+OR+%EC%BD%94%EC%8A%A4%ED%94%BC+OR+%EC%A3%BC%EA%B0%80)+when:1d&hl=ko&gl=KR&ce"
+"ok": true,
+"count": 40
 },
 {
 "source": "로이터 마켓",
-"ok": false,
-"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:reuters.com+(%22Wall+Street%22+OR+Nasdaq+OR+%22S%26P+500%22+OR+stocks+OR+Fed)+when:1d&hl=en-US&gl=US&ceid=US:en"
+"ok": true,
+"count": 40
 },
 {
 "source": "CNBC 마켓",
@@ -194,8 +194,8 @@
 },
 {
 "source": "블룸버그 마켓",
-"ok": false,
-"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:bloomberg.com+(stocks+OR+%22Wall+Street%22+OR+Fed+OR+Nasdaq)+when:1d&hl=en-US&gl=US&ceid=US:en"
+"ok": true,
+"count": 40
 },
 {
 "source": "WSJ 마켓",
@@ -204,8 +204,8 @@
 },
 {
 "source": "AP 비즈니스",
-"ok": false,
-"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:apnews.com+(stocks+OR+%22Wall+Street%22+OR+economy)+when:1d&hl=en-US&gl=US&ceid=US:en"
+"ok": true,
+"count": 40
 },
 {
 "source": "블록미디어",
@@ -244,16 +244,87 @@
 },
 {
 "source": "블룸버그 크립토",
-"ok": false,
-"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:bloomberg.com+(intitle:crypto+OR+intitle:bitcoin+OR+intitle:stablecoin+OR+intitle:ether+OR+intitle:tokens)+when"
+"ok": true,
+"count": 4
 },
 {
 "source": "로이터 크립토",
-"ok": false,
-"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:reuters.com+(intitle:crypto+OR+intitle:bitcoin+OR+intitle:stablecoin+OR+intitle:ether)+when:1d&hl=en-US&gl=US&c"
+"ok": true,
+"count": 1
 }
 ],
 "items": [
+{
+"id": "tg:coinnesskr/240219",
+"market": "가상자산",
+"source": "코인니스",
+"time": "2026-12-03T07:32:09+00:00",
+"title": "[BTC $56,000 하회]",
+"summary": "코인니스 마켓 모니터링에 따르면 BTC가 56,000 달러를 하회했다. 바이낸스 USDT 마켓 기준 BTC는 55,898.93달러에 거래되고 있다.",
+"url": "https://t.me/coinnesskr/240219",
+"link": "https://coinness.com/news/1177732",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "tg:fourgachi/26339",
+"market": "국내주식",
+"source": "FOMO 4가투",
+"time": "2026-12-03T07:30:59+00:00",
+"title": "증시자금 (2026-12-01 기준)",
+"summary": "투자자예탁금: 89.40조원 (+1.72조원) 코스피 신용융자: 18.92조원 (-0.18조원) 코스닥 신용융자: 5.62조원 (-0.04조원) 전체 신용융자: 24.54조원 (-0.22조원) 코스피 거래대금: 19.94조원 (-5.86조원) 코스닥 거래대금: 7.09조원 (-0.22조원) 전체 거래대금: 27.04조원 (-6.07조원)",
+"url": "https://t.me/fourgachi/26339",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
+"id": "tg:coinnesskr/240218",
+"market": "가상자산",
+"source": "코인니스",
+"time": "2026-12-03T07:30:54+00:00",
+"title": "[‘네이버 합병 추진’ 두나무 김형년 부회장 사의…“더 완주 못 해”]",
+"summary": "네이버파이낸셜과 포괄적 주식교환 방식의 합병을 추진 중인 가상자산거래소 업비트 운영사 두나무의 김형년 부회장이 오늘(3일) 사직서를 냈다고 KBS가 보도했다. 김 부회장은 송치형 회장과 함께 두나무를 세운 공동 창업자 중 한 명으로, 지난해 말 기준 두나무 지분 13.10%를 보유한 2대 주주다. 김 부회장은 사직서에서 \"글로벌 금융 패권 경쟁에서 이기기 위해 네이버파이낸셜과의 합병이라는 승부수를 던졌지만, 공정위의 끝없는 심사 지연과 시장 질서를 훼손하는 대주주 지분 제한 입법 논의 속에 더 이상 이 딜을 완주할 수 없다는 결론에 이르렀다\"고 밝혔다. 기사보기 : https://news.kbs.co.kr/news/pc/view/view.do?ncd=8729421&ref=A",
+"url": "https://t.me/coinnesskr/240218",
+"link": "https://coinness.com/news/1177731",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "tg:bloomingbit_io/45670",
+"market": "가상자산",
+"source": "블루밍비트",
+"time": "2026-12-03T07:29:51+00:00",
+"title": "❇️ \"논의할 게 산더미인데\"…디지털자산기본법, 또 '거래소 지분 제한' 공방",
+"summary": "- 디지털자산기본법 정부안이 거래소 대주주 지분을 원칙적으로 20%, 승인 시 34%까지 제한해 재산권 침해와 산업 경쟁력 저하 우려가 제기됐다고 전했다. - 학계에서는 거래소 대주주 지분 제한이 사실상 '헐값 몰수'이자 '국가에 의한 적대적 M&A'로 창업자와 초기 투자자의 기대 수익을 훼손한다는 비판과, 시장 공정성·중립성 확보를 위한 규제 수단이라는 시각이 맞섰다고 밝혔다. - 여야 의원들은 금융위 규제 중심 입법이 혁신을 가로막고 있다며 스테이블코인, 통화주권, 외국환거래법 정합성, 행위규제·내부통제 강화 등 대안 논의와 국제적 정합성 검토가 필요하다고 밝혔다. 🔗 [블루밍비트에서 보기]",
+"url": "https://t.me/bloomingbit_io/45670",
+"link": "https://bloomingbit.io/feed/news/125790",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "tg:coinnesskr/240217",
+"market": "가상자산",
+"source": "코인니스",
+"time": "2026-12-03T07:29:48+00:00",
+"title": "[“17년 휴면 BTC 이동, 양자컴퓨터 위협 대비 목적 가능성”]",
+"summary": "카이로스리서치 공동 설립자 이안 언스워스는 최근 초기 비트코인 채굴자의 300 BTC 신규 주소 이체와 관련해 매도보다는 보안 강화 목적일 가능성이 높다고 분석했다. 앞서 해당 채굴자는 2시간 동안 50 BTC씩 총 6차례에 걸쳐 신규 주소로 물량을 옮겼으며, 이후 거래소 입금 등 추가 움직임은 확인되지 않았다. 공개키가 노출된 초기 채굴 물량을 양자컴퓨터 위협에 대비해 새로운 주소로 이전했을 수 있다는 설명이다. 그는 “해당 채굴자가 약 8250 BTC의 추가 휴면 물량을 보유하고 있을 가능성이 있다“고 설명했다.",
+"url": "https://t.me/coinnesskr/240217",
+"link": "https://coinness.com/news/1177730",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "rss:d8539157ea598a0d",
+"market": "국내주식",
+"source": "매일경제 증권",
+"time": "2026-12-03T07:29:06+00:00",
+"title": "‘20만 전자’ 고지 일단 탈환…코스피, 3%대 급등해 5500선 회복",
+"summary": "코스피가 3일 3% 넘게 오르며 5500선을 회복했다. 외국인과 기관은 유가증권시장에서 1조9000억원 넘게 순매수했다. 삼성전자는 2.81% 오른 20만1000원에 거래를 마쳤다..",
+"url": "https://www.mk.co.kr/news/stock/12225292",
+"link": "",
+"breaking": false
+},
 {
 "id": "rss:7f6ab13c29190e1b",
 "market": "가상자산",
@@ -300,6 +371,50 @@
 "link": "https://bloomingbit.io/feed/news/125789",
 "base": "가상자산",
 "breaking": true
+},
+{
+"id": "rss:600a56d94ec95159",
+"market": "국내주식",
+"source": "연합뉴스 경제",
+"time": "2026-12-03T07:26:08+00:00",
+"title": "강원 고성군, 농어촌 기본소득 추진…내년부터 지역화폐로 지급",
+"summary": "(강원 고성=연합뉴스) 류호준 기자 = 강원 고성군이 농어촌 기본소득 시범사업 대상지로 선정돼 내년부터 군민에게 매월 1인당 15만원을 지급한다...",
+"url": "https://www.yna.co.kr/view/AKR20261203158800062",
+"link": "",
+"breaking": false
+},
+{
+"id": "rss:9397d2f483e4519a",
+"market": "국내주식",
+"source": "연합인포맥스",
+"time": "2026-12-03T07:25:59+00:00",
+"title": "SK, 회사채 수요예측서 모집액의 10배 주문…3·5년물 모두 민평 '언더'",
+"summary": "SK(AA+)가 회사채 수요예측에서 모집액의 10배에 넘는 주문을 받았다.3일 투자은행(IB) 업계에 따르면 SK는 이날 무보증사채 1천500억원을 모집하는 수요예측에서 총 1조5천800억원의 주문을 확보했다.만기별로는 1천억원을 모집한 3년물에 1조2천700억원, 500억원을 모집한 5년물에 3천100억원이 들어왔다.모집액 기준 가산금리(스프레드)는 3년물과 5년물이 각각 11bp(1bp=0.01%포인트), 5bp 낮은 수준에서 형성됐다.SK는 만기별 개별민평금리 대비 ±30bp를 공모희망금리 범위로 제시한 바 있다.발행 예정일",
+"url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4447933",
+"link": "",
+"breaking": false
+},
+{
+"id": "rss:942aa4a518bd7979",
+"market": "국내주식",
+"source": "연합뉴스 마켓",
+"time": "2026-12-03T07:24:52+00:00",
+"title": "[2보] 차기 신한은행장에 김정남 신한펀드파트너스 대표",
+"summary": "(서울=연합뉴스) 한지훈 기자 = 차기 신한은행장에 김정남(58) 신한펀드파트너스 대표가 내정됐다.",
+"url": "https://www.yna.co.kr/view/AKR20261203159000002",
+"link": "",
+"breaking": false
+},
+{
+"id": "rss:ae7a376ec9da1398",
+"market": "국내주식",
+"source": "연합뉴스 경제",
+"time": "2026-12-03T07:23:35+00:00",
+"title": "[1보] 차기 신한은행장에 김정남 신한펀드파트너스 대표 내정",
+"summary": "(",
+"url": "https://www.yna.co.kr/view/AKR20261203157900002",
+"link": "",
+"breaking": false
 },
 {
 "id": "rss:e484e5032c07cb2a",
@@ -357,6 +472,17 @@
 "url": "https://t.me/coinreadersofficial/161965",
 "link": "https://coinreaders.com/275460",
 "base": "가상자산",
+"breaking": false
+},
+{
+"id": "rss:4fdc202d8c7f1049",
+"market": "국내주식",
+"source": "조선비즈 증권",
+"time": "2026-12-03T07:18:00+00:00",
+"title": "저PBR 기업 11곳 자사주 취득·소각…밸류업 공시 기업 809곳으로 늘어",
+"summary": "저PBR 기업 11곳 자사주 취득·소각…밸류업 공시 기업 809곳으로 늘어 Chosunbiz",
+"url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxNa2M3emxjSHZIcjFzVDBjdjZ3d2lmbVBIWXN0NzFhQVg2SFUyRW83RDAyWk5HMWIxSlZoQzhicGxOcjUwcEhlaDRuc0RVTy1qcUNnN3dGRFZyc19UVDB4UHRlNklqWTN0NUdjOGdsSzEyV2J3LXdmX0JyQzhac0dlbjJjT2w0VUE20gGcAUFVX3lxTE1UNi0xeFIteGw2STY0ZUxNTUdseF81TVRuOVgtX1NUdVNOV0hVLVB6OXRXRkwxYTIxU3JFRk4wc3hpM2hzalZWaFgwZEs0MnU3YUw4SERUTWpLdG9NZk9kZ2NHcHFPUGFKZnE5SFZUeFEwWDZOSTRkQ3hUV1I3bFBwc2twQVJBbm5RYXFjRlVGaG1FRktfTDB0UXN6dQ?oc=5",
+"link": "",
 "breaking": false
 },
 {
@@ -1343,6 +1469,17 @@
 "breaking": false
 },
 {
+"id": "rss:f066110223d31296",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-03T06:31:00+00:00",
+"title": "After losing his banking job, a Nigerian dons a dress shirt and bow tie to hawk spicy cowskin",
+"summary": "After losing his banking job, a Nigerian dons a dress shirt and bow tie to hawk spicy cowskin AP News",
+"url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNUTAtd2U1VG9RY05nTmZVd1gxNXRSMkwxelZTdlRlOG0xX1RiQ2V5dWJwZXBXQkVUa2FUTlN2UW9PeGJlYWJZVllMNldDNzR5ZkE5cU9PSGZ1dVdNX0haTF9kU2xicHdFSk9vN1pGTlR2MUZVMDQxMnVFd2FhX3lkWldXbzE5bDZBZjVVbnFCSEJaU3BnQS1WM1JWMFp3eWpMS3hoQ0dRZXBoTVE?oc=5",
+"link": "",
+"breaking": false
+},
+{
 "id": "tg:insidertracking/70841",
 "market": "미국주식",
 "source": "미국 주식 인사이더",
@@ -1479,6 +1616,17 @@
 "url": "https://t.me/coinnesskr/240211",
 "link": "https://coinness.com/news/1177724",
 "base": "가상자산",
+"breaking": false
+},
+{
+"id": "rss:ad653eb82f4845ac",
+"market": "가상자산",
+"source": "블룸버그 크립토",
+"time": "2026-12-03T06:21:41+00:00",
+"title": "Rex Crypto Equity Income & Growth UCITS ETF",
+"summary": "Rex Crypto Equity Income & Growth UCITS ETF Bloomberg.com",
+"url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE1QbDV6M3BCS1Z4cVJiYWZKN290Z3VCM1JseEVvM2FRdVh4aTFlVlladms5NHJwYnpDZlVfdS1FQ1BjMWpBb1p2bmpOWFpKYnl1?oc=5",
+"link": "",
 "breaking": false
 },
 {
@@ -3106,17 +3254,6 @@
 "breaking": false
 },
 {
-"id": "rss:f066110223d31296",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-03T05:11:00+00:00",
-"title": "After losing his banking job, a Nigerian dons a dress shirt and bow tie to hawk spicy cowskin",
-"summary": "After losing his banking job, a Nigerian dons a dress shirt and bow tie to hawk spicy cowskin AP News",
-"url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNUTAtd2U1VG9RY05nTmZVd1gxNXRSMkwxelZTdlRlOG0xX1RiQ2V5dWJwZXBXQkVUa2FUTlN2UW9PeGJlYWJZVllMNldDNzR5ZkE5cU9PSGZ1dVdNX0haTF9kU2xicHdFSk9vN1pGTlR2MUZVMDQxMnVFd2FhX3lkWldXbzE5bDZBZjVVbnFCSEJaU3BnQS1WM1JWMFp3eWpMS3hoQ0dRZXBoTVE?oc=5",
-"link": "",
-"breaking": false
-},
-{
 "id": "rss:4c79cd9b10fedcec",
 "market": "국내주식",
 "source": "조선비즈 증권",
@@ -3298,17 +3435,6 @@
 "title": "Should I move up my wedding just to get on my fiancé’s health insurance, or will that make it less special?",
 "summary": "We were planning to get married next fall, but I just got laid off and lost my health coverage. What are my options?",
 "url": "https://www.marketwatch.com/story/should-i-move-up-my-wedding-just-to-get-on-my-fiances-health-insurance-or-will-that-make-it-less-special-84b7412d?mod=mw_rss_topstories",
-"link": "",
-"breaking": false
-},
-{
-"id": "rss:b26e3e018559f86b",
-"market": "미국주식",
-"source": "블룸버그 마켓",
-"time": "2026-12-03T05:01:00+00:00",
-"title": "Asian Stocks Set for Gains as Chip Rally Pauses: Markets Wrap",
-"summary": "Asian Stocks Set for Gains as Chip Rally Pauses: Markets Wrap Bloomberg.com",
-"url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPaGVtZDNhX2dKb01pcmpEOGhoalg5aUoyNGZBZDZDQUlFb3ZxdDhHS3lKc1RRNERtbS1qTjNvdEI0TnlwRFhmdHlHZUZXcGtBWDdtQ3dWbldQSHJUMVV5bWc5bnNWWkxDNmp4MXNYa1d6Q1VBNFdtNzVhREtGNW9zUXViWHNTb090eWRqWmN2MTJJRnFkQXc?oc=5",
 "link": "",
 "breaking": false
 },
@@ -3714,6 +3840,17 @@
 "title": "JP모건운용 \"반도체 이례적 이익률 지속 어려워…AI 성장세는 견조\"",
 "summary": "JP모건운용 \"반도체 이례적 이익률 지속 어려워…AI 성장세는 견조\" 뉴스1",
 "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTFBaWWRrSDliaUJPYTBRLTNGNVdRVUdCSkJBZ29PN01rREF5Y3lyUGtKYXJ5WGs3R3ZRWkZCZGpPcnJ4QWp4ZFdILWhWQm5IeG9QZ0FUQWxwR2ZQOXdqcVpr?oc=5",
+"link": "",
+"breaking": false
+},
+{
+"id": "rss:ada36938adf23576",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-03T04:45:00+00:00",
+"title": "Buffett was an icon on Wall Street, but kept his heart and home in Omaha, Nebraska",
+"summary": "Buffett was an icon on Wall Street, but kept his heart and home in Omaha, Nebraska AP News",
+"url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQX2l1bEx4RGdyOGxNS1hha3hmRE1pb3VoLXpCVFIyMThka1BadEZRUkVJT0Q5Qll6UWRqMnJsTWRoZjVfbWZYTGNsazRXejdVdHQ2bHZHejN4c3ZGTmJTaDExTFFNMy1GSzRmaUhlMkdRNG83MTJxR1VWbS1iQi1YV3NZQVhWS2lrcU5OU21IMTVhQ0tzeTlXUl96SVI3cEFuMGYweXFfZk9vdlN4?oc=5",
 "link": "",
 "breaking": false
 },
@@ -8566,6 +8703,17 @@
 "breaking": false
 },
 {
+"id": "rss:ecb5ebcafb50cade",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-02T23:33:00+00:00",
+"title": "Fires at 2 Texas mosques prompt investigation and $20,000 reward",
+"summary": "Fires at 2 Texas mosques prompt investigation and $20,000 reward AP News",
+"url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxPT0x3OUIxVExDS0xNUVVmZWJnZEdRZDhWN3JHQjhGZ2Y5eGg1dnZuTWtQTE0xYzdEaEw4SXhBS3R6anoweTNNd2laVXpRZGFDaXRVYUlKZ0w0ZmFpX0lRM3otWGRGeUJTaEx0UlZLMkprdG52ZFptTGxEVEk3V3ZPSjhhSkJpUkM1U29OU1VpSmtDMnRkczluVERHUVZ6V00?oc=5",
+"link": "",
+"breaking": false
+},
+{
 "id": "rss:5d702ad0664d76e2",
 "market": "미국주식",
 "source": "로이터 마켓",
@@ -9037,17 +9185,6 @@
 "title": "Chevron to shift 2027 upstream spending outside US to pursue international growth",
 "summary": "Chevron to shift 2027 upstream spending outside US to pursue international growth Reuters",
 "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxPdUZ1UXl2YnRnNDd2OThybEZieHptVWNleDhCYUJ4S1owUXAzLVRpR09PNU9EeGtXYmFGdmMxRXFTNGQzazdWWXZWbm9nU2FEZkxES0F2eE8zX2VhV2J0ZHhnWGhlMXk0dmR0MUFXSDBnRTJmRW1uZjRCWmxvM0FTcjV3TXNuYWNsQ01tODNCdjNjbUhZRkNIcDBaTTVmbTliVksxamVhazYzLWpWbHBZOUJmd0pPdG1tOHJrcWhWMUwtQTEwZmc?oc=5",
-"link": "",
-"breaking": false
-},
-{
-"id": "rss:dd99caf024fc976a",
-"market": "미국주식",
-"source": "로이터 마켓",
-"time": "2026-12-02T23:01:27+00:00",
-"title": "Greg Abel on his own at Berkshire following Warren Buffett's death",
-"summary": "Greg Abel on his own at Berkshire following Warren Buffett's death Reuters",
-"url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQUTE1Yzl3M2VZaDdiZHQ1U1Z0YnJWVW5xbXNuNi04cENxRWpFV1dVenN0Vy1pOWpjUWtKeHpsbDhna1Q2VmZWajlGeHFmcXU5VXJtZ1FvX1hhd2ZUZTloSmVKcXVrYlVadGc4NDA4a2ZsMkZPUGFwc3ZIblFhUFk4TThVWVB4ZXhEdWhoZ2xxQk9KQl9HZUJTUERnV0c2YXg2Smt2WGdHNnNEWmZwZ1Fnb2pUTFhpZw?oc=5",
 "link": "",
 "breaking": false
 },
@@ -9571,6 +9708,17 @@
 "breaking": false
 },
 {
+"id": "rss:61267fca850b7812",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-02T21:59:00+00:00",
+"title": "Warren Buffett's death isn't expected to lead to big changes at Berkshire Hathaway right away",
+"summary": "Warren Buffett's death isn't expected to lead to big changes at Berkshire Hathaway right away AP News",
+"url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNcy1qMWUyZmxCaXVfYVNFemdidkJEV0d4UzJxNUhuNVlmZFhQTnpORFNsQkJMSUw2ZHo1TF84amNtREY0VnhUS21ZS0Rlc3RlcUxmSnVnaC0tbGQtTm9hWnBuaFE3Ump0c253Ym9tRFZteUxfckhISk9DOTVwbkJfaER6SGI1YWRjZlkxbm9RZWFQWHR3ckhZTjFMQ1FIdzFoVEpQdDh2NU9aZUo5MWs4c1hsWQ?oc=5",
+"link": "",
+"breaking": false
+},
+{
 "id": "tg:insidertracking/70808",
 "market": "미국주식",
 "source": "미국 주식 인사이더",
@@ -9792,6 +9940,17 @@
 "title": "Brazil probes former economy minister over alleged crypto Ponzi scheme: Report",
 "summary": "Former Economy Minister Paulo Guedes advised OnilX, a crypto investment firm under federal investigation for suspected fraud and money laundering.",
 "url": "https://cointelegraph.com/news/brazil-probes-former-economy-minister-alleged-crypto-ponzi-scheme-report?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+"link": "",
+"breaking": false
+},
+{
+"id": "rss:dd99caf024fc976a",
+"market": "미국주식",
+"source": "로이터 마켓",
+"time": "2026-12-02T21:32:00+00:00",
+"title": "Greg Abel on his own at Berkshire following Warren Buffett's death",
+"summary": "Greg Abel on his own at Berkshire following Warren Buffett's death Reuters",
+"url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQUTE1Yzl3M2VZaDdiZHQ1U1Z0YnJWVW5xbXNuNi04cENxRWpFV1dVenN0Vy1pOWpjUWtKeHpsbDhna1Q2VmZWajlGeHFmcXU5VXJtZ1FvX1hhd2ZUZTloSmVKcXVrYlVadGc4NDA4a2ZsMkZPUGFwc3ZIblFhUFk4TThVWVB4ZXhEdWhoZ2xxQk9KQl9HZUJTUERnV0c2YXg2Smt2WGdHNnNEWmZwZ1Fnb2pUTFhpZw?oc=5",
 "link": "",
 "breaking": false
 },
@@ -10154,6 +10313,17 @@
 "breaking": false
 },
 {
+"id": "rss:2d1d79648c50a4f2",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-02T20:38:00+00:00",
+"title": "LeBron James mourns his dear friend of almost two decades Warren Buffett",
+"summary": "LeBron James mourns his dear friend of almost two decades Warren Buffett AP News",
+"url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQYVF2bmRqRFFLTTl1enNrQmJzcG4xMGFZYVd0RElYWlRBd0NpNkV3YTZDQnI5c0ZJWGpLbVBKbExCd2tMRGJrSHdLNHlDNFV2MU9UVzZEQ0VKX3VfTTg1RlpiOGZMbDAzYXBNNzBHUEdhbzFoUnhOSGNYd2k2LTdVNlN3eVZtT0YwOHVoSElmUjY?oc=5",
+"link": "",
+"breaking": false
+},
+{
 "id": "rss:d779b55b7bf56074",
 "market": "가상자산",
 "source": "Decrypt",
@@ -10172,17 +10342,6 @@
 "title": "What’s at stake as Nvidia CEO Jensen Huang faces public Senate grilling on Thursday",
 "summary": "Rules around access to advanced U.S. chips have been debated for years, and Huang’s testimony could drive momentum to implement more, experts say.",
 "url": "https://www.marketwatch.com/story/whats-at-stake-as-nvidia-ceo-jensen-huang-faces-public-senate-grilling-on-thursday-fa83a16e?mod=mw_rss_topstories",
-"link": "",
-"breaking": false
-},
-{
-"id": "rss:ce975538d1eff7fe",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-02T20:23:58+00:00",
-"title": "Feds approved an Elko gold mine before Nevada finished its review. Now groups are suing.",
-"summary": "Feds approved an Elko gold mine before Nevada finished its review. Now groups are suing. AP News",
-"url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPbmYxVG5lX1BTQlppTmdCVm5yRW9CZDZxYnZkLXIyLVp5R0lZNmJHek5VN21obDk5WER1VFB1aXlPQ3VycjRRRVRPOXNtak9IeUJXMEd2eEw1cnRKaUtDd1YxeG9uN2lkUVBadm1lMDVOYXhfM2VkYVhVSUZZUl9YLWlDTVpSOXF5REhmakd3NVdYUGd5aUVua0QyTnB6TVFVT2czRHB2VUFSbVF4cXZtRF9hWQ?oc=5",
 "link": "",
 "breaking": false
 },
@@ -10216,17 +10375,6 @@
 "title": "Oil Steadies After Gain as Mideast Attacks Outweigh Glut Fears",
 "summary": "Oil Steadies After Gain as Mideast Attacks Outweigh Glut Fears Bloomberg.com",
 "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPaXVMbXRMamhPcXNrQVRlSHJjT0ZYVTJWT3FNUkQ0LURwaDFKb2lOQWxmWkRid0Yyd0JwdXFFMHgtanFSY2F0QXBIVG5WMWEtd09WU191eTZ2YVNUbVRzU0pLOW1waHQyZV8ySDRnQ0FvelVMVFhzSnp2c2NpZkd0VGxnMVVxdExhUDdoTWNBRHJBVW9mWlk0alVBWlk?oc=5",
-"link": "",
-"breaking": false
-},
-{
-"id": "rss:ada36938adf23576",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-02T20:04:33+00:00",
-"title": "Buffett was an icon on Wall Street, but kept his heart and home in Omaha, Nebraska",
-"summary": "Buffett was an icon on Wall Street, but kept his heart and home in Omaha, Nebraska AP News",
-"url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQX2l1bEx4RGdyOGxNS1hha3hmRE1pb3VoLXpCVFIyMThka1BadEZRUkVJT0Q5Qll6UWRqMnJsTWRoZjVfbWZYTGNsazRXejdVdHQ2bHZHejN4c3ZGTmJTaDExTFFNMy1GSzRmaUhlMkdRNG83MTJxR1VWbS1iQi1YV3NZQVhWS2lrcU5OU21IMTVhQ0tzeTlXUl96SVI3cEFuMGYweXFfZk9vdlN4?oc=5",
 "link": "",
 "breaking": false
 },
@@ -10305,6 +10453,28 @@
 "title": "Crypto prime broker FalconX weighs capital raise ahead of potential U.S. listing",
 "summary": "",
 "url": "https://www.coindesk.com/business/2026/12/02/crypto-prime-broker-falconx-weighs-capital-raise-ahead-of-potential-u-s-listing",
+"link": "",
+"breaking": false
+},
+{
+"id": "rss:ce975538d1eff7fe",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-02T19:47:00+00:00",
+"title": "Feds approved an Elko gold mine before Nevada finished its review. Now groups are suing.",
+"summary": "Feds approved an Elko gold mine before Nevada finished its review. Now groups are suing. AP News",
+"url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPbmYxVG5lX1BTQlppTmdCVm5yRW9CZDZxYnZkLXIyLVp5R0lZNmJHek5VN21obDk5WER1VFB1aXlPQ3VycjRRRVRPOXNtak9IeUJXMEd2eEw1cnRKaUtDd1YxeG9uN2lkUVBadm1lMDVOYXhfM2VkYVhVSUZZUl9YLWlDTVpSOXF5REhmakd3NVdYUGd5aUVua0QyTnB6TVFVT2czRHB2VUFSbVF4cXZtRF9hWQ?oc=5",
+"link": "",
+"breaking": false
+},
+{
+"id": "rss:63223e650fac8ba2",
+"market": "미국주식",
+"source": "로이터 마켓",
+"time": "2026-12-02T19:45:54+00:00",
+"title": "GM CEO Barra says she is not retiring now, Axios reports",
+"summary": "GM CEO Barra says she is not retiring now, Axios reports Reuters",
+"url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxOSUFkZktxQjM0ZjFTWUVnekZNY3VCX3N1SDZDY0U1VVZhbmRHeVQ4Rm5IUTJ6NmNTVzgxOTJMNGRieGxMd3dlOHptRy1ESVlDR0pHT29vZWJRcE1sT2hMSXlDazEyTDlIcTRSY1RVb1M3Skl2ZnBkazRGejJDdThXaUF4c1ZDSkswVFJrbklyYnFPcnQxemRQbkxsdHBjYXFPNTB1elgtS3RNT3o5VG1GSQ?oc=5",
 "link": "",
 "breaking": false
 },
@@ -10596,17 +10766,6 @@
 "title": "한신평, 롯데케미칼 신용등급 하향…\"재무부담 높은데 축소 여력 적어\"",
 "summary": "한국신용평가가 롯데케미칼의 신용등급을 하향 조정했다.석유화학 업황이 비우호적인데다 실질 재무 부담은 높은 수준을 유지하고 있는데, 회사가 중단기적으로 재무 부담을 축소할 여력이 크지 않다고 판단됐기 때문이다.한국신용평가는 지난 1일 수시평가를 통해 롯데케미칼[011170]의 신용등급을 AA-(부정적)에서 A+(안정적)으로, 정기평가를 통해 기업어음 및 단기사채 신용등급을 A1에서 A2+로 각각 하향 조정했다고 2일 밝혔다.한신평은 롯데케미칼의 본원적인 이익창출력이 저조하다고 평가했다. 회사는 올해 상반기 1천836억 원의 영업이익",
 "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4447719",
-"link": "",
-"breaking": false
-},
-{
-"id": "rss:2d1d79648c50a4f2",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-02T18:18:29+00:00",
-"title": "LeBron James mourns his dear friend of almost two decades Warren Buffett",
-"summary": "LeBron James mourns his dear friend of almost two decades Warren Buffett AP News",
-"url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQYVF2bmRqRFFLTTl1enNrQmJzcG4xMGFZYVd0RElYWlRBd0NpNkV3YTZDQnI5c0ZJWGpLbVBKbExCd2tMRGJrSHdLNHlDNFV2MU9UVzZEQ0VKX3VfTTg1RlpiOGZMbDAzYXBNNzBHUEdhbzFoUnhOSGNYd2k2LTdVNlN3eVZtT0YwOHVoSElmUjY?oc=5",
 "link": "",
 "breaking": false
 },
@@ -10938,17 +11097,6 @@
 "title": "Why GTA 6's Unofficial PC Ports Only Run Well on High-End Machines",
 "summary": "Amateur vibe coders have GTA 6 running on PC, but only on top-end rigs. Developers say real optimization could take much longer.",
 "url": "https://decrypt.co/384417/why-gta-6s-unofficial-pc-ports-only-run-well-on-high-end-machines",
-"link": "",
-"breaking": false
-},
-{
-"id": "rss:61267fca850b7812",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-02T16:29:54+00:00",
-"title": "Warren Buffett's death isn't expected to lead to big changes at Berkshire Hathaway right away",
-"summary": "Warren Buffett's death isn't expected to lead to big changes at Berkshire Hathaway right away AP News",
-"url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNcy1qMWUyZmxCaXVfYVNFemdidkJEV0d4UzJxNUhuNVlmZFhQTnpORFNsQkJMSUw2ZHo1TF84amNtREY0VnhUS21ZS0Rlc3RlcUxmSnVnaC0tbGQtTm9hWnBuaFE3Ump0c253Ym9tRFZteUxfckhISk9DOTVwbkJfaER6SGI1YWRjZlkxbm9RZWFQWHR3ckhZTjFMQ1FIdzFoVEpQdDh2NU9aZUo5MWs4c1hsWQ?oc=5",
 "link": "",
 "breaking": false
 },
@@ -11297,6 +11445,17 @@
 "url": "https://t.me/chavoonnam/39357",
 "link": "",
 "base": "국내주식",
+"breaking": false
+},
+{
+"id": "rss:142f8b827df2c011",
+"market": "미국주식",
+"source": "뉴스1 증권",
+"time": "2026-12-02T14:44:41+00:00",
+"title": "[뉴욕개장] AI 관련주 반등세 둔화 속 S&P 500·나스닥 하락 출발",
+"summary": "[뉴욕개장] AI 관련주 반등세 둔화 속 S&P 500·나스닥 하락 출발 뉴스1",
+"url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE80VU84TEJsSGFEajZZWVl3OS1YRmxTY1lVQmxic2hBX3h3ZXB2VVRVMk5XQm1VN1NCbF9vSEVQZV9nV3V4ZzNGcUZNWTRnMXdYUGNqVFpoRUE?oc=5",
+"link": "",
 "breaking": false
 },
 {
@@ -12861,9 +13020,20 @@
 "market": "미국주식",
 "source": "블룸버그 마켓",
 "time": "2026-12-02T09:26:50+00:00",
-"title": "Icy Blast and Low Wind Pressure Europe’s Energy Markets",
-"summary": "Icy Blast and Low Wind Pressure Europe’s Energy Markets Bloomberg.com",
+"title": "Icy December Blast and Low Wind Pressure Europe’s Energy Markets",
+"summary": "Icy December Blast and Low Wind Pressure Europe’s Energy Markets Bloomberg.com",
 "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNQXlheG5PbEZ0b0RBZXZWUzBBOU1CQ0JfOGJCSHM4TjB0aXZnVVV5UEpKYVRQd2xBelk3RVQyVWoyM2tvT1d3ZlVhZGhOT3lPVi1Vd2NQSkRXUURtZW1xNUZ2VXV4c1ZDV1N0RmxlMUxpTlUwTHdaUHk3ZV9RRnpRaXJMUEpNY2l3OWJra3VnVG5KNHZrWEoxeHYxbDJlSzFRQll6YmtDalhMQnBibnZUSE5icEVGUQ?oc=5",
+"link": "",
+"breaking": false
+},
+{
+"id": "rss:b26e3e018559f86b",
+"market": "가상자산",
+"source": "블룸버그 마켓",
+"time": "2026-12-02T09:26:14+00:00",
+"title": "Stocks Advance as AI Trade Revives, Bitcoin Falls: Markets Wrap",
+"summary": "Stocks Advance as AI Trade Revives, Bitcoin Falls: Markets Wrap Bloomberg.com",
+"url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPaGVtZDNhX2dKb01pcmpEOGhoalg5aUoyNGZBZDZDQUlFb3ZxdDhHS3lKc1RRNERtbS1qTjNvdEI0TnlwRFhmdHlHZUZXcGtBWDdtQ3dWbldQSHJUMVV5bWc5bnNWWkxDNmp4MXNYa1d6Q1VBNFdtNzVhREtGNW9zUXViWHNTb090eWRqWmN2MTJJRnFkQXc?oc=5",
 "link": "",
 "breaking": false
 },
