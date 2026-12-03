@@ -239,7 +239,7 @@ def main():
             if big and i >= 6:
                 break
             p = f["period"]
-            if p in c and c[p].get("acc") == f["acc"] and c[p].get("v") == 2 and c[p].get("n", 0) > 5:
+            if p in c and c[p].get("acc") == f["acc"] and c[p].get("v") == 2:
                 continue
             try:
                 agg = info_table(cik, f["acc"])
@@ -260,7 +260,9 @@ def main():
         for p in list(c):
             if p not in keep:
                 c.pop(p)
-        periods = sorted((p for p in c), reverse=True)
+        maxn = max((v.get("n", 0) for v in c.values()), default=0)
+        # 일부 기관(노르웨이 국부펀드 등)은 몇 분기를 빈 공시로 내므로 실제 보유종목이 있는 분기만 사용
+        periods = sorted((p for p in c if maxn <= 50 or c[p].get("n", 0) > 5), reverse=True)
         if not periods:
             continue
         cur, prev = c[periods[0]], (c[periods[1]] if len(periods) > 1 else None)
