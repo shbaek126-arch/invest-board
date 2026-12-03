@@ -29,6 +29,8 @@ a{color:inherit}
 .stat{font-size:12px;color:#b9b4aa;white-space:nowrap}
 .stat b{display:inline-block;width:7px;height:7px;border-radius:50%;background:#6fcf97;margin-right:6px;vertical-align:1px}
 .stat.err b{background:#ff7a5c}
+.rf{border:1px solid #3d3b37;background:transparent;color:#d8d3c9;font-size:12px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+.rf:hover{background:#2b2a27}.rf:disabled{opacity:.5;cursor:default}
 main{flex:1;display:grid;grid-template-columns:minmax(360px,36%) minmax(0,1fr);gap:14px;padding:14px max(20px,env(safe-area-inset-right,0px)) 14px max(20px,env(safe-area-inset-left,0px));overflow:hidden}
 .sheet{background:var(--sheet);border:1px solid var(--rule2);display:flex;flex-direction:column;overflow:hidden}
 .sheet header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:12px 16px 10px;border-bottom:2px solid var(--ink)}
@@ -130,7 +132,7 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
   <h1><span></span>투자 뉴스 보드</h1>
   <span class="clock" id="clock"></span>
   <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="뉴스 검색 (예: ETF, 테슬라, 업비트)" autocomplete="off"></label>
-  <span class="stat" id="stat"><b></b>불러오는 중</span>
+  <span class="stat" id="stat"><b></b>불러오는 중</span><button class="rf" id="rf" title="뉴스와 시세 지금 새로 받기">↻ 새로고침</button>
 </div>
 <main>
   <section class="sheet mkp">
@@ -345,6 +347,8 @@ $("findf").addEventListener("submit",e=>e.preventDefault());
 $("fq").addEventListener("input",()=>{limit=100;renderMkt();clearTimeout(window._ft);window._ft=setTimeout(()=>tickRelay().then(renderMkt),400)});
 $("fclr").addEventListener("click",()=>{$("fq").value="";renderMkt()});
 $("q").addEventListener("input",renderNews);
+$("rf").addEventListener("click",async()=>{const b=$("rf");b.disabled=true;b.textContent="↻ 받는 중";
+  await Promise.allSettled([loadNews(),loadSnapshots(),tickCoins(),tickGecko(),tickRelay(),tickIdx()]);renderMkt();b.disabled=false;b.textContent="↻ 새로고침"});
 function tick(){const d=new Date();$("clock").textContent=d.toLocaleDateString("ko-KR",{month:"long",day:"numeric",weekday:"short"})+" "+d.toLocaleTimeString("ko-KR",{hour12:false})}
 tick();setInterval(tick,1000);
 
