@@ -34,6 +34,7 @@ jobs:
             python collector/collect.py
             python collector/market.py || echo "시세 저장 실패 (뉴스는 계속)"
             python collector/flows.py || echo "수급 저장 실패 (뉴스는 계속)"
+            python collector/themes.py || echo "테마 수집 실패 (뉴스는 계속)"
             python collector/institutions.py || echo "기관 동향 수집 실패 (뉴스는 계속)"
             python collector/insights.py || echo "인사이트 집계 실패 (뉴스는 계속)"
             git add -A docs
