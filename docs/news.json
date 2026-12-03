@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-03T18:22:00.643576+00:00",
+"updated": "2026-12-03T18:31:50.110512+00:00",
 "sources": [
 {
 "source": "제이티의 주식뉴스",
@@ -149,8 +149,8 @@
 },
 {
 "source": "뉴스1 증권",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:news1.kr+(%EC%A6%9D%EC%8B%9C+OR+%EC%BD%94%EC%8A%A4%ED%94%BC+OR+%EC%A3%BC%EA%B0%80)+when:1d&hl=ko&gl=KR&ceid=KR:ko"
 },
 {
 "source": "머니투데이 증권",
@@ -159,8 +159,8 @@
 },
 {
 "source": "서울경제 증권",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:sedaily.com+(%EC%A6%9D%EC%8B%9C+OR+%EC%BD%94%EC%8A%A4%ED%94%BC+OR+%EC%A3%BC%EA%B0%80)+when:1d&hl=ko&gl=KR&ceid=KR"
 },
 {
 "source": "조선비즈 증권",
@@ -194,8 +194,8 @@
 },
 {
 "source": "블룸버그 마켓",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:bloomberg.com+(stocks+OR+%22Wall+Street%22+OR+Fed+OR+Nasdaq)+when:1d&hl=en-US&gl=US&ceid=US:en"
 },
 {
 "source": "WSJ 마켓",
@@ -205,7 +205,7 @@
 {
 "source": "AP 비즈니스",
 "ok": true,
-"count": 36
+"count": 40
 },
 {
 "source": "블록미디어",
@@ -245,7 +245,7 @@
 {
 "source": "블룸버그 크립토",
 "ok": true,
-"count": 24
+"count": 23
 },
 {
 "source": "로이터 크립토",
@@ -255,7 +255,7 @@
 {
 "source": "매일경제 경제",
 "ok": true,
-"count": 0
+"count": 40
 },
 {
 "source": "연합뉴스 산업",
@@ -339,6 +339,42 @@
 }
 ],
 "items": [
+{
+"id": "tg:CoinDeskGlobal/25737",
+"market": "가상자산",
+"source": "코인데스크",
+"time": "2026-12-03T18:29:38+00:00",
+"title": "CFTC proposes new protections for retail investors as it embraces prediction markets",
+"summary": "The U.S. derivatives regulator has historically only dealt with institutions but is now proposing protections for regular people's direct financial exposure.",
+"url": "https://t.me/CoinDeskGlobal/25737",
+"link": "https://www.coindesk.com/policy/2026/12/03/cftc-proposes-new-protections-for-retail-investors-as-it-embraces-prediction-markets",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "rss:2df487594b35e272",
+"market": "가상자산",
+"source": "CoinDesk",
+"time": "2026-12-03T18:27:37+00:00",
+"title": "CFTC proposes new protections for retail investors as it embraces prediction markets",
+"summary": "",
+"url": "https://www.coindesk.com/policy/2026/12/03/cftc-proposes-new-protections-for-retail-investors-as-it-embraces-prediction-markets",
+"link": "",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "tg:bloomingbit_io/45679",
+"market": "가상자산",
+"source": "블루밍비트",
+"time": "2026-12-03T18:22:27+00:00",
+"title": "❇️ 비트코인(BTC), 5만2000달러 일시 반납",
+"summary": "🔗 [블루밍비트에서 보기]",
+"url": "https://t.me/bloomingbit_io/45679",
+"link": "https://bloomingbit.io/feed/news/125839",
+"base": "가상자산",
+"breaking": false
+},
 {
 "id": "rss:7975e7e7ce9bd700",
 "market": "미국주식",
@@ -988,6 +1024,18 @@
 "breaking": false
 },
 {
+"id": "rss:8424ff291583ae49",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-03T17:18:00+00:00",
+"title": "Protesters gather in Washington as Nvidia CEO Jensen Huang testifies publicly and senators react",
+"summary": "Protesters gather in Washington as Nvidia CEO Jensen Huang testifies publicly and senators react AP News",
+"url": "https://news.google.com/rss/articles/CBMi6gFBVV95cUxQOURUam40ZDR4Nm03WHBUM1E4MG1yeldqOTdOQ21oRTNaQUs0b01BX3ZuWDhaUmdhWVhrTlN5TW0xUjhXS1pKS0xsU2hoS183M2xaTkxUNlh6emx5ZzhIaDhXcDNEM1h6X2ZHaGRnODJqR3cwVWY3bEJQMGY1c2FyOTFXdGZnemttaDZxQWIwTGNqd08zR09tMF9wdTdhcE9jZ3dhbjZNMDk3ZDR6WjJ6ZFl6NVhnRXNfeklvTVRUVEVYLXBwVDVSc0RLTnRxQWM0TVVYdkpEQjFxLThKank2ejRfaTQ0cDBRdkE?oc=5",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
 "id": "rss:24393c29749f79f0",
 "market": "미국주식",
 "source": "로이터 마켓",
@@ -1381,6 +1429,18 @@
 "url": "https://t.me/coinnesskr/240353",
 "link": "https://coinness.com/news/1177867",
 "base": "가상자산",
+"breaking": false
+},
+{
+"id": "rss:0be91c5a5c6eb6b4",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-03T16:50:00+00:00",
+"title": "Jensen Huang makes opening remarks before the senate",
+"summary": "Jensen Huang makes opening remarks before the senate AP News",
+"url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNS1BQa3pmcmpjZnpRMDlqM2NKc3ZMOE1FQlNGYk5HSThsT2QwRXotLXdDU0pHUG9YdDVRdnA4WHZ1X2k4MjdOVzJGOG4wVVBQOXhLb19aeWRyaGU5VWpFdHFXcFpqZmRudEtaczRMckt5cnBqWFZzcTBFUXV3Z3hWa1FZTEUxbk1wSDNuZjVVMFowaHFvMWJkRHJkSExET3JqZFYyQUg0YUJiQWpfZmc4?oc=5",
+"link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -3885,7 +3945,7 @@
 "source": "블룸버그 크립토",
 "time": "2026-12-03T14:39:09+00:00",
 "title": "Crypto",
-"summary": "Crypto Bloomberg",
+"summary": "Crypto Bloomberg.com",
 "url": "https://news.google.com/rss/articles/CBMiR0FVX3lxTFBqQXEyT1U5T2ItWWtBSDJGQkRHLUU2WmUyMEtGa053Mmx2TThXamxvV21abkZmQVpfMGNtdEVtNi1GXzZ6MzVR?oc=5",
 "link": "",
 "base": "가상자산",
@@ -4115,6 +4175,18 @@
 "title": "EU ministers agree to further tighten visa restrictions for Russians",
 "summary": "EU ministers agree to further tighten visa restrictions for Russians Reuters",
 "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNM3ZWN2x0cnhJZ19uTkhqMVE2cjNkdnJZbVFzVHhhRnhXemoxRzE0dFZBT0pld1RNS3J6dS1RSTEwVGluTldycnk4SndSQzhDTUNoUGY2MHFrcWx4MWtuRFdkZmIwSXA1UzExTzhwVmNIY0ZJbmNMMExWQ0hNVk1mVnpPUWNZckdJWE1NaU1vU2J1WGpXdEtrUm9lM0NsanZjZk5sTlRR?oc=5",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
+"id": "rss:3b8a0e6fc42d7fd5",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-03T14:20:00+00:00",
+"title": "Fires surge in Amazon as climate change and El Niño take their toll",
+"summary": "Fires surge in Amazon as climate change and El Niño take their toll AP News",
+"url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPeEpidktzUnZrQllCamNzUUp0bzBPVnBPaXpKblV6UWhub1NpWmJTR1NSMFlEREpPTkdTb0xvclhWbk11S0dNblVCMHR1aWdsMFBRYzhkMm1LbzlXdGJtLUdiVmQ0UFQyTEUwWkk3cWo4NGRlUGxqamh3NEQtSy1aaVZOa292RklLcUk5QTVWNG1ERFZuQnlNalpiekV6THVXYzVDNURPdWhNakdESUxvUWRWaGlmVGpNNVZFSm16ako1TEk?oc=5",
 "link": "",
 "base": "미국주식",
 "breaking": false
@@ -4737,7 +4809,7 @@
 "source": "블룸버그 크립토",
 "time": "2026-12-03T13:53:50+00:00",
 "title": "More Testimony for Huang, Bitcoin Falls on Quantum Concerns, More",
-"summary": "More Testimony for Huang, Bitcoin Falls on Quantum Concerns, More Bloomberg.com",
+"summary": "More Testimony for Huang, Bitcoin Falls on Quantum Concerns, More Bloomberg",
 "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxObzJTdTlkLWFYUTI3OFZzM2VKSFB2OXdWLWhxM3YzVzVQQlBfcTMyZVphS1YzTzluUkZTZUlFVXhueVhUWml6bVFPLS1ieWtJRWRYRWE1RGk2S1dvRDVwWnkyWnF0bThrSUtYNS1PWnFQLURWNUVYbVBibGFWRGZPZDhJR1BQZERNNjdBbGdGSWRWanNMZV9MTXZjeTdqYTVjYXVIM0ZXcE5FUDg?oc=5",
 "link": "",
 "base": "가상자산",
@@ -8581,6 +8653,18 @@
 "url": "https://t.me/habit4117/89471",
 "link": "",
 "base": "국내주식",
+"breaking": false
+},
+{
+"id": "rss:2f71bfd376d37937",
+"market": "미국주식",
+"source": "로이터 마켓",
+"time": "2026-12-03T10:09:41+00:00",
+"title": "Rupee ends choppy day flat, all eyes turn to RBI policy outcome",
+"summary": "Rupee ends choppy day flat, all eyes turn to RBI policy outcome Reuters",
+"url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOV3lpWjEwTE9rbjNpTDR6V2dhZWwzeU5CVG5NeUdRT1FRM0RoUUVsS3lxaTNmcjFoQWZxYjVPRXlubE84U3JlU1NXM2J2dWVFLXlTTXNreG1BWGNNTi1qMGhvcXBUa01yRWZ2MXZCbEpWY3pfWUZ6ejRlQ3NGcEhsZFA2cDlSZnNLcUZ1YlQ0Skl6VjIxQXJUNVg0b0tJd0tLa04tT1FnaGZqcXJJX1E?oc=5",
+"link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -13972,6 +14056,18 @@
 "breaking": false
 },
 {
+"id": "rss:4e43331ae0cd88a9",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-03T07:21:52+00:00",
+"title": "Tariffs and global trade",
+"summary": "Tariffs and global trade AP News",
+"url": "https://news.google.com/rss/articles/CBMiREFVX3lxTE4xaE5zb1c3N0hDYmpHMWNMazZZc2dRREQyQmw3MGROYzNDbUtFbFNVSXNGb0xWSHppYWM0cDZQbUNpZGhB?oc=5",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
 "id": "rss:0012c4ab489129a8",
 "market": "국제",
 "source": "연합뉴스 국제",
@@ -16022,14 +16118,14 @@
 },
 {
 "id": "rss:139220615911ca0a",
-"market": "국내주식",
-"source": "매일경제 증권",
+"market": "경제",
+"source": "매일경제 경제",
 "time": "2026-12-03T06:24:32+00:00",
 "title": "“대주주·일반주주 1주 가치 같다”…자본시장 대전환위 출범",
 "summary": "김용범 위원장 등 민간 전문가 9명 참여 증시 체질 개선·주주 중심 경영 확산 국부펀드·장기투자기관 참여 국제자문단 설치이재명 대통령에게 자본시장 개혁안을 직접 보고하는 민간 주도..",
 "url": "https://www.mk.co.kr/news/stock/12225228",
 "link": "",
-"base": "국내주식",
+"base": "경제",
 "breaking": false
 },
 {
@@ -17014,18 +17110,6 @@
 "title": "Watch Kim Jong Un’s visit to Tianjin in China",
 "summary": "Watch Kim Jong Un’s visit to Tianjin in China AP News",
 "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQVWd4SlJpR1pNSUNKeUlyZE1DMC1wbHltTFI5V3VfZWR3dzRVM0g4NmVPZk9hc1RVLVhJWWZKZ2lpUU5qeW1TU0MyOUpLejV1Vnh2U3FUdTdNc3BXVHdPYWtnQ0RVYnlpN08yZEZ5Vk4wTldGSVF4bHBjaDE2T0lGaFVjLU5FTWtjZmVaVHFwVDZ0UC1oZE4tRzhnT0ZnRGlpMVVqWQ?oc=5",
-"link": "",
-"base": "미국주식",
-"breaking": false
-},
-{
-"id": "rss:4e43331ae0cd88a9",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-03T05:50:18+00:00",
-"title": "Tariffs and global trade",
-"summary": "Tariffs and global trade AP News",
-"url": "https://news.google.com/rss/articles/CBMiREFVX3lxTE4xaE5zb1c3N0hDYmpHMWNMazZZc2dRREQyQmw3MGROYzNDbUtFbFNVSXNGb0xWSHppYWM0cDZQbUNpZGhB?oc=5",
 "link": "",
 "base": "미국주식",
 "breaking": false
@@ -18569,18 +18653,6 @@
 "breaking": false
 },
 {
-"id": "rss:a0239047cb93db4b",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-03T05:05:01+00:00",
-"title": "Oil and gas industry",
-"summary": "Oil and gas industry AP News",
-"url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5DMVNIVmJoNjF6LTg2Q3l5SVpRcC1SczZwZmxfM1kzbjVyOW1FM0FaQ0ZUVWZqTUJGdURtTklJUmVCejJoajRlTnE0TkxUUVNTS1FURlZ3?oc=5",
-"link": "",
-"base": "미국주식",
-"breaking": false
-},
-{
 "id": "rss:a154b6ff09aadf14",
 "market": "미국주식",
 "source": "AP 비즈니스",
@@ -19877,6 +19949,18 @@
 "breaking": false
 },
 {
+"id": "rss:a0239047cb93db4b",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-03T04:08:15+00:00",
+"title": "Oil and gas industry",
+"summary": "Oil and gas industry AP News",
+"url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5DMVNIVmJoNjF6LTg2Q3l5SVpRcC1SczZwZmxfM1kzbjVyOW1FM0FaQ0ZUVWZqTUJGdURtTklJUmVCejJoajRlTnE0TkxUUVNTS1FURlZ3?oc=5",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
 "id": "tg:habit4117/89430",
 "market": "국내주식",
 "source": "습관이 부자를 만든다",
@@ -20496,13 +20580,13 @@
 {
 "id": "rss:cb584f10ed6e2e5f",
 "market": "국내주식",
-"source": "매일경제 증권",
+"source": "매일경제 경제",
 "time": "2026-12-03T03:21:34+00:00",
 "title": "“매년 11만원 그냥 날릴뻔”…가입 창구 따라 평생 수수료 갈리는 ‘IRP 통장’",
 "summary": "금감원, 퇴직연금 사업자 39곳 수수료 실태 점검 온라인 개설 평균 수수료 창구보다 0.22%p 낮아 내년 전 금융사 ‘온라인 계좌전환’ 전면 도입 추진직장인들의 노후 대비 필수 ..",
 "url": "https://www.mk.co.kr/news/economy/12224993",
 "link": "",
-"base": "국내주식",
+"base": "경제",
 "breaking": false
 },
 {
@@ -21293,18 +21377,6 @@
 "summary": "(무안=연합뉴스) 농협중앙회 전남본부는 2천만원 상당의 김장 김치(10kg) 200박스와 쌀(10kg) 235포를 장흥군에 전달했다고 3일 밝혔...",
 "url": "https://www.yna.co.kr/view/AKR20261203090400054",
 "link": "",
-"breaking": false
-},
-{
-"id": "rss:2f71bfd376d37937",
-"market": "미국주식",
-"source": "로이터 마켓",
-"time": "2026-12-03T02:34:00+00:00",
-"title": "Rupee ends choppy day flat, all eyes turn to RBI policy outcome",
-"summary": "Rupee ends choppy day flat, all eyes turn to RBI policy outcome Reuters",
-"url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOV3lpWjEwTE9rbjNpTDR6V2dhZWwzeU5CVG5NeUdRT1FRM0RoUUVsS3lxaTNmcjFoQWZxYjVPRXlubE84U3JlU1NXM2J2dWVFLXlTTXNreG1BWGNNTi1qMGhvcXBUa01yRWZ2MXZCbEpWY3pfWUZ6ejRlQ3NGcEhsZFA2cDlSZnNLcUZ1YlQ0Skl6VjIxQXJUNVg0b0tJd0tLa04tT1FnaGZqcXJJX1E?oc=5",
-"link": "",
-"base": "미국주식",
 "breaking": false
 },
 {
@@ -24387,18 +24459,6 @@
 "breaking": false
 },
 {
-"id": "tg:jthotissue/64360",
-"market": "국내주식",
-"source": "제이티의 주식뉴스",
-"time": "2026-12-03T00:31:22+00:00",
-"title": "📌 한화시스템(시가총액: 12조 7,143억) #A272210",
-"summary": "📁 단일판매ㆍ공급계약체결 2026.12.03 09:25:59 (현재가 : 67,600원, +8.68%) 계약상대 : 해남희망에너지(주) 계약내용 : ( 공사수주 ) 해남 신재생복합단지 태양광발전사업 설계·조달·시공 공급지역 : 대한민국 계약금액 : 1,500억 계약시작 : 2026-12-02 계약종료 : 2028-12-30 계약기간 : 2년 1개월 매출대비 : 4.09% 기간감안 : 1.95% 공시링크: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203800125 종목공시 : https://www.awakeplus.co.kr/disclosure/272210",
-"url": "https://t.me/jthotissue/64360",
-"link": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203800125",
-"base": "국내주식",
-"breaking": false
-},
-{
 "id": "rss:95aca696d94434a3",
 "market": "문화·생활",
 "source": "동아일보 문화",
@@ -24411,30 +24471,6 @@
 "breaking": false
 },
 {
-"id": "rss:166b131753448e95",
-"market": "국내주식",
-"source": "조선비즈 증권",
-"time": "2026-12-03T00:30:00+00:00",
-"title": "[특징주] 지투지바이오, 경영권 확보 위한 공개매수에… 메타바이오메드 ‘上’",
-"summary": "[특징주] 지투지바이오, 경영권 확보 위한 공개매수에… 메타바이오메드 ‘上’ Chosunbiz",
-"url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxQRDlkaHZxZGdmNHRobGtMRDQ0QzlsTzZnWjZzNEp4SktBa01NUjhMOFctb3M2SndFS3RwaHRlb1BURmEtRmxQS2dMR3puZjVYSUp5OE05cXk1d1VBOC1yVWFCMWlzSTFobXFpTVFfZzV0eGw2eHRSS2R1OWpVTVJtaEswUkI5UlZHSlcxQ2w1OWctNUdZSjNmYkxYaWbSAZwBQVVfeXFMUEQ5ZGh2cWRnZjR0aGxrTEQ0NEM5bE82Z1o2czRKeEpLQWtNTVI4TDhXLW9zNkp3RUt0cGh0ZW9QVEZhLUZsUEtnTEd6bmY1WElKeThNOXF5NXdVQTgtclVhQjFpc0kxaG1xaU1RX2c1dHhsNnh0UktkdTlqVU1SbWhLMFJCOVJWR0pXMUNsNTlnLTVHWUozZmJMWGlm?oc=5",
-"link": "",
-"base": "국내주식",
-"breaking": false
-},
-{
-"id": "rss:f259901ad86d86b5",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-03T00:30:00+00:00",
-"title": "Clashes between Hezbollah supporters and Lebanon security forces erupt for second day in Beirut",
-"summary": "Clashes between Hezbollah supporters and Lebanon security forces erupt for second day in Beirut AP News",
-"url": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxNcl96azBTZ3ZoSXNZQnNkNGxuRzQ0dk85QmxNYW5uTTBJbVJwVnk3eXZnME0zeFVDZ3ladjROeDVKd0lhTWxWc19GQUxJU1RaNUFIM012SzVhOHdBMUYwSW9oajBlYW94TWY4TmVJSGdaaUlSSW5xN0Y1a0pldDJ0QUdVbU1iWVNZZVBYZV9MX0l3MFVfWFE0bEVkVTBvb3RJVlliVmc5SFctQ3oxVEZDVVJ0ckU4bXgwVnZpMVNuc2VqODVTaXBCRlRxZEkxbm1xaW5oZFBJc0xPQ3BPVS1zcHNRR24xeF9J?oc=5",
-"link": "",
-"base": "미국주식",
-"breaking": false
-},
-{
 "id": "rss:7a3f8fc7bbbb6c92",
 "market": "문화·생활",
 "source": "연합뉴스 건강",
@@ -24444,30 +24480,6 @@
 "url": "https://www.yna.co.kr/view/AKR20261203049200062",
 "link": "",
 "base": "문화·생활",
-"breaking": false
-},
-{
-"id": "rss:c929cae8812aad5a",
-"market": "국내주식",
-"source": "뉴스1 증권",
-"time": "2026-12-03T00:29:07+00:00",
-"title": "키움증권 \"LS일렉트릭, 데이터센터 수혜 가장 강력…목표가 19만원 개시\"",
-"summary": "키움증권 \"LS일렉트릭, 데이터센터 수혜 가장 강력…목표가 19만원 개시\" 뉴스1",
-"url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE14R3F6Ukstdm5VanJuek83VmplTEx0Q2xHd2VpRzA1WnI5cldidDZEamI2SUZTSWVzanZuX09BRXNjSXBhQmVoQ2R3SEpOZFBscnFyVzkxUW9LR2M?oc=5",
-"link": "",
-"base": "국내주식",
-"breaking": false
-},
-{
-"id": "rss:c5af5fa8be1c4a76",
-"market": "국내주식",
-"source": "매일경제 증권",
-"time": "2026-12-03T00:28:55+00:00",
-"title": "청문회서 궁지 몰린 젠슨황…트럼프 ‘구원 카드’로 뒤집기?",
-"summary": "나라 살림이 825조 원으로 확정됐습니다. 여야가 2년 연속 법정 시한을 지켜 합의했다는 정치 소식만 보면 솔직히 남의 얘기처럼 들립니다. 그런데 825조 원은 올해보다 97조 원..",
-"url": "https://www.mk.co.kr/news/stock/12224785",
-"link": "",
-"base": "국내주식",
 "breaking": false
 },
 {
@@ -24708,6 +24720,18 @@
 "url": "https://www.mk.co.kr/news/realestate/12224719",
 "link": "",
 "base": "부동산",
+"breaking": false
+},
+{
+"id": "rss:42bcfd4588319903",
+"market": "경제",
+"source": "매일경제 경제",
+"time": "2026-12-03T00:03:11+00:00",
+"title": "“연말 일본여행이나 가볼까”…10만엔 환전 82만원대 ‘19년 만에 최저’",
+"summary": "원화 실질가치 급등, 엔화는 ‘바닥’ “연말 일본 여행객 환전 부담 줄어”엔화 약세가 지속하면서 일본 여행을 계획하는 국내 소비자들이 늘고 있다. 올해 하반기 들어 원화의 실질 가..",
+"url": "https://www.mk.co.kr/news/economy/12224716",
+"link": "",
+"base": "경제",
 "breaking": false
 },
 {
@@ -25584,30 +25608,6 @@
 "url": "https://www.sedaily.com/article/20121866",
 "link": "",
 "base": "부동산",
-"breaking": false
-},
-{
-"id": "rss:2c2cb27ce9dfe6cf",
-"market": "문화·생활",
-"source": "동아일보 문화",
-"time": "2026-12-02T06:29:00+00:00",
-"title": "연말 유령-렛잇고 엘사-해밀턴이 온다…뮤지컬 대전, 신 스틸러는?",
-"summary": "세계에서 1억6000만 명이 관람한 ‘오페라의 유령’, 미국 공연계 최고 권위의 토니상을 11개 부문에서 휩쓴 ‘해밀턴’, 국내에서만 180만 명 넘는 관객을 끌어모은 ‘시카고’….국내외에서 흥행력을 검증받은 블록버스터 뮤지컬(Blockbuster Musical)이 올해 연말연시에 한국 무대에서 맞붙는다. 두터운 팬층을 지닌 스타 배우들은 물론 신예들도 주",
-"url": "https://www.donga.com/news/Culture/article/all/20261202/135129519/1",
-"link": "",
-"base": "문화·생활",
-"breaking": false
-},
-{
-"id": "rss:32b06211b943307a",
-"market": "문화·생활",
-"source": "동아일보 문화",
-"time": "2026-12-02T06:26:00+00:00",
-"title": "CJ푸드빌, 신규 브랜드 ‘커먼이츠’ 론칭…웰니스 라이트밀 시장 공략",
-"summary": "CJ푸드빌이 건강과 맛, 간편함을 갖춘 신규 외식 브랜드를 선보이며 ‘라이트밀(건강 간편식)’ 시장 공략에 나선다.CJ푸드빌은 3일 서울 강남역 인근에 ‘커먼이츠’ 1호점을 개장한다고 2일 밝혔다. 커먼이츠는 ‘평범한 날에도 더 나은 식사’라는 의미를 담은 것으로, 바쁜 현대인들에게 맛과 영양, 포만감을 동시에 담은 건강한 일상식을 제안한다.메뉴는 고객의 ",
-"url": "https://www.donga.com/news/Economy/article/all/20261202/135129919/1",
-"link": "",
-"base": "문화·생활",
 "breaking": false
 }
 ]
