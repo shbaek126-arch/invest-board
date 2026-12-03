@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-03T11:21:48.347906+00:00",
+"updated": "2026-12-03T11:31:40.768986+00:00",
 "sources": [
 {
 "source": "제이티의 주식뉴스",
@@ -154,13 +154,13 @@
 },
 {
 "source": "머니투데이 증권",
-"ok": true,
-"count": 1
+"ok": false,
+"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:news.mt.co.kr+(%EC%A6%9D%EC%8B%9C+OR+%EC%BD%94%EC%8A%A4%ED%94%BC+OR+%EC%A3%BC%EA%B0%80)+when:1d&hl=ko&gl=KR&ceid="
 },
 {
 "source": "서울경제 증권",
-"ok": false,
-"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:sedaily.com+(%EC%A6%9D%EC%8B%9C+OR+%EC%BD%94%EC%8A%A4%ED%94%BC+OR+%EC%A3%BC%EA%B0%80)+when:1d&hl=ko&gl=KR&ceid=KR"
+"ok": true,
+"count": 40
 },
 {
 "source": "조선비즈 증권",
@@ -194,8 +194,8 @@
 },
 {
 "source": "블룸버그 마켓",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:bloomberg.com+(stocks+OR+%22Wall+Street%22+OR+Fed+OR+Nasdaq)+when:1d&hl=en-US&gl=US&ceid=US:en"
 },
 {
 "source": "WSJ 마켓",
@@ -339,6 +339,114 @@
 }
 ],
 "items": [
+{
+"id": "tg:coinnesskr/240272",
+"market": "가상자산",
+"source": "코인니스",
+"time": "2026-12-03T11:30:22+00:00",
+"title": "[트럼프미디어, 보유 BTC 담보로 블록체인닷컴서 $2억 대출]",
+"summary": "트럼프 대통령의 소셜미디어 플랫폼 트루스소셜 운영사 트럼프미디어앤드테크놀로지그룹(나스닥: DJT)이 보유 비트코인을 블록체인닷컴에 담보로 제공하고 2억 달러를 대출받았다고 미국 증권거래위원회(SEC)에 제출한 공시를 통해 밝혔다. 대출 금리는 연 8.15%이며, 최초 담보인정비율(LTV)은 74%다. 공시에 따르면 트럼프미디어는 해당 비트코인의 소유권을 블록체인닷컴에 이전했으며, 블록체인닷컴은 관련 자산에 대한 UCC-1 금융명세서를 제출했다. 앞서 트럼프미디어는 신규 BTC 담보 대출과 보유 현금 및 일부 암호화폐 매각을 통해 2028년 5월 만기 예정이었던 8억8,350만 달러 규모의 무이표 선순위 담보부 전환사채를 전액 재매입했다고 밝힌 바 있다.",
+"url": "https://t.me/coinnesskr/240272",
+"link": "https://coinness.com/news/1177786",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "tg:coinnesskr/240271",
+"market": "가상자산",
+"source": "코인니스",
+"time": "2026-12-03T11:30:17+00:00",
+"title": "[OKX 창업자 \"블록체인 업계, 양자컴퓨터 위협 대비 서둘러야\"]",
+"summary": "암호화폐 거래소 OKX 창업자 쉬밍싱(Star Xu)이 블록체인 업계에 양자내성암호(PQC) 전환을 서두를 것을 촉구했다. 그는 X를 통해 \"블록체인은 암호화 기술에 근본적으로 의존하는 만큼 양자컴퓨터가 실제 보안 위협이 되기 전에 업계가 선제적으로 대응해야 한다. 블록체인 재단과 커뮤니티는 양자내성암호 전환 로드맵을 수립하고 양자내성 서명 알고리즘이 네트워크 성능, 확장성, 탈중앙화에 미치는 영향을 평가해야 한다. 기존 지갑과 주소, 자산, 특히 공개키가 노출된 자산을 안전하게 이전할 방안을 마련하고 프로토콜 업그레이드를 미리 테스트하고 적용해야 한다\"고 설명했다.",
+"url": "https://t.me/coinnesskr/240271",
+"link": "https://coinness.com/news/1177785",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "rss:90981cdfedf95195",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-03T11:29:58+00:00",
+"title": "Berkshire Hathaway, Inc.",
+"summary": "Berkshire Hathaway, Inc. AP News",
+"url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFBGZ202SkQ3eWFkZmljZU00N2ZmajBwblYyNjZzZ0tBVHdGNFBvNFU3MUpCWVJsRkdybVBPODVYdW8xQXpkbGhrYzdmcWtqQ0dUYk9zcXhXSGM?oc=5",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
+"id": "rss:1fd3425105c4bb66",
+"market": "가상자산",
+"source": "Decrypt",
+"time": "2026-12-03T11:28:20+00:00",
+"title": "Ethereum's Vitalik Buterin Criticizes 'Vagueposting' Over AI Threats to Cryptography",
+"summary": "The Ethereum co-founder said researchers should publish their findings openly, or at least say which algorithms are affected.",
+"url": "https://decrypt.co/384466/vitalik-buterin-criticizes-vagueposting-over-ai-threats-to-cryptography",
+"link": "",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "rss:8861d5d072c02ea2",
+"market": "사회",
+"source": "연합뉴스 사회",
+"time": "2026-12-03T11:26:27+00:00",
+"title": "'AI커닝' 세무사시험 수석 구속영장 기각…\"증거인멸 우려 적어\"(종합)",
+"summary": "(서울=연합뉴스) 전재훈 기자 = 인공지능(AI)을 이용해 세무사 시험에서 부정행위를 저질렀다고 자수한 수석 합격자 한모(34)씨에 대한 구속영...",
+"url": "https://www.yna.co.kr/view/AKR20261203051351004",
+"link": "",
+"base": "사회",
+"breaking": false
+},
+{
+"id": "rss:c46137622ff853f2",
+"market": "사회",
+"source": "동아일보 사회",
+"time": "2026-12-03T11:24:21+00:00",
+"title": "‘AI 커닝’ 세무사 수석 구속 면해…“증거 인멸·도망 염려 없어”",
+"summary": "세무사 시험에서 인공지능(AI)을 활용해 부정행위를 저질렀다고 자수한 수석 합격자가 구속을 면했다.서울중앙지법 이종록 영장전담 부장판사는 3일 오전 10시부터 위계에 의한 공무집행방해 등 혐의를 받는 한 모 씨(34)에 대한 구속 전 피의자 심문(영장실질심사)을 진행한 후 “피의자가 수사에 임하는 태도와 현재까지 확보된 증거 자료 등에 비춰 증거를 인멸하거",
+"url": "https://www.donga.com/news/Society/article/all/20261203/135140532/1",
+"link": "",
+"base": "사회",
+"breaking": false
+},
+{
+"id": "tg:coinnesskr/240270",
+"market": "가상자산",
+"source": "코인니스",
+"time": "2026-12-03T11:24:12+00:00",
+"title": "[바이낸스 CEO \"BTC·ETH, 지금의 양자컴퓨터로는 해킹 안돼\"]",
+"summary": "바이낸스 공동 최고경영자(CEO) 리차드 텅(Richard Teng)이 X를 통해 \"여러분의 암호화폐는 안전하다. 지금의 양자컴퓨터로는 비트코인(BTC)이나 이더리움(ETH)을 해킹할 수 없다\"고 말했다. 이어 그는 \"양자컴퓨터는 지금 당장 블록체인 네트워크에 즉각적인 위협이 될 수 없지만, 미리 대비하는 것은 올바른 선택\"이라고 덧붙였다.",
+"url": "https://t.me/coinnesskr/240270",
+"link": "https://coinness.com/news/1177784",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "tg:chavoonnam/39393",
+"market": "국내주식",
+"source": "차분남",
+"time": "2026-12-03T11:22:52+00:00",
+"title": "구원투수 등판",
+"summary": "",
+"url": "https://t.me/chavoonnam/39393",
+"link": "",
+"base": "국내주식",
+"breaking": false
+},
+{
+"id": "tg:xvgwhitedog2/92214",
+"market": "가상자산",
+"source": "하양이아빠",
+"time": "2026-12-03T11:20:53+00:00",
+"title": "스트레티지 -25조 손실 중",
+"summary": "",
+"url": "https://t.me/xvgwhitedog2/92214",
+"link": "",
+"base": "가상자산",
+"breaking": false
+},
 {
 "id": "tg:xvgwhitedog2/92213",
 "market": "가상자산",
@@ -560,7 +668,7 @@
 "market": "국내주식",
 "source": "습관이 부자를 만든다",
 "time": "2026-12-03T11:09:53+00:00",
-"title": "L 진짜 다 성함 말씀드리고 싶은데 주식 한 주라도 사세요^^ 따뜻한 마음 너무 감사합니다. ㅜ 근데 힘들 때 지켜주세요 ㅋ '보험'",
+"title": "L 진짜 다 성함 말씀드리고 싶은데 100개씩 보내시는 분들 주식 한 주라도 사세요^^ 따뜻한 마음 너무 감사합니다. ㅜ 근데 힘들 때 지켜주세요 ㅋ '보험'",
 "summary": "",
 "url": "https://t.me/habit4117/89475",
 "link": "",
@@ -940,6 +1048,18 @@
 "breaking": false
 },
 {
+"id": "rss:c85cf6bf42980c70",
+"market": "가상자산",
+"source": "블룸버그 크립토",
+"time": "2026-12-03T10:53:07+00:00",
+"title": "Bitcoin Falls Toward $56,000 as Crypto Remains Under Pressure",
+"summary": "Bitcoin Falls Toward $56,000 as Crypto Remains Under Pressure Bloomberg.com",
+"url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQZTNKZnNHcVlvSjRhQkNPSWpQSzRlQTlkNlQ2enpJRW5mcXNXRnNjdVBoaHA1ME9mMG8wcVVmd05abXlPeEoyRnFBN0VfNjNMZ3hVTzhabFAtdXF4T1Z4T2xUWXZsUnlScm5EXzVyRjZrSHpRWXljZGtHd2tDMTJFNXRNX0tkaTNubWppUGZjN3AzaENqLWtFakJfaXZ0ZmxidnlDZ1k5NGQwdUZtaFc2RA?oc=5",
+"link": "",
+"base": "가상자산",
+"breaking": false
+},
+{
 "id": "tg:coinnesskr/240262",
 "market": "가상자산",
 "source": "코인니스",
@@ -1124,22 +1244,11 @@
 "market": "사회",
 "source": "동아일보 사회",
 "time": "2026-12-03T10:41:00+00:00",
-"title": "대법, 김건희 ‘매관매직’ 징역 5년 확정…총 형량 9년으로",
+"title": "대법, 김건희 ‘매관매직’ 징역 5년 확정…형량 총 9년으로",
 "summary": "12·3 비상계엄이 선포된 지 2년이 된 3일 대법원이 윤석열 전 대통령의 부인 김건희 여사가 각종 청탁을 대가로 금품을 수수한 이른바 ‘매관매직’ 혐의에 대해 징역 5년을 확정했다. 지난달 도이치모터스 주가조작, 통일교 금품 수수 등 이른바 ‘3대 의혹’에 대해 징역 4년이 확정돼 김 여사의 형량은 총 9년으로 늘어났다. 현재까지 정해진 수감 기간은 20",
 "url": "https://www.donga.com/news/Society/article/all/20261203/135137921/1",
 "link": "",
 "base": "사회",
-"breaking": false
-},
-{
-"id": "rss:90981cdfedf95195",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-03T10:40:42+00:00",
-"title": "Berkshire Hathaway, Inc.",
-"summary": "Berkshire Hathaway, Inc. AP News",
-"url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFBGZ202SkQ3eWFkZmljZU00N2ZmajBwblYyNjZzZ0tBVHdGNFBvNFU3MUpCWVJsRkdybVBPODVYdW8xQXpkbGhrYzdmcWtqQ0dUYk9zcXhXSGM?oc=5",
-"link": "",
 "breaking": false
 },
 {
@@ -1715,18 +1824,6 @@
 "summary": "BTC가 바이낸스 USDT 마켓 기준 지난 5분간 1.90% 상승했다. 현재 BTC는 53,433.89 달러에 거래되고 있다.",
 "url": "https://t.me/coinnesskr/240252",
 "link": "https://coinness.com/news/1177766",
-"base": "가상자산",
-"breaking": false
-},
-{
-"id": "rss:c85cf6bf42980c70",
-"market": "가상자산",
-"source": "블룸버그 크립토",
-"time": "2026-12-03T10:01:59+00:00",
-"title": "Bitcoin Falls Toward $56,000 as Crypto Remains Under Pressure",
-"summary": "Bitcoin Falls Toward $56,000 as Crypto Remains Under Pressure Bloomberg.com",
-"url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQZTNKZnNHcVlvSjRhQkNPSWpQSzRlQTlkNlQ2enpJRW5mcXNXRnNjdVBoaHA1ME9mMG8wcVVmd05abXlPeEoyRnFBN0VfNjNMZ3hVTzhabFAtdXF4T1Z4T2xUWXZsUnlScm5EXzVyRjZrSHpRWXljZGtHd2tDMTJFNXRNX0tkaTNubWppUGZjN3AzaENqLWtFakJfaXZ0ZmxidnlDZ1k5NGQwdUZtaFc2RA?oc=5",
-"link": "",
 "base": "가상자산",
 "breaking": false
 },
@@ -4357,14 +4454,14 @@
 },
 {
 "id": "rss:3882776748bb9b30",
-"market": "사회",
-"source": "연합뉴스 사회",
+"market": "경제",
+"source": "연합뉴스 산업",
 "time": "2026-12-03T08:31:43+00:00",
 "title": "전남광주 농어촌기본소득 시범사업 8개군 추가 선정 '전국 최다'",
 "summary": "(전남광주=연합뉴스) 박철홍 기자 = 전남광주통합특별시가 정부의 농어촌 기본소득 시범사업 공모에서 전국 최다 선정 성과를 거두면서 기본소득 정책...",
 "url": "https://www.yna.co.kr/view/AKR20261203176400054",
 "link": "",
-"base": "사회",
+"base": "경제",
 "breaking": false
 },
 {
@@ -19442,18 +19539,6 @@
 "breaking": false
 },
 {
-"id": "rss:a0239047cb93db4b",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-02T23:06:51+00:00",
-"title": "Oil and gas industry",
-"summary": "Oil and gas industry AP News",
-"url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5DMVNIVmJoNjF6LTg2Q3l5SVpRcC1SczZwZmxfM1kzbjVyOW1FM0FaQ0ZUVWZqTUJGdURtTklJUmVCejJoajRlTnE0TkxUUVNTS1FURlZ3?oc=5",
-"link": "",
-"base": "미국주식",
-"breaking": false
-},
-{
 "id": "tg:coinnesskr/240171",
 "market": "가상자산",
 "source": "코인니스",
@@ -19860,18 +19945,6 @@
 "breaking": false
 },
 {
-"id": "rss:4e43331ae0cd88a9",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-02T22:44:04+00:00",
-"title": "Tariffs and global trade",
-"summary": "Tariffs and global trade AP News",
-"url": "https://news.google.com/rss/articles/CBMiREFVX3lxTE4xaE5zb1c3N0hDYmpHMWNMazZZc2dRREQyQmw3MGROYzNDbUtFbFNVSXNGb0xWSHppYWM0cDZQbUNpZGhB?oc=5",
-"link": "",
-"base": "미국주식",
-"breaking": false
-},
-{
 "id": "tg:bio_shinhan/4965",
 "market": "국내주식",
 "source": "신한 제약/바이오",
@@ -20140,6 +20213,18 @@
 "breaking": false
 },
 {
+"id": "rss:4e43331ae0cd88a9",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-02T22:14:12+00:00",
+"title": "Tariffs and global trade",
+"summary": "Tariffs and global trade AP News",
+"url": "https://news.google.com/rss/articles/CBMiREFVX3lxTE4xaE5zb1c3N0hDYmpHMWNMazZZc2dRREQyQmw3MGROYzNDbUtFbFNVSXNGb0xWSHppYWM0cDZQbUNpZGhB?oc=5",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
 "id": "tg:coinnesskr/240162",
 "market": "가상자산",
 "source": "코인니스",
@@ -20184,6 +20269,18 @@
 "url": "https://www.donga.com/news/Inter/article/all/20261203/135134406/2",
 "link": "",
 "base": "국제",
+"breaking": false
+},
+{
+"id": "rss:a0239047cb93db4b",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-02T22:05:03+00:00",
+"title": "Oil and gas industry",
+"summary": "Oil and gas industry AP News",
+"url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5DMVNIVmJoNjF6LTg2Q3l5SVpRcC1SczZwZmxfM1kzbjVyOW1FM0FaQ0ZUVWZqTUJGdURtTklJUmVCejJoajRlTnE0TkxUUVNTS1FURlZ3?oc=5",
+"link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -24430,72 +24527,6 @@
 "title": "Yigitoglu leads No. 19 Indiana against Western Illinois after 20-point showing",
 "summary": "Yigitoglu leads No. 19 Indiana against Western Illinois after 20-point showing AP News",
 "url": "https://news.google.com/rss/articles/CBMi7wFBVV95cUxOZlo4NHNacW5mdndZcHRDZjY2ZFk1VFVlWFd4enh3LXRoRGk0T1dCVEI3SFQ2ay1vS2x4aXRxdVZQWUJxMW9XbUlsYlNUSldfbHBlVXVmMG1vZnZRbDlOS2ZJVlZMdGVURXJkbFVaazhpN3JlcUFVTDlPRGoyMDZUbGIyQWhEc3pTOTZ2QV9aNjZsSlJlaVE3UDVJQkdTZ0N2UU01aEotU3duUXpnenN3WXVxdDduckdQcW05RFZlTXRZbW5TSnVYWVVUaElYNjJfb3R5U0J6bS1VWF85MEFMaEd6dW5nQnljRDk3bTdtNA?oc=5",
-"link": "",
-"breaking": false
-},
-{
-"id": "rss:f5fd165ec52033b6",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-02T09:42:00+00:00",
-"title": "Taylor leads Arkansas State against Missouri State",
-"summary": "Taylor leads Arkansas State against Missouri State AP News",
-"url": "https://news.google.com/rss/articles/CBMi9AFBVV95cUxOSmpfbE1leFBpazIxeFVsQ1Nkazl4SFo5UERMc3Q1YXpBTWJiOXJhQ3h4cGVKSG5qNDNEWFZLVk4td1BlTTZaSHhYdldpaXdOcjdSTkduY1hJc2luMUdEYWdPWjFsdHVCR01NNGdCUTVxZUtUZUZvcXVhZWphYnVUeTdYWjdELVFwQjE3WkRvY2R6bThSZnExLWhLWTdiUFdEQzk3MjNpTjdnYkswcmZIdi1DenRXelFXajEzd2xWYndKYmJTeU1vNFZOX2cydTdmZk01Yk84TnVUazBWYnVfWmc2SHVFbG9Ud2t5N3p6S1JvS1cz?oc=5",
-"link": "",
-"breaking": false
-},
-{
-"id": "rss:42c3ce12e398d215",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-02T09:42:00+00:00",
-"title": "Charleston (SC) visits Charlotte after Tillery’s 31-point game",
-"summary": "Charleston (SC) visits Charlotte after Tillery’s 31-point game AP News",
-"url": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxNcVBMOUVDQ2JLaXY3WVN5d2o0VV9EZWJpQUtpSG1JcDRTYXFaNmluNXZQX1V5b2s2cjBpZXpCcE1rdWt3LURYZEY1R1hHNlM4dFlsRjdZN0s0VmpXakF1cnRHMHltelA4R0YybTBRUWNndXBOU3ZoZXlVR3RjUEkxVWY5dlkxT1ROQ2lhcmxxRFRiNlFuLThTWmVaaWFiNlhQb3pfWExTQkZsRUxLQmZvcEZkQXRKa3lPY2tLOC1ILThxTnE2WTJ3dzlIYzlDMllSaVhlMDlsQk9fQnFVdVN3dw?oc=5",
-"link": "",
-"breaking": false
-},
-{
-"id": "rss:9b8f3419e614e1c8",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-02T09:42:00+00:00",
-"title": "Long Beach State hosts Utah Valley following Hawkins’ 20-point performance",
-"summary": "Long Beach State hosts Utah Valley following Hawkins’ 20-point performance AP News",
-"url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxPeDYtdEQ4VWZ5MGFla2pRZkhKNm5fVEEwaDczby1aekhiWnRhRXhoWW4zTFBqWjNseXYzUlpUZ1REREdjcnFQa3BnT3dYd1ViREMxbXVveUxmLWt4YjlTWmdOMVA0bDMxQWhtTmQ2T2lSeWF6WExwTjlBanJaYlZLOUxfS29LeXI4OXVEY1RGUUUyWEJDM29PeXJiNUZ5SkVLNzl2MDY2T0dsenEtQ25FUkRvY1JEQW13Tk95Wm4wMDQ3TkR2OFFnUWdNdm51TnQ3dWpnZENkdW5mS1Rad2g0TWtHanBwd05lWmxB?oc=5",
-"link": "",
-"breaking": false
-},
-{
-"id": "rss:f5b7cec232ae319d",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-02T09:42:00+00:00",
-"title": "Allen leads Illinois State against Eastern Illinois after 20-point game",
-"summary": "Allen leads Illinois State against Eastern Illinois after 20-point game AP News",
-"url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxPN2pRbGJFQ0l2b2NNbi1iMnptdk9NSTBiNE5JamhmR0NzbkpqTG9fdnhwR0VVN3dWcUoyODB4czNFcFl2cFl3dmQzYTBiN2JkZHNwM25xRmVjai13Rnh1Zi1iSjUxMGczSkNhaGtjTlpSbkFLWGhvU1VvTVNLWm11cllfSXkzT0ZCQ05jUVZVS0VUZzV3Z1BOUXRpeUtMTWpJLV9BTm5hMl85ZVJ6XzVuem92NjYzblBNOGlZN0tYRzZYb0ZuUzZtZjZBX1k4YmIwRmJmOGZ1X3lPUHhNV1Y2ckdubWV4Zw?oc=5",
-"link": "",
-"breaking": false
-},
-{
-"id": "rss:4bef233c87422d68",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-02T09:42:00+00:00",
-"title": "Texas A&M hosts Stanford following Price’s 22-point game",
-"summary": "Texas A&M hosts Stanford following Price’s 22-point game AP News",
-"url": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxPdlRLVDBkY0JVWkpETk9Ud0pabUtjcVBOMWgwM0wxODBvV2IzZHJPamJweWo2X3hpR2VzQWxoZjc5eDhibVRpVzc3WExVaDBybHBOQVFnQ1lqYVNOTnpBSGthZzRINFZyT0JHUGtjcjY0SURsc2xpWmgwdUVkN1dyNlBKeGFXLXdMQUxvb1ZxbGV2b3FHeTFYTi05WkJoNEJDLXp4X1RKb3lrNHlwY0hSQWh2eUc4aGFZdTdZNmlpX1hCelhDd1NaWVpkTkhWSUJCdzdrWGFDRVBzMUdPajcxNzlHbkc?oc=5",
-"link": "",
-"breaking": false
-},
-{
-"id": "rss:2b83e7e1949e5a1d",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-02T09:42:00+00:00",
-"title": "Harvard visits New Hampshire following Zan’s 22-point outing",
-"summary": "Harvard visits New Hampshire following Zan’s 22-point outing AP News",
-"url": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxOWDNnV2tUODU0eWZkY2t2R0NpZVZvcDF2bUFuUmdVNjg4dG5jVkNlNU01UW1tRVVHUnNlMUpRUlZkMzFYckRnMmVKOFFhWVZWOEtGcGNPM1U2cXVfNUkwRWlkeEhPVUR1dWJjTExKUWZ5RUhNc0VGS1hVZ1VqcExaU2tvOC1NYUtORFBTb1VBTFR2cGVVNU1tWlRoWkk1NzlQLTJ1Z1Q1bVNjV0ZTY1JLa0d3TEUweEVvcHFLVTVOaEdOLU9Xb0ZhU2ZTZ09sTkFmeU1TX25qUQ?oc=5",
 "link": "",
 "breaking": false
 },
