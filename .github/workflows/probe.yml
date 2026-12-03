@@ -6,26 +6,14 @@ jobs:
     steps:
       - run: |
           python3 - <<'PY'
-          import json, urllib.request
-          def g(u,data=None,ref=None):
-              h={"User-Agent":"Mozilla/5.0","Content-Type":"application/json"}
-              if ref:h["Referer"]=ref
-              try:
-                  r=urllib.request.urlopen(urllib.request.Request(u,data=data,headers=h),timeout=25); return r.status, r.read().decode("utf-8","replace")
-              except Exception as e: return "ERR", str(e)
-          tests=[("https://api.xrpscan.com/api/v1/names/well-known",None),
-                 ("https://api.xrpscan.com/api/v1/account/rLNaPoKeeBjZe2qs6x52yVPZpZ8td4dc6w",None),
-                 ("https://api.xrpscan.com/api/v1/metrics",None),
-                 ("https://api.xrpscan.com/api/v1/richlist",None),
-                 ("https://xrplcluster.com/",json.dumps({"method":"account_info","params":[{"account":"rLNaPoKeeBjZe2qs6x52yVPZpZ8td4dc6w","ledger_index":"validated"}]}).encode()),
-                 ("https://s1.ripple.com:51234/",json.dumps({"method":"server_info","params":[{}]}).encode()),
-                 ("https://api.upbit.com/v1/candles/days?market=KRW-XRP&count=3",None),
-                 ("https://api.coingecko.com/api/v3/coins/ripple/market_chart?vs_currency=usd&days=365&interval=daily",None),
-                 ("https://farside.co.uk/xrp/",None),
-                 ("https://api.binance.com/api/v3/klines?symbol=XRPUSDT&interval=1d&limit=3",None),
-                 ("https://www.okx.com/api/v5/market/history-candles?instId=XRP-USDT&bar=1D&limit=3",None),
-                 ("https://api.coinbase.com/api/v3/brokerage/market/products/XRP-USD/candles?granularity=ONE_DAY",None),
-                 ("https://api.exchange.coinbase.com/products/XRP-USD/candles?granularity=86400",None)]
-          for u,d in tests:
-              st,t=g(u,d); print("=====",u,st,len(t)); print(t[:700])
+          import json, urllib.request, collections, re
+          d=json.load(urllib.request.urlopen(urllib.request.Request("https://api.xrpscan.com/api/v1/names/well-known",headers={"User-Agent":"Mozilla/5.0"}),timeout=30))
+          print("TOTAL",len(d), "keys", sorted({k for x in d for k in x}))
+          c=collections.Counter(x["name"] for x in d)
+          print("DISTINCT",len(c))
+          print("TOP", c.most_common(120))
+          rx=re.compile(r"binance|upbit|bithumb|coinbase|kraken|bitstamp|bitso|okx|okex|bybit|bitget|uphold|bitfinex|coinone|korbit|huobi|htx|gate|kucoin|crypto\.com|gemini|sbi|bitbank|robinhood|ripple|bitpanda|mexc|poloniex|bittrex|bitvavo|btc markets|independent reserve|coinspot|wazirx|coincheck|bitflyer|gmo|zaif|bitpoint|indodax|coins\.ph|luno|valr|ripio|mercado|bitkub|coinhako|upbit", re.I)
+          sel=collections.Counter(x["name"] for x in d if rx.search(x["name"]))
+          print("SEL", sel.most_common())
+          print("DESC sample", [ (x["name"],x.get("desc")) for x in d if "Ripple" in x["name"]][:40])
           PY
