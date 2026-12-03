@@ -1,0 +1,33 @@
+name: probe
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          python3 - <<'PY'
+          import json, urllib.request
+          def g(u,ref="https://m.stock.naver.com/"):
+              try:
+                  r=urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":"Mozilla/5.0","Referer":ref}),timeout=20); return r.read().decode("utf-8","replace")
+              except Exception as e: return "ERR "+str(e)
+          for u in ["https://stock.naver.com/api/domestic/market/trendDeposit/chart?startDate=20251201&endDate=20261203",
+                    "https://stock.naver.com/api/domestic/market/trendDeposit/chart?startDate=20250601&endDate=20251201",
+                    "https://stock.naver.com/api/domestic/market/trendDeposit/chart?startDate=20251201&endDate=20261203&pageSize=300"]:
+              t=g(u,"https://stock.naver.com/")
+              try: d=json.loads(t); print("DEP",len(d),d[0]["bizdate"],d[-1]["bizdate"])
+              except Exception: print("DEP?",t[:200])
+          for p in (1,2):
+              t=g(f"https://finance.daum.net/api/investor/KOSPI/days?page={p}&perPage=130&details=true","https://finance.daum.net/")
+              try: d=json.loads(t)["data"]; print("DAUM",p,len(d),d[0]["date"],d[-1]["date"])
+              except Exception: print("DAUM?",t[:200])
+          t=g("https://finance.daum.net/api/investor/KOSPI/days?page=1&perPage=300&details=true","https://finance.daum.net/")
+          try: d=json.loads(t)["data"]; print("DAUM300",len(d))
+          except Exception: print("DAUM300?",t[:200])
+          for u in ["https://api.stock.naver.com/chart/domestic/item/005930/day?startDateTime=202512010000&endDateTime=202612032359",
+                    "https://m.stock.naver.com/api/stock/005930/price?pageSize=60&page=1",
+                    "https://fchart.stock.naver.com/sise.nhn?symbol=005930&timeframe=day&count=260&requestType=0",
+                    "https://api.stock.naver.com/chart/domestic/item/005930?periodType=dayCandle",
+                    "https://m.stock.naver.com/api/stocks/marketValue/KOSPI?page=1&pageSize=2"]:
+              t=g(u); print("==",u,len(t)); print(t[:500]); print(t[-200:])
+          PY
