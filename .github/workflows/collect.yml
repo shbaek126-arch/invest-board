@@ -31,7 +31,8 @@ jobs:
           for i in 1 2 3; do
             git fetch -q origin main && git reset -q --hard origin/main
             python collector/collect.py
-            git add docs/news.json
+            python collector/market.py || echo "시세 저장 실패 (뉴스는 계속)"
+            git add docs/news.json docs/market
             git diff --cached --quiet && exit 0
             git commit -q -m "뉴스 업데이트"
             git push -q origin HEAD:main && exit 0
