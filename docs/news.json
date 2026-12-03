@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-03T08:21:26.793532+00:00",
+"updated": "2026-12-03T08:31:21.795497+00:00",
 "sources": [
 {
 "source": "제이티의 주식뉴스",
@@ -149,13 +149,13 @@
 },
 {
 "source": "뉴스1 증권",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:news1.kr+(%EC%A6%9D%EC%8B%9C+OR+%EC%BD%94%EC%8A%A4%ED%94%BC+OR+%EC%A3%BC%EA%B0%80)+when:1d&hl=ko&gl=KR&ceid=KR:ko"
 },
 {
 "source": "머니투데이 증권",
-"ok": true,
-"count": 1
+"ok": false,
+"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:news.mt.co.kr+(%EC%A6%9D%EC%8B%9C+OR+%EC%BD%94%EC%8A%A4%ED%94%BC+OR+%EC%A3%BC%EA%B0%80)+when:1d&hl=ko&gl=KR&ceid="
 },
 {
 "source": "서울경제 증권",
@@ -244,8 +244,8 @@
 },
 {
 "source": "블룸버그 크립토",
-"ok": true,
-"count": 5
+"ok": false,
+"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:bloomberg.com+(intitle:crypto+OR+intitle:bitcoin+OR+intitle:stablecoin+OR+intitle:ether+OR+intitle:tokens)+when:1"
 },
 {
 "source": "로이터 크립토",
@@ -255,6 +255,63 @@
 ],
 "items": [
 {
+"id": "rss:280f58c09be89938",
+"market": "국내주식",
+"source": "연합인포맥스",
+"time": "2026-12-03T08:35:06+00:00",
+"title": "123% 폭증한 지역화폐 예산…IBK證 \"코나아이 영업익 최소 2배\"",
+"summary": "내년도 지역화폐 예산이 올해보다 123% 늘어나면서 지역화폐 운영사 코나아이의 영업이익이 최소 두 배 이상 증가할 것이라는 전망이 나왔다.IBK투자증권은 3일 보고서에서 지역화폐 예산 확대의 최대 수혜주로 코나아이를 지목했다.국회는 전날 내년도 지역사랑상품권 국비 지원 예산을 당초 정부안인 1조4천500억원에서 2조5천600억원으로 1조1천100억원 증액했다. 올해 예산 1조1천500억원과 비교하면 123% 증가한 규모다.지역화폐 예산 증가는 실제 결제시장 확대로 이어진다. 예산이 상품권 발행액 자체가 아니라 할인 혜택을 지원하는",
+"url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4447776",
+"link": "",
+"breaking": false
+},
+{
+"id": "rss:4ff425e0c7a209b8",
+"market": "가상자산",
+"source": "블록미디어",
+"time": "2026-12-03T08:30:43+00:00",
+"title": "디지털자산 시장, 비트코인 급락에도 올해 178억달러 유치⋯예측시장 선두",
+"summary": "[블록미디어 양원모 기자] 올해 비트코인(BTC) 가격이 큰 폭으로 하락했음에도 글로벌 디지털자산 업계가 178억달러(약 23조5494억원)의 투자금을 유치한 것으로 나타났다. 투자 건수는 두 자릿수 감소율을 기록했지만 예측시장과 스테이블코인, 인공지능(AI) 등 일부 분야에 대규모 자금이 집중됐다. 3일(현지시각) DWF랩에 따르면 올해 1월1일부터 11월19일까지 디지털자산 업계의 비공개 시장 자금 조달 규모는 178억달러로 전년 동기 대비 7% 감소했다. 투자 유치 건수는 [...]",
+"url": "https://www.blockmedia.co.kr/archives/1173805?utm_source=general&utm_medium=rss",
+"link": "",
+"breaking": false
+},
+{
+"id": "rss:aaf143b393ad1ca1",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-03T08:30:38+00:00",
+"title": "Warren Buffett",
+"summary": "Warren Buffett AP News",
+"url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE5lLTVZMEk4N0FaTFBhSTZIckJvV2lXaU9lVDhBQ05IeTRCVllUSUd6SDl0cTctYi01NU1nWjVqYVN3RzAtajhWRmRPRG54dw?oc=5",
+"link": "",
+"breaking": false
+},
+{
+"id": "tg:coinnesskr/240232",
+"market": "가상자산",
+"source": "코인니스",
+"time": "2026-12-03T08:29:45+00:00",
+"title": "[자오창펑 “다음 BTC 상승은 인플레이션이 견인할 것”]",
+"summary": "코인텔레그래프에 따르면 바이낸스 창업자 자오창펑(CZ)은 아랍에미리트 아부다비에서 열린 디지털자산 및 AI 분야 행사인 ‘프루프 오브 토크(Proof of Talk)’에 참석해 인플레이션이 비트코인(BTC)의 다음 상승을 이끌 주요 촉매가 될 수 있다고 말했다.",
+"url": "https://t.me/coinnesskr/240232",
+"link": "https://coinness.com/news/1177745",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "tg:coinnesskr/240231",
+"market": "가상자산",
+"source": "코인니스",
+"time": "2026-12-03T08:29:30+00:00",
+"title": "[익명 고래, 팔콘엑스·바이낸스에 $2.53억 BTC 입금]",
+"summary": "익명 고래 주소(bc1q7g로 시작)가 방금 전 암호화폐 프라임 브로커리지 팔콘엑스(FalconX)와 바이낸스에 총 4501 BTC(2억5280만 달러)를 입금했다고 룩온체인이 전했다. 통상 거래소 입금은 매도 목적으로 해석된다.",
+"url": "https://t.me/coinnesskr/240231",
+"link": "https://coinness.com/news/1177744",
+"base": "가상자산",
+"breaking": false
+},
+{
 "id": "rss:1b4cba9d737d743d",
 "market": "국내주식",
 "source": "연합인포맥스",
@@ -262,6 +319,39 @@
 "title": "200억 부당이득 사건 연루 성호전자는 어디…1년새 주가 66배 급등",
 "summary": "미공개 인수·합병(M&A) 정보를 이용한 200억원대 부당이득 사건에 연루된 성호전자는 1년도 채 안 돼 주가가 66배 넘게 치솟은 코스닥 상장사다.성호전자 주가는 지난해 4월 9일 장중 895원에서 올해 3월 11일 5만9천600원까지 약 66.6배 상승했다. 불과 11개월 만에 6천559% 급등한 셈이다.그러나 지난 7월 30일 장중 1만1천790원까지 밀리며 최고가 대비 80.2% 하락했다. 지난 2일에도 미공개정보 이용 사건에 연루됐다는 소식에 15.31% 급락한 2만1천850원에 거래를 마쳤다.주가는 지난해 12월 인공지",
 "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4447772",
+"link": "",
+"breaking": false
+},
+{
+"id": "rss:90981cdfedf95195",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-03T08:25:43+00:00",
+"title": "Berkshire Hathaway, Inc.",
+"summary": "Berkshire Hathaway, Inc. AP News",
+"url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFBGZ202SkQ3eWFkZmljZU00N2ZmajBwblYyNjZzZ0tBVHdGNFBvNFU3MUpCWVJsRkdybVBPODVYdW8xQXpkbGhrYzdmcWtqQ0dUYk9zcXhXSGM?oc=5",
+"link": "",
+"breaking": false
+},
+{
+"id": "rss:e746d61f797218ea",
+"market": "국내주식",
+"source": "연합뉴스 경제",
+"time": "2026-12-03T08:24:33+00:00",
+"title": "KB·하나 이어 신한도 은행장 교체…'변화·혁신'에 무게(종합2보)",
+"summary": "(서울=연합뉴스) 한지훈 기자 = 차기 신한은행장에 김정남(58) 신한펀드파트너스 사장이 내정됐다.",
+"url": "https://www.yna.co.kr/view/AKR20261203167451002",
+"link": "",
+"breaking": false
+},
+{
+"id": "rss:8b474195909006f5",
+"market": "미국주식",
+"source": "연합인포맥스 해외",
+"time": "2026-12-03T08:24:31+00:00",
+"title": "'롯데 3세' 신유열, 사장 승진 후 롯데지주 주식 7억원치 매입",
+"summary": "신유열 롯데지주 사장이 롯데지주 주식 약 7억 원어치를 추가 매입했다. 사장 승진 이후 처음으로 개인자금을 투입해 주식을 사들였다.3일 금융감독원 전자공시시스템에 따르면 신 사장은 전날과 이날까지 이틀에 걸쳐 롯데지주 보통주 총 3만1천745주를 장내 매수했다.지난 2일 2만주를 주당 2만2천237원에, 이날엔 1만1천745주를 주당 2만2천398원에 샀다.두 차례 매입 금액을 합산하면 약 7억800만 원이다.이번 주식 매입으로 신 사장의 롯데지주 보유 주식은 기존 3만4천490주에서 6만6천235주로 늘었다. 지분율은 0.04%",
+"url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4447949",
 "link": "",
 "breaking": false
 },
@@ -287,28 +377,6 @@
 "url": "https://t.me/fourgachi/26343",
 "link": "",
 "base": "미국주식",
-"breaking": false
-},
-{
-"id": "rss:aaf143b393ad1ca1",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-03T08:20:00+00:00",
-"title": "Warren Buffett",
-"summary": "Warren Buffett AP News",
-"url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE5lLTVZMEk4N0FaTFBhSTZIckJvV2lXaU9lVDhBQ05IeTRCVllUSUd6SDl0cTctYi01NU1nWjVqYVN3RzAtajhWRmRPRG54dw?oc=5",
-"link": "",
-"breaking": false
-},
-{
-"id": "rss:90981cdfedf95195",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-03T08:20:00+00:00",
-"title": "Berkshire Hathaway, Inc.",
-"summary": "Berkshire Hathaway, Inc. AP News",
-"url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFBGZ202SkQ3eWFkZmljZU00N2ZmajBwblYyNjZzZ0tBVHdGNFBvNFU3MUpCWVJsRkdybVBPODVYdW8xQXpkbGhrYzdmcWtqQ0dUYk9zcXhXSGM?oc=5",
-"link": "",
 "breaking": false
 },
 {
@@ -419,6 +487,28 @@
 "breaking": false
 },
 {
+"id": "rss:bd05efc17a344e25",
+"market": "국내주식",
+"source": "연합뉴스 경제",
+"time": "2026-12-03T08:18:38+00:00",
+"title": "중기부, '모두의 창업' 정보 유출 업체 퇴출…1년간 참여 제한",
+"summary": "(서울=연합뉴스) 이상서 기자 = 중소벤처기업부가 '모두의 창업' 2차 프로젝트에서 개인정보 유출 사고를 낸 인공지능(AI) 솔루션 공급기업 아...",
+"url": "https://www.yna.co.kr/view/AKR20261203174000030",
+"link": "",
+"breaking": false
+},
+{
+"id": "rss:f444a21067260ea8",
+"market": "국내주식",
+"source": "연합뉴스 경제",
+"time": "2026-12-03T08:18:33+00:00",
+"title": "경남대, 창원국가산단 입주기업과 채용 연계형 현장실습 확대",
+"summary": "(창원=연합뉴스) 박영민 기자 = 경남대학교가 창원국가산업단지 입주기업과 협력해 재학생 현장실습을 채용으로 연계하는 사업을 확대한다.",
+"url": "https://www.yna.co.kr/view/AKR20261203175000052",
+"link": "",
+"breaking": false
+},
+{
 "id": "rss:704901cbe9875e1d",
 "market": "국내주식",
 "source": "연합인포맥스",
@@ -426,6 +516,39 @@
 "title": "유안타證 \"증권사 4Q 순익 컨센서스 44% 하회 전망…상승장 대비해야\"",
 "summary": "주요 증권사들의 4분기 실적이 시장 예상치를 크게 밑돌 것이라는 전망이 나왔다.국고채 입찰 담합 과징금과 거래대금 부진, 미래에셋증권의 해외 투자자산 평가손실이 한꺼번에 반영될 것이라는 분석이다.우도형 유안타증권 연구원은 3일 보고서에서 \"4분기 커버리지 증권사 합산 지배주주순이익은 컨센서스를 43.8% 하회할 것으로 전망된다\"고 밝혔다.삼성증권·미래에셋증권·NH투자증권·한국금융지주·키움증권 등 5개 증권사의 4분기 합산 지배주주순이익 추정치는 7천380억원이다.컨센서스였던 1조3천130억원에 크게 못 미치는 수준이다. 전년 동기",
 "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4447765",
+"link": "",
+"breaking": false
+},
+{
+"id": "rss:364b3749d6647d4f",
+"market": "국내주식",
+"source": "연합인포맥스",
+"time": "2026-12-03T08:18:06+00:00",
+"title": "하나증권, 각자대표 체제로…관리대표 정영균·WM 박재현 내정(상보)",
+"summary": "하나증권이 사업 부문별 전문성 제고와 책임경영 강화를 위해 각자대표 체제로 전환한다.투자은행(IB)과 경영관리는 내부 인사에게 맡기고, 자산관리(WM) 부문을 이끌 후보로는 한국투자증권 출신 인사를 발탁했다.하나금융지주는 3일 개최된 그룹임원후보추천위원회에서 하나증권의 신임 관리대표이사 사장 후보로 정영균 현 하나증권 부사장을, WM대표이사 사장 후보로 박재현 전 한국투자증권 전무를 각각 추천했다고 밝혔다.이번 인사에 따라 하나증권은 기존 단일 대표 체제에서 벗어나 '관리대표'와 'WM대표'가 각자 맡은 영역을 책임지는 투톱 체제",
+"url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4447948",
+"link": "",
+"breaking": false
+},
+{
+"id": "rss:563a6c9ada6c51ba",
+"market": "국내주식",
+"source": "연합뉴스 경제",
+"time": "2026-12-03T08:17:22+00:00",
+"title": "영월군, 지방소멸대응기금 2년 연속 최우수…120억원 확보",
+"summary": "(영월=연합뉴스) 이재현 기자 = 강원 영월군이 지방소멸대응기금 투자계획 평가에서 2년 연속 최고 등급을 받아 120억원의 기금을 확보했다.",
+"url": "https://www.yna.co.kr/view/AKR20261203174300062",
+"link": "",
+"breaking": false
+},
+{
+"id": "rss:bbc4c40d77e19520",
+"market": "국내주식",
+"source": "연합뉴스 경제",
+"time": "2026-12-03T08:16:57+00:00",
+"title": "식약처 내년 예산 8천850억원…AI도입·식의약 안전강화 투자",
+"summary": "(서울=연합뉴스) 신선미 기자 = 식품의약품안전처는 내년도 예산이 올해보다 6.4% 증가한 8천850억원으로 확정됐다고 3일 밝혔다.",
+"url": "https://www.yna.co.kr/view/AKR20261203170900017",
 "link": "",
 "breaking": false
 },
@@ -451,6 +574,17 @@
 "url": "https://t.me/enjoymyhobby/98827",
 "link": "",
 "base": "가상자산",
+"breaking": false
+},
+{
+"id": "rss:373da78befc46503",
+"market": "국내주식",
+"source": "연합인포맥스",
+"time": "2026-12-03T08:15:30+00:00",
+"title": "신한투자증권, 정상혁·이선훈 각자대표 체제로",
+"summary": "신한투자증권이 각자대표 체제로 전환한다. 이선훈 현 사장이 연임하고 정상혁 신한은행장이 신한투자증권으로 옮겨오면서다.3일 신한금융지주는 자회사최고경영자후보추천위원회(자경위)를 열고 정 행장을 신한투자증권 미래사업총괄 대표로 추천했다.정 행장은 2년간 자본시장 경쟁력 강화 임무를 받았다.특히 은행의 고객 기반과 증권의 자본시장 역량을 연계해 더 고도화된 금융서비스를 제공하고, 그룹 관점의 시너지를 확대하는 과제를 맡게 됐다.은행장의 계열 증권사 대표 이동은 이례적이다.당초 그룹 부회장으로의 승진 가능성이 거론됐던 정 행장을 증권사",
+"url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4447947",
+"link": "",
 "breaking": false
 },
 {
@@ -488,6 +622,17 @@
 "link": "https://coinness.com/news/1177741",
 "base": "가상자산",
 "breaking": false
+},
+{
+"id": "rss:285db3a635643f0a",
+"market": "국내주식",
+"source": "조선비즈 증권",
+"time": "2026-12-03T08:11:00+00:00",
+"title": "우리은행, 서울 세계청년대회 은행권 단독 파트너로…참가자 환전·결제 지원",
+"summary": "우리은행, 서울 세계청년대회 은행권 단독 파트너로…참가자 환전·결제 지원 Chosunbiz",
+"url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQbHUxU05nUnhvNEZPQ3pzWVZXUTVPQ1BiZUowOXJMemp2UWxaUTMwZ0ZuX1BzN3p2NThNTE5lS2k4enpjYXFDZ1JyZzdJbnVJMXZXZV9oZl9OT01JVlR1a0htSWRDODNoNUdvczJzY0lDNVJFMVJLd1dCU1ZSQ3oxWTgwbUdVbmZv0gGcAUFVX3lxTFA1SDhKLXR3bHQ3ZDVHNV9wb2g1WmY5cXN0ZDBIS0FmYjg4MmxiTU5wdkdWdGliQVc0NDJvQ0w4UVlIWlRVLXR0emtNWGpmX0dGU2lfTjEzVTVaMTRJY19wWTB6NUFMSWFKMmxKbmN0MXpPRFEzRjNJbFJUWnVOcHVyT0pFVmlMTUdLakU4WUZfTlQ4cDlNOVB2QlF2Rw?oc=5",
+"link": "",
+"breaking": true
 },
 {
 "id": "rss:0a4627307008e3a9",
@@ -2336,7 +2481,7 @@
 {
 "id": "rss:c85cf6bf42980c70",
 "market": "가상자산",
-"source": "블룸버그 크립토",
+"source": "블룸버그 마켓",
 "time": "2026-12-03T06:45:00+00:00",
 "title": "Bitcoin Falls Toward $56,000 as Crypto Remains Under Pressure",
 "summary": "Bitcoin Falls Toward $56,000 as Crypto Remains Under Pressure Bloomberg.com",
@@ -5133,17 +5278,6 @@
 "title": "JP모건운용 \"반도체 이례적 이익률 지속 어려워…AI 성장세는 견조\"",
 "summary": "JP모건운용 \"반도체 이례적 이익률 지속 어려워…AI 성장세는 견조\" 뉴스1",
 "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTFBaWWRrSDliaUJPYTBRLTNGNVdRVUdCSkJBZ29PN01rREF5Y3lyUGtKYXJ5WGs3R3ZRWkZCZGpPcnJ4QWp4ZFdILWhWQm5IeG9QZ0FUQWxwR2ZQOXdqcVpr?oc=5",
-"link": "",
-"breaking": false
-},
-{
-"id": "rss:ada36938adf23576",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-03T04:45:00+00:00",
-"title": "Buffett was an icon on Wall Street, but kept his heart and home in Omaha, Nebraska",
-"summary": "Buffett was an icon on Wall Street, but kept his heart and home in Omaha, Nebraska AP News",
-"url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQX2l1bEx4RGdyOGxNS1hha3hmRE1pb3VoLXpCVFIyMThka1BadEZRUkVJT0Q5Qll6UWRqMnJsTWRoZjVfbWZYTGNsazRXejdVdHQ2bHZHejN4c3ZGTmJTaDExTFFNMy1GSzRmaUhlMkdRNG83MTJxR1VWbS1iQi1YV3NZQVhWS2lrcU5OU21IMTVhQ0tzeTlXUl96SVI3cEFuMGYweXFfZk9vdlN4?oc=5",
 "link": "",
 "breaking": false
 },
@@ -9995,17 +10129,6 @@
 "breaking": false
 },
 {
-"id": "rss:280f58c09be89938",
-"market": "국내주식",
-"source": "연합인포맥스",
-"time": "2026-12-02T23:35:06+00:00",
-"title": "123% 폭증한 지역화폐 예산…IBK證 \"코나아이 영업익 최소 2배\"",
-"summary": "내년도 지역화폐 예산이 올해보다 123% 늘어나면서 지역화폐 운영사 코나아이의 영업이익이 최소 두 배 이상 증가할 것이라는 전망이 나왔다.IBK투자증권은 3일 보고서에서 지역화폐 예산 확대의 최대 수혜주로 코나아이를 지목했다.국회는 전날 내년도 지역사랑상품권 국비 지원 예산을 당초 정부안인 1조4천500억원에서 2조5천600억원으로 1조1천100억원 증액했다. 올해 예산 1조1천500억원과 비교하면 123% 증가한 규모다.지역화폐 예산 증가는 실제 결제시장 확대로 이어진다. 예산이 상품권 발행액 자체가 아니라 할인 혜택을 지원하는",
-"url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4447776",
-"link": "",
-"breaking": false
-},
-{
 "id": "tg:insidertracking/70812",
 "market": "미국주식",
 "source": "미국 주식 인사이더",
@@ -11105,7 +11228,7 @@
 {
 "id": "rss:6a767008ac36fb97",
 "market": "가상자산",
-"source": "블룸버그 크립토",
+"source": "블룸버그 마켓",
 "time": "2026-12-02T21:40:01+00:00",
 "title": "Bitcoin Swings Around $60,000 as AI Trade Falters",
 "summary": "Bitcoin Swings Around $60,000 as AI Trade Falters Bloomberg.com",
@@ -11661,6 +11784,17 @@
 "breaking": false
 },
 {
+"id": "rss:ada36938adf23576",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-02T20:04:33+00:00",
+"title": "Buffett was an icon on Wall Street, but kept his heart and home in Omaha, Nebraska",
+"summary": "Buffett was an icon on Wall Street, but kept his heart and home in Omaha, Nebraska AP News",
+"url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQX2l1bEx4RGdyOGxNS1hha3hmRE1pb3VoLXpCVFIyMThka1BadEZRUkVJT0Q5Qll6UWRqMnJsTWRoZjVfbWZYTGNsazRXejdVdHQ2bHZHejN4c3ZGTmJTaDExTFFNMy1GSzRmaUhlMkdRNG83MTJxR1VWbS1iQi1YV3NZQVhWS2lrcU5OU21IMTVhQ0tzeTlXUl96SVI3cEFuMGYweXFfZk9vdlN4?oc=5",
+"link": "",
+"breaking": false
+},
+{
 "id": "rss:80277a56e09d02f8",
 "market": "국내주식",
 "source": "매일경제 증권",
@@ -11679,17 +11813,6 @@
 "title": "[로터리] 개인투자자의 AI 활용법",
 "summary": "[로터리] 개인투자자의 AI 활용법 서울경제",
 "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE5SeDF6dU5vLUphcUQ0cFhyc21qLVV4UTFXMkZJd0JsNE5NWDZ4bDRMQkp5eGo4S1BCeG9MUGoxRVpQNFFFV1RhWkJuOXlhNmhZNVHSAVNBVV95cUxQRldXV3g0NFNVS0tFUWF6MGxFUVB5c3NjNUJPZHlIXzRJQnR2bGtGUmR6aWVfMmM1cnJHbFFYTVF6UmlMUmNlVmU5a1NBdzJPdG1JYw?oc=5",
-"link": "",
-"breaking": false
-},
-{
-"id": "rss:4e43331ae0cd88a9",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-02T19:58:01+00:00",
-"title": "Tariffs and global trade",
-"summary": "Tariffs and global trade AP News",
-"url": "https://news.google.com/rss/articles/CBMiREFVX3lxTE4xaE5zb1c3N0hDYmpHMWNMazZZc2dRREQyQmw3MGROYzNDbUtFbFNVSXNGb0xWSHppYWM0cDZQbUNpZGhB?oc=5",
 "link": "",
 "breaking": false
 },
@@ -11986,6 +12109,28 @@
 "breaking": false
 },
 {
+"id": "rss:4e43331ae0cd88a9",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-02T19:00:10+00:00",
+"title": "Tariffs and global trade",
+"summary": "Tariffs and global trade AP News",
+"url": "https://news.google.com/rss/articles/CBMiREFVX3lxTE4xaE5zb1c3N0hDYmpHMWNMazZZc2dRREQyQmw3MGROYzNDbUtFbFNVSXNGb0xWSHppYWM0cDZQbUNpZGhB?oc=5",
+"link": "",
+"breaking": false
+},
+{
+"id": "rss:2d1d79648c50a4f2",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-02T18:53:44+00:00",
+"title": "LeBron James mourns his dear friend of almost two decades Warren Buffett",
+"summary": "LeBron James mourns his dear friend of almost two decades Warren Buffett AP News",
+"url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQYVF2bmRqRFFLTTl1enNrQmJzcG4xMGFZYVd0RElYWlRBd0NpNkV3YTZDQnI5c0ZJWGpLbVBKbExCd2tMRGJrSHdLNHlDNFV2MU9UVzZEQ0VKX3VfTTg1RlpiOGZMbDAzYXBNNzBHUEdhbzFoUnhOSGNYd2k2LTdVNlN3eVZtT0YwOHVoSElmUjY?oc=5",
+"link": "",
+"breaking": false
+},
+{
 "id": "rss:d3e2de282a7d611c",
 "market": "미국주식",
 "source": "로이터 마켓",
@@ -12030,17 +12175,6 @@
 "breaking": false
 },
 {
-"id": "rss:35ec8b227a6e6b1f",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-02T18:29:53+00:00",
-"title": "In his words: Warren Buffett’s advice on investing, wealth and giving back",
-"summary": "In his words: Warren Buffett’s advice on investing, wealth and giving back AP News",
-"url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQSUdzUVRlUHYwa3lJbmhPYmZmOWk3R3p5Q3Fyd0szM0VpcjhUVE9vYjZzUFZoQmMtZ2prT2RfckcwYjZQMURTNHRxTkVvWjdFd05LYTNjNl9TX3ZaOV9rUHVnOVFmUE1LdXl2SGxfUUdJYktZNEZnNFpMMTBOVEJkNU9NTjF6cWFV?oc=5",
-"link": "",
-"breaking": false
-},
-{
 "id": "rss:bb7429378920cd0b",
 "market": "미국주식",
 "source": "로이터 마켓",
@@ -12081,17 +12215,6 @@
 "title": "한신평, 롯데케미칼 신용등급 하향…\"재무부담 높은데 축소 여력 적어\"",
 "summary": "한국신용평가가 롯데케미칼의 신용등급을 하향 조정했다.석유화학 업황이 비우호적인데다 실질 재무 부담은 높은 수준을 유지하고 있는데, 회사가 중단기적으로 재무 부담을 축소할 여력이 크지 않다고 판단됐기 때문이다.한국신용평가는 지난 1일 수시평가를 통해 롯데케미칼[011170]의 신용등급을 AA-(부정적)에서 A+(안정적)으로, 정기평가를 통해 기업어음 및 단기사채 신용등급을 A1에서 A2+로 각각 하향 조정했다고 2일 밝혔다.한신평은 롯데케미칼의 본원적인 이익창출력이 저조하다고 평가했다. 회사는 올해 상반기 1천836억 원의 영업이익",
 "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4447719",
-"link": "",
-"breaking": false
-},
-{
-"id": "rss:2d1d79648c50a4f2",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-02T18:18:29+00:00",
-"title": "LeBron James mourns his dear friend of almost two decades Warren Buffett",
-"summary": "LeBron James mourns his dear friend of almost two decades Warren Buffett AP News",
-"url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQYVF2bmRqRFFLTTl1enNrQmJzcG4xMGFZYVd0RElYWlRBd0NpNkV3YTZDQnI5c0ZJWGpLbVBKbExCd2tMRGJrSHdLNHlDNFV2MU9UVzZEQ0VKX3VfTTg1RlpiOGZMbDAzYXBNNzBHUEdhbzFoUnhOSGNYd2k2LTdVNlN3eVZtT0YwOHVoSElmUjY?oc=5",
 "link": "",
 "breaking": false
 },
@@ -12158,6 +12281,17 @@
 "title": "Canadian dollar hits six-day high as investors raise BoC rate hike bets",
 "summary": "Canadian dollar hits six-day high as investors raise BoC rate hike bets Reuters",
 "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNbzZUYm41ellOaWRuQ1pubDVRSkE5TGhGSnRKNnpXbm04VzJiMGFxcFk5T3p1azlmY1I4NFRkcVI0UnozX0MxT1lEdlZzMF96VnV2SjVGUkl4UndLdTRFVV9CSkdweHVHOEtjVGdTVGZMU2tmZC01akhPbGxHLU1Jem5pbUZiNGtjMF9RU09YVWpmRUMxTnhncl8zWDFORHl3cVBOQllLUG8tdi1tcy00YmRiaDl3UQ?oc=5",
+"link": "",
+"breaking": false
+},
+{
+"id": "rss:35ec8b227a6e6b1f",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-02T18:03:00+00:00",
+"title": "In his words: Warren Buffett’s advice on investing, wealth and giving back",
+"summary": "In his words: Warren Buffett’s advice on investing, wealth and giving back AP News",
+"url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQSUdzUVRlUHYwa3lJbmhPYmZmOWk3R3p5Q3Fyd0szM0VpcjhUVE9vYjZzUFZoQmMtZ2prT2RfckcwYjZQMURTNHRxTkVvWjdFd05LYTNjNl9TX3ZaOV9rUHVnOVFmUE1LdXl2SGxfUUdJYktZNEZnNFpMMTBOVEJkNU9NTjF6cWFV?oc=5",
 "link": "",
 "breaking": false
 },
@@ -17146,140 +17280,6 @@
 "url": "https://t.me/CoinDeskGlobal/25700",
 "link": "https://www.coindesk.com/business/2026/12/01/wlfi-surges-as-trump-backed-world-liberty-financial-cuts-ties-with-dolomite-lending-pool",
 "base": "가상자산",
-"breaking": false
-},
-{
-"id": "rss:631322d501fbe4ea",
-"market": "가상자산",
-"source": "CoinDesk",
-"time": "2026-12-01T16:50:53+00:00",
-"title": "WLFI surges as Trump-backed World Liberty Financial cuts ties with Dolomite lending pool",
-"summary": "",
-"url": "https://www.coindesk.com/business/2026/12/01/wlfi-surges-as-trump-backed-world-liberty-financial-cuts-ties-with-dolomite-lending-pool",
-"link": "",
-"breaking": false
-},
-{
-"id": "rss:b89ae161509de0ef",
-"market": "가상자산",
-"source": "Decrypt",
-"time": "2026-12-01T16:23:36+00:00",
-"title": "Inside The Community Racing to Port GTA 6 to PC",
-"summary": "Welcome to Whiplash: the 100,000-member server racing to get GTA 6 running on PC, where the memes never stop.",
-"url": "https://decrypt.co/384292/inside-the-community-racing-to-port-gta6-to-pc",
-"link": "",
-"breaking": false
-},
-{
-"id": "rss:464a70bd45a8d19d",
-"market": "가상자산",
-"source": "CoinDesk",
-"time": "2026-12-01T16:17:59+00:00",
-"title": "Binance executive handled funds linked to drug traffickers after $4.3 billion U.S. settlement: Report",
-"summary": "",
-"url": "https://www.coindesk.com/policy/2026/12/01/binance-executive-handled-funds-linked-to-drug-traffickers-after-usd4-3-billion-u-s-settlement",
-"link": "",
-"breaking": false
-},
-{
-"id": "rss:17cd7c70e316049d",
-"market": "가상자산",
-"source": "CoinDesk",
-"time": "2026-12-01T15:38:03+00:00",
-"title": "Nvidia’s Huang pushes back on China spy concerns ahead of closed-door Congress meeting",
-"summary": "",
-"url": "https://www.coindesk.com/policy/2026/12/01/nvidia-s-huang-pushes-back-on-china-spy-concerns-ahead-of-closed-door-congress-meeting",
-"link": "",
-"breaking": false
-},
-{
-"id": "tg:CoinSchool_KR/29182",
-"market": "미국주식",
-"source": "코인스쿨",
-"time": "2026-12-01T15:07:19+00:00",
-"title": "📊 발표 결과 00:00",
-"summary": "🇺🇸 ISM 제조업 PMI 실제 55.4 🔼 예상 상회 예상 55 │ 이전 55.5 🇺🇸 JOLTS 구인건수 실제 774만 🔼 예상 상회 예상 745만 │ 이전 752만 🇺🇸 ISM Manufacturing Employment 실제 54.2 🔼 예상 상회 예상 52.5 │ 이전 52.4 🧭 경기 확장 신호 ISM 제조업 PMI 예상 상회 기준, 통상적인 시장 해석입니다 ⚡ 시장 반응 발표 직전 대비 BTC $60,841 ▼0.36% 나스닥 선물 27,352 ▲0.54% 달러인덱스 104.45 ▲0.02% 미 10년물 5.00% ▲0.00%p 금 $3,670.5 ▲0.43% 🟡 엇갈림 점수 +0 (오른 쪽과 부담 쪽이 섞임) 코인 약세 -0.36% (위험자산에 부담), 나스닥 선물 강세 +0.54%, 달러 보",
-"url": "https://t.me/CoinSchool_KR/29182",
-"link": "",
-"base": "가상자산",
-"breaking": false
-},
-{
-"id": "rss:1b6ddc7b166b1545",
-"market": "가상자산",
-"source": "CoinDesk",
-"time": "2026-12-01T15:06:18+00:00",
-"title": "Ripple’s dollar stablecoin overtakes Trump-linked equivalent, builds a $280 million lead",
-"summary": "",
-"url": "https://www.coindesk.com/markets/2026/12/01/ripple-s-dollar-stablecoin-overtakes-trump-linked-equivalent-builds-a-usd280-million-lead",
-"link": "",
-"breaking": false
-},
-{
-"id": "tg:d_ticker/4283",
-"market": "미국주식",
-"source": "딘스티커",
-"time": "2026-12-01T15:00:22+00:00",
-"title": "좋은 종목을 파악하는 여러 조건이 있지만 세 가지를 꼽자면 금융 관점, 기술 관점, 실무 관점이라고 보는데요",
-"summary": "제가 가장 많이 알려고 하는 것은 '실무 관점'입니다. 어떻게 고객과 협상이 이뤄지고 어떤 조건으로 계약이 체결되고 이를 위해 어떤 고투마켓 전략이 필요한 지 등이겠죠 잘 생각해보면 팔란티어도 기술력이 좋다 뭐다 해도 결국에는 '부트캠프'라는 엄청난 세일즈 전략으로 고객을 확보한 영향이 컸습니다. 세일즈 결과물은 곧바로 실적으로 연결되니까요 이걸 알려면 업계에 종사하거나 관련 업무를 하거나 아니면 업계 사람을 만나서 많이 듣거나 해야 하는데 그게 어렵더라면 게임이론 자체를 이해하는 것도 좋은 방법이라고 생각합니다 B2B 계약의 본질은 실무진과 의사결정권자들이 각자가 가진 정보 비대칭과 리스크 속에서 자신의 이익을 극대화하기 위해 어떤 균형을 선택할지를 이해해야 한다는 것입니다. 팔란티어 부트캠프를 예로 들어",
-"url": "https://t.me/d_ticker/4283",
-"link": "",
-"base": "미국주식",
-"breaking": false
-},
-{
-"id": "rss:22d742b435c27077",
-"market": "가상자산",
-"source": "Decrypt",
-"time": "2026-12-01T14:01:03+00:00",
-"title": "Fireblocks Pitches a Quantum-Safe Bitcoin Fix That Needs No Network Upgrade",
-"summary": "Developed by researcher Oren Yomtov, the open-source technique cuts the cost of a quantum-safe Bitcoin transaction from about $60 to $3 and meets a NIST post-quantum benchmark—without any change to Bitcoin’s consensus rules.",
-"url": "https://decrypt.co/384288/fireblocks-quantum-safe-bitcoin-fix-needs-no-network-upgrade",
-"link": "",
-"breaking": false
-},
-{
-"id": "rss:f45543e0f076f914",
-"market": "가상자산",
-"source": "Cointelegraph",
-"time": "2026-12-01T13:53:35+00:00",
-"title": "ECB digital euro initiative draws interest from 130 institutions",
-"summary": "ECB official Piero Cipollone outlined potential digital euro uses, including AI-assisted compensation claims for passengers facing train delays.",
-"url": "https://cointelegraph.com/news/ecbs-digital-euro-initiative-130-banks-fintechs-cipollone?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-"link": "",
-"breaking": false
-},
-{
-"id": "rss:e80fee3778f53299",
-"market": "가상자산",
-"source": "Decrypt",
-"time": "2026-12-01T13:21:13+00:00",
-"title": "Morning Minute: Anthropic Publishes Its Incident Review and Crypto Is Safe",
-"summary": "The Cryptography Incident Review Group published its first statement and crypto as we know it is safe (for now).",
-"url": "https://decrypt.co/384302/morning-minute-anthropic-publishes-its-incident-review-and-crypto-is-safe",
-"link": "",
-"breaking": false
-},
-{
-"id": "rss:e2595dc9f0371633",
-"market": "미국주식",
-"source": "CNBC 투자",
-"time": "2026-12-01T13:19:09+00:00",
-"title": "Comeback quandary: Why this market bounce may have trouble keeping momentum",
-"summary": "A bigger Nasdaq comeback from here would likely lift Treasury yields and force the Fed to act more aggressively.",
-"url": "https://www.cnbc.com/2026/12/01/comeback-quandary-why-this-market-bounce-may-have-trouble-keeping-momentum.html",
-"link": "",
-"breaking": false
-},
-{
-"id": "rss:a53c079d28391566",
-"market": "가상자산",
-"source": "Decrypt",
-"time": "2026-12-01T13:14:14+00:00",
-"title": "Jensen Huang to Face Congress Amid Reports Megaspeed Booked $13B for Nvidia Hardware",
-"summary": "The Nvidia CEO will answer questions under oath about alleged chip smuggling to China and his affair with Megaspeed's ex-boss Alice Huang.",
-"url": "https://decrypt.co/384300/jensen-huang-to-face-congress-amid-reports-megaspeed-booked-13b-for-nvidia-hardware",
-"link": "",
 "breaking": false
 }
 ]
