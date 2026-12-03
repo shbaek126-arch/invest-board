@@ -43,38 +43,110 @@ Q_EN = ["Ripple partnership bank", "Ripple Payments adoption", "RippleNet bank",
         "Ripple license approval", "XRP whales accumulation", "XRP exchange outflows"]
 Q_KO = ["리플 XRP 도입", "리플 은행 제휴", "XRP ETF", "리플 송금", "리플 스테이블코인 RLUSD", "XRP 고래"]
 
+# ── 분류 규칙 (정확도 개선판) ──
+# 1) 고유명사 사전: 기관 이름을 보면 나라·금융권을 바로 붙인다 (제목에 나라 이름이 없어도)
+# 2) 나라: 영어·한글 이름 + 한자 약칭(美·日·中·英·獨), 단어 경계로 오탐 줄임
+# 3) 사건: 방향이 중요한 표현(ETF 유입/유출, 거래소 유입/유출)을 먼저 판단하고, 애매한 단어(test·fund·unlock)는 뺀다
+# 4) 주제: RLUSD·토큰화·시세 전망 기사 등을 따로 표시 → 시세 전망 기사는 도입 집계에서 빠진다
+ENTITIES = [  # (정규식, 나라, 금융권)
+    (r"SBI\b|SBI Remit|SBI VC", "일본", "은행"), (r"Santander|산탄데르", "스페인", "은행"), (r"BBVA", "스페인", "은행"),
+    (r"Standard Chartered|스탠다드차타드|SC제일", "영국", "은행"), (r"HSBC", "영국", "은행"), (r"Société Générale|SG Forge", "프랑스", "은행"),
+    (r"Bank of America|BofA|뱅크오브아메리카", "미국", "은행"), (r"BNY|Bank of New York", "미국", "은행"), (r"JPMorgan|JP모건", "미국", "은행"),
+    (r"Citi(group|bank)?\b|씨티", "미국", "은행"), (r"Goldman|골드만", "미국", "은행"), (r"Morgan Stanley|모건스탠리", "미국", "은행"),
+    (r"KBank|K bank|케이뱅크", "한국", "은행"), (r"Shinhan|신한", "한국", "은행"), (r"Woori|우리은행", "한국", "은행"), (r"Hana|하나은행", "한국", "은행"),
+    (r"KB국민|KB Kookmin", "한국", "은행"), (r"Yap[ıi] Kredi", "튀르키예", "은행"), (r"Garanti", "튀르키예", "은행"),
+    (r"Zand|RAKBANK|Emirates NBD", "아랍에미리트", "은행"), (r"Banco Rendimento", "브라질", "은행"), (r"Travelex", "브라질", "송금·결제사"),
+    (r"Bitso|비트소", "멕시코", "거래소"), (r"Tranglo", "말레이시아", "송금·결제사"), (r"MoneyGram|머니그램", "미국", "송금·결제사"),
+    (r"Western Union", "미국", "송금·결제사"), (r"Pyypl", "아랍에미리트", "송금·결제사"), (r"Novatti", "호주", "송금·결제사"),
+    (r"Coins\.ph", "필리핀", "거래소"), (r"Upbit|업비트", "한국", "거래소"), (r"Bithumb|빗썸", "한국", "거래소"), (r"Coinone|코인원", "한국", "거래소"),
+    (r"Korbit|코빗", "한국", "거래소"), (r"Coinbase|코인베이스", "미국", "거래소"), (r"Kraken|크라켄", "미국", "거래소"), (r"Robinhood|로빈후드", "미국", "거래소"),
+    (r"Binance|바이낸스", "", "거래소"), (r"bitFlyer|bitbank|Coincheck|GMO", "일본", "거래소"), (r"Bitstamp", "룩셈부르크", "거래소"),
+    (r"Bitwise|비트와이즈", "미국", "자산운용·ETF"), (r"Canary|캐너리", "미국", "자산운용·ETF"), (r"Grayscale|그레이스케일", "미국", "자산운용·ETF"),
+    (r"Franklin|프랭클린", "미국", "자산운용·ETF"), (r"21Shares", "스위스", "자산운용·ETF"), (r"WisdomTree|위즈덤트리", "미국", "자산운용·ETF"),
+    (r"ProShares|Teucrium|REX[- ]Osprey|Volatility Shares", "미국", "자산운용·ETF"), (r"VanEck|반에크", "미국", "자산운용·ETF"),
+    (r"BlackRock|블랙록", "미국", "자산운용·ETF"), (r"Evernorth|에버노스", "미국", "기업 재무"), (r"VivoPower|Trident|Webus|Wellgistics|Hyperscale", "", "기업 재무"),
+    (r"SoFi|소파이", "미국", "카드·핀테크"), (r"Visa\b|비자\b", "미국", "카드·핀테크"), (r"Mastercard|마스터카드", "미국", "카드·핀테크"),
+    (r"\bOCC\b|통화감독청", "미국", "중앙은행·정부"), (r"\bSEC\b|증권거래위원회", "미국", "중앙은행·정부"), (r"\bCFTC\b", "미국", "중앙은행·정부"),
+    (r"\bFed\b|Federal Reserve|연준", "미국", "중앙은행·정부"), (r"\bFCA\b", "영국", "중앙은행·정부"), (r"\bMAS\b", "싱가포르", "중앙은행·정부"),
+    (r"\bDFSA\b|\bVARA\b|\bFSRA\b", "아랍에미리트", "중앙은행·정부"), (r"\bMiCA\b|\bESMA\b", "EU·유럽", "중앙은행·정부"),
+    (r"Royal Monetary Authority|Bhutan", "부탄", "중앙은행·정부"), (r"금융위|금감원", "한국", "중앙은행·정부"), (r"CLARITY Act|클래리티", "미국", "중앙은행·정부"),
+]
 COUNTRIES = [
-    ("미국", r"\b(U\.?S\.?|United States|America|SEC|Wall Street|New York|Texas)\b|미국|뉴욕"),
-    ("일본", r"\bJapan|Japanese|SBI\b|Tokyo|일본|도쿄"), ("한국", r"\bKorea|Korean|Seoul|Upbit|Bithumb|한국|국내|서울|업비트|빗썸"),
-    ("영국", r"\b(UK|U\.K\.|Britain|British|England|London|FCA)\b|영국|런던"), ("EU·유럽", r"\b(EU|Europe|European|MiCA|ECB)\b|유럽"),
-    ("아랍에미리트", r"\b(UAE|Dubai|Abu Dhabi|Emirates|DFSA|VARA)\b|두바이|아랍에미리트|UAE"), ("사우디", r"Saudi|사우디"),
-    ("바레인", r"Bahrain|바레인"), ("카타르", r"Qatar|카타르"), ("싱가포르", r"Singapore|MAS\b|싱가포르"), ("홍콩", r"Hong Kong|홍콩"),
-    ("중국", r"\bChina|Chinese|Beijing|중국"), ("인도", r"\bIndia|Indian|인도"), ("호주", r"Australia|호주"),
-    ("브라질", r"Brazil|브라질"), ("멕시코", r"Mexico|Mexican|멕시코"), ("콜롬비아", r"Colombia|콜롬비아"), ("아르헨티나", r"Argentin|아르헨티나"),
-    ("태국", r"Thailand|Thai\b|태국"), ("필리핀", r"Philippine|필리핀"), ("베트남", r"Vietnam|베트남"), ("인도네시아", r"Indonesia|인도네시아"),
-    ("말레이시아", r"Malaysia|말레이시아"), ("스위스", r"Switzerland|Swiss|스위스"), ("독일", r"German|독일"), ("프랑스", r"France|French|프랑스"),
-    ("스페인", r"Spain|Spanish|Santander|스페인"), ("튀르키예", r"Turkey|Türkiye|Turkish|튀르키예|터키"), ("캐나다", r"Canada|Canadian|캐나다"),
-    ("아프리카", r"Africa|Nigeria|Kenya|아프리카|나이지리아|케냐"), ("부탄", r"Bhutan|부탄"), ("몬테네그로", r"Montenegro|몬테네그로"),
-    ("팔라우", r"Palau|팔라우"), ("조지아", r"Georgia\b|조지아"), ("룩셈부르크", r"Luxembourg|룩셈부르크"), ("아일랜드", r"Ireland|Irish|아일랜드"),
+    ("미국", r"\b(U\.S\.|US|USA|United States|America[n]?|Wall Street|New York|Texas|Washington)\b|미국|美|뉴욕|월가"),
+    ("일본", r"\bJapan(ese)?\b|Tokyo|일본|日|도쿄|엔화"), ("한국", r"\b(South )?Korea[n]?\b|Seoul|한국|국내|서울|원화|韓"),
+    ("영국", r"\b(UK|U\.K\.|Britain|British|England|London)\b|영국|英|런던"), ("EU·유럽", r"\b(EU|Europe(an)?|EEA|ECB)\b|유럽|EU"),
+    ("아랍에미리트", r"\b(UAE|Dubai|Abu Dhabi|Emirates)\b|두바이|아랍에미리트|아부다비"), ("사우디", r"Saudi|사우디"),
+    ("바레인", r"Bahrain|바레인"), ("카타르", r"Qatar|카타르"), ("싱가포르", r"Singapore|싱가포르"), ("홍콩", r"Hong Kong|홍콩"),
+    ("중국", r"\bChin(a|ese)\b|Beijing|중국|中"), ("인도", r"\bIndia[n]?\b|인도(?!네시아)"), ("호주", r"Australia[n]?|호주"),
+    ("브라질", r"Brazil(ian)?|브라질"), ("멕시코", r"Mexic(o|an)|멕시코"), ("콜롬비아", r"Colombia|콜롬비아"), ("아르헨티나", r"Argentin|아르헨티나"),
+    ("태국", r"Thailand|\bThai\b|태국"), ("필리핀", r"Philippine|필리핀"), ("베트남", r"Vietnam|베트남"), ("인도네시아", r"Indonesia|인도네시아"),
+    ("말레이시아", r"Malaysia|말레이시아"), ("스위스", r"Switzerland|Swiss|스위스"), ("독일", r"German(y)?|독일|獨"), ("프랑스", r"France|French|프랑스"),
+    ("스페인", r"Spain|Spanish|스페인"), ("튀르키예", r"Turkey|Türkiye|Turkish|튀르키예|터키"), ("캐나다", r"Canad(a|ian)|캐나다"),
+    ("러시아", r"Russia[n]?|러시아"), ("슬로바키아", r"Slovak|슬로바키아"), ("아프리카", r"Africa[n]?|Nigeria|Kenya|아프리카|나이지리아|케냐"),
+    ("부탄", r"Bhutan|부탄"), ("몬테네그로", r"Montenegro|몬테네그로"), ("팔라우", r"Palau|팔라우"), ("룩셈부르크", r"Luxembourg|룩셈부르크"),
+    ("아일랜드", r"Ireland|Irish|아일랜드"), ("이스라엘", r"Israel|이스라엘"), ("우크라이나", r"Ukrain|우크라이나"),
 ]
 INSTS = [
-    ("중앙은행·정부", r"central bank|CBDC|government|ministry|regulator|중앙은행|정부|당국|금융위|금감원|monetary authority"),
-    ("은행", r"\bbank|banking|Santander|SBI|BBVA|HSBC|Standard Chartered|BNY|Société Générale|은행"),
-    ("송금·결제사", r"remittance|cross-border payment|payment provider|payments firm|Tranglo|MoneyGram|Western Union|Wise\b|송금|해외결제|결제사"),
-    ("자산운용·ETF", r"\bETF|ETP|asset manager|Grayscale|Bitwise|WisdomTree|Franklin|21Shares|Canary|ProShares|BlackRock|Vanguard|운용사|상장지수"),
-    ("거래소", r"exchange|Coinbase|Binance|Kraken|Upbit|Bithumb|Robinhood|Bitstamp|거래소"),
-    ("기업 재무", r"treasury|corporate reserve|balance sheet|listed company|Nasdaq-listed|상장사|재무"),
-    ("카드·핀테크", r"Visa|Mastercard|fintech|neobank|card|핀테크|카드"),
+    ("중앙은행·정부", r"central bank|CBDC|government|ministry|regulator|중앙은행|정부|당국|monetary authority"),
+    ("은행", r"\bbank(s|ing)?\b|은행"),
+    ("송금·결제사", r"remittance|cross-border payment|payment (provider|firm|company)|송금|해외결제|결제 업체"),
+    ("자산운용·ETF", r"\bETFs?\b|\bETPs?\b|asset manager|운용사|상장지수"),
+    ("거래소", r"\bexchange[s]?\b(?! rate)|거래소"),
+    ("기업 재무", r"treasury (company|firm|stock|strategy)|corporate treasury|balance sheet|상장사.*(매입|보유)|재무 전략"),
+    ("카드·핀테크", r"fintech|neobank|핀테크"),
 ]
+# 방향이 있는 사건: 먼저 '유출/유입'의 주체(ETF·거래소)를 보고 판단
+STREAK_END = re.compile(r"(los(e|es|ing|t)|end(s|ing|ed)?|snap(s|ped)?|break(s|ing)?).{0,30}inflow streak|inflow streak.{0,15}(end|snap|broke)|순유입 행진.{0,10}(멈|끝)", re.I)
+SELL_RX = re.compile(r"(ETF|fund)s?.{0,40}outflow|outflow.{0,25}ETF|ETF(?:(?!거래소).){0,25}(자금 )?(순)?유출|ETF(?:(?!거래소).){0,15}(자금 )?(이탈|빠지)|exchange inflow|inflows? (to|into) exchanges?|거래소 (순)?유입|"
+                     r"exodus|거래소 입금|입금 비중|\bsell(s|ing|-off)?\b|\bsold\b|dump|offload|profit[- ]taking|cash(es|ing)? out|exits? (entire )?stake|매도|차익 ?실현|처분|팔자|"
+                     r"(escrow|token|XRP) unlock|락업 해제|에스크로 해제|unlocks? \d", re.I)
+BUY_RX = re.compile(r"(ETF|fund)s?.{0,40}inflow(?! streak)|inflows?.{0,25}ETF|ETF(?:(?!거래소).){0,25}(순)?유입|exchange outflow|outflows? from exchanges?|거래소 (순)?유출|withdraw(n|als?) from exchanges?|leaves? exchanges?|left exchanges?|XRP withdrawn|거래소 출금|빠져나갔|(snap|end|break)s?.{0,25}outflow streak|"
+                    r"accumulat|\bbuy(s|ing)?\b|\bbought\b|purchas|scoop|adds? \d|매집|매수|사들|사 모", re.I)
 EVENTS = [
-    ("도입·제휴", r"partner|partnership|adopt|integrat|launch|rollout|deploy|selects|joins|signs|teams up|도입|제휴|협력|출시|연동|채택"),
-    ("시범·테스트", r"pilot|trial|test|sandbox|proof of concept|PoC|시범|테스트|실증"),
-    ("인가·규제", r"licen[cs]e|approv|regulat|ruling|lawsuit|SEC|court|charter|인가|승인|라이선스|규제|소송|판결"),
-    ("ETF·상품", r"\bETF|ETP|fund|futures|options|상장지수|펀드|선물"),
-    ("매집·매수", r"accumulat|buy|bought|purchase|inflow|withdraw.* from exchange|outflow from exchange|whales? (buy|add|scoop)|매집|매수|순유입|사들"),
-    ("매도·물량", r"\bsell|sold|dump|offload|unlock|escrow release|inflows? to exchange|deposit.* to exchange|whales? (sell|move|dump)|매도|처분|물량|언락|에스크로 해제"),
+    ("도입·제휴", r"partner(s|ship)?|adds? XRP|lists? XRP|adopt|integrat|launch(es|ed)?|roll(s|ed)? out|deploy|selects|signs|teams up|goes live|도입|제휴|협력|출시|연동|채택|손잡"),
+    ("시범·테스트", r"pilot|trial|sandbox|proof[- ]of[- ]concept|\bPoC\b|시범|실증"),
+    ("인가·규제", r"licen[cs]e|approv|regulat|ruling|lawsuit|court|charter|bill\b|Act\b|인가(를| 획득| 취득| 받)|승인|라이선스|규제|소송|판결|법안"),
+    ("ETF·상품", r"\bETFs?\b|\bETPs?\b|상장지수|futures|선물 상품"),
+]
+TOPICS = [
+    ("RLUSD·스테이블코인", r"RLUSD|stablecoin|스테이블코인|리플달러"), ("토큰화·RWA", r"tokeniz|RWA|real[- ]world asset|토큰화|실물자산"),
+    ("고래·온체인", r"whale|고래|on-?chain|온체인|active (accounts|addresses)|계정"), ("기술·보안", r"quantum|양자|upgrade|amendment|protocol|프로토콜|보안|zero-knowledge"),
+    ("시세·전망", r"price (prediction|forecast|analysis|target|today)|prediction|forecast|could .{0,30}reach|worth by|\$\d[\d,.]*\s*(target|call)|ATH|"
+                r"reach \$|millionaire|worth (by|in)|retire|could (double|recover|pass)|bottom|support|저점|지지[선대]?|바닥|목표가|\[시세\]|달러 (붕괴|지킬까|탈환|넘을까|갇혔|위험)|(가격|시세|목표가|달러).{0,12}전망|전망치|랠리|반등|폭락|급등|하락|상승|청산|징크스|예측"),
 ]
 XRP_RX = re.compile(r"\bXRP\b|Ripple|RLUSD|XRPL|리플", re.I)
+
+
+def classify(text):
+    c, i = [], []
+    for rx, ctry, inst in ENTITIES:
+        if re.search(rx, text):  # 고유명사는 대소문자 구분
+            if ctry and ctry not in c:
+                c.append(ctry)
+            if inst and inst not in i:
+                i.append(inst)
+    for name, rx in COUNTRIES:
+        if name not in c and re.search(rx, text):
+            c.append(name)
+    for name, rx in INSTS:
+        if name not in i and re.search(rx, text, re.I):
+            i.append(name)
+    e = [name for name, rx in EVENTS if re.search(rx, text, re.I)]
+    s, b = bool(SELL_RX.search(text)), bool(BUY_RX.search(text))
+    if STREAK_END.search(text):  # '순유입 행진이 끝났다'는 유출 쪽 소식
+        s, b = True, False
+    elif re.search(r"(snap|end|break)s?.{0,25}outflow streak", text, re.I):  # 순유출 행진이 끝남 = 유입 쪽
+        s, b = False, True
+    if b and not s:
+        e.append("매집·매수")
+    elif s and not b:
+        e.append("매도·물량")
+    elif s and b:  # 둘 다 나오면 앞부분(주어 쪽)에 먼저 나온 것을 따른다
+        e.append("매집·매수" if BUY_RX.search(text).start() < SELL_RX.search(text).start() else "매도·물량")
+    t = [name for name, rx in TOPICS if re.search(rx, text, re.I)]
+    if "시세·전망" in t and any(x in e for x in ("도입·제휴", "시범·테스트", "인가·규제")):
+        t.remove("시세·전망")  # 실제 사건이 있으면 시세 기사로 보지 않는다
+    return c, i, e, t
 
 
 def tags(text, table):
@@ -137,7 +209,7 @@ def collect_news(old_items):
         pass
     print("뉴스 새로", got, "실패 검색", fails)
     cut = (datetime.now(timezone.utc) - timedelta(days=KEEP_DAYS)).isoformat()
-    return sorted((i for i in items.values() if i["time"] >= cut), key=lambda i: i["time"], reverse=True)[:6000]
+    return reclassify(sorted((i for i in items.values() if i["time"] >= cut), key=lambda i: i["time"], reverse=True)[:6000])
 
 
 def add_item(items, r):
@@ -148,10 +220,16 @@ def add_item(items, r):
     iid = hashlib.md5(key.encode()).hexdigest()[:14]
     if iid in items:
         return 0
-    text = title + " " + r.get("summary", "")
     items[iid] = {"id": iid, "title": title, "url": r.get("url", ""), "source": r.get("source", ""), "time": r["time"],
-                  "c": tags(text, COUNTRIES), "i": tags(text, INSTS), "e": tags(text, EVENTS)}
+                  "sum": (r.get("summary") or "")[:300]}
     return 1
+
+
+def reclassify(items):
+    """규칙이 바뀌어도 예전 기사까지 같은 기준이 되도록 매번 다시 분류"""
+    for it in items:
+        it["c"], it["i"], it["e"], it["t"] = classify(it["title"] + " " + it.get("sum", ""))
+    return items
 
 
 # ---------------- XRP 원장 ----------------
@@ -343,6 +421,34 @@ def market():
     return rows[-KEEP_DAYS:]
 
 
+def etf():
+    """미국 XRP 현물 ETF 자금 흐름 — XRP Insights(xrp-insights.com) 공개 CSV/JSON, 출처 표시 조건으로 무료"""
+    def rows(name):
+        j = requests.get(f"https://xrp-insights.com/data/{name}.json", headers=UA, timeout=30).json()
+        if isinstance(j, dict):
+            for k in ("rows", "data", "items", "records"):
+                if isinstance(j.get(k), list):
+                    return j[k]
+            lists = [v for v in j.values() if isinstance(v, list)]
+            return lists[0] if lists else []
+        return j
+    num = lambda v: float(v) if v not in (None, "") else None  # noqa: E731
+    tot = rows("xrp-etf-totals")
+    print("ETF 합계 예시", tot[-1] if tot else None)
+    totals = [[r["date"], num(r.get("total_xrp_holdings")), num(r.get("total_aum_usd")), num(r.get("net_flow_xrp")),
+               num(r.get("net_flow_usd")), r.get("funds_reporting"), r.get("row_status")] for r in tot if r.get("date")]
+    fl = rows("xrp-etf-flows")
+    print("ETF 펀드 예시", fl[-1] if fl else None)
+    funds = defaultdict(list)
+    for r in fl:
+        if r.get("date") and r.get("ticker"):
+            funds[r["ticker"]].append([r["date"], num(r.get("xrp_holdings")), num(r.get("flow_usd")), num(r.get("xrp_flow")),
+                                       num(r.get("aum_usd")), r.get("flow_status"), r.get("issuer")])
+    totals.sort()
+    return {"totals": totals[-KEEP_DAYS:], "funds": {k: sorted(v)[-KEEP_DAYS:] for k, v in funds.items()},
+            "source": "XRP Insights (xrp-insights.com)"}
+
+
 def main():
     try:
         old = json.loads(OUT.read_text(encoding="utf-8"))
@@ -369,6 +475,12 @@ def main():
     except Exception as e:  # noqa: BLE001
         print("[실패] 시세", e)
         out["market"] = old.get("market", [])
+    try:
+        out["etf"] = etf()
+        print("ETF", len(out["etf"]["totals"]), "일", list(out["etf"]["funds"]))
+    except Exception as e:  # noqa: BLE001
+        print("[실패] ETF", e)
+        out["etf"] = old.get("etf", {})
     out["kr_ex"] = sorted(KR_EX)
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("저장", round(OUT.stat().st_size / 1024), "KB")
