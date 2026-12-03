@@ -7,11 +7,11 @@ jobs:
       - run: |
           UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
           for u in \
-            "https://m.stock.naver.com/api/stocks/theme?page=1&pageSize=300" \
-            "https://m.stock.naver.com/api/stocks/theme/426?page=1&pageSize=3" \
-            "https://m.stock.naver.com/api/stocks/theme/426" \
-            "https://m.stock.naver.com/api/stocks/theme/426/info" \
+            "https://m.stock.naver.com/api/stocks/theme?page=1&pageSize=100" \
+            "https://m.stock.naver.com/api/stocks/theme?page=2&pageSize=100" \
+            "https://m.stock.naver.com/api/stocks/theme?page=3&pageSize=100" \
+            "https://m.stock.naver.com/api/stocks/theme/426?page=1&pageSize=100" \
             ; do
             echo "=== $u"
-            curl -s -m 20 -A "$UA" -H "Referer: https://m.stock.naver.com/" -w "\nHTTP %{http_code}\n" "$u" | head -c 6000; echo
+            curl -s -m 20 -A "$UA" -H "Referer: https://m.stock.naver.com/" -w "\nHTTP %{http_code}\n" "$u" | python3 -c "import sys,json;d=json.load(sys.stdin);print(d.get('totalCount'));[print(g['no'],g['name'],g['totalCount'],g['changeRate']) for g in d.get('groups',[])];print(len(d.get('stocks',[])))"; echo
           done
