@@ -148,7 +148,7 @@ def sector_stats(news, now):
         cur = hist["days"].get(d, {"total": 0, "s": {}})
         if tot >= cur.get("total", 0):
             hist["days"][d] = {"total": tot, "s": dict(day_sec[d])}
-    keep = sorted(hist["days"])[-120:]
+    keep = sorted(hist["days"])[-400:]
     hist["days"] = {d: hist["days"][d] for d in keep}
     hist_path.write_text(json.dumps(hist, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
@@ -206,6 +206,41 @@ def sector_stats(news, now):
     inst_heads = [{"title": i["title"], "url": i.get("url", ""), "inst": i["inst"], "time": i["time"], "sectors": s[:3]}
                   for i, s in inst_tag[:300] if s][:40]
     return {"days": days, "sectors": out, "inst": inst_list, "inst_heads": inst_heads, "inst_total": len(inst)}
+
+
+def insight_history(news, ents):
+    """시장별 하루(한국 날짜) 단위 기록: 뉴스 수, 긍정·부정 수, 종목 언급 수 -> docs/insight_history.json
+    뉴스 파일에는 최근 72시간만 있으므로, 날마다 가장 많이 센 값을 남겨 1년치까지 쌓는다."""
+    path = DOCS / "insight_history.json"
+    try:
+        hist = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        hist = {"days": {}}
+    agg = defaultdict(lambda: defaultdict(lambda: {"n": 0, "pos": 0, "neg": 0, "m": Counter()}))
+    for i in news:
+        cat = i.get("market")
+        if cat not in CATS:
+            continue
+        d = datetime.fromisoformat(i["time"]).astimezone(KST).strftime("%Y-%m-%d")
+        a = agg[d][cat]
+        text = i["title"] + " " + i.get("summary", "")
+        p, n = bool(POS.search(text)), bool(NEG.search(text))
+        a["n"] += 1
+        a["pos"] += p and not n
+        a["neg"] += n and not p
+        seen = set()
+        for ecat, name, key, rx in ents:
+            if ecat == cat and name not in seen and rx.search(text):
+                seen.add(name)
+                a["m"][name] += 1
+    for d, cats in agg.items():
+        day = hist["days"].setdefault(d, {})
+        for cat, a in cats.items():
+            if a["n"] >= day.get(cat, {}).get("n", 0):
+                day[cat] = {"n": a["n"], "pos": a["pos"], "neg": a["neg"], "m": dict(a["m"].most_common(40))}
+    keep = sorted(hist["days"])[-400:]
+    hist["days"] = {d: hist["days"][d] for d in keep}
+    path.write_text(json.dumps(hist, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
 def main():
@@ -278,6 +313,7 @@ def main():
             "top": top, "rising": rising[:12], "headlines": headlines,
         }
         print(cat, len(recent), "pos", pos, "neg", neg, "top", [t["name"] for t in top[:5]], "rising", [r["word"] for r in rising[:6]])
+    insight_history(news, ents)
     result["industry"] = sector_stats(news, now)
     print("산업", [(x["name"], x["n24"], x["change"]) for x in result["industry"]["sectors"][:8]])
     (DOCS / "insights.json").write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
