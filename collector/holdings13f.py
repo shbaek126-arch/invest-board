@@ -108,10 +108,12 @@ def filings(cik):
 def info_table(cik, acc):
     base = f"https://www.sec.gov/Archives/edgar/data/{cik}/{acc.replace('-', '')}/"
     idx = get(base + "index.json").json()
-    xmls = [i["name"] for i in idx["directory"]["item"] if i["name"].lower().endswith(".xml") and "primary_doc" not in i["name"].lower()]
-    if not xmls:
+    items = [i for i in idx["directory"]["item"] if i["name"].lower().endswith(".xml") and "primary_doc" not in i["name"].lower()]
+    if not items:
         raise ValueError("정보표 없음")
-    xmls.sort(key=lambda n: (0 if re.search(r"info|table", n, re.I) else 1, n))
+    # 정보표가 가장 큰 XML (작은 부속 파일을 잘못 고르지 않도록)
+    items.sort(key=lambda i: -int(i.get("size") or 0))
+    xmls = [i["name"] for i in items]
     raw = get(base + xmls[0]).content
     agg = {}
     for _, el in ET.iterparse(io.BytesIO(raw)):
@@ -228,7 +230,7 @@ def main():
             if big and i >= 6:
                 break
             p = f["period"]
-            if p in c and c[p].get("acc") == f["acc"]:
+            if p in c and c[p].get("acc") == f["acc"] and c[p].get("v") == 2:
                 continue
             try:
                 agg = info_table(cik, f["acc"])
@@ -239,7 +241,7 @@ def main():
             if p < "2022-12-31":
                 total *= 1000
             topn = sorted(agg.items(), key=lambda kv: -kv[1][0])[:300]
-            c[p] = {"acc": f["acc"], "filed": f["filed"], "total": total, "n": len(agg), "all": "".join(sorted(agg)),
+            c[p] = {"v": 2, "acc": f["acc"], "filed": f["filed"], "total": total, "n": len(agg), "all": "".join(sorted(agg)),
                     "top": {k: [round(v[0]), round(v[1]), v[2], v[3]] for k, v in topn}}
             if len(agg) > 300:
                 big = True

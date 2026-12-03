@@ -82,10 +82,14 @@ def top(investor, market, period):
         for it in items:
             code = pick(it, "itemCode", "itemcode", "code")
             name = pick(it, "itemName", "itemname", "stockName", "name")
-            amt = pick(it, "netBuyPrice", "pureBuyPrice", "netAmount", "netPrice", "tradePrice", "amount", "diffValue")
-            qty = pick(it, "netBuyQuant", "pureBuyQuant", "netQuant", "quant")
-            ratio = pick(it, "fluctuationsRatio", "changeRate", "ratio")
-            rows.append([code, name, n(amt), n(qty), n(ratio)])
+            qty = n(pick(it, "accTradeVolume", "netBuyQuant", "pureBuyQuant", "dailyTradeVolume"))
+            price = n(pick(it, "nowPrice", "closePrice"))
+            amt = n(pick(it, "accTradeAmount", "netBuyPrice", "pureBuyPrice"))
+            if not amt and qty and price:
+                amt = qty * price  # 추정치: 순매수 수량 x 현재가
+            amt = round(amt / EOK, 1) if amt else None  # 억원
+            ratio = pick(it, "prevChangeRate", "fluctuationsRatio", "changeRate")
+            rows.append([code, name, amt, qty, n(ratio)])
         res[side] = rows
     if not res:
         print("[순매수 상위 응답 모양 확인 필요]", investor, market, period, json.dumps(j, ensure_ascii=False)[:600], file=sys.stderr)
