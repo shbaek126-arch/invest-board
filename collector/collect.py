@@ -104,12 +104,16 @@ def rss(url, name, market):
         if not t:
             continue
         link = e.get("link", "")
+        title = squash(html.unescape(e.get("title", "")))
+        if "Stock Price" in title or "Stock Analysis" in title or not title:
+            continue
+        title = re.sub(r"\s+-\s+Reuters$", "", title)
         summary = BeautifulSoup(e.get("summary", ""), "html.parser").get_text(" ")
         out.append({
             "id": "rss:" + hashlib.md5(link.encode()).hexdigest()[:16],
             "market": market, "source": name,
             "time": datetime.fromtimestamp(time.mktime(t), timezone.utc).isoformat(),
-            "title": squash(html.unescape(e.get("title", ""))),
+            "title": title,
             "summary": squash(summary)[:400], "url": link, "link": "",
         })
     return out
