@@ -1,0 +1,21 @@
+name: probe
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
+          for u in \
+            "https://m.stock.naver.com/api/stocks/theme?page=1&pageSize=3" \
+            "https://m.stock.naver.com/api/stocks/theme/list?page=1&pageSize=3" \
+            "https://stock.naver.com/api/domestic/market/theme?page=1&pageSize=3" \
+            "https://stock.naver.com/api/domestic/theme/list?page=1&pageSize=3" \
+            "https://finance.naver.com/sise/theme.naver" \
+            "https://finance.naver.com/sise/sise_group.naver?type=theme" \
+            "https://finance.daum.net/api/themes?perPage=3" \
+            "https://finance.daum.net/api/sectors/?perPage=3" \
+            ; do
+            echo "=== $u"
+            curl -s -m 20 -A "$UA" -H "Referer: https://m.stock.naver.com/" -w "\nHTTP %{http_code}\n" "$u" | iconv -f euc-kr -t utf-8 -c 2>/dev/null | head -c 1500; echo
+          done
