@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-03T16:13:17.077287+00:00",
+"updated": "2026-12-03T16:22:59.948894+00:00",
 "sources": [
 {
 "source": "제이티의 주식뉴스",
@@ -70,7 +70,7 @@
 {
 "source": "차분남",
 "ok": true,
-"count": 15,
+"count": 16,
 "title": "차분남(차트분석하는남자)"
 },
 {
@@ -194,8 +194,8 @@
 },
 {
 "source": "블룸버그 마켓",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:bloomberg.com+(stocks+OR+%22Wall+Street%22+OR+Fed+OR+Nasdaq)+when:1d&hl=en-US&gl=US&ceid=US:en"
 },
 {
 "source": "WSJ 마켓",
@@ -205,7 +205,7 @@
 {
 "source": "AP 비즈니스",
 "ok": true,
-"count": 35
+"count": 40
 },
 {
 "source": "블록미디어",
@@ -264,8 +264,8 @@
 },
 {
 "source": "동아일보 경제",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "HTTPSConnectionPool(host='rss.donga.com', port=443): Read timed out. (read timeout=20)"
 },
 {
 "source": "매일경제 부동산",
@@ -289,8 +289,8 @@
 },
 {
 "source": "동아일보 정치",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
 },
 {
 "source": "연합뉴스 사회",
@@ -299,8 +299,8 @@
 },
 {
 "source": "동아일보 사회",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
 },
 {
 "source": "연합뉴스 국제",
@@ -309,8 +309,8 @@
 },
 {
 "source": "동아일보 국제",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "HTTPSConnectionPool(host='rss.donga.com', port=443): Read timed out. (read timeout=20)"
 },
 {
 "source": "전자신문",
@@ -319,8 +319,8 @@
 },
 {
 "source": "동아일보 IT·과학",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "HTTPSConnectionPool(host='rss.donga.com', port=443): Read timed out. (read timeout=20)"
 },
 {
 "source": "연합뉴스 문화",
@@ -334,11 +334,179 @@
 },
 {
 "source": "동아일보 문화",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
 }
 ],
 "items": [
+{
+"id": "rss:9397d2f483e4519a",
+"market": "국내주식",
+"source": "연합인포맥스",
+"time": "2026-12-03T16:25:59+00:00",
+"title": "SK, 회사채 수요예측서 모집액의 10배 주문…3·5년물 모두 민평 '언더'",
+"summary": "SK(AA+)가 회사채 수요예측에서 모집액의 10배에 넘는 주문을 받았다.3일 투자은행(IB) 업계에 따르면 SK는 이날 무보증사채 1천500억원을 모집하는 수요예측에서 총 1조5천800억원의 주문을 확보했다.만기별로는 1천억원을 모집한 3년물에 1조2천700억원, 500억원을 모집한 5년물에 3천100억원이 들어왔다.모집액 기준 가산금리(스프레드)는 3년물과 5년물이 각각 11bp(1bp=0.01%포인트), 5bp 낮은 수준에서 형성됐다.SK는 만기별 개별민평금리 대비 ±30bp를 공모희망금리 범위로 제시한 바 있다.발행 예정일",
+"url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4447933",
+"link": "",
+"base": "국내주식",
+"breaking": false
+},
+{
+"id": "tg:coinreadersofficial/162096",
+"market": "가상자산",
+"source": "코인리더스",
+"time": "2026-12-03T16:19:46+00:00",
+"title": "맨틀, 양자내성 보안 로드맵 공개…업그레이드 권한부터 보호",
+"summary": "",
+"url": "https://t.me/coinreadersofficial/162096",
+"link": "https://coinreaders.com/275638",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "tg:coinreadersofficial/162095",
+"market": "가상자산",
+"source": "코인리더스",
+"time": "2026-12-03T16:19:43+00:00",
+"title": "아베 모바일 앱, 솔라나 기반 USDC·USDT 입금 지원",
+"summary": "",
+"url": "https://t.me/coinreadersofficial/162095",
+"link": "https://coinreaders.com/275637",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "tg:coinreadersofficial/162094",
+"market": "가상자산",
+"source": "코인리더스",
+"time": "2026-12-03T16:19:42+00:00",
+"title": "오로라, 스텔라 대출 프로토콜 족스노에 크로스체인 입금 연동",
+"summary": "",
+"url": "https://t.me/coinreadersofficial/162094",
+"link": "https://coinreaders.com/275636",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "tg:coinreadersofficial/162093",
+"market": "가상자산",
+"source": "코인리더스",
+"time": "2026-12-03T16:19:40+00:00",
+"title": "BTC $55,000 상회",
+"summary": "",
+"url": "https://t.me/coinreadersofficial/162093",
+"link": "https://coinreaders.com/275635",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "tg:coinreadersofficial/162092",
+"market": "가상자산",
+"source": "코인리더스",
+"time": "2026-12-03T16:19:38+00:00",
+"title": "지엠엑스, 구리·백금 무기한 선물 거래 개시…최대 15배 레버리지",
+"summary": "",
+"url": "https://t.me/coinreadersofficial/162092",
+"link": "https://coinreaders.com/275634",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "tg:coinreadersofficial/162091",
+"market": "가상자산",
+"source": "코인리더스",
+"time": "2026-12-03T16:19:36+00:00",
+"title": "워런 의원 \"양자컴퓨팅에 따른 BTC 보안 우려할 권리 있다\"",
+"summary": "",
+"url": "https://t.me/coinreadersofficial/162091",
+"link": "https://coinreaders.com/275633",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "tg:coinreadersofficial/162090",
+"market": "가상자산",
+"source": "코인리더스",
+"time": "2026-12-03T16:19:35+00:00",
+"title": "비트코인, 2023년 3월 이후 첫 실현가격 $5.2742만 하회",
+"summary": "",
+"url": "https://t.me/coinreadersofficial/162090",
+"link": "https://coinreaders.com/275632",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "tg:chavoonnam/39403",
+"market": "국내주식",
+"source": "차분남",
+"time": "2026-12-03T16:17:20+00:00",
+"title": "🚨 젠슨황 청문회 시작",
+"summary": "",
+"url": "https://t.me/chavoonnam/39403",
+"link": "",
+"base": "국내주식",
+"breaking": true
+},
+{
+"id": "rss:e755f5eedb0c9aba",
+"market": "가상자산",
+"source": "블록미디어",
+"time": "2026-12-03T16:16:39+00:00",
+"title": "[속보] 젠슨 황 “엘리스 황은 2024년말에 만나서 2026년초에 관계를 끝냈다”",
+"summary": "[멕시코=심영재 특파원]",
+"url": "https://www.blockmedia.co.kr/archives/1174094?utm_source=general&utm_medium=rss",
+"link": "",
+"base": "가상자산",
+"breaking": true
+},
+{
+"id": "rss:6216dc35323b174b",
+"market": "국제",
+"source": "연합뉴스 국제",
+"time": "2026-12-03T16:15:55+00:00",
+"title": "프랑스 대선 '칸의 밀레이' 급부상…국채금리도 하락",
+"summary": "(런던=연합뉴스) 김지연 특파원 = 내년 봄 대통령선거를 앞둔 프랑스에서 친기업 우파 성향의 다비드 리스나르 칸 시장이 유력 대선 주자로 급부상...",
+"url": "https://www.yna.co.kr/view/AKR20261204001400085",
+"link": "",
+"base": "국제",
+"breaking": false
+},
+{
+"id": "rss:c45fe5c2fd912e0a",
+"market": "미국주식",
+"source": "MarketWatch",
+"time": "2026-12-03T16:15:00+00:00",
+"title": "‘It was 8 years of torture’: My sister emptied my parents’ $1.8 million estate. She did it so easily.",
+"summary": "“She had unmonitored access to their entire estate but denied taking anything.”",
+"url": "https://www.marketwatch.com/story/we-lawyered-up-my-sister-emptied-my-parents-1-8-million-estate-heres-how-she-did-it-de404ef5?mod=mw_rss_topstories",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
+"id": "rss:376a5366b18482ed",
+"market": "가상자산",
+"source": "The Block",
+"time": "2026-12-03T16:14:36+00:00",
+"title": "Sky co-founder Rune Christensen resigns from foundation board, stays on as advisor",
+"summary": "Sky co-founder Rune Christensen resigned from the Sky Frontier Foundation board but will remain an advisor.",
+"url": "https://www.theblock.co/news/defi/2026-12-03-sky-co-founder-rune-christensen-resigns-from-foundation-board-stays-on-advisor-449690",
+"link": "",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "tg:coinnesskr/240348",
+"market": "가상자산",
+"source": "코인니스",
+"time": "2026-12-03T16:13:27+00:00",
+"title": "[맨틀, 양자내성 보안 로드맵 공개…업그레이드 권한부터 보호]",
+"summary": "맨틀(MNT)이 스마트컨트랙트 업그레이드 권한을 관리하는 멀티시그 체계를 4단계로 강화한다고 X를 통해 밝혔다. 맨틀은 \"키 관리 절차를 정비한 뒤 업그레이드 대기 시간과 비상 대응 절차를 도입한다. 이후 기존 서명과 양자내성 서명을 모두 요구하는 방식으로 바꾸고, 지갑·하드웨어·감사를 마친 검증 도구가 준비되면 양자내성 서명만 사용한다. 맨틀은 세폴리아 테스트넷에서 양자내성 서명의 온체인 검증을 시험 중이며, 사용자가 지금 취할 조치는 없다\"고 밝혔다.",
+"url": "https://t.me/coinnesskr/240348",
+"link": "https://coinness.com/news/1177862",
+"base": "가상자산",
+"breaking": false
+},
 {
 "id": "tg:coinnesskr/240347",
 "market": "가상자산",
@@ -515,6 +683,18 @@
 "title": "Crypto for Advisors: Crypto markets priced Anthropic before Wall Street did",
 "summary": "",
 "url": "https://www.coindesk.com/coindesk-indices/2026/12/03/crypto-for-advisors-crypto-markets-priced-anthropic-before-wall-street-did",
+"link": "",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "rss:f128c4cf425045d5",
+"market": "가상자산",
+"source": "The Block",
+"time": "2026-12-03T16:00:00+00:00",
+"title": "Tokenized Gold Keeps Adding Ounces as the Price Falls",
+"summary": "OKXICE Opens for Trading OKXICE, the JV between OKX and Intercontinental Exchange, opened round-the-clock trading of tokenized U.S. stocks to eligible U.S. investors on Nov 23. Six stocks are currently live with another 113 confirmed for a phased rollout. Each token is backed one for one by a real share and has dividend and voting […]",
+"url": "https://www.theblock.co/newsletters/tokenization-briefing/2026-12-03-tokenized-gold-keeps-adding-ounces-price-falls-448304",
 "link": "",
 "base": "가상자산",
 "breaking": false
@@ -1583,6 +1763,18 @@
 "title": "최태원 장녀 최윤정 전면에 내세운 SK바이오팜…역량 시험대",
 "summary": "SK바이오팜[326030]이 최태원 SK그룹 회장의 장녀 최윤정 전략본부장에게 성장전략과 인공지능 전환(AX)을 한데 묶은 전략/AX부문을 맡기면서 세노바메이트 이후를 책임질 차세대 경영자로서 그의 역량이 본격적인 시험대에 올랐다.SK바이오팜이 3일 발표한 2027년 조직개편과 임원 인사는 승진·보임 1명과 신규 선임 1명이 전부다.중장기 성장전략과 전사 인공지능 전환 추진 체계를 일원화해 최 부문장에게 총괄을 맡겼고, 신용제 방사성의약품 치료제(RPT) 전임상센터장을 RPT 전임상 담당 임원으로 신규 선임해 전임상 개발을 이끌게",
 "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4447920",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
+"id": "rss:ece50a3065f7b423",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-03T15:17:00+00:00",
+"title": "Jensen Huang testifies publicly as the scrutiny of Nvidia deepens on Capitol Hill",
+"summary": "Jensen Huang testifies publicly as the scrutiny of Nvidia deepens on Capitol Hill AP News",
+"url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNQUswS1BlVmI1WnY2UnM4ajY2eFhlZEhNRFliZ21veUc1bGpGcUpCSzRvOUdCcHhfb0VTTlhqQjRfUjZka3N6S3o3Rl9PelgydExLZGROQ19UdlhFWjZWcUphMnU1WU41V1hrUDNObjVmOVpMZFFWNjBpaHY3NUwzUXFMYlRkRVVMazVheWhyYnpLdw?oc=5",
 "link": "",
 "base": "미국주식",
 "breaking": false
@@ -3160,6 +3352,18 @@
 "breaking": false
 },
 {
+"id": "rss:d782a23f1a3390d1",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-03T13:49:44+00:00",
+"title": "Latest news",
+"summary": "Latest news AP News",
+"url": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE5VTmszLTZ2Z0NXaUtTRlVld2thUHQ0OXRaYXV0cGlMNGE1b1EyN3JoajJfeWR6ZEVESG5sLWd1dFpjZXZiUzlqb0ln?oc=5",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
 "id": "tg:coinnesskr/240305",
 "market": "가상자산",
 "source": "코인니스",
@@ -3685,18 +3889,6 @@
 "url": "https://t.me/coinreadersofficial/162038",
 "link": "https://coinreaders.com/275572",
 "base": "가상자산",
-"breaking": false
-},
-{
-"id": "rss:ece50a3065f7b423",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-03T13:18:00+00:00",
-"title": "Jensen Huang will testify publicly as the scrutiny of Nvidia deepens on Capitol Hill",
-"summary": "Jensen Huang will testify publicly as the scrutiny of Nvidia deepens on Capitol Hill AP News",
-"url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNQUswS1BlVmI1WnY2UnM4ajY2eFhlZEhNRFliZ21veUc1bGpGcUpCSzRvOUdCcHhfb0VTTlhqQjRfUjZka3N6S3o3Rl9PelgydExLZGROQ19UdlhFWjZWcUphMnU1WU41V1hrUDNObjVmOVpMZFFWNjBpaHY3NUwzUXFMYlRkRVVMazVheWhyYnpLdw?oc=5",
-"link": "",
-"base": "미국주식",
 "breaking": false
 },
 {
@@ -4597,18 +4789,6 @@
 "url": "https://www.theblock.co/news/markets/2026-12-03-bitcoin-plunges-15-amid-renewed-cryptography-warnings-as-liquidations-top-2-billion-449627",
 "link": "",
 "base": "가상자산",
-"breaking": false
-},
-{
-"id": "rss:d782a23f1a3390d1",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-03T12:21:18+00:00",
-"title": "Latest news",
-"summary": "Latest news AP News",
-"url": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE5VTmszLTZ2Z0NXaUtTRlVld2thUHQ0OXRaYXV0cGlMNGE1b1EyN3JoajJfeWR6ZEVESG5sLWd1dFpjZXZiUzlqb0ln?oc=5",
-"link": "",
-"base": "미국주식",
 "breaking": false
 },
 {
@@ -10990,14 +11170,14 @@
 },
 {
 "id": "rss:a25d96b55f14ff53",
-"market": "국제",
-"source": "연합뉴스 국제",
+"market": "정치",
+"source": "연합뉴스 정치",
 "time": "2026-12-03T07:57:20+00:00",
 "title": "[영상] 이스라엘 차세대 장거리 요격체계 '애로4' 첫 시험발사 성공",
 "summary": "(서울=연합뉴스) 이스라엘이 차세대 장거리 요격 체계 '애로4'(Arrow 4)의 첫 시험 발사를 했습니다.",
 "url": "https://www.yna.co.kr/view/AKR20261203166800704",
 "link": "",
-"base": "국제",
+"base": "정치",
 "breaking": false
 },
 {
@@ -12377,18 +12557,6 @@
 "breaking": false
 },
 {
-"id": "rss:9397d2f483e4519a",
-"market": "국내주식",
-"source": "연합인포맥스",
-"time": "2026-12-03T07:25:59+00:00",
-"title": "SK, 회사채 수요예측서 모집액의 10배 주문…3·5년물 모두 민평 '언더'",
-"summary": "SK(AA+)가 회사채 수요예측에서 모집액의 10배에 넘는 주문을 받았다.3일 투자은행(IB) 업계에 따르면 SK는 이날 무보증사채 1천500억원을 모집하는 수요예측에서 총 1조5천800억원의 주문을 확보했다.만기별로는 1천억원을 모집한 3년물에 1조2천700억원, 500억원을 모집한 5년물에 3천100억원이 들어왔다.모집액 기준 가산금리(스프레드)는 3년물과 5년물이 각각 11bp(1bp=0.01%포인트), 5bp 낮은 수준에서 형성됐다.SK는 만기별 개별민평금리 대비 ±30bp를 공모희망금리 범위로 제시한 바 있다.발행 예정일",
-"url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4447933",
-"link": "",
-"base": "국내주식",
-"breaking": false
-},
-{
 "id": "rss:95d8a59b3188ecd0",
 "market": "경제",
 "source": "동아일보 경제",
@@ -12969,6 +13137,18 @@
 "url": "https://t.me/coinnesskr/240216",
 "link": "https://coinness.com/news/1177729",
 "base": "가상자산",
+"breaking": false
+},
+{
+"id": "tg:chavoonnam/39381",
+"market": "국내주식",
+"source": "차분남",
+"time": "2026-12-03T07:05:47+00:00",
+"title": "휴 시발 ...",
+"summary": "",
+"url": "https://t.me/chavoonnam/39381",
+"link": "",
+"base": "국내주식",
 "breaking": false
 },
 {
@@ -15956,6 +16136,18 @@
 "breaking": false
 },
 {
+"id": "rss:b3e0ce7d7b8745b8",
+"market": "미국주식",
+"source": "로이터 마켓",
+"time": "2026-12-03T05:36:09+00:00",
+"title": "Morning Bid: Nvidia slides as Jensen twists and Teter totters",
+"summary": "Morning Bid: Nvidia slides as Jensen twists and Teter totters Reuters",
+"url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxQcjU2Z2VIckZRdWFoYWdLZTZObzlxRkY3THhWOUp6c0w3RXg3dUtEeV95Ti1mbnplLVE5ZlFwZDljeGlweXhYSVpKVXByb1B4bHhwREFSLUVfTVY1Wk9uTEJMNHJ6c2lFMFdvQnVMbk1DZ2xvTUo4V1dDeDRBZGwxVnUyZw?oc=5",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
 "id": "rss:9e273df4205c1bce",
 "market": "국내주식",
 "source": "연합뉴스 마켓",
@@ -16092,18 +16284,6 @@
 "url": "https://www.yna.co.kr/view/AKR20261203127100053",
 "link": "",
 "base": "문화·생활",
-"breaking": false
-},
-{
-"id": "rss:b3e0ce7d7b8745b8",
-"market": "미국주식",
-"source": "로이터 마켓",
-"time": "2026-12-03T05:33:00+00:00",
-"title": "Morning Bid: Nvidia slides as Jensen twists and Teter totters",
-"summary": "Morning Bid: Nvidia slides as Jensen twists and Teter totters Reuters",
-"url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxQcjU2Z2VIckZRdWFoYWdLZTZObzlxRkY3THhWOUp6c0w3RXg3dUtEeV95Ti1mbnplLVE5ZlFwZDljeGlweXhYSVpKVXByb1B4bHhwREFSLUVfTVY1Wk9uTEJMNHJ6c2lFMFdvQnVMbk1DZ2xvTUo4V1dDeDRBZGwxVnUyZw?oc=5",
-"link": "",
-"base": "미국주식",
 "breaking": false
 },
 {
@@ -17601,18 +17781,6 @@
 "breaking": false
 },
 {
-"id": "rss:ef203059a482a38f",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-03T04:50:02+00:00",
-"title": "China",
-"summary": "China AP News",
-"url": "https://news.google.com/rss/articles/CBMiQkFVX3lxTE14cmpvQUJHVjlsSjVVdzJUM0J1eXhnTU1ZLVRkS1IzOGRsOGRwaG5ER2ZITExjOTJ2MjI3Qk94V3J5QQ?oc=5",
-"link": "",
-"base": "미국주식",
-"breaking": false
-},
-{
 "id": "tg:insidertracking/70835",
 "market": "미국주식",
 "source": "미국 주식 인사이더",
@@ -17727,6 +17895,18 @@
 "summary": "JP모건운용 \"반도체 이례적 이익률 지속 어려워…AI 성장세는 견조\" 뉴스1",
 "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTFBaWWRrSDliaUJPYTBRLTNGNVdRVUdCSkJBZ29PN01rREF5Y3lyUGtKYXJ5WGs3R3ZRWkZCZGpPcnJ4QWp4ZFdILWhWQm5IeG9QZ0FUQWxwR2ZQOXdqcVpr?oc=5",
 "link": "",
+"breaking": false
+},
+{
+"id": "rss:ada36938adf23576",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-03T04:45:00+00:00",
+"title": "Buffett was an icon on Wall Street, but kept his heart and home in Omaha, Nebraska",
+"summary": "Buffett was an icon on Wall Street, but kept his heart and home in Omaha, Nebraska AP News",
+"url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQX2l1bEx4RGdyOGxNS1hha3hmRE1pb3VoLXpCVFIyMThka1BadEZRUkVJT0Q5Qll6UWRqMnJsTWRoZjVfbWZYTGNsazRXejdVdHQ2bHZHejN4c3ZGTmJTaDExTFFNMy1GSzRmaUhlMkdRNG83MTJxR1VWbS1iQi1YV3NZQVhWS2lrcU5OU21IMTVhQ0tzeTlXUl96SVI3cEFuMGYweXFfZk9vdlN4?oc=5",
+"link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -18329,6 +18509,18 @@
 "breaking": false
 },
 {
+"id": "rss:166f8be34aa28006",
+"market": "미국주식",
+"source": "로이터 마켓",
+"time": "2026-12-03T04:08:41+00:00",
+"title": "Anthropic, others support US post-quantum encryption guidance",
+"summary": "Anthropic, others support US post-quantum encryption guidance Reuters",
+"url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNY2JWdHlNRTFGNXZjWVI1cXdERjJNMC1URnh1ZDhwaE03VGN1Qzl1cDRXQ3YtSXZuNnhOU3JNOVRTYlhWbWVScGphMXN4aThfQ0R6WC02RC1NcGxyRlVRS2h3SkMyWXpiYi1LS2VPYkFINGYxT0htb2loa1VSTnV1OThKU3ZaSnRib2JGWDBPNkRwMXAta0FQT1daVGM2YWN5XzU1V3BxMDB3QkxiRXBHc1JVMA?oc=5",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
 "id": "tg:habit4117/89430",
 "market": "국내주식",
 "source": "습관이 부자를 만든다",
@@ -18422,6 +18614,18 @@
 "url": "https://t.me/honeylifetip/10410",
 "link": "",
 "base": "국내주식",
+"breaking": false
+},
+{
+"id": "rss:ef203059a482a38f",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-03T04:01:59+00:00",
+"title": "China",
+"summary": "China AP News",
+"url": "https://news.google.com/rss/articles/CBMiQkFVX3lxTE14cmpvQUJHVjlsSjVVdzJUM0J1eXhnTU1ZLVRkS1IzOGRsOGRwaG5ER2ZITExjOTJ2MjI3Qk94V3J5QQ?oc=5",
+"link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -24505,111 +24709,6 @@
 "breaking": false
 },
 {
-"id": "rss:65be8a7a593cd73a",
-"market": "국내주식",
-"source": "매일경제 증권",
-"time": "2026-12-02T23:35:17+00:00",
-"title": "바이오인프라, 유앤인프라 흡수합병 완료…유전독성 불순물 분석 시장 공략",
-"summary": "임상시험수탁기관(CRO) 바이오인프라가 유앤인프라 흡수합병을 마무리하고 유전독성 불순물 분석을 중심으로 한 의약품 시험검사사업 확대에 나선다. 바이오인프라는 3일 유앤인프라와의 흡..",
-"url": "https://www.mk.co.kr/news/stock/12224699",
-"link": "",
-"base": "국내주식",
-"breaking": false
-},
-{
-"id": "tg:insidertracking/70812",
-"market": "미국주식",
-"source": "미국 주식 인사이더",
-"time": "2026-12-02T23:34:42+00:00",
-"title": "형 이거 우리만 논스낵 플랫폼으로 비스터디하고 판매계약까지 맺었어.",
-"summary": "개천당제약이 유일해.",
-"url": "https://t.me/insidertracking/70812",
-"link": "",
-"base": "미국주식",
-"breaking": false
-},
-{
-"id": "rss:1789719eac73df1c",
-"market": "국내주식",
-"source": "연합뉴스 마켓",
-"time": "2026-12-02T23:34:30+00:00",
-"title": "신한증권 \"코스피 반등 지속 또는 끝날지는 6,000선 회복 여부에 달려\"",
-"summary": "(서울=연합뉴스) 고은지 기자 = 신한투자증권은 3일 \"코스피 종가 6,000 돌파가 베어마켓 랠리(약세장 중 일시적 반등)를 통과했다는 신호가...",
-"url": "https://www.yna.co.kr/view/AKR20261203030100008",
-"link": "",
-"breaking": false
-},
-{
-"id": "rss:ecb5ebcafb50cade",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-02T23:33:00+00:00",
-"title": "Fires at 2 Texas mosques prompt investigation and $20,000 reward",
-"summary": "Fires at 2 Texas mosques prompt investigation and $20,000 reward AP News",
-"url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxPT0x3OUIxVExDS0xNUVVmZWJnZEdRZDhWN3JHQjhGZ2Y5eGg1dnZuTWtQTE0xYzdEaEw4SXhBS3R6anoweTNNd2laVXpRZGFDaXRVYUlKZ0w0ZmFpX0lRM3otWGRGeUJTaEx0UlZLMkprdG52ZFptTGxEVEk3V3ZPSjhhSkJpUkM1U29OU1VpSmtDMnRkczluVERHUVZ6V00?oc=5",
-"link": "",
-"breaking": false
-},
-{
-"id": "rss:5d702ad0664d76e2",
-"market": "미국주식",
-"source": "로이터 마켓",
-"time": "2026-12-02T23:30:36+00:00",
-"title": "Honda turns to India for EV growth after scrapping US plans",
-"summary": "Honda turns to India for EV growth after scrapping US plans Reuters",
-"url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxQVERhbjNuSHFIQVE3X2dIV1NuU1NvY0c0RzdsX1FCZGtwV09kZnVfaUZiaTE3SG5mVnZVWjN5eG1zQkFtWi1sMzI5R0N2czBPN1NkRWlFMGdXUm9tc2Y5MDFoOTV3dkRSbkpKLTlOdVJkZGh2SWNSckxtcTFoZndFcjBUaVRPbnF3MW9KWk5rNGtqYkZ2REZMaXdiMEJmSHpISmtoSGZqWGlnSEViU0syN2twYVJ4R2wtQkE?oc=5",
-"link": "",
-"breaking": false
-},
-{
-"id": "rss:7c8ee36d3e0e9791",
-"market": "미국주식",
-"source": "로이터 마켓",
-"time": "2026-12-02T23:30:29+00:00",
-"title": "'Real' rates at zero show Fed has room to hike",
-"summary": "'Real' rates at zero show Fed has room to hike Reuters",
-"url": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxQZldJNFBYZHJwaU1HWXRabi1WeXgweF9LMkR6NDZ1bTMwRWhKVWFlZ1l4ZFFJcWY1NXhoNUtub0gtVUN3MGI2MFd2RjRfNDByZUQ3b0FsTFItSVpTWU5CQmRuYlVNUzJmTWhva2NHQU8zWktoUXZRZVJ4STZLVGp5N2xRQThKbE1VNHRuMXlMcGR5bVNNNU9hT1NIUTdiU1JWalBJNGhER1lRMlI0LVZfTVFHQ0pKekdIeS15ZTIwY2JveGpBNzRtMkRnVkM0dURwS3dJdW0wRk9DVGpIZHc?oc=5",
-"link": "",
-"base": "미국주식",
-"breaking": false
-},
-{
-"id": "rss:0934eca59ef6b8f8",
-"market": "국내주식",
-"source": "뉴스1 증권",
-"time": "2026-12-02T23:29:28+00:00",
-"title": "삼전닉스, 프리마켓서 1%대 약세…美 AI주 '숨고르기'",
-"summary": "삼전닉스, 프리마켓서 1%대 약세…美 AI주 '숨고르기' 뉴스1",
-"url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1CWDlQaU0tVlZaamwzeUdUNEExYjFJeUFpeHZ0dXJGbThrVDR3b0pjQ2lzN0pOaVczZ2NyeHJIWkFjd2hHQUthd2xram5hSWdtT01KdG5aUlZ4czg?oc=5",
-"link": "",
-"base": "국내주식",
-"breaking": false
-},
-{
-"id": "tg:honeylifetip/10408",
-"market": "국내주식",
-"source": "Trends & Tips",
-"time": "2026-12-02T23:29:13+00:00",
-"title": "✅ 지역화폐 7조원 더 풀린다...내년 1월생부터 아동수당 월 20만원",
-"summary": "",
-"url": "https://t.me/honeylifetip/10408",
-"link": "https://n.news.naver.com/mnews/article/661/0000087425?sid=100",
-"base": "국내주식",
-"breaking": false
-},
-{
-"id": "rss:b600ac5ad03b8380",
-"market": "국내주식",
-"source": "매일경제 증권",
-"time": "2026-12-02T23:29:08+00:00",
-"title": "“네오클라우드 자금 선별 지원” 복귀한 젠슨황도 바꾸지 못했다",
-"summary": "불앤베어 플러스지난 1일(현지시간) 콜레트 크레스 CFO는 UBS 콘퍼런스에서 “네오클라우드와 무엇을 할지 선별적이어야 한다”고 밝혔습니다. 자본 비용이 오르면서 모두가 재무 계획..",
-"url": "https://www.mk.co.kr/news/business/12224695",
-"link": "",
-"base": "국내주식",
-"breaking": false
-},
-{
 "id": "rss:7b7bb591211c80e2",
 "market": "정치",
 "source": "연합뉴스 북한",
@@ -24619,17 +24718,6 @@
 "url": "https://www.yna.co.kr/view/AKR20261203029600504",
 "link": "",
 "base": "정치",
-"breaking": false
-},
-{
-"id": "rss:0ae4b7b6fb367add",
-"market": "미국주식",
-"source": "로이터 마켓",
-"time": "2026-12-02T23:29:00+00:00",
-"title": "Four injured as shrapnel from intercepted Houthi missile hits Riyadh office tower",
-"summary": "Four injured as shrapnel from intercepted Houthi missile hits Riyadh office tower Reuters",
-"url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOMHNOZ2huOU5LSDN2dkdNTG1MVmRieFhfOFNOLWtUMFlnRHFIYlE4eEpobVZ5dG9ZZkZmUGFsZXRkeUdPakJFTDFUTFZmUXBjcnN0UGdZdGxCcmp5aWt5ZGU0YXpVUldRVUFlVVlPVWp6eEdyLWlXeWZ4dG9HWWNVd0JCT0ZUbndVaWlTMlV4LVVOb0JoYllrZFJ1VEdMSEFi?oc=5",
-"link": "",
 "breaking": false
 },
 {
@@ -24645,29 +24733,6 @@
 "breaking": false
 },
 {
-"id": "tg:insidertracking/70811",
-"market": "미국주식",
-"source": "미국 주식 인사이더",
-"time": "2026-12-02T23:27:16+00:00",
-"title": "노보 노디스크, 제2형 당뇨병 성인 환자 대상 미국 내 유일한 경구용 GLP-1 펩타이드 치료제인 오젬픽의 고용량 25mg에 대해 미국 식품의약국(FDA) 승인 획득.",
-"summary": "• 오젬픽 경구제 25mg 투여 시 당화혈색소(HbA1c) 1.9%p 감소 및 체중 7.0kg(약 15.4파운드) 감소. • 미국에서 제2형 당뇨병 치료제로 승인받은 유일한 경구용 GLP-1 펩타이드 치료제 지위 유지. • 주요 심혈관계 이상사건 발생 위험이 높은 제2형 당뇨병 성인 환자의 심혈관계 위험 감소 목적으로도 승인. • 2027년 1월 미국 내 25mg 제품 출시 예정. 이번 승인은 제2형 당뇨병 성인 환자를 대상으로 진행한 PIONEER PLUS 임상시험 결과를 기반으로 이루어짐. 52주간 하루 한 번 경구용 세마글루타이드를 투여한 결과, 25mg 투여군의 당화혈색소는 1.9%p 감소해 14mg 투여군의 1.5%p 감소를 상회. 평균 체중 감소폭 역시 25mg 투여군이 7.0kg으로 14mg 투",
-"url": "https://t.me/insidertracking/70811",
-"link": "",
-"base": "미국주식",
-"breaking": false
-},
-{
-"id": "rss:3538cdfed380a8a4",
-"market": "국내주식",
-"source": "연합뉴스 마켓",
-"time": "2026-12-02T23:27:08+00:00",
-"title": "키움증권, 현대백화점 목표가↓…\"4분기 실적 둔화\"",
-"summary": "(서울=연합뉴스) 경수현 기자 = 키움증권은 3일 현대백화점[069960]에 대해 올해 4분기 기존 점포 성장률이 전분기 대비 둔화가 불가피한 ...",
-"url": "https://www.yna.co.kr/view/AKR20261203029200008",
-"link": "",
-"breaking": false
-},
-{
 "id": "rss:57fb392d4db20daf",
 "market": "문화·생활",
 "source": "동아일보 문화",
@@ -24680,30 +24745,6 @@
 "breaking": false
 },
 {
-"id": "tg:coinnesskr/240173",
-"market": "가상자산",
-"source": "코인니스",
-"time": "2026-12-02T23:25:33+00:00",
-"title": "[스택스 4.1 업그레이드 만장일치 통과…12/9 적용]",
-"summary": "스택스(STX) 4.1 업그레이드 제안(SIP-046)이 찬성률 100%로 통과됐다고 크립토브리핑이 전했다. 투표에는 62명이 총 1억2480만 STX를 행사했다. 하드포크는 비트코인 블록 높이 979,500에서 활성화되며, 예상 시점은 12월 9일이다. 업그레이드 이후 새로 배포되는 스마트컨트랙트에는 클라리티 7이 기본 적용된다.",
-"url": "https://t.me/coinnesskr/240173",
-"link": "https://coinness.com/news/1177686",
-"base": "가상자산",
-"breaking": false
-},
-{
-"id": "tg:insidertracking/70810",
-"market": "미국주식",
-"source": "미국 주식 인사이더",
-"time": "2026-12-02T23:24:47+00:00",
-"title": "워싱턴포스트(WP)에 따르면 트럼프 대통령이 참모진과 측근들에게 피트 헤그세스 국방장관의 후임 후보에 대해 비공개로 의견을 구한 것으로 알려짐.",
-"summary": "잠재적 후임 후보로는 존 랫클리프 CIA 국장, 론 디샌티스 플로리다 주지사, 댄 설리번 상원의원 등이 거론. 행정부 관계자들은 헤그세스 장관에 대한 의회 내 낮은 지지도가 1조 5,000억 달러 규모의 국방예산안과 향후 인사 지명 및 인준에 악영향을 미칠 수 있다고 우려. 다만 트럼프 대통령이 실제로 헤그세스 장관을 교체할 의향이 있는지는 아직 불분명.",
-"url": "https://t.me/insidertracking/70810",
-"link": "",
-"base": "미국주식",
-"breaking": false
-},
-{
 "id": "rss:77e9d4855fbc5fff",
 "market": "IT·과학",
 "source": "동아일보 IT·과학",
@@ -24713,28 +24754,6 @@
 "url": "https://www.donga.com/news/It/article/all/20261203/135134641/1",
 "link": "",
 "base": "IT·과학",
-"breaking": false
-},
-{
-"id": "rss:93816f0950a7d042",
-"market": "미국주식",
-"source": "연합인포맥스 해외",
-"time": "2026-12-02T23:24:40+00:00",
-"title": "美 첫 K뷰티 ETF 비중 보니…아모레 최상단·LG생건 10위권 밖",
-"summary": "미국 뉴욕증시에 상장한 첫 K뷰티 전용 상장지수펀드에서 아모레퍼시픽[090430]과 LG생활건강[051900]의 편입 비중이 극과 극으로 갈렸다.3일 미국 자산운용사 기네스 앳킨슨에 따르면 지난달 12일 뉴욕증권거래소 아르카에 상장한 이 회사의 K뷰티 ETF는 현지시간 지난달 30일 기준 아모레퍼시픽을 8.22%로 가장 많이 담았다.스킨부스터 '리쥬란' 제조사 파마리서치[214450]가 7.39%로 뒤를 이었고 화장품 제조자개발생산 업체 한국콜마[161890] 7.36%, 에이피알[278470] 6.92%, 화장품 용기 업체 펌텍",
-"url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4447769",
-"link": "",
-"breaking": false
-},
-{
-"id": "rss:81483ffd665f4a6d",
-"market": "미국주식",
-"source": "연합인포맥스 해외",
-"time": "2026-12-02T23:23:22+00:00",
-"title": "기후부 내년 예산 25.2조 확정…에너지 2배 '쑥'",
-"summary": "기후에너지환경부의 내년 예산이 25조2천억원 수준으로 확정됐다.기후부는 지난 2일 국회 본회의에서 2027년도 부처 소관 예산 및 기금운용계획이 의결돼 최종 확정됐다고 3일 밝혔다. 예산·기금 총 지출 규모는 올해 본 예산 대비 15.8% 증가한 25조1천986억원 수준이다.◇ '3대 메가' 만반 준비…한전·수자원公 나란히 현금 출자먼저 기후부는 3대 메가 프로젝트에 대응하는 전력·용수 인프라 구축에 집중적으로 투자한다.비수도권 첨단산업 유치를 위한 수요 유치형 변전소를 선제적으로 구축하고, 송전단 에너지저장장치(ESS) 및 가상",
-"url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4447768",
-"link": "",
 "breaking": false
 },
 {
