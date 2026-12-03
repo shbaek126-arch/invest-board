@@ -191,7 +191,7 @@ body.lg{margin:0;min-height:100vh;overflow:hidden;background:#050b16;color:#dce5
 .brand .tag{font-size:14px;color:#8ea0bb}.steps{display:flex;gap:8px;margin-left:auto}.steps span{border:1px solid #26385a;padding:4px 10px;font-size:12px;color:#c9d5e6;background:#0b1730}
 .steps span b{color:#d9b25a;margin-right:6px}
 .tk{grid-column:1/-1;overflow:hidden;border-top:1px solid #1d2f4d;border-bottom:1px solid #1d2f4d;background:#08132599;white-space:nowrap}
-.tk div{display:inline-block;padding:7px 0;animation:mv 90s linear infinite}.tk span{margin-right:34px;font-size:13px;color:#aebbd0}.tk b{color:#e6edf7;font-weight:600;margin-right:6px}
+.tk div{display:inline-block;padding:7px 0;animation:mv 180s linear infinite}.tk span{margin-right:34px;font-size:13px;color:#aebbd0}.tk b{color:#e6edf7;font-weight:600;margin-right:6px}
 @keyframes mv{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 i{font-style:normal}.u{color:#ff6f61}.d{color:#64a6ff}
 .pn{background:#0a162acc;border:1px solid #1d2f4d;padding:12px 14px;overflow:hidden;min-height:0}
@@ -205,7 +205,7 @@ i{font-style:normal}.u{color:#ff6f61}.d{color:#64a6ff}
 .mb i{display:block}.mb .p{background:#ff6f61}.mb .n{background:#2a3b57}.mb .m{background:#64a6ff}.md small{font-size:11px;color:#8394ad}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.tags span{font-size:12px;color:#5fc0cf;border:1px solid #1f4b57;padding:1px 8px}
 .nw{grid-column:1/-1;overflow:hidden;white-space:nowrap;border-top:1px solid #1d2f4d;padding-top:8px}
-.nw div{display:inline-block;animation:mv 140s linear infinite}.nw span{margin-right:40px;font-size:13px;color:#c9d5e6}.nw b{background:#c8371e;color:#fff;font-size:11px;padding:0 5px;margin-right:6px}
+.nw div{display:inline-block;animation:mv 280s linear infinite}.nw span{margin-right:40px;font-size:13px;color:#c9d5e6}.nw b{background:#c8371e;color:#fff;font-size:11px;padding:0 5px;margin-right:6px}
 .veil{position:fixed;inset:0;background:linear-gradient(115deg,transparent 45%,#040912cc 80%);pointer-events:none}
 .card{position:fixed;right:40px;bottom:40px;width:360px;background:#0a1424f2;border:1px solid #2c4066;box-shadow:0 24px 70px #000a;padding:24px;box-sizing:border-box;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .card h2{margin:0;font-size:18px;color:#f1f5fb}.card h2 span{display:inline-block;width:9px;height:9px;background:#d9b25a;margin-right:8px;vertical-align:2px}
