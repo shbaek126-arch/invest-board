@@ -135,7 +135,7 @@ def info_table(cik, acc):
 
 
 def figi(cusips, meta):
-    need = [c for c in cusips if c not in meta or "ticker" not in meta[c]]
+    need = [c for c in cusips if c not in meta or "ticker" not in meta[c] or "stype" not in meta[c]]
     for i in range(0, len(need), 10):
         chunk = need[i:i + 10]
         try:
@@ -149,6 +149,7 @@ def figi(cusips, meta):
                 meta.setdefault(c, {})["ticker"] = (us[0].get("ticker") if us else "") or ""
                 if us:
                     meta[c]["figi_name"] = us[0].get("name", "")
+                    meta[c]["stype"] = us[0].get("securityType2") or us[0].get("securityType") or ""
         except Exception as e:  # noqa: BLE001
             print("[FIGI 실패]", e, file=sys.stderr)
         time.sleep(2.6)  # 키 없이 분당 25회
@@ -290,7 +291,9 @@ def main():
         sec = {}
         for h in r["holds"] + r["sold"]:
             m = meta.get(h["cusip"], {})
-            h["ticker"], h["kr"], h["sector"] = m.get("ticker", ""), m.get("kr", ""), m.get("sector", "기타")
+            etf = re.search(r"ETP|ETF|Fund|Trust", m.get("stype", ""), re.I) or re.search(r"\bETF\b|SPDR|ISHARES|INVESCO QQQ|TRUST\b", h["issuer"], re.I)
+            h["ticker"], h["kr"] = m.get("ticker", ""), m.get("kr", "")
+            h["sector"] = "ETF·펀드" if etf and m.get("sector", "기타") in ("기타", "ETF·펀드") else m.get("sector", "기타")
             if "shares" in h and m.get("so"):
                 h["stake"] = round(h["shares"] / m["so"] * 100, 3)
         for h in r["holds"]:
