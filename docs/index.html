@@ -52,18 +52,27 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .mk tr.row{cursor:pointer}
 .mk tr.row:hover td{background:color-mix(in srgb,var(--ink) 4%,transparent)}
 .mk tr.on td{background:var(--hi)}
-.mk td.st{width:30px;padding:0 0 0 8px}
+.mk td.st{width:30px;padding:0 0 0 6px}
 .star{border:0;background:none;cursor:pointer;font-size:17px;color:var(--rule2);padding:4px;line-height:1}
 .star.on{color:var(--c-watch)}
 .addb{display:inline-block;margin-top:5px;border:1px solid var(--c-watch);background:transparent;color:var(--c-watch);font-size:12px;font-weight:700;padding:2px 8px;cursor:pointer}
 .addb:hover{background:color-mix(in srgb,var(--c-watch) 12%,transparent)}
 .addb.on{border-color:var(--rule2);color:var(--mute)}
+.mk td.st{white-space:nowrap}
+.grip{display:inline-block;color:var(--mute);cursor:grab;font-size:12px;letter-spacing:-3px;margin-right:4px;vertical-align:2px}
+.mv{display:inline-flex;flex-direction:column;vertical-align:middle;margin-left:2px}
+.mv button{border:0;background:none;color:var(--mute);cursor:pointer;font-size:10px;line-height:1;padding:3px 4px}
+.mv button:hover:not(:disabled){color:var(--ink)}
+.mv button:disabled{opacity:.25;cursor:default}
+.mk tr.drag td{opacity:.4}
+.mk tr.over td{box-shadow:inset 0 2px 0 var(--c-watch)}
+@media(hover:none){.grip{display:none}}
 .hint td{color:var(--mute);font-size:12px;padding:14px 12px;border-bottom:0}
 .hint b{color:var(--c-watch)}
 .nm{border-left:3px solid var(--c,transparent)}
 .nm b{display:block;font-weight:700;font-size:14px;line-height:1.3}
 .nm small{color:var(--mute);font-size:12px}
-.nm small a{color:var(--c);text-decoration:none;margin-left:6px;font-weight:500}
+.nm small a{color:var(--c);text-decoration:none;margin-left:6px;font-weight:500;white-space:nowrap}
 .nm small a:hover{text-decoration:underline}
 .px{white-space:nowrap;font-size:14px}
 .px small.alt{display:block;color:var(--mute);font-size:12px;margin-top:1px}
@@ -156,6 +165,7 @@ const LEGACY={"국장":"국내주식","미장":"미국주식","코인":"가상�
 const CATS=[["all","전체"],["국내주식","국내주식"],["미국주식","미국주식"],["가상자산","가상자산"],["watch","★ 관심종목"]];
 const DEFAULT_WATCH=["coin:KRW-BTC","coin:KRW-ETH","coin:KRW-XRP","coin:KRW-SOL","coin:KRW-DOGE","coin:KRW-USDT","coin:KRW-XLM","cg:hyperliquid"];
 
+var dragK=null;
 let RELAY="",seg=store.get("seg","watch"),cat=store.get("cat","all"),pick=null,limit=100;
 let watch=store.get("watch2",DEFAULT_WATCH),lastSeen=store.get("seen","");
 const all=new Map();          // key -> item
@@ -186,9 +196,10 @@ function link(it){
 }
 const linkLabel=it=>it.t==="coin"?(it.usd?"상세↗":"업비트↗"):"상세↗";
 
-function row(it,showKind,addBtn){
+function row(it,showKind,addBtn,order){
   const key=it.key,on=watch.includes(key);const r=it.ratio;const cls=r>0?"up":r<0?"down":"";
-  return `<tr class="row${pick===key?" on":""}" data-k="${esc(key)}"><td class="st"><button class="star${on?" on":""}" data-star="${esc(key)}" aria-label="관심종목 ${on?"해제":"추가"}">${on?"★":"☆"}</button></td>
+  const mv=order?`<span class="mv"><button data-mv="-1" data-key="${esc(key)}" aria-label="위로" ${order==="first"||order==="only"?"disabled":""}>▲</button><button data-mv="1" data-key="${esc(key)}" aria-label="아래로" ${order==="last"||order==="only"?"disabled":""}>▼</button></span>`:"";
+  return `<tr class="row${pick===key?" on":""}" data-k="${esc(key)}"${order?' draggable="true"':""}><td class="st">${order?'<span class="grip" title="끌어서 순서 바꾸기">⋮⋮</span>':""}<button class="star${on?" on":""}" data-star="${esc(key)}" aria-label="관심종목 ${on?"해제":"추가"}">${on?"★":"☆"}</button>${mv}</td>
   <td class="nm k-${it.t}"><b>${esc(it.name)}</b><small>${showKind?`<span style="color:var(--c)">${KLABEL[it.t]}</span> · `:""}${esc(it.sub||"")}<a href="${esc(link(it))}" target="_blank" rel="noopener">${linkLabel(it)}</a></small>${addBtn?`<button class="addb${on?" on":""}" data-star="${esc(key)}">${on?"✓ 관심종목에 있음":"+ 관심종목 추가"}</button>`:""}</td>
   <td class="r px mono">${fmtPrice(it)}</td><td class="r"><span class="chg mono ${cls}">${r==null?"-":(r>0?"▲ ":r<0?"▼ ":"")+Math.abs(r).toFixed(2)+"%"}</span></td><td class="r vol mono">${esc(it.value||"-")}</td></tr>`;
 }
@@ -204,12 +215,13 @@ function currentRows(){
 }
 function renderSegs(){$("segs").innerHTML=SEGS.map(([k,l])=>`<button class="k-${k}" aria-pressed="${k===seg}" data-seg="${k}">${l}${k==="watch"?` ${watch.length}`:""}</button>`).join("")}
 function renderMkt(){
+  if(dragK)return;
   const {rows,kind,search}=currentRows();$("fclr").hidden=!$("fq").value;
   let html="";
   if(!rows.length)html=`<tr><td colspan="5" class="empty">${search?"찾는 종목이 없어요.":seg==="watch"?"☆를 눌러 관심종목을 추가하세요.":"시세를 불러오는 중이에요."}</td></tr>`;
-  else if(seg==="watch"&&!search){const order=["kr","us","coin","idx"],GL={kr:"국내주식",us:"미국주식",coin:"코인",idx:"해외지표"};
-    for(const t of order){const g=rows.filter(r=>r.t===t);if(!g.length)continue;html+=`<tr class="grp k-${t}"><td colspan="5"><span style="color:var(--c)">${GL[t]}</span> ${g.length}</td></tr>`+g.map(it=>row(it,false)).join("")}
-    html+=`<tr class="hint"><td colspan="5">위 검색창에서 국내주식·미국주식·코인을 찾아 <b>+ 관심종목 추가</b>를 누르세요. 다른 탭에서 ☆를 눌러도 추가돼요.</td></tr>`}
+  else if(seg==="watch"&&!search){const n=rows.length;
+    html=rows.map((it,i)=>row(it,true,false,n===1?"only":i===0?"first":i===n-1?"last":"mid")).join("");
+    html+=`<tr class="hint"><td colspan="5">위 검색창에서 국내주식·미국주식·코인을 찾아 <b>+ 관심종목 추가</b>를 누르세요. 순서는 ▲▼ 버튼이나, PC에서는 줄을 끌어서 바꿀 수 있어요.</td></tr>`}
   else if(search){html=rows.slice(0,limit).map(it=>row(it,true,true)).join("")}
   else if(seg==="idx"&&!search){let g="";for(const it of rows){if(it.group!==g){g=it.group;html+=`<tr class="grp"><td colspan="5">${esc(g)}</td></tr>`}html+=row(it,false)}}
   else{html=rows.slice(0,limit).map(it=>row(it,kind)).join("");if(rows.length>limit)html+=`<tr class="more"><td colspan="5"><button data-more>더 보기 (${(rows.length-limit).toLocaleString()}개 남음)</button></td></tr>`}
@@ -313,8 +325,15 @@ async function loadNews(){
 }
 
 /* ---------- 이벤트 ---------- */
+function moveWatch(k,d){const i=watch.indexOf(k),j=i+d;if(i<0||j<0||j>=watch.length)return;[watch[i],watch[j]]=[watch[j],watch[i]];saveWatch()}
+
+$("mkt").addEventListener("dragstart",e=>{const tr=e.target.closest("tr[draggable]");if(!tr)return;dragK=tr.dataset.k;tr.classList.add("drag");e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",dragK)}catch{}});
+$("mkt").addEventListener("dragover",e=>{const tr=e.target.closest("tr[draggable]");if(!dragK||!tr)return;e.preventDefault();document.querySelectorAll("#mkt tr.over").forEach(x=>x.classList.remove("over"));if(tr.dataset.k!==dragK)tr.classList.add("over")});
+$("mkt").addEventListener("drop",e=>{const tr=e.target.closest("tr[draggable]");if(!dragK||!tr)return;e.preventDefault();const to=tr.dataset.k;const k=dragK;dragK=null;if(to!==k){const down=watch.indexOf(k)<watch.indexOf(to);watch=watch.filter(x=>x!==k);watch.splice(watch.indexOf(to)+(down?1:0),0,k);saveWatch()}});
+$("mkt").addEventListener("dragend",()=>{dragK=null;document.querySelectorAll("#mkt tr.drag,#mkt tr.over").forEach(x=>x.classList.remove("drag","over"))});
 function saveWatch(){store.set("watch2",watch);buildWatchRx();renderSegs();renderMkt();renderNews()}
 document.addEventListener("click",e=>{
+  const mvb=e.target.closest("[data-mv]");if(mvb){e.stopPropagation();moveWatch(mvb.dataset.key,+mvb.dataset.mv);return}
   const st=e.target.closest("[data-star]");if(st){e.stopPropagation();const k=st.dataset.star;watch=watch.includes(k)?watch.filter(x=>x!==k):[...watch,k];saveWatch();if(!k.startsWith("coin")&&!k.startsWith("cg"))tickRelay().then(renderMkt);return}
   if(e.target.closest("a"))return;
   const sg=e.target.closest("[data-seg]");if(sg){seg=sg.dataset.seg;store.set("seg",seg);if(seg==="watch"){cat="watch";store.set("cat",cat);renderNews()}limit=100;$("fq").value="";renderSegs();renderMkt();$("mkscroll").scrollTop=0;tickRelay().then(renderMkt);return}
