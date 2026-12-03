@@ -115,7 +115,8 @@ def rss(url, name, market):
         title = squash(html.unescape(e.get("title", "")))
         if "Stock Price" in title or "Stock Analysis" in title or not title:
             continue
-        title = re.sub(r"\s+-\s+Reuters$", "", title)
+        if "news.google.com" in url:  # 구글 뉴스 경유: 끝의 " - 언론사명" 제거
+            title = re.sub(r"\s+-\s+[^-]{2,40}$", "", title)
         summary = BeautifulSoup(e.get("summary", ""), "html.parser").get_text(" ")
         out.append({
             "id": "rss:" + hashlib.md5(link.encode()).hexdigest()[:16],
@@ -132,6 +133,9 @@ CONTENT_RULES = {
     "국내주식": re.compile(r"코스피|코스닥|유가증권시장|외국인 순매(수|도)|기관 순매(수|도)|삼성전자|SK하이닉스|현대차|한국거래소|금감원|금융위"),
     "미국주식": re.compile(r"뉴욕증시|나스닥|다우존스|다우지수|S&P\s?500|월가|연준|\bFed\b|FOMC|엔비디아|테슬라|마이크로소프트|아마존|알파벳|Wall Street|Nasdaq", re.I),
 }
+
+
+BREAKING = re.compile(r"속보|\[긴급\]|긴급\s|단독|\bBREAKING\b|\bBreaking\b|^JUST IN|🚨")
 
 
 def classify(item, default):
@@ -173,6 +177,7 @@ def main():
 
     for it in old.values():  # 예전 기사도 같은 기준으로 다시 분류
         it["market"] = classify(it, it.get("base", it["market"]))
+        it["breaking"] = bool(BREAKING.search(it["title"]))
     cutoff = (datetime.now(timezone.utc) - timedelta(hours=KEEP_HOURS)).isoformat()
     items = sorted((i for i in old.values() if i["time"] >= cutoff),
                    key=lambda i: i["time"], reverse=True)[:MAX_ITEMS]

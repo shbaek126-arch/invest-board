@@ -104,6 +104,7 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .news td.h a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--mute)}
 .news td.h p{margin:3px 0 0;color:var(--mute);font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .news td.h mark{background:none;color:var(--c-watch);font-weight:700}
+.brk{display:inline-block;font-size:11px;font-weight:700;color:var(--sheet);background:var(--up);padding:0 5px;margin-right:6px;vertical-align:2px}
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 .chips span{font-size:11px;font-weight:700;color:var(--c-watch);border:1px solid color-mix(in srgb,var(--c-watch) 45%,transparent);padding:0 6px}
 .news tr.w td{background:color-mix(in srgb,var(--c-watch) 5%,transparent)}
@@ -168,7 +169,7 @@ const SEGS=[["watch","★ 관심종목"],["kr","국내주식"],["us","미국주�
 const KLABEL={kr:"국내주식",us:"미국주식",idx:"지표",coin:"코인"};
 const NEWSCAT={"국내주식":"kr","미국주식":"us","가상자산":"coin"};
 const LEGACY={"국장":"국내주식","미장":"미국주식","코인":"가상자산"};
-const CATS=[["all","전체"],["국내주식","국내주식"],["미국주식","미국주식"],["가상자산","가상자산"],["watch","★ 관심종목"]];
+const CATS=[["all","전체"],["breaking","⚡ 속보"],["국내주식","국내주식"],["미국주식","미국주식"],["가상자산","가상자산"],["watch","★ 관심종목"]];
 const DEFAULT_WATCH=["coin:KRW-BTC","coin:KRW-ETH","coin:KRW-XRP","coin:KRW-SOL","coin:KRW-DOGE","coin:KRW-USDT","coin:KRW-XLM","cg:hyperliquid"];
 
 var dragK=null,removed=null;
@@ -256,10 +257,10 @@ function hl(s,q){s=esc(s);return q?s.replace(new RegExp(reEsc(esc(q)),"gi"),m=>`
 function renderNews(){
   const q=$("q").value.trim().toLowerCase();const pickW=pick&&all.get(pick)?termRx(all.get(pick).terms||[all.get(pick).name]):null;
   const counts={all:items.length,watch:0};const hitsById=new Map();
-  for(const it of items){const m=mkt(it);counts[m]=(counts[m]||0)+1;const h=watchHits(it);if(h.length){hitsById.set(it.id,h);counts.watch++}}
+  for(const it of items){const m=mkt(it);counts[m]=(counts[m]||0)+1;if(it.breaking)counts.breaking=(counts.breaking||0)+1;const h=watchHits(it);if(h.length){hitsById.set(it.id,h);counts.watch++}}
   $("filters").innerHTML=CATS.map(([k,l])=>`<button aria-pressed="${k===cat}" data-c="${k}">${l}<i>${counts[k]||0}</i></button>`).join("");
   const list=items.filter(it=>{const text=it.title+" "+(it.summary||"");
-    if(cat==="watch"){if(!hitsById.has(it.id))return false}else if(cat!=="all"&&mkt(it)!==cat)return false;
+    if(cat==="watch"){if(!hitsById.has(it.id))return false}else if(cat==="breaking"){if(!it.breaking)return false}else if(cat!=="all"&&mkt(it)!==cat)return false;
     if(pickW&&!((pickW[0]&&pickW[0].test(text))||(pickW[1]&&pickW[1].test(text))))return false;
     if(q&&!(text+" "+it.source).toLowerCase().includes(q))return false;return true}).slice(0,400);
   $("cnt").textContent=(pick&&all.get(pick)?all.get(pick).name+" 관련 ":"")+list.length+"건";
@@ -267,7 +268,7 @@ function renderNews(){
   const today=new Date().toDateString();
   $("news").innerHTML=list.map(it=>{const d=new Date(it.time);const m=mkt(it);const h=hitsById.get(it.id);
     const day=d.toDateString()===today?"":`<small>${d.getMonth()+1}월 ${d.getDate()}일</small>`;const url=/^https?:/.test(it.url)?it.url:"#";
-    return `<tr class="${h?"w ":""}${lastSeen&&it.time>lastSeen?"new":""}"><td class="t mono">${hhmm(d)}${day}</td><td class="c"><span class="tag k-${NEWSCAT[m]||"idx"}">${esc(m)}</span></td><td class="h"><a href="${esc(url)}" target="_blank" rel="noopener">${hl(it.title,q)}</a><span class="src">${esc(it.source)}</span>${it.summary?`<p>${hl(it.summary,q)}</p>`:""}${h?`<div class="chips">${h.slice(0,4).map(w=>`<span>★ ${esc(w.name)}</span>`).join("")}</div>`:""}</td><td class="s">${esc(it.source)}</td></tr>`}).join("");
+    return `<tr class="${h?"w ":""}${lastSeen&&it.time>lastSeen?"new":""}"><td class="t mono">${hhmm(d)}${day}</td><td class="c"><span class="tag k-${NEWSCAT[m]||"idx"}">${esc(m)}</span></td><td class="h">${it.breaking?'<span class="brk">속보</span>':""}<a href="${esc(url)}" target="_blank" rel="noopener">${hl(it.title,q)}</a><span class="src">${esc(it.source)}</span>${it.summary?`<p>${hl(it.summary,q)}</p>`:""}${h?`<div class="chips">${h.slice(0,4).map(w=>`<span>★ ${esc(w.name)}</span>`).join("")}</div>`:""}</td><td class="s">${esc(it.source)}</td></tr>`}).join("");
 }
 function setStat(t,err){$("stat").className="stat"+(err?" err":"");$("stat").innerHTML="<b></b>"+esc(t)}
 
