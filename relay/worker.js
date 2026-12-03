@@ -64,27 +64,6 @@ async function serveSite(url) {
 
 
 
-// 로그인 화면 배경: 격자 + 캔들 차트 + 추세선 (직접 그린 그림)
-const BG = (() => {
-  let candles = "", x = 40, y = 520;
-  const rnd = (i) => (Math.sin(i * 12.9898) * 43758.5453) % 1;
-  for (let i = 0; i < 46; i++) {
-    const d = (Math.abs(rnd(i)) - 0.45) * 46;
-    const o = y, c = y - d, hi = Math.min(o, c) - 8 - Math.abs(rnd(i + 99)) * 14, lo = Math.max(o, c) + 8 + Math.abs(rnd(i + 7)) * 14;
-    const col = c < o ? "#3cc4b4" : "#ff6f61";
-    candles += `<line x1="${x + 6}" y1="${hi.toFixed(0)}" x2="${x + 6}" y2="${lo.toFixed(0)}" stroke="${col}" stroke-opacity=".35"/><rect x="${x}" y="${Math.min(o, c).toFixed(0)}" width="12" height="${Math.max(2, Math.abs(o - c)).toFixed(0)}" fill="${col}" fill-opacity=".28"/>`;
-    y = Math.max(260, Math.min(700, c)); x += 34;
-  }
-  let pts = "", p2 = "";
-  for (let i = 0; i <= 40; i++) { pts += `${i * 42},${(430 - i * 4 + Math.sin(i / 2.2) * 40).toFixed(0)} `; p2 += `${i * 42},${(640 - i * 2.5 + Math.cos(i / 3) * 30).toFixed(0)} `; }
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="900" viewBox="0 0 1680 900">
-<defs><pattern id="g" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" fill="none" stroke="#1b2b45" stroke-width="1"/></pattern>
-<radialGradient id="v" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#0d1c33"/><stop offset="1" stop-color="#050b16"/></radialGradient></defs>
-<rect width="1680" height="900" fill="url(#v)"/><rect width="1680" height="900" fill="url(#g)" opacity=".7"/>
-${candles}<polyline points="${pts}" fill="none" stroke="#d9b25a" stroke-opacity=".45" stroke-width="2"/><polyline points="${p2}" fill="none" stroke="#5fc0cf" stroke-opacity=".3" stroke-width="1.5" stroke-dasharray="6 6"/></svg>`;
-  return encodeURIComponent(svg.replace(/\n/g, ""));
-})();
-
 // ---------- 아이디·비밀번호 로그인 ----------
 const COOKIE = "ib_sess";
 const DAYS = 90;
@@ -158,21 +137,105 @@ button{font:inherit;font-weight:700;border:1px solid var(--ink);background:var(-
 button.ghost{background:transparent;color:var(--ink);border-color:var(--rule);font-weight:400;padding:5px 10px;font-size:13px}
 form>button{margin-top:12px;width:100%}.err{color:var(--up);font-size:13px;margin:10px 0 0}.ok{color:var(--ok);font-size:13px;margin:10px 0 0}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;border-bottom:1px solid var(--rule);text-align:left}th{font-size:12px;color:var(--mute);font-weight:500}
-body.bg{background:#060d19 url("data:image/svg+xml,${BG}") center/cover no-repeat fixed;display:grid;place-items:center}
-body.bg .box{margin:0;background:rgba(10,20,36,.86);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-color:#26385a;color:#dce5f1;box-shadow:0 20px 60px rgba(0,0,0,.45)}
-body.bg .box p{color:#8ea0bb}body.bg input{border-color:#2c4066;background:rgba(6,13,25,.6);color:#e6edf7}
-body.bg button{background:#d9b25a;border-color:#d9b25a;color:#0a1424}body.bg .sub{display:block;font-size:12px;font-weight:400;color:#8ea0bb;margin:2px 0 0 18px}
-.foot{position:fixed;bottom:14px;left:0;right:0;text-align:center;font-size:11px;color:#5f7290;letter-spacing:.08em}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row input{flex:1;min-width:140px}a{color:inherit}.top{display:flex;justify-content:space-between;align-items:center}
 </style>${extraHead}</head><body class="${bodyClass}">${inner}</body></html>`;
   return new Response(html, { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer" } });
 }
-function loginPage(msg, status = 200) {
-  return page("로그인 · 인베스트 보드", `<form class="box" method="post" action="/login"><h1><span></span>인베스트 보드<small class="sub">마켓 시황 &amp; 인사이트</small></h1><p style="margin-top:12px">허락받은 사람만 볼 수 있어요. 아이디와 비밀번호를 넣어 주세요.</p>
+// 로그인 화면 배경용 공개 시장 데이터 (지수·분야 흐름·헤드라인) — 1~2분 캐시
+async function publicData() {
+  const get = async (p) => {
+    try {
+      const r = await fetch(`${REPO_RAW}/${p}?t=${Math.floor(Date.now() / 120000)}`, { cf: { cacheTtl: 120, cacheEverything: true } });
+      return r.ok ? await r.json() : null;
+    } catch { return null; }
+  };
+  const [idx, ins] = await Promise.all([get("market/idx.json"), get("insights.json")]);
+  return { idx: (idx && idx.rows) || [], ins };
+}
+const escH = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmtN = (v) => v == null ? "-" : Number(v).toLocaleString("en-US", { maximumFractionDigits: v < 100 ? 2 : v < 10000 ? 2 : 0 });
+const pct = (r) => r == null ? `<i>-</i>` : `<i class="${r > 0 ? "u" : r < 0 ? "d" : ""}">${r > 0 ? "▲" : r < 0 ? "▼" : ""}${Math.abs(r).toFixed(2)}%</i>`;
+
+async function loginPage(msg, status = 200) {
+  const { idx, ins } = await publicData();
+  const by = Object.fromEntries(idx.map((r) => [r[0], r]));
+  const tick = idx.filter((r) => r[3] != null).map((r) => `<span><b>${escH(r[0])}</b> ${fmtN(r[3])} ${pct(r[4])}</span>`).join("");
+  const region = (title, names) => `<div class="rg"><h4>${title}</h4>${names.map((n) => by[n]).filter(Boolean).map((r) => `<div class="ln"><span>${escH(r[0])}</span><em>${fmtN(r[3])}</em>${pct(r[4])}</div>`).join("")}</div>`;
+  const regions = region("한국", ["코스피", "코스닥", "원/달러 환율"]) + region("미국", ["다우존스", "나스닥 종합", "S&P 500", "VIX 공포지수"]) +
+    region("유럽", ["유로스톡스 50", "독일 DAX", "영국 FTSE 100"]) + region("아시아", ["니케이 225", "상해종합", "항셍", "대만 가권", "베트남 VN"]) +
+    region("원자재·금리", ["WTI 유가", "국제 금", "구리", "미국 국채 10년 금리"]);
+  const secs = ((ins && ins.industry && ins.industry.sectors) || []).slice(0, 15);
+  const heat = secs.map((s) => {
+    const c = s.change, cls = c >= 1.5 ? "h3" : c >= 1.15 ? "h2" : c <= 0.67 ? "c2" : c < 0.9 ? "c1" : "h0";
+    return `<div class="tile ${cls}"><b>${escH(s.name)}</b><small>${s.n24}건 · ${c >= 1.15 ? "▲" : c <= 0.9 ? "▼" : "→"} 평소 ${c}배</small></div>`;
+  }).join("");
+  const cats = (ins && ins.cats) || {};
+  const mood = [["국내주식", "국내"], ["미국주식", "해외"], ["가상자산", "코인"]].map(([k, l]) => {
+    const c = cats[k]; if (!c) return "";
+    const t = (c.pos + c.neg + c.neutral) || 1, pp = c.pos / t * 100, mp = c.neg / t * 100;
+    const v = c.pos + c.neg < 5 ? "관망" : c.pos >= c.neg * 1.5 ? "긍정 우세" : c.neg >= c.pos * 1.5 ? "부정 우세" : "혼조";
+    return `<div class="md"><div class="mh"><b>${l}</b><span>${v}</span></div><div class="mb"><i class="p" style="width:${pp}%"></i><i class="n" style="width:${100 - pp - mp}%"></i><i class="m" style="width:${mp}%"></i></div><small>뉴스 ${c.count6}건 · 화제 ${escH((c.top[0] || {}).name || "-")}</small></div>`;
+  }).join("");
+  const heads = ["국내주식", "미국주식", "가상자산"].flatMap((k) => ((cats[k] || {}).headlines || []).slice(0, 4).map((h) => `<span>${h.breaking ? "<b>속보</b>" : ""}${escH(h.title)}</span>`)).join("");
+  const rising = ["국내주식", "미국주식", "가상자산"].flatMap((k) => ((cats[k] || {}).rising || []).slice(0, 4).map((w) => `<span>#${escH(w.word)}</span>`)).join("");
+  const now = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace("T", " ");
+
+  const head = `<style>
+body.lg{margin:0;min-height:100vh;overflow:hidden;background:#050b16;color:#dce5f1}
+.scene{position:fixed;inset:0;display:grid;grid-template-columns:1.1fr 1.3fr 1fr;grid-template-rows:auto auto 1fr auto;gap:14px;padding:18px 22px;
+ background:radial-gradient(ellipse at 30% 20%,#0f2140 0,#071022 55%,#040912 100%);}
+.scene::before{content:"";position:absolute;inset:0;background-image:linear-gradient(#13223a 1px,transparent 1px),linear-gradient(90deg,#13223a 1px,transparent 1px);background-size:44px 44px;opacity:.35;pointer-events:none}
+.scene>*{position:relative}
+.brand{grid-column:1/-1;display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap}
+.brand h1{margin:0;font-size:34px;letter-spacing:.02em;color:#f1f5fb}.brand h1 span{display:inline-block;width:14px;height:14px;background:#d9b25a;margin-right:12px;vertical-align:4px}
+.brand .tag{font-size:14px;color:#8ea0bb}.steps{display:flex;gap:8px;margin-left:auto}.steps span{border:1px solid #26385a;padding:4px 10px;font-size:12px;color:#c9d5e6;background:#0b1730}
+.steps span b{color:#d9b25a;margin-right:6px}
+.tk{grid-column:1/-1;overflow:hidden;border-top:1px solid #1d2f4d;border-bottom:1px solid #1d2f4d;background:#08132599;white-space:nowrap}
+.tk div{display:inline-block;padding:7px 0;animation:mv 90s linear infinite}.tk span{margin-right:34px;font-size:13px;color:#aebbd0}.tk b{color:#e6edf7;font-weight:600;margin-right:6px}
+@keyframes mv{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+i{font-style:normal}.u{color:#ff6f61}.d{color:#64a6ff}
+.pn{background:#0a162acc;border:1px solid #1d2f4d;padding:12px 14px;overflow:hidden;min-height:0}
+.pn h3{margin:0 0 10px;font-size:12px;letter-spacing:.14em;color:#d9b25a;font-weight:700}.pn h3 small{color:#6f819d;letter-spacing:0;font-weight:400;margin-left:8px}
+.rgs{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}.rg h4{margin:0 0 4px;font-size:12px;color:#5fc0cf;font-weight:700}
+.ln{display:grid;grid-template-columns:1fr auto auto;gap:8px;font-size:12px;padding:2px 0;border-bottom:1px solid #13223a}.ln span{color:#aebbd0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ln em{font-style:normal;color:#e6edf7;font-variant-numeric:tabular-nums}.ln i{min-width:58px;text-align:right;font-variant-numeric:tabular-nums}
+.heat{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}
+.tile{padding:9px 10px;border:1px solid #1d2f4d;min-height:44px}.tile b{display:block;font-size:13px;color:#eef3fa}.tile small{font-size:11px;color:#9fb0c8}
+.h3{background:#0f6b63}.h2{background:#0d4c4a}.h0{background:#122038}.c1{background:#3a1f2a}.c2{background:#5a2129}
+.md{margin-bottom:14px}.mh{display:flex;justify-content:space-between;font-size:13px}.mh span{color:#d9b25a}.mb{display:flex;height:8px;margin:6px 0 4px;background:#13223a}
+.mb i{display:block}.mb .p{background:#ff6f61}.mb .n{background:#2a3b57}.mb .m{background:#64a6ff}.md small{font-size:11px;color:#8394ad}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.tags span{font-size:12px;color:#5fc0cf;border:1px solid #1f4b57;padding:1px 8px}
+.nw{grid-column:1/-1;overflow:hidden;white-space:nowrap;border-top:1px solid #1d2f4d;padding-top:8px}
+.nw div{display:inline-block;animation:mv 140s linear infinite}.nw span{margin-right:40px;font-size:13px;color:#c9d5e6}.nw b{background:#c8371e;color:#fff;font-size:11px;padding:0 5px;margin-right:6px}
+.veil{position:fixed;inset:0;background:linear-gradient(115deg,transparent 45%,#040912cc 80%);pointer-events:none}
+.card{position:fixed;right:40px;bottom:40px;width:360px;background:#0a1424f2;border:1px solid #2c4066;box-shadow:0 24px 70px #000a;padding:24px;box-sizing:border-box;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.card h2{margin:0;font-size:18px;color:#f1f5fb}.card h2 span{display:inline-block;width:9px;height:9px;background:#d9b25a;margin-right:8px;vertical-align:2px}
+.card p{margin:6px 0 14px;font-size:13px;color:#8ea0bb}.card label{display:block;font-size:12px;margin:10px 0 4px;color:#aebbd0}
+.card input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px;border:1px solid #2c4066;background:#060d19;color:#e6edf7}
+.card input:focus{outline:1px solid #d9b25a;border-color:#d9b25a}
+.card button{margin-top:14px;width:100%;padding:11px;font:inherit;font-weight:700;border:0;background:#d9b25a;color:#0a1424;cursor:pointer}
+.card .err{color:#ff6f61;font-size:13px;margin:10px 0 0}.card .asof{font-size:11px;color:#5f7290;margin-top:12px}
+@media(max-width:1100px){.scene{grid-template-columns:1fr 1fr}.pn.mood{display:none}}
+@media(max-width:760px){body.lg{overflow:auto}.scene{position:relative;grid-template-columns:1fr;padding:14px 14px 340px;min-height:100vh;box-sizing:border-box}
+ .brand h1{font-size:26px}.steps{margin-left:0}.pn.heatp{display:none}.veil{background:linear-gradient(180deg,transparent 40%,#040912 85%)}
+ .card{left:12px;right:12px;bottom:12px;width:auto}}
+@media(prefers-reduced-motion:reduce){.tk div,.nw div{animation:none}}
+</style>`;
+  const inner = `<div class="scene" aria-hidden="true">
+<div class="brand"><h1><span></span>인베스트 보드</h1><div class="tag">마켓 시황 &amp; 인사이트 · ${now} KST</div>
+<div class="steps"><span><b>01</b>시황 확인</span><span><b>02</b>종합 분석</span><span><b>03</b>인사이트</span></div></div>
+<div class="tk"><div>${tick}${tick}</div></div>
+<div class="pn"><h3>GLOBAL MARKETS<small>세계 시장 한눈에</small></h3><div class="rgs">${regions}</div></div>
+<div class="pn heatp"><h3>SECTOR HEATMAP<small>뉴스로 본 분야 흐름</small></h3><div class="heat">${heat}</div></div>
+<div class="pn mood"><h3>MARKET MOOD<small>뉴스 분위기</small></h3>${mood}<h3 style="margin-top:16px">TRENDING<small>떠오르는 단어</small></h3><div class="tags">${rising}</div></div>
+<div class="nw"><div>${heads}${heads}</div></div>
+</div><div class="veil"></div>
+<form class="card" method="post" action="/login"><h2><span></span>로그인</h2><p>허락받은 사람만 볼 수 있어요.</p>
 <label for="i">아이디</label><input id="i" name="id" autocomplete="username" autocapitalize="none" required autofocus>
 <label for="p">비밀번호</label><input id="p" name="pw" type="password" autocomplete="current-password" required>
-<button type="submit">로그인</button>${msg ? `<p class="err">${msg}</p>` : ""}</form><div class="foot">INVEST BOARD · MARKET TERMINAL</div>`, status, "", "bg");
+<button type="submit">들어가기</button>${msg ? `<p class="err">${msg}</p>` : ""}<div class="asof">배경의 지수·뉴스는 공개 자료예요.</div></form>`;
+  return page("로그인 · 인베스트 보드", inner, status, head, "lg");
 }
+
 async function handleLogin(request, env) {
   const f = await request.formData().catch(() => null);
   const id = String((f && f.get("id")) || "").trim().toLowerCase();
