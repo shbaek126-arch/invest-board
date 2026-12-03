@@ -389,7 +389,7 @@ async function tickRelay(){
 async function tickIdx(){
   if(!RELAY||document.hidden)return;
   const vis=visibleKeys();
-  await Promise.allSettled(lists.idx.filter(it=>vis.has(it.key)||/코스피|코스닥|나스닥 종합|S&P 500|원\/달러/.test(it.name)).map(it=>relayJSON(it.url).then(d=>{d=d.exchangeInfo||d.result||d;it.price=num(d.closePrice);it.ratio=num(d.fluctuationsRatio)})));
+  await Promise.allSettled(lists.idx.filter(it=>it.url&&(vis.has(it.key)||/코스피|코스닥|나스닥 종합|S&P 500|원\/달러/.test(it.name))).map(it=>relayJSON(it.url).then(d=>{d=d.exchangeInfo||d.result||d;it.price=num(d.closePrice);it.ratio=num(d.fluctuationsRatio)})));
 }
 async function loadNews(){
   try{const j=await getJSON("news.json?t="+Date.now());items=j.items||[];const bad=(j.sources||[]).filter(s=>!s.ok).map(s=>s.source);
