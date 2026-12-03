@@ -3,9 +3,10 @@
 //    Cloudflare Access 로 이 워커를 보호하면, 허용한 이메일로 로그인한 사람만 볼 수 있습니다.
 // 2) 시세 중계: https://<내 워커 주소>/?u=<네이버 시세 주소(URL 인코딩)>
 // 3) 10분마다 GitHub 뉴스 수집 깨우기 (아래 wakeCollector)
-// 4) 접속 코드 잠금: Settings → Variables and Secrets 에 ACCESS_CODES(Secret) 를 넣으면
-//    그 코드를 아는 사람만 들어올 수 있습니다. 여러 명이면 쉼표로 구분 (예: 코드1,코드2).
-//    한 사람의 코드를 지우면 그 사람만 다시 못 들어옵니다. 로그인은 90일 유지됩니다.
+// 4) 아이디·비밀번호 로그인
+//    - KV 저장소를 USERS 라는 이름으로 연결 (사용자·관심종목 저장)
+//    - Secret ADMIN_ID, ADMIN_PASSWORD = 관리자 계정 (관리자는 /admin 에서 사용자 추가·차단)
+//    - 셋 중 하나라도 없으면 잠금 없이 열려 있습니다.
 
 const ALLOWED_HOSTS = [
   "polling.finance.naver.com",
@@ -62,61 +63,222 @@ async function serveSite(url) {
 }
 
 
-// ---------- 접속 코드 잠금 ----------
-const COOKIE = "ib_auth";
+// ---------- 아이디·비밀번호 로그인 ----------
+const COOKIE = "ib_sess";
 const DAYS = 90;
 const enc = new TextEncoder();
-function codesOf(env) {
-  return String(env.ACCESS_CODES || "").split(",").map((c) => c.trim()).filter(Boolean);
-}
-async function sign(code, exp) {
-  const key = await crypto.subtle.importKey("raw", enc.encode("ib:" + code), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const sig = await crypto.subtle.sign("HMAC", key, enc.encode(String(exp)));
-  return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
+const ID_RX = /^[a-z0-9][a-z0-9_-]{2,19}$/;
+const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+const unhex = (h) => new Uint8Array(h.match(/../g).map((x) => parseInt(x, 16)));
+const authOn = (env) => !!(env && env.USERS && env.ADMIN_ID && env.ADMIN_PASSWORD);
+const adminId = (env) => String(env.ADMIN_ID).trim().toLowerCase();
+
 function safeEq(a, b) {
+  a = String(a); b = String(b);
   if (a.length !== b.length) return false;
   let r = 0;
   for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return r === 0;
 }
-async function loggedIn(request, codes) {
-  const m = (request.headers.get("Cookie") || "").match(new RegExp(COOKIE + "=(\\d+)\\.([0-9a-f]{64})"));
-  if (!m || Number(m[1]) < Date.now()) return false;
-  for (const c of codes) if (safeEq(await sign(c, m[1]), m[2])) return true;
-  return false;
+async function hmac(keyText, msg) {
+  const key = await crypto.subtle.importKey("raw", enc.encode(keyText), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return hex(await crypto.subtle.sign("HMAC", key, enc.encode(msg)));
+}
+// 비밀번호는 PBKDF2(SHA-256, 10만 회)로 바꿔서 저장 — 원래 비밀번호는 어디에도 저장하지 않음
+async function hashPw(pw, saltHex) {
+  const salt = saltHex ? unhex(saltHex) : crypto.getRandomValues(new Uint8Array(16));
+  const key = await crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: 100000 }, key, 256);
+  return `pbkdf2$100000$${hex(salt)}$${hex(bits)}`;
+}
+async function checkPw(pw, stored) {
+  const [, , salt, h] = String(stored || "").split("$");
+  if (!salt || !h) return false;
+  return safeEq((await hashPw(pw, salt)).split("$")[3], h);
+}
+const sessKey = (env) => "ib-session:" + env.ADMIN_PASSWORD;
+
+async function makeCookie(env, id, ver) {
+  const exp = Date.now() + DAYS * 864e5;
+  const body = `${encodeURIComponent(id)}.${exp}.${ver || 0}`;
+  return `${COOKIE}=${body}.${await hmac(sessKey(env), body)}; Path=/; Max-Age=${DAYS * 86400}; HttpOnly; Secure; SameSite=Lax`;
+}
+const userCache = new Map(); // 같은 서버 안에서 2분간 사용자 정보 재사용 (KV 읽기 절약)
+async function getUser(env, id, fresh) {
+  const c = userCache.get(id);
+  if (!fresh && c && c.t > Date.now() - 120000) return c.u;
+  const u = await env.USERS.get("user:" + id, "json");
+  userCache.set(id, { t: Date.now(), u });
+  return u;
+}
+async function currentUser(request, env) {
+  const m = (request.headers.get("Cookie") || "").match(new RegExp(COOKIE + "=([^.;]+)\\.(\\d+)\\.(\\d+)\\.([0-9a-f]{64})"));
+  if (!m || Number(m[2]) < Date.now()) return null;
+  const body = `${m[1]}.${m[2]}.${m[3]}`;
+  if (!safeEq(await hmac(sessKey(env), body), m[4])) return null;
+  const id = decodeURIComponent(m[1]);
+  if (id === adminId(env)) return { id, admin: true };
+  const u = await getUser(env, id);
+  if (!u || u.blocked || String(u.ver || 0) !== m[3]) return null;
+  return { id, admin: false };
+}
+
+function page(title, inner, status = 200, extraHead = "") {
+  const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${title}</title><style>
+:root{color-scheme:light dark;--ink:light-dark(#141414,#ece9e3);--mute:light-dark(#6b6862,#9d9991);--rule:light-dark(#c9c5bd,#3d3a36);--sheet:light-dark(#fff,#1e1d1b);--up:light-dark(#c8371e,#ff7a5c);--ok:light-dark(#2f7a55,#7cc8a0)}
+body{margin:0;min-height:100vh;background:light-dark(#e7e4df,#141311);color:var(--ink);font:15px/1.5 "Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",system-ui,sans-serif}
+.box{background:var(--sheet);border:1px solid var(--rule);padding:24px;width:min(380px,calc(100vw - 32px));box-sizing:border-box;margin:10vh auto}
+.wide{width:min(760px,calc(100vw - 32px))}h1{margin:0 0 4px;font-size:19px}h1 span{display:inline-block;width:10px;height:10px;background:#e0492c;margin-right:8px}
+h2{font-size:16px;margin:22px 0 8px}p{margin:0 0 14px;color:var(--mute);font-size:13px}label{display:block;font-size:13px;margin:10px 0 4px}
+input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:9px;border:1px solid var(--rule);background:transparent;color:inherit}
+button{font:inherit;font-weight:700;border:1px solid var(--ink);background:var(--ink);color:var(--sheet);padding:9px 14px;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--rule);font-weight:400;padding:5px 10px;font-size:13px}
+form>button{margin-top:12px;width:100%}.err{color:var(--up);font-size:13px;margin:10px 0 0}.ok{color:var(--ok);font-size:13px;margin:10px 0 0}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;border-bottom:1px solid var(--rule);text-align:left}th{font-size:12px;color:var(--mute);font-weight:500}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row input{flex:1;min-width:140px}a{color:inherit}.top{display:flex;justify-content:space-between;align-items:center}
+</style>${extraHead}</head><body>${inner}</body></html>`;
+  return new Response(html, { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer" } });
 }
 function loginPage(msg, status = 200) {
-  const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>투자 뉴스 보드</title><style>
-:root{color-scheme:light dark}body{margin:0;min-height:100vh;display:grid;place-items:center;background:light-dark(#e7e4df,#141311);color:light-dark(#141414,#ece9e3);font:15px/1.5 "Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",system-ui,sans-serif}
-form{background:light-dark(#fff,#1e1d1b);border:1px solid light-dark(#c9c5bd,#3d3a36);padding:28px 24px;width:min(340px,calc(100vw - 32px));box-sizing:border-box}
-h1{margin:0 0 4px;font-size:19px}h1 span{display:inline-block;width:10px;height:10px;background:#e0492c;margin-right:8px}
-p{margin:0 0 16px;color:light-dark(#6b6862,#9d9991);font-size:13px}input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px;border:1px solid light-dark(#c9c5bd,#3d3a36);background:transparent;color:inherit}
-button{margin-top:10px;width:100%;padding:10px;font:inherit;font-weight:700;border:0;background:light-dark(#1c1b19,#ece9e3);color:light-dark(#fff,#141414);cursor:pointer}
-.err{color:light-dark(#c8371e,#ff7a5c);margin:10px 0 0;font-size:13px}</style></head><body>
-<form method="post" action="/login"><h1><span></span>투자 뉴스 보드</h1><p>허락받은 사람만 볼 수 있어요. 접속 코드를 넣어 주세요.</p>
-<input name="code" type="password" autocomplete="current-password" placeholder="접속 코드" autofocus required>
-<button type="submit">들어가기</button>${msg ? `<p class="err">${msg}</p>` : ""}</form></body></html>`;
-  return new Response(html, { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Frame-Options": "DENY" } });
+  return page("로그인 · 투자 뉴스 보드", `<form class="box" method="post" action="/login"><h1><span></span>투자 뉴스 보드</h1><p>허락받은 사람만 볼 수 있어요. 아이디와 비밀번호를 넣어 주세요.</p>
+<label for="i">아이디</label><input id="i" name="id" autocomplete="username" autocapitalize="none" required autofocus>
+<label for="p">비밀번호</label><input id="p" name="pw" type="password" autocomplete="current-password" required>
+<button type="submit">로그인</button>${msg ? `<p class="err">${msg}</p>` : ""}</form>`, status);
 }
-async function handleLogin(request, codes) {
-  const form = await request.formData().catch(() => null);
-  const code = String((form && form.get("code")) || "").trim();
-  const ok = code && codes.some((c) => safeEq(c, code));
+async function handleLogin(request, env) {
+  const f = await request.formData().catch(() => null);
+  const id = String((f && f.get("id")) || "").trim().toLowerCase();
+  const pw = String((f && f.get("pw")) || "");
+  let ok = false, ver = 0;
+  if (id && pw) {
+    if (id === adminId(env)) ok = safeEq(pw, env.ADMIN_PASSWORD);
+    else {
+      const u = await getUser(env, id, true);
+      if (u && !u.blocked && (await checkPw(pw, u.pw))) { ok = true; ver = u.ver || 0; }
+      if (u && u.blocked) { await new Promise((r) => setTimeout(r, 1000)); return loginPage("이 계정은 관리자가 막아 두었어요.", 403); }
+    }
+  }
   if (!ok) {
     await new Promise((r) => setTimeout(r, 1500)); // 마구 넣어보기 늦추기
-    return loginPage("코드가 맞지 않아요. 다시 확인해 주세요.", 401);
+    return loginPage("아이디나 비밀번호가 맞지 않아요.", 401);
   }
-  const exp = Date.now() + DAYS * 864e5;
-  return new Response(null, {
-    status: 303,
-    headers: {
-      "Location": "/",
-      "Set-Cookie": `${COOKIE}=${exp}.${await sign(code, exp)}; Path=/; Max-Age=${DAYS * 86400}; HttpOnly; Secure; SameSite=Lax`,
-      "Cache-Control": "no-store",
-    },
-  });
+  return new Response(null, { status: 303, headers: { "Location": "/", "Set-Cookie": await makeCookie(env, id, ver), "Cache-Control": "no-store" } });
+}
+const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
+
+function adminPage(me) {
+  const script = `<script>
+const $=s=>document.querySelector(s);const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function call(m,u,b){const r=await fetch(u,{method:m,headers:{"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"실패");return j}
+function msg(el,t,ok){el.className=ok?"ok":"err";el.textContent=t}
+async function load(){const j=await call("GET","/api/users");$("#list").innerHTML=j.users.length?j.users.map(u=>\`<tr><td><b>\${esc(u.id)}</b></td><td>\${u.blocked?'<span class="err">막힘</span>':'사용 중'}</td><td>\${esc((u.created||"").slice(0,10))}</td><td class="row"><button class="ghost" data-b="\${esc(u.id)}" data-v="\${u.blocked?0:1}">\${u.blocked?"막기 풀기":"막기"}</button><button class="ghost" data-r="\${esc(u.id)}">비밀번호 바꾸기</button><button class="ghost" data-d="\${esc(u.id)}">삭제</button></td></tr>\`).join(""):'<tr><td colspan="4">아직 추가한 사용자가 없어요.</td></tr>'}
+$("#add").onsubmit=async e=>{e.preventDefault();try{await call("POST","/api/users",{id:$("#nid").value,pw:$("#npw").value});msg($("#am"),"추가했어요. 아이디와 비밀번호를 그 사람에게 알려 주세요.",1);$("#nid").value="";$("#npw").value="";load()}catch(x){msg($("#am"),x.message)}};
+$("#list").onclick=async e=>{const b=e.target.closest("button");if(!b)return;try{
+ if(b.dataset.b){await call("POST","/api/users/"+b.dataset.b,{blocked:b.dataset.v==="1"})}
+ else if(b.dataset.r){const p=prompt(b.dataset.r+" 의 새 비밀번호 (8자 이상)");if(!p)return;await call("POST","/api/users/"+b.dataset.r,{pw:p});alert("바꿨어요. 그 사람은 새 비밀번호로 다시 로그인해야 해요.")}
+ else if(b.dataset.d){if(!confirm(b.dataset.d+" 계정을 삭제할까요? 관심종목도 함께 지워져요."))return;await call("DELETE","/api/users/"+b.dataset.d)}
+ load()}catch(x){alert(x.message)}};
+load();
+</script>`;
+  return page("관리 · 투자 뉴스 보드", `<div class="box wide"><div class="top"><h1><span></span>사용자 관리</h1><a href="/">← 보드로</a></div>
+<p>관리자(${me.id})만 보는 화면이에요. 사용자를 추가하고, 막거나, 비밀번호를 바꿀 수 있어요. 막으면 그 사람은 바로 다시 들어오지 못해요.</p>
+<h2>사용자 추가</h2><form id="add" class="row" style="align-items:flex-end"><div style="flex:1"><label>아이디 (영문 소문자·숫자 3~20자)</label><input id="nid" autocapitalize="none" required></div><div style="flex:1"><label>비밀번호 (8자 이상)</label><input id="npw" required minlength="8"></div><button>추가</button></form><p id="am"></p>
+<h2>사용자 목록</h2><table><thead><tr><th>아이디</th><th>상태</th><th>만든 날</th><th></th></tr></thead><tbody id="list"><tr><td colspan="4">불러오는 중</td></tr></tbody></table>
+<p style="margin-top:18px">관리자 비밀번호는 Cloudflare 설정(ADMIN_PASSWORD)에서 바꿔요. 바꾸면 모든 사람이 다시 로그인해야 해요.</p></div>${script}`);
+}
+function accountPage(me) {
+  return page("내 계정 · 투자 뉴스 보드", `<form class="box" id="f"><div class="top"><h1><span></span>내 계정</h1><a href="/">← 보드로</a></div><p>${me.id} 으로 로그인했어요.</p>
+<label>지금 비밀번호</label><input id="o" type="password" autocomplete="current-password" required>
+<label>새 비밀번호 (8자 이상)</label><input id="n" type="password" autocomplete="new-password" minlength="8" required>
+<button>비밀번호 바꾸기</button><p id="m"></p><p><a href="/logout">로그아웃</a></p></form>
+<script>document.getElementById("f").onsubmit=async e=>{e.preventDefault();const m=document.getElementById("m");const r=await fetch("/api/password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({old:document.getElementById("o").value,pw:document.getElementById("n").value})});const j=await r.json().catch(()=>({}));m.className=r.ok?"ok":"err";m.textContent=r.ok?"바꿨어요. 다음부터 새 비밀번호로 로그인하세요.":(j.error||"실패")}</script>`);
+}
+
+// 로그인·계정·관심종목·관리 요청 처리. 해당 없으면 null
+async function handleAuth(request, env, here) {
+  const p = here.pathname, m = request.method;
+  if (p === "/login" && m === "POST") return handleLogin(request, env);
+  if (p === "/logout") return new Response(null, { status: 303, headers: { "Location": "/", "Set-Cookie": `${COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax` } });
+  const me = await currentUser(request, env);
+  if (!me) {
+    if (p.startsWith("/api/") || here.searchParams.get("u") || /\.json$/.test(p)) return json({ error: "로그인이 필요해요" }, 401);
+    return loginPage("");
+  }
+  if (m !== "GET" && m !== "HEAD") { // 다른 사이트에서 보낸 요청 막기
+    const o = request.headers.get("Origin");
+    if (o && o !== here.origin) return json({ error: "forbidden" }, 403);
+  }
+  if (p === "/api/me") return json({ id: me.id, admin: me.admin });
+  if (p === "/api/watch") {
+    if (m === "GET") return json((await env.USERS.get("watch:" + me.id, "json")) || { list: null });
+    if (m === "PUT") {
+      const b = await request.json().catch(() => null);
+      const list = Array.isArray(b && b.list) ? b.list.filter((x) => typeof x === "string" && x.length < 60).slice(0, 300) : null;
+      if (!list) return json({ error: "잘못된 목록" }, 400);
+      await env.USERS.put("watch:" + me.id, JSON.stringify({ list, updated: new Date().toISOString() }));
+      return json({ ok: true });
+    }
+  }
+  if (p === "/account") return accountPage(me);
+  if (p === "/api/password" && m === "POST") {
+    if (me.admin) return json({ error: "관리자 비밀번호는 Cloudflare 설정에서 바꿔요" }, 400);
+    const b = await request.json().catch(() => ({}));
+    const u = await getUser(env, me.id, true);
+    if (!u || !(await checkPw(String(b.old || ""), u.pw))) { await new Promise((r) => setTimeout(r, 1000)); return json({ error: "지금 비밀번호가 맞지 않아요" }, 400); }
+    if (String(b.pw || "").length < 8) return json({ error: "새 비밀번호는 8자 이상이어야 해요" }, 400);
+    u.pw = await hashPw(String(b.pw));
+    await env.USERS.put("user:" + me.id, JSON.stringify(u));
+    userCache.delete(me.id);
+    return json({ ok: true });
+  }
+  if (p === "/admin" || p.startsWith("/api/users")) {
+    if (!me.admin) return p === "/admin" ? page("권한 없음", `<div class="box"><p>관리자만 볼 수 있어요. <a href="/">보드로</a></p></div>`, 403) : json({ error: "관리자만 할 수 있어요" }, 403);
+    if (p === "/admin") return adminPage(me);
+    if (p === "/api/users" && m === "GET") {
+      const users = [];
+      let cursor;
+      do {
+        const r = await env.USERS.list({ prefix: "user:", cursor });
+        for (const k of r.keys) {
+          const u = await env.USERS.get(k.name, "json");
+          if (u) users.push({ id: k.name.slice(5), blocked: !!u.blocked, created: u.created });
+        }
+        cursor = r.list_complete ? null : r.cursor;
+      } while (cursor);
+      return json({ users });
+    }
+    if (p === "/api/users" && m === "POST") {
+      const b = await request.json().catch(() => ({}));
+      const id = String(b.id || "").trim().toLowerCase();
+      if (!ID_RX.test(id)) return json({ error: "아이디는 영문 소문자·숫자 3~20자로 해 주세요" }, 400);
+      if (id === adminId(env)) return json({ error: "관리자 아이디와 같아요" }, 400);
+      if (String(b.pw || "").length < 8) return json({ error: "비밀번호는 8자 이상이어야 해요" }, 400);
+      if (await env.USERS.get("user:" + id)) return json({ error: "이미 있는 아이디예요" }, 400);
+      await env.USERS.put("user:" + id, JSON.stringify({ pw: await hashPw(String(b.pw)), blocked: false, ver: 0, created: new Date().toISOString() }));
+      return json({ ok: true });
+    }
+    const mm = p.match(/^\/api\/users\/([a-z0-9._-]+)$/);
+    if (mm) {
+      const id = mm[1], key = "user:" + id;
+      const u = await env.USERS.get(key, "json");
+      if (!u) return json({ error: "없는 사용자예요" }, 404);
+      if (m === "DELETE") { await env.USERS.delete(key); await env.USERS.delete("watch:" + id); userCache.delete(id); return json({ ok: true }); }
+      if (m === "POST") {
+        const b = await request.json().catch(() => ({}));
+        if (typeof b.blocked === "boolean") { u.blocked = b.blocked; u.ver = (u.ver || 0) + 1; }
+        if (b.pw !== undefined) {
+          if (String(b.pw).length < 8) return json({ error: "비밀번호는 8자 이상이어야 해요" }, 400);
+          u.pw = await hashPw(String(b.pw)); u.ver = (u.ver || 0) + 1;
+        }
+        await env.USERS.put(key, JSON.stringify(u));
+        userCache.delete(id);
+        return json({ ok: true });
+      }
+    }
+    return json({ error: "없는 기능" }, 404);
+  }
+  return null; // 로그인됨 → 화면·시세로 진행
 }
 
 export default {
@@ -126,16 +288,9 @@ export default {
 
   async fetch(request, env) {
     const here = new URL(request.url);
-    const codes = codesOf(env || {});
-    if (codes.length) {
-      if (here.pathname === "/login" && request.method === "POST") return handleLogin(request, codes);
-      if (here.pathname === "/logout") {
-        return new Response(null, { status: 303, headers: { "Location": "/", "Set-Cookie": `${COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax` } });
-      }
-      if (!(await loggedIn(request, codes))) {
-        if (here.searchParams.get("u") || /\.json$/.test(here.pathname)) return new Response("login required", { status: 401 });
-        return loginPage("");
-      }
+    if (authOn(env)) {
+      const r = await handleAuth(request, env, here);
+      if (r) return r;
     }
     const allowed = [...ALLOWED_ORIGINS, here.origin];
     const origin = request.headers.get("Origin") || "";
