@@ -255,13 +255,21 @@ async function loadSnapshots(){
 async function loadCoins(){
   try{coinsCfg=(await getJSON("coins.json")).coins||[]}catch{coinsCfg=[]}
   const extra=Object.fromEntries(coinsCfg.map(c=>[c.symbol,c.keywords||[]]));
-  try{const ms=(await getJSON("https://api.upbit.com/v1/market/all?isDetails=false")).filter(m=>m.market.startsWith("KRW-"));
+  let ms=null;
+  try{ms=(await getJSON("market/coins.json")).rows.map(([market,korean_name,english_name])=>({market,korean_name,english_name}))}catch{}
+  if(!ms)try{ms=(await getJSON("https://api.upbit.com/v1/market/all")).filter(m=>m.market.startsWith("KRW-"))}catch{}
+  if(!ms)ms=coinsCfg.filter(c=>c.upbit).map(c=>({market:c.upbit,korean_name:c.name||c.symbol,english_name:""}));
+  try{
     lists.coin=ms.map(m=>{const sym=m.market.slice(4);return put({t:"coin",id:m.market,code:sym,name:m.korean_name,alt:m.english_name,sub:sym,terms:[m.korean_name,sym,m.english_name,...(extra[sym]||[])]})})}catch{}
   for(const c of coinsCfg.filter(c=>c.coingecko))lists.coin.push(put({t:"coin",usd:true,id:c.coingecko,code:c.symbol,name:c.name||c.symbol,sub:c.symbol+" · 해외",terms:[c.name,c.symbol,...(c.keywords||[])]}));
 }
+let coinWait=0;
 async function tickCoins(){
+  if(coinWait>0){coinWait--;return}
   const ids=lists.coin.filter(c=>!c.usd).map(c=>c.id);if(!ids.length)return;
-  try{for(const t of await getJSON("https://api.upbit.com/v1/ticker?markets="+ids.join(","))){const it=all.get("coin:"+t.market);if(it){it.price=t.trade_price;it.ratio=t.signed_change_rate*100;it.value=krw(t.acc_trade_price_24h);it.vraw=t.acc_trade_price_24h}}
+  try{const r=await fetch("https://api.upbit.com/v1/ticker?markets="+ids.join(","));
+    if(r.status===429){coinWait=6;return}if(!r.ok)throw 0;
+    for(const t of await r.json()){const it=all.get("coin:"+t.market);if(it){it.price=t.trade_price;it.ratio=t.signed_change_rate*100;it.value=krw(t.acc_trade_price_24h);it.vraw=t.acc_trade_price_24h}}
     if(!lists.coin.sorted){lists.coin.sort((a,b)=>(b.vraw||0)-(a.vraw||0));lists.coin.sorted=true}}catch{}
 }
 async function tickGecko(){

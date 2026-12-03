@@ -112,6 +112,13 @@ def main():
             except Exception as e:
                 print("[실패]", fname, e, file=sys.stderr)
         rows = list(pool.map(indicator, INDICATORS))
+    try:  # 업비트 원화 마켓 목록 (화면이 업비트에 목록 요청을 따로 안 하도록)
+        ms = requests.get("https://api.upbit.com/v1/market/all", timeout=20).json()
+        coins = [[m["market"], m["korean_name"], m["english_name"]] for m in ms if m["market"].startswith("KRW-")]
+        (OUT / "coins.json").write_text(json.dumps({"updated": now, "rows": coins}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        print("coins.json", len(coins))
+    except Exception as e:
+        print("[실패] coins.json", e, file=sys.stderr)
     (OUT / "idx.json").write_text(json.dumps({"updated": now, "rows": rows}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("idx.json", sum(1 for r in rows if r[3] is not None), "/", len(rows))
 
