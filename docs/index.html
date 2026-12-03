@@ -263,7 +263,7 @@ async function loadCoins(){
 }
 let coinWait=0;
 async function tickCoins(){
-  if(coinWait>0){coinWait--;return}
+  if(document.hidden)return;if(coinWait>0){coinWait--;return}
   const ids=lists.coin.filter(c=>!c.usd).map(c=>c.id);if(!ids.length)return;
   try{const r=await fetch("https://api.upbit.com/v1/ticker?markets="+ids.join(","));
     if(r.status===429){coinWait=6;return}if(!r.ok)throw 0;
@@ -277,7 +277,7 @@ async function tickGecko(){
 }
 function visibleKeys(){const {rows}=currentRows();return new Set([...rows.slice(0,limit).map(r=>r.key),...watch])}
 async function tickRelay(){
-  if(!RELAY)return;const vis=[...visibleKeys()].map(k=>all.get(k)).filter(Boolean);
+  if(!RELAY||document.hidden)return;const vis=[...visibleKeys()].map(k=>all.get(k)).filter(Boolean);
   const kr=vis.filter(i=>i.t==="kr").map(i=>i.id),us=vis.filter(i=>i.t==="us").map(i=>i.id);
   const jobs=[];
   for(let i=0;i<kr.length;i+=40)jobs.push(relayJSON("https://polling.finance.naver.com/api/realtime/domestic/stock/"+kr.slice(i,i+40).join(",")).then(j=>{for(const d of j.datas||[]){const it=all.get("kr:"+d.itemCode);if(it){it.price=num(d.closePrice);it.ratio=num(d.fluctuationsRatio);if(d.accumulatedTradingValue)it.value=d.accumulatedTradingValue+"원"}}}));
@@ -286,7 +286,7 @@ async function tickRelay(){
   const bad=r.filter(x=>x.status==="rejected").length;if(bad&&bad===r.length)console.warn("중계 서버 응답 없음");
 }
 async function tickIdx(){
-  if(!RELAY)return;
+  if(!RELAY||document.hidden)return;
   await Promise.allSettled(lists.idx.map(it=>relayJSON(it.url).then(d=>{d=d.exchangeInfo||d.result||d;it.price=num(d.closePrice);it.ratio=num(d.fluctuationsRatio)})));
 }
 async function loadNews(){
@@ -322,7 +322,8 @@ tick();setInterval(tick,1000);
   await Promise.all([tickCoins(),tickGecko(),tickRelay(),tickIdx()]);renderMkt();
   setInterval(()=>tickCoins().then(renderMkt),5000);
   setInterval(()=>tickRelay().then(renderMkt),7000);
-  setInterval(()=>tickIdx().then(renderMkt),30000);
+  setInterval(()=>tickIdx().then(renderMkt),60000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden){tickRelay().then(renderMkt);tickIdx().then(renderMkt)}});
   setInterval(()=>tickGecko().then(renderMkt),60000);
   setInterval(loadNews,60000);
   setInterval(()=>{if(!RELAY)loadSnapshots().then(renderMkt)},120000);
