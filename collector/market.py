@@ -23,7 +23,6 @@ INDICATORS = [
     ('나스닥 종합', '미국지수', ['https://api.stock.naver.com/index/.IXIC/basic']),
     ('S&P 500', '미국지수', ['https://api.stock.naver.com/index/.INX/basic']),
     ('나스닥 100', '미국지수', ['https://api.stock.naver.com/index/.NDX/basic']),
-    ('러셀 2000', '미국지수', ['https://api.stock.naver.com/index/.RUT/basic', 'https://api.stock.naver.com/index/.TRXRUT/basic', 'https://api.stock.naver.com/index/RUT/basic']),
     ('필라델피아 반도체', '미국지수', ['https://api.stock.naver.com/index/.SOX/basic']),
     ('VIX 공포지수', '미국지수', ['https://api.stock.naver.com/index/.VIX/basic']),
     ('유로스톡스 50', '유럽지수', ['https://api.stock.naver.com/index/.STOXX50E/basic']),
@@ -37,10 +36,8 @@ INDICATORS = [
     ('대만 가권', '아시아·태평양지수', ['https://api.stock.naver.com/index/.TWII/basic']),
     ('인도 센섹스', '아시아·태평양지수', ['https://api.stock.naver.com/index/.BSESN/basic']),
     ('베트남 VN', '아시아·태평양지수', ['https://api.stock.naver.com/index/.VNI/basic']),
-    ('싱가포르 STI', '아시아·태평양지수', ['https://api.stock.naver.com/index/.STI/basic', 'https://api.stock.naver.com/index/.FTSTI/basic']),
     ('인도네시아 종합', '아시아·태평양지수', ['https://api.stock.naver.com/index/.JKSE/basic']),
     ('호주 S&P/ASX 200', '아시아·태평양지수', ['https://api.stock.naver.com/index/.AXJO/basic']),
-    ('캐나다 S&P/TSX', '미주·신흥국지수', ['https://api.stock.naver.com/index/.GSPTSE/basic', 'https://api.stock.naver.com/index/.SPTSE/basic', 'https://api.stock.naver.com/index/.TSX/basic']),
     ('브라질 보베스파', '미주·신흥국지수', ['https://api.stock.naver.com/index/.BVSP/basic']),
     ('멕시코 IPC', '미주·신흥국지수', ['https://api.stock.naver.com/index/.MXX/basic']),
     ('원/달러 환율', '환율', ['https://api.stock.naver.com/marketindex/exchange/FX_USDKRW']),
@@ -50,9 +47,6 @@ INDICATORS = [
     ('원/파운드 환율', '환율', ['https://api.stock.naver.com/marketindex/exchange/FX_GBPKRW']),
     ('원/베트남 동(100동) 환율', '환율', ['https://api.stock.naver.com/marketindex/exchange/FX_VNDKRW']),
     ('달러 인덱스', '환율', ['https://api.stock.naver.com/marketindex/exchange/.DXY']),
-    ('유로/달러', '환율', ['https://api.stock.naver.com/marketindex/exchange/FX_EURUSD', 'https://api.stock.naver.com/marketindex/exchange/EUR=', 'https://api.stock.naver.com/marketindex/exchange/EURUSD=X', 'https://api.stock.naver.com/marketindex/exchange/FX_USDEUR']),
-    ('달러/엔', '환율', ['https://api.stock.naver.com/marketindex/exchange/FX_USDJPY', 'https://api.stock.naver.com/marketindex/exchange/USDJPY', 'https://api.stock.naver.com/marketindex/exchange/JPY=X', 'https://api.stock.naver.com/marketindex/exchange/FX_JPYUSD']),
-    ('달러/위안', '환율', ['https://api.stock.naver.com/marketindex/exchange/FX_USDCNY', 'https://api.stock.naver.com/marketindex/exchange/USDCNY', 'https://api.stock.naver.com/marketindex/exchange/CNY=X', 'https://api.stock.naver.com/marketindex/exchange/FX_CNYUSD']),
     ('미국 국채 2년 금리', '금리', ['https://api.stock.naver.com/marketindex/bond/US2YT=RR']),
     ('미국 국채 10년 금리', '금리', ['https://api.stock.naver.com/marketindex/bond/US10YT=RR']),
     ('미국 국채 30년 금리', '금리', ['https://api.stock.naver.com/marketindex/bond/US30YT=RR']),
@@ -145,6 +139,25 @@ def indicator(item):
     return [name, group, urls[0], None, None, None, ""]
 
 
+def cross_rates(rows):
+    """네이버에 없는 해외 통화쌍은 원화 환율로 계산해 환율 그룹 끝에 붙인다"""
+    by = {r[0]: r for r in rows}
+    def calc(name, a, b, scale=1.0):
+        ra, rb = by.get(a), by.get(b)
+        if not ra or not rb or ra[3] is None or rb[3] is None:
+            return None
+        price = ra[3] / rb[3] * scale
+        ratio = None
+        if ra[4] is not None and rb[4] is not None:
+            ratio = round(((1 + ra[4] / 100) / (1 + rb[4] / 100) - 1) * 100, 2)
+        return [name, "환율", "", round(price, 4), ratio, None, ra[6]]
+    extra = [x for x in (calc("유로/달러 (계산)", "원/유로 환율", "원/달러 환율"),
+                         calc("달러/엔 (계산)", "원/달러 환율", "원/엔(100엔) 환율", 100.0),
+                         calc("달러/위안 (계산)", "원/달러 환율", "원/위안 환율")) if x]
+    last = max(i for i, r in enumerate(rows) if r[1] == "환율")
+    return rows[:last + 1] + extra + rows[last + 1:]
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     now = datetime.now(timezone.utc).isoformat()
@@ -157,6 +170,7 @@ def main():
             except Exception as e:
                 print("[실패]", fname, e, file=sys.stderr)
         rows = list(pool.map(indicator, INDICATORS))
+    rows = cross_rates(rows)
     try:  # 업비트 원화 마켓 목록 (화면이 업비트에 목록 요청을 따로 안 하도록)
         ms = requests.get("https://api.upbit.com/v1/market/all", timeout=20).json()
         coins = [[m["market"], m["korean_name"], m["english_name"]] for m in ms if m["market"].startswith("KRW-")]
