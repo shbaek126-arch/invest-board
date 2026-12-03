@@ -27,7 +27,7 @@ jobs:
         run: |
           git config user.name "news-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          python collector/holdings13f.py
+          python collector/holdings13f.py ${{ github.event_name == 'push' && '--force' || '' }}
           cp docs/holdings.json data/13f_cache.json data/sec_meta.json /tmp/ 2>/dev/null || true
           for i in 1 2 3; do
             git fetch -q origin main && git reset -q --hard origin/main
