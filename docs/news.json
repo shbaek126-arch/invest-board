@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-03T11:41:59.426569+00:00",
+"updated": "2026-12-03T11:51:40.990035+00:00",
 "sources": [
 {
 "source": "제이티의 주식뉴스",
@@ -164,13 +164,13 @@
 },
 {
 "source": "조선비즈 증권",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:biz.chosun.com+(%EC%A6%9D%EC%8B%9C+OR+%EC%BD%94%EC%8A%A4%ED%94%BC+OR+%EC%A3%BC%EA%B0%80)+when:1d&hl=ko&gl=KR&ceid"
 },
 {
 "source": "로이터 마켓",
-"ok": false,
-"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:reuters.com+(%22Wall+Street%22+OR+Nasdaq+OR+%22S%26P+500%22+OR+stocks+OR+Fed)+when:1d&hl=en-US&gl=US&ceid=US:en"
+"ok": true,
+"count": 40
 },
 {
 "source": "CNBC 마켓",
@@ -245,7 +245,7 @@
 {
 "source": "블룸버그 크립토",
 "ok": true,
-"count": 5
+"count": 6
 },
 {
 "source": "로이터 크립토",
@@ -274,8 +274,8 @@
 },
 {
 "source": "서울경제 부동산",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "403 Client Error: Forbidden for url: https://www.sedaily.com/rss/realestate"
 },
 {
 "source": "연합뉴스 정치",
@@ -340,10 +340,106 @@
 ],
 "items": [
 {
+"id": "rss:2aee3a373f0922df",
+"market": "IT·과학",
+"source": "동아일보 IT·과학",
+"time": "2026-12-03T11:50:36+00:00",
+"title": "[KIDP 울산] 패키지 디자인 개선으로 양고기 밀키트 판로 확대 노리는 ‘히츠지’",
+"summary": "[IT동아 x 울산시 x 디자인주도 제조혁신센터] 한국디자인진흥원은 울산대학교에 ‘울산 디자인주도 제조혁신센터’를 마련했습니다. 유망한 중소기업·스타트업의 디자인 경쟁력 강화를 돕는 곳입니다. IT동아는 ‘울산 디자인주도 제조혁신사업’ 선정 기업을 소개하고 이들의 스케일업을 지원합니다.양고기를 전골과 수육, 찜으로 즐긴다. 불판에서 구워 먹는 양고기에 익숙",
+"url": "https://www.donga.com/news/It/article/all/20261203/135140631/1",
+"link": "",
+"base": "IT·과학",
+"breaking": false
+},
+{
+"id": "rss:bbde4c28ede6b49d",
+"market": "사회",
+"source": "동아일보 사회",
+"time": "2026-12-03T11:50:17+00:00",
+"title": "세무사 수석 구속영장 기각…“증거인멸 염려 적어”",
+"summary": "인공지능(AI)을 활용해 세무사 시험에서 부정행위를 저지른 뒤 자수한 수석 합격자 한모 씨에 대한 구속영장이 기각됐다. 법원은 현재까지 확보된 증거와 피의자의 수사 협조 태도 등을 고려할 때 증거를 인멸하거나 도망할 염려가 있다고 보기 어렵다고 판단했다.서울중앙지법 이종록 영장전담 부장판사는 3일 위계에 의한 공무집행방해 등 혐의를 받는 30대 남성 한 씨",
+"url": "https://www.donga.com/news/Society/article/all/20261203/135140628/2",
+"link": "",
+"base": "사회",
+"breaking": false
+},
+{
+"id": "tg:CoinDeskGlobal/25729",
+"market": "가상자산",
+"source": "코인데스크",
+"time": "2026-12-03T11:48:49+00:00",
+"title": "Bitcoin sinks to lowest since 2024 as NSA and Cloudflare warnings stoke cryptography fears",
+"summary": "Bitcoin (BTC) has slumped 9.8% since midnight UTC to $53,100 after hitting the lowest level since August 2024 as concerns over the cryptography securing crypto grow.",
+"url": "https://t.me/CoinDeskGlobal/25729",
+"link": "https://www.coindesk.com/markets/2026/12/03/bitcoin-sinks-to-lowest-since-2024-as-nsa-and-cloudflare-warnings-stoke-cryptography-fears",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "rss:802ea3e00852e51d",
+"market": "가상자산",
+"source": "CoinDesk",
+"time": "2026-12-03T11:48:26+00:00",
+"title": "Bitcoin sinks to lowest since 2024 as NSA and Cloudflare warnings stoke cryptography fears",
+"summary": "",
+"url": "https://www.coindesk.com/markets/2026/12/03/bitcoin-sinks-to-lowest-since-2024-as-nsa-and-cloudflare-warnings-stoke-cryptography-fears",
+"link": "",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "tg:coinnesskr/240273",
+"market": "가상자산",
+"source": "코인니스",
+"time": "2026-12-03T11:48:07+00:00",
+"title": "[BTC, '양자 쇼크'에 2년여 만에 최저…\"진짜 위험은 투자심리\"]",
+"summary": "인공지능(AI)과 양자컴퓨터 발전이 암호화폐 보안을 위협할 수 있다는 우려에 비트코인(BTC)이 11.6% 급락해 일시적으로 2024년 8월 이후 최저인 5만2300달러 아래로 떨어졌다고 블룸버그가 보도했다. 미국 국가안보국(NSA)이 국가안보 시스템의 양자내성암호 전환을 서두르라고 권고했고, 앤트로픽·오픈AI 등 테크 기업들은 전환을 지원하겠다는 공동 성명을 냈다. IG의 악셀 루돌프 수석 기술 애널리스트는 \"당장의 위험은 기술보다 투자심리 쪽\"이라며 \"이미 큰 폭으로 내린 상황에서 비관론에 힘을 싣는 악재가 하나 더 추가된 셈\"이라고 분석했다. 오르빗마켓의 캐럴라인 모론 공동 설립자는 테크 기업들의 공동 발표가 추가 매도를 촉발했다고 봤다. 아폴로크립토의 프라틱 칼라 포트폴리오 매니저는 앞선 현물 ETF",
+"url": "https://t.me/coinnesskr/240273",
+"link": "https://coinness.com/news/1177787",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "tg:enjoymyhobby/98838",
+"market": "가상자산",
+"source": "취미생활방",
+"time": "2026-12-03T11:46:15+00:00",
+"title": "😭 OKX, 모든 블록체인 프로젝트와 가상자산 기업에 양자내성암호(PQC) 전환 촉구",
+"summary": "✅ OKX가 양자컴퓨터 시대에 대비하기 위해 모든 블록체인 재단, 커뮤니티 및 가상자산 기업들이 즉각적인 대응에 나서야 한다고 강조 📂 블록체인 재단 및 커뮤니티에 요구하는 사항 🟢양자내성암호(PQC) 전환을 위한 명확한 로드맵 수립 🟢양자내성 전자서명 도입에 따른 네트워크 성능, 확장성 및 탈중앙화 영향 검토 🟢기존 지갑, 주소 및 자산을 안전하게 이전할 수 있는 시스템 설계 🟢특히 공개키가 이미 노출된 지갑에 대한 보호 방안 마련 🟢양자컴퓨터가 실질적인 위협이 되기 이전에 프로토콜 업그레이드 및 테스트 진행 📂 가상자산 기업에 요구하는 사항 🟢전체 기술 인프라에서 사용 중인 암호화 기술 전수조사 🟢자산 보관, 전자서명, 사용자 인증, 통신 및 내부 보안 시스템의 PQC 전환 🟢클라우드 및 하드웨어 보안 ",
+"url": "https://t.me/enjoymyhobby/98838",
+"link": "https://x.com/star_okx/status/2128445307180790004",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "rss:a5d64ae57bdd6e41",
+"market": "가상자산",
+"source": "연합뉴스 경제",
+"time": "2026-12-03T11:45:20+00:00",
+"title": "비트코인, 빅테크 성명에 11%대 급락…5만2천달러대로 '뚝'",
+"summary": "(서울=연합뉴스) 박수현 기자 = 가상자산 대장주 비트코인이 기존 암호화 기술이 안전하지 않다는 지적이 나오자 11%대 급락하며 5만2천달러대로...",
+"url": "https://www.yna.co.kr/view/AKR20261203193600002",
+"link": "",
+"base": "경제",
+"breaking": false
+},
+{
+"id": "rss:db00b72bbddd6f61",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-03T11:41:05+00:00",
+"title": "Ukraine",
+"summary": "Ukraine AP News",
+"url": "https://news.google.com/rss/articles/CBMiREFVX3lxTFBoLUFxWVlhd0NHcHV5UjVHdVQtVjc0LUx3V08zeVNpdE5IS2Jtc3BFOUJnRktJVDdzczRIN1ZZaTNTbjd4?oc=5",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
 "id": "rss:6b0c2ad47b51f486",
 "market": "사회",
 "source": "동아일보 사회",
-"time": "2026-12-03T11:40:39+00:00",
+"time": "2026-12-03T11:40:00+00:00",
 "title": "주사액에 몰래 락스·세제 섞은 방사선사…경찰, 구속영장 신청",
 "summary": "서울 강서구의 한 의원에서 락스와 주방 세제가 섞인 주사액이 환자들에게 투약된 것으로 나타났다. 경찰은 해당 의원에서 일하던 방사선사가 원장 몰래 주사액을 오염시킨 것으로 보고 신병 확보에 나섰다.3일 서울 강서경찰서는 30대 방사선사에 대해 특수상해·업무방해 등 혐의로 이날 사전구속영장을 신청했다고 밝혔다. 방사선사는 원장 몰래 환자들에게 투여할 주사액에",
 "url": "https://www.donga.com/news/Society/article/all/20261203/135139828/1",
@@ -456,6 +552,18 @@
 "summary": "암호화폐 거래소 OKX 창업자 쉬밍싱(Star Xu)이 블록체인 업계에 양자내성암호(PQC) 전환을 서두를 것을 촉구했다. 그는 X를 통해 \"블록체인은 암호화 기술에 근본적으로 의존하는 만큼 양자컴퓨터가 실제 보안 위협이 되기 전에 업계가 선제적으로 대응해야 한다. 블록체인 재단과 커뮤니티는 양자내성암호 전환 로드맵을 수립하고 양자내성 서명 알고리즘이 네트워크 성능, 확장성, 탈중앙화에 미치는 영향을 평가해야 한다. 기존 지갑과 주소, 자산, 특히 공개키가 노출된 자산을 안전하게 이전할 방안을 마련하고 프로토콜 업그레이드를 미리 테스트하고 적용해야 한다\"고 설명했다.",
 "url": "https://t.me/coinnesskr/240271",
 "link": "https://coinness.com/news/1177785",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "rss:63a785c15af2ab2c",
+"market": "가상자산",
+"source": "블룸버그 크립토",
+"time": "2026-12-03T11:29:47+00:00",
+"title": "Circle and Kenya’s Bourse to Explore Stablecoin and Blockchain Use",
+"summary": "Circle and Kenya’s Bourse to Explore Stablecoin and Blockchain Use Bloomberg.com",
+"url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQbGlJT21JcnBvcUhfcUoySzJPRURrRVlZWGVaVW1penIzWjN0T0JYakZJdDRzMng2RWVWV0REQUdXZDlZeVNIUDJqSi12NThKaS1nUzZBZGhJalFPaUp2N2g1Zy1TMW1UYlZ3R19XdlRSSkp1V3ZlSjNkSEhBbFBVZnREU2tKcFowUHlNa0pNSXNwQ3VMZEhjNUZoWk9sUDE2RE5rQUpyd1RIc3VlVHc?oc=5",
+"link": "",
 "base": "가상자산",
 "breaking": false
 },
@@ -1196,8 +1304,8 @@
 "market": "사회",
 "source": "동아일보 사회",
 "time": "2026-12-03T10:51:00+00:00",
-"title": "이기인 “조희대 탄핵 반대해 달라”…李 “이런 데서 그런 얘기 하는 거 아니야”",
-"summary": "이재명 대통령은 3일 “12·3 내란 가담자들에 대한 철저한 단죄로 다시는 누구도 내란을 꿈꿀 수 없는 민주공화국을 완성하겠다”고 밝혔다.이 대통령은 이날 국회에서 열린 제1회 국민주권의 날 기념식 기념사에서 2024년 12월 3일 비상계엄 당시를 회고하며 “그날은 대한민국의 존망과 대한국민의 운명을 가른 역사적인 분수령이었다”고 평가했다. 이어 “국회 담",
+"title": "이기인 “조희대 탄핵 반대해달라”…李 “이런데서 그런 얘기 하는거 아냐”",
+"summary": "이기인 개혁신당 비상대책위원장이 3일 국민주권의 날 기념식에 참석한 이재명 대통령에게 조희대 대법원장 탄핵 추진을 반대해 달라고 요청했다. 이 위원장은 이날 열린 제1회 국민주권의 날 행사 입장 과정에서 이 대통령을 만나 악수를 나누며 조 대법원장 탄핵에 반대해 달라고 요청했다. 개혁신당 측은 이 위원장이 “대통령님, 대법원장 탄핵에 반대해 주십시오”라고 ",
 "url": "https://www.donga.com/news/Politics/article/all/20261203/135140455/2",
 "link": "",
 "base": "사회",
@@ -2488,18 +2596,6 @@
 "breaking": false
 },
 {
-"id": "rss:db00b72bbddd6f61",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-03T09:41:52+00:00",
-"title": "Ukraine",
-"summary": "Ukraine AP News",
-"url": "https://news.google.com/rss/articles/CBMiREFVX3lxTFBoLUFxWVlhd0NHcHV5UjVHdVQtVjc0LUx3V08zeVNpdE5IS2Jtc3BFOUJnRktJVDdzczRIN1ZZaTNTbjd4?oc=5",
-"link": "",
-"base": "미국주식",
-"breaking": false
-},
-{
 "id": "tg:coinnesskr/240244",
 "market": "가상자산",
 "source": "코인니스",
@@ -2625,7 +2721,7 @@
 "source": "블루밍비트",
 "time": "2026-12-03T09:38:40+00:00",
 "title": "❇️ 결제 주도권 경쟁의 서막…카드와 스테이블코인 [결제의 미래①]",
-"summary": "- 금융위원회와 디지털자산법안 논의로 원화 스테이블코인 결제 도입이 추진되며 기존 카드사는 가맹점 수수료 축소 가능성에 긴장하고 있다고 밝혔다. - 국내 소비자는 여전히 신용카드와 간편결제의 편의·할부·포인트 혜택을 선호해 원화 스테이블코인 사용 유인이 크지 않으며, 영향은 충전 잔액·체크카드 영역에 먼저 나타날 수 있다고 전했다. - 한은 예금토큰 실험과 핀테크·카드사의 시범사업에서 보듯 가맹점 사용처 확대와 할인·페이백·적립 혜택이 뒷받침돼야 결제가 확산될 수 있다는 분석이 나왔다고 밝혔다. 🔗 [블루밍비트에서 보기]",
+"summary": "- 금융위원회와 국회가 원화 스테이블코인 제도 도입을 추진하며 은행·핀테크 컨소시엄 발행과 기존 간편결제 앱 연동이 가능해질 것이라고 밝혔다. - 카드업계는 스테이블코인 결제가 기존 카드망을 거치지 않아 가맹점 수수료 수입 감소를 초래할 수 있다며, 새 결제망에서도 취소·환불 중개 역할을 할 제도적 근거가 필요하다고 전했다. - 한국은행·핀테크 실험 결과 사용처 확대, 할인·적립 혜택, 페이백 등이 스테이블코인 결제 확산의 핵심 조건이며, 카드에 견줄 만한 소비자 혜택이 없으면 이용 유인이 크지 않다고 밝혔다. 🔗 [블루밍비트에서 보기]",
 "url": "https://t.me/bloomingbit_io/45673",
 "link": "https://bloomingbit.io/feed/news/125799",
 "base": "가상자산",
@@ -7572,6 +7668,18 @@
 "breaking": false
 },
 {
+"id": "rss:0c252c06ca81588e",
+"market": "미국주식",
+"source": "블룸버그 마켓",
+"time": "2026-12-03T07:16:00+00:00",
+"title": "The AI Trade Is Cheap, Unhedged and Still Unloved",
+"summary": "The AI Trade Is Cheap, Unhedged and Still Unloved Bloomberg.com",
+"url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQdUV3NDZTSW80b0g4cVpLZFAzamxSZUxFMXItLWZha3dnbDZPWXZzWXBuUnowX0JfVWFraW4xY0JEZVFRWjQ0WE1VVFRwYmU1ZE9XSmxsNjgzZGkyYmstNlBKSVY1SFVqSHdjQWdyclhmdVFxVVJyQWV0eTZOUFh6WVBVUFVjYnRPbGhwR0FRMzdjekdJNWxzSVdXS3ZWQVNkbThPa0M2eE5iX2lJMHdzXzln?oc=5",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
 "id": "rss:630365ebc67f82e4",
 "market": "IT·과학",
 "source": "동아일보 IT·과학",
@@ -12180,6 +12288,18 @@
 "breaking": false
 },
 {
+"id": "rss:64a823096e5d177d",
+"market": "미국주식",
+"source": "블룸버그 마켓",
+"time": "2026-12-03T05:01:00+00:00",
+"title": "AI Writes Almost Half of LinkedIn Posts Despite Slop Crackdown",
+"summary": "AI Writes Almost Half of LinkedIn Posts Despite Slop Crackdown Bloomberg.com",
+"url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOckVPZktzX0Z5VWZna09GU3BtelEzclZ4U0VvbWszUDFfQ3dBc2xfek45bDBOc0VZU3V4R2lvbUxEY2Jad1VESkVLUVpNcWluSXd6a1kyZ2tFdzYwLTZhWkNoUklsNW9iZVdEYU9zZWRPMllvVkhIZHZ4cTJDT3c1V0lLSkVaOUNVWFBGY1g2dlRJS1lrUDczRnFwd01BMllFbDNUbG5YT3o1UTB3YmdzWEFxcw?oc=5",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
 "id": "tg:xvgwhitedog2/92190",
 "market": "가상자산",
 "source": "하양이아빠",
@@ -14800,8 +14920,8 @@
 "market": "미국주식",
 "source": "로이터 마켓",
 "time": "2026-12-03T02:34:00+00:00",
-"title": "Hawkish RBI expectations tilt rupee higher even as dollar climbs",
-"summary": "Hawkish RBI expectations tilt rupee higher even as dollar climbs Reuters",
+"title": "Rupee ends choppy day flat, all eyes turn to RBI policy outcome",
+"summary": "Rupee ends choppy day flat, all eyes turn to RBI policy outcome Reuters",
 "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOV3lpWjEwTE9rbjNpTDR6V2dhZWwzeU5CVG5NeUdRT1FRM0RoUUVsS3lxaTNmcjFoQWZxYjVPRXlubE84U3JlU1NXM2J2dWVFLXlTTXNreG1BWGNNTi1qMGhvcXBUa01yRWZ2MXZCbEpWY3pfWUZ6ejRlQ3NGcEhsZFA2cDlSZnNLcUZ1YlQ0Skl6VjIxQXJUNVg0b0tJd0tLa04tT1FnaGZqcXJJX1E?oc=5",
 "link": "",
 "base": "미국주식",
@@ -15262,6 +15382,7 @@
 "summary": "Nvidia’s top lawyer contradicts CEO Jensen Huang testimony in widening inquiry AP News",
 "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxPbmthQWNvVjdqVzg5d3pXMm9sS2JOamk1VFBwNER4R256SHd1UGJqTnA3S1RLR0xaak42TGJEY25ITmtraUN4VWw5ZEdic0hoOGN4V0N0OXRiNEEwNkNKWnl2dDBiUnZtV3hGR24xQTJpN0lnLUhzQV9jQWV0M1hWeVBqS0dILWVXYjU2Q3hpUGZ0SElWbG5xSXZ5ZWo4cjJXMDhYZmpDZUM?oc=5",
 "link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -16087,6 +16208,7 @@
 "summary": "Trump administration proposes new rules for school meals AP News",
 "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPbzlNTXdKTXVnYmI2Snk4LVpaQkd5NTZBeXZycG1xQkNmZjRELWN0cXhGWkp5cVIxMHBra09sZHZ2WEl2ZlpDdHVIazRQWGdqVlBjakxHeS0telVPWFhlNy1SRnlmM0JjQ1VNNmQ4YXZBOVNpWHE1ZkV2Y29zb0VueFhCZmhvT1N5ZVdJTW1odTFTYWNWNTdFT2htRXNUbGpRbWRTZHl0UTktNHlXUG9jNVRhaVU?oc=5",
 "link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -16415,6 +16537,19 @@
 "summary": "Supreme Court seems split on whether assault weapons bans violate the Second Amendment AP News",
 "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQYjdTTkJCN2txanVXb0hjWEFmZ1ZmSGRFQWlVdVg2RmZLV3U4TEJjbENGZmsyajQydFRoZVVfS3c0MVpUSnhpQ1NNRVItdGFwV3lmUFJNeEVMRWtIdFpXb0xYa0FLUUVTSHNJT3ZpdkUxVDhCVUtaa2pMeU81RVNVTHRKMzEwZ0p2bWNsT1lOeVVoeHlFcnBBUUVsM1FueDBlQUVXaWhocWJjc3gxU29tU0ZJMm50dw?oc=5",
 "link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
+"id": "rss:f48a2bfdc371756d",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-03T01:22:00+00:00",
+"title": "Aftermath of deadly attacks on Kyiv, as Russia intensifies strikes on urban centers in Ukraine",
+"summary": "Aftermath of deadly attacks on Kyiv, as Russia intensifies strikes on urban centers in Ukraine AP News",
+"url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxPeFFzaWQwWVh3VU5oaEhPMVZkU2VyamRIYXh4UmpRM3dUMkZGT0xnSGptempHOHUzV09ZX2F1LU03WHo0a3NXQl8zMUo4dkxfaU1vVVQ2d1c4QkFHNjR3bEd4WC1DTUk0aHVFZmR1THYtMkh6YTl6WWdXUkhvLTNnU3pfbWs1X2pSVEFPdmFRdzZzQVJtX3Z6Nm9HNE16bjBOODRXY3UyX1Rla0VZSWFyUXlNaGdHMEx0cHRwUldlZUEwMVlmcXlpaEQzVEwwOEg4REhYdklpRjEwT3l2Z3NYdElaaGJaQQ?oc=5",
+"link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -17092,6 +17227,18 @@
 "breaking": false
 },
 {
+"id": "rss:1a745e1d174e923f",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-03T00:58:00+00:00",
+"title": "Memorial held after New Jersey man kills his daughter, stepson and a police officer then dies in gunfight",
+"summary": "Memorial held after New Jersey man kills his daughter, stepson and a police officer then dies in gunfight AP News",
+"url": "https://news.google.com/rss/articles/CBMi9AFBVV95cUxPekxxa0JiRmJMYVR4RXFzbkItX0Z3d25GSG54T0gtRVpSeDAwLUFmREdySldkdHI0VGhTTTN4ZzFQTjBhQUxwXzZEX012R1BUZHo1UmxhNi1IaXdYNjFvZXRLaWJldWk2VFZ3dUoxVlhleXFRYjJoMHhiZlZrSm56RzFzM1lmUGhRaXljal9KNWx2bjh3dm9RLTlmVklUN01HdnRuSm5uSGw5ajFlQVBKVlh0U050bFR3VXlIZVQxR0JTWHoxV2FtMEwtZ1V0SVd2enlTaWEzRHFhX3B4V1JOVGhZTEIxZkNwQzFnbXlueWw1Um04?oc=5",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
 "id": "rss:ae87aec6164df7d1",
 "market": "국내주식",
 "source": "연합뉴스 경제",
@@ -17632,6 +17779,18 @@
 "url": "https://t.me/jthotissue/64362",
 "link": "https://businesspost.co.kr/BP?command=article_view&num=453553",
 "base": "국내주식",
+"breaking": false
+},
+{
+"id": "rss:4e43331ae0cd88a9",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-03T00:37:51+00:00",
+"title": "Tariffs and global trade",
+"summary": "Tariffs and global trade AP News",
+"url": "https://news.google.com/rss/articles/CBMiREFVX3lxTE4xaE5zb1c3N0hDYmpHMWNMazZZc2dRREQyQmw3MGROYzNDbUtFbFNVSXNGb0xWSHppYWM0cDZQbUNpZGhB?oc=5",
+"link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -18752,6 +18911,7 @@
 "summary": "For Warren Buffett, 55th and Farnam Street was home sweet home AP News",
 "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxPa1NFellMNUdzNlRhUWpxYkVWNW1Od05JUk1FY01vVFdBOTNjRkRzVElhRjFDSW5zYTU0dUl5aWZrRWtHYVFxYTBjeWVxLWFxbmZkSDdjcU1rS2F4RWxJclltWFBTRFRtSml0Zm55b0JQOVFrSUdOaUczenRiQlB1enlraGEwdw?oc=5",
 "link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -18890,6 +19050,7 @@
 "summary": "Giuffre family, survivor criticise Department of Justice for handling of Epstein investigation AP News",
 "url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxQdGVwWDJud1QzbUNIcVllRHhtbURKWW83VTNWbW5DejZwMTlUT0N6eEkzZFpldmhQS0tWOHljblkxdEkwRDFGTllHQUxEYlA1NC1BUnNXYXZOTmZZUmlIcnpEajdSejg1dDVFYnM5VllrSWNtRjVoQmpNR2EzZzdKcW40NHJyczJQNFYzbk9SR21pSDBPc0dOQjhhdDlPcU5PcGFYSGg2VFRsWW9HRHFCNU9kYlBPaGNMWTk3elpNejZGQkoyekFUOVZPNU9QY3lZRUQxejM4enZBb2VNRnVSTVItTGIxUQ?oc=5",
 "link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -20101,18 +20262,6 @@
 "breaking": false
 },
 {
-"id": "rss:4e43331ae0cd88a9",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-02T22:44:04+00:00",
-"title": "Tariffs and global trade",
-"summary": "Tariffs and global trade AP News",
-"url": "https://news.google.com/rss/articles/CBMiREFVX3lxTE4xaE5zb1c3N0hDYmpHMWNMazZZc2dRREQyQmw3MGROYzNDbUtFbFNVSXNGb0xWSHppYWM0cDZQbUNpZGhB?oc=5",
-"link": "",
-"base": "미국주식",
-"breaking": false
-},
-{
 "id": "tg:bio_shinhan/4965",
 "market": "국내주식",
 "source": "신한 제약/바이오",
@@ -20228,6 +20377,7 @@
 "summary": "New Jersey man kills his daughter, stepson and a police officer, then dies in a gunfight AP News",
 "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxNRWk0RTJmRGJzRUdpTFA4WE5qT08xbVFfdVcyVmFrT2RFLTlSdVRvU2RMMW9JVDJGbXhvSmNrVTU2bXRyZW5UTDFJbzZMMjVkS0ZfeVV2YWV5Ni1lS2Z4LTBGV0Yxdzk3YkhhYTY1T20wRGtrX0lGX25jZjhONmg2VXp3RXJKTHRQV3RnM0NWUmRNRWpvUjVMSFZ3?oc=5",
 "link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -20272,6 +20422,18 @@
 "title": "Buffett’s Foresight, Big Wins and Rare Flops Built His Legacy",
 "summary": "Buffett’s Foresight, Big Wins and Rare Flops Built His Legacy Bloomberg.com",
 "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNaFFNWDdqNHYyZzlaaXhUeG1MZldRSDhFUXNxZm1EZkFzVnBpckJoTjJUay1yR2NlVk5yYTlTSU1IRFVUd0xKZzhWaVBoZjhnWVg2aU9objc4UmNraDBRNThOVXE5MzhlOGFJWlpacGdraUpKdk1xeE5wTmQ4WGFrSXZOclAtOV83bHFFT3pjUHlDWlhLWmp1OXFZWUpXYldqMWZoVTRMblpOVjkyaDEtTnJwX0E?oc=5",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
+"id": "rss:2dd7f19160abd3be",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-02T22:27:00+00:00",
+"title": "What covering Warren Buffett for 21 years taught me",
+"summary": "What covering Warren Buffett for 21 years taught me AP News",
+"url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOOUEtVXNvMHZSWExtenM4QVF0TDZrRC13MWxlUjdGNWRJRGZtRGNRNm9Bc3l1c2NjbjloRFFheVNSV2pRb2YwTk1pa0JLNHZYUTY4NzBzM3ROTDNySTBJSjN5Z2lnOW5SanpRY25mZEszWWhPdzN5QmFMNHdBek41eno3S09WWTlXdUtUdlE2VTVlUUh1VjFueW1uSUdmcUhwWTMxdkZsaFgxWE9ZQlE?oc=5",
 "link": "",
 "base": "미국주식",
 "breaking": false
@@ -20331,6 +20493,7 @@
 "summary": "US Diplomats Warn Trump’s Policies Straining Ties With Allies Bloomberg.com",
 "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQcS1lV1NkUXdvb3kzeXh0UTVpZTVPZG82Y2FWQnBSekYyenJiR1RCSFdsenlCM3MwaTNGLWJWQzJITDFJdF8welVQRUtWei1nbnVTQ3RxbXNBeU5QQzNobFdrN2QxV2tOcTVOejA2OXc1Q3JvTmtOcllKUmk2OGpKdFdxQ3lodk9BNk1yazlncTZ4LUpvand0dGtwRXNHV3RreUhrLThPWlJEZU5yckdVZ3p3?oc=5",
 "link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -20416,6 +20579,18 @@
 "breaking": false
 },
 {
+"id": "rss:dddc9fb4cf69d0cd",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-02T22:06:00+00:00",
+"title": "MLB locks out its players in salary cap fight that risks 2027 season",
+"summary": "MLB locks out its players in salary cap fight that risks 2027 season AP News",
+"url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxPWWFvaDNDM0s5bUE1Sm9JOU1LaWU3eVNfdFhvWnMyX2pFbzNtWkR4RmNjWE52REFrd0QzdWc5c2lXZThoRi1NSHVCLUEzaGdzdXFJT2tQSzlscU9KWXQzaFZXOF9kNHVfUlNiM2lSZDYxSFdpcno2RGZxRF9uRi1tUTJjMWhyVHNuOS01U2xrUDlzUWVHcGJNcG80UHJHam1YbXAtdHVVYzJGRmRfZTNSajVjakFfRDE2Y2Z0U25vMGVMSW9v?oc=5",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
 "id": "rss:4bf16e8dba779c85",
 "market": "국제",
 "source": "동아일보 국제",
@@ -20483,6 +20658,7 @@
 "summary": "Warren Buffett's death isn't expected to lead to big changes at Berkshire Hathaway right away AP News",
 "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNcy1qMWUyZmxCaXVfYVNFemdidkJEV0d4UzJxNUhuNVlmZFhQTnpORFNsQkJMSUw2ZHo1TF84amNtREY0VnhUS21ZS0Rlc3RlcUxmSnVnaC0tbGQtTm9hWnBuaFE3Ump0c253Ym9tRFZteUxfckhISk9DOTVwbkJfaER6SGI1YWRjZlkxbm9RZWFQWHR3ckhZTjFMQ1FIdzFoVEpQdDh2NU9aZUo5MWs4c1hsWQ?oc=5",
 "link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -20728,6 +20904,7 @@
 "summary": "EU naval force boards vessel in the Indian Ocean, ‘tightening the net’ around Russian shadow fleet AP News",
 "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNLW1kQ1NKVHJiNVVzak9CUWp6VzlGbmxwWXBOeFNxSFY3c3VOSmdUdzMybnFLXzNWWDR2c2FkYThiMVpJSmVBVXpiNlc5cDRHUEltNEdMQ3pmX2xoVkhFLVRGRWdIZG5fWUZLUUwzQURnNVRMMU9PLURGSXhOa3pZYm1MWF82S2Ywb3VYcXBiQnNac2x4MFdZcWdJbHZuYjBWcUtrQkxR?oc=5",
 "link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -20844,6 +21021,7 @@
 "summary": "Transport Secretary Duffy testifies to lawmakers about U.S. ground stop, air traffic control systems AP News",
 "url": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxQMHZSZXAxQ0UyS2dPN2tVZzlKaktYRTZMZlNvS3VuLVdJY0Ztb0ZmMkNvaXhYeEtlb2FFSjlsVkNRbUlKWmlwVkVEcmtTVnFLc3praHJBWnBvVDZEeC12UzI3YmI2UExmaXNSbXhmQlVrTVpaVmRlRklTZTJ0T1hNTDIxUnJyOE5CZ2hVb29sRUp0alhQSHloaDNycGVCZi1FN1lsLXZKQXFTbXU1RDFlV2tIb0ExSFpUMEFrX3lXTV9YZ3BRb1N2YVR3cWlzRmhFYVVJSW5UWlJla0tPZmlyQklhUlVuZVVLQkNVbw?oc=5",
 "link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -21174,6 +21352,7 @@
 "summary": "Amazon Deal Adds to Big Tech’s $486 Billion Equity Raising Spree Bloomberg.com",
 "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQLWNkZ0JobWZ2cE1uejVUMmx4MU5RSm1CeWpOLVJQdldzYU5HNHBMc2kweHM4OHpxN0ZkLTRVem1Zc0tvcEd3eFpGbkZFZFlMNTdvTXd4M0Vqb0FMbmpONjhCY1lVbndDSTZwcnpTdGwySTgtRHJFMXo1QlMweVRQaTRmeGNDSTl2UTlHX2VMdmRKRzA1NnZZNXludWNSQVkxZm9Wb2V5RkhVQm52X180NzBCUW8?oc=5",
 "link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -21219,6 +21398,7 @@
 "summary": "LeBron James mourns his dear friend of almost two decades Warren Buffett AP News",
 "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQYVF2bmRqRFFLTTl1enNrQmJzcG4xMGFZYVd0RElYWlRBd0NpNkV3YTZDQnI5c0ZJWGpLbVBKbExCd2tMRGJrSHdLNHlDNFV2MU9UVzZEQ0VKX3VfTTg1RlpiOGZMbDAzYXBNNzBHUEdhbzFoUnhOSGNYd2k2LTdVNlN3eVZtT0YwOHVoSElmUjY?oc=5",
 "link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -21442,6 +21622,7 @@
 "summary": "Feds approved an Elko gold mine before Nevada finished its review. Now groups are suing. AP News",
 "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPbmYxVG5lX1BTQlppTmdCVm5yRW9CZDZxYnZkLXIyLVp5R0lZNmJHek5VN21obDk5WER1VFB1aXlPQ3VycjRRRVRPOXNtak9IeUJXMEd2eEw1cnRKaUtDd1YxeG9uN2lkUVBadm1lMDVOYXhfM2VkYVhVSUZZUl9YLWlDTVpSOXF5REhmakd3NVdYUGd5aUVua0QyTnB6TVFVT2czRHB2VUFSbVF4cXZtRF9hWQ?oc=5",
 "link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -21765,6 +21946,7 @@
 "summary": "Macron Rallies European Firms to Challenge US and China in AI Bloomberg.com",
 "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNVHlpYk56aGNHQzY3bDdEVUJVOFZzdmxzWjI5OTAtbGlrakxWNTNaWGpsUFJ1OWVkSWVWbmw5SmhvRldFZWFKUVpNUGl2WWN6TlFBYnV1NzAweHlNU3FmS05nUkpMNGNwZEpQazhENG1WMGdKQjh5NXJEWlBncmh1X0FOQmQzNEJMbkhQTndTSks4Y3R0QUU0QWlsWW1PNVUwLW9JNFUxNElXUC1qYm1qdEtB?oc=5",
 "link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -21776,6 +21958,7 @@
 "summary": "From Dimon to Gates, Titans of Business Mourn Warren Buffett Bloomberg.com",
 "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPVW9FNzN2T0VULWxGSEc0cTFOVXhDWUk5VUNUSGJuSzhhbUFOel81bFoyd3h1akt6b0d5eUlhRGRsZ1p3UjFZQ1l6RHAzZkZjaVBNaWc0cG15Y2FWU1hlT1M5a2xGUFNfZC1tRmJFYVBKekgxbjM1UDRsdW5fWlg4MUtFVEhiYTlkWEx5NmMwbUlSM3BEbk8wZk05cUlrS1Z2VmR4blFFRXNJRm9xdHdB?oc=5",
 "link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -21894,6 +22077,7 @@
 "summary": "Meta Nears Deal to Lease AI Chips From Google-Blackstone Venture Bloomberg.com",
 "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPLVFFZkVMaE16Nm5KdVpuS0IxbHdXaDl5NGZfYkdyajlDbXJzX0dMdjltMGs3Mk4zM3JRUEFaMDYxSXY5ZWNEdWhEWGJ2OWVUdzlKU1hzYkdoR011MGhiT2Rjd05vX0U1MkIzdFljczdKNzgxcm9uQmVlSEx1SGx4dkFjdVp6LUhTdm1iTFE0RTJjUGJkOEdZV0R4U0hoR2RFYVZ3VjdBY0ZlUU5NOWdpa0dWbzU0Zw?oc=5",
 "link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -21928,6 +22112,7 @@
 "summary": "Hedge Funds Emerge as ‘Shadow Dealers’ in Government Bonds Bloomberg.com",
 "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPOTNaVGV3TGRUZDR4elZGcndFc0ZKZ3d6a0ZWTTljdG1uRGdxcktsT3YwVTUyZ0NZQTIzSzJLbkxnLTBNVlQxX1JnNWQ2UVByUDFCWWN5eXRJTDkwRTRPelRqYThtdE5uRWQ0NlNqbXJsbWFEcFZVTTVodjdreVRqWnRacXBqVXNVRTNhZ1E4ZWM0eDJuSjFzZEFXTUhWM3Q5V0pWUEJTS2JOclJZOHU5TkVmWQ?oc=5",
 "link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -22065,17 +22250,6 @@
 "breaking": false
 },
 {
-"id": "rss:406bfe4dd19f1377",
-"market": "미국주식",
-"source": "로이터 마켓",
-"time": "2026-12-02T18:06:22+00:00",
-"title": "Airbus facing record delivery goal for December to hit 2026 target",
-"summary": "Airbus facing record delivery goal for December to hit 2026 target Reuters",
-"url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNdzBobkNISDZseUMtS2RDVkNsRF9JN0F6UzlaTEo2cUVwdDhNZXI2RGZfUHJ4X0hBTUVJTlZiTFRQbGt5UVhLdTE1cjBXRXBnSjNtalg5aFZvMVVTWDlMQ3FYV1o3cmdqamZiWk5BT1pBNnpoYW5lYnFZYzR2WkN4SUhzRlczQ29odEJ2Zk1kNGRobFhqMlE0aUZNc0l2eUVSS0xNYlVicXlPdHYzVF9GeEJDdXVKSDk4M28ydm1n?oc=5",
-"link": "",
-"breaking": false
-},
-{
 "id": "rss:a39d3bbe31236817",
 "market": "미국주식",
 "source": "로이터 마켓",
@@ -22131,6 +22305,7 @@
 "summary": "Edmunds Top Rated vehicle awards are out for 2027 AP News",
 "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxNekVZX2tnekhuVWoxWHNoU0dhWGhENDh6WWthcS1pbDk5dl9ibTZzLTA0VkEtdzUzUGVTQ1REbWg2WGhiYkQ4MS1kY3R0bmxfS2ZVb1I1YlRGY05odTJCV0xoT0l2VldYMmZxZjEwRktOaWxKTW1WQVVnbGFZdF8yRTJ6VTlDajZ4dTlGN1RfUQ?oc=5",
 "link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -22212,6 +22387,7 @@
 "summary": "Apollo’s Brightspeed Says It’s Weighing a Potential Bankruptcy Bloomberg.com",
 "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOVjg5bUNJbWZJbWo5dFA5ell3ZUlMbU0tLXB3WTJqVEJrUDJtTW5objZrSy1IbVFKUUQybnQ2WVB1NjlGd2k3am5YQ05pZVlCN1ZVTzVyRXpGalowaXZ2QXp3cWJuaEhsNnl3bWlhRHNHamo5S0FwQ3Vkc3FBY0lCVzQ1b0tVYWJ6Rk5ocDc3WXJJa2hEcHhkVlY2Yjh1VE9GS3VSTGktOHVSMU5KcGtzOGdxSQ?oc=5",
 "link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -22411,6 +22587,7 @@
 "summary": "Alan Ritchson agrees there’s a lot of ‘Reacher’ in him AP News",
 "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPOXdwYlRtcE9nekVsNkdRZGp0X0pGX3pKOGtBOGdNUWhqMjR2OGhwTy1rNWxYaFIzazZGY1JWaEc2alh0NmtrTUpYU084anllUFJBamdRZDdab0JzbG84VXFxV2haS2kxZ0swb0FDUlEyeW1HU1JZYXpVYW1nZEFfckVVcDBMdkZiSUs5QVBIRUlUZWVaRDZ1RVpheTdZX1NzQlh5VWdFZEh6TFpzcGc?oc=5",
 "link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -22504,6 +22681,7 @@
 "summary": "Warren Buffett on the 2008 financial crisis AP News",
 "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPNEJlU1dlNXppWnFMcENZNFRIQ2JORW81WmxZVW5Qb2VCWHJGc2VqR1V3MXpRV2RWOHdHMFRpY1hKdndoR0VWWVlzTWJRc2J2SUEtTVIyazlNVU5sN29nQUhyVGp0M0htd1RJNUxOSXVVT0FSc19mU2E5ckR2M0I1SEFUd01VZ0QyU0cwTVJmVnB2azRyTnloTFdkMXhXRmtVQWo4?oc=5",
 "link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -22551,6 +22729,7 @@
 "summary": "Jack Lowden and the other Mr Darcys AP News",
 "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQN3R4R2dLelRub196Ulc5cmxpcWNpd05YV3VXR1F5N0c3WGR3VUVzel91aHBoZ0dHamF3dG1CQWRycU5lWmw3U054MURfbTZNMi0xVlVnb0dYWV9wTG1iaUlsVktwM3k0a3ZsZmdSd3NBM0pRV2Q4R1FQTTloNG03YWdOZEZ1UDlFQVZFSWs4MGZUOGJKc0RMNA?oc=5",
 "link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -22905,6 +23084,7 @@
 "summary": "Warren Buffett Invested Little in India, But Inspired Many Bloomberg.com",
 "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQelh1N3FIZkoyM1BFaFN5eFJWMUt5amNxZTNqTTQwT3V4NkJLS29sbnNGMkNWZ2tzd2FTZ25POXlmY0tBa053ZkJySXRNMTVxeTZ4c2h1NWFITEcyNU5kajBISG9yQk5Sb2lVZi1CWkRGNDEtODFXYkNvRVM4RUxEOFR5aXJhSU5MdTlINDJWZWVXNXVZYXF3d216TWJWUE1nMkZ0d0xBSHhQei1x?oc=5",
 "link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -23092,6 +23272,7 @@
 "summary": "OpenAI Rolls Out Its Always-On Agent, Dots, to More Users Bloomberg.com",
 "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPenhFZlI1YlRXNm1hQ3UxSlo5UHNySmZBZHNYeUtQYjRtaGJnbGU1RkFzZjB3UjBxbW44aXJlY0kwTk5KM19za0RMdVhpaU1Wek1YSnJ4LXozaVRwTUFFZDllaGdaeFJIanNGUmJ5SC01QUxpS2VoZEkzU0x6OF83ejZVQWVpdGpqcjZYdzI4b0VUcmhvMC1pWmNJTk1mMnFnSU94MElTME1Gdw?oc=5",
 "link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -23428,6 +23609,18 @@
 "breaking": false
 },
 {
+"id": "rss:406bfe4dd19f1377",
+"market": "미국주식",
+"source": "로이터 마켓",
+"time": "2026-12-02T13:43:00+00:00",
+"title": "Airbus, Boeing need busy December to hit 2026 jet delivery targets",
+"summary": "Airbus, Boeing need busy December to hit 2026 jet delivery targets Reuters",
+"url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNdzBobkNISDZseUMtS2RDVkNsRF9JN0F6UzlaTEo2cUVwdDhNZXI2RGZfUHJ4X0hBTUVJTlZiTFRQbGt5UVhLdTE1cjBXRXBnSjNtalg5aFZvMVVTWDlMQ3FYV1o3cmdqamZiWk5BT1pBNnpoYW5lYnFZYzR2WkN4SUhzRlczQ29odEJ2Zk1kNGRobFhqMlE0aUZNc0l2eUVSS0xNYlVicXlPdHYzVF9GeEJDdXVKSDk4M28ydm1n?oc=5",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
 "id": "tg:enjoymyhobby/98811",
 "market": "가상자산",
 "source": "취미생활방",
@@ -23571,6 +23764,18 @@
 "breaking": true
 },
 {
+"id": "rss:e58e3cbfce697e6a",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-02T13:02:00+00:00",
+"title": "Spotify Wrapped is here: Bad Bunny makes history",
+"summary": "Spotify Wrapped is here: Bad Bunny makes history AP News",
+"url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNZzJWaVVwMVM4SFB2ajRRbFVON2dSM3dLTVMybjIyeDc1aC1zb3I3VTllMWNpbUN3ZDZtRFEyeWRyZ2tnLVFFcHFpZUF2MXRLLWFhZFlQbmlJdWZMcjNWYUtKYjgxRzV4MFlnU2U5SzJwc1dHSUhHOVR6b283MnBjNk9rZm8tSm1ZbFFmOGp5YjlYZUVFYWRuT2liY3pfQm02RzRfUlJ3QzI?oc=5",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
 "id": "rss:781cb7dcc777cd30",
 "market": "미국주식",
 "source": "로이터 마켓",
@@ -23687,6 +23892,7 @@
 "summary": "Kenya starts commercial oil production in bid to diversify exports AP News",
 "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOMDJTV21YVFFNRVRua0picFBsMkZwRXZnWDlqckZxU1hFMUhfZlBDcHVQZXhRNVd5ai1SY0xVMzgyaDQ3RVRaaXVxRkRoMWZFNXlyeGpQYWhTZVhCczM3RllrUzdzOHRMdGg5LWZYUnNCekw5QUlEWmZ4MjAzVzQxcFp6UTd6V0Z3cWdzQmFwZlpaQUgzcEp5LWlmc3pSd2Js?oc=5",
 "link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -23722,6 +23928,18 @@
 "url": "https://cointelegraph.com/news/french-crypto-adoption-amf-study-2026?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
 "link": "",
 "base": "가상자산",
+"breaking": false
+},
+{
+"id": "rss:9163ba1decd8e34e",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-02T12:37:00+00:00",
+"title": "Rubio on Iran war and Russia-Ukraine conflict",
+"summary": "Rubio on Iran war and Russia-Ukraine conflict AP News",
+"url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNbzJrMkR1OHlrTDdlMGFIV2NYWW1jSXozRGpKODcxZ28wSlpBS3ZWZXpBd2FLZlRRSXVaWDl1Z0tfSDIwLVIyX2hocGVHd2lfQVJHQURTaHdJUlBBNjlKa1B6Mk9IbFRoOW9lOFNnZEtOMXFqclB4aS1jcWdCYUpvWDhJakFZYlc5NGhOUDMyeHVVQXd2ZmdWT25xeW5BVklPWHdrR1R3?oc=5",
+"link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -23851,6 +24069,7 @@
 "summary": "Warren Buffett dies at 96, Nvidia’s Jensen Huang wraps 12-hour interview on Capitol Hill AP News",
 "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE84TzN2QmZtdmJvU1RnQXdHVlBtM05aOHNIY0F6LTdtU214c2doOTFlYTRKZ3Y1S2lWOGVZRjlQdllEYWMtUWJjc2E5cm1lSHlxRXhUblRtamcxUDJxOWxpb0pJbDk4b1VSQXc?oc=5",
 "link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -23910,6 +24129,7 @@
 "summary": "Watch Warren Buffett On His Legacy And Living A Successful Life Bloomberg.com",
 "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPS2VqWDlHSzdnaURfaXRsd1Q4MDdBSmRzMHJ0a2xRV1lNaThQbVdRQkx4RnhwZlZRVHBqN0JTNnNtcHhlZ2NWWVpJT0FFZEJCdlZPSnJhaXFtV2xBZkJmYVZnTzkwa2NPc3hvYmRVQ0JDX1ZnQ3hkZy1TdnAzeDlGRmlsYl9veWkxczRjNlpRa3JoZDNLSGlySmxfUngzUmpUWkY3bm1ZX3JQNmdo?oc=5",
 "link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -24392,76 +24612,6 @@
 "breaking": false
 },
 {
-"id": "tg:xvgwhitedog2/92167",
-"market": "가상자산",
-"source": "하양이아빠",
-"time": "2026-12-02T10:20:53+00:00",
-"title": "26.12.2. 코인뉴스 - 월드 리버티 파이낸셜(WLFI), WLFI 담보 대출 전액 상환 및 담보 활용 중단 선언, 미 OCC 청장, USD1 디페깅 사태 들여다본다",
-"summary": "",
-"url": "https://t.me/xvgwhitedog2/92167",
-"link": "https://m.blog.naver.com/moon0819/224501625781",
-"base": "가상자산",
-"breaking": false
-},
-{
-"id": "tg:enjoymyhobby/98807",
-"market": "가상자산",
-"source": "취미생활방",
-"time": "2026-12-02T10:20:43+00:00",
-"title": "(상상속 업비트 상장팀)",
-"summary": "\"팀장님 리츄얼 가격이 슬슬 빠지는데요?\" \"어쩌죠.. 거래량 이벤트라도 투입할까요..?\" \"아니, 나는 여기서 이런 선택을 해버려\" (밈랜드 추가상장 딸깍)",
-"url": "https://t.me/enjoymyhobby/98807",
-"link": "",
-"base": "가상자산",
-"breaking": false
-},
-{
-"id": "rss:3233e58938194dc3",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-02T10:20:00+00:00",
-"title": "‘A titan': Jack Lowden on the late Michael Caine",
-"summary": "‘A titan': Jack Lowden on the late Michael Caine AP News",
-"url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPMDc0dVRQMzRwX3lqV2E4MTBHczNtbE9fRUwxNmFBSktnbVNlS1ZzR3hFUnowNWdseXhaX0dhYVJZWVpGUzdvQ005ekxNVzhoeTFmUkF0LTZRR2N2ODFKZlZaRjViTFY4TlZYdDFWWWtMcHNLYlhtMXFWRkkwYjJ2R2hlR0Q4SFZFWEZyNmpPOXJXZlcwbVhIclhRWjFkYnFaV29wYzdR?oc=5",
-"link": "",
-"breaking": false
-},
-{
-"id": "tg:enjoymyhobby/98805",
-"market": "가상자산",
-"source": "취미생활방",
-"time": "2026-12-02T10:16:18+00:00",
-"title": "업비트(Upbit) 공지 [거래] 밈코인(MEME2) 신규 거래지원 안내 (KRW, USDT 마켓) 2026-12-02 19:12:07",
-"summary": "",
-"url": "https://t.me/enjoymyhobby/98805",
-"link": "",
-"base": "가상자산",
-"breaking": false
-},
-{
-"id": "tg:enjoymyhobby/98804",
-"market": "가상자산",
-"source": "취미생활방",
-"time": "2026-12-02T10:14:28+00:00",
-"title": "업비트(Upbit) 공지",
-"summary": "[거래] 밈코인(MEME2) 신규 거래지원 안내 (KRW, USDT 마켓) 2026-12-02 19:12:07",
-"url": "https://t.me/enjoymyhobby/98804",
-"link": "https://upbit.com/service_center/notice?id=6098727b-e9c6-47be-b89c-18c45f6236b3",
-"base": "가상자산",
-"breaking": false
-},
-{
-"id": "tg:xvgwhitedog2/92166",
-"market": "가상자산",
-"source": "하양이아빠",
-"time": "2026-12-02T10:13:41+00:00",
-"title": "업비트(Upbit) 공지",
-"summary": "[거래] 밈코인(MEME2) 신규 거래지원 안내 (KRW, USDT 마켓) 2026-12-02 19:12:07",
-"url": "https://t.me/xvgwhitedog2/92166",
-"link": "https://upbit.com/service_center/notice?id=6098727b-e9c6-47be-b89c-18c45f6236b3",
-"breaking": false
-},
-{
 "id": "rss:49f85fa2784900e4",
 "market": "부동산",
 "source": "서울경제 부동산",
@@ -24471,98 +24621,6 @@
 "url": "https://www.sedaily.com/article/20122013",
 "link": "",
 "base": "부동산",
-"breaking": false
-},
-{
-"id": "tg:xvgwhitedog2/92165",
-"market": "가상자산",
-"source": "하양이아빠",
-"time": "2026-12-02T10:09:24+00:00",
-"title": "코인 조진건가 싶은 시점에 보기 드문 폭등 코인이 있네요. 리추얼 RITUAl 입니다. 1500%넘게 상승 중이구요.",
-"summary": "이건 뭔 듣보인가 보니 폴리체인에서 투자하고 폴리체인에서 인력 뽑아다쓴 플젝이네요. 대대로 돈에 미친 VC에서 집중한 코인 치고 제대로 된걸 본기억이 없긴 합니다. 그래서 리추얼은 얼마나 돈에 미쳤나를 봤는데. 대단하긴 하네요. 총 발행량 중에 18%가 유통중입니다. 세부 분배를 보면 재단꺼 5%, 재단꺼 12.5%, 개미에어드랍꺼 0.5%네요. 유통량 18억개 중에 재단께 17.5억개. 에어드랍이 0.5억개 됩니다. 97.22%가 재단껍니다. 지금 1500% 폭등은 고스란히 재단이 냠냠 중이겠네요. 이제 투자자나 개미들 물량 나오는 족족 가격 떨어질거 같은데 리추얼은 상장 몇일 만에 피해자 모임방이 만들어 질지 카운트다운 들어가봅니다. #RITUAL",
-"url": "https://t.me/xvgwhitedog2/92165",
-"link": "",
-"base": "가상자산",
-"breaking": false
-},
-{
-"id": "tg:enjoymyhobby/98803",
-"market": "가상자산",
-"source": "취미생활방",
-"time": "2026-12-02T10:08:14+00:00",
-"title": "🇰🇷 외환거래법 시행에 따른 개인(신용)정보 제공 안내",
-"summary": "✅ 12월 3일 시행되는 개정 [외국환거래법] 에 따라 가상자산사업자를 통한 국경 간 가상자산 이전도 외환거래법의 적용을 받게 됩니다. 📂 주요내용 🟢제공내용 : 한국은행에게 외환거래 모니터링 및 통계치 제공(성명, 내부식별번호, 가상자산주소, 거래내역) 🟢보고 대상거래 : 12/3일 이후 해외 가상자산사업자, 개인지갑 등의 가상자산을 보내거나 받은 거래 ✍ 국내거래소에서 USDT or USDC 출국시 기존보다 빡빡하게 할 가능성이 높으니, 해외 출국시 유의하시길 바랍니다 #정보",
-"url": "https://t.me/enjoymyhobby/98803",
-"link": "",
-"base": "가상자산",
-"breaking": false
-},
-{
-"id": "tg:bloomingbit_io/45652",
-"market": "미국주식",
-"source": "블루밍비트",
-"time": "2026-12-02T10:07:22+00:00",
-"title": "❇️ 월가 \"美 침체 온다\"…내년 금리인하 베팅",
-"summary": "- 월가 투자자는 Fed 기준금리가 내년 중반 연 4.75% 안팎에서 정점을 찍을 것이란 관측에 주목하고 있다고 전했다. - SOFR 옵션시장에서 금리 인하에 베팅한 포지션이 약 27만 건으로 늘며 관련 투자 전략이 확대되고 있다고 전했다. - 블룸버그는 2028년 6월물 금리 선물 가격이 96.75(예상 SOFR 연 3.25%)로 오르면 평가이익이 1억달러를 넘을 것으로 추산했다고 전했다. 🔗 [블루밍비트에서 보기]",
-"url": "https://t.me/bloomingbit_io/45652",
-"link": "https://bloomingbit.io/feed/news/125708",
-"base": "가상자산",
-"breaking": false
-},
-{
-"id": "rss:e7eb8910b9a4d930",
-"market": "가상자산",
-"source": "Cointelegraph",
-"time": "2026-12-02T09:51:47+00:00",
-"title": "Fireblocks claims 95% cut in quantum-safe Bitcoin computing costs",
-"summary": "Fireblocks says its unaudited PQB scheme works under Bitcoin’s existing rules, but users must submit transactions directly to a willing miner.",
-"url": "https://cointelegraph.com/news/fireblocks-signature-cuts-quantum-safe-bitcoin-computing-costs-95?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-"link": "",
-"base": "가상자산",
-"breaking": false
-},
-{
-"id": "rss:a396b8dbc203a9da",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-02T09:42:00+00:00",
-"title": "Utah hosts Cal following Cooper’s 24-point game",
-"summary": "Utah hosts Cal following Cooper’s 24-point game AP News",
-"url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxPVkkwQU5rNGMtWHItZWdNZXlTcy1zdlVvaldvTjg3aHlvQ201LXo0YVlkQVoyYVJ4LTJucnRhRVByNnBzN2VQYlpUOXJVR2RoUGJiVTlJQzRXckdqbzNiREhNOHZZamJvVHBScnV0Y2ZLcWVsdEVSQXZQQVB1NGJWdHM5bXphVExmbGUzTGNPQnlIRTAzck50MXl4eEo1VXlydVAtMVJvdjRsTkVjZXNMRkdkVkZ2LS1GcEVZNC14V1JselVXNG5tdGgweWhmdDRPR3RfOVpqZUFxYVA3UWtTc2pNMDVGQQ?oc=5",
-"link": "",
-"breaking": false
-},
-{
-"id": "rss:14be85607d959eb6",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-02T09:42:00+00:00",
-"title": "UCSB faces CSU Bakersfield on 7-game win streak",
-"summary": "UCSB faces CSU Bakersfield on 7-game win streak AP News",
-"url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNM2ktdzQ4bHVVNUhaVHJjUkZPWUZPUlJKeHpBNlJWaFMwWEE2QUo1eWhTaG96UlZvVHNfUnRzVkZjRDh3Nm85VzlKblBrUjhfUnRsMmhkSUpBLXF1RDRJc2hFM3E3b0JZaXlpS1lKMDhMNjB1Z1BWVXZNYjAwLUdZR2hoc2xnVm9NMFZ2cWx5cHVXX1NKQkNUeGRwbWhDcXhyRV9FeVB0eS1kWVZfUzQ1SUFjTVNrS2hC?oc=5",
-"link": "",
-"breaking": false
-},
-{
-"id": "rss:3f137e8849807e30",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-02T09:42:00+00:00",
-"title": "Presbyterian visits Djulovic and Butler",
-"summary": "Presbyterian visits Djulovic and Butler AP News",
-"url": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxOSUtDLWNGWm42MTdQcVl1dllsUGFkOXNMemN0WEh1LW0tVUFjN0RMWXJ4UE1jZGVnY2dvTUVjTGlLZHBucGNPOHdZMlNCdFNMVjNyUHdIdmh4ZmZWOU03MDZ4ZFpIeUw5MDZhdGJDeEkzb2drQzlPOEV4SGs3REphNXA1bF81NC1aYUh1aUJIRUtmVjBQLWRyeG1mREU4bGhVMVRXUGxON2xRS3hpY0o2UW9FUHVvam5TLTh1RW1BMjZpTmROX2tsc1d3Zy1zcEpJdndDbFh2M1NWdjVIUWh4Qw?oc=5",
-"link": "",
-"breaking": false
-},
-{
-"id": "rss:86ad31ff72924be1",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-02T09:42:00+00:00",
-"title": "Reid and Memphis host Jackson State",
-"summary": "Reid and Memphis host Jackson State AP News",
-"url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxPS2kyOXBsWjhqNzNSTlBQcG5VUFIwb09IVXlvMFVERHBiNGl2S0Fzdy04bkwxd0ZxV0FIb1VPYXYwU3BjV1BNY3NTSUd5a2xFcnFlLUdiYjRuajBqcFprUVlSYlNQWjh4NzhGaGR1VXN1T1Nwa01VT0dlUWhPbzVJY3JGejJId0x4VFFPTFRaLXVhNGR1Vy1vN2JUTEh2cDdsSExZRzM2OFRLZGtwVG1tbUIzcmdYN1NhalQ1ZWE2ZU9qN1BBem01RFJEWW9HM3RaU2pF?oc=5",
-"link": "",
 "breaking": false
 },
 {
