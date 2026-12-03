@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-03T07:22:39.568321+00:00",
+"updated": "2026-12-03T07:30:26.116211+00:00",
 "sources": [
 {
 "source": "제이티의 주식뉴스",
@@ -149,28 +149,28 @@
 },
 {
 "source": "뉴스1 증권",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:news1.kr+(%EC%A6%9D%EC%8B%9C+OR+%EC%BD%94%EC%8A%A4%ED%94%BC+OR+%EC%A3%BC%EA%B0%80)+when:1d&hl=ko&gl=KR&ceid=KR:"
 },
 {
 "source": "머니투데이 증권",
-"ok": true,
-"count": 1
+"ok": false,
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:news.mt.co.kr+(%EC%A6%9D%EC%8B%9C+OR+%EC%BD%94%EC%8A%A4%ED%94%BC+OR+%EC%A3%BC%EA%B0%80)+when:1d&hl=ko&gl=KR&cei"
 },
 {
 "source": "서울경제 증권",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:sedaily.com+(%EC%A6%9D%EC%8B%9C+OR+%EC%BD%94%EC%8A%A4%ED%94%BC+OR+%EC%A3%BC%EA%B0%80)+when:1d&hl=ko&gl=KR&ceid="
 },
 {
 "source": "조선비즈 증권",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:biz.chosun.com+(%EC%A6%9D%EC%8B%9C+OR+%EC%BD%94%EC%8A%A4%ED%94%BC+OR+%EC%A3%BC%EA%B0%80)+when:1d&hl=ko&gl=KR&ce"
 },
 {
 "source": "로이터 마켓",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:reuters.com+(%22Wall+Street%22+OR+Nasdaq+OR+%22S%26P+500%22+OR+stocks+OR+Fed)+when:1d&hl=en-US&gl=US&ceid=US:en"
 },
 {
 "source": "CNBC 마켓",
@@ -194,8 +194,8 @@
 },
 {
 "source": "블룸버그 마켓",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:bloomberg.com+(stocks+OR+%22Wall+Street%22+OR+Fed+OR+Nasdaq)+when:1d&hl=en-US&gl=US&ceid=US:en"
 },
 {
 "source": "WSJ 마켓",
@@ -204,8 +204,8 @@
 },
 {
 "source": "AP 비즈니스",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:apnews.com+(stocks+OR+%22Wall+Street%22+OR+economy)+when:1d&hl=en-US&gl=US&ceid=US:en"
 },
 {
 "source": "블록미디어",
@@ -244,16 +244,85 @@
 },
 {
 "source": "블룸버그 크립토",
-"ok": true,
-"count": 3
+"ok": false,
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:bloomberg.com+(intitle:crypto+OR+intitle:bitcoin+OR+intitle:stablecoin+OR+intitle:ether+OR+intitle:tokens)+when"
 },
 {
 "source": "로이터 크립토",
-"ok": true,
-"count": 1
+"ok": false,
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:reuters.com+(intitle:crypto+OR+intitle:bitcoin+OR+intitle:stablecoin+OR+intitle:ether)+when:1d&hl=en-US&gl=US&c"
 }
 ],
 "items": [
+{
+"id": "rss:7f6ab13c29190e1b",
+"market": "가상자산",
+"source": "CoinDesk",
+"time": "2026-12-03T07:28:07+00:00",
+"title": "U.S. says AI discoveries affect cryptography in use. Is bitcoin's math at risk",
+"summary": "",
+"url": "https://www.coindesk.com/tech/2026/12/03/u-s-says-ai-discoveries-affect-cryptography-in-use-is-bitcoin-s-math-at-risk",
+"link": "",
+"breaking": false
+},
+{
+"id": "tg:habit4117/89452",
+"market": "국내주식",
+"source": "습관이 부자를 만든다",
+"time": "2026-12-03T07:27:35+00:00",
+"title": "하루 콜라 5캔 마신 버핏…96세까지 장수한 비결은",
+"summary": "",
+"url": "https://t.me/habit4117/89452",
+"link": "https://news.einfomax.co.kr/news/articleView.html?idxno=4447923",
+"base": "국내주식",
+"breaking": false
+},
+{
+"id": "tg:habit4117/89451",
+"market": "국내주식",
+"source": "습관이 부자를 만든다",
+"time": "2026-12-03T07:27:11+00:00",
+"title": "'국민연금 소재' 전주 거점 금융기관 53개사…연초 대비 3배",
+"summary": "",
+"url": "https://t.me/habit4117/89451",
+"link": "https://news.einfomax.co.kr/news/articleView.html?idxno=4447929",
+"base": "국내주식",
+"breaking": false
+},
+{
+"id": "tg:bloomingbit_io/45669",
+"market": "가상자산",
+"source": "블루밍비트",
+"time": "2026-12-03T07:27:09+00:00",
+"title": "❇️ [속보] 김형년 두나무 부회장 사의 표명",
+"summary": "🔗 [블루밍비트에서 보기]",
+"url": "https://t.me/bloomingbit_io/45669",
+"link": "https://bloomingbit.io/feed/news/125789",
+"base": "가상자산",
+"breaking": true
+},
+{
+"id": "rss:e484e5032c07cb2a",
+"market": "국내주식",
+"source": "연합뉴스 마켓",
+"time": "2026-12-03T07:21:47+00:00",
+"title": "SK 회사채 수요예측에 1조6천억…모집예정액 10배 넘어",
+"summary": "(서울=연합뉴스) 강수지 기자 = SK[034730]의 무보증사채 수요예측에서 모집예정액의 10배가 넘는 자금이 몰렸다.",
+"url": "https://www.yna.co.kr/view/AKR20261001140600008",
+"link": "",
+"breaking": false
+},
+{
+"id": "rss:6a9f60b34b2dc958",
+"market": "국내주식",
+"source": "연합뉴스 마켓",
+"time": "2026-12-03T07:20:19+00:00",
+"title": "본격 상승?…코스피, 6거래일 연속 올라 5,500선 탈환(종합)",
+"summary": "(서울=연합뉴스) 김유아 기자 = 3일 코스피가 6거래일째 상승세로 마감했다.",
+"url": "https://www.yna.co.kr/view/AKR20261203156000008",
+"link": "",
+"breaking": false
+},
 {
 "id": "tg:habit4117/89449",
 "market": "국내주식",
