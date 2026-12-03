@@ -89,6 +89,124 @@ def tokens(text):
     return out
 
 
+# ---------- 산업 흐름 ----------
+SECTORS = [
+    ("AI·인공지능", r"인공지능|(?<![A-Za-z])AI(?![A-Za-z])|생성형|LLM|챗GPT|ChatGPT|오픈AI|OpenAI|앤트로픽|Anthropic|AI 에이전트|agentic|artificial intelligence"),
+    ("반도체", r"반도체|HBM|D램|DRAM|낸드|NAND|파운드리|foundry|semiconductor|chipmaker|(?<![A-Za-z])chips?(?![A-Za-z])|TSMC|GPU"),
+    ("데이터센터·전력망", r"데이터센터|data cent(er|re)|전력망|송전|변압기|전력기기|전선|power grid|전력 수요|하이퍼스케일|hyperscaler"),
+    ("원전·SMR", r"원전|원자력|SMR|소형모듈원자로|nuclear|우라늄|uranium"),
+    ("신재생·수소·ESS", r"태양광|풍력|재생에너지|신재생|수소|solar|wind power|renewable|hydrogen|(?<![A-Za-z])ESS(?![A-Za-z])|에너지저장"),
+    ("2차전지", r"2차전지|이차전지|배터리|양극재|음극재|리튬|전고체|batter(y|ies)|lithium"),
+    ("전기차·자율주행", r"전기차|(?<![A-Za-z])EVs?(?![A-Za-z])|자율주행|로보택시|FSD|robotaxi|autonomous|electric vehicle"),
+    ("로봇", r"로봇|휴머노이드|robot|humanoid|옵티머스"),
+    ("방산", r"방산|방위산업|미사일|전투기|자주포|레드백|국방비|defen[cs]e (stock|spending|contract|compan)|military|missile|록히드|Lockheed"),
+    ("조선·해운", r"조선(?!비즈|일보|미디어|호텔|왕조|시대)|선박|LNG선|해운|shipbuild|shipping|마스가|MASGA"),
+    ("우주항공", r"우주|위성|발사체|스페이스X|SpaceX|satellite|aerospace|항공우주"),
+    ("양자컴퓨터", r"양자|퀀텀|quantum"),
+    ("바이오·제약", r"바이오|제약|신약|임상|FDA|비만약|비만치료제|위고비|GLP-?1|항체|biotech|pharma|clinical trial"),
+    ("헬스케어·의료기기", r"의료기기|헬스케어|healthcare|medical device"),
+    ("금융·은행·보험", r"은행|증권사|보험사|금융지주|밸류업|(?<![A-Za-z])banks?(?![A-Za-z])|insurer|lender"),
+    ("스테이블코인·토큰화", r"스테이블코인|stablecoin|토큰화|tokeniz|(?<![A-Za-z])RWA(?![A-Za-z])|토큰증권|원화 코인|비트코인 ETF|현물 ETF|crypto ETF|bitcoin ETF"),
+    ("금·원자재·유가", r"금값|금 가격|국제 금|금 시세|구리|은값|원자재|(?<![A-Za-z])gold(?![A-Za-z])|silver|copper|commodit|원유|유가|oil price|crude"),
+    ("부동산·리츠", r"부동산|리츠|REIT|아파트|집값|real estate|housing"),
+    ("소프트웨어·보안", r"소프트웨어|클라우드|SaaS|cloud|software|사이버보안|cybersecurity|보안 기업"),
+    ("엔터·콘텐츠·게임", r"엔터테인먼트|K-?팝|K-?pop|콘텐츠|웹툰|게임주|게임사|신작 게임|video game|gaming|넷플릭스|Netflix|하이브"),
+    ("소비재·화장품·식품", r"화장품|K-?뷰티|식품|라면|K-?푸드|소비재|면세|consumer stocks|retail sales"),
+    ("건설·인프라", r"건설|인프라|infrastructure|(?<!에코)플랜트"),
+    ("통신", r"이동통신|통신3사|통신사업|5G|6G|telecom"),
+]
+SECTOR_RX = [(n, re.compile(p, re.I)) for n, p in SECTORS]
+KST = timezone(timedelta(hours=9))
+
+
+def sectors_of(text):
+    return [n for n, rx in SECTOR_RX if rx.search(text)]
+
+
+def sector_stats(news, now):
+    t24, t72 = now - timedelta(hours=24), now - timedelta(hours=72)
+    hist_path = DOCS / "sector_history.json"
+    try:
+        hist = json.loads(hist_path.read_text(encoding="utf-8"))
+    except Exception:
+        hist = {"days": {}}
+    # 하루(한국 날짜) 단위 집계: 뉴스 파일에는 최근 72시간만 있으므로 큰 값만 기록해 쌓는다
+    day_tot, day_sec = Counter(), defaultdict(Counter)
+    tagged = []
+    for i in news:
+        t = datetime.fromisoformat(i["time"])
+        if t < t72:
+            continue
+        secs = sectors_of(i["title"] + " " + i.get("summary", ""))
+        d = t.astimezone(KST).strftime("%Y-%m-%d")
+        day_tot[d] += 1
+        for s in secs:
+            day_sec[d][s] += 1
+        tagged.append((i, t, secs))
+    for d, tot in day_tot.items():
+        cur = hist["days"].get(d, {"total": 0, "s": {}})
+        if tot >= cur.get("total", 0):
+            hist["days"][d] = {"total": tot, "s": dict(day_sec[d])}
+    keep = sorted(hist["days"])[-120:]
+    hist["days"] = {d: hist["days"][d] for d in keep}
+    hist_path.write_text(json.dumps(hist, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+    days = keep[-14:]
+    today = now.astimezone(KST).strftime("%Y-%m-%d")
+    recent = [x for x in tagged if x[1] >= t24]
+    older = [x for x in tagged if x[1] < t24]
+    n_recent, n_older = max(len(recent), 1), max(len(older), 1)
+
+    try:
+        inst = json.loads((DOCS / "institutions.json").read_text(encoding="utf-8")).get("items", [])
+    except Exception:
+        inst = []
+    t7 = (now - timedelta(days=7)).isoformat()
+    inst = [i for i in inst if i["time"] >= t7]
+    inst_tag = [(i, sectors_of(i["title"])) for i in inst]
+
+    out = []
+    for name, _ in SECTORS:
+        r_items = [i for i, t, s in recent if name in s]
+        o_cnt = sum(1 for _, _, s in older if name in s)
+        share_r = len(r_items) / n_recent * 100
+        past = [hist["days"][d] for d in days if d != today and hist["days"][d]["total"] >= 30]
+        if len(past) >= 3:
+            share_b = sum(p["s"].get(name, 0) for p in past) / max(sum(p["total"] for p in past), 1) * 100
+        else:
+            share_b = o_cnt / n_older * 100
+        change = round((share_r + 0.2) / (share_b + 0.2), 2)
+        press = {i["source"] for i in r_items if "t.me/" not in (i.get("url") or "")}
+        tele = {i["source"] for i in r_items if "t.me/" in (i.get("url") or "")}
+        insts = Counter(i["inst"] for i, s in inst_tag if name in s)
+        srx = SECTOR_RX[[n for n, _ in SECTORS].index(name)][1]
+        heads = sorted(r_items, key=lambda i: (not srx.search(i["title"]), "t.me/" in (i.get("url") or ""), -datetime.fromisoformat(i["time"]).timestamp()))
+        seen, hl = set(), []
+        for i in heads:
+            k = i["title"][:30]
+            if k in seen:
+                continue
+            seen.add(k)
+            hl.append({"title": i["title"], "url": i.get("url", ""), "source": i["source"], "time": i["time"]})
+            if len(hl) >= 4:
+                break
+        spark = [round(hist["days"][d]["s"].get(name, 0) / max(hist["days"][d]["total"], 1) * 100, 2) for d in days]
+        out.append({"name": name, "n24": len(r_items), "share": round(share_r, 2), "base": round(share_b, 2), "change": change,
+                    "press": len(press), "tele": len(tele), "inst": sum(insts.values()),
+                    "insts": [k for k, _ in insts.most_common(4)], "spark": spark, "headlines": hl})
+    out.sort(key=lambda x: -(x["n24"] * min(x["change"], 4)))
+
+    inst_counts = Counter(i["inst"] for i in inst)
+    inst_secs = defaultdict(Counter)
+    for i, s in inst_tag:
+        for x in s:
+            inst_secs[i["inst"]][x] += 1
+    inst_list = [{"name": k, "count": c, "sectors": [s for s, _ in inst_secs[k].most_common(3)]} for k, c in inst_counts.most_common()]
+    inst_heads = [{"title": i["title"], "url": i.get("url", ""), "inst": i["inst"], "time": i["time"], "sectors": s[:3]}
+                  for i, s in inst_tag[:300] if s][:40]
+    return {"days": days, "sectors": out, "inst": inst_list, "inst_heads": inst_heads, "inst_total": len(inst)}
+
+
 def main():
     news = load("news.json").get("items", [])
     now = datetime.now(timezone.utc)
@@ -159,6 +277,8 @@ def main():
             "top": top, "rising": rising[:12], "headlines": headlines,
         }
         print(cat, len(recent), "pos", pos, "neg", neg, "top", [t["name"] for t in top[:5]], "rising", [r["word"] for r in rising[:6]])
+    result["industry"] = sector_stats(news, now)
+    print("산업", [(x["name"], x["n24"], x["change"]) for x in result["industry"]["sectors"][:8]])
     (DOCS / "insights.json").write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
