@@ -13,7 +13,26 @@ const ALLOWED_ORIGINS = [
   "http://localhost:8000",
 ];
 
+// (선택) 10분마다 GitHub 뉴스 수집을 깨우는 예약 실행.
+// Settings → Variables and Secrets 에 GH_TOKEN(Secret) 을 넣고, Triggers → Cron Triggers 에 */10 * * * * 를 추가하면 동작합니다.
+async function wakeCollector(env) {
+  if (!env.GH_TOKEN) return;
+  await fetch("https://api.github.com/repos/shbaek126-arch/invest-board/actions/workflows/collect.yml/dispatches", {
+    method: "POST",
+    headers: {
+      "Authorization": "Bearer " + env.GH_TOKEN,
+      "Accept": "application/vnd.github+json",
+      "User-Agent": "invest-relay",
+    },
+    body: JSON.stringify({ ref: "main" }),
+  });
+}
+
 export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(wakeCollector(env));
+  },
+
   async fetch(request) {
     const origin = request.headers.get("Origin") || "";
     const allowOrigin = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
