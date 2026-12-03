@@ -22,6 +22,7 @@ KEEP_HOURS = 72          # 화면에 보관할 기간
 MAX_ITEMS = 1500
 LEGACY = {"코인": "가상자산", "국장": "국내주식", "미장": "미국주식"}
 TITLES = {}
+URL_ONLY = re.compile(r"^(https?://\S+)?$")
 UA = "Mozilla/5.0 (compatible; crypto-news-dashboard/1.0)"
 
 
@@ -65,7 +66,7 @@ def telegram(channel_id, name, market):
     TITLES[name] = squash(title.get_text()) if title else ""
     if not soup.select("div.tgme_widget_message[data-post]"):
         raise RuntimeError("공개 미리보기가 없음 (비공개 채널이거나 그룹방)")
-    out = []
+    out, seen_titles = [], set()
     for msg in soup.select("div.tgme_widget_message[data-post]"):
         body = msg.select_one(".tgme_widget_message_text")
         tm = msg.select_one("time[datetime]")
@@ -73,11 +74,18 @@ def telegram(channel_id, name, market):
             continue
         for br in body.find_all("br"):
             br.replace_with("\n")
-        head, summary = split_text(body.get_text().split("\n"))
-        if not head:
+        lines = [l for l in body.get_text().split("\n") if not URL_ONLY.match(l.strip())]
+        pv_title = msg.select_one(".link_preview_title")
+        pv_desc = msg.select_one(".link_preview_description")
+        if not any(squash(l) for l in lines) and pv_title:  # 링크만 올린 글은 기사 제목 사용
+            lines = [pv_title.get_text(), pv_desc.get_text() if pv_desc else ""]
+        head, summary = split_text(lines)
+        if not head or head in seen_titles:
             continue
-        link = next((a["href"] for a in body.select("a[href^=http]")
-                     if "t.me" not in a["href"]), "")
+        seen_titles.add(head)
+        pv = msg.select_one("a.tgme_widget_message_link_preview[href]")
+        link = pv["href"] if pv else next((a["href"] for a in body.select("a[href^=http]")
+                                            if "t.me" not in a["href"]), "")
         out.append({
             "id": "tg:" + msg["data-post"],
             "market": market, "source": name,
