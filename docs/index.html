@@ -52,6 +52,7 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .segs button[aria-pressed=true]{background:var(--c);color:var(--sheet)}
 .segs button:not([aria-pressed=true]):hover{background:color-mix(in srgb,var(--c) 12%,transparent)}
 .k-watch{--c:var(--c-watch)}.k-kr{--c:var(--c-kr)}.k-us{--c:var(--c-us)}.k-idx{--c:var(--c-idx)}.k-coin{--c:var(--c-coin)}
+.k-g1{--c:light-dark(#8a6d1f,#d9b25a)}.k-g2{--c:light-dark(#8a4b2a,#e0956a)}.k-g3{--c:light-dark(#9a2f4f,#ef7fa0)}.k-g4{--c:light-dark(#55606e,#a9b4c2)}.k-g5{--c:light-dark(#2d6f8f,#79c3e6)}.k-g6{--c:light-dark(#3f6b2a,#a6d67a)}.k-g7{--c:light-dark(#7a4a99,#cf9ef0)}
 .find{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--rule2)}
 .find input{flex:1;border:1px solid var(--rule2);background:transparent;padding:7px 10px;font-size:16px}
 .find button{border:1px solid var(--rule2);background:transparent;padding:0 12px;cursor:pointer;color:var(--mute)}
@@ -95,7 +96,9 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .more td{text-align:center;padding:12px}
 .more button{border:1px solid var(--rule2);background:transparent;padding:6px 16px;cursor:pointer}
 .empty{padding:40px 16px;text-align:center;color:var(--mute)}
-.filters{display:flex;flex-wrap:wrap;border:1px solid var(--rule2)}
+.filters{display:flex;flex-direction:column;gap:5px}
+.frow{display:flex;align-items:stretch;gap:8px}.frow>span{flex:0 0 auto;width:30px;font-size:12px;color:var(--mute);padding-top:7px;font-weight:700}
+.frow>div{display:flex;flex-wrap:wrap;border:1px solid var(--rule2)}
 .filters button{border:0;border-right:1px solid var(--rule2);background:transparent;padding:6px 11px;cursor:pointer;font-size:13px;white-space:nowrap}
 .filters button:last-child{border-right:0}
 .filters button[aria-pressed=true]{background:var(--teal);color:var(--sheet);font-weight:700}
@@ -277,7 +280,11 @@ const KLABEL={kr:"국내주식",us:"미국주식",idx:"지표",coin:"코인"};
 const NEWSCAT={"국내주식":"kr","미국주식":"us","가상자산":"coin"};
 const NEWSCAT_REV={kr:"국내주식",us:"미국주식",coin:"가상자산"};
 const LEGACY={"국장":"국내주식","미장":"미국주식","코인":"가상자산"};
-const CATS=[["all","전체"],["breaking","⚡ 속보"],["국내주식","국내주식"],["미국주식","미국주식"],["가상자산","가상자산"],["watch","★ 관심종목"],["insight","📊 인사이트"],["industry","🏭 산업 흐름"],["money","🏦 기관·수급"],["theme","🧩 국내 테마"]];
+const CATS=[["all","전체","투자"],["breaking","⚡ 속보","투자"],["국내주식","국내주식","투자"],["미국주식","미국주식","투자"],["가상자산","가상자산","투자"],["watch","★ 관심종목","투자"],
+  ["gen","일반 전체","일반"],["경제","경제","일반"],["부동산","부동산","일반"],["정치","정치","일반"],["사회","사회","일반"],["국제","국제","일반"],["IT·과학","IT·과학","일반"],["문화·생활","문화·생활","일반"],["every","투자+일반 모두","일반"],
+  ["insight","📊 인사이트","분석"],["industry","🏭 산업 흐름","분석"],["money","🏦 기관·수급","분석"],["theme","🧩 국내 테마","분석"]];
+const INVEST=["국내주식","미국주식","가상자산"],GENCLS={"경제":"g1","부동산":"g2","정치":"g3","사회":"g4","국제":"g5","IT·과학":"g6","문화·생활":"g7"};
+const tagCls=m=>NEWSCAT[m]?"k-"+NEWSCAT[m]:GENCLS[m]?"k-"+GENCLS[m]:"k-idx";
 const DEFAULT_WATCH=["coin:KRW-BTC","coin:KRW-ETH","coin:KRW-XRP","coin:KRW-SOL","coin:KRW-DOGE","coin:KRW-USDT","coin:KRW-XLM","cg:hyperliquid"];
 
 var dragK=null,removed=null;
@@ -365,13 +372,13 @@ const hhmm=d=>d.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",hour
 function hl(s,q){s=esc(s);return q?s.replace(new RegExp(reEsc(esc(q)),"gi"),m=>`<mark>${m}</mark>`):s}
 function renderNews(){
   const q=$("q").value.trim().toLowerCase();const pickW=pick&&all.get(pick)?termRx(all.get(pick).terms||[all.get(pick).name]):null;
-  const counts={all:items.length,watch:0};const hitsById=new Map();
-  for(const it of items){const m=mkt(it);counts[m]=(counts[m]||0)+1;if(it.breaking)counts.breaking=(counts.breaking||0)+1;const h=watchHits(it);if(h.length){hitsById.set(it.id,h);counts.watch++}}
-  $("filters").innerHTML=CATS.map(([k,l])=>`<button aria-pressed="${k===cat}" data-c="${k}">${l}${["insight","industry","money","theme"].includes(k)?"":`<i>${counts[k]||0}</i>`}</button>`).join("");
+  const counts={all:0,gen:0,every:items.length,watch:0};const hitsById=new Map();
+  for(const it of items){const m=mkt(it);counts[m]=(counts[m]||0)+1;counts[INVEST.includes(m)?"all":"gen"]++;if(it.breaking)counts.breaking=(counts.breaking||0)+1;const h=watchHits(it);if(h.length){hitsById.set(it.id,h);counts.watch++}}
+  $("filters").innerHTML=["투자","일반","분석"].map(g=>`<div class="frow"><span>${g}</span><div>${CATS.filter(c=>c[2]===g).map(([k,l])=>`<button aria-pressed="${k===cat}" data-c="${k}">${l}${g==="분석"?"":`<i>${counts[k]||0}</i>`}</button>`).join("")}</div></div>`).join("");
   const isIns=cat==="insight",isInd=cat==="industry",isM=cat==="money",isT=cat==="theme";$("ins").hidden=!isIns;$("ind").hidden=!isInd;$("mny").hidden=!isM;$("thm").hidden=!isT;$("newsgrid").querySelector("table").hidden=isIns||isInd||isM||isT;
   if(isIns){renderInsights();return}if(isInd){renderIndustry();return}if(isM){renderMoney();if(!flows)loadMoney();return}if(isT){renderThemes();if(!themes)loadThemes();return}
   const list=items.filter(it=>{const text=it.title+" "+(it.summary||"");
-    if(cat==="watch"){if(!hitsById.has(it.id))return false}else if(cat==="breaking"){if(!it.breaking)return false}else if(cat!=="all"&&mkt(it)!==cat)return false;
+    if(cat==="watch"){if(!hitsById.has(it.id))return false}else if(cat==="breaking"){if(!it.breaking)return false}else if(cat==="all"){if(!INVEST.includes(mkt(it)))return false}else if(cat==="gen"){if(INVEST.includes(mkt(it)))return false}else if(cat!=="every"&&mkt(it)!==cat)return false;
     if(pickW&&!((pickW[0]&&pickW[0].test(text))||(pickW[1]&&pickW[1].test(text))))return false;
     if(q&&!(text+" "+it.source).toLowerCase().includes(q))return false;return true}).slice(0,400);
   $("cnt").textContent=(pick&&all.get(pick)?all.get(pick).name+" 관련 ":"")+list.length+"건";
@@ -379,7 +386,7 @@ function renderNews(){
   const today=new Date().toDateString();
   $("news").innerHTML=list.map(it=>{const d=new Date(it.time);const m=mkt(it);const h=hitsById.get(it.id);
     const day=d.toDateString()===today?"":`<small>${d.getMonth()+1}월 ${d.getDate()}일</small>`;const url=/^https?:/.test(it.url)?it.url:"#";
-    return `<tr class="${h?"w ":""}${lastSeen&&it.time>lastSeen?"new":""}"><td class="t mono">${hhmm(d)}${day}</td><td class="c"><span class="tag k-${NEWSCAT[m]||"idx"}">${esc(m)}</span></td><td class="h">${it.breaking?'<span class="brk">속보</span>':""}<a href="${esc(url)}" target="_blank" rel="noopener">${hl(it.title,q)}</a><span class="src">${esc(it.source)}</span>${it.summary?`<p>${hl(it.summary,q)}</p>`:""}${h?`<div class="chips">${h.slice(0,4).map(w=>`<span>★ ${esc(w.name)}</span>`).join("")}</div>`:""}</td><td class="s">${esc(it.source)}</td></tr>`}).join("");
+    return `<tr class="${h?"w ":""}${lastSeen&&it.time>lastSeen?"new":""}"><td class="t mono">${hhmm(d)}${day}</td><td class="c"><span class="tag ${tagCls(m)}">${esc(m)}</span></td><td class="h">${it.breaking?'<span class="brk">속보</span>':""}<a href="${esc(url)}" target="_blank" rel="noopener">${hl(it.title,q)}</a><span class="src">${esc(it.source)}</span>${it.summary?`<p>${hl(it.summary,q)}</p>`:""}${h?`<div class="chips">${h.slice(0,4).map(w=>`<span>★ ${esc(w.name)}</span>`).join("")}</div>`:""}</td><td class="s">${esc(it.source)}</td></tr>`}).join("");
 }
 function setStat(t,err){$("stat").className="stat"+(err?" err":"");$("stat").innerHTML="<b></b>"+esc(t)}
 
