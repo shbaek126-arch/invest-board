@@ -21,6 +21,7 @@ OUT = ROOT / "docs" / "news.json"
 KEEP_HOURS = 72          # 화면에 보관할 기간
 MAX_ITEMS = 1500
 LEGACY = {"코인": "가상자산", "국장": "국내주식", "미장": "미국주식"}
+TITLES = {}
 UA = "Mozilla/5.0 (compatible; crypto-news-dashboard/1.0)"
 
 
@@ -60,6 +61,10 @@ def split_text(lines):
 def telegram(channel_id, name, market):
     channel_id = channel_id.lstrip("@").replace("https://t.me/", "").replace("s/", "").strip("/")
     soup = BeautifulSoup(get(f"https://t.me/s/{channel_id}").text, "html.parser")
+    title = soup.select_one(".tgme_channel_info_header_title")
+    TITLES[name] = squash(title.get_text()) if title else ""
+    if not soup.select("div.tgme_widget_message[data-post]"):
+        raise RuntimeError("공개 미리보기가 없음 (비공개 채널이거나 그룹방)")
     out = []
     for msg in soup.select("div.tgme_widget_message[data-post]"):
         body = msg.select_one(".tgme_widget_message_text")
@@ -113,11 +118,11 @@ def main():
     for name, cid, market in read_rows("channels.txt"):
         try:
             items = telegram(cid, name, market)
-            status.append({"source": name, "ok": True, "count": len(items)})
+            status.append({"source": name, "ok": True, "count": len(items), "title": TITLES.get(name, "")})
             for it in items:
                 old[it["id"]] = it
         except Exception as e:
-            status.append({"source": name, "ok": False, "error": str(e)[:200]})
+            status.append({"source": name, "ok": False, "error": str(e)[:200], "title": TITLES.get(name, "")})
     for name, url, market in read_rows("feeds.txt"):
         try:
             items = rss(url, name, market)
