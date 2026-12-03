@@ -127,6 +127,23 @@ def rss(url, name, market):
     return out
 
 
+CONTENT_RULES = {
+    "가상자산": re.compile(r"비트코인|이더리움|가상자산|암호화폐|가상화폐|스테이블코인|알트코인|밈코인|리플|솔라나|도지코인|업비트|빗썸|코인베이스|바이낸스|디파이|(?<![A-Za-z])(BTC|ETH|XRP|SOL|USDT|USDC|DeFi|Bitcoin|Ethereum|crypto)(?![A-Za-z])", re.I),
+    "국내주식": re.compile(r"코스피|코스닥|유가증권시장|외국인 순매(수|도)|기관 순매(수|도)|삼성전자|SK하이닉스|현대차|한국거래소|금감원|금융위"),
+    "미국주식": re.compile(r"뉴욕증시|나스닥|다우존스|다우지수|S&P\s?500|월가|연준|\bFed\b|FOMC|엔비디아|테슬라|마이크로소프트|아마존|알파벳|Wall Street|Nasdaq", re.I),
+}
+
+
+def classify(item, default):
+    """채널 기본 분류 대신, 글 내용으로 분명히 판단되면 그 분류로"""
+    text = item["title"] + " " + item.get("summary", "")
+    scores = {k: len(rx.findall(text)) for k, rx in CONTENT_RULES.items()}
+    best = max(scores, key=scores.get)
+    if scores[best] and scores[best] > scores.get(default, 0):
+        return best
+    return default
+
+
 def main():
     old = {}
     if OUT.exists():
@@ -140,6 +157,8 @@ def main():
             items = telegram(cid, name, market)
             status.append({"source": name, "ok": True, "count": len(items), "title": TITLES.get(name, "")})
             for it in items:
+                it["base"] = market
+                it["market"] = classify(it, market)
                 old[it["id"]] = it
         except Exception as e:
             status.append({"source": name, "ok": False, "error": str(e)[:200], "title": TITLES.get(name, "")})
@@ -152,6 +171,8 @@ def main():
         except Exception as e:
             status.append({"source": name, "ok": False, "error": str(e)[:200]})
 
+    for it in old.values():  # 예전 기사도 같은 기준으로 다시 분류
+        it["market"] = classify(it, it.get("base", it["market"]))
     cutoff = (datetime.now(timezone.utc) - timedelta(hours=KEEP_HOURS)).isoformat()
     items = sorted((i for i in old.values() if i["time"] >= cutoff),
                    key=lambda i: i["time"], reverse=True)[:MAX_ITEMS]
