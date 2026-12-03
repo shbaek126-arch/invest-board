@@ -114,7 +114,15 @@ def info_table(cik, acc):
     # 정보표가 가장 큰 XML (작은 부속 파일을 잘못 고르지 않도록)
     items.sort(key=lambda i: -int(i.get("size") or 0))
     xmls = [i["name"] for i in items]
-    raw = get(base + xmls[0]).content
+    best = {}
+    for name in xmls[:4]:  # 정보표가 여러 파일이면 종목이 가장 많은 것
+        agg = parse_table(get(base + name).content)
+        if len(agg) > len(best):
+            best = agg
+    return best
+
+
+def parse_table(raw):
     agg = {}
     for _, el in ET.iterparse(io.BytesIO(raw)):
         if not el.tag.endswith("infoTable"):
@@ -231,7 +239,7 @@ def main():
             if big and i >= 6:
                 break
             p = f["period"]
-            if p in c and c[p].get("acc") == f["acc"] and c[p].get("v") == 2:
+            if p in c and c[p].get("acc") == f["acc"] and c[p].get("v") == 2 and c[p].get("n", 0) > 5:
                 continue
             try:
                 agg = info_table(cik, f["acc"])
