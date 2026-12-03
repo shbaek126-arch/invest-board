@@ -63,6 +63,28 @@ async function serveSite(url) {
 }
 
 
+
+// 로그인 화면 배경: 격자 + 캔들 차트 + 추세선 (직접 그린 그림)
+const BG = (() => {
+  let candles = "", x = 40, y = 520;
+  const rnd = (i) => (Math.sin(i * 12.9898) * 43758.5453) % 1;
+  for (let i = 0; i < 46; i++) {
+    const d = (Math.abs(rnd(i)) - 0.45) * 46;
+    const o = y, c = y - d, hi = Math.min(o, c) - 8 - Math.abs(rnd(i + 99)) * 14, lo = Math.max(o, c) + 8 + Math.abs(rnd(i + 7)) * 14;
+    const col = c < o ? "#3cc4b4" : "#ff6f61";
+    candles += `<line x1="${x + 6}" y1="${hi.toFixed(0)}" x2="${x + 6}" y2="${lo.toFixed(0)}" stroke="${col}" stroke-opacity=".35"/><rect x="${x}" y="${Math.min(o, c).toFixed(0)}" width="12" height="${Math.max(2, Math.abs(o - c)).toFixed(0)}" fill="${col}" fill-opacity=".28"/>`;
+    y = Math.max(260, Math.min(700, c)); x += 34;
+  }
+  let pts = "", p2 = "";
+  for (let i = 0; i <= 40; i++) { pts += `${i * 42},${(430 - i * 4 + Math.sin(i / 2.2) * 40).toFixed(0)} `; p2 += `${i * 42},${(640 - i * 2.5 + Math.cos(i / 3) * 30).toFixed(0)} `; }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="900" viewBox="0 0 1680 900">
+<defs><pattern id="g" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" fill="none" stroke="#1b2b45" stroke-width="1"/></pattern>
+<radialGradient id="v" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#0d1c33"/><stop offset="1" stop-color="#050b16"/></radialGradient></defs>
+<rect width="1680" height="900" fill="url(#v)"/><rect width="1680" height="900" fill="url(#g)" opacity=".7"/>
+${candles}<polyline points="${pts}" fill="none" stroke="#d9b25a" stroke-opacity=".45" stroke-width="2"/><polyline points="${p2}" fill="none" stroke="#5fc0cf" stroke-opacity=".3" stroke-width="1.5" stroke-dasharray="6 6"/></svg>`;
+  return encodeURIComponent(svg.replace(/\n/g, ""));
+})();
+
 // ---------- 아이디·비밀번호 로그인 ----------
 const COOKIE = "ib_sess";
 const DAYS = 90;
@@ -123,28 +145,33 @@ async function currentUser(request, env) {
   return { id, admin: false };
 }
 
-function page(title, inner, status = 200, extraHead = "") {
+function page(title, inner, status = 200, extraHead = "", bodyClass = "") {
   const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${title}</title><style>
-:root{color-scheme:light dark;--ink:light-dark(#141414,#ece9e3);--mute:light-dark(#6b6862,#9d9991);--rule:light-dark(#c9c5bd,#3d3a36);--sheet:light-dark(#fff,#1e1d1b);--up:light-dark(#c8371e,#ff7a5c);--ok:light-dark(#2f7a55,#7cc8a0)}
-body{margin:0;min-height:100vh;background:light-dark(#e7e4df,#141311);color:var(--ink);font:15px/1.5 "Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",system-ui,sans-serif}
+<title>${title}</title><meta name="theme-color" content="#0a1424"><style>
+:root{color-scheme:light dark;--ink:light-dark(#0e1a2d,#dce5f1);--mute:light-dark(#5a6a82,#8394ad);--rule:light-dark(#c2ccda,#26385a);--sheet:light-dark(#fff,#0d182a);--up:light-dark(#c8371e,#ff6f61);--ok:light-dark(#0f7a73,#3cc4b4);--gold:light-dark(#a8790f,#d9b25a)}
+body{margin:0;min-height:100vh;background:light-dark(#e8edf4,#070e1a);color:var(--ink);font:15px/1.5 "Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",system-ui,sans-serif}
 .box{background:var(--sheet);border:1px solid var(--rule);padding:24px;width:min(380px,calc(100vw - 32px));box-sizing:border-box;margin:10vh auto}
-.wide{width:min(760px,calc(100vw - 32px))}h1{margin:0 0 4px;font-size:19px}h1 span{display:inline-block;width:10px;height:10px;background:#e0492c;margin-right:8px}
+.wide{width:min(760px,calc(100vw - 32px))}h1{margin:0 0 4px;font-size:19px}h1 span{display:inline-block;width:10px;height:10px;background:var(--gold);margin-right:8px}
 h2{font-size:16px;margin:22px 0 8px}p{margin:0 0 14px;color:var(--mute);font-size:13px}label{display:block;font-size:13px;margin:10px 0 4px}
 input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:9px;border:1px solid var(--rule);background:transparent;color:inherit}
 button{font:inherit;font-weight:700;border:1px solid var(--ink);background:var(--ink);color:var(--sheet);padding:9px 14px;cursor:pointer}
 button.ghost{background:transparent;color:var(--ink);border-color:var(--rule);font-weight:400;padding:5px 10px;font-size:13px}
 form>button{margin-top:12px;width:100%}.err{color:var(--up);font-size:13px;margin:10px 0 0}.ok{color:var(--ok);font-size:13px;margin:10px 0 0}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;border-bottom:1px solid var(--rule);text-align:left}th{font-size:12px;color:var(--mute);font-weight:500}
+body.bg{background:#060d19 url("data:image/svg+xml,${BG}") center/cover no-repeat fixed;display:grid;place-items:center}
+body.bg .box{margin:0;background:rgba(10,20,36,.86);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-color:#26385a;color:#dce5f1;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+body.bg .box p{color:#8ea0bb}body.bg input{border-color:#2c4066;background:rgba(6,13,25,.6);color:#e6edf7}
+body.bg button{background:#d9b25a;border-color:#d9b25a;color:#0a1424}body.bg .sub{display:block;font-size:12px;font-weight:400;color:#8ea0bb;margin:2px 0 0 18px}
+.foot{position:fixed;bottom:14px;left:0;right:0;text-align:center;font-size:11px;color:#5f7290;letter-spacing:.08em}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row input{flex:1;min-width:140px}a{color:inherit}.top{display:flex;justify-content:space-between;align-items:center}
-</style>${extraHead}</head><body>${inner}</body></html>`;
+</style>${extraHead}</head><body class="${bodyClass}">${inner}</body></html>`;
   return new Response(html, { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer" } });
 }
 function loginPage(msg, status = 200) {
-  return page("로그인 · 투자 뉴스 보드", `<form class="box" method="post" action="/login"><h1><span></span>투자 뉴스 보드</h1><p>허락받은 사람만 볼 수 있어요. 아이디와 비밀번호를 넣어 주세요.</p>
+  return page("로그인 · 인베스트 보드", `<form class="box" method="post" action="/login"><h1><span></span>인베스트 보드<small class="sub">마켓 시황 &amp; 인사이트</small></h1><p style="margin-top:12px">허락받은 사람만 볼 수 있어요. 아이디와 비밀번호를 넣어 주세요.</p>
 <label for="i">아이디</label><input id="i" name="id" autocomplete="username" autocapitalize="none" required autofocus>
 <label for="p">비밀번호</label><input id="p" name="pw" type="password" autocomplete="current-password" required>
-<button type="submit">로그인</button>${msg ? `<p class="err">${msg}</p>` : ""}</form>`, status);
+<button type="submit">로그인</button>${msg ? `<p class="err">${msg}</p>` : ""}</form><div class="foot">INVEST BOARD · MARKET TERMINAL</div>`, status, "", "bg");
 }
 async function handleLogin(request, env) {
   const f = await request.formData().catch(() => null);
@@ -181,14 +208,14 @@ $("#list").onclick=async e=>{const b=e.target.closest("button");if(!b)return;try
  load()}catch(x){alert(x.message)}};
 load();
 </script>`;
-  return page("관리 · 투자 뉴스 보드", `<div class="box wide"><div class="top"><h1><span></span>사용자 관리</h1><a href="/">← 보드로</a></div>
+  return page("관리 · 인베스트 보드", `<div class="box wide"><div class="top"><h1><span></span>사용자 관리</h1><a href="/">← 보드로</a></div>
 <p>관리자(${me.id})만 보는 화면이에요. 사용자를 추가하고, 막거나, 비밀번호를 바꿀 수 있어요. 막으면 그 사람은 바로 다시 들어오지 못해요.</p>
 <h2>사용자 추가</h2><form id="add" class="row" style="align-items:flex-end"><div style="flex:1"><label>아이디 (영문 소문자·숫자 3~20자)</label><input id="nid" autocapitalize="none" required></div><div style="flex:1"><label>비밀번호 (8자 이상)</label><input id="npw" required minlength="8"></div><button>추가</button></form><p id="am"></p>
 <h2>사용자 목록</h2><table><thead><tr><th>아이디</th><th>상태</th><th>만든 날</th><th></th></tr></thead><tbody id="list"><tr><td colspan="4">불러오는 중</td></tr></tbody></table>
 <p style="margin-top:18px">관리자 비밀번호는 Cloudflare 설정(ADMIN_PASSWORD)에서 바꿔요. 바꾸면 모든 사람이 다시 로그인해야 해요.</p></div>${script}`);
 }
 function accountPage(me) {
-  return page("내 계정 · 투자 뉴스 보드", `<form class="box" id="f"><div class="top"><h1><span></span>내 계정</h1><a href="/">← 보드로</a></div><p>${me.id} 으로 로그인했어요.</p>
+  return page("내 계정 · 인베스트 보드", `<form class="box" id="f"><div class="top"><h1><span></span>내 계정</h1><a href="/">← 보드로</a></div><p>${me.id} 으로 로그인했어요.</p>
 <label>지금 비밀번호</label><input id="o" type="password" autocomplete="current-password" required>
 <label>새 비밀번호 (8자 이상)</label><input id="n" type="password" autocomplete="new-password" minlength="8" required>
 <button>비밀번호 바꾸기</button><p id="m"></p><p><a href="/logout">로그아웃</a></p></form>
