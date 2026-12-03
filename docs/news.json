@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-03T12:52:49.933519+00:00",
+"updated": "2026-12-03T13:01:52.979211+00:00",
 "sources": [
 {
 "source": "제이티의 주식뉴스",
@@ -100,7 +100,7 @@
 {
 "source": "취미생활방",
 "ok": true,
-"count": 16,
+"count": 15,
 "title": "취미생활방📮"
 },
 {
@@ -164,13 +164,13 @@
 },
 {
 "source": "조선비즈 증권",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:biz.chosun.com+(%EC%A6%9D%EC%8B%9C+OR+%EC%BD%94%EC%8A%A4%ED%94%BC+OR+%EC%A3%BC%EA%B0%80)+when:1d&hl=ko&gl=KR&ceid"
 },
 {
 "source": "로이터 마켓",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:reuters.com+(%22Wall+Street%22+OR+Nasdaq+OR+%22S%26P+500%22+OR+stocks+OR+Fed)+when:1d&hl=en-US&gl=US&ceid=US:en"
 },
 {
 "source": "CNBC 마켓",
@@ -205,7 +205,7 @@
 {
 "source": "AP 비즈니스",
 "ok": true,
-"count": 30
+"count": 40
 },
 {
 "source": "블록미디어",
@@ -245,12 +245,12 @@
 {
 "source": "블룸버그 크립토",
 "ok": true,
-"count": 11
+"count": 12
 },
 {
 "source": "로이터 크립토",
-"ok": true,
-"count": 3
+"ok": false,
+"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:reuters.com+(intitle:crypto+OR+intitle:bitcoin+OR+intitle:stablecoin+OR+intitle:ether)+when:1d&hl=en-US&gl=US&cei"
 },
 {
 "source": "매일경제 경제",
@@ -264,8 +264,8 @@
 },
 {
 "source": "동아일보 경제",
-"ok": false,
-"error": "HTTPSConnectionPool(host='rss.donga.com', port=443): Read timed out. (read timeout=20)"
+"ok": true,
+"count": 40
 },
 {
 "source": "매일경제 부동산",
@@ -289,8 +289,8 @@
 },
 {
 "source": "동아일보 정치",
-"ok": false,
-"error": "('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
+"ok": true,
+"count": 40
 },
 {
 "source": "연합뉴스 사회",
@@ -299,8 +299,8 @@
 },
 {
 "source": "동아일보 사회",
-"ok": false,
-"error": "HTTPSConnectionPool(host='rss.donga.com', port=443): Read timed out. (read timeout=20)"
+"ok": true,
+"count": 40
 },
 {
 "source": "연합뉴스 국제",
@@ -309,8 +309,8 @@
 },
 {
 "source": "동아일보 국제",
-"ok": false,
-"error": "('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
+"ok": true,
+"count": 40
 },
 {
 "source": "전자신문",
@@ -319,8 +319,8 @@
 },
 {
 "source": "동아일보 IT·과학",
-"ok": false,
-"error": "('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
+"ok": true,
+"count": 40
 },
 {
 "source": "연합뉴스 문화",
@@ -334,11 +334,179 @@
 },
 {
 "source": "동아일보 문화",
-"ok": false,
-"error": "('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
+"ok": true,
+"count": 40
 }
 ],
 "items": [
+{
+"id": "rss:cfab6eb04b026bb5",
+"market": "미국주식",
+"source": "CNBC 투자",
+"time": "2026-12-03T13:00:03+00:00",
+"title": "Tech companies give markets a scare about encryption. What investors need to know",
+"summary": "A leak from Anthropic is posing theoretical threats to next-gen cryptographic standards",
+"url": "https://www.cnbc.com/2026/12/02/anthropic-cryptography-post-quantum-security.html",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
+"id": "tg:coinreadersofficial/162037",
+"market": "미국주식",
+"source": "코인리더스",
+"time": "2026-12-03T13:00:02+00:00",
+"title": "\"앨리스 황, 엔비디아에 정부관계 일자리 요청했다\"",
+"summary": "",
+"url": "https://t.me/coinreadersofficial/162037",
+"link": "https://coinreaders.com/275564",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "tg:coinreadersofficial/162036",
+"market": "가상자산",
+"source": "코인리더스",
+"time": "2026-12-03T12:59:41+00:00",
+"title": "BTC $51,000 하회",
+"summary": "",
+"url": "https://t.me/coinreadersofficial/162036",
+"link": "https://coinreaders.com/275563",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "tg:coinreadersofficial/162035",
+"market": "가상자산",
+"source": "코인리더스",
+"time": "2026-12-03T12:59:40+00:00",
+"title": "이더리움 재단 관련 주소, $420만 ETH 추가 매도",
+"summary": "",
+"url": "https://t.me/coinreadersofficial/162035",
+"link": "https://coinreaders.com/275562",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "tg:coinreadersofficial/162034",
+"market": "가상자산",
+"source": "코인리더스",
+"time": "2026-12-03T12:59:38+00:00",
+"title": "글래스노드 \"BTC, 온체인 취득가 하회... 과거 저점 형성 트리거\"",
+"summary": "",
+"url": "https://t.me/coinreadersofficial/162034",
+"link": "https://coinreaders.com/275561",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "tg:coinreadersofficial/162033",
+"market": "가상자산",
+"source": "코인리더스",
+"time": "2026-12-03T12:59:36+00:00",
+"title": "클라우드플레어, 양자내성 암호 전환 목표 2029년→2027년 앞당겨",
+"summary": "",
+"url": "https://t.me/coinreadersofficial/162033",
+"link": "https://coinreaders.com/275560",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "tg:coinreadersofficial/162032",
+"market": "가상자산",
+"source": "코인리더스",
+"time": "2026-12-03T12:59:35+00:00",
+"title": "패리티, 폴카닷허브는 하이드레이션 공격 영향 없어",
+"summary": "",
+"url": "https://t.me/coinreadersofficial/162032",
+"link": "https://coinreaders.com/275559",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "tg:CoinSchool_KR/29212",
+"market": "가상자산",
+"source": "코인스쿨",
+"time": "2026-12-03T12:57:34+00:00",
+"title": "💰₿TC🟢 $57,500 @Coinschool_korea 기존에 보유하고 있던 단기 롱 포지션은 56.6K 이탈로 손절 처리했으며, 이후 57K를 회복하는 움직임이 나와 BTC와 ETHFI 롱 포지션에 재진입한 상태입니다 기존 숏 포지션은 분할 익절 …",
+"summary": "이후 전체 물량의 20%만 남겨두고 있습니다 이번 하락은 RSA 관련 이슈의 영향을 받은 것으로 보고 있지만, 이러한 급격한 하락에서는 페이크아웃이 발생하는 경우도 상당히 많습니다 유의미한 반등세가… ",
+"url": "https://t.me/CoinSchool_KR/29212",
+"link": "",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "rss:29f7d8562cd07b1d",
+"market": "가상자산",
+"source": "MarketWatch",
+"time": "2026-12-03T12:56:00+00:00",
+"title": "Cybersecurity stocks jump and bitcoin slumps after Big Tech warns of encryption dangers",
+"summary": "Anthropic, Microsoft and OpenAI are among those saying organizations must beef up security now.",
+"url": "https://www.marketwatch.com/story/cybersecurity-stocks-jump-bitcoin-slumps-after-big-tech-warns-on-encryption-danger-3538f69d?mod=mw_rss_topstories",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
+"id": "tg:coinnesskr/240289",
+"market": "가상자산",
+"source": "코인니스",
+"time": "2026-12-03T12:55:29+00:00",
+"title": "[BTC $51,000 하회]",
+"summary": "코인니스 마켓 모니터링에 따르면 BTC가 51,000 달러를 하회했다. 바이낸스 USDT 마켓 기준 BTC는 50,981.96달러에 거래되고 있다.",
+"url": "https://t.me/coinnesskr/240289",
+"link": "https://coinness.com/news/1177803",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "rss:5520196d208435ee",
+"market": "정치",
+"source": "연합뉴스 정치",
+"time": "2026-12-03T12:55:18+00:00",
+"title": "이기인 \"曺탄핵 반대해달라\"…李대통령 \"이런데서 그런 얘기 안돼\"",
+"summary": "(서울=연합뉴스) 노선웅 기자 = 개혁신당 이기인 비상대책위원장은 3일 '12·3 비상계엄 2년'을 맞아 국회에서 열린 제1회 국민주권의 날 기...",
+"url": "https://www.yna.co.kr/view/AKR20261203194800001",
+"link": "",
+"base": "정치",
+"breaking": false
+},
+{
+"id": "tg:enjoymyhobby/98845",
+"market": "가상자산",
+"source": "취미생활방",
+"time": "2026-12-03T12:53:17+00:00",
+"title": "🚨 [상황 정리] 클라우드플레어 대표, 결국 꼬리 내리다 (feat. 쏟아지는 조롱)",
+"summary": "불과 몇 시간 전, ”RSA와 타원곡선 암호를 쓰는 모든 게 위험하다“며 시장에 ‘AI 해킹 공포’를 퍼뜨렸던 클라우드플레어(Cloudflare) CEO 매튜 프린스가 방금 전 슬그머니 한 발 물러나는 트윗을 올렸습니다. ”우리는 망한 게 아니다(We‘re not doomed). 연구원들은 책임감 있게 행동했고, 잠재적 기술이 공개되기 전까지 우리에겐 아직 시간이 있다. 다만 이제는 훈련이 아닐 뿐이다.“ 보안 기업 대표로서 공포 장사로 이슈몰이 좀 해보려다가, 정작 비트코인 가격이 단숨에 11%나 빠지고 판이 걷잡을 수 없이 커지자 겁이 났는지 ”망한 건 아니고 시간은 있다“며 급하게 진화에 나선 모양새입니다. 당연히 해당 트윗 아래에는 전 세계 비트코이너들과 업계 인사들의 매서운 조롱과 비판이 쏟아지고 ",
+"url": "https://t.me/enjoymyhobby/98845",
+"link": "",
+"base": "가상자산",
+"breaking": true
+},
+{
+"id": "tg:coinnesskr/240288",
+"market": "가상자산",
+"source": "코인니스",
+"time": "2026-12-03T12:52:04+00:00",
+"title": "[이더리움 재단 관련 주소, $420만 ETH 추가 매도]",
+"summary": "이더리움 재단 관련 주소(0x5CBC로 시작)이 지난 25분 동안 2800 ETH(420만달러)를 추가 매도했다고 룩온체인이 전했다. 매도 평단가는 1501달러다.",
+"url": "https://t.me/coinnesskr/240288",
+"link": "https://coinness.com/news/1177802",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "rss:dd202c55a918853c",
+"market": "가상자산",
+"source": "블룸버그 크립토",
+"time": "2026-12-03T12:47:28+00:00",
+"title": "Futures Slide With Huang Testimony Ahead, Mounting Crypto Fear",
+"summary": "Futures Slide With Huang Testimony Ahead, Mounting Crypto Fear Bloomberg.com",
+"url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOLS1FbWVCdTg4LUpNYWpMS1V3ZHdtX0FFcVNNYm8tUy16YlNHRVJ0YVNxcEtrdU04SEE4NkJFUDlYckN6eEhkS3JIb1RvTlFGVmFPZFRaanVvWXRQbGFvUDVBQmJlT0lVYXZtS0ltaEg2dWxsX2RtVm9jSmRRSnpaaXE4eUxrNnM2NjFnS3NmWE42ZHZjLTV0eXVDN3NQODFwYTI3ZWtGUWVnRXZoOFZud2h3?oc=5",
+"link": "",
+"base": "가상자산",
+"breaking": false
+},
 {
 "id": "tg:chavoonnam/39396",
 "market": "가상자산",
@@ -373,6 +541,18 @@
 "url": "https://www.yna.co.kr/view/AKR20261203195200079",
 "link": "",
 "base": "국제",
+"breaking": false
+},
+{
+"id": "rss:bfad8ede9050971b",
+"market": "미국주식",
+"source": "블룸버그 마켓",
+"time": "2026-12-03T12:45:28+00:00",
+"title": "Copper Advances for Third Day as AI Trade Regains Momentum",
+"summary": "Copper Advances for Third Day as AI Trade Regains Momentum Bloomberg.com",
+"url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNLWFaa1BwUktkdkpMejRGN2lQOWRSSnFfV0xpY25GWklQWEhaUGdrUE9yMEh6TzE0QlRTejdNS0dseDVaZGhhanpXZkhLQmY3ZVJGZWlhbzFOZ2NLNlJtaFl2RjNQUDVwdzNFYUlWWmFaaVJwY2dTOWdLS3M5TWZFeXEzYXVvQnRPMWxYenVPNEVObFBFMng4dEp2Z3pxaUFPbS1tZWdISUJyT2dCUnc?oc=5",
+"link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -557,36 +737,12 @@
 },
 {
 "id": "rss:12a0fdb959a4865c",
-"market": "정치",
-"source": "동아일보 정치",
-"time": "2026-12-03T12:37:00+00:00",
-"title": "“한동훈 가처분 신청에 국힘 70% ‘관망파’ 요청 있었다”[법정모독 업앤다운]",
-"summary": "동아일보 정치 라이브 ＜법정모독＞- 일시: 화·목요일 오전 10~11시- 토크: 김민하 평론가, 박상수 변호사 - 진행·연출: 김형민 김수은- 동아일보 유튜브 : www.youtube.com/@donga-ilbo한동훈 무소속 의원이 최근 국민의힘 중앙윤리위원회의 제명 징계에 대해 법원에 제명 효력 정지 가처분 신청과 제명 무효 확인 소송을 제기한 가운데, ",
-"url": "https://www.donga.com/news/Politics/article/all/20261203/135139941/1",
-"link": "",
-"base": "정치",
-"breaking": false
-},
-{
-"id": "rss:cfab6eb04b026bb5",
-"market": "미국주식",
-"source": "CNBC 투자",
-"time": "2026-12-03T12:36:49+00:00",
-"title": "Anthropic gives the encryption industry a scare. What investors need to know",
-"summary": "A leak from Anthropic is posing theoretical threats to next-gen cryptographic standards",
-"url": "https://www.cnbc.com/2026/12/02/anthropic-cryptography-post-quantum-security.html",
-"link": "",
-"base": "미국주식",
-"breaking": false
-},
-{
-"id": "rss:08b7a7d0f0f62dc0",
 "market": "사회",
 "source": "동아일보 사회",
-"time": "2026-12-03T12:35:50+00:00",
-"title": "해병대 1사단서 총기 사고…안전 점검하던 장교 허벅지 관통상",
-"summary": "경북 포항에 있는 해병대 1사단 사격장에서 총기 사고가 발생해 사격 통제 임무를 수행하던 위관급 장교가 부상을 입고 병원으로 이송됐다.3일 해병대에 따르면 이날 오전 해병대 1사단 소총 사격장에서 통제관으로 근무하던 위관급 장교가 사격 후 소총에 남아 있는 탄을 확인하는 과정에서 총상을 입었다.해당 장교는 사격을 마친 뒤 사수의 소총에 남아 있던 탄을 확인",
-"url": "https://www.donga.com/news/Society/article/all/20261203/135140939/2",
+"time": "2026-12-03T12:37:00+00:00",
+"title": "“한동훈 가처분 신청, 국힘 70% ‘관망파’ 요청 있었다”[법정모독 업앤다운]",
+"summary": "동아일보 정치 라이브 ＜법정모독＞- 일시: 화·목요일 오전 10~11시- 토크: 김민하 평론가, 박상수 변호사 - 진행·연출: 김형민 김수은- 동아일보 유튜브 : www.youtube.com/@donga-ilbo한동훈 무소속 의원이 최근 국민의힘 중앙윤리위원회의 제명 징계에 대해 법원에 제명 효력 정지 가처분 신청과 제명 무효 확인 소송을 제기한 가운데, ",
+"url": "https://www.donga.com/news/Politics/article/all/20261203/135139941/1",
 "link": "",
 "base": "사회",
 "breaking": false
@@ -601,6 +757,18 @@
 "url": "https://t.me/insidertracking/70866",
 "link": "",
 "base": "미국주식",
+"breaking": false
+},
+{
+"id": "rss:08b7a7d0f0f62dc0",
+"market": "사회",
+"source": "동아일보 사회",
+"time": "2026-12-03T12:35:00+00:00",
+"title": "포항 해병대서 장교 총상…사격장서 잔탄 확인중 ‘탕’, 정강이 관통",
+"summary": "경북 포항에 있는 해병대 1사단 사격장에서 총기 사고가 발생해 사격 통제 임무를 수행하던 위관급 장교가 부상을 입고 병원으로 이송됐다.3일 해병대에 따르면 이날 오전 해병대 1사단 소총 사격장에서 통제관으로 근무하던 위관급 장교가 사격 후 소총에 남아 있는 탄을 확인하는 과정에서 총상을 입었다.해당 장교는 사격을 마친 뒤 사수의 소총에 남아 있던 탄을 확인",
+"url": "https://www.donga.com/news/Society/article/all/20261203/135140939/2",
+"link": "",
+"base": "사회",
 "breaking": false
 },
 {
@@ -923,6 +1091,18 @@
 "title": "방금 업비트에서는 김프가 7퍼까지 튀었었네요. 현재는 4프로 정도입니다.",
 "summary": "#국내 #김프",
 "url": "https://t.me/enjoymyhobby/98841",
+"link": "",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "rss:c85cf6bf42980c70",
+"market": "가상자산",
+"source": "블룸버그 크립토",
+"time": "2026-12-03T12:17:25+00:00",
+"title": "Bitcoin Falls Toward $56,000 as Crypto Remains Under Pressure",
+"summary": "Bitcoin Falls Toward $56,000 as Crypto Remains Under Pressure Bloomberg.com",
+"url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQZTNKZnNHcVlvSjRhQkNPSWpQSzRlQTlkNlQ2enpJRW5mcXNXRnNjdVBoaHA1ME9mMG8wcVVmd05abXlPeEoyRnFBN0VfNjNMZ3hVTzhabFAtdXF4T1Z4T2xUWXZsUnlScm5EXzVyRjZrSHpRWXljZGtHd2tDMTJFNXRNX0tkaTNubWppUGZjN3AzaENqLWtFakJfaXZ0ZmxidnlDZ1k5NGQwdUZtaFc2RA?oc=5",
 "link": "",
 "base": "가상자산",
 "breaking": false
@@ -1996,13 +2176,13 @@
 "breaking": false
 },
 {
-"id": "rss:bfad8ede9050971b",
+"id": "rss:043b5f4b78bd92f4",
 "market": "미국주식",
-"source": "블룸버그 마켓",
-"time": "2026-12-03T11:03:24+00:00",
-"title": "Copper Advances for Third Day as AI Trade Regains Momentum",
-"summary": "Copper Advances for Third Day as AI Trade Regains Momentum Bloomberg.com",
-"url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNLWFaa1BwUktkdkpMejRGN2lQOWRSSnFfV0xpY25GWklQWEhaUGdrUE9yMEh6TzE0QlRTejdNS0dseDVaZGhhanpXZkhLQmY3ZVJGZWlhbzFOZ2NLNlJtaFl2RjNQUDVwdzNFYUlWWmFaaVJwY2dTOWdLS3M5TWZFeXEzYXVvQnRPMWxYenVPNEVObFBFMng4dEp2Z3pxaUFPbS1tZWdISUJyT2dCUnc?oc=5",
+"source": "AP 비즈니스",
+"time": "2026-12-03T11:03:00+00:00",
+"title": "Tech companies back US call to upgrade encryption systems as cybersecurity fears mount",
+"summary": "Tech companies back US call to upgrade encryption systems as cybersecurity fears mount AP News",
+"url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPcjdOTUpyMmFnMFhCYVBoeTR4QW5jTmdOY2FhUXJHQlNPTWRaekdTclZfcnQxdE1VRzZzX2VIYkJNTjV6YjU0VnAweTNRSndSM3daMWRzUTg4dDVzVlFmOUt4dTF1T2JSSGRVWG5kYWFUMmFPelcxMmcwaUc1cGdXTjVrX01KQ2VySU1QX2V5akRkRHdLNkFLeTZsaV9TREdRS2tKdUppTjdjUQ?oc=5",
 "link": "",
 "base": "미국주식",
 "breaking": false
@@ -2260,18 +2440,6 @@
 "breaking": false
 },
 {
-"id": "rss:c85cf6bf42980c70",
-"market": "가상자산",
-"source": "블룸버그 크립토",
-"time": "2026-12-03T10:53:07+00:00",
-"title": "Bitcoin Falls Toward $56,000 as Crypto Remains Under Pressure",
-"summary": "Bitcoin Falls Toward $56,000 as Crypto Remains Under Pressure Bloomberg.com",
-"url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQZTNKZnNHcVlvSjRhQkNPSWpQSzRlQTlkNlQ2enpJRW5mcXNXRnNjdVBoaHA1ME9mMG8wcVVmd05abXlPeEoyRnFBN0VfNjNMZ3hVTzhabFAtdXF4T1Z4T2xUWXZsUnlScm5EXzVyRjZrSHpRWXljZGtHd2tDMTJFNXRNX0tkaTNubWppUGZjN3AzaENqLWtFakJfaXZ0ZmxidnlDZ1k5NGQwdUZtaFc2RA?oc=5",
-"link": "",
-"base": "가상자산",
-"breaking": false
-},
-{
 "id": "tg:coinnesskr/240262",
 "market": "가상자산",
 "source": "코인니스",
@@ -2317,18 +2485,6 @@
 "url": "https://www.mk.co.kr/news/economy/12225558",
 "link": "",
 "base": "경제",
-"breaking": false
-},
-{
-"id": "rss:29f7d8562cd07b1d",
-"market": "가상자산",
-"source": "MarketWatch",
-"time": "2026-12-03T10:48:00+00:00",
-"title": "Cybersecurity stocks jump, bitcoin slumps, after Big Tech warns of encryption dangers",
-"summary": "Anthropic, Microsoft and OpenAI are among those saying organizations must beef up security now.",
-"url": "https://www.marketwatch.com/story/cybersecurity-stocks-jump-bitcoin-slumps-after-big-tech-warns-on-encryption-danger-3538f69d?mod=mw_rss_topstories",
-"link": "",
-"base": "미국주식",
 "breaking": false
 },
 {
@@ -2857,6 +3013,18 @@
 "url": "https://t.me/coinnesskr/240255",
 "link": "https://coinness.com/news/1177769",
 "base": "가상자산",
+"breaking": false
+},
+{
+"id": "rss:2db963064410501c",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-03T10:16:00+00:00",
+"title": "Foreign ministers and delegates arrive in Switzerland for start of OSCE meeting",
+"summary": "Foreign ministers and delegates arrive in Switzerland for start of OSCE meeting AP News",
+"url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxQWUVZYVNmZ3Z0YnB1SS0yaDlBOTRjekhtdHBlRVFzSmJrVlplWmM2ZHFmLXhUdzFTWWluMjE3X3RVT05qQkpsZU9obzR6d3JCLXJuTGtwSlY5RkRiS0E4UEJ4QVhwUUxVbWxiWWxkNUZFQm5FY3Z0WHVPT2l6enNfbXFsN25DNVR1Wi1yU1N4bDZHbm5mTmVMMlBGOXFNaFkwMC01RHpGZW9qRWdRc2Ntb3JkM0JZbmU5SnktemtCNTQ2bVdmejFHYkdMMnZ5QnVIcXdF?oc=5",
+"link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -4280,7 +4448,7 @@
 "market": "사회",
 "source": "동아일보 사회",
 "time": "2026-12-03T09:16:00+00:00",
-"title": "[단독]“필러는 되는데 두드러기는 안봐요”…‘간판만 피부과’ 1만1500곳",
+"title": "[단독]“두드러기는 안 봐요”…전문의 없는 ‘간판만 피부과’ 1만1500곳",
 "summary": "서울 영등포구에서 일하는 김연희 씨(30)는 지난달 중순 팔에 원인을 알 수 없는 두드러기가 생겨 회사 근처 피부과 진료 의원 세 곳을 찾았다. 간판에는 분명 ‘피부과’라고 돼 있었지만, 김 씨는 세 곳 모두에서 “미용 시술만 해서 피부 질환은 진료하지 않는다”는 답을 들었다. 이 의원들은 피부과 전문의가 아닌 의사 1명이 홀로 운영하는 곳이었다.이처럼 피",
 "url": "https://www.donga.com/news/Society/article/all/20261203/135138164/1",
 "link": "",
@@ -11619,6 +11787,18 @@
 "breaking": false
 },
 {
+"id": "rss:742a0614a2873526",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-03T05:52:00+00:00",
+"title": "Watch Kim Jong Un’s visit to Tianjin in China",
+"summary": "Watch Kim Jong Un’s visit to Tianjin in China AP News",
+"url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQVWd4SlJpR1pNSUNKeUlyZE1DMC1wbHltTFI5V3VfZWR3dzRVM0g4NmVPZk9hc1RVLVhJWWZKZ2lpUU5qeW1TU0MyOUpLejV1Vnh2U3FUdTdNc3BXVHdPYWtnQ0RVYnlpN08yZEZ5Vk4wTldGSVF4bHBjaDE2T0lGaFVjLU5FTWtjZmVaVHFwVDZ0UC1oZE4tRzhnT0ZnRGlpMVVqWQ?oc=5",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
 "id": "tg:habit4117/89437",
 "market": "국내주식",
 "source": "습관이 부자를 만든다",
@@ -13004,14 +13184,14 @@
 },
 {
 "id": "rss:e5923175ed7816ad",
-"market": "사회",
-"source": "동아일보 사회",
+"market": "정치",
+"source": "동아일보 정치",
 "time": "2026-12-03T05:12:00+00:00",
 "title": "[속보]李 “내란 규명 제대로 이뤄지는지 되돌아봐야…어떤 기관도 예외 아냐”",
 "summary": "李 “내란 규명 제대로 이뤄지는지 되돌아봐야…어떤 기관도 예외 아냐”",
 "url": "https://www.donga.com/news/Politics/article/all/20261203/135137228/1",
 "link": "",
-"base": "사회",
+"base": "정치",
 "breaking": true
 },
 {
@@ -13970,18 +14150,6 @@
 "summary": "JP모건운용 \"반도체 이례적 이익률 지속 어려워…AI 성장세는 견조\" 뉴스1",
 "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTFBaWWRrSDliaUJPYTBRLTNGNVdRVUdCSkJBZ29PN01rREF5Y3lyUGtKYXJ5WGs3R3ZRWkZCZGpPcnJ4QWp4ZFdILWhWQm5IeG9QZ0FUQWxwR2ZQOXdqcVpr?oc=5",
 "link": "",
-"breaking": false
-},
-{
-"id": "rss:ada36938adf23576",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-03T04:45:00+00:00",
-"title": "Buffett was an icon on Wall Street, but kept his heart and home in Omaha, Nebraska",
-"summary": "Buffett was an icon on Wall Street, but kept his heart and home in Omaha, Nebraska AP News",
-"url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQX2l1bEx4RGdyOGxNS1hha3hmRE1pb3VoLXpCVFIyMThka1BadEZRUkVJT0Q5Qll6UWRqMnJsTWRoZjVfbWZYTGNsazRXejdVdHQ2bHZHejN4c3ZGTmJTaDExTFFNMy1GSzRmaUhlMkdRNG83MTJxR1VWbS1iQi1YV3NZQVhWS2lrcU5OU21IMTVhQ0tzeTlXUl96SVI3cEFuMGYweXFfZk9vdlN4?oc=5",
-"link": "",
-"base": "미국주식",
 "breaking": false
 },
 {
@@ -15651,6 +15819,18 @@
 "breaking": false
 },
 {
+"id": "rss:51e9d7521088f8bb",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-03T02:46:00+00:00",
+"title": "US House speaker, other guests take part in ceremony to light up Capitol Christmas Tree",
+"summary": "US House speaker, other guests take part in ceremony to light up Capitol Christmas Tree AP News",
+"url": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxPZzhsRmszNGozMEt2dWRCSnZTdGFmM3diMUIyQnVjQW1oX0QtSHdaWUF5eFpvSFBSSTJUaGVHN0F6VFhRM1BqdkV4VDgtRDVFOVB6MTl1T2I3Y0lPVGk4QjhqRkdDUHlaemtnYURlX1RKQ2YzVk9xLXY5OFZmS3BDZDdzODJfYXJBU1V0REZkNnFLR3ZfdUp3cHh6LWttVm9QVTY5Q19pU2dLRlVzQllqbnkxSUdvSDNuYkZycy1ka2RUYXF4N2dqelY3SlFYZUlnTzU2amtSV1FvVGd6?oc=5",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
 "id": "rss:a1604c81cc5f7bfc",
 "market": "국내주식",
 "source": "서울경제 증권",
@@ -16551,6 +16731,18 @@
 "url": "https://www.donga.com/news/It/article/all/20261203/135135879/1",
 "link": "",
 "base": "IT·과학",
+"breaking": false
+},
+{
+"id": "rss:ae1e75f56fc8bace",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-03T02:09:22+00:00",
+"title": "For Warren Buffett, 55th and Farnam Street was home sweet home",
+"summary": "For Warren Buffett, 55th and Farnam Street was home sweet home AP News",
+"url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxPa1NFellMNUdzNlRhUWpxYkVWNW1Od05JUk1FY01vVFdBOTNjRkRzVElhRjFDSW5zYTU0dUl5aWZrRWtHYVFxYTBjeWVxLWFxbmZkSDdjcU1rS2F4RWxJclltWFBTRFRtSml0Zm55b0JQOVFrSUdOaUczenRiQlB1enlraGEwdw?oc=5",
+"link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -18904,6 +19096,18 @@
 "breaking": false
 },
 {
+"id": "rss:4e43331ae0cd88a9",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-03T00:37:51+00:00",
+"title": "Tariffs and global trade",
+"summary": "Tariffs and global trade AP News",
+"url": "https://news.google.com/rss/articles/CBMiREFVX3lxTE4xaE5zb1c3N0hDYmpHMWNMazZZc2dRREQyQmw3MGROYzNDbUtFbFNVSXNGb0xWSHppYWM0cDZQbUNpZGhB?oc=5",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
 "id": "rss:12c3ab15a1dc5cc0",
 "market": "문화·생활",
 "source": "연합뉴스 건강",
@@ -19706,6 +19910,18 @@
 "breaking": false
 },
 {
+"id": "rss:a0239047cb93db4b",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-03T00:07:01+00:00",
+"title": "Oil and gas industry",
+"summary": "Oil and gas industry AP News",
+"url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5DMVNIVmJoNjF6LTg2Q3l5SVpRcC1SczZwZmxfM1kzbjVyOW1FM0FaQ0ZUVWZqTUJGdURtTklJUmVCejJoajRlTnE0TkxUUVNTS1FURlZ3?oc=5",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
 "id": "rss:5e6b91a7deee1046",
 "market": "국내주식",
 "source": "연합인포맥스 해외",
@@ -20039,18 +20255,6 @@
 "breaking": false
 },
 {
-"id": "rss:ae1e75f56fc8bace",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-02T23:59:00+00:00",
-"title": "For Warren Buffett, 55th and Farnam Street was home sweet home",
-"summary": "For Warren Buffett, 55th and Farnam Street was home sweet home AP News",
-"url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxPa1NFellMNUdzNlRhUWpxYkVWNW1Od05JUk1FY01vVFdBOTNjRkRzVElhRjFDSW5zYTU0dUl5aWZrRWtHYVFxYTBjeWVxLWFxbmZkSDdjcU1rS2F4RWxJclltWFBTRFRtSml0Zm55b0JQOVFrSUdOaUczenRiQlB1enlraGEwdw?oc=5",
-"link": "",
-"base": "미국주식",
-"breaking": false
-},
-{
 "id": "rss:921f0f06fac2fa72",
 "market": "문화·생활",
 "source": "연합뉴스 건강",
@@ -20117,6 +20321,18 @@
 "url": "https://t.me/habit4117/89423",
 "link": "",
 "base": "국내주식",
+"breaking": false
+},
+{
+"id": "rss:258a0b363e74bdee",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-02T23:54:00+00:00",
+"title": "Lead azide detonation in Iowa shows no toxic plume, says independent research team",
+"summary": "Lead azide detonation in Iowa shows no toxic plume, says independent research team AP News",
+"url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxPaVp0Rlk2alNfa0s2ZTF6OXFoU0laclVVb2w4U29qNDBLRU1OT3ZWUWJFcFQ0aWI3cTYzOUhpQmE4XzdHNUlUSTM5UmZlcWl2QzZrejVBVW1UX2tDeDdUZngzblZnREx4ZFkyT1FaRlpWa2h0OXBXTmJDNExmQXkySURQU2t1bUlDZ0RVUmtsUEd2dDZKdU1XTl9PZU1teFpwaDZaa0psNE9ua19CWHo0TkZmYzJ0ZTgyVzE1a1VmdlRocWNWQ0IyYWhlMDdOTGhfWDk1bTZn?oc=5",
+"link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -20981,18 +21197,6 @@
 "breaking": false
 },
 {
-"id": "rss:a0239047cb93db4b",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-02T23:06:51+00:00",
-"title": "Oil and gas industry",
-"summary": "Oil and gas industry AP News",
-"url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5DMVNIVmJoNjF6LTg2Q3l5SVpRcC1SczZwZmxfM1kzbjVyOW1FM0FaQ0ZUVWZqTUJGdURtTklJUmVCejJoajRlTnE0TkxUUVNTS1FURlZ3?oc=5",
-"link": "",
-"base": "미국주식",
-"breaking": false
-},
-{
 "id": "tg:coinnesskr/240171",
 "market": "가상자산",
 "source": "코인니스",
@@ -21412,18 +21616,6 @@
 "breaking": false
 },
 {
-"id": "rss:4e43331ae0cd88a9",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-02T22:44:04+00:00",
-"title": "Tariffs and global trade",
-"summary": "Tariffs and global trade AP News",
-"url": "https://news.google.com/rss/articles/CBMiREFVX3lxTE4xaE5zb1c3N0hDYmpHMWNMazZZc2dRREQyQmw3MGROYzNDbUtFbFNVSXNGb0xWSHppYWM0cDZQbUNpZGhB?oc=5",
-"link": "",
-"base": "미국주식",
-"breaking": false
-},
-{
 "id": "tg:bio_shinhan/4965",
 "market": "국내주식",
 "source": "신한 제약/바이오",
@@ -21809,18 +22001,6 @@
 "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxNQzM5WnNrRTBjdmlBcHljVXFtZDBVd29hWmlBRzZIOU1faXdKQ3RVUTRjMnZxcW95TUlEX1VibUdBV2RVV18zdU1jV0drVGt4NllyWDJLOGpfNW5GYVRUOEZ4Ui15SEJnbUxMUDhRdVZxVE1rQ2lLM2dod0VqbnJ3MEhRM0N3OFJZOEFyLWwzaTRjMVE5ZzJJQS1WaFpSZ9IBsgFBVV95cUxNMkpjR1g0b1Z6cE8xRlQyZnRPM2VEVnUwQkZJMkxlaU44VE9RZU9odXVsRjUyOGFNd081cXlVNml2R0syUGtmNjNEVTdHcW9lWDliMXhsU2NQV2pOdmhLMDFtMDdnT1U2NnhXT1RaS0xTYUVnVTctMmE4QnZ3MFRwODc2UVpERF84bDhuTnlDRWlfRHFhQ2ZRbzY2WTZoaFJWVndQTGl3X0hUX3E5cVFVVjZB?oc=5",
 "link": "",
 "base": "국내주식",
-"breaking": false
-},
-{
-"id": "rss:61267fca850b7812",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-02T21:59:00+00:00",
-"title": "Warren Buffett's death isn't expected to lead to big changes at Berkshire Hathaway right away",
-"summary": "Warren Buffett's death isn't expected to lead to big changes at Berkshire Hathaway right away AP News",
-"url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNcy1qMWUyZmxCaXVfYVNFemdidkJEV0d4UzJxNUhuNVlmZFhQTnpORFNsQkJMSUw2ZHo1TF84amNtREY0VnhUS21ZS0Rlc3RlcUxmSnVnaC0tbGQtTm9hWnBuaFE3Ump0c253Ym9tRFZteUxfckhISk9DOTVwbkJfaER6SGI1YWRjZlkxbm9RZWFQWHR3ckhZTjFMQ1FIdzFoVEpQdDh2NU9aZUo5MWs4c1hsWQ?oc=5",
-"link": "",
-"base": "미국주식",
 "breaking": false
 },
 {
@@ -22232,6 +22412,7 @@
 "summary": "A look at Warren Buffett’s life as an investor and philanthropist, by the numbers AP News",
 "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQQ3NKTU40QWdPdnAyeFRNdjlsby1DY21leG5ycG93WHowLUZDdkJNMElkU0dxQU12LWNNV2JTYll0WTVEQzc4TnFnd1BRUHVPZDNkSlZLQXJVd1RDOVJFeUFLQU9aWDdSVzRublNacVBsSVJOdGJNc0JZYl9QaVFqajIzM01mZWJhMkFZUkZjTllWNWRGVEszNkFEWGxIWG1nZE14dXJLYjQ5dnJSSWtKUU9iazJVQThlOW56QQ?oc=5",
 "link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -22691,6 +22872,18 @@
 "title": "Oil Steadies After Gain as Mideast Attacks Outweigh Glut Fears",
 "summary": "Oil Steadies After Gain as Mideast Attacks Outweigh Glut Fears Bloomberg.com",
 "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPaXVMbXRMamhPcXNrQVRlSHJjT0ZYVTJWT3FNUkQ0LURwaDFKb2lOQWxmWkRid0Yyd0JwdXFFMHgtanFSY2F0QXBIVG5WMWEtd09WU191eTZ2YVNUbVRzU0pLOW1waHQyZV8ySDRnQ0FvelVMVFhzSnp2c2NpZkd0VGxnMVVxdExhUDdoTWNBRHJBVW9mWlk0alVBWlk?oc=5",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
+"id": "rss:ada36938adf23576",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-02T20:04:33+00:00",
+"title": "Buffett was an icon on Wall Street, but kept his heart and home in Omaha, Nebraska",
+"summary": "Buffett was an icon on Wall Street, but kept his heart and home in Omaha, Nebraska AP News",
+"url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQX2l1bEx4RGdyOGxNS1hha3hmRE1pb3VoLXpCVFIyMThka1BadEZRUkVJT0Q5Qll6UWRqMnJsTWRoZjVfbWZYTGNsazRXejdVdHQ2bHZHejN4c3ZGTmJTaDExTFFNMy1GSzRmaUhlMkdRNG83MTJxR1VWbS1iQi1YV3NZQVhWS2lrcU5OU21IMTVhQ0tzeTlXUl96SVI3cEFuMGYweXFfZk9vdlN4?oc=5",
 "link": "",
 "base": "미국주식",
 "breaking": false
@@ -23828,6 +24021,18 @@
 "breaking": false
 },
 {
+"id": "rss:61267fca850b7812",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-02T16:29:54+00:00",
+"title": "Warren Buffett's death isn't expected to lead to big changes at Berkshire Hathaway right away",
+"summary": "Warren Buffett's death isn't expected to lead to big changes at Berkshire Hathaway right away AP News",
+"url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNcy1qMWUyZmxCaXVfYVNFemdidkJEV0d4UzJxNUhuNVlmZFhQTnpORFNsQkJMSUw2ZHo1TF84amNtREY0VnhUS21ZS0Rlc3RlcUxmSnVnaC0tbGQtTm9hWnBuaFE3Ump0c253Ym9tRFZteUxfckhISk9DOTVwbkJfaER6SGI1YWRjZlkxbm9RZWFQWHR3ckhZTjFMQ1FIdzFoVEpQdDh2NU9aZUo5MWs4c1hsWQ?oc=5",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
 "id": "rss:81e2aa5b158510a6",
 "market": "미국주식",
 "source": "AP 비즈니스",
@@ -24520,196 +24725,6 @@
 "title": "OpenAI Rolls Out Its Always-On Agent, Dots, to More Users",
 "summary": "OpenAI Rolls Out Its Always-On Agent, Dots, to More Users Bloomberg.com",
 "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPenhFZlI1YlRXNm1hQ3UxSlo5UHNySmZBZHNYeUtQYjRtaGJnbGU1RkFzZjB3UjBxbW44aXJlY0kwTk5KM19za0RMdVhpaU1Wek1YSnJ4LXozaVRwTUFFZDllaGdaeFJIanNGUmJ5SC01QUxpS2VoZEkzU0x6OF83ejZVQWVpdGpqcjZYdzI4b0VUcmhvMC1pWmNJTk1mMnFnSU94MElTME1Gdw?oc=5",
-"link": "",
-"base": "미국주식",
-"breaking": false
-},
-{
-"id": "tg:d_ticker/4296",
-"market": "미국주식",
-"source": "딘스티커",
-"time": "2026-12-02T14:29:55+00:00",
-"title": "일론 머스크는 여전히 반도체 제조 공정을 배우는 단계다. 사안에 정통한 관계자들에 따르면 머스크는 테라팹의 반도체 제조 엔지니어들과 정기 회의를 가질 때마다 가능한 한 많은 정보를 흡수하기 위해 제조 공정이 어떻게 작동하는지에 대한 질문을 쏟아붓는다고…",
-"summary": " 한다 ― The Information 머스크도 이렇게 열심히 사는데...",
-"url": "https://t.me/d_ticker/4296",
-"link": "",
-"base": "미국주식",
-"breaking": false
-},
-{
-"id": "tg:d_ticker/4295",
-"market": "미국주식",
-"source": "딘스티커",
-"time": "2026-12-02T14:27:38+00:00",
-"title": "[단독] 테라팹, 인텔 14A 라이선스 적용한다",
-"summary": "➡️머스크는 테라팹을 본궤도에 올리기 위해 인텔의 도움을 받고 있는데, 테라팹이 인텔의 차세대 공정인 14A의 라이선스를 취득하고 있다고 함 ➡️테라팹 직원들은 가속기 칩을 생산할 자사 공정에 인텔 14A 공정의 일부를 통합하는 작업을 진행 중이라고. 이미 테라팹 팀은 인텔로부터 14A 제조 공정에 관한 정보를 넘겨받기 시작했고 인텔 직원들도 테라팹의 반도체 장비 구매 검토를 지원하고 있다고 함 ➡️테라팹은 TSMC와도 제조 공정 라이선스 파트너십에 대해 논의했지만 이 거래가 성사될 가능성은 낮음 ➡️테라팹은 ASML로부터 EUV 장비를 최소 1대 주문한 것으로도 알려져. EUV 장비는 올해 말 인도될 예정이었지만 테라팹의 파일럿 생산라인이 아직 준비되지 않아 반입이 내년 초 연기됐음. 테라팹 경영진은 27",
-"url": "https://t.me/d_ticker/4295",
-"link": "https://www.theinformation.com/articles/elon-musks-terafab-blurs-line-spacex-tesla-merger-looms?rc=3nnj10",
-"base": "미국주식",
-"breaking": true
-},
-{
-"id": "tg:chavoonnam/39356",
-"market": "국내주식",
-"source": "차분남",
-"time": "2026-12-02T14:24:21+00:00",
-"title": "5번 고점이 추가되는 흐름.",
-"summary": "",
-"url": "https://t.me/chavoonnam/39356",
-"link": "",
-"base": "국내주식",
-"breaking": false
-},
-{
-"id": "tg:bloomingbit_io/45654",
-"market": "미국주식",
-"source": "블루밍비트",
-"time": "2026-12-02T14:23:54+00:00",
-"title": "❇️ 美 하원 \"젠슨 황, AI칩 中 우회 수출 부인하지 않아\"",
-"summary": "- 미 하원 외교위원회는 황 CEO가 엔비디아 AI 칩의 중국 우회 수출에 대해 비공개 증언에서 부인하지 않았다고 밝혔다. - 그레고리 믹스 위원은 황 CEO가 선서한 상태에서 일부 엔비디아 칩이 중국에 우회 수출됐다는 점을 인정했다고 밝혔다. - 미 정부가 AI 칩 우회 반입 위험을 이유로 메가스피드를 무역 제한 명단에 올린 가운데, 메가스피드는 위법 행위를 부인했다고 밝혔다. 🔗 [블루밍비트에서 보기]",
-"url": "https://t.me/bloomingbit_io/45654",
-"link": "https://bloomingbit.io/feed/news/125722",
-"base": "가상자산",
-"breaking": false
-},
-{
-"id": "tg:d_ticker/4294",
-"market": "미국주식",
-"source": "딘스티커",
-"time": "2026-12-02T14:19:09+00:00",
-"title": "엔비디아 베라루빈 월 1000개 랙 출하 성과",
-"summary": "➡️이안 벅 엔비디아 부사장이 1일 GTC 워싱턴에서 \"베라루빈 랙을 월 1000대 이상 출하하고 있다\"고 밝혀. 베라루빈 첫 양산 랙이 생산된 이후 고객사 배치하는 데까지 한 달밖에 안 걸려 엔비디아 역사상 가장 빠른 램프업 속도를 보이고 있다고 함 이렇게 출하 속도가 높은 가운데 델, 슈마컴 같은 서버 OEM들의 운전자본 부담이 얼마나 가중될 지가 관전 포인트",
-"url": "https://t.me/d_ticker/4294",
-"link": "",
-"base": "미국주식",
-"breaking": false
-},
-{
-"id": "rss:1cd8f0d8b4448faf",
-"market": "미국주식",
-"source": "블룸버그 마켓",
-"time": "2026-12-02T14:19:00+00:00",
-"title": "Goldman’s New AI Trade: Buy SpaceX Chip Debt, Sell Data Centers",
-"summary": "Goldman’s New AI Trade: Buy SpaceX Chip Debt, Sell Data Centers Bloomberg.com",
-"url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNUk8zVjc1aFVVVi1CdHlDa2VGNHE0WktWOThoWHFETVJZZGtQSjBaYXc2c1VmcXhaU1hMZUtqakJJelZIcVgxRzExZkVXeC02WmFPY0ZGcXVzTzREV0wyT3NoVU5CaWpuTDEzSDllbjdoQzM0QUhIeVNGRFFfZk1kV1hyVVFmU0JSdnpJLThKYXNIM2tHRkQ1VU1HUTNsVEZpZV96M3FOM3BINEF6a3FOYVp3?oc=5",
-"link": "",
-"base": "미국주식",
-"breaking": false
-},
-{
-"id": "tg:fourgachi/26320",
-"market": "미국주식",
-"source": "FOMO 4가투",
-"time": "2026-12-02T14:17:19+00:00",
-"title": "아무래도 인겜..",
-"summary": "",
-"url": "https://t.me/fourgachi/26320",
-"link": "",
-"base": "미국주식",
-"breaking": false
-},
-{
-"id": "tg:fourgachi/26319",
-"market": "미국주식",
-"source": "FOMO 4가투",
-"time": "2026-12-02T14:17:07+00:00",
-"title": "일단 이 회사 체력에 미드코어도 좀 무리수였다고 보고, 두 번째로는 중국산 SLG의 습격으로 마케팅비용이 늘어나서 하이퍼캐쥬얼에 불리한 환경이 도래함.",
-"summary": "",
-"url": "https://t.me/fourgachi/26319",
-"link": "",
-"base": "미국주식",
-"breaking": false
-},
-{
-"id": "tg:xvgwhitedog2/92168",
-"market": "가상자산",
-"source": "하양이아빠",
-"time": "2026-12-02T14:14:01+00:00",
-"title": "[속보] 가상자산 과세, 2029년으로 2년 유예 확정",
-"summary": "",
-"url": "https://t.me/xvgwhitedog2/92168",
-"link": "https://digitalasset.works/news/articleView.html?idxno=44729",
-"base": "가상자산",
-"breaking": true
-},
-{
-"id": "tg:CoinSchool_KR/29195",
-"market": "가상자산",
-"source": "코인스쿨",
-"time": "2026-12-02T14:13:49+00:00",
-"title": "🔥 비트코인, 이더리움 4시간봉 브리핑 22:40 (반응 1개, 목표 10개엔 못 미쳤지만 공개)",
-"summary": "📌 지난 브리핑 자리 (위 61,398, 아래 60,712) → 아래 60,712 먼저 닿음 (1시간 안) (최근 10번 중 자리에 닿음 10번) 🟡 비트코인 60,008 4시간 -0.25% 👉 하락 흐름 속 반등 중 큰 흐름 하락 (200 이동평균 66,589 아래), 단기 상승 전환 (1일 21시, 직전 고점 60,985 돌파) 📍 지금 자리 아래 59,435 주문 몰린 자리 -1.0%, 위 60,619 60 이동평균 +1.0% ⬆️ 60,619 넘으면 다음 자리 61,274 저항 ⬇️ 59,435 깨지면 다음 자리 58,281 지지 🌡 상대강도 50 보통, 펀딩 0.0100% 중립, 미결제약정 하루 -2.4% 빠짐 🟡 이더리움 1,681.1 4시간 +0.27% 👉 하락 흐름 속 반등 중 큰 흐름 하락 ",
-"url": "https://t.me/CoinSchool_KR/29195",
-"link": "",
-"base": "가상자산",
-"breaking": false
-},
-{
-"id": "tg:d_ticker/4293",
-"market": "미국주식",
-"source": "딘스티커",
-"time": "2026-12-02T14:13:16+00:00",
-"title": "비스트라, AI 데이터센터 전력공급 합작법인 설립",
-"summary": "➡️미국 최대 발전사업자 중 하나인 비스트라(VST)가 선도 프론티어 AI 랩 한 곳(오픈AI · 앤스로픽 둘 중 하나)과 15년치 전력구매계약(PPA)을 체결 ➡️이를 위해 비스트라는 셰일 E&P 전문 다이아몬드백에너지(FANG)와 데이터센터 구축 사업자 헬릭스디지털인프라(비상장)과 텍사스 거점의 합작법인(JV) 설립 ➡️비스트라는 고객에게 전력망 연결 전 단계에서 자가발전으로 전력을 우선 공급하고 추후 전력망과 연계할 계획. 자가발전은 486MW 모듈형 천연가스 발전기와 ESS를 결합해 4Q27 상업 운전 시작하고 2Q28까지 전력 공급 확대 ➡️이후 텍사스 전기신뢰성위원회(ERCOT)의 전력망 접속 일괄 심사(배치제로)와 전력망 업그레이드 완료 후 2029년 최대 800MW 규모의 전력망 연결을 이끌어",
-"url": "https://t.me/d_ticker/4293",
-"link": "",
-"base": "미국주식",
-"breaking": false
-},
-{
-"id": "rss:a70faf41cd89e91d",
-"market": "국내주식",
-"source": "서울경제 증권",
-"time": "2026-12-02T14:13:09+00:00",
-"title": "구독+",
-"summary": "구독+ 서울경제",
-"url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE1JU2NMZnV3N3A1WUhlS2R0OThxV1NlbWV2NUFxMVZreWJ4dU1SWElQLUxDaG9pdTZmYndoV1NEWWE4VWQybGdpVEw4blphNjBJbGNVNkpDaS1FcF9VbDFicmNQbGJkOVdsNWNGbGtKeUJXS2Fr?oc=5",
-"link": "",
-"base": "국내주식",
-"breaking": false
-},
-{
-"id": "rss:2315c5b1df41209d",
-"market": "미국주식",
-"source": "연합인포맥스 해외",
-"time": "2026-12-02T14:12:37+00:00",
-"title": "공정위, 현대엘리베이터 등 4곳 입찰담합 의혹 현장조사",
-"summary": "공정거래위원회가 주요 엘리베이터 업체들의 입찰 담합 혐의에 대한 조사에 나섰다.2일 업계에 따르면 공정위 카르텔조사국은 전날 현대엘리베이터, 오티스엘리베이터, 티케이엘리베이터, 한국미쓰비시엘리베이터 등 엘리베이터 업체에 조사관을 보내 현장조사를 진행했다.공정위는 주요 건설사 등이 발주한 엘리베이터 신규 설치 공사 입찰에서 업체들이 낙찰 예정 업체와 투찰 가격을 사전에 합의했는지 들여다보는 것으로 알려졌다.sijung@yna.co.kr<저작권자 (c) 연합인포맥스, 무단전재 및 재배포 금지, AI 학습 및 활용 금지>",
-"url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4447685",
-"link": "",
-"breaking": false
-},
-{
-"id": "rss:6313ddedfc74e15d",
-"market": "미국주식",
-"source": "블룸버그 마켓",
-"time": "2026-12-02T14:11:11+00:00",
-"title": "Watch Anthropic Expands AWS Partnership With New AI Tools",
-"summary": "Watch Anthropic Expands AWS Partnership With New AI Tools Bloomberg.com",
-"url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQQmp6aVMxSi05MWpMYTBmcGtvb0JjZWVpaHE3dU55U056eWRGWVNwLU1FVkhNMjE2eGpXbmZfRnEyUnpDWVJFUnVWZ1RmQlFfZzZSZjBrdkg0U0xja2NkaGZ3b1pTbnpFTlEtR3NRTHZfSjcwNWF1WjBYdEJGREJZMTdQaTI0T2J3Y0NTRkRDaXBDaVp1ZXBtaFlOeTR1dE90aDk0YTVKZFl5QQ?oc=5",
-"link": "",
-"base": "미국주식",
-"breaking": false
-},
-{
-"id": "rss:fd5bb0dee92877d5",
-"market": "미국주식",
-"source": "로이터 마켓",
-"time": "2026-12-02T14:10:04+00:00",
-"title": "Amid surge in deaths at sea, Senegal asks TikTok to remove migrant boat content",
-"summary": "Amid surge in deaths at sea, Senegal asks TikTok to remove migrant boat content Reuters",
-"url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxQREtBOEpyR3VFNTJFbFdzREpaYTJlSGpUNjdxLUZKaUUzZWlzeFdrUnhyeHdaUWZkdWtueUhxWHVKQVRnVERuYnN3UEZxMTdLVlYzandZQ3kzY0tQTkFSOXpVQThYT3RkLVdGR2twWjhtZ21MWGhXaFQ1RjNXUXFLMlItYWVUZVlKdnpsT0JJR3JTOVNKZXZheUpnYkFvZHBOTkN5VzBLTUVrRVhrV3BOTVRNc3J5eDFVR3c?oc=5",
-"link": "",
-"breaking": false
-},
-{
-"id": "rss:93ac15d0de2f117f",
-"market": "미국주식",
-"source": "로이터 마켓",
-"time": "2026-12-02T14:09:06+00:00",
-"title": "Canadian dollar seen rebounding as fiscal spending boosts growth outlook",
-"summary": "Canadian dollar seen rebounding as fiscal spending boosts growth outlook Reuters",
-"url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPQmJoZlFmOC1nNmI2NTJJSFQ1S1JQcFZHS0hMRWpmbWJWdXJSQVVHLWxCX0hmRzZQZ3NFaXRBMjdoSEExSUl0VDRnbW1VQWlDWWhOU0VRSWRpVUhPX0NjNUJ6WThMNkloblAyUlpwMmZZNWFycGFRcXRJMUJlYVRJX0VxZEROZDUwaXhkMDZhdzJQUV9NNHNnVnMwNTE4S0k1aXRmN00yRDY2SHdZQjA2alR5eGs?oc=5",
 "link": "",
 "base": "미국주식",
 "breaking": false
