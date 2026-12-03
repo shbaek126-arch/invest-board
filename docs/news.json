@@ -1,10 +1,10 @@
 {
-"updated": "2026-12-03T18:51:51.733717+00:00",
+"updated": "2026-12-03T19:02:55.954810+00:00",
 "sources": [
 {
 "source": "제이티의 주식뉴스",
 "ok": true,
-"count": 14,
+"count": 13,
 "title": "제이티의 주식뉴스"
 },
 {
@@ -154,8 +154,8 @@
 },
 {
 "source": "머니투데이 증권",
-"ok": true,
-"count": 1
+"ok": false,
+"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:news.mt.co.kr+(%EC%A6%9D%EC%8B%9C+OR+%EC%BD%94%EC%8A%A4%ED%94%BC+OR+%EC%A3%BC%EA%B0%80)+when:1d&hl=ko&gl=KR&ceid="
 },
 {
 "source": "서울경제 증권",
@@ -169,8 +169,8 @@
 },
 {
 "source": "로이터 마켓",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:reuters.com+(%22Wall+Street%22+OR+Nasdaq+OR+%22S%26P+500%22+OR+stocks+OR+Fed)+when:1d&hl=en-US&gl=US&ceid=US:en"
 },
 {
 "source": "CNBC 마켓",
@@ -205,7 +205,7 @@
 {
 "source": "AP 비즈니스",
 "ok": true,
-"count": 34
+"count": 40
 },
 {
 "source": "블록미디어",
@@ -264,8 +264,8 @@
 },
 {
 "source": "동아일보 경제",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "HTTPSConnectionPool(host='rss.donga.com', port=443): Read timed out. (read timeout=20)"
 },
 {
 "source": "매일경제 부동산",
@@ -289,8 +289,8 @@
 },
 {
 "source": "동아일보 정치",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "HTTPSConnectionPool(host='rss.donga.com', port=443): Read timed out. (read timeout=20)"
 },
 {
 "source": "연합뉴스 사회",
@@ -299,8 +299,8 @@
 },
 {
 "source": "동아일보 사회",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
 },
 {
 "source": "연합뉴스 국제",
@@ -309,8 +309,8 @@
 },
 {
 "source": "동아일보 국제",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
 },
 {
 "source": "전자신문",
@@ -319,8 +319,8 @@
 },
 {
 "source": "동아일보 IT·과학",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
 },
 {
 "source": "연합뉴스 문화",
@@ -334,11 +334,59 @@
 },
 {
 "source": "동아일보 문화",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "HTTPSConnectionPool(host='rss.donga.com', port=443): Read timed out. (read timeout=20)"
 }
 ],
 "items": [
+{
+"id": "rss:c6844017983300e1",
+"market": "미국주식",
+"source": "MarketWatch",
+"time": "2026-12-03T18:54:00+00:00",
+"title": "How to invest your retirement account like Warren Buffett",
+"summary": "These three principles don’t have much to do with stock picking or market timing.",
+"url": "https://www.marketwatch.com/story/how-to-invest-your-retirement-account-like-warren-buffett-f8b1f469?mod=mw_rss_topstories",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
+"id": "rss:005c3836145098d1",
+"market": "가상자산",
+"source": "AP 비즈니스",
+"time": "2026-12-03T18:51:00+00:00",
+"title": "Bitcoin falls sharply, while US stocks swing in the wake of Nvidia’s moves",
+"summary": "Bitcoin falls sharply, while US stocks swing in the wake of Nvidia’s moves AP News",
+"url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxPV1hUa19SaHBnMWYzSFVqZW5uSTZqX1AyTVVkLXlLbVZwVXZjNVB6bkliaFZMdF9ieHpabDJLTkJ4THV4czZZeEQtWGdaVDhGZ19xWk1VVHE2clh1d3dPUVNvWTBHaFhGZnV3Y1BENmtFdHA3NkpVU2lOLVhGeWNjbjZfTHAyelBDenBuQWtZREJlbGstOWgwV1pn?oc=5",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
+"id": "rss:49c54a923e45c417",
+"market": "국제",
+"source": "연합뉴스 국제",
+"time": "2026-12-03T18:49:40+00:00",
+"title": "엔화 4개월만에 최저에 美日 공조 재확인…\"저평가 바람직 안해\"",
+"summary": "(뉴욕=연합뉴스) 임수정 특파원 = 엔화 가치가 달러 대비 4개월 만에 최저 수준으로 떨어진 가운데 미국과 일본 재무장관이 외환시장 안정을 위한...",
+"url": "https://www.yna.co.kr/view/AKR20261204004000072",
+"link": "",
+"base": "국제",
+"breaking": false
+},
+{
+"id": "rss:cd47cc29ef3262ec",
+"market": "가상자산",
+"source": "Cointelegraph",
+"time": "2026-12-03T18:49:01+00:00",
+"title": "Crypto stocks plunge as cybersecurity shares rally on AI security fears",
+"summary": "Crypto stocks fell sharply while cybersecurity and quantum computing shares rallied as investors weighed the security risks posed by advances in AI.",
+"url": "https://cointelegraph.com/news/crypto-stocks-plunge-cybersecurity-shares-rally-ai-security-fears?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+"link": "",
+"base": "가상자산",
+"breaking": false
+},
 {
 "id": "rss:bfad8ede9050971b",
 "market": "미국주식",
@@ -419,6 +467,18 @@
 "title": "Strategy’s Plunge Rocks Wall Street’s Crypto Product Machine",
 "summary": "Strategy’s Plunge Rocks Wall Street’s Crypto Product Machine Bloomberg",
 "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPeDlrLXVVaE5mZDlWZUh0NU1JZVdDS3lTZ09FU0NNeFljSGk0UEtMdmxORUlYYm5LYm5lUm9pSW5Ob3BYN0V1NVJqWWdfeFkyWGlUSnlKTXFmZDlvSWhaZHgxaUJ3OWxVanpEdFN0SldpWG1BSjk0MXBaRVB4WE94ZmlwT0ZEZ3Fucm1yRFZkTlFiZWFHZHhYQ1A4MlVpcjRmVzBjSVhZdnNSSmJ0cE5wbQ?oc=5",
+"link": "",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "rss:dd202c55a918853c",
+"market": "가상자산",
+"source": "블룸버그 크립토",
+"time": "2026-12-03T18:31:26+00:00",
+"title": "Futures Slide With Huang Testimony Ahead, Mounting Crypto Fear",
+"summary": "Futures Slide With Huang Testimony Ahead, Mounting Crypto Fear Bloomberg",
+"url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOLS1FbWVCdTg4LUpNYWpMS1V3ZHdtX0FFcVNNYm8tUy16YlNHRVJ0YVNxcEtrdU04SEE4NkJFUDlYckN6eEhkS3JIb1RvTlFGVmFPZFRaanVvWXRQbGFvUDVBQmJlT0lVYXZtS0ltaEg2dWxsX2RtVm9jSmRRSnpaaXE4eUxrNnM2NjFnS3NmWE42ZHZjLTV0eXVDN3NQODFwYTI3ZWtGUWVnRXZoOFZud2h3?oc=5",
 "link": "",
 "base": "가상자산",
 "breaking": false
@@ -664,6 +724,18 @@
 "breaking": false
 },
 {
+"id": "rss:8ac0d837c3f08afe",
+"market": "가상자산",
+"source": "블룸버그 크립토",
+"time": "2026-12-03T17:59:02+00:00",
+"title": "Ian Mumbi Temba, The Africa Bitcoin Corporation: Profile and Biography",
+"summary": "Ian Mumbi Temba, The Africa Bitcoin Corporation: Profile and Biography Bloomberg",
+"url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE0wZC1fS0tQYVpxNGx2M0dOX01USzFMSzViUG90VkRQM0xMcFFGRWpHQlhRemJuVThxSUNXQ3ZWMWNaNU4tTmtMNEQzUDhkelZLbFpxT0tlTHFXdzZzZEE?oc=5",
+"link": "",
+"base": "가상자산",
+"breaking": false
+},
+{
 "id": "rss:07d23133c6d9ff27",
 "market": "가상자산",
 "source": "The Block",
@@ -880,6 +952,18 @@
 "breaking": false
 },
 {
+"id": "rss:981460258247cd08",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-03T17:37:00+00:00",
+"title": "America’s big birthday grows war reenactor ranks",
+"summary": "America’s big birthday grows war reenactor ranks AP News",
+"url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxPQW16TmZNbDRuUmFwQkxOWUt1Rm14WW5idmpwYms2YlluMHVNY2g5c0FrRXM0NTBLMzFtUHZjajRZN3JkVFhMVnV1T20tZzFrRGRiRzhybmx5LTdZSlE5Znl3T2hha21DeU1JWF9uazBvMmh4dkloNkNVamJqWGdEdG5OMm5YT1M0cFk1LTF3QTdaUVYtMFRsbWN1ZENyZUtnZlNXUEJOY3Q?oc=5",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
 "id": "rss:8de37260459ad4d8",
 "market": "가상자산",
 "source": "블룸버그 크립토",
@@ -923,6 +1007,18 @@
 "title": "Why Schwab’s Liz Ann Sonders says the pace of Fed rate hikes could shape stock returns in 2027",
 "summary": "Schwab’s chief investment strategist explains why the economy is vulnerable if AI spending slows, why the S&P 500 hides much deeper losses in the average stock and how to rebalance.",
 "url": "https://www.marketwatch.com/story/why-schwabs-liz-ann-sonders-says-the-pace-of-fed-rate-hikes-could-shape-stock-returns-in-2027-b9fcad6f?mod=mw_rss_topstories",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
+"id": "rss:ece50a3065f7b423",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-03T17:35:00+00:00",
+"title": "Jensen Huang concedes that Nvidia chips have been smuggled during bruising, combative Senate hearing",
+"summary": "Jensen Huang concedes that Nvidia chips have been smuggled during bruising, combative Senate hearing AP News",
+"url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNQUswS1BlVmI1WnY2UnM4ajY2eFhlZEhNRFliZ21veUc1bGpGcUpCSzRvOUdCcHhfb0VTTlhqQjRfUjZka3N6S3o3Rl9PelgydExLZGROQ19UdlhFWjZWcUphMnU1WU41V1hrUDNObjVmOVpMZFFWNjBpaHY3NUwzUXFMYlRkRVVMazVheWhyYnpLdw?oc=5",
 "link": "",
 "base": "미국주식",
 "breaking": false
@@ -1259,18 +1355,6 @@
 "title": "Gold rallies to over 2-week high on softer Fed rate outlook, crypto sell-off",
 "summary": "Gold rallies to over 2-week high on softer Fed rate outlook, crypto sell-off Reuters",
 "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNMDdGWjRzOHBDb3g4U3JFRVpaSUNsZUxTWVNhTTUyMHBmOEQzNjRnZ2I1WGpQZEVoR3hJdVcyd252bTFiYVlmbVNzRTQ4WGpkWlNKei1MWWxiUFZwcHFacW5hN0lOUTMyRG5yZC1jUWE1eEphNmowT1pGRHlIbktmLW5PNWNGUDZ0QkkyOWxoSkVOYVA2WmJiNTNHbE5YRzZxX2owSg?oc=5",
-"link": "",
-"base": "미국주식",
-"breaking": false
-},
-{
-"id": "rss:005c3836145098d1",
-"market": "가상자산",
-"source": "AP 비즈니스",
-"time": "2026-12-03T17:04:00+00:00",
-"title": "Bitcoin falls sharply, while US stocks swing in the wake of Nvidia’s moves",
-"summary": "Bitcoin falls sharply, while US stocks swing in the wake of Nvidia’s moves AP News",
-"url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxPV1hUa19SaHBnMWYzSFVqZW5uSTZqX1AyTVVkLXlLbVZwVXZjNVB6bkliaFZMdF9ieHpabDJLTkJ4THV4czZZeEQtWGdaVDhGZ19xWk1VVHE2clh1d3dPUVNvWTBHaFhGZnV3Y1BENmtFdHA3NkpVU2lOLVhGeWNjbjZfTHAyelBDenBuQWtZREJlbGstOWgwV1pn?oc=5",
 "link": "",
 "base": "미국주식",
 "breaking": false
@@ -1799,18 +1883,6 @@
 "title": "트럼프, 젠슨 황 공개 엄호⋯ “엔비디아 조사, 문제없으면 끝내야”",
 "summary": "[멕시코=심영재 특파원] 도널드 트럼프 미국 대통령이 상원 은행위원회 청문회에 출석한 젠슨 황 엔비디아 최고경영자(CEO)를 공개적으로 엄호했다. 엔비디아에 대한 철저한 조사는 필요하지만 중대한 문제가 발견되지 않는다면 조사를 종료해야 한다고 강조했다. 금융시장 붕괴 가능성을 언급하며 미국의 반도체·초지능(SI) 경쟁력 유지도 주문했다. 3일(현지시각) 트럼프 대통령은 자신의 소셜미디어 트루스소셜을 통해 엔비디아 경영진에 대한 의회 조사가 강력하고 철저하게 진행돼야 하지만 불필요하게 [...]",
 "url": "https://www.blockmedia.co.kr/archives/1174106?utm_source=general&utm_medium=rss",
-"link": "",
-"base": "가상자산",
-"breaking": false
-},
-{
-"id": "rss:dd202c55a918853c",
-"market": "가상자산",
-"source": "블룸버그 크립토",
-"time": "2026-12-03T16:30:09+00:00",
-"title": "Futures Slide With Huang Testimony Ahead, Mounting Crypto Fear",
-"summary": "Futures Slide With Huang Testimony Ahead, Mounting Crypto Fear Bloomberg",
-"url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOLS1FbWVCdTg4LUpNYWpMS1V3ZHdtX0FFcVNNYm8tUy16YlNHRVJ0YVNxcEtrdU04SEE4NkJFUDlYckN6eEhkS3JIb1RvTlFGVmFPZFRaanVvWXRQbGFvUDVBQmJlT0lVYXZtS0ltaEg2dWxsX2RtVm9jSmRRSnpaaXE4eUxrNnM2NjFnS3NmWE42ZHZjLTV0eXVDN3NQODFwYTI3ZWtGUWVnRXZoOFZud2h3?oc=5",
 "link": "",
 "base": "가상자산",
 "breaking": false
@@ -2368,18 +2440,6 @@
 "breaking": false
 },
 {
-"id": "rss:ece50a3065f7b423",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-03T15:55:00+00:00",
-"title": "Jensen Huang concedes that computers with Nvidia’s chips have been improperly diverted",
-"summary": "Jensen Huang concedes that computers with Nvidia’s chips have been improperly diverted AP News",
-"url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNQUswS1BlVmI1WnY2UnM4ajY2eFhlZEhNRFliZ21veUc1bGpGcUpCSzRvOUdCcHhfb0VTTlhqQjRfUjZka3N6S3o3Rl9PelgydExLZGROQ19UdlhFWjZWcUphMnU1WU41V1hrUDNObjVmOVpMZFFWNjBpaHY3NUwzUXFMYlRkRVVMazVheWhyYnpLdw?oc=5",
-"link": "",
-"base": "미국주식",
-"breaking": false
-},
-{
 "id": "rss:d1a6b98147578516",
 "market": "가상자산",
 "source": "블록미디어",
@@ -2737,18 +2797,6 @@
 "url": "https://www.marketwatch.com/story/they-lined-up-at-3-45-a-m-for-the-jensen-huang-hearing-were-here-to-watch-jensen-get-raked-over-the-coals-291e7211?mod=mw_rss_topstories",
 "link": "",
 "base": "미국주식",
-"breaking": false
-},
-{
-"id": "rss:bbf28ee4849da90e",
-"market": "가상자산",
-"source": "블룸버그 크립토",
-"time": "2026-12-03T15:30:34+00:00",
-"title": "Crypto",
-"summary": "Crypto Bloomberg",
-"url": "https://news.google.com/rss/articles/CBMiR0FVX3lxTFBqQXEyT1U5T2ItWWtBSDJGQkRHLUU2WmUyMEtGa053Mmx2TThXamxvV21abkZmQVpfMGNtdEVtNi1GXzZ6MzVR?oc=5",
-"link": "",
-"base": "가상자산",
 "breaking": false
 },
 {
@@ -3957,7 +4005,7 @@
 "source": "블룸버그 마켓",
 "time": "2026-12-03T14:44:31+00:00",
 "title": "Stock Buybacks Soar to Records Even as Cash Heads to AI Spending",
-"summary": "Stock Buybacks Soar to Records Even as Cash Heads to AI Spending Bloomberg",
+"summary": "Stock Buybacks Soar to Records Even as Cash Heads to AI Spending Bloomberg.com",
 "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNSG9nTGZENGhOaGJxa05VTVViYko3MXNVUWhwMFJNYzQwMjRlWmxIcUNGMzNDWDJEWlRnQWJhcTN3R2Z4NVlia0JVUnlNaFFERERDWWpfWXRXMXVya1JxYTg5V1JfZWNuWF9Rbm1DNDdseWRKWGFXRFFYZ05Vdnlka1FON2hlVEotd19UaFFVd28zcUNLWHJ4SzlSaVNNOFgwUkw5cUF3MGJ5eWdyMDV0cU1EV2NLQQ?oc=5",
 "link": "",
 "base": "미국주식",
@@ -4056,6 +4104,18 @@
 "summary": "",
 "url": "https://t.me/coinreadersofficial/162062",
 "link": "https://coinreaders.com/275602",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "rss:bbf28ee4849da90e",
+"market": "가상자산",
+"source": "블룸버그 크립토",
+"time": "2026-12-03T14:39:09+00:00",
+"title": "Crypto",
+"summary": "Crypto Bloomberg.com",
+"url": "https://news.google.com/rss/articles/CBMiR0FVX3lxTFBqQXEyT1U5T2ItWWtBSDJGQkRHLUU2WmUyMEtGa053Mmx2TThXamxvV21abkZmQVpfMGNtdEVtNi1GXzZ6MzVR?oc=5",
+"link": "",
 "base": "가상자산",
 "breaking": false
 },
@@ -5409,7 +5469,7 @@
 "source": "블룸버그 마켓",
 "time": "2026-12-03T13:29:36+00:00",
 "title": "Dollar General Slides as Sales Fall Short of Expectations",
-"summary": "Dollar General Slides as Sales Fall Short of Expectations Bloomberg",
+"summary": "Dollar General Slides as Sales Fall Short of Expectations Bloomberg.com",
 "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOX09BR1VxNFM4M29uXzdTVm9FZDNWTlA4QTF3cHNnTFozc3hUYUx0NXdsRFhVOThvZUFKUWJvXzYzWmdxVXhSOTBVaGdYT1J1QjMyMlZHd085QWI1Sm53VXpWV1Y3WFk2MFR4OER0STVqb04zOWYzSDB6QU4yWFEtOUVCOTVxejhZanpaTFMtY0puWUVTbWpPTzFOa0J4amZqUXg1bUx0dFlxbVhBM0NkbEdLRQ?oc=5",
 "link": "",
 "base": "미국주식",
@@ -7785,7 +7845,7 @@
 "source": "블룸버그 마켓",
 "time": "2026-12-03T11:00:02+00:00",
 "title": "California Floods Expose a $2.7 Trillion Insurance Rift",
-"summary": "California Floods Expose a $2.7 Trillion Insurance Rift Bloomberg.com",
+"summary": "California Floods Expose a $2.7 Trillion Insurance Rift Bloomberg",
 "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxObXZkVWJ2clpMUVV5ZFRjWVFlbm80TV9rckpvWDVFaHBxRDBpRGNsbkhFRGJzZTJlNTZLanRQR3FmOWFDbm9PUkZoRldEZlp3ZW5BT3Z1U090QmNfWlRRellFSy1IQkRzOE1BOHVhVFM4MlFzak5sbjBPempfWVRSTEFPZUxZVnhSYl84RGw3WVVhblNFWExoX3l3MGwzbG1HdFFtT25SSHNnWVU3?oc=5",
 "link": "",
 "base": "미국주식",
@@ -15527,6 +15587,18 @@
 "breaking": false
 },
 {
+"id": "rss:4e43331ae0cd88a9",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-03T06:43:32+00:00",
+"title": "Tariffs and global trade",
+"summary": "Tariffs and global trade AP News",
+"url": "https://news.google.com/rss/articles/CBMiREFVX3lxTE4xaE5zb1c3N0hDYmpHMWNMazZZc2dRREQyQmw3MGROYzNDbUtFbFNVSXNGb0xWSHppYWM0cDZQbUNpZGhB?oc=5",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
 "id": "rss:6925ef305304fef2",
 "market": "문화·생활",
 "source": "연합뉴스 문화",
@@ -18892,18 +18964,6 @@
 "breaking": false
 },
 {
-"id": "rss:4e43331ae0cd88a9",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-03T05:00:52+00:00",
-"title": "Tariffs and global trade",
-"summary": "Tariffs and global trade AP News",
-"url": "https://news.google.com/rss/articles/CBMiREFVX3lxTE4xaE5zb1c3N0hDYmpHMWNMazZZc2dRREQyQmw3MGROYzNDbUtFbFNVSXNGb0xWSHppYWM0cDZQbUNpZGhB?oc=5",
-"link": "",
-"base": "미국주식",
-"breaking": false
-},
-{
 "id": "tg:xvgwhitedog2/92189",
 "market": "가상자산",
 "source": "하양이아빠",
@@ -19470,6 +19530,18 @@
 "breaking": false
 },
 {
+"id": "rss:ada36938adf23576",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-03T04:45:00+00:00",
+"title": "Buffett was an icon on Wall Street, but kept his heart and home in Omaha, Nebraska",
+"summary": "Buffett was an icon on Wall Street, but kept his heart and home in Omaha, Nebraska AP News",
+"url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQX2l1bEx4RGdyOGxNS1hha3hmRE1pb3VoLXpCVFIyMThka1BadEZRUkVJT0Q5Qll6UWRqMnJsTWRoZjVfbWZYTGNsazRXejdVdHQ2bHZHejN4c3ZGTmJTaDExTFFNMy1GSzRmaUhlMkdRNG83MTJxR1VWbS1iQi1YV3NZQVhWS2lrcU5OU21IMTVhQ0tzeTlXUl96SVI3cEFuMGYweXFfZk9vdlN4?oc=5",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
 "id": "rss:ff694bafbe1ba387",
 "market": "IT·과학",
 "source": "동아일보 IT·과학",
@@ -19968,7 +20040,7 @@
 "source": "블룸버그 마켓",
 "time": "2026-12-03T04:19:00+00:00",
 "title": "Japan’s 10-Year Bond Sale Demand In-Line With 12-Month Average",
-"summary": "Japan’s 10-Year Bond Sale Demand In-Line With 12-Month Average Bloomberg.com",
+"summary": "Japan’s 10-Year Bond Sale Demand In-Line With 12-Month Average Bloomberg",
 "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQTFQyM1I1dzRCbGxiVVRKeTlxMnFhT01zdTFkamJQWF9Iend1UW9DamlxdnVRLWdzZnhaYXBlMjFQRnNiam9ZT1RWOXd2Zm1UN3AzWkhsdS15aU9PWWs0dTZ5VDZyZm5OQTFPSDBXdkdVRENteUFXTnVhTWVIOEJ4SGsyNHpiNEdYS3gzenhmbGQ1OVhUclVuV2Y3Y1BjV1NyaG5zekxPVWNqMlNWQWhEam5aRQ?oc=5",
 "link": "",
 "base": "미국주식",
@@ -22174,7 +22246,7 @@
 "source": "블룸버그 마켓",
 "time": "2026-12-03T02:05:00+00:00",
 "title": "Cintas-UniFirst $5.5 Billion Deal to Face FTC Antitrust Suit",
-"summary": "Cintas-UniFirst $5.5 Billion Deal to Face FTC Antitrust Suit Bloomberg.com",
+"summary": "Cintas-UniFirst $5.5 Billion Deal to Face FTC Antitrust Suit Bloomberg",
 "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNajkwLTZsYS1FaERGcl9iRGozalllc0pBRmktQUp6LThVMVIybjlLR3J2VEVOSk1hbUdUcjA3UDdoVlhwVGFHMmRwd1M0akNZcWRxckZycDdjcHEzY0t6cHRMQXVQNHAtVmN6c3FKekVQWS1ta25FRWx1MUY5LTdPV2V0MHNZb3RpZXJ6aG1CbE9FQ3RwQjZ3SFZaZE92ckUzakV5VEVUckc4U1ZDOGlv?oc=5",
 "link": "",
 "base": "미국주식",
@@ -24381,52 +24453,6 @@
 "breaking": false
 },
 {
-"id": "tg:coinreadersofficial/161905",
-"market": "가상자산",
-"source": "코인리더스",
-"time": "2026-12-03T00:39:34+00:00",
-"title": "유가랩스, 자체 보유 1.38억 APE로 해킹 피해 충당",
-"summary": "",
-"url": "https://t.me/coinreadersofficial/161905",
-"link": "https://coinreaders.com/275342",
-"breaking": false
-},
-{
-"id": "tg:CoinSchool_KR/29198",
-"market": "가상자산",
-"source": "코인스쿨",
-"time": "2026-12-03T00:38:56+00:00",
-"title": "☀️좋은아침입니다",
-"summary": "비트코인, 지금은 억지로 매매할 자리가 아닙니다 최근 움직임이 거의 없을 정도로 진폭이 줄어들고 있습니다 단기 고점에서 잡았던 숏 포지션은 58,800 부근에서 일부 분할 익절했고, 현재는 추가 진입보다 다음 방향을 확인하면서 롱 타점을 기다리고 있습니다 하락 추세선을 돌파한 뒤 리테스트 과정에서 매수세가 일부 들어온 점은 긍정적으로 보고 있습니다 다만 지금 꼭 기억하셔야 할 건 하나입니다 강한 추세 이후 변동성이 줄어들며 수렴한다면, 결국 어느 한쪽으로 다시 큰 움직임이 나옵니다 지금처럼 지루한 구간에서 억지로 포지션을 만들 필요 없습니다 저 역시 주요 자리만 체크하면서 쉬엄쉬엄 보고 있습니다 매매할 자리가 없으면 기다리는 것도 매매입니다",
-"url": "https://t.me/CoinSchool_KR/29198",
-"link": "",
-"base": "가상자산",
-"breaking": false
-},
-{
-"id": "rss:33c6132d7ccc20a4",
-"market": "국내주식",
-"source": "연합뉴스 마켓",
-"time": "2026-12-03T00:38:04+00:00",
-"title": "[특징주] 삼전·닉스, 강보합…1%대 오르다 탄력 둔화",
-"summary": "(서울=연합뉴스) 황철환 기자 = 삼성전자[005930]와 SK하이닉스[000660]가 3일 장 초반 강보합권에서 등락하고 있다.",
-"url": "https://www.yna.co.kr/view/AKR20261203048800008",
-"link": "",
-"breaking": false
-},
-{
-"id": "tg:jthotissue/64362",
-"market": "미국주식",
-"source": "제이티의 주식뉴스",
-"time": "2026-12-03T00:37:53+00:00",
-"title": "하나증권 \"엔비디아 우주 데이터센터용 AI 컴퓨터 공개, 우주항공 신규 투자 확대 기대\"",
-"summary": "하나증권 \"엔비디아 우주 데이터센터용 AI 컴퓨터 공개, 우주항공 신규 투자 확대 기대\"",
-"url": "https://t.me/jthotissue/64362",
-"link": "https://businesspost.co.kr/BP?command=article_view&num=453553",
-"base": "국내주식",
-"breaking": false
-},
-{
 "id": "rss:12c3ab15a1dc5cc0",
 "market": "문화·생활",
 "source": "연합뉴스 건강",
@@ -24436,17 +24462,6 @@
 "url": "https://www.yna.co.kr/view/AKR20261203051800062",
 "link": "",
 "base": "문화·생활",
-"breaking": false
-},
-{
-"id": "rss:537e0e93470b2808",
-"market": "국내주식",
-"source": "연합뉴스 경제",
-"time": "2026-12-03T00:35:55+00:00",
-"title": "이란 돈줄 옥죄려…美 '중재자' 파키스탄 은행까지 제재",
-"summary": "(서울=연합뉴스) 노효동 기자 = 미국 재무부가 2일(현지시간) 이란의 제재 회피를 도운 것으로 의심되는 파키스탄 한 대형은행의 아랍에미리트(U...",
-"url": "https://www.yna.co.kr/view/AKR20261203043800009",
-"link": "",
 "breaking": false
 },
 {
@@ -25573,30 +25588,6 @@
 "title": "적당한 음주, 사망 위험 22% 낮았다…한국 연구는 정반대 [건강팩트체크]",
 "summary": "적당한 음주는 건강에 이로울까.오랜 논쟁거리인 이 문제를 두고 최근 한국과 스웨덴에서 상반된 연구 결과가 나왔다.한국 성인 110만여 명을 19년간 추적 관찰한 연구에서는 술을 아주 적게 마신 사람보다 소량의 술을 마신 사람의 사망 위험이 높았다. 알코올 섭취량이 많을수록 사망 위험이 높아지는 ‘용량-반응 관계’가 나타났다.반면 스웨덴 중·노년 8만여 명을",
 "url": "https://www.donga.com/news/It/article/all/20261202/135130213/2",
-"link": "",
-"base": "문화·생활",
-"breaking": false
-},
-{
-"id": "rss:2995edc484df9934",
-"market": "문화·생활",
-"source": "동아일보 문화",
-"time": "2026-12-02T06:59:56+00:00",
-"title": "“AI가 쓴 기사라도 기자가 검증했다면”…뉴스 신뢰 높이는 조건",
-"summary": "AI 시대에 뉴스 신뢰도를 높이려면 AI가 기사 작성에 관여했는지뿐 아니라 사람이 검증했다는 사실까지 명확히 밝혀야 한다는 조사 결과가 나왔다. 독자들은 여전히 사람이 직접 취재하고 확인한 기사, 사람의 시선과 손길이 닿은 기사를 더 신뢰했다.건국대 디지털커뮤니케이션연구센터(DCRC)는 2일 서울 종로구 서울글로벌센터빌딩에서 열린 ‘2026 뉴스테크 이니셔",
-"url": "https://www.donga.com/news/It/article/all/20261202/135129146/2",
-"link": "",
-"base": "문화·생활",
-"breaking": false
-},
-{
-"id": "rss:687ee8d40f7c7d2a",
-"market": "문화·생활",
-"source": "동아일보 문화",
-"time": "2026-12-02T06:59:00+00:00",
-"title": "농진청-진관사 손잡고 사찰·치유음식 계승·확산 나선다",
-"summary": "농촌진흥청과 서울 은평구 진관사가 사찰음식과 치유음식 등 전통 식문화의 계승·확산을 위해 협력한다.양 기관은 2일 진관사 전통문화전승교육관에서 전통 식문화 연구와 보급 협력을 위한 업무협약을 맺었다. 농진청의 치유음식 연구 성과와 진관사의 사찰음식 전통을 연계해 국민의 심신 건강 증진을 돕겠다는 취지다. 전통 식문화 자료를 교류하고 우리 농산물의 활용과 내",
-"url": "https://www.donga.com/news/Society/article/all/20261202/135130584/1",
 "link": "",
 "base": "문화·생활",
 "breaking": false
