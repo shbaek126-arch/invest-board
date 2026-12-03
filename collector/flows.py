@@ -29,20 +29,28 @@ def n(v):
 
 
 def deposits():
+    """한 번에 40일치만 주므로 날짜를 거꾸로 옮겨 가며 약 1년치를 모은다"""
     end = datetime.now(KST)
-    url = ("https://stock.naver.com/api/domestic/market/trendDeposit/chart?startDate=%s&endDate=%s"
-           % ((end - timedelta(days=200)).strftime("%Y%m%d"), end.strftime("%Y%m%d")))
-    rows = requests.get(url, headers=NV, timeout=20).json()
-    out = []
-    for r in rows:
-        out.append([r["bizdate"], n(r.get("customerDeposit")), n(r.get("customerDepositDiff")), n(r.get("creditLoan")), n(r.get("creditLoanDiff")),
-                    n(r.get("beneficiaryCertificateStock")), n(r.get("beneficiaryCertificateBond")), n(r.get("beneficiaryCertificateMixing"))])
-    out.sort()
-    return out
+    rows = {}
+    for _ in range(8):
+        url = ("https://stock.naver.com/api/domestic/market/trendDeposit/chart?startDate=%s&endDate=%s"
+               % ((end - timedelta(days=200)).strftime("%Y%m%d"), end.strftime("%Y%m%d")))
+        got = requests.get(url, headers=NV, timeout=20).json()
+        if not got:
+            break
+        for r in got:
+            rows[r["bizdate"]] = [r["bizdate"], n(r.get("customerDeposit")), n(r.get("customerDepositDiff")), n(r.get("creditLoan")),
+                                  n(r.get("creditLoanDiff")), n(r.get("beneficiaryCertificateStock")),
+                                  n(r.get("beneficiaryCertificateBond")), n(r.get("beneficiaryCertificateMixing"))]
+        first = min(r["bizdate"] for r in got)
+        end = datetime.strptime(first, "%Y%m%d").replace(tzinfo=KST) - timedelta(days=1)
+        if len(rows) >= 260:
+            break
+    return sorted(rows.values())
 
 
 def investors(market):
-    url = f"https://finance.daum.net/api/investor/{market}/days?page=1&perPage=130&details=true"
+    url = f"https://finance.daum.net/api/investor/{market}/days?page=1&perPage=260&details=true"
     data = requests.get(url, headers=DA, timeout=20).json()["data"]
     out = []
     for d in data:
@@ -96,20 +104,33 @@ def top(investor, market, period):
     return res, j
 
 
+def merge(old, new, keep=400):
+    """예전에 받아 둔 날짜도 남겨서 1년 넘게 쌓는다"""
+    rows = {r[0]: r for r in (old or [])}
+    rows.update({r[0]: r for r in (new or [])})
+    return [rows[k] for k in sorted(rows)][-keep:]
+
+
 def main():
+    try:
+        old = json.loads(OUT.read_text(encoding="utf-8"))
+    except Exception:
+        old = {}
     out = {"updated": datetime.now(timezone.utc).isoformat(), "detail_names": [v for _, v in DETAIL]}
     try:
-        out["deposit"] = deposits()
+        out["deposit"] = merge(old.get("deposit"), deposits())
         print("증시자금", len(out["deposit"]), out["deposit"][-1])
     except Exception as e:  # noqa: BLE001
         print("[실패] 증시자금", e, file=sys.stderr)
+        out["deposit"] = old.get("deposit", [])
     out["investors"] = {}
     for m in ("KOSPI", "KOSDAQ"):
         try:
-            out["investors"][m] = investors(m)
+            out["investors"][m] = merge((old.get("investors") or {}).get(m), investors(m))
             print("투자자", m, len(out["investors"][m]), out["investors"][m][-1])
         except Exception as e:  # noqa: BLE001
             print("[실패] 투자자", m, e, file=sys.stderr)
+            out["investors"][m] = (old.get("investors") or {}).get(m, [])
     out["top"] = {}
     sample = True
     for inv in ("FOREIGNER", "ORGANIZATION"):
