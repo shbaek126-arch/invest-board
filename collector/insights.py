@@ -110,7 +110,7 @@ SECTORS = [
     ("금·원자재·유가", r"금값|금 가격|국제 금|금 시세|구리|은값|원자재|(?<![A-Za-z])gold(?![A-Za-z])|silver|copper|commodit|원유|유가|oil price|crude"),
     ("부동산·리츠", r"부동산|리츠|REIT|아파트|집값|real estate|housing"),
     ("소프트웨어·보안", r"소프트웨어|클라우드|SaaS|cloud|software|사이버보안|cybersecurity|보안 기업"),
-    ("엔터·콘텐츠·게임", r"엔터테인먼트|K-?팝|K-?pop|콘텐츠|웹툰|게임주|게임사|신작 게임|video game|gaming|넷플릭스|Netflix|하이브"),
+    ("엔터·콘텐츠·게임", r"엔터테인먼트|K-?팝|K-?pop|콘텐츠|웹툰|게임주|게임사|신작 게임|video game|gaming|넷플릭스|Netflix|하이브(?!리드)"),
     ("소비재·화장품·식품", r"화장품|K-?뷰티|식품|라면|K-?푸드|소비재|면세|consumer stocks|retail sales"),
     ("건설·인프라", r"건설|인프라|infrastructure|(?<!에코)플랜트"),
     ("통신", r"이동통신|통신3사|통신사업|5G|6G|telecom"),

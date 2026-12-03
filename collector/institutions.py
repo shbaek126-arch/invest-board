@@ -4,6 +4,7 @@ collector/institutions.txt 의 기관별 구글 뉴스 검색 결과를 모은�
 13F(분기 보유종목 공시)·운용사 전망 기사도 같은 방식으로 수집.
 """
 import json
+import re
 import sys
 import urllib.parse
 from datetime import datetime, timedelta, timezone
@@ -38,6 +39,8 @@ def main():
         try:
             got = rss(gnews(q, lang), name, "기관")
             for it in got:
+                if re.search(r"\((NYSE|NASDAQ|[A-Z.]{1,6})\)\s*$|Stock Quote|Holdings? (Report|Data)$", it["title"]):
+                    continue  # 시세·보유종목 페이지 같은 기사 아닌 결과 제외
                 it["inst"] = name
                 it["lang"] = lang
                 it.pop("link", None)
@@ -48,7 +51,8 @@ def main():
         except Exception as e:  # noqa: BLE001
             status.append({"inst": name, "lang": lang, "ok": False, "error": str(e)[:120]})
     cut = (datetime.now(timezone.utc) - timedelta(days=14)).isoformat()
-    items = sorted((i for i in byid.values() if i["time"] >= cut), key=lambda i: i["time"], reverse=True)
+    junk = re.compile(r"\((NYSE|NASDAQ|[A-Z.]{1,6})\)\s*$|Stock Quote|Holdings? (Report|Data)$")
+    items = sorted((i for i in byid.values() if i["time"] >= cut and not junk.search(i["title"])), key=lambda i: i["time"], reverse=True)
     # 같은 제목 중복 제거
     seen, uniq = set(), []
     for i in items:
