@@ -5,13 +5,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
-          for u in \
-            "https://m.stock.naver.com/api/stocks/theme?page=1&pageSize=100" \
-            "https://m.stock.naver.com/api/stocks/theme?page=2&pageSize=100" \
-            "https://m.stock.naver.com/api/stocks/theme?page=3&pageSize=100" \
-            "https://m.stock.naver.com/api/stocks/theme/426?page=1&pageSize=100" \
-            ; do
-            echo "=== $u"
-            curl -s -m 20 -A "$UA" -H "Referer: https://m.stock.naver.com/" -w "\nHTTP %{http_code}\n" "$u" | python3 -c "import sys,json;d=json.load(sys.stdin);print(d.get('totalCount'));[print(g['no'],g['name'],g['totalCount'],g['changeRate']) for g in d.get('groups',[])];print(len(d.get('stocks',[])))"; echo
-          done
+          python3 - <<'PY'
+          import json, urllib.request
+          H={"User-Agent":"Mozilla/5.0","Referer":"https://m.stock.naver.com/"}
+          def g(u):
+              try: return json.load(urllib.request.urlopen(urllib.request.Request(u,headers=H),timeout=20))
+              except Exception as e: return {"err":str(e)}
+          for ps in (100,60,50):
+              d=g(f"https://m.stock.naver.com/api/stocks/theme?page=1&pageSize={ps}")
+              print("PS",ps,d.get("err"),len(d.get("groups",[])))
+          p=1
+          while True:
+              d=g(f"https://m.stock.naver.com/api/stocks/theme?page={p}&pageSize=50")
+              gs=d.get("groups",[])
+              for x in gs: print("T",x["no"],x["name"],x["totalCount"],x["changeRate"],sep="|")
+              if len(gs)<50: break
+              p+=1
+          for ps in (100,50):
+              d=g(f"https://m.stock.naver.com/api/stocks/theme/55?page=1&pageSize={ps}")
+              print("S",ps,d.get("err"),len(d.get("stocks",[])),d.get("totalCount"))
+          PY
