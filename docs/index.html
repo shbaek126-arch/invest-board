@@ -246,6 +246,10 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
 .news td.c{padding:0}.news td.h{grid-column:1/-1;margin-top:4px}
 .filters{width:100%}.filters button{flex:1 0 auto;padding:7px 8px;border-bottom:1px solid var(--rule2)}
 }
+.xtopic{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px}.xtopic>b{font-size:12px;color:var(--mute)}
+.xchip{font:inherit;font-size:12px;padding:3px 9px;border:1px solid var(--rule2);border-radius:12px;background:transparent;color:inherit;cursor:pointer}
+.xchip.on{border-color:var(--sel,#3fb6b2);color:var(--sel,#3fb6b2)}.xtopic label{font-size:12px;margin-left:auto;color:var(--mute)}
+.stag.tt{opacity:.75;font-style:italic}
 </style>
 </head>
 <body>
@@ -596,7 +600,9 @@ function renderXrp(){
   const last=cz?D[cz]:null;
   // 뉴스
   const N=xrp.news||[];const nfrom=new Date(Date.now()-n*864e5).toISOString(),npfrom=new Date(Date.now()-2*n*864e5).toISOString();
-  const cur=N.filter(x=>x.time>=nfrom),prev=N.filter(x=>x.time>=npfrom&&x.time<nfrom);
+  const curAll=N.filter(x=>x.time>=nfrom),prevAll=N.filter(x=>x.time>=npfrom&&x.time<nfrom);
+  const noPx=store.get("xnopx",true),isPx=x=>(x.t||[]).includes("시세·전망");
+  const cur=noPx?curAll.filter(x=>!isPx(x)):curAll,prev=noPx?prevAll.filter(x=>!isPx(x)):prevAll;
   const cnt=(arr,f)=>{const c={};for(const x of arr)for(const t of x[f]||[])c[t]=(c[t]||0)+1;return c};
   const ev=cnt(cur,"e"),evp=cnt(prev,"e");
   // 신호
@@ -606,6 +612,10 @@ function renderXrp(){
   if(rpCh!=null)add(rpCh<0?-1:rpCh>0?1:0,`리플사 지갑 ${rpCh<0?"감소":"증가"} ${xN(Math.abs(rpCh))} XRP`,rpCh<0?"리플이 물량을 내보냄 → 시장 공급 늘어남":"리플이 물량을 거둬들임");
   if(cmf!=null)add(cmf>0.05?1:cmf<-0.05?-1:0,`CMF(20일) ${cmf.toFixed(2)}`,cmf>0.05?"종가가 고가 쪽에서 많이 끝남 → 매수세 우위":cmf<-0.05?"종가가 저가 쪽에서 많이 끝남 → 매도세 우위":"매수·매도 비슷");
   if(obvCh!=null)add(obvCh>0?1:obvCh<0?-1:0,`OBV ${obvCh>0?"상승":"하락"}`,"오른 날 거래량 − 내린 날 거래량 누적");
+  const E=xrp.etf||null,ET=(E&&E.totals)||[];const etC=ET.filter(r=>r[0]>=from),etZ=ET[ET.length-1];
+  const etUsd=etC.length?etC.reduce((a,r)=>a+(r[4]||0),0):null,etXrp=etC.length?etC.reduce((a,r)=>a+(r[3]||0),0):null;
+  let etStreak=0;for(let i=ET.length-1;i>=0;i--){const v=ET[i][4]||0;if(!v)continue;const sg=Math.sign(v);if(!etStreak||Math.sign(etStreak)===sg)etStreak+=sg;else break}
+  if(etUsd!=null)add(etUsd>0?1:etUsd<0?-1:0,`현물 ETF 순${etUsd>=0?"유입":"유출"} $${xN(Math.abs(etUsd))}`,etUsd>0?"ETF가 XRP를 사서 담음 → 매집 쪽":"ETF에서 돈이 빠져 XRP를 내놓음 → 매도 쪽");
   const evb=(ev["매집·매수"]||0),evs=(ev["매도·물량"]||0);if(evb+evs>=3)add(evb>evs*1.3?1:evs>evb*1.3?-1:0,`매수 기사 ${evb} · 매도 기사 ${evs}`,"기사 제목 기준");
   const score=sig.reduce((a,s)=>a+s[0],0),verdict=score>=2?["매집 우세","up"]:score<=-2?["매도 우세","down"]:["혼조","" ];
   const sigHtml=`<div class="sigbox"><h3 style="margin:0 0 6px">${P} 종합 <span class="${verdict[1]}">${verdict[0]}</span> <small class="sm">매집 신호 ${sig.filter(s=>s[0]>0).length}개 · 매도 신호 ${sig.filter(s=>s[0]<0).length}개 · 참고용이에요</small></h3>
@@ -627,21 +637,39 @@ function renderXrp(){
   const tbl=(f,label)=>{const c=cnt(cur,f),cp=cnt(prev,f);const ks=Object.keys(c).sort((a,b)=>c[b]-c[a]);
     return `<table class="dt"><thead><tr><th>${label}</th><th class="r">${P} 기사</th><th class="r hide-s">앞 ${P}</th><th>주요 사건</th></tr></thead><tbody>${ks.map(k=>{const sub=cur.filter(x=>(x[f]||[]).includes(k));const e=cnt(sub,"e");const ch=cp[k]?c[k]/cp[k]:null;
       return `<tr class="xr${xsel===f+":"+k?" on":""}" data-xsel="${f}:${esc(k)}"><td class="nm"><b>${esc(k)}</b></td><td class="r mono">${c[k]}${ch!=null?` <small class="${ch>=1.3?"up":ch<=0.77?"down":""}">${ch>=1?"+":""}${Math.round((ch-1)*100)}%</small>`:cp[k]===undefined&&prev.length?' <small class="new">새로</small>':""}</td><td class="r mono hide-s">${cp[k]||0}</td><td>${Object.entries(e).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([t,v])=>`<span class="stag">${esc(t)} ${v}</span>`).join("")}</td></tr>`}).join("")||'<tr><td colspan="4" class="legend">이 기간 기사가 아직 없어요</td></tr>'}</tbody></table>`};
-  const [sf,sk]=(xsel||":").split(":");const list=cur.filter(x=>!xsel||(x[sf]||[]).includes(sk)).slice(0,30);
-  const arts=list.map(x=>`<li><a href="${esc(/^https?:/.test(x.url)?x.url:"#")}" target="_blank" rel="noopener">${esc(x.title)}</a><small>${esc(x.source)} · ${new Date(x.time).toLocaleDateString("ko-KR",{month:"numeric",day:"numeric"})}</small><div>${[...x.c,...x.i,...x.e].slice(0,6).map(t=>`<span class="stag">${esc(t)}</span>`).join("")}</div></li>`).join("");
+  const [sf,sk]=(xsel||":").split(":");const list=(sf==="t"?curAll:cur).filter(x=>!xsel||(x[sf]||[]).includes(sk)).slice(0,30);
+  const arts=list.map(x=>`<li><a href="${esc(/^https?:/.test(x.url)?x.url:"#")}" target="_blank" rel="noopener">${esc(x.title)}</a><small>${esc(x.source)} · ${new Date(x.time).toLocaleDateString("ko-KR",{month:"numeric",day:"numeric"})}</small><div>${[...x.c,...x.i,...x.e].slice(0,6).map(t=>`<span class="stag">${esc(t)}</span>`).join("")}${(x.t||[]).map(t=>`<span class="stag tt">${esc(t)}</span>`).join("")}</div></li>`).join("");
   const evRow=["도입·제휴","시범·테스트","인가·규제","ETF·상품","매집·매수","매도·물량"].map(k=>{const v=ev[k]||0,p=evp[k]||0;return `<div><span>${k}</span><b class="mono">${v}건</b><small class="${prev.length?(v>p?"up":v<p?"down":""):""}">${prev.length?`앞 ${P} ${p}건`:"비교 기록 쌓는 중"}</small></div>`}).join("");
+  let etfHtml="";
+  if(ET.length){const cum=[];let a=0;for(const r of etC)cum.push(a+=(r[4]||0));
+    const ch=etC.length>=2?lineChart([{name:"누적 순유입(달러)",c:"var(--up)",v:cum,last:"$"+xN(cum[cum.length-1])}],[etC[0][0].slice(2),etC[etC.length-1][0].slice(2)]):"";
+    const fr=Object.entries(E.funds||{}).map(([t,rs])=>{const c=rs.filter(r=>r[0]>=from),z=rs[rs.length-1];const f=c.reduce((a,r)=>a+(r[2]||0),0);return [t,z,f]}).filter(x=>x[1]).sort((a,b)=>(b[1][1]||0)-(a[1][1]||0));
+    const ftb=fr.map(([t,z,f])=>`<tr><td class="nm"><b>${esc(t)}</b><small>${esc(z[6]||"")}</small></td><td class="r mono">${xN(z[1])}</td><td class="r mono hide-s">$${mz?xN(z[1]*mz[1]):"-"}</td><td class="r mono ${f>0?"up":f<0?"down":""}">${z[5]==="excluded"?'<small>집계 안 함</small>':(f>0?"+":f<0?"−":"")+"$"+xN(Math.abs(f))}</td></tr>`).join("");
+    etfHtml=`<div><h3>현물 ETF 자금 흐름 <small class="sm">미국 XRP 현물 ETF · ${esc(etZ[0])} 기준</small></h3>
+      <p>ETF로 돈이 들어오면 운용사가 그만큼 XRP를 사서 보관해요. 꾸준한 순유입은 기관 매집, 순유출은 매도 쪽 신호예요.</p>
+      <div class="kpis"><div><span>ETF 보유 XRP</span><b class="mono">${xN(etZ[1])}</b><small>펀드 ${etZ[5]||"-"}개</small></div>
+      <div><span>ETF 보유 가치</span><b class="mono">$${mz?xN(etZ[1]*mz[1]):"-"}</b><small>보유 XRP × 현재 시세</small></div>
+      <div><span>${P} 순유입 (달러)</span><b class="mono ${sgn(etUsd)}">${etUsd==null?"-":(etUsd>=0?"+":"−")+"$"+xN(Math.abs(etUsd))}</b><small>${etC.length}거래일</small></div>
+      <div><span>${P} 순유입 (XRP)</span><b class="mono ${sgn(etXrp)}">${etXrp==null?"-":(etXrp>=0?"+":"")+xN(etXrp)}</b><small>XRP 개수</small></div>
+      <div><span>연속 흐름</span><b class="mono ${etStreak>0?"up":etStreak<0?"down":""}">${Math.abs(etStreak)}일 ${etStreak>0?"유입":etStreak<0?"유출":"-"}</b><small>마지막 ${etZ[4]>0?"+":etZ[4]<0?"−":""}$${xN(Math.abs(etZ[4]||0))}</small></div></div>
+      ${ch}
+      <table class="dt" style="margin-top:8px"><thead><tr><th>ETF</th><th class="r">보유 XRP</th><th class="r hide-s">보유 가치</th><th class="r">${P} 순유입</th></tr></thead><tbody>${ftb}</tbody></table>
+      <p class="note">자료: XRP Insights (xrp-insights.com) · 하루 한 번 갱신, 미국 장 마감 뒤 반영 · 그레이스케일(GXRP)은 신탁에서 전환된 펀드라 자금 흐름 집계에서 빠져 있어요</p></div>`}
+  const tp=cnt(curAll,"t");const tps=Object.keys(tp).sort((a,b)=>tp[b]-tp[a]);
+  const tpHtml=`<div class="xtopic"><b>주제</b>${tps.map(k=>`<button class="xchip${xsel==="t:"+k?" on":""}" data-xsel="t:${esc(k)}">${esc(k)} ${tp[k]}</button>`).join("")}
+    <label><input type="checkbox" id="xnopx" ${noPx?"checked":""}> 시세·전망 기사는 동향 집계에서 빼기</label></div>`;
   const firstNews=N.length?N[N.length-1].time.slice(0,10):"",firstChain=ds[0]||"";
   box.innerHTML=`<div class="tq"><h3 style="margin:0">💠 XRP 추적</h3><small style="color:var(--mute)">${new Date(xrp.updated).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false})} 갱신 · 3시간마다</small></div>
-    ${perBar("xrp",PERS_X,`${from.slice(2)} ~ 오늘`)}${sigHtml}${kp}
+    ${perBar("xrp",PERS_X,`${from.slice(2)} ~ 오늘`)}${sigHtml}${kp}${etfHtml}
     <div><h3>거래소 보유량 흐름 <small class="sm">온체인 · 이름이 공개된 거래소 지갑 중 큰 지갑 기준, 기간 처음 대비 늘고 준 양</small></h3>
       <p>선이 내려가면 거래소에서 XRP가 빠져나가는 중(장기 보유·매집 쪽), 올라가면 거래소로 들어오는 중(매도 대기 쪽)이에요.</p>${exChart}
       <table class="dt" style="margin-top:8px"><thead><tr><th>거래소</th><th class="r">보유량</th><th class="r">${P} 변화</th><th class="r hide-s">%</th></tr></thead><tbody>${exRows}</tbody></table></div>
     <div><h3>가격과 거래량 흐름 <small class="sm">시세 · 코인베이스 일봉</small></h3><p>가격이 내려도 OBV가 오르면 조용히 사 모으는 중(매집)일 수 있고, 가격이 올라도 OBV가 내려가면 오를 때 파는 중(분산)일 수 있어요.</p>${pxChart}
       <p class="note" style="margin-top:6px">CMF(20일) 막대 · 위(빨강) 매수세 / 아래(파랑) 매도세</p>${cmfBars}</div>
-    <div><h3>도입·동향 기사 <small class="sm">기사 기반 · ${P} ${cur.length}건${prev.length?` (앞 ${P} ${prev.length}건)`:""} · 최근 기사는 구글 뉴스에서 지난 7일치부터 모았어요</small></h3><div class="kpis">${evRow}</div></div>
+    <div><h3>도입·동향 기사 <small class="sm">기사 기반 · ${P} ${cur.length}건${prev.length?` (앞 ${P} ${prev.length}건)`:""} · 최근 기사는 구글 뉴스에서 지난 7일치부터 모았어요</small></h3>${tpHtml}<div class="kpis">${evRow}</div></div>
     <div class="two"><div><h3>나라별 도입 동향 <small class="sm">줄을 누르면 기사만 보기</small></h3>${tbl("c","나라")}</div><div><h3>금융권별 도입 동향</h3>${tbl("i","금융권")}</div></div>
     <div><h3>${xsel?esc(sk)+" 관련 기사":"최근 기사"} ${xsel?'<button class="lnk" data-xsel="">전체 보기</button>':""}</h3><ul class="ihead xart">${arts||"<li>기사가 없어요</li>"}</ul></div>
-    <p class="insnote">자료: 구글 뉴스·보드 코인 뉴스(기사 기반, 기사 제목의 단어로 나라·금융권·사건을 자동 분류해서 틀릴 수 있어요), XRP Ledger 공개 서버와 XRPSCAN 지갑 이름(온체인, ${firstChain?firstChain+"부터 기록":"기록 쌓는 중"}), 코인베이스·업비트 시세. 기사 기록은 ${firstNews||"오늘"}부터 쌓여요. ETF 자금 유입 수치는 무료로 받을 곳이 없어 기사로만 다뤄요.</p>`;
+    <p class="insnote">자료: 구글 뉴스·보드 코인 뉴스(기사 기반, 기사 제목에서 회사·기관 이름 사전과 문장 방향(유입/유출)을 보고 자동 분류해요. 드물게 틀릴 수 있어요), XRP Ledger 공개 서버와 XRPSCAN 지갑 이름(온체인, ${firstChain?firstChain+"부터 기록":"기록 쌓는 중"}), 코인베이스·업비트 시세. 기사 기록은 ${firstNews||"오늘"}부터 쌓여요. ETF 자금 흐름은 XRP Insights (xrp-insights.com) 자료예요.</p>`;
 }
 
 /* ---------- 기관·수급 ---------- */
@@ -834,6 +862,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-more]")){limit+=200;renderMkt();tickRelay().then(renderMkt);return}
   const ik=e.target.closest("[data-ik]");if(ik){pick=ik.dataset.ik;cat=NEWSCAT_REV[ik.closest(".card").className.match(/k-(\w+)/)[1]]||"all";store.set("cat",cat);renderMkt();renderNews();$("newsgrid").scrollTop=0;return}
   const pb=e.target.closest("[data-per]");if(pb){const [t,k]=pb.dataset.per.split(":");per[t]=k;store.set("per",per);if(t==="theme")renderThemes();else if(t==="xrp")renderXrp();else renderNews();return}
+  if(e.target.id==="xnopx"){store.set("xnopx",e.target.checked);renderXrp();return}
   const xs=e.target.closest("[data-xsel]");if(xs){xsel=xs.dataset.xsel||null;if(xsel&&xsel===window._xlast)xsel=null;window._xlast=xsel;renderXrp();return}
   const tgb=e.target.closest("[data-tg],[data-tt]");if(tgb&&cat==="theme"){if(tgb.dataset.tg!==undefined){tgrp=tgb.dataset.tg||null;store.set("tgrp",tgrp);tth=null}if(tgb.dataset.tt)tth=+tgb.dataset.tt;if(tgb.dataset.tg!==undefined&&tqv){tqv="";$("tqi").value=""}renderThemes();if(tgb.dataset.tt&&innerWidth<=760)$("tst")?.scrollIntoView({behavior:"smooth"});else if(tgb.dataset.tg!==undefined)$("newsgrid").scrollTop=0;return}
   const ms=e.target.closest("[data-msub]");if(ms){msub=ms.dataset.msub;store.set("msub",msub);renderMoney();return}
