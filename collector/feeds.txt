@@ -1,9 +1,10 @@
 # 언론사 뉴스 RSS. 한 줄에 하나: 표시이름|RSS주소|분류
-# 분류 = 가상자산 / 국내주식 / 미국주식.  줄 앞에 # 을 붙이면 꺼집니다.
+# 분류 = 가상자산 / 국내주식 / 미국주식 (투자 뉴스), 경제 / 부동산 / 정치 / 사회 / 국제 / IT·과학 / 문화·생활 (일반 뉴스).
+# 일반 뉴스도 내용에 코인·주식 이야기가 뚜렷하면 투자 분류로 옮겨집니다.  줄 앞에 # 을 붙이면 꺼집니다.
 # (한국경제는 사용자 요청으로 제외)
 
 # 국내주식
-연합뉴스 경제|https://www.yna.co.kr/rss/economy.xml|국내주식
+연합뉴스 경제|https://www.yna.co.kr/rss/economy.xml|경제
 연합뉴스 마켓|https://www.yna.co.kr/rss/market.xml|국내주식
 연합인포맥스|https://news.einfomax.co.kr/rss/S1N2.xml|국내주식
 매일경제 증권|https://www.mk.co.kr/rss/50200011/|국내주식
@@ -36,3 +37,29 @@ Blockworks|https://blockworks.co/feed|가상자산
 DL News|https://www.dlnews.com/arc/outboundfeeds/rss/|가상자산
 블룸버그 크립토|https://news.google.com/rss/search?q=site:bloomberg.com+(intitle:crypto+OR+intitle:bitcoin+OR+intitle:stablecoin+OR+intitle:ether+OR+intitle:tokens)+when:1d&hl=en-US&gl=US&ceid=US:en|가상자산
 로이터 크립토|https://news.google.com/rss/search?q=site:reuters.com+(intitle:crypto+OR+intitle:bitcoin+OR+intitle:stablecoin+OR+intitle:ether)+when:1d&hl=en-US&gl=US&ceid=US:en|가상자산
+
+# ── 일반 뉴스 ──
+# 경제
+매일경제 경제|https://www.mk.co.kr/rss/30100041/|경제
+연합뉴스 산업|https://www.yna.co.kr/rss/industry.xml|경제
+동아일보 경제|https://rss.donga.com/economy.xml|경제
+# 부동산
+매일경제 부동산|https://www.mk.co.kr/rss/50300009/|부동산
+서울경제 부동산|https://www.sedaily.com/rss/realestate|부동산
+# 정치
+연합뉴스 정치|https://www.yna.co.kr/rss/politics.xml|정치
+연합뉴스 북한|https://www.yna.co.kr/rss/northkorea.xml|정치
+동아일보 정치|https://rss.donga.com/politics.xml|정치
+# 사회
+연합뉴스 사회|https://www.yna.co.kr/rss/society.xml|사회
+동아일보 사회|https://rss.donga.com/national.xml|사회
+# 국제
+연합뉴스 국제|https://www.yna.co.kr/rss/international.xml|국제
+동아일보 국제|https://rss.donga.com/international.xml|국제
+# IT·과학
+전자신문|https://www.etnews.com/rss/Section901.xml|IT·과학
+동아일보 IT·과학|https://rss.donga.com/science.xml|IT·과학
+# 문화·생활
+연합뉴스 문화|https://www.yna.co.kr/rss/culture.xml|문화·생활
+연합뉴스 건강|https://www.yna.co.kr/rss/health.xml|문화·생활
+동아일보 문화|https://rss.donga.com/culture.xml|문화·생활

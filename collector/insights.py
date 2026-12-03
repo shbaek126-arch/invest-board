@@ -136,8 +136,8 @@ def sector_stats(news, now):
     tagged = []
     for i in news:
         t = datetime.fromisoformat(i["time"])
-        if t < t72:
-            continue
+        if t < t72 or i.get("market") not in ("국내주식", "미국주식", "가상자산", "경제", "부동산"):
+            continue  # 정치·사회 같은 일반 뉴스는 산업 흐름 집계에서 뺀다
         secs = sectors_of(i["title"] + " " + i.get("summary", ""))
         d = t.astimezone(KST).strftime("%Y-%m-%d")
         day_tot[d] += 1

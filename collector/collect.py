@@ -20,7 +20,10 @@ from bs4 import BeautifulSoup
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "news.json"
 KEEP_HOURS = 72          # 화면에 보관할 기간
-MAX_ITEMS = 1500
+MAX_ITEMS = 1500         # 투자 뉴스(국내주식·미국주식·가상자산) 최대 건수
+GENERAL_HOURS = 36       # 일반 뉴스(경제·정치·사회 등) 보관 기간
+MAX_GENERAL = 1200
+INVEST = ("국내주식", "미국주식", "가상자산")
 LEGACY = {"코인": "가상자산", "국장": "국내주식", "미장": "미국주식"}
 TITLES = {}
 URL_ONLY = re.compile(r"^(https?://\S+)?$")
@@ -136,15 +139,25 @@ CONTENT_RULES = {
 
 
 BREAKING = re.compile(r"속보|\[긴급\]|긴급\s|단독|\bBREAKING\b|\bBreaking\b|^JUST IN|🚨")
+BREAKING_GENERAL = re.compile(r"\[속보\]|\[긴급\]")
+REALTY = re.compile(r"부동산|아파트|집값|분양|청약|전세|월세|재건축|재개발|주택|오피스텔|토지거래|공시가격|PF\b")
 
 
 def classify(item, default):
-    """채널 기본 분류 대신, 글 내용으로 분명히 판단되면 그 분류로"""
+    """출처 기본 분류 대신, 글 내용으로 분명히 판단되면 그 분류로.
+    일반 뉴스(경제·정치·사회 등)도 코인·주식 이야기가 뚜렷하면 투자 분류로 옮긴다."""
     text = item["title"] + " " + item.get("summary", "")
     scores = {k: len(rx.findall(text)) for k, rx in CONTENT_RULES.items()}
     best = max(scores, key=scores.get)
-    if scores[best] and scores[best] > scores.get(default, 0):
+    if default in INVEST:
+        if scores[best] and scores[best] > scores.get(default, 0):
+            return best
+        return default
+    need = 1 if default in ("경제", "부동산") else 2  # 정치·사회 기사는 두 번 이상 나와야 옮긴다
+    if scores[best] >= need:
         return best
+    if default == "경제" and REALTY.search(item["title"]):
+        return "부동산"
     return default
 
 
@@ -171,16 +184,23 @@ def main():
             items = rss(url, name, market)
             status.append({"source": name, "ok": True, "count": len(items)})
             for it in items:
+                it["base"] = market
                 old[it["id"]] = it
         except Exception as e:
             status.append({"source": name, "ok": False, "error": str(e)[:200]})
 
     for it in old.values():  # 예전 기사도 같은 기준으로 다시 분류
         it["market"] = classify(it, it.get("base", it["market"]))
-        it["breaking"] = bool(BREAKING.search(it["title"]))
-    cutoff = (datetime.now(timezone.utc) - timedelta(hours=KEEP_HOURS)).isoformat()
-    items = sorted((i for i in old.values() if i["time"] >= cutoff),
-                   key=lambda i: i["time"], reverse=True)[:MAX_ITEMS]
+        it["breaking"] = bool((BREAKING if it["market"] in INVEST else BREAKING_GENERAL).search(it["title"]))
+    now = datetime.now(timezone.utc)
+    cutoff = (now - timedelta(hours=KEEP_HOURS)).isoformat()
+    cut_g = (now - timedelta(hours=GENERAL_HOURS)).isoformat()
+    newest = sorted(old.values(), key=lambda i: i["time"], reverse=True)
+    inv = [i for i in newest if i["market"] in INVEST and i["time"] >= cutoff][:MAX_ITEMS]
+    gen = [i for i in newest if i["market"] not in INVEST and i["time"] >= cut_g][:MAX_GENERAL]
+    for i in gen:
+        i["summary"] = i.get("summary", "")[:200]
+    items = sorted(inv + gen, key=lambda i: i["time"], reverse=True)
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps({
         "updated": datetime.now(timezone.utc).isoformat(),
