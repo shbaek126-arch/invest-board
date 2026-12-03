@@ -3,6 +3,7 @@
 docs/index.html (투자 뉴스 보드)이 이 파일을 읽어 보여줍니다.
 GitHub Actions가 10분마다 실행합니다.
 """
+import calendar
 import hashlib
 import html
 import json
@@ -96,6 +97,13 @@ def telegram(channel_id, name, market):
     return out
 
 
+def fix_future(when):
+    """한국 시간을 GMT로 잘못 적은 피드(연합인포맥스 등) 보정"""
+    if when > datetime.now(timezone.utc) + timedelta(minutes=10):
+        when -= timedelta(hours=9)
+    return when
+
+
 def rss(url, name, market):
     parsed = feedparser.parse(get(url).content)
     out = []
@@ -112,7 +120,7 @@ def rss(url, name, market):
         out.append({
             "id": "rss:" + hashlib.md5(link.encode()).hexdigest()[:16],
             "market": market, "source": name,
-            "time": datetime.fromtimestamp(time.mktime(t), timezone.utc).isoformat(),
+            "time": fix_future(datetime.fromtimestamp(calendar.timegm(t), timezone.utc)).isoformat(),
             "title": title,
             "summary": squash(summary)[:400], "url": link, "link": "",
         })
