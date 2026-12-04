@@ -904,7 +904,7 @@ function newsText(nb){const t=new Date(NB.updated);
 function briefTextClose(){const m=$("brmodal");if(m){m.hidden=true;document.body.style.overflow=""}}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")briefTextClose()});
 async function briefAudio(){if(!ANA.includes(cat)&&(!NB||Date.now()-new Date(NB.updated)>36e5))await loadNB();
-  if(cat==="advisor"&&!BRF)await loadBrief();const b=cat==="advisor"?advB(true):ANA.includes(cat)?BRF&&(BRF.tabs||{})[cat]:nbOf();if(!b||!b.audio)return false;
+  if(cat==="advisor"&&!BRF)await loadBrief();if(cat==="track"&&!WT)await loadWatch().catch(()=>{});const b=cat==="advisor"?advB(true):cat==="track"?WT&&WT.brief:ANA.includes(cat)?BRF&&(BRF.tabs||{})[cat]:nbOf();if(!b||!b.audio)return false;
   try{const k=b.audio+(b.date||"")+(b.time||"");if(!brUrl[k]){const r=await fetch(b.audio.includes("?")?b.audio:b.audio+"?t="+encodeURIComponent((b.date||"")+(b.time||"")),{cache:"no-cache"});if(!r.ok)return false;brUrl[k]=URL.createObjectURL(new Blob([await r.arrayBuffer()],{type:"audio/mpeg"}))}
     brAud=new Audio(brUrl[k]);brAud.playbackRate=brRate;brAud.onended=()=>briefStop();brOn=true;document.querySelectorAll("#brfgo,[data-brief]").forEach(x=>x.textContent="⏹ 멈춤");await brAud.play();return true}catch{briefStop();return false}}
 /* ---------- 음성 브리핑 ---------- */
@@ -1321,7 +1321,7 @@ function renderTrack(){const box=$("trk");$("cnt").textContent="";
   box.innerHTML=h}
 function wtXrp(){if(!WT){loadWatch();return""}const it=WT.items.find(x=>x.id==="XRP");if(!it)return"";
   return `<div class="wide wxrp"><h3 style="font-size:17px">🔭 XRP 감시 <small class="sm">추세 · 신호 · 급등락 이유 · 호재/악재 (1시간마다)</small></h3></div>${wtDetail(it,true)}<div class="wide"><button class="lnk" data-c="track">🔭 종목 감시 탭에서 전체 보기</button></div><div class="wide" style="border-top:2px solid var(--rule2);padding-top:6px"></div>`}
-function trackLines(){if(!WT)return[];const L=["종목 감시 브리핑이에요."];
+function trackLines(){if(!WT)return[];if(WT.brief&&WT.brief.script)return WT.brief.script.split(/(?<=[.!?요])\s+/);const L=["종목 감시 브리핑이에요."];
   for(const x of WT.items.filter(i=>i.status==="current")){const t=x.trend||{};const sg=(x.signals||[]).filter(s=>s[0]);const b=x.bal&&x.bal.d7||[0,0];
     L.push(`${x.name.replace(/\(.*\)/,"")}, ${t.label||""}. 하루 ${x.chg["1d"]!=null?x.chg["1d"].toFixed(1)+"퍼센트":"-"}, 한 달 ${x.chg["20d"]!=null?x.chg["20d"].toFixed(1)+"퍼센트":"-"}.`);
     if(sg.length)L.push(sg.slice(0,2).map(s=>s[1]).join(" "));

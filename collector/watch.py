@@ -743,6 +743,63 @@ def apply_edit(cfg):
     return cfg
 
 
+RAW_AUDIO = "https://raw.githubusercontent.com/shbaek126-arch/invest-board/audio-track/track.mp3"
+VOICE = os.environ.get("BRIEF_VOICE") or "ko-KR-SunHiNeural"  # 다른 브리핑과 같은 선희 목소리
+
+
+def brief_script(items):
+    """종목 감시 음성 대본 (자연스러운 말투)"""
+    pc = lambda v: "보합" if v is None or abs(v) < 0.05 else f"{abs(v):.1f}퍼센트 {'올랐' if v > 0 else '내렸'}"
+    L = ["종목 감시 브리핑이에요."]
+    for x in [i for i in items if i.get("status") == "current"]:
+        nm = re.sub(r"\s*\(.*\)", "", x["name"])
+        last = nm[-1]
+        nm += "은" if "가" <= last <= "힣" and (ord(last) - 0xAC00) % 28 else "는"
+        ch = x.get("chg") or {}
+        d1, m1 = ch.get("1d"), ch.get("20d")
+        t = (x.get("trend") or {}).get("label") or ""
+        line = f"{nm} 하루 동안 {pc(d1)}고" if d1 is not None and abs(d1) >= 0.05 else f"{nm} 하루 동안 큰 변화가 없었고"
+        line += f", 한 달로 보면 {pc(m1)}어요." if m1 is not None and abs(m1) >= 0.05 else ", 한 달로 보면 거의 제자리예요."
+        if t:
+            line += f" 흐름은 {t}예요."
+        L.append(line)
+        sg = []
+        for z in x.get("signals") or []:
+            if not z or not z[0] or "호재 기사" in z[1]:
+                continue
+            t2 = z[1].split(" (")[0] if "공시:" in z[1] else z[1]
+            t2 = re.sub(r"\s*아래 [^.]*\.?$", "", t2).replace("공시:", "공시,").strip()
+            sg.append(t2 if t2.endswith((".", "요", "다")) else t2 + ".")
+        if sg:
+            L.append(" ".join(sg[:2]))
+        b = (x.get("bal") or {}).get("d7") or [0, 0]
+        if b[0] or b[1]:
+            L.append(f"최근 일주일 호재 기사는 {b[0]}건, 악재 기사는 {b[1]}건이에요.")
+    return " ".join(L)
+
+
+def brief_audio(text):
+    """선희 목소리 mp3 -> /tmp/track-audio/track.mp3 (watch.yml이 audio-track 브랜치에 덮어쓴다)"""
+    try:
+        import asyncio
+        import edge_tts
+    except Exception:  # noqa: BLE001
+        return None
+    out = Path("/tmp/track-audio")
+    out.mkdir(parents=True, exist_ok=True)
+    t = text.replace("%", "퍼센트").replace("·", ", ").replace("→", "에서 ").replace("~", "에서 ")
+    t = re.sub(r"\$\s?([\d.,]+)", r"\1 달러", t)
+    t = re.sub(r"(\d{1,2})/(\d{1,2})", lambda m: f"{int(m[1])}월 {int(m[2])}일", t)
+    t = re.sub(r"-(\d)", r"마이너스 \1", t)
+    t = re.sub(r"[()\[\]]", " ", t)
+    try:
+        asyncio.run(edge_tts.Communicate(t, VOICE, rate="+6%").save(str(out / "track.mp3")))
+        return RAW_AUDIO
+    except Exception as e:  # noqa: BLE001
+        print("[실패] 음성", e, file=sys.stderr)
+        return None
+
+
 def main():
     cfg = apply_edit(json.loads((D / "watch_list.json").read_text(encoding="utf-8")))
     try:
@@ -761,7 +818,10 @@ def main():
     keep = {it["id"] for s in ("current", "past") for it in cfg.get(s, [])}
     cache = {k: v for k, v in cache.items() if k in keep}
     CACHE.write_text(json.dumps(cache, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    OUT.write_text(json.dumps({"updated": NOW.isoformat(timespec="seconds"), "start": cfg.get("start", ""), "items": items}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    script = brief_script(items)
+    kst = NOW.astimezone(timezone(timedelta(hours=9)))
+    brief = {"script": script, "date": kst.strftime("%Y-%m-%d"), "time": kst.strftime("%H:%M"), "audio": brief_audio(script)}
+    OUT.write_text(json.dumps({"updated": NOW.isoformat(timespec="seconds"), "start": cfg.get("start", ""), "items": items, "brief": brief}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("저장", len(items))
 
 

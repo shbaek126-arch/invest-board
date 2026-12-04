@@ -27,14 +27,18 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r requirements.txt
+      - run: pip install -r requirements.txt edge-tts
       - name: 받고 저장
         env:
           WATCH_LIST: ${{ inputs.list }}
+          BRIEF_VOICE: ${{ vars.BRIEF_VOICE || 'ko-KR-SunHiNeural' }}
         run: |
           git config user.name "news-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python -u collector/watch.py
+          if [ -f /tmp/track-audio/track.mp3 ]; then
+            (cd /tmp/track-audio && git init -q -b audio-track && git add -A && git -c user.name=news-bot -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -q -m "종목 감시 음성" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" audio-track) || echo "음성 올리기 실패"
+          fi
           mkdir -p /tmp/wt && cp docs/watch.json docs/watch_list.json data/watch_cache.json /tmp/wt/ || exit 0
           for i in 1 2 3; do
             git fetch -q origin main && git reset -q --hard origin/main
