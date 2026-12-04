@@ -245,6 +245,7 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .tbadge{display:inline-block;font-size:12px;font-weight:700;color:var(--tc);border:1px solid var(--tc);border-radius:3px;padding:1px 7px;align-self:flex-start;vertical-align:2px}
 .wdh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:6px}.wdh h3{margin:0;font-size:19px}.wdh>span{font-size:17px;font-weight:700}
 .wsig{list-style:none;margin:0;padding:0}.wsig li{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--rule);font-size:14px;line-height:1.5}
+.wwhy{margin:3px 0 0;font-size:12px;line-height:1.55;color:var(--mute)}.wwhy b{color:var(--ink);font-weight:600;margin-right:4px}.wwhy q{color:var(--ink);quotes:"‘" "’"}
 .wsig li i{font-style:normal;font-size:11px;font-weight:700;padding:1px 6px;border-radius:3px;border:1px solid currentColor;flex:0 0 auto;margin-top:2px}.wsig li.g i{color:var(--up)}.wsig li.b i{color:var(--down)}.wsig li.n i{color:var(--mute)}
 .wlink{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .wmv{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}.wmv>div{border:1px solid var(--rule2);border-left:3px solid var(--up);border-radius:3px;padding:8px 10px}.wmv>div.b{border-left-color:var(--down)}
@@ -1305,12 +1306,22 @@ function wtSig(it){const S=it.signals||[];if(!S.length)return '<p class="note">�
 function wtMoves(it,n){const M=(it.moves||[]).slice(0,n||8);if(!M.length)return '<p class="note">최근 6개월 동안 평소보다 크게 오르내린 날이 없어요.</p>';
   return `<div class="wmv">${M.map(m=>`<div class="${m.r>0?"g":"b"}"><div class="wmh"><b class="mono">${wday(m.d)}</b><em class="mono">${m.r>0?"▲ 급등 ":"▼ 급락 "}${wpc(m.r)}</em><small class="mono">${wpx(it,m.px)}${m.vr?` · 거래량 ${m.vr}배`:""}${m.bm!=null?` · ${it.bench==="BTC"?"비트코인":it.bench===".IXIC"?"나스닥":it.bench==="KOSDAQ"?"코스닥":"코스피"} ${wpc(m.bm)}`:""}</small></div>
     <ul>${m.why.map(w=>`<li>${esc(w)}</li>`).join("")}</ul>${m.disc.length||m.news.length?`<details><summary>그날 공시·기사 ${m.disc.length+m.news.length}건</summary>${m.disc.map(x=>`<a href="${esc(x.u)}" target="_blank" rel="noopener">📄 ${esc(x.t)}</a>`).join("")}${m.news.map(x=>`<a href="${esc(x.u)}" target="_blank" rel="noopener"><i class="${x.sent>0?"up":x.sent<0?"down":""}">${x.sent>0?"호재":x.sent<0?"악재":"중립"}</i> ${esc(x.t)} <small>${esc(x.s)}</small></a>`).join("")}</details>`:""}</div>`).join("")}</div>`}
+const WHY={"기술이전·계약":"계약이 맺어지면 앞으로 들어올 돈(계약금·로열티·매출)이 생겨요.","허가·승인":"허가를 받아야 제품을 팔 수 있어서, 매출로 가는 큰 문턱을 넘은 거예요.",
+  "임상 성과":"신약은 임상을 통과할수록 성공 확률과 회사 가치가 올라가요.","실적 개선":"돈을 더 잘 벌면 회사 가치가 올라가 주가에 좋게 작용하는 경우가 많아요.",
+  "목표가 상향·추천":"증권사가 더 높은 가격을 제시하면 사려는 사람이 늘어나는 경우가 많아요.","주주 환원·내부자 매수":"회사나 임원이 자기 주식을 사면 '지금 싸다'는 신호로 받아들여져요.",
+  "성장·확장":"상·특허·마일스톤 같은 성과는 회사 실력과 신뢰를 보여 줘요.","매수세·강세":"사려는 돈이 몰리고 있다는 뜻이라 흐름이 좋다는 신호예요.",
+  "증자·희석":"주식 수가 늘어나면 한 주의 몫이 작아져서(희석) 주가에 부담이 돼요.","임상·허가 차질":"임상·허가가 막히면 제품 출시가 늦어지거나 어려워져요.",
+  "실적 부진":"돈을 덜 벌거나 손실이 나면 회사 가치가 낮게 평가돼요.","목표가 하향":"증권사가 기대를 낮추면 파는 사람이 늘어나는 경우가 많아요.",
+  "소송·규제·사고":"소송·처벌·거래 정지는 돈이 나가거나 신뢰가 떨어지는 일이에요.","매도세·약세":"파는 돈이 더 많다는 뜻이라 흐름이 약하다는 신호예요.",
+  "불확실성":"취소·지연·우려 같은 말은 앞날이 흐려졌다는 뜻이라 투자자가 조심하게 돼요."};
+function wtWhy(x){const g=(x.g||[]).map(v=>[1,...String(v).split("|")]),b=(x.b||[]).map(v=>[-1,...String(v).split("|")]);const A=x.sent>0?g:x.sent<0?b:g.concat(b);if(!A.length)return x.sent?`<p class="wwhy"><b>${x.sent>0?"왜 호재?":"왜 악재?"}</b> 제목에 ${x.sent>0?"승인·급등 같은 좋은 결과":"실패·급락·폭락 같은 나쁜 결과"}를 바로 말하는 낱말이 있어요.</p>`:"";
+  return `<p class="wwhy"><b>${x.sent>0?"왜 호재?":x.sent<0?"왜 악재?":"엇갈림"}</b> ${A.map(([lv,n,w])=>`${w?`<q>${esc(w)}</q> → `:""}<span class="${lv>0?"up":"down"}">${esc(n)}</span>${WHY[n]?": "+esc(WHY[n]):""}`).join(" / ")}</p>`}
 function wtNewsList(it,n){const N=(it.news||[]).filter(x=>wtNews==="all"||(wtNews==="g"?x.sent>0:x.sent<0)).slice(0,n||20);
   const b7=it.bal&&it.bal.d7||[0,0,0],b30=it.bal&&it.bal.d30||[0,0,0];
   const bar=(b)=>{const t=Math.max(1,b[2]);return `<div class="udbar" style="height:7px"><b style="width:${b[0]/t*100}%"></b><s style="width:${b[1]/t*100}%"></s></div>`};
   return `<div class="two"><div><small class="sm">최근 7일 · 기사 ${b7[2]}건 · <span class="up">호재 ${b7[0]}</span> · <span class="down">악재 ${b7[1]}</span></small>${bar(b7)}</div><div><small class="sm">최근 30일 · 기사 ${b30[2]}건 · <span class="up">호재 ${b30[0]}</span> · <span class="down">악재 ${b30[1]}</span></small>${bar(b30)}</div></div>
-    <div class="wctl" style="margin-top:6px"><span class="seg2">${[["all","전체"],["g","호재만"],["b","악재만"]].map(([k,l])=>`<button data-wtn="${k}" aria-pressed="${wtNews===k}">${l}</button>`).join("")}</span></div>
-    <ul class="wnews">${N.map(x=>`<li><i class="${x.sent>0?"up":x.sent<0?"down":""}">${x.sent>0?"호재":x.sent<0?"악재":"중립"}</i><div><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a><small>${esc(x.s)} · ${tAgo(x.time)}${(x.g||[]).length||(x.b||[]).length?` · 근거: ${[...(x.g||[]),...(x.b||[])].map(esc).join(", ")}`:""}</small></div></li>`).join("")||'<li class="note">해당하는 기사가 없어요.</li>'}</ul>`}
+    <div class="wctl" style="margin-top:6px"><span class="seg2">${[["all","전체"],["g","호재만"],["b","악재만"]].map(([k,l])=>`<button data-wtn="${k}" aria-pressed="${wtNews===k}">${l}</button>`).join("")}</span><small class="sm" style="margin-left:8px">호재·악재는 기사 제목의 낱말로 나눈 거라 틀릴 수 있어요.</small></div>
+    <ul class="wnews">${N.map(x=>`<li><i class="${x.sent>0?"up":x.sent<0?"down":""}">${x.sent>0?"호재":x.sent<0?"악재":"중립"}</i><div><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a><small>${esc(x.s)} · ${tAgo(x.time)}</small>${wtWhy(x)}</div></li>`).join("")||'<li class="note">해당하는 기사가 없어요.</li>'}</ul>`}
 function wtDisc(it){const X=(it.disc||[]).slice(0,15);if(!X.length)return"";
   return `<div class="wide"><h3>${it.type==="us"?"SEC 공시":"공시 (DART)"} <small class="sm">빨강 = 좋은 쪽 · 파랑 = 주의 · 회색 = 참고</small></h3><ul class="wnews">${X.map(x=>`<li><i class="${x.lv>0?"up":x.lv<0?"down":""}">${x.lv>0?"좋음":x.lv<0?"주의":x.key?"중요":"참고"}</i><div><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a><small>${esc(x.d)}${x.who&&x.who!==it.name&&x.who!=="SEC"?" · "+esc(x.who):""}</small></div></li>`).join("")}</ul></div>`}
 function wtFlows(it){const F=it.flows||[];if(!F.length)return"";const sum=(k,n)=>F.slice(-n).reduce((a,x)=>a+(x[k]||0),0);

@@ -63,8 +63,9 @@ BAD_RX = [(n, re.compile(r, re.I)) for n, r in BAD]
 
 
 def sentiment(text):
-    g = [n for n, rx in GOOD_RX if rx.search(text)]
-    b = [n for n, rx in BAD_RX if rx.search(text)]
+    # "분류|기사에서 찾은 낱말" 모양으로 남겨, 화면에서 왜 호재·악재인지 보여 준다
+    g = [n + "|" + m.group(0).strip()[:20] for n, rx in GOOD_RX for m in [rx.search(text)] if m]
+    b = [n + "|" + m.group(0).strip()[:20] for n, rx in BAD_RX for m in [rx.search(text)] if m]
     # 결과를 직접 말하는 낱말(실패·급락 등)이 '임상' 같은 중립 낱말보다 세다
     s = len(g) - len(b)
     if re.search(r"(실패|중단|폭락|급락|하한가|상장\s?폐지|bankrupt|plunge|crash)", text, re.I):
