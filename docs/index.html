@@ -507,7 +507,7 @@ async function loadNews(){
 /* ---------- 기간 선택 (주·월·년 누적) ---------- */
 const PERS_T=[["d","오늘"],["1주","1주"],["1개월","1개월"],["3개월","3개월"],["6개월","6개월"],["1년","1년"]];
 let per=store.get("per",{});const PER_DEF={money:"1개월"};const perGet=t=>per[t]||PER_DEF[t]||"d";
-function perBar(tab,list,note){return `<div class="perbar"><b>기간</b><span class="seg2">${list.map(([k,l])=>`<button data-per="${tab}:${k}" aria-pressed="${perGet(tab)===k}">${l}</button>`).join("")}</span>${note?`<small>${note}</small>`:""}<span class="brbtns"><button class="brfin" data-brief type="button">${brOn?"⏹ 멈춤":"🔊 브리핑 듣기"}</button><button class="brfin brtxt" data-brtxt type="button">📄 브리핑 내용</button></span></div>`}
+function perBar(tab,list,note){return `<div class="perbar"><b>기간</b><span class="seg2">${list.map(([k,l])=>`<button data-per="${tab}:${k}" aria-pressed="${perGet(tab)===k}">${l}</button>`).join("")}</span>${note?`<small>${note}</small>`:""}</div>`}
 let perf=null,perfLoading=false;async function loadPerf(){if(perfLoading)return;perfLoading=true;try{perf=await getJSON("theme_perf.json?t="+Date.now())}catch{}perfLoading=false;if(cat==="theme"&&perf)renderThemes()}
 function lineChart(series,labels,h=150){const W=640,H=h,pad=4;const vals=series.flatMap(s=>s.v.filter(x=>x!=null));if(!vals.length)return"";
   let mn=Math.min(0,...vals),mx=Math.max(0,...vals);if(mx===mn)mx=mn+1;const n=Math.max(...series.map(s=>s.v.length));
@@ -644,7 +644,7 @@ function renderBrief(){const box=$("brief");if(box.hidden)return;
   const li=(a,cls)=>a&&a.length?`<ul class="brl ${cls||""}">${a.map(x=>typeof x==="string"?`<li>${esc(x)}</li>`:`<li><b>${esc(x.name)}</b> ${esc(x.why)}</li>`).join("")}</ul>`:'<p class="note">없음</p>';
   const hist=BRH?Object.keys(BRH.days).sort().reverse().filter(d=>BRH.days[d][cat]&&d!==b.date).slice(0,7):[];
   box.innerHTML=`<div class="brhd"><button class="brtog" data-brtog>${open?"▾":"▸"} 🧭 흐름 브리핑</button><span class="brmood ${MOOD[b.mood]||""}">${esc(b.mood||"")}</span>
-    <small>${esc(b.date||"")} ${esc(b.time||"")} · ${b.ai?"AI 분석":"수치 요약"}</small><span class="brbtns"><button class="brfin" data-brief type="button">${brOn?"⏹ 멈춤":"🔊 브리핑 듣기"}</button><button class="brfin brtxt" data-brtxt type="button">📄 브리핑 내용</button></span></div>
+    <small>${esc(b.date||"")} ${esc(b.time||"")} · ${b.ai?"AI 분석":"수치 요약"}</small></div>
     <h3 class="brti">${esc(b.title||"")}</h3>
     ${open?`<p class="brsum">${esc(b.summary||"")}</p>
     ${ps.length?`<div class="brper">${ps.map(x=>`<button data-brper="${esc(x)}" aria-pressed="${x===sel}">${esc(x)}</button>`).join("")}</div><p class="brpt">${esc(pt?pt.text:"")}</p>`:""}
