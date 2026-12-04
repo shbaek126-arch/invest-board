@@ -275,6 +275,10 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
 .brmf{display:flex;gap:8px;justify-content:flex-end;padding:10px 14px;border-top:1px solid var(--rule2)}.brmf .brfin{margin:0;font:inherit;font-size:12px;padding:4px 12px;border:1px solid var(--gold,#d9b25a);border-radius:12px;background:transparent;color:var(--gold,#d9b25a);cursor:pointer}
 .brf[hidden]{display:none}.sheet header .filters{flex:1 1 auto}.frow.fana{flex-wrap:wrap}.frow.fana>.brf{margin-left:auto;align-self:center;flex:0 0 auto;width:auto;padding-top:0;font-weight:400;font-size:inherit;color:inherit}.brf button{white-space:nowrap;flex:0 0 auto}@media (max-width:700px){.frow.fana .brf{margin-left:38px}}
 .brmb h4.brsrc{margin:14px 0 4px;font-size:13px}.brmb ol.brsrc{margin:0 0 8px;padding-left:20px;font-size:13px;line-height:1.6}.brmb ol.brsrc a{color:inherit}.brmb ol.brsrc small{color:var(--mute)}
+.advc{border-left-color:var(--teal,#3fb6b2)}.advt{color:var(--gold,#d9b25a)}.advnav{margin-left:auto;display:flex;gap:4px}.advnav button,.advlink{font:inherit;font-size:12px;padding:2px 8px;border:1px solid var(--rule2);background:transparent;color:inherit;cursor:pointer}
+.advlink{border:0;padding:2px 0;text-align:left}.advh{margin:14px 0 6px;font-size:13px}
+.advf{width:100%;border-collapse:collapse;font-size:13px}.advf th,.advf td{border-bottom:1px solid var(--rule2);padding:6px;text-align:left;vertical-align:top}.advf th{color:var(--mute);font-weight:400}.advf td:last-child{white-space:nowrap}
+.advscore{font-size:13px;margin:8px 0}.brl small{color:var(--mute)}
 </style>
 </head>
 <body>
@@ -299,7 +303,7 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
     <div class="scroll" id="newsgrid"><table>
       <thead><tr><th>시각</th><th>분류</th><th>헤드라인 · 요약</th><th class="s">출처</th></tr></thead>
       <tbody id="news"></tbody>
-    </table><div class="brcard" id="brief" hidden></div><div class="ins" id="ins" hidden></div><div class="ind" id="ind" hidden></div><div class="mny" id="mny" hidden></div><div class="mny thm" id="thm" hidden></div><div class="mny xrpv" id="xrpv" hidden></div></div>
+    </table><div class="brcard" id="brief" hidden></div><div class="ins" id="ins" hidden></div><div class="ind" id="ind" hidden></div><div class="mny" id="mny" hidden></div><div class="mny thm" id="thm" hidden></div><div class="mny xrpv" id="xrpv" hidden></div><div class="adv" id="adv" hidden></div></div>
   </section>
 </main>
 <script>
@@ -320,7 +324,7 @@ const NEWSCAT_REV={kr:"국내주식",us:"미국주식",coin:"가상자산"};
 const LEGACY={"국장":"국내주식","미장":"미국주식","코인":"가상자산"};
 const CATS=[["all","전체","투자"],["breaking","⚡ 속보","투자"],["국내주식","국내주식","투자"],["미국주식","미국주식","투자"],["가상자산","가상자산","투자"],["watch","★ 관심종목","투자"],
   ["gen","일반 전체","일반"],["경제","경제","일반"],["부동산","부동산","일반"],["정치","정치","일반"],["사회","사회","일반"],["국제","국제","일반"],["IT·과학","IT·과학","일반"],["문화·생활","문화·생활","일반"],["every","투자+일반 모두","일반"],
-  ["insight","📊 인사이트","분석"],["industry","🏭 산업 흐름","분석"],["money","🏦 기관·수급","분석"],["theme","🧩 국내 테마","분석"],["xrp","💠 XRP 추적","분석"]];
+  ["advisor","🧑‍💼 비서 노트","분석"],["insight","📊 인사이트","분석"],["industry","🏭 산업 흐름","분석"],["money","🏦 기관·수급","분석"],["theme","🧩 국내 테마","분석"],["xrp","💠 XRP 추적","분석"]];
 const INVEST=["국내주식","미국주식","가상자산"],GENCLS={"경제":"g1","부동산":"g2","정치":"g3","사회":"g4","국제":"g5","IT·과학":"g6","문화·생활":"g7"};
 const tagCls=m=>NEWSCAT[m]?"k-"+NEWSCAT[m]:GENCLS[m]?"k-"+GENCLS[m]:"k-idx";
 const DEFAULT_WATCH=["coin:KRW-BTC","coin:KRW-ETH","coin:KRW-XRP","coin:KRW-SOL","coin:KRW-DOGE","coin:KRW-USDT","coin:KRW-XLM","cg:hyperliquid"];
@@ -413,9 +417,9 @@ function renderNews(){
   const counts={all:0,gen:0,every:items.length,watch:0};const hitsById=new Map();
   for(const it of items){const m=mkt(it);counts[m]=(counts[m]||0)+1;counts[INVEST.includes(m)?"all":"gen"]++;if(it.breaking)counts.breaking=(counts.breaking||0)+1;const h=watchHits(it);if(h.length){hitsById.set(it.id,h);counts.watch++}}
   $("filters").innerHTML=["투자","일반","분석"].map(g=>`<div class="frow"><span>${g}</span><div>${CATS.filter(c=>c[2]===g).map(([k,l])=>`<button aria-pressed="${k===cat}" data-c="${k}">${l}${g==="분석"?"":`<i>${counts[k]||0}</i>`}</button>`).join("")}</div></div>`).join("");
-  const isIns=cat==="insight",isInd=cat==="industry",isM=cat==="money",isT=cat==="theme",isX=cat==="xrp";$("xrpv").hidden=!isX;$("ins").hidden=!isIns;$("ind").hidden=!isInd;$("mny").hidden=!isM;$("thm").hidden=!isT;$("newsgrid").querySelector("table").hidden=isIns||isInd||isM||isT||isX;
-  BRFN.hidden=false;$("filters").lastElementChild.classList.add("fana");$("filters").lastElementChild.appendChild(BRFN);if(!(isIns||isInd||isM||isT||isX)&&!NB)loadNB();$("brief").hidden=!(isIns||isInd||isM||isT||isX);if(!$("brief").hidden)renderBrief();try{const bk=cat+":"+msub+":"+JSON.stringify(per)+tgrp;if(window._brCat!==bk){briefStop();window._brCat=bk}}catch{}
-  if(isIns){renderInsights();return}if(isInd){renderIndustry();return}if(isM){renderMoney();if(!flows)loadMoney();return}if(isT){renderThemes();if(!themes)loadThemes();return}if(isX){renderXrp();return}
+  const isIns=cat==="insight",isInd=cat==="industry",isM=cat==="money",isT=cat==="theme",isX=cat==="xrp",isA=cat==="advisor";$("adv").hidden=!isA;$("xrpv").hidden=!isX;$("ins").hidden=!isIns;$("ind").hidden=!isInd;$("mny").hidden=!isM;$("thm").hidden=!isT;$("newsgrid").querySelector("table").hidden=isIns||isInd||isM||isT||isX||isA;
+  BRFN.hidden=false;$("filters").lastElementChild.classList.add("fana");$("filters").lastElementChild.appendChild(BRFN);if(!(isIns||isInd||isM||isT||isX||isA)&&!NB)loadNB();$("brief").hidden=!(isIns||isInd||isM||isT||isX);if(!$("brief").hidden)renderBrief();try{const bk=cat+":"+msub+":"+JSON.stringify(per)+tgrp;if(window._brCat!==bk){briefStop();window._brCat=bk}}catch{}
+  if(isIns){renderInsights();return}if(isInd){renderIndustry();return}if(isM){renderMoney();if(!flows)loadMoney();return}if(isT){renderThemes();if(!themes)loadThemes();return}if(isX){renderXrp();return}if(isA){renderAdvisor();return}
   const list=items.filter(it=>{const text=it.title+" "+(it.summary||"");
     if(cat==="watch"){if(!hitsById.has(it.id))return false}else if(cat==="breaking"){if(!it.breaking)return false}else if(cat==="all"){if(!INVEST.includes(mkt(it)))return false}else if(cat==="gen"){if(INVEST.includes(mkt(it)))return false}else if(cat!=="every"&&mkt(it)!==cat)return false;
     if(pickW&&!((pickW[0]&&pickW[0].test(text))||(pickW[1]&&pickW[1].test(text))))return false;
@@ -605,6 +609,28 @@ function renderIndustry(){
 
 
 
+
+/* ---------- 비서 노트 ---------- */
+let ADV=null,advIdx=0;
+async function loadAdv(){try{ADV=await getJSON("advisor.json?t="+Date.now())}catch{ADV={notes:[]}}if(cat==="advisor")renderAdvisor()}
+const advNote=()=>ADV&&(ADV.notes||[])[advIdx];
+function advB(aud){const n=advNote();if(!n)return null;const a=BRF&&BRF.advisor;
+  return {title:n.headline,script:n.script,date:n.date,time:(n.written||"").slice(11,16),ai:true,audio:aud&&a&&a.for===n.written?a.audio:null}}
+const VERD={"맞음":"up","빗나감":"down","엇갈림":"","진행 중":""};
+function renderAdvisor(){const box=$("adv");
+  if(!ADV){box.innerHTML='<p class="note">비서 노트를 불러오는 중이에요.</p>';loadAdv();return}
+  const ns=ADV.notes||[];if(!ns.length){box.innerHTML='<p class="note">아직 비서 노트가 없어요. 매일 장 마감 뒤에 써 둘게요.</p>';return}
+  const n=ns[advIdx]||ns[0];const ul=a=>a&&a.length?`<ul class="brl">${a.map(x=>typeof x==="string"?`<li>${esc(x)}</li>`:`<li><b>${esc(x.name||x.title||"")}</b> ${esc(x.why||"")}${x.check?`<br><small>확인 방법: ${esc(x.check)}</small>`:""}</li>`).join("")}</ul>`:'<p class="note">없음</p>';
+  const tally={};for(const x of ns)for(const f of x.followup||[])tally[f.verdict]=(tally[f.verdict]||0)+1;const tk=Object.keys(tally);
+  box.innerHTML=`<div class="brcard advc"><div class="brhd"><b class="advt">🧑‍💼 비서 노트</b><span class="brmood ${MOOD[n.mood]||""}">${esc(n.mood||"")}</span><small>${esc(n.date||"")} ${esc((n.written||"").slice(11,16))} 작성</small>
+      <span class="advnav">${advIdx<ns.length-1?`<button data-advi="${advIdx+1}">◂ 이전 노트</button>`:""}${advIdx>0?`<button data-advi="${advIdx-1}">다음 노트 ▸</button>`:""}</span></div>
+    <h3 class="brti">${esc(n.headline||"")}</h3><p class="brsum">${esc(n.summary||"")}</p>
+    <div class="brgrid"><div><h4>📌 이번에 지켜볼 것</h4>${ul(n.focus)}</div><div><h4>✅ 해 볼 일</h4>${ul(n.todo)}</div>
+    <div><h4>⚠ 조심할 점</h4>${ul(n.caution)}</div><div><h4>🗺 긴 흐름 메모</h4>${n.long?`<p>${esc(n.long)}</p>`:'<p class="note">노트가 쌓이면 몇 주, 몇 달 흐름을 여기에 정리해요.</p>'}</div></div>
+    <h4 class="advh">🔁 지난 조언 점검</h4>${n.followup&&n.followup.length?`<table class="advf"><tr><th>지난번에 말한 것</th><th>지금 보니</th><th>판정</th></tr>${n.followup.map(f=>`<tr><td>${esc(f.was||"")}</td><td>${esc(f.now||"")}</td><td><span class="brmood ${VERD[f.verdict]||""}">${esc(f.verdict||"")}</span></td></tr>`).join("")}</table>`:'<p class="note">첫 노트라 점검할 지난 조언이 아직 없어요. 다음 노트부터 지난번 말이 맞았는지 스스로 채점해요.</p>'}
+    ${tk.length?`<p class="advscore">비서 성적표 (지금까지): ${tk.map(k=>`${esc(k)} ${tally[k]}`).join(" · ")}</p>`:""}
+    <details class="brhist"${ns.length>1?"":" hidden"}><summary>지난 노트 ${ns.length-1}개</summary><ul>${ns.map((x,i)=>i===advIdx?"":`<li><button class="advlink" data-advi="${i}"><small>${esc(x.date||"")}</small> <b>${esc(x.headline||"")}</b></button></li>`).join("")}</ul></details>
+    <p class="note">${esc(ADV.disclaimer||"인베스트 보드에 쌓인 지표·뉴스·증권사 리포트를 읽고 비서로서 정리한 참고 의견이에요. 자격을 갖춘 투자 자문은 아니고, 사고파는 결정은 직접 판단해 주세요.")}</p></div>`}
 /* ---------- 흐름 브리핑 카드 ---------- */
 let BRF=null,BRH=null,brPer=null,brAud=null,brUrl={};
 const MOOD={"긍정":"up","다소 긍정":"up","부정":"down","다소 부정":"down","혼조":""};
@@ -627,14 +653,14 @@ function renderBrief(){const box=$("brief");if(box.hidden)return;
     ${hist.length?`<details class="brhist"><summary>지난 브리핑 ${hist.length}개</summary><ul>${hist.map(d=>{const h=BRH.days[d][cat];return `<li><small>${d.slice(5)}</small> <span class="brmood ${MOOD[h.mood]||""}">${esc(h.mood||"")}</span> <b>${esc(h.title||"")}</b><p>${esc(h.summary||"")}</p></li>`}).join("")}</ul></details>`:""}
     ${b.ai?"":'<p class="note">지금은 숫자만 정리한 요약이에요. AI 분석을 켜면 흐름 해석, 관심 분야, 아직 이른 분야가 채워져요.</p>'}
     <p class="note">자료: 이 탭의 지표·뉴스와 증권사 리포트(네이버 증권 리서치). 참고용이에요.</p>`:""}`}
-const BRFN=document.getElementById("brf");const ANA=["insight","industry","money","theme","xrp"];let NB=null;
+const BRFN=document.getElementById("brf");const ANA=["advisor","insight","industry","money","theme","xrp"];let NB=null;
 async function loadNB(){try{NB=await getJSON("news_brief.json?t="+Date.now())}catch{}}
 const nbOf=()=>!ANA.includes(cat)&&NB&&(NB.cats||{})[cat];
 function catItems(){return items.filter(it=>cat==="watch"?watchHits(it).length>0:cat==="breaking"?it.breaking:cat==="all"?INVEST.includes(mkt(it)):cat==="gen"?!INVEST.includes(mkt(it)):cat==="every"||mkt(it)===cat)}
-function briefText(){const nb=nbOf();if(nb)return newsText(nb);const b=ANA.includes(cat)&&BRF&&(BRF.tabs||{})[cat];const lines=b&&b.script?b.script.split(/(?<=[.!?요다])\s+/):briefLines();
+function briefText(){const nb=nbOf();if(nb)return newsText(nb);const b=cat==="advisor"?advB():ANA.includes(cat)&&BRF&&(BRF.tabs||{})[cat];const lines=b&&b.script?b.script.split(/(?<=[.!?요다])\s+/):briefLines();
   const title=b?b.title:ANA.includes(cat)?"브리핑":"뉴스 브리핑";const sub=b?`${b.date||""} ${b.time||""} · ${b.ai?"AI 분석":"수치 요약"}`:ANA.includes(cat)?"지금 화면 수치로 만든 브리핑":"지금 목록의 최신 기사 제목";
   let m=$("brmodal");if(!m){m=document.createElement("div");m.id="brmodal";m.className="brmodal";document.body.appendChild(m)}
-  m.innerHTML=`<div class="brbox" role="dialog" aria-modal="true" aria-label="브리핑 내용"><div class="brmh"><div><small>🧭 ${esc({insight:"인사이트",industry:"산업 흐름",money:"기관·수급",theme:"국내 테마",xrp:"XRP 추적"}[cat]||"")} 브리핑 · ${esc(sub)}</small><h3>${esc(title)}</h3></div><button class="brx" data-brclose type="button" aria-label="닫기">✕</button></div>
+  m.innerHTML=`<div class="brbox" role="dialog" aria-modal="true" aria-label="브리핑 내용"><div class="brmh"><div><small>🧭 ${esc({advisor:"비서 노트",insight:"인사이트",industry:"산업 흐름",money:"기관·수급",theme:"국내 테마",xrp:"XRP 추적"}[cat]||"")} 브리핑 · ${esc(sub)}</small><h3>${esc(title)}</h3></div><button class="brx" data-brclose type="button" aria-label="닫기">✕</button></div>
     <div class="brmb">${lines.reduce((g,l,i)=>(i%3?g[g.length-1].push(l):g.push([l]),g),[]).map(g=>`<p>${esc(g.join(" "))}</p>`).join("")}</div>
     <div class="brmf"><button class="brfin" data-brief type="button">${brOn?"⏹ 멈춤":"🔊 브리핑 듣기"}</button><button class="brfin" data-brclose type="button">닫기</button></div></div>`;
   m.hidden=false;document.body.style.overflow="hidden"}
@@ -649,7 +675,7 @@ function newsText(nb){const t=new Date(NB.updated);
 function briefTextClose(){const m=$("brmodal");if(m){m.hidden=true;document.body.style.overflow=""}}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")briefTextClose()});
 async function briefAudio(){if(!ANA.includes(cat)&&(!NB||Date.now()-new Date(NB.updated)>36e5))await loadNB();
-  const b=ANA.includes(cat)?BRF&&(BRF.tabs||{})[cat]:nbOf();if(!b||!b.audio)return false;
+  if(cat==="advisor"&&!BRF)await loadBrief();const b=cat==="advisor"?advB(true):ANA.includes(cat)?BRF&&(BRF.tabs||{})[cat]:nbOf();if(!b||!b.audio)return false;
   try{const k=b.audio+(b.date||"")+(b.time||"");if(!brUrl[k]){const r=await fetch(b.audio.includes("?")?b.audio:b.audio+"?t="+encodeURIComponent((b.date||"")+(b.time||"")),{cache:"no-cache"});if(!r.ok)return false;brUrl[k]=URL.createObjectURL(new Blob([await r.arrayBuffer()],{type:"audio/mpeg"}))}
     brAud=new Audio(brUrl[k]);brAud.playbackRate=brRate;brAud.onended=()=>briefStop();brOn=true;document.querySelectorAll("#brfgo,[data-brief]").forEach(x=>x.textContent="⏹ 멈춤");await brAud.play();return true}catch{briefStop();return false}}
 /* ---------- 음성 브리핑 ---------- */
@@ -710,6 +736,7 @@ function briefLines(){
       const gs=themes.groups.map(x=>[x.name,useP?perf.groups[x.name]?.r[pi]:x.avg]).filter(x=>x[1]!=null).sort((x,y)=>y[1]-x[1]);
       L.push(`분야별로 강한 곳은 ${gs.slice(0,3).map(x=>x[0]).join(", ")}. 약한 곳은 ${gs.slice(-2).map(x=>x[0]).join(", ")}.`)}}
   else if(cat==="xrp")return XBR;
+  else if(cat==="advisor"){const n=advNote();return n&&n.script?n.script.split(/(?<=[.!?])\s+/):[]}
   else if(!ANA.includes(cat)){const nb=nbOf();if(nb)return nb.lines;const xs=catItems().slice(0,5);
     return xs.length?[`${(CATS.find(c=>c[0]===cat)||[])[1]||""} 최신 기사 제목을 읽어 드릴게요.`.replace(/[⚡★]/g,""),...xs.map(x=>x.title.replace(/[\[\]【】"“”]/g," ")+".")]:[]}
   L.push("참고용 정보예요.");return L.filter(Boolean)}
@@ -1020,6 +1047,7 @@ document.addEventListener("click",e=>{
   const pb=e.target.closest("[data-per]");if(pb){const [t,k]=pb.dataset.per.split(":");per[t]=k;store.set("per",per);brPer=null;setTimeout(renderBrief);if(t==="theme")renderThemes();else if(t==="xrp")renderXrp();else renderNews();return}
   if(e.target.id==="brfgo"||e.target.closest("[data-brief]")){briefPlay();return}
   if(e.target.closest("[data-brtxt]")){briefText();return}
+  const av=e.target.closest("[data-advi]");if(av){advIdx=+av.dataset.advi;renderAdvisor();$("adv").scrollIntoView({block:"start"});return}
   if(e.target.closest("[data-brclose]")||e.target.id==="brmodal"){briefTextClose();return}
   if(e.target.closest("[data-brtog]")){store.set("bropen",!store.get("bropen",true));renderBrief();return}
   const bp=e.target.closest("[data-brper]");if(bp){brPer=bp.dataset.brper;renderBrief();return}
@@ -1061,7 +1089,7 @@ tick();setInterval(tick,1000);
   setInterval(()=>tickIdx().then(renderMkt),60000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden){tickRelay().then(renderMkt);tickIdx().then(renderMkt)}});
   setInterval(()=>tickGecko().then(renderMkt),60000);
-  setInterval(loadNews,60000);setInterval(()=>{if(!ANA.includes(cat))loadNB()},600000);setInterval(loadInsights,120000);setInterval(()=>{if(cat==="money")loadMoney()},300000);setInterval(()=>{if(cat==="theme")loadThemes()},300000);setInterval(()=>{if(cat==="xrp")loadXrp()},600000);
+  setInterval(loadNews,60000);setInterval(()=>{if(!ANA.includes(cat))loadNB()},600000);setInterval(loadInsights,120000);setInterval(()=>{if(cat==="advisor")loadAdv()},600000);setInterval(()=>{if(cat==="money")loadMoney()},300000);setInterval(()=>{if(cat==="theme")loadThemes()},300000);setInterval(()=>{if(cat==="xrp")loadXrp()},600000);
   setInterval(()=>{if(!RELAY)loadSnapshots().then(renderMkt)},120000);
 })();
 }

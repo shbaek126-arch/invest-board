@@ -428,10 +428,30 @@ def dump(folder):
     print("내보냄", f)
 
 
+def advisor_audio():
+    """비서 노트(docs/advisor.json)의 최신 대본을 음성으로. 이미 만든 노트면 건너뛴다."""
+    try:
+        A = load("advisor.json", {}) or {}
+        n = (A.get("notes") or [None])[0]
+        if not n or not n.get("script"):
+            return
+        cur = load("briefing.json", {}) or {}
+        if (cur.get("advisor") or {}).get("for") == n.get("written") and (AUD / "advisor.mp3").exists():
+            return
+        AUD.mkdir(exist_ok=True)
+        asyncio.run(tts(n["script"], AUD / "advisor.mp3"))
+        cur["advisor"] = {"for": n.get("written"), "audio": "audio/advisor.mp3"}
+        OUT.write_text(json.dumps(cur, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        print("비서 노트 음성 완료", n.get("date"))
+    except Exception as e:
+        print("비서 노트 음성 실패", e)
+
+
 def main():
     if "--dump" in sys.argv:
         dump(sys.argv[sys.argv.index("--dump") + 1])
         return
+    advisor_audio()
     only = [a for a in sys.argv[1:] if a in TABS]
     force = "--force" in sys.argv
     old = load("briefing.json", {}) or {}
@@ -483,7 +503,8 @@ def main():
         print(TABS[tab], "자료", size, "자", "→", res["title"])
     cut = day(400)
     hist["days"] = {d: v for d, v in hist["days"].items() if d >= cut}
-    OUT.write_text(json.dumps({"updated": NOW.isoformat(timespec="seconds"), "voice": VOICE, "tabs": tabs},
+    old = load("briefing.json", {}) or {}
+    OUT.write_text(json.dumps({"updated": NOW.isoformat(timespec="seconds"), "voice": VOICE, "tabs": tabs, "advisor": old.get("advisor")},
                               ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     HIST.write_text(json.dumps(hist, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     if tokens[0]:
