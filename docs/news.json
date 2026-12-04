@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-04T03:52:45.898877+00:00",
+"updated": "2026-12-04T03:56:25.905913+00:00",
 "sources": [
 {
 "source": "제이티의 주식뉴스",
@@ -245,7 +245,7 @@
 {
 "source": "블룸버그 크립토",
 "ok": true,
-"count": 28
+"count": 27
 },
 {
 "source": "로이터 크립토",
@@ -264,8 +264,8 @@
 },
 {
 "source": "동아일보 경제",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
 },
 {
 "source": "매일경제 부동산",
@@ -289,8 +289,8 @@
 },
 {
 "source": "동아일보 정치",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "HTTPSConnectionPool(host='rss.donga.com', port=443): Read timed out. (read timeout=20)"
 },
 {
 "source": "연합뉴스 사회",
@@ -299,8 +299,8 @@
 },
 {
 "source": "동아일보 사회",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
 },
 {
 "source": "연합뉴스 국제",
@@ -309,8 +309,8 @@
 },
 {
 "source": "동아일보 국제",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
 },
 {
 "source": "전자신문",
@@ -319,8 +319,8 @@
 },
 {
 "source": "동아일보 IT·과학",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "HTTPSConnectionPool(host='rss.donga.com', port=443): Read timed out. (read timeout=20)"
 },
 {
 "source": "연합뉴스 문화",
@@ -334,11 +334,23 @@
 },
 {
 "source": "동아일보 문화",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "HTTPSConnectionPool(host='rss.donga.com', port=443): Read timed out. (read timeout=20)"
 }
 ],
 "items": [
+{
+"id": "tg:coinnesskr/240439",
+"market": "가상자산",
+"source": "코인니스",
+"time": "2026-12-04T03:52:16+00:00",
+"title": "[블랙록 “하이퍼리퀴드 연매출, 이더리움의 3.6배”]",
+"summary": "하이퍼리퀴드(HYPE)의 지난 9월까지 12개월간 매출이 약 7억4800만달러로, 이더리움(ETH) 메인넷의 3.6배에 달했다고 비트코인닷컴뉴스가 블랙록 보고서를 인용해 전했다. 이는 이더리움, 솔라나(SOL), BNB스마트체인의 매출을 합한 것보다 많다. 하이퍼리퀴드는 거래 수수료를 주요 매출원으로 삼고 있으며, 지난 10월부터는 USDC 준비금 운용 수익의 일부도 받고 있다. 블랙록은 USDC 준비금 운용 수익 배분으로 하이퍼리퀴드의 연간 매출이 약 1억8700만달러 늘어날 것으로 추산했다.",
+"url": "https://t.me/coinnesskr/240439",
+"link": "https://coinness.com/news/1177954",
+"base": "가상자산",
+"breaking": false
+},
 {
 "id": "rss:e8ddd8b2ff1ccc17",
 "market": "가상자산",
@@ -373,6 +385,30 @@
 "url": "https://t.me/Trillion_labs/12848",
 "link": "",
 "base": "미국주식",
+"breaking": false
+},
+{
+"id": "rss:425807bfc3e6553f",
+"market": "사회",
+"source": "연합뉴스 사회",
+"time": "2026-12-04T03:50:29+00:00",
+"title": "서울 서초구 방배동 상가 건물에 불…21명 옥상 대피",
+"summary": "(서울=연합뉴스) 김채린 기자 = 4일 오전 11시께 서울 서초구 방배동 5층짜리 상가 건물에서 화재가 발생했다.",
+"url": "https://www.yna.co.kr/view/AKR20261204085600004",
+"link": "",
+"base": "사회",
+"breaking": false
+},
+{
+"id": "rss:2ffd1f20b91e5f9a",
+"market": "사회",
+"source": "연합뉴스 사회",
+"time": "2026-12-04T03:48:50+00:00",
+"title": "고속도로서 달리던 소방차에 불…인명 피해 없어",
+"summary": "(정읍=연합뉴스) 김문경 기자 = 4일 오전 10시 20분께 전북 정읍시 감곡면 호남고속도로 상행선 148㎞ 지점에서 달리던 소방차에 불이 나 ...",
+"url": "https://www.yna.co.kr/view/AKR20261204085300055",
+"link": "",
+"base": "사회",
 "breaking": false
 },
 {
@@ -3005,14 +3041,14 @@
 },
 {
 "id": "rss:1a5e5bca8cba3e0a",
-"market": "사회",
-"source": "연합뉴스 사회",
+"market": "정치",
+"source": "연합뉴스 정치",
 "time": "2026-12-04T02:16:16+00:00",
 "title": "6·3 지선 당선자 138명 포함 1천947명 선거법 위반 기소",
 "summary": "(서울=연합뉴스) 황재하 한지은 기자 = 6·3 전국동시지방선거 당선자 가운데 138명이 선거사범으로 재판에 넘겨져 지위가 위태롭게 됐다.",
 "url": "https://www.yna.co.kr/view/AKR20261204063851004",
 "link": "",
-"base": "사회",
+"base": "정치",
 "breaking": false
 },
 {
@@ -7247,6 +7283,18 @@
 "title": "AI DC 기대감에 보안 훈풍까지…삼성SDS, 9거래일째 ‘질주’ [코주부]",
 "summary": "AI DC 기대감에 보안 훈풍까지…삼성SDS, 9거래일째 ‘질주’ [코주부] 서울경제",
 "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE1MVHFHWFNhRmVzSElEZXp5enFSYlJhUkJ0ZmthRHBpOUh4THFBLUdORmVTdXR0OFQ2Z2F3ZlVacmFPR0pOVEZIYlRTZjE4SFphdGfSAVNBVV95cUxNVjh5TTVHMVo4d2JWaXZxOWVpNUJBVEZKeWpqS2ozZWFUTGt4SW1YS0VWd1AweVVCX1paWGxEZ1h6UEItSHpJVzY2ME16ZGdxSFJlRQ?oc=5",
+"link": "",
+"base": "국내주식",
+"breaking": false
+},
+{
+"id": "rss:c1a3277d336bf412",
+"market": "국내주식",
+"source": "서울경제 증권",
+"time": "2026-12-04T00:50:28+00:00",
+"title": "AI DC 기대감에 보안 훈풍까지…삼성SDS, 9거래일째 ‘질주’ [코주부]",
+"summary": "AI DC 기대감에 보안 훈풍까지…삼성SDS, 9거래일째 ‘질주’ [코주부] 서울경제",
+"url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE1MVHFHWFNhRmVzSElEZXp5enFSYlJhUkJ0ZmthRHBpOUh4THFBLUdORmVTdXR0OFQ2Z2F3ZlVacmFPR0pOVEZIYlRTZjE4SFphdGc?oc=5",
 "link": "",
 "base": "국내주식",
 "breaking": false
@@ -17284,6 +17332,18 @@
 "breaking": true
 },
 {
+"id": "rss:76cfd531160cfe19",
+"market": "미국주식",
+"source": "로이터 마켓",
+"time": "2026-12-03T18:05:07+00:00",
+"title": "France sweltered through hottest year on record in 2026",
+"summary": "France sweltered through hottest year on record in 2026 Reuters",
+"url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPd3QydXlvOTI1SEt4TjdsRmMyaWl1MnA5TkdhcDhMSnktYmNUUWI4SnlfdG5wSzc5ekVURG1ONEo5VW1EZzVFQXE1aWFIcGYtVkRkeHFBYVJSdHlBUkF0d3pJT3o4MWNRQTM2M1JGanFXZkZrMndacTZ2aHk0Rk81QzNTV2FUM1NWNGZuT1JHMno1aGRqYkRxTTM5UmlVMGlqOVNfN3ZXSmdoUQ?oc=5",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
 "id": "rss:933013e1b87c0921",
 "market": "가상자산",
 "source": "Decrypt",
@@ -17507,6 +17567,18 @@
 "title": "Narrow Medicare Glucose Monitor Proposal Hits Dexcom, Abbott",
 "summary": "Narrow Medicare Glucose Monitor Proposal Hits Dexcom, Abbott Bloomberg.com",
 "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQbEZ4WXdjUzloOUdWM0lKakpsQTgxc2NSUllnajZKc0owRXVNWWhPbkVZd2JsV2toQXpvNklYcnRhM2lLZnNxZWtGaWRlaTNxc0RjckFQLTU3WW5OYlE5TWhxZkxNa1ljYVVua202bWtTcmg2cHZrQVVQRGFUSHdxQTh4WHJiWUEyMmh1Sk9lVXYwQmJ6Q19KWGFSanFsQTlIU1FyUjdYYnAwbGZGRDVYTw?oc=5",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
+"id": "rss:88d45b7e05eb34fc",
+"market": "미국주식",
+"source": "로이터 마켓",
+"time": "2026-12-03T17:46:19+00:00",
+"title": "Victoria's Secret narrows annual operating income target amid higher costs; shares plunge",
+"summary": "Victoria's Secret narrows annual operating income target amid higher costs; shares plunge Reuters",
+"url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxPZC1TWVItVVp5bExiT0JkTXNLWTNoVElwdUY2blRLb0g1c0Q3TzJKZlYxaEFOODgtSU1LbHpJdkFkcFQ5RExxNnY1M3J2RHh1YzUyMXphVlBOQWd5bzdjcS1yX3lWMmhRa3hnRTlnWU1hSVZYVEptaHFPT2thRDE3YTYzRUVxUHJGMDBBdF9jcDZrdjlCYm5NWW02S29vYTJUdk5aUTdNa1dJUENKeTlVLTRwV0RxWEd5c1JGMGE3OS1iU19xN1V1ZHRDaUZYU2JvNVdJSm95Qko?oc=5",
 "link": "",
 "base": "미국주식",
 "breaking": false
@@ -19262,6 +19334,18 @@
 "link": "",
 "base": "가상자산",
 "breaking": true
+},
+{
+"id": "rss:bb5512d646ca567f",
+"market": "미국주식",
+"source": "로이터 마켓",
+"time": "2026-12-03T15:57:37+00:00",
+"title": "Venezuela puts quake recovery bill at $21.95 billion, UN says",
+"summary": "Venezuela puts quake recovery bill at $21.95 billion, UN says Reuters",
+"url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNU3ZpMVpKNDZGbTZEdGNLbHhUejlEQ0lBTUhtYlVoNUhCTHV0bmVWTnB3Tlc2dTdLMEpZYkxFODVhZU94SWNoTWJseGtXZnMwWDVNVkFpa2NDeDlIUS03cmxZeGYzSk9LcXNQZExJMVV6YlBfblhOUXlrdGVtWW1GLTR1YmFWOFdhNTQ0UGFGUkZ5S0hscGtYVlNhWHV0STFEMm1QY0F0bFotYU5PbE5GTkhR?oc=5",
+"link": "",
+"base": "미국주식",
+"breaking": false
 },
 {
 "id": "rss:a1411b2c5fff1f5f",
@@ -26956,30 +27040,6 @@
 "breaking": false
 },
 {
-"id": "tg:coinnesskr/240244",
-"market": "가상자산",
-"source": "코인니스",
-"time": "2026-12-03T09:40:09+00:00",
-"title": "[김치프리미엄 4.2% 기록]",
-"summary": "BTC 김치프리미엄 4.2% 기록. 업비트 = 74,545,000 원 바이낸스 = 71,539,676 원 USDT = 1,367 원 차액 = 3,005,324 원",
-"url": "https://t.me/coinnesskr/240244",
-"link": "https://coinness.com/news/1177758",
-"base": "가상자산",
-"breaking": false
-},
-{
-"id": "rss:8312fb48f8460f21",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-03T09:40:00+00:00",
-"title": "Netflix’s joke about the ‘size’ of Michelangelo’s David comes with a $455,000 fine",
-"summary": "Netflix’s joke about the ‘size’ of Michelangelo’s David comes with a $455,000 fine AP News",
-"url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNdUY4N1c2ZmRGMkd1cEE4S25zcUtHZE1ELXk0N3hUSlVBRm5DRUFaMjFHSTBwcFNvMDFEQzlLa1J5M2NXcW01cGVZc3lqdFRwN1gwQ0UxTG1MMkJ0U3dLZDNaXzVHVVhQTlVOLTVudmR5ZVdOeTVUSnRfeTdyZUlqdHhYNXYxMW9KRnhFTw?oc=5",
-"link": "",
-"base": "미국주식",
-"breaking": false
-},
-{
 "id": "rss:1b7669877e605c9f",
 "market": "문화·생활",
 "source": "연합뉴스 문화",
@@ -26989,42 +27049,6 @@
 "url": "https://www.yna.co.kr/view/AKR20261203187000084",
 "link": "",
 "base": "문화·생활",
-"breaking": false
-},
-{
-"id": "tg:coinreadersofficial/161995",
-"market": "가상자산",
-"source": "코인리더스",
-"time": "2026-12-03T09:39:43+00:00",
-"title": "BTC $55,000 하회",
-"summary": "",
-"url": "https://t.me/coinreadersofficial/161995",
-"link": "https://coinreaders.com/275498",
-"base": "가상자산",
-"breaking": false
-},
-{
-"id": "tg:coinreadersofficial/161994",
-"market": "가상자산",
-"source": "코인리더스",
-"time": "2026-12-03T09:39:42+00:00",
-"title": "인도, 크라켄에 12억원 과징금 부과...자금세탁방지법 위반",
-"summary": "",
-"url": "https://t.me/coinreadersofficial/161994",
-"link": "https://coinreaders.com/275497",
-"base": "가상자산",
-"breaking": false
-},
-{
-"id": "tg:coinreadersofficial/161993",
-"market": "가상자산",
-"source": "코인리더스",
-"time": "2026-12-03T09:39:40+00:00",
-"title": "저스트렌드, USD1·wstUSDT 시장 공급·대출 기능 비활성화",
-"summary": "",
-"url": "https://t.me/coinreadersofficial/161993",
-"link": "https://coinreaders.com/275496",
-"base": "가상자산",
 "breaking": false
 },
 {
@@ -32713,30 +32737,6 @@
 "url": "https://www.sedaily.com/article/20122008",
 "link": "",
 "base": "부동산",
-"breaking": false
-},
-{
-"id": "rss:7a9e4f9458354228",
-"market": "국제",
-"source": "동아일보 국제",
-"time": "2026-12-02T19:30:00+00:00",
-"title": "美 G20 앞두고… 경고음 커진 ‘북핵 방조’ 도미노",
-"summary": "시진핑(習近平) 중국 국가주석이 1일 44년 만에 국빈 방중한 김정은 북한 국무위원장과의 회담에서 사실상 북핵 묵인 메시지를 내면서 33년간 이어져 왔던 북한 비핵화 원칙이 무력화될 수 있다는 우려가 커지고 있다. 북한과 군사동맹을 맺은 러시아가 북한을 핵보유국으로 인정한 데 이어 북-미 대화 중재에 나선 중국이 북한에 더 이상 비핵화를 요구하지 않을 것이",
-"url": "https://www.donga.com/news/Politics/article/all/20261203/135134106/2",
-"link": "",
-"base": "국제",
-"breaking": false
-},
-{
-"id": "rss:bdddfa87bbd9e9dd",
-"market": "정치",
-"source": "동아일보 정치",
-"time": "2026-12-02T19:30:00+00:00",
-"title": "내년 예산 825조로 증액… 미래기금 201조",
-"summary": "825조 원 규모의 내년도 예산안이 2일 국회 본회의를 통과했다. 당초 정부가 제출한 역대 최대 규모 예산안(820조9000억 원)보다 4조1000억 원 늘어난 규모다. 국회 심의 결과로 예산이 순증된 것은 2022년도 예산안 이후 5년 만이다. 여야 간 최대 쟁점이었던 미래대응기금은 올해 초과세수가 추가 반영되면서 당초 정부 잠정안인 162조3000억 원",
-"url": "https://www.donga.com/news/Politics/article/all/20261203/135134101/2",
-"link": "",
-"base": "정치",
 "breaking": false
 }
 ]
