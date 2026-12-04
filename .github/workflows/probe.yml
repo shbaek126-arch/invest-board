@@ -1,0 +1,26 @@
+name: probe
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          python3 - <<'PY'
+          import requests,json
+          H={"User-Agent":"Mozilla/5.0","Referer":"https://stock.naver.com/"}
+          for ps in (60,120,250):
+              try:
+                  r=requests.get(f"https://m.stock.naver.com/api/stock/005930/trend?pageSize={ps}",headers=H,timeout=20).json()
+                  print("trend",ps,len(r),r[-1].get("bizdate") if r else None)
+              except Exception as e: print("trend",ps,"ERR",e)
+          for pg in (2,3):
+              try:
+                  r=requests.get(f"https://m.stock.naver.com/api/stock/005930/trend?pageSize=60&page={pg}",headers=H,timeout=20).json()
+                  print("trend page",pg,len(r),r[0].get("bizdate"),r[-1].get("bizdate"))
+              except Exception as e: print("page",pg,"ERR",e)
+          for p in ("SIX_MONTH","HALF_YEAR","YEAR","ONE_YEAR","SIX_MONTHS","THREE_MONTH"):
+              u=f"https://stock.naver.com/api/domestic/market/trend/trendForeignOrg?investorType=FOREIGNER&tradeType=KRX&marketType=KOSPI&startIdx=0&pageSize=3&periodType={p}"
+              try:
+                  r=requests.get(u,headers=H,timeout=20);print("top",p,r.status_code,r.text[:300])
+              except Exception as e: print("top",p,"ERR",e)
+          PY
