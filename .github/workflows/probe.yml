@@ -8,12 +8,21 @@ jobs:
       - name: probe
         run: |
           python - <<'P'
-          import requests,re,io,csv
-          H={"User-Agent":"Mozilla/5.0"}
-          for pid in ["3070507","15106890"]:
-              t=requests.get(f"https://www.data.go.kr/data/{pid}/fileData.do",headers=H,timeout=30).text
-              for pat in [r"atchFileId[^\n]{0,160}",r"fileDetailSn[^\n]{0,120}",r"FILE_\d+",r"fn_fileDataDown[^\n]{0,160}",r"fileDownload[^\n]{0,200}",r"publicDataDetailPk[^\n]{0,80}",r"uddi:[0-9a-f-]+"]:
-                  print(pid,pat,sorted(set(re.findall(pat,t)))[:6])
-              hist=re.findall(r'(?:<td[^>]*>|>)\s*(\d{8})\s*<',t);print("dates",hist[:20])
-              for m in re.findall(r'href="([^"]*(?:fileData|download)[^"]*)"',t)[:20]: print("HREF",m)
+          import requests,re,io
+          s=requests.Session();s.headers["User-Agent"]="Mozilla/5.0"
+          t=s.get("https://www.data.go.kr/data/3070507/fileData.do",timeout=30).text
+          i=t.find("function fn_fileDataDown");print("JS",t[i:i+1500] if i>=0 else "none")
+          for js in re.findall(r'src="([^"]+\.js[^"]*)"',t):
+              if "data" in js.lower() or "file" in js.lower(): print("SCRIPT",js)
+          for pk,ud in [("3070507","uddi:b32185ed-8e1a-4468-9222-892713bab04a"),("15106890","uddi:9c3aa031-0204-43e6-b1ab-e72168477981")]:
+              r=s.get(f"https://www.data.go.kr/tcs/dss/selectFileDataDownload.do?recommendDataYn=Y&publicDataPk={pk}&publicDataDetailPk={ud}",timeout=30,headers={"Referer":f"https://www.data.go.kr/data/{pk}/fileData.do"})
+              print("SEL",pk,r.status_code,r.text[:600])
+              m=re.search(r'"atchFileId"\s*:\s*"([^"]+)"',r.text);sn=re.search(r'"fileDetailSn"\s*:\s*"?(\d+)',r.text)
+              if m:
+                  d=s.get(f"https://www.data.go.kr/cmm/cmm/fileDownload.do?atchFileId={m.group(1)}&fileDetailSn={sn.group(1) if sn else 1}",timeout=60)
+                  print("DL",pk,d.status_code,d.headers.get("content-type"),d.headers.get("content-disposition"),len(d.content))
+                  b=d.content
+                  for enc in ("cp949","utf-8-sig"):
+                      try: print(b.decode(enc)[:1500]);break
+                      except Exception: pass
           P
