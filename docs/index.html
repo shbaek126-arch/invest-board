@@ -251,6 +251,7 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
 .xchip.on{border-color:var(--sel,#3fb6b2);color:var(--sel,#3fb6b2)}.xtopic label{font-size:12px;margin-left:auto;color:var(--mute)}
 .stag.tt{opacity:.75;font-style:italic}
 .brf{display:inline-flex;gap:4px;margin-left:8px}.brf button{font:inherit;font-size:12px;padding:3px 10px;border:1px solid var(--gold,#d9b25a);border-radius:12px;background:transparent;color:var(--gold,#d9b25a);cursor:pointer}
+.perbar .brfin{margin-left:auto;font:inherit;font-size:12px;padding:3px 10px;border:1px solid var(--gold,#d9b25a);border-radius:12px;background:transparent;color:var(--gold,#d9b25a);cursor:pointer}
 .brf #brfrate{border-color:var(--rule2);color:var(--mute);padding:3px 7px}
 </style>
 </head>
@@ -480,7 +481,7 @@ async function loadNews(){
 /* ---------- 기간 선택 (주·월·년 누적) ---------- */
 const PERS_T=[["d","오늘"],["1주","1주"],["1개월","1개월"],["3개월","3개월"],["6개월","6개월"],["1년","1년"]];
 let per=store.get("per",{});const PER_DEF={money:"1개월"};const perGet=t=>per[t]||PER_DEF[t]||"d";
-function perBar(tab,list,note){return `<div class="perbar"><b>기간</b><span class="seg2">${list.map(([k,l])=>`<button data-per="${tab}:${k}" aria-pressed="${perGet(tab)===k}">${l}</button>`).join("")}</span>${note?`<small>${note}</small>`:""}</div>`}
+function perBar(tab,list,note){return `<div class="perbar"><b>기간</b><span class="seg2">${list.map(([k,l])=>`<button data-per="${tab}:${k}" aria-pressed="${perGet(tab)===k}">${l}</button>`).join("")}</span>${note?`<small>${note}</small>`:""}<button class="brfin" data-brief type="button">${brOn?"⏹ 멈춤":"🔊 브리핑 듣기"}</button></div>`}
 let perf=null,perfLoading=false;async function loadPerf(){if(perfLoading)return;perfLoading=true;try{perf=await getJSON("theme_perf.json?t="+Date.now())}catch{}perfLoading=false;if(cat==="theme"&&perf)renderThemes()}
 function lineChart(series,labels,h=150){const W=640,H=h,pad=4;const vals=series.flatMap(s=>s.v.filter(x=>x!=null));if(!vals.length)return"";
   let mn=Math.min(0,...vals),mx=Math.max(0,...vals);if(mx===mn)mx=mn+1;const n=Math.max(...series.map(s=>s.v.length));
@@ -491,7 +492,7 @@ function lineChart(series,labels,h=150){const W=640,H=h,pad=4;const vals=series.
 let insights=null;
 const INS=[["국내주식","국내주식","kr",["idx:코스피","idx:코스닥"]],["미국주식","해외주식 (미국)","us",["idx:나스닥 종합","idx:S&P 500"]],["가상자산","가상자산 (코인)","coin",["coin:KRW-BTC","coin:KRW-ETH"]]];
 function pctTxt(r){if(r==null||isNaN(r))return '<span class="mono">-</span>';const c=r>0?"up":r<0?"down":"";return `<span class="mono ${c}">${r>0?"+":""}${(+r).toFixed(2)}%</span>`}
-const PERS_N=[["d","오늘"],["1주","1주"],["1개월","1개월"],["3개월","3개월"],["1년","1년"]],PD={"1주":7,"1개월":30,"3개월":90,"1년":365};
+const PERS_N=[["d","오늘"],["1주","1주"],["1개월","1개월"],["3개월","3개월"],["6개월","6개월"],["1년","1년"]],PD={"1주":7,"1개월":30,"3개월":90,"6개월":180,"1년":365};
 let secHist=null,insHist=null;
 async function loadHist(){try{[secHist,insHist]=await Promise.all([getJSON("sector_history.json?t="+Date.now()).catch(()=>null),getJSON("insight_history.json?t="+Date.now()).catch(()=>null)])}catch{}if(cat==="insight"||cat==="industry")renderNews()}
 function kstDay(off){return new Date(Date.now()+9*3600e3-off*86400e3).toISOString().slice(0,10)}
@@ -640,13 +641,13 @@ function briefLines(){
       L.push(`분야별로 강한 곳은 ${gs.slice(0,3).map(x=>x[0]).join(", ")}. 약한 곳은 ${gs.slice(-2).map(x=>x[0]).join(", ")}.`)}}
   else if(cat==="xrp")return XBR;
   L.push("참고용 정보예요.");return L.filter(Boolean)}
-function briefStop(){try{speechSynthesis.cancel()}catch{}brOn=false;const b=$("brfgo");if(b)b.textContent="🔊 브리핑 듣기"}
+function briefStop(){try{speechSynthesis.cancel()}catch{}brOn=false;document.querySelectorAll("#brfgo,[data-brief]").forEach(b=>b.textContent="🔊 브리핑 듣기")}
 function briefPlay(){
   if(!("speechSynthesis" in window)){alertBox("이 브라우저는 음성 읽기를 지원하지 않아요.");return}
   if(brOn){briefStop();return}
   const lines=briefLines();if(!lines.length){alertBox("아직 자료를 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요.");return}
   const vs=speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang));const voice=vs.find(v=>/google|heami|sunhi|yuna|natural/i.test(v.name))||vs[0];
-  speechSynthesis.cancel();brOn=true;$("brfgo").textContent="⏹ 멈춤";
+  speechSynthesis.cancel();brOn=true;document.querySelectorAll("#brfgo,[data-brief]").forEach(b=>b.textContent="⏹ 멈춤");
   const parts=lines.flatMap(l=>l.split(/(?<=[.!?])\s+/)).filter(x=>x.trim());
   parts.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t.replace(/·/g," ").replace(/[()（）]/g," ").replace(/\s+%/g,"%").replace(/\$([\d.,]+(?:억|만)?)/g,"$1 달러"));u.lang="ko-KR";if(voice)u.voice=voice;u.rate=brRate;
     if(i===parts.length-1)u.onend=()=>briefStop();u.onerror=()=>{if(i===parts.length-1)briefStop()};speechSynthesis.speak(u)})}
@@ -943,7 +944,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-more]")){limit+=200;renderMkt();tickRelay().then(renderMkt);return}
   const ik=e.target.closest("[data-ik]");if(ik){pick=ik.dataset.ik;cat=NEWSCAT_REV[ik.closest(".card").className.match(/k-(\w+)/)[1]]||"all";store.set("cat",cat);renderMkt();renderNews();$("newsgrid").scrollTop=0;return}
   const pb=e.target.closest("[data-per]");if(pb){const [t,k]=pb.dataset.per.split(":");per[t]=k;store.set("per",per);if(t==="theme")renderThemes();else if(t==="xrp")renderXrp();else renderNews();return}
-  if(e.target.id==="brfgo"){briefPlay();return}
+  if(e.target.id==="brfgo"||e.target.closest("[data-brief]")){briefPlay();return}
   if(e.target.id==="brfrate"){const R=[1,1.2,1.4,0.8];brRate=R[(R.indexOf(brRate)+1)%R.length];store.set("brrate",brRate);e.target.textContent=brRate.toFixed(1)+"배";if(brOn){briefStop();briefPlay()}return}
   if(e.target.id==="xnopx"){store.set("xnopx",e.target.checked);renderXrp();return}
   const xs=e.target.closest("[data-xsel]");if(xs){xsel=xs.dataset.xsel||null;if(xsel&&xsel===window._xlast)xsel=null;window._xlast=xsel;renderXrp();return}
