@@ -1,0 +1,383 @@
+"""누가 사고 파나: 종목·분야별 외국인·기관·개인 매매 방향 + 국민연금 국내주식 보유·지분 변화 -> docs/whobuys.json
+
+- 종목별 투자자 매매: 네이버 증권 종목 '투자자별 매매동향' (최근 60거래일, 순매수 주식 수 x 그날 종가 = 추정 금액)
+  대상: 코스피 시총 상위 200 + 코스닥 시총 상위 100 + 국민연금 보유 상위 종목
+- 분야: 네이버 증권 업종(종목별, 캐시) -> 보기 쉬운 분야로 묶음
+- 국민연금 전체 보유종목: 공공데이터포털 '국민연금공단_국내주식 투자정보'(연말 기준, 평가액·비중·지분율)
+- 국민연금 지분 변화: DART 전자공시 '주식등의대량보유상황보고서'(제출인 국민연금공단, 5% 이상 보유 종목의 1%p 이상 변동)
+연기금의 종목별 하루 매매는 한국거래소가 로그인 회원에게만 주므로 쓰지 않는다.
+"""
+import html
+import json
+import re
+import sys
+import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import requests
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "docs" / "whobuys.json"
+CACHE = ROOT / "data" / "whobuys_cache.json"
+KST = timezone(timedelta(hours=9))
+NOW = datetime.now(timezone.utc)
+NV = {"User-Agent": "Mozilla/5.0", "Referer": "https://m.stock.naver.com/"}
+DART = {"User-Agent": "Mozilla/5.0", "Referer": "https://dart.fss.or.kr/dsab007/main.do"}
+EOK = 1e8
+PERIODS = [1, 5, 20, 60]
+
+# 네이버 업종 이름 -> 보기 쉬운 분야 (위에서부터 먼저 맞는 것)
+SECTORS = [
+    ("반도체", r"반도체"),
+    ("2차전지·전기장비", r"전기제품|전기장비|배터리"),
+    ("IT기기·전자부품", r"전자장비|전자제품|디스플레이|핸드셋|컴퓨터|통신장비|사무용|전자"),
+    ("자동차", r"자동차"),
+    ("조선·방산·기계", r"조선|우주항공|국방|기계|복합기업"),
+    ("건설·건자재", r"건설|건축"),
+    ("화학·철강·소재", r"화학|철강|금속|광물|종이|목재|포장|비철"),
+    ("에너지·전력", r"석유|가스|유틸리티|에너지|전력"),
+    ("금융", r"은행|증권|보험|카드|금융|창업투자|부동산|자본시장"),
+    ("바이오·헬스케어", r"제약|생물공학|생명과학|건강관리|의료"),
+    ("인터넷·소프트웨어·게임", r"소프트웨어|IT서비스|양방향|인터넷|게임"),
+    ("통신·미디어·엔터", r"통신|방송|미디어|엔터|광고|출판|영화"),
+    ("운송·물류", r"운송|항공사|해운|물류|도로|철도|항만"),
+    ("소비재·유통", r"화장품|식품|음료|담배|유통|백화점|소매|판매|섬유|의류|호텔|레저|레스토랑|가정용|가구|교육|생활|다각화된소비자"),
+]
+
+
+def num(v):
+    try:
+        return float(str(v).replace(",", "").replace("+", "").replace("%", ""))
+    except (TypeError, ValueError):
+        return None
+
+
+def get(url, h=NV, **k):
+    for i in range(3):
+        try:
+            r = requests.get(url, headers=h, timeout=25, **k)
+            r.raise_for_status()
+            return r
+        except Exception as e:  # noqa: BLE001
+            if i == 2:
+                raise
+            print("retry", url, e, file=sys.stderr)
+            time.sleep(2)
+
+
+def sector_of(name):
+    for g, rx in SECTORS:
+        if name and re.search(rx, name):
+            return g
+    return "기타"
+
+
+def market_list():
+    out = []
+    for mk, pages in (("KOSPI", 2), ("KOSDAQ", 1)):
+        for p in range(1, pages + 1):
+            j = get(f"https://m.stock.naver.com/api/stocks/marketValue/{mk}?page={p}&pageSize=100").json()
+            for s in j.get("stocks", []):
+                if s.get("stockEndType") != "stock":
+                    continue
+                out.append({"code": s["itemCode"], "name": s["stockName"], "mk": "P" if mk == "KOSPI" else "Q",
+                            "cap": num(s.get("marketValue"))})  # 억원
+    return out
+
+
+def industries():
+    names = {}
+    j = get("https://m.stock.naver.com/api/stocks/industry?page=1&pageSize=100").json()
+    for g in j.get("groups", []):
+        names[str(g["no"])] = g["name"]
+    return names
+
+
+def industry_code(code):
+    j = get(f"https://m.stock.naver.com/api/stock/{code}/integration").json()
+    return str(j.get("industryCode") or "")
+
+
+def trend(code):
+    rows = get(f"https://m.stock.naver.com/api/stock/{code}/trend?pageSize=60").json()
+    out = []
+    for r in rows:
+        px = num(r.get("closePrice")) or 0
+        f, o, i = (num(r.get(k)) or 0 for k in ("foreignerPureBuyQuant", "organPureBuyQuant", "individualPureBuyQuant"))
+        out.append([r["bizdate"], round(f * px / EOK, 1), round(o * px / EOK, 1), round(i * px / EOK, 1), num(r.get("foreignerHoldRatio")), px])
+    out.sort()
+    return out
+
+
+def streak(vals):
+    n, s = 0, 0
+    for v in reversed(vals):
+        sg = 1 if v > 0 else -1 if v < 0 else 0
+        if not sg or (s and sg != s):
+            break
+        s, n = sg, n + 1
+    return s * n
+
+
+def kind_codes():
+    """한국거래소 KIND 상장법인 목록 -> {회사명: 종목코드}"""
+    r = get("https://kind.krx.co.kr/corpgeneral/corpList.do?method=download&searchType=13", {"User-Agent": "Mozilla/5.0"})
+    t = r.content.decode("euc-kr", "ignore")
+    out = {}
+    for tr in re.findall(r"<tr>(.*?)</tr>", t, re.S):
+        tds = [html.unescape(re.sub(r"<[^>]+>", "", x)).strip() for x in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)]
+        if len(tds) >= 3 and re.fullmatch(r"\w{6}", tds[2]):
+            out[tds[0]] = tds[2]
+    return out
+
+
+def norm(n):
+    return re.sub(r"\(주\)|㈜|주식회사|\s", "", n or "").upper()
+
+
+def nps_year(cache):
+    """공공데이터포털 국민연금 국내주식 투자정보(연말) CSV"""
+    s = requests.Session()
+    s.headers["User-Agent"] = "Mozilla/5.0"
+    pk = "3070507"
+    page = s.get(f"https://www.data.go.kr/data/{pk}/fileData.do", timeout=30).text
+    ud = re.search(r"uddi:[0-9a-f-]+", page).group(0)
+    title = (re.search(r'og:title" content="([^"]+)"', page) or [None, ""])[1]
+    if cache.get("nps_year", {}).get("title") == title and cache["nps_year"].get("rows"):
+        return cache["nps_year"]
+    j = s.get(f"https://www.data.go.kr/tcs/dss/selectFileDataDownload.do?recommendDataYn=Y&publicDataPk={pk}&publicDataDetailPk={ud}",
+              headers={"Referer": f"https://www.data.go.kr/data/{pk}/fileData.do"}, timeout=30).text
+    a = re.search(r'"atchFileId"\s*:\s*"([^"]+)"', j).group(1)
+    sn = (re.search(r'"fileDetailSn"\s*:\s*"?(\d+)', j) or [None, "1"])[1]
+    b = s.get(f"https://www.data.go.kr/cmm/cmm/fileDownload.do?atchFileId={a}&fileDetailSn={sn}", timeout=60).content
+    try:
+        t = b.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        t = b.decode("cp949", "ignore")
+    rows = []
+    for line in t.splitlines()[1:]:
+        p = [x.strip() for x in line.split(",")]
+        if len(p) >= 5 and p[0].isdigit():
+            rows.append([p[1], num(p[2]), num(p[3]), num(p[4])])  # 이름, 평가액(억), 비중%, 지분율%
+    asof = (re.search(r"(\d{4})(\d{2})(\d{2})\s*$", title) or re.search(r"(\d{4})년", title))
+    d = {"title": title, "asof": f"{asof.group(1)}-12-31" if asof else "", "rows": rows}
+    print("국민연금 연말 보유", title, len(rows))
+    return d
+
+
+def dart_list(start, end):
+    out, page = [], 1
+    while page <= 20:
+        r = requests.post("https://dart.fss.or.kr/dsab007/detailSearch.ax", headers=DART, timeout=30, data={
+            "currentPage": str(page), "maxResults": "100", "maxLinks": "10", "sort": "date", "series": "desc",
+            "textPresenterNm": "국민연금공단", "startDate": start, "endDate": end, "publicType": "D001"})
+        t = r.text
+        rows = re.findall(r"<tr[^>]*>(.*?)</tr>", t, re.S)
+        got = 0
+        for tr in rows:
+            m = re.search(r"rcpNo=(\d{14})", tr)
+            if not m:
+                continue
+            cells = [re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", c))).strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)]
+            if "국민연금" not in " ".join(cells):
+                continue
+            name = re.sub(r"^(유|코|넥|기)\s+", "", cells[1]) if len(cells) > 1 else ""
+            name = re.sub(r"\s+IR$", "", name)
+            out.append({"rcp": m.group(1), "name": name, "title": cells[2] if len(cells) > 2 else "", "filed": cells[4].replace(".", "-") if len(cells) > 4 else ""})
+            got += 1
+        if got < 100:
+            break
+        page += 1
+        time.sleep(0.5)
+    return out
+
+
+def dart_detail(rcp):
+    t = get(f"https://dart.fss.or.kr/dsaf001/main.do?rcpNo={rcp}", DART).text
+    dcm = re.search(r"node1\['dcmNo'\]\s*=\s*\"(\d+)\"", t)
+    ele = re.search(r"node1\['eleId'\]\s*=\s*\"(\d+)\"", t)
+    if not dcm:
+        return None
+    v = get(f"https://dart.fss.or.kr/report/viewer.do?rcpNo={rcp}&dcmNo={dcm.group(1)}&eleId={ele.group(1) if ele else 1}&offset=0&length=0&dtd=dart4.xsd", DART).text
+    s = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", v))).replace("\xa0", " ")
+    d = {}
+    m = re.search(r"보고서작성기준일\s*:\s*(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일", s)
+    if m:
+        d["asof"] = f"{m.group(1)}-{int(m.group(2)):02d}-{int(m.group(3)):02d}"
+    m = re.search(r"회사코드\s*(\w{6})", s)
+    if m:
+        d["code"] = m.group(1)
+    m = re.search(r"보유주식등의 수 및 보유비율.*?직전 보고서\s*([\d,\-]+)\s*([\d.\-]+)\s*이번 보고서\s*([\d,]+)\s*([\d.]+)", s)
+    if m:
+        d["prev"] = num(m.group(2)) if m.group(2) not in ("-", "") else None
+        d["now"] = num(m.group(4))
+        d["shares"] = num(m.group(3))
+    m = re.search(r"보고사유\s*(.+?)\s*보유목적", s)
+    if m:
+        d["why"] = m.group(1)[:40]
+    m = re.search(r"보유목적\s*(\S+)", s)
+    if m:
+        d["aim"] = m.group(1)
+    return d
+
+
+def main():
+    try:
+        cache = json.loads(CACHE.read_text(encoding="utf-8"))
+    except Exception:
+        cache = {}
+    cache.setdefault("ind", {})
+    cache.setdefault("dart", {})
+    try:
+        old = json.loads(OUT.read_text(encoding="utf-8"))
+    except Exception:
+        old = {}
+
+    # 1) 국민연금 연말 보유
+    try:
+        cache["nps_year"] = nps_year(cache)
+    except Exception as e:  # noqa: BLE001
+        print("[실패] 국민연금 연말 보유", e, file=sys.stderr)
+    try:
+        codes = kind_codes()
+        cache["kind"] = codes
+    except Exception as e:  # noqa: BLE001
+        print("[실패] KIND 목록", e, file=sys.stderr)
+        codes = cache.get("kind", {})
+    by_norm = {norm(k): v for k, v in codes.items()}
+
+    # 2) 대상 종목
+    uni = {}
+    try:
+        for s in market_list():
+            uni[s["code"]] = s
+    except Exception as e:  # noqa: BLE001
+        print("[실패] 시총 목록", e, file=sys.stderr)
+    nps_rows = (cache.get("nps_year") or {}).get("rows", [])
+    nps_codes = []
+    for nm, val, w, st in nps_rows:
+        c = codes.get(nm) or by_norm.get(norm(nm))
+        nps_codes.append(c)
+        if c and c not in uni and len([x for x in nps_codes if x]) <= 150:
+            uni[c] = {"code": c, "name": nm, "mk": "", "cap": None}
+
+    # 3) 업종
+    try:
+        ind_names = industries()
+        cache["ind_names"] = ind_names
+    except Exception as e:  # noqa: BLE001
+        print("[실패] 업종 목록", e, file=sys.stderr)
+        ind_names = cache.get("ind_names", {})
+    need = [c for c in list(uni) + [c for c in nps_codes if c] if c not in cache["ind"]]
+    for c in dict.fromkeys(need):
+        try:
+            cache["ind"][c] = industry_code(c)
+        except Exception as e:  # noqa: BLE001
+            print("업종 실패", c, e, file=sys.stderr)
+        time.sleep(0.05)
+    print("업종 이름", sorted(set(ind_names.values())))
+
+    def sec(c):
+        return sector_of(ind_names.get(cache["ind"].get(c, ""), ""))
+
+    # 4) 종목별 투자자 매매
+    stocks = []
+    for c, s in uni.items():
+        try:
+            rows = trend(c)
+        except Exception as e:  # noqa: BLE001
+            print("매매동향 실패", c, s["name"], e, file=sys.stderr)
+            continue
+        if not rows:
+            continue
+        sums = [[round(sum(r[k] for r in rows[-n:]), 1) for n in PERIODS] for k in (1, 2, 3)]
+        stk = [streak([r[k] for r in rows]) for k in (1, 2, 3)]
+        fr = [rows[-1][4], rows[max(0, len(rows) - 21)][4], rows[0][4]]
+        px = rows[-1][5]
+        ch20 = round((px / rows[max(0, len(rows) - 21)][5] - 1) * 100, 1) if rows[max(0, len(rows) - 21)][5] else None
+        stocks.append({"c": c, "n": s["name"], "mk": s["mk"], "cap": s["cap"], "sec": sec(c), "ind": ind_names.get(cache["ind"].get(c, ""), ""),
+                       "f": sums[0], "o": sums[1], "i": sums[2], "st": stk, "fr": fr, "px": px, "ch20": ch20,
+                       "d": rows[-1][0], "spark": [[r[1], r[2], r[3]] for r in rows[-20:]]})
+        time.sleep(0.05)
+    print("종목", len(stocks))
+
+    # 5) 분야별 합계
+    secs = {}
+    for s in stocks:
+        g = secs.setdefault(s["sec"], {"sec": s["sec"], "n": 0, "f": [0] * 4, "o": [0] * 4, "i": [0] * 4, "cap": 0})
+        g["n"] += 1
+        g["cap"] += s["cap"] or 0
+        for k in ("f", "o", "i"):
+            g[k] = [round(a + b, 1) for a, b in zip(g[k], s[k])]
+    sectors = sorted(secs.values(), key=lambda g: -g["cap"])
+
+    # 6) DART 국민연금 5% 공시
+    end = datetime.now(KST)
+    try:
+        lst = dart_list((end - timedelta(days=400)).strftime("%Y%m%d"), end.strftime("%Y%m%d"))
+        print("DART 목록", len(lst))
+        new = 0
+        for it in lst:
+            if it["rcp"] in cache["dart"]:
+                continue
+            try:
+                d = dart_detail(it["rcp"]) or {}
+            except Exception as e:  # noqa: BLE001
+                print("DART 본문 실패", it["rcp"], e, file=sys.stderr)
+                continue
+            d.update(it)
+            cache["dart"][it["rcp"]] = d
+            new += 1
+            time.sleep(0.4)
+            if new >= 400:
+                break
+        print("DART 새로 읽음", new)
+    except Exception as e:  # noqa: BLE001
+        print("[실패] DART", e, file=sys.stderr)
+    cut = (end - timedelta(days=400)).strftime("%Y-%m-%d")
+    cache["dart"] = {k: v for k, v in cache["dart"].items() if (v.get("filed") or "9") >= cut}
+    reports = sorted(cache["dart"].values(), key=lambda d: (d.get("asof") or d.get("filed") or "", d["rcp"]), reverse=True)
+    for d in reports:
+        if not d.get("code"):
+            d["code"] = codes.get(d.get("name")) or by_norm.get(norm(d.get("name")))
+        if d.get("code") and d["code"] not in cache["ind"]:
+            try:
+                cache["ind"][d["code"]] = industry_code(d["code"])
+            except Exception:  # noqa: BLE001
+                pass
+    rep_out = [[d.get("asof") or "", d.get("filed") or "", d.get("name"), d.get("code"), d.get("prev"), d.get("now"), d.get("why", ""), sec(d.get("code"))]
+               for d in reports]
+
+    # 7) 국민연금 보유 (연말) + 분야 + 최신 공시
+    latest = {}
+    for r in rep_out:
+        if r[3] and r[3] not in latest:
+            latest[r[3]] = r
+    sflow = {s["c"]: s for s in stocks}
+    hold = []
+    for (nm, val, w, st), c in zip(nps_rows, nps_codes):
+        lr = latest.get(c)
+        fl = sflow.get(c)
+        hold.append([nm, c, val, w, st, sec(c) if c else "기타", lr[5] if lr else None, lr[0] if lr else None, fl["o"] if fl else None])
+    nsec = {}
+    for h in hold:
+        g = nsec.setdefault(h[5], [h[5], 0, 0, 0])
+        g[1] += h[2] or 0
+        g[2] += h[3] or 0
+        g[3] += 1
+    nsec = sorted(([g[0], round(g[1]), round(g[2], 2), g[3]] for g in nsec.values()), key=lambda g: -g[1])
+
+    out = {"updated": NOW.isoformat(timespec="seconds"), "periods": PERIODS,
+           "asof": max((s["d"] for s in stocks), default=(old.get("asof") or "")),
+           "stocks": stocks, "sectors": sectors,
+           "nps": {"title": (cache.get("nps_year") or {}).get("title", ""), "asof": (cache.get("nps_year") or {}).get("asof", ""),
+                   "hold": hold, "sectors": nsec, "reports": rep_out}}
+    if stocks or not old:
+        OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    CACHE.write_text(json.dumps(cache, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print("저장", OUT, len(stocks), len(hold), len(rep_out))
+
+
+if __name__ == "__main__":
+    main()
