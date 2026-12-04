@@ -396,7 +396,7 @@ def xrp_extra():
 
 
 # ---------------- 급등·급락 이유 ----------------
-def big_moves(rows, bench, news, disc, flows, typ):
+def big_moves(rows, bench, news, disc, flows, typ, name="", aliases=None):
     c = [r[1] for r in rows]
     rets = [None] + [pct(b, a) for a, b in zip(c[:-1], c[1:])]
     vols = [r[2] or 0 for r in rows]
@@ -426,15 +426,19 @@ def big_moves(rows, bench, news, disc, flows, typ):
             t = t.astimezone(KST) if typ == "kr" else t.astimezone(timezone(timedelta(hours=-5))) if typ == "us" else t
             return t.strftime("%Y-%m-%d")
         near = [n for n in news if d0 <= local_day(n) <= d]
-        near.sort(key=lambda n: (n["sent"] == (1 if up else -1), abs(n["sent"])), reverse=True)
-        dd = [x for x in disc if d0 <= x["d"] <= end]
+        names = [w for w in [name] + (aliases or []) if w]
+        intitle = lambda n: any(w.lower() in n["t"].lower() for w in names)  # noqa: E731
+        near.sort(key=lambda n: (intitle(n), n["sent"] == (1 if up else -1), abs(n["sent"])), reverse=True)
+        # 공시: 움직인 방향과 맞는 것 > 중요 공시 > (나머지는 이유로 쓰지 않음)
+        dd = [x for x in disc if d0 <= x["d"] <= end and (x["lv"] == (1 if up else -1) or x["key"])]
+        dd.sort(key=lambda x: (x["lv"] == (1 if up else -1), x["key"]), reverse=True)
         vr = round(vols[i] / (sum(vols[max(0, i - 20):i]) / max(1, len(vols[max(0, i - 20):i]))), 1) if i and sum(vols[max(0, i - 20):i]) else None
         bm = bmap.get(d)
         f = fmap.get(d)
         why = []
         if dd:
             why.append("공시: " + dd[0]["t"][:40])
-        same = [n for n in near if n["sent"] == (1 if up else -1)]
+        same = [n for n in near if n["sent"] == (1 if up else -1) and intitle(n)] or [n for n in near if n["sent"] == (1 if up else -1)]
         if same:
             why.append(("호재" if up else "악재") + " 기사: " + same[0]["t"][:60])
         elif near:
@@ -623,7 +627,7 @@ def one(it, status, cache, bench_cache):
     cache[iid] = {"rows": rows, "news": news, "disc": disc, "flows": flows}
     bkey, bench = bench_for(it, info, bench_cache)
     tr = trend(rows)
-    moves = big_moves(rows, bench, news, disc, flows, it["type"])
+    moves = big_moves(rows, bench, news, disc, flows, it["type"], it["name"].split(" (")[0], it.get("q_ko", []) + it.get("q_en", []) + (["XRP", "리플", "Ripple"] if it["type"] == "coin" else []))
     sig = signals(rows, tr, news, disc, flows, moves, extra, it["type"])
     c = [r[1] for r in rows]
 
