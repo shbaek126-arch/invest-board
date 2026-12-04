@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-04T11:02:07.518710+00:00",
+"updated": "2026-12-04T11:11:59.737271+00:00",
 "sources": [
 {
 "source": "제이티의 주식뉴스",
@@ -149,13 +149,13 @@
 },
 {
 "source": "뉴스1 증권",
-"ok": false,
-"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:news1.kr+(%EC%A6%9D%EC%8B%9C+OR+%EC%BD%94%EC%8A%A4%ED%94%BC+OR+%EC%A3%BC%EA%B0%80)+when:1d&hl=ko&gl=KR&ceid=KR:ko"
+"ok": true,
+"count": 40
 },
 {
 "source": "머니투데이 증권",
-"ok": false,
-"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:news.mt.co.kr+(%EC%A6%9D%EC%8B%9C+OR+%EC%BD%94%EC%8A%A4%ED%94%BC+OR+%EC%A3%BC%EA%B0%80)+when:1d&hl=ko&gl=KR&ceid="
+"ok": true,
+"count": 0
 },
 {
 "source": "서울경제 증권",
@@ -249,8 +249,8 @@
 },
 {
 "source": "로이터 크립토",
-"ok": false,
-"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:reuters.com+(intitle:crypto+OR+intitle:bitcoin+OR+intitle:stablecoin+OR+intitle:ether)+when:1d&hl=en-US&gl=US&cei"
+"ok": true,
+"count": 10
 },
 {
 "source": "매일경제 경제",
@@ -369,8 +369,8 @@
 },
 {
 "source": "뉴스토마토",
-"ok": false,
-"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:newstomato.com%20(%EC%A6%9D%EC%8B%9C%20OR%20%EC%BD%94%EC%8A%A4%ED%94%BC%20OR%20%EC%BD%94%EC%8A%A4%EB%8B%A5%20OR%2"
+"ok": true,
+"count": 28
 },
 {
 "source": "뉴시스 증권",
@@ -379,13 +379,13 @@
 },
 {
 "source": "MBN 증권",
-"ok": false,
-"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:mbn.co.kr%20(%EC%A6%9D%EC%8B%9C%20OR%20%EC%BD%94%EC%8A%A4%ED%94%BC%20OR%20%EC%BD%94%EC%8A%A4%EB%8B%A5%20OR%20%EC%"
+"ok": true,
+"count": 33
 },
 {
 "source": "한국경제 해외증시",
-"ok": false,
-"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:hankyung.com%20(%EB%89%B4%EC%9A%95%EC%A6%9D%EC%8B%9C%20OR%20%EB%82%98%EC%8A%A4%EB%8B%A5%20OR%20%EB%AF%B8%EA%B5%AD"
+"ok": true,
+"count": 40
 },
 {
 "source": "한국경제 코인",
@@ -425,7 +425,7 @@
 {
 "source": "채널A 경제",
 "ok": true,
-"count": 28
+"count": 27
 },
 {
 "source": "연합뉴스TV 경제",
@@ -444,8 +444,8 @@
 },
 {
 "source": "한국일보 경제",
-"ok": false,
-"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:hankookilbo.com%20(%EA%B2%BD%EC%A0%9C%20OR%20%EA%B8%88%EB%A6%AC%20OR%20%ED%99%98%EC%9C%A8%20OR%20%EC%A6%9D%EC%8B%"
+"ok": true,
+"count": 40
 },
 {
 "source": "서울신문 경제",
@@ -489,8 +489,8 @@
 },
 {
 "source": "ZDNet Korea",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:zdnet.co.kr%20(%EB%B0%98%EB%8F%84%EC%B2%B4%20OR%20AI%20OR%20%EC%9D%B8%EA%B3%B5%EC%A7%80%EB%8A%A5%20OR%20%EB%B0%B0"
 },
 {
 "source": "디지털타임스",
@@ -499,8 +499,8 @@
 },
 {
 "source": "아이뉴스24",
-"ok": false,
-"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:inews24.com%20(%EB%B0%98%EB%8F%84%EC%B2%B4%20OR%20AI%20OR%20%EC%9D%B8%EA%B3%B5%EC%A7%80%EB%8A%A5%20OR%20%EB%B0%B0"
+"ok": true,
+"count": 40
 },
 {
 "source": "블로터",
@@ -509,6 +509,150 @@
 }
 ],
 "items": [
+{
+"id": "rss:5d4fca97f40a91a7",
+"market": "미국주식",
+"source": "연합인포맥스 해외",
+"time": "2026-12-04T11:20:34+00:00",
+"title": "메디큐브 앞세운 에이피알, 7억불 수출의 탑 수상",
+"summary": "에이피알[278470]이 7억 달러 수출을 달성하며 3년 새 수출 규모를 7.3배로 키웠다.에이피알은 삼성동 코엑스에서 열린 '제63회 무역의 날' 기념식에서 '7억불 수출의 탑'을 수상했다고 4일 밝혔다.수출의 탑은 산업통상부와 한국무역협회가 전년 7월 1일부터 당해 연도 6월 30일까지 1년간의 수출 실적을 기준으로 수여한다.에이피알의 연간 수출액은 2023년 1억724만달러에서 2024년 3억3천416만달러, 2025년 4억3천200만달러로 늘어났다.이 기간 연평균 성장률은 94% 수준을 기록했다.메디큐브 화장품과 메디큐브",
+"url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4448072",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
+"id": "rss:d146c88a650e1a79",
+"market": "국내주식",
+"source": "연합인포맥스",
+"time": "2026-12-04T11:19:15+00:00",
+"title": "자본시장 전권 쥔다는 '9인의 위원들'…첫발부터 논란",
+"summary": "자본시장 개혁의 전권을 쥔 자본시장 대전환위원회(자대위)가 출범부터 위원 구성을 놓고 논란이 일고 있다.특정 민간단체 소속 인사가 대거 포진한 가운데 정책의 균형성을 우려하는 목소리가 나온다.4일 금융투자 업계에 따르면 전날 김용범 메리츠금융지주 부회장을 위원장으로 하는 자본시장 대전환위원회가 공식 출범했다.◇자본시장 개혁 맡은 9인, 태반이 한거포 회원전일 공개된 위원회 명단을 보면 위원회는 김 위원장을 포함해 총 9명으로 꾸려졌다.특히 위원 상당수가 기업 지배구조 개선 관련 민간단체인 한국기업거버넌스포럼(한거포)과 직·간접적",
+"url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4448071",
+"link": "",
+"base": "국내주식",
+"breaking": false
+},
+{
+"id": "rss:adc52896dfcc9a29",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-04T11:09:48+00:00",
+"title": "NVIDIA Corp.",
+"summary": "NVIDIA Corp. AP News",
+"url": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE9wd3AyNnpFS1pFNUM1ekdqMFhlZVZoMDg4ZTZUQ19fMENFZWM1bk96TDFoOVZpMDRkNkJWN0dOOE8xWFVNdTI0c3ZB?oc=5",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
+"id": "tg:habit4117/89548",
+"market": "미국주식",
+"source": "습관이 부자를 만든다",
+"time": "2026-12-04T11:09:19+00:00",
+"title": "테슬라 공매도 포지션을 취한 사람들은 테슬라가 세계에서 가장 가치 있는 회사가 된다면 파산할 것이다. 그게 빌 게이츠라도 마찬가지다.",
+"summary": "#일론머스크",
+"url": "https://t.me/habit4117/89548",
+"link": "",
+"base": "국내주식",
+"breaking": false
+},
+{
+"id": "tg:habit4117/89547",
+"market": "국내주식",
+"source": "습관이 부자를 만든다",
+"time": "2026-12-04T11:08:47+00:00",
+"title": "빌 게이츠가 일론 머스크와 오픈AI, 앤트로픽이 \"너무 큰 권력\"을 갖고 있어 정부가 이를 제한해야 한다고 밝혔다.",
+"summary": "",
+"url": "https://t.me/habit4117/89547",
+"link": "",
+"base": "국내주식",
+"breaking": false
+},
+{
+"id": "rss:83654b630d4bf79a",
+"market": "경제",
+"source": "서울신문 경제",
+"time": "2026-12-04T11:05:19+00:00",
+"title": "[보도참고] 경제협력개발기구, 12월 경제전망 발표",
+"summary": "[보도참고] 경제협력개발기구, 12월 경제전망 발표 서울Pn",
+"url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTFB5VGN5NGFydm9STHNqM3l2VDNnNnJBMU4weDhIdFpOSmVfOU5OVDd5SGdodUpiVy1zdktDQVR1Z1BRTm9ubGRZZDJocXVHVHYwVXpZemp2NkdaM3pnSUE2bnJ3?oc=5",
+"link": "",
+"base": "경제",
+"breaking": false
+},
+{
+"id": "rss:48a97b9ea5e96407",
+"market": "경제",
+"source": "서울신문 경제",
+"time": "2026-12-04T11:05:15+00:00",
+"title": "한계도전 연구개발, 내년도 신규 혁신·도전적 연구 추진을 위한 연구주제 공개",
+"summary": "한계도전 연구개발, 내년도 신규 혁신·도전적 연구 추진을 위한 연구주제 공개 서울Pn",
+"url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE1lVklqV2VyLTVkTUhSaTZGd3pPUng5MTFIaWZNLS1MN1JNZE53Y1k5ZGhoTWV6anJuYmNlU2E3dHk5dlZ3dVBXdEhHSTBLaWI2dW51cXMydXdiM01JemthUVNB?oc=5",
+"link": "",
+"base": "경제",
+"breaking": false
+},
+{
+"id": "rss:0f738275fef7bf84",
+"market": "경제",
+"source": "서울신문 경제",
+"time": "2026-12-04T11:04:14+00:00",
+"title": "초·중등학교에서 대학까지, 과기정통부·교육부가 인공지능 인재양성을 뒷받침합니다",
+"summary": "초·중등학교에서 대학까지, 과기정통부·교육부가 인공지능 인재양성을 뒷받침합니다 서울Pn",
+"url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE1HMmtEQXRBdEZyUVFxSkttckFSOFpHTXR3dTdGNnA3cU1WZl9kYnV2RVZVVVZ2TWt6bGF0UFZTam9taFdzQVJpY2QzRk9xMUV4QVM1bU9JZlJod2lEcTgwQzh3?oc=5",
+"link": "",
+"base": "경제",
+"breaking": false
+},
+{
+"id": "rss:71ae8a19df420dbf",
+"market": "경제",
+"source": "서울신문 경제",
+"time": "2026-12-04T11:04:14+00:00",
+"title": "과기정통부, 인공지능 대리인 사업자 및 이음터·통신사와 간담회 개최",
+"summary": "과기정통부, 인공지능 대리인 사업자 및 이음터·통신사와 간담회 개최 서울Pn",
+"url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE5WSHZ1c3dYNlFUVkczMXp4OU0yWjlJR2VCRkM5MVpQQ3lBa2RJbGxLcUFWNUlWZTV4Ny1ibnhfdjBXdHdPUkhzaVlVVEdPdlNpdE5xT3E1bHhMUHZHLURSYVl3?oc=5",
+"link": "",
+"base": "경제",
+"breaking": false
+},
+{
+"id": "rss:b92597cc18489eb3",
+"market": "가상자산",
+"source": "블록미디어",
+"time": "2026-12-04T11:03:53+00:00",
+"title": "리플 CEO “2028년은 너무 늦다”…XRPL 양자내성암호 전환 앞당긴다",
+"summary": "[블록미디어 양원모 기자] 리플이 양자컴퓨터 공격에 대비한 XRP레저(XRPL)의 보안체계 전환에 속도를 낸다. 당초 2028년을 목표로 추진하던 양자내성암호(PQC) 전환을 2027년 최우선 과제로 격상하고 연내 추가 계획을 공개하기로 했다. 미국 국가안보국(NSA)의 암호체계 전환 촉구로 디지털자산 시장 전반에 양자 보안 우려가 확산한 데 따른 조치다. 3일(현지시각) 브래드 갈링하우스 리플 최고경영자(CEO)는 X(옛 트위터)를 통해 “양자컴퓨터의 위협은 현실이며 디지털자산에만 국한된 [...]",
+"url": "https://www.blockmedia.co.kr/archives/1174527?utm_source=general&utm_medium=rss",
+"link": "",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "rss:0ee095ec8e7f5d81",
+"market": "경제",
+"source": "MBC 경제",
+"time": "2026-12-04T11:01:25+00:00",
+"title": "뉴스데스크",
+"summary": "뉴스데스크 MBC 뉴스",
+"url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE9JaE5QT01BdVZ2OG1pazBPTGZpU3lDT21PN1hHOFBIWlRBYWVBSTNRejFnT2hKSXhEMW1jZjkxek0weWJwcHlqSmZtY01pTF9DZEVvRW1B?oc=5",
+"link": "",
+"base": "경제",
+"breaking": false
+},
+{
+"id": "tg:CoinDeskGlobal/25745",
+"market": "가상자산",
+"source": "코인데스크",
+"time": "2026-12-04T11:01:24+00:00",
+"title": "Ark buys the market slump with biggest Coinbase, Circle purchases in months",
+"summary": "Bitcoin fell to $51,000 on Thursday, its lowest level in over two years, taking shares of publicly traded crypto companies with it.",
+"url": "https://t.me/CoinDeskGlobal/25745",
+"link": "https://www.coindesk.com/markets/2026/12/04/ark-buys-the-market-slump-with-biggest-coinbase-circle-purchases-in-months",
+"base": "가상자산",
+"breaking": false
+},
 {
 "id": "rss:65131ab01a9dfe54",
 "market": "가상자산",
@@ -558,6 +702,18 @@
 "breaking": false
 },
 {
+"id": "rss:1e37e3acf453ff50",
+"market": "사회",
+"source": "연합뉴스 사회",
+"time": "2026-12-04T11:00:00+00:00",
+"title": "[날씨] 토요일 흐리고 곳곳 강한 비…오후 들어 전국 확대",
+"summary": "(서울=연합뉴스) 양수연 기자 = 토요일인 5일은 전국이 대체로 흐리고 수도권은 오전부터 비가 오겠다.",
+"url": "https://www.yna.co.kr/view/AKR20261204150200004",
+"link": "",
+"base": "사회",
+"breaking": false
+},
+{
 "id": "rss:84f331385dca840f",
 "market": "경제",
 "source": "한국경제 경제",
@@ -579,6 +735,18 @@
 "url": "https://t.me/habit4117/89546",
 "link": "https://www.hankyung.com/article/2026120407687",
 "base": "국내주식",
+"breaking": false
+},
+{
+"id": "rss:9ac7e3301911cf73",
+"market": "가상자산",
+"source": "로이터 크립토",
+"time": "2026-12-04T10:54:59+00:00",
+"title": "PODCAST: Bitcoin's OpenAI problem",
+"summary": "PODCAST: Bitcoin's OpenAI problem Reuters",
+"url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPV1BWaDZTUHdPRHh1UnI3cXBQa1NMTmJ3dTJ4SElaMWU2QW4yMXZHdG9JODl0YlQycW9SdGdVcm91ZzZ4dTZxVmFXU1Jldk5lc0o4RjFsaUFuX1RncHdtZHA1d1lOWVJOeXlRdWdyTTJVaTFLcnp3dFA5alpaUWZKWVczcEtQRERCMXdXOXRael9aUQ?oc=5",
+"link": "",
+"base": "가상자산",
 "breaking": false
 },
 {
@@ -714,18 +882,6 @@
 "breaking": false
 },
 {
-"id": "rss:adc52896dfcc9a29",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-04T10:48:52+00:00",
-"title": "NVIDIA Corp.",
-"summary": "NVIDIA Corp. AP News",
-"url": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE9wd3AyNnpFS1pFNUM1ekdqMFhlZVZoMDg4ZTZUQ19fMENFZWM1bk96TDFoOVZpMDRkNkJWN0dOOE8xWFVNdTI0c3ZB?oc=5",
-"link": "",
-"base": "미국주식",
-"breaking": false
-},
-{
 "id": "tg:habit4117/89544",
 "market": "국내주식",
 "source": "습관이 부자를 만든다",
@@ -819,6 +975,18 @@
 "url": "https://www.yna.co.kr/view/AKR20261204169400054",
 "link": "",
 "base": "경제",
+"breaking": false
+},
+{
+"id": "rss:db00b72bbddd6f61",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-04T10:42:43+00:00",
+"title": "Ukraine",
+"summary": "Ukraine AP News",
+"url": "https://news.google.com/rss/articles/CBMiREFVX3lxTFBoLUFxWVlhd0NHcHV5UjVHdVQtVjc0LUx3V08zeVNpdE5IS2Jtc3BFOUJnRktJVDdzczRIN1ZZaTNTbjd4?oc=5",
+"link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -1314,6 +1482,18 @@
 "breaking": false
 },
 {
+"id": "rss:e047f222aa49e752",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-04T10:20:39+00:00",
+"title": "Sports - Europe",
+"summary": "Sports - Europe AP News",
+"url": "https://news.google.com/rss/articles/CBMiTEFVX3lxTFBmeF9SX3lXWEItN0JCTFdxRnlzV3NWZkFZdmxsZkJsanNPNENWbXRvd3V2MXV4Q3dKdU9PY2lwR0lTX2Mwb0U5X3JlMW0?oc=5",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
 "id": "tg:enjoymyhobby/98859",
 "market": "국내주식",
 "source": "취미생활방",
@@ -1518,6 +1698,18 @@
 "breaking": false
 },
 {
+"id": "rss:bed21b6235325fb4",
+"market": "국내주식",
+"source": "서울경제 증권",
+"time": "2026-12-04T10:10:40+00:00",
+"title": "日 키옥시아, 18조 원대 자사주 매입…美 증시 상장 신청도",
+"summary": "日 키옥시아, 18조 원대 자사주 매입…美 증시 상장 신청도 서울경제",
+"url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE81UE5IQ3RLZ1V5UVpONmpQdmVHaUtNWm1hMzk5Y0FZRFRZS05KVUhlcnlxRUxuRm1LWEhGUDRULUZzUTR5QWxXcFN0VzUtcUROQVHSAVNBVV95cUxQdnprUUx2V3pUOHpXU2M3aG5yd25rLTBtem52cDBGRElQV2VnbUl6aGRPSmUyLU1MWTJ4UDhlSnV3NlJOSHAzNmZ1eWVuT0dmWjFGQQ?oc=5",
+"link": "",
+"base": "국내주식",
+"breaking": false
+},
+{
 "id": "rss:249f7276b287de7e",
 "market": "미국주식",
 "source": "AP 비즈니스",
@@ -1698,6 +1890,18 @@
 "breaking": false
 },
 {
+"id": "rss:8540d3dfe31cf84c",
+"market": "경제",
+"source": "한겨레 경제",
+"time": "2026-12-04T10:04:00+00:00",
+"title": "OECD, 한국 성장률 전망 올해 3.8%·내년 3.1%로 상향",
+"summary": "OECD, 한국 성장률 전망 올해 3.8%·내년 3.1%로 상향 한겨레",
+"url": "https://news.google.com/rss/articles/CBMickFVX3lxTFAtMlFrZVNHXzl4WExJSHBEN3AtOUVvWFY2ZlVnd3ctR3pZbGtUbF9ROTJ0bklBQVhTaUphME1RT3ZFdTJSX3J5TDY3V3JtTXVaZ2Y2TnJVczhONExYRTllYkx2MkI1Y01lazBFU3VSaEJXUQ?oc=5",
+"link": "",
+"base": "경제",
+"breaking": false
+},
+{
 "id": "rss:0f60199c476dd730",
 "market": "경제",
 "source": "조선일보 경제",
@@ -1786,12 +1990,12 @@
 "market": "경제",
 "source": "MBC 경제",
 "time": "2026-12-04T10:00:32+00:00",
-"title": "[속보] OECD, 한국 성장률 전망 올해 3.8%·내년 3.1%로 상향",
-"summary": "[속보] OECD, 한국 성장률 전망 올해 3.8%·내년 3.1%로 상향 MBC 뉴스",
+"title": "OECD, 한국 성장률 전망 올해 3.8%·내년 3.1%로 상향",
+"summary": "OECD, 한국 성장률 전망 올해 3.8%·내년 3.1%로 상향 MBC 뉴스",
 "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE1DN0VFcnhXVFRDdFpJam1GSndjdzhUc2ZmenpZaWNkR1VGN3hpR2VTOXRHcjVJcjB6Z3hYdWhSUTRHc3IxU051R3BidURFbEVURFAweHlMRENsUFdnc3k5djE1bmVfeEVBWHR0TG9MNlhZZ2Q10gF0QVVfeXFMUE9rQnlCMFJFdEwwMjBFY3ZuSGc1TlNoQ2NnMjhKODRSTFJXc0hULTJJcnBleUp6UXRPel9MMFBIUWJ5MmtRcWZncEtwZHpiVnZHWWNrNTRmdmlLd0pMM1dwSU95ZmYxbHc2ajhFQmhpVDJqd3M?oc=5",
 "link": "",
 "base": "경제",
-"breaking": true
+"breaking": false
 },
 {
 "id": "rss:6100c12b76df3e9c",
@@ -1849,18 +2053,6 @@
 "title": "OECD, 한국 성장률 전망 올해 3.8%로 올려…내년 3.1%로 상향",
 "summary": "(세종=연합뉴스) 김수현 이대희 기자 = 경제협력개발기구(OECD)가 반도체 호황과 내수 회복에 힘입어 올해 한국 경제 성장률이 3.8%, 내년...",
 "url": "https://www.yna.co.kr/view/AKR20261204130700002",
-"link": "",
-"base": "경제",
-"breaking": false
-},
-{
-"id": "rss:8540d3dfe31cf84c",
-"market": "경제",
-"source": "한겨레 경제",
-"time": "2026-12-04T10:00:00+00:00",
-"title": "OECD, 한국 성장률 내년 전망 3.1%…0.5%p 상향",
-"summary": "OECD, 한국 성장률 내년 전망 3.1%…0.5%p 상향 한겨레",
-"url": "https://news.google.com/rss/articles/CBMickFVX3lxTFAtMlFrZVNHXzl4WExJSHBEN3AtOUVvWFY2ZlVnd3ctR3pZbGtUbF9ROTJ0bklBQVhTaUphME1RT3ZFdTJSX3J5TDY3V3JtTXVaZ2Y2TnJVczhONExYRTllYkx2MkI1Y01lazBFU3VSaEJXUQ?oc=5",
 "link": "",
 "base": "경제",
 "breaking": false
@@ -1933,6 +2125,30 @@
 "title": "OECD, 올해 한국 성장률 3.8%·내년 3.1%로 ‘2년 연속 3%’ 전망",
 "summary": "OECD, 올해 한국 성장률 3.8%·내년 3.1%로 ‘2년 연속 3%’ 전망 경향신문",
 "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE5OaVlOUHNaNGJfeDJmemN6SktLbmN0WWQ5QnVyM1BsbUtiOTZHaW8wVElhNFlqZ1hKWm9oMnplQVZJOFEtX3poVXAzdGhLbXNRQW5NZVlMdzNVMjBOLVZj0gFfQVVfeXFMTk5pWU5Qc1o0Yl94MmZ6Y3pKS0tuY3RZZDlCdXIzUGxtS2I5NkdpbzBUSWE0WWpnWEpab2gyemVBVkk4US1femhVcDN0aEttc1FBbk1lWUx3M1UyME4tVmM?oc=5",
+"link": "",
+"base": "경제",
+"breaking": false
+},
+{
+"id": "rss:7a2939cb0b2e0c7e",
+"market": "경제",
+"source": "한국일보 경제",
+"time": "2026-12-04T10:00:00+00:00",
+"title": "OECD도 한국 성장률 올해 3.8%로 상향… 잠재성장률 2%대로",
+"summary": "OECD도 한국 성장률 올해 3.8%로 상향… 잠재성장률 2%대로 한국일보",
+"url": "https://news.google.com/rss/articles/CBMibkFVX3lxTFB6cEFEaWZMdGQ3Yk5RemFfZ21ka205ZVBZSGdJVl9PazhWbF82SEhfQTJhU3ZOYnVsZlhJRFVUZmd2LVNHSEFxQWZSaDdVQ29fR19vNVdKb3plUTJONHdrd2xNNFh2aWxLRGFETkZR0gFzQVVfeXFMTjhCUTk5VDhGRmtFZDhrQmVmalRmb09jQmpyeUhzckN0LU9lMTdaVURncVF5c0hEMUNWWEtma3hobWFIZTZHdG8zZkNkSHdDTFYxTDBzMnNXc3BQdlE1MWF3c3gwU0V5UlVaQ0M4QWFieUhXSQ?oc=5",
+"link": "",
+"base": "경제",
+"breaking": false
+},
+{
+"id": "rss:dcbe4ce3ddfa26d5",
+"market": "경제",
+"source": "경향신문 경제",
+"time": "2026-12-04T10:00:00+00:00",
+"title": "OECD, 올해 한국 성장률 3.8%·내년 3.1%로 ‘2년 연속 3%’ 전망",
+"summary": "OECD, 올해 한국 성장률 3.8%·내년 3.1%로 ‘2년 연속 3%’ 전망 경향신문",
+"url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFB6bzBoaTVQX05xOXdXbUZfNjU4RjRoTlVNVWlrUGFmbU1iSzVsNXl1RnpDSk5SajVJb0NaamJ1VnZmYVB2SzVVblJuY2l1bEFJdkpKMWJ4QjdtZ9IBX0FVX3lxTE5OaVlOUHNaNGJfeDJmemN6SktLbmN0WWQ5QnVyM1BsbUtiOTZHaW8wVElhNFlqZ1hKWm9oMnplQVZJOFEtX3poVXAzdGhLbXNRQW5NZVlMdzNVMjBOLVZj?oc=5",
 "link": "",
 "base": "경제",
 "breaking": false
@@ -2310,6 +2526,18 @@
 "breaking": false
 },
 {
+"id": "rss:c1f8b4093e1e0ea6",
+"market": "경제",
+"source": "국민일보 경제",
+"time": "2026-12-04T09:51:12+00:00",
+"title": "국민일보",
+"summary": "국민일보 국민일보",
+"url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE4xcnVNX3UyQ0E1ZVlBNVRmWExzSk5iNHkxLWpCcHhBaDV2S3R1WHZIUFZGdm02UGN0WmtiaUZsa08yY1RHaW9zTFFjd3ljQU83?oc=5",
+"link": "",
+"base": "경제",
+"breaking": false
+},
+{
 "id": "rss:1adda3e58110cd7f",
 "market": "사회",
 "source": "연합뉴스 사회",
@@ -2499,18 +2727,6 @@
 "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxNbUhOcklYcnpSeTIyYkxZRFpDbTJ5VHVrWkUwMEZjbHlxNC1lNHZDWndSX3N0NHh5Q05fazVxbW5ZZGp1MmUzVHpORHZ2RFVPeV9OSXFEQmt2R3gzV0xWZHpIMWlwZFpvbzExMWU4bW9KSFUwNm5lR2FteG1LVjdQU1ZHcw?oc=5",
 "link": "",
 "base": "경제",
-"breaking": false
-},
-{
-"id": "rss:db00b72bbddd6f61",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-04T09:43:41+00:00",
-"title": "Ukraine",
-"summary": "Ukraine AP News",
-"url": "https://news.google.com/rss/articles/CBMiREFVX3lxTFBoLUFxWVlhd0NHcHV5UjVHdVQtVjc0LUx3V08zeVNpdE5IS2Jtc3BFOUJnRktJVDdzczRIN1ZZaTNTbjd4?oc=5",
-"link": "",
-"base": "미국주식",
 "breaking": false
 },
 {
@@ -2720,13 +2936,13 @@
 {
 "id": "rss:2ae6a8ef38e1717d",
 "market": "가상자산",
-"source": "로이터 마켓",
+"source": "로이터 크립토",
 "time": "2026-12-04T09:38:33+00:00",
 "title": "Stocks drop as AI jitters return, bitcoin extends fall on encryption fear",
 "summary": "Stocks drop as AI jitters return, bitcoin extends fall on encryption fear Reuters",
 "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxNeklocFRRaDlZUFI2VEVGNDNEallYUWEyMGQ5ZXRqd1hrWWlNUEEyYVlpdDduXzJZRFozQ2oyU0NiSm1Oa2Z5cE9ESXNYel9zSUFQSm8zN0lRV1pNb1A0aExQWXVaX0NRd0hJLXdQVXNlNTlkQ0JmdkNNZndZSlJBTkhPNA?oc=5",
 "link": "",
-"base": "미국주식",
+"base": "가상자산",
 "breaking": false
 },
 {
@@ -3498,6 +3714,18 @@
 "breaking": false
 },
 {
+"id": "rss:1ae33d0a17e7fcba",
+"market": "경제",
+"source": "한국일보 경제",
+"time": "2026-12-04T09:09:00+00:00",
+"title": "이석희 인텔 수석부사장 \"레티클 9배 AI 반도체 패키지 양산... 업계 유일\"",
+"summary": "이석희 인텔 수석부사장 \"레티클 9배 AI 반도체 패키지 양산... 업계 유일\" 한국일보",
+"url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE5CSENWdWVNTURRY2ozUEMxWWFreFpIcUdRU09MZVByMmZRVFd0N001WnhCdlVNV1ItRGgwT1gybHNTekhVdG9Nbkg2S2lXcWNnUUNNa0E5bUd0eFFsMFloNDVKT1lZeG8xLXZERG9R0gFzQVVfeXFMTTlfd1JqQWVUbkdQVVZEdVJfS0hPS3JnTFlPbk00a1lwcmF4bG05dVpzSHU5MEt2Y3NDTzktdlVpZ0lZS1U3RG5ENk56QW9LRUF0V2FsZWNOQ1o5bGR2Wmtld1c2c3BFdm5HMlQ0c2pNbXMyQQ?oc=5",
+"link": "",
+"base": "경제",
+"breaking": false
+},
+{
 "id": "rss:87ba31eb4bd397ba",
 "market": "IT·과학",
 "source": "블로터",
@@ -3512,13 +3740,13 @@
 {
 "id": "rss:8bb595bdcb176f76",
 "market": "가상자산",
-"source": "로이터 마켓",
+"source": "로이터 크립토",
 "time": "2026-12-04T09:08:34+00:00",
 "title": "Bitcoin slides towards $50,000 as AI threat to encryption sends investors into quantum-safe assets",
 "summary": "Bitcoin slides towards $50,000 as AI threat to encryption sends investors into quantum-safe assets Reuters",
 "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxPWEVabDRsbER2a3VzWDZEYldjZVRUYll4U2xLUEtGZFpSaEhXNVgzT0F1SHVINW5RcWxOVXpYOWY2ZFNsWWNjSmdDc0JBa1B0enh2YVZORE5oMlQxY3ZJdUhQRkF6dVZhazhha05PVDgwR0Nuck04VGhjUWthOXhUaTh2X0ZnTVRKMklFMmwwV19XYk1leExORWFuWGQ0TmJjVGpOYjlLRktidWwyNDBzajFDZl81dXNDbFFqcWpkR2owNTlVUnc?oc=5",
 "link": "",
-"base": "미국주식",
+"base": "가상자산",
 "breaking": false
 },
 {
@@ -3679,14 +3907,14 @@
 },
 {
 "id": "rss:4330490e7876b9b2",
-"market": "국내주식",
-"source": "한국경제 증권",
+"market": "미국주식",
+"source": "한국경제 해외증시",
 "time": "2026-12-04T09:03:41+00:00",
 "title": "\"이번엔 진짜 반등인 줄\"…삼전닉스 급락에 개미들 '멘붕' [분석+]",
 "summary": "\"이번엔 진짜 반등인 줄\"…삼전닉스 급락에 개미들 '멘붕' [분석+] 한국경제",
 "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5raHplcFkyTUxGcksweVpOOTRKR011R054ZmhiSjVlOGdUYVRlbEdtdC1qRDIwalYxWnFVWmdheV91WmJ0b3lHekhETE95dG9vQWNIWHJCODJCUQ?oc=5",
 "link": "",
-"base": "국내주식",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -4290,6 +4518,18 @@
 "breaking": false
 },
 {
+"id": "rss:9f0950d43f3b6a96",
+"market": "IT·과학",
+"source": "블로터",
+"time": "2026-12-04T08:54:20+00:00",
+"title": "한컴, '노마디안' 美 베타 초읽기…핵심 직원 5명 선공개",
+"summary": "한컴, '노마디안' 美 베타 초읽기…핵심 직원 5명 선공개 블로터",
+"url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1wSTBMcE1BN2tHWGlfSGgwWHl2WUdKb2ExWHJDSjhzUTVLcWJWZFA4QllaQmFLcFd3Z2dwYlhfQW9NNmdfUWtjU1VTeUl3aVc3U19MbHBzM2dYTzlyTC13ZzYtcW5EZWZHWDl3WtIBbEFVX3lxTE1wSTBMcE1BN2tHWGlfSGgwWHl2WUdKb2ExWHJDSjhzUTVLcWJWZFA4QllaQmFLcFd3Z2dwYlhfQW9NNmdfUWtjU1VTeUl3aVc3U19MbHBzM2dYTzlyTC13ZzYtcW5EZWZHWDl3Wg?oc=5",
+"link": "",
+"base": "IT·과학",
+"breaking": false
+},
+{
 "id": "rss:afb6ef6b520d0643",
 "market": "IT·과학",
 "source": "블로터",
@@ -4347,6 +4587,18 @@
 "url": "https://www.yna.co.kr/view/AKR20261204156800063",
 "link": "",
 "base": "사회",
+"breaking": false
+},
+{
+"id": "rss:324e5a28c89719ff",
+"market": "경제",
+"source": "JTBC 경제",
+"time": "2026-12-04T08:52:34+00:00",
+"title": "숭실대 강의실서 수업중 폭행…\"평소 쫓아다녔다\" 스토킹 혐의도",
+"summary": "숭실대 강의실서 수업중 폭행…\"평소 쫓아다녔다\" 스토킹 혐의도 JTBC",
+"url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE9Sbi1iWlU3Y3VzVHMwNlFEOTEteUhlRTVubjhrNkJDTkhTalpiY0swQl9KdWMwdU1oUFpPejBJaHZxM1dTOWhaWHAyaWpjUXcybXBB?oc=5",
+"link": "",
+"base": "경제",
 "breaking": false
 },
 {
@@ -6224,13 +6476,13 @@
 {
 "id": "rss:86c0f6ba6bb7ff3a",
 "market": "가상자산",
-"source": "로이터 마켓",
+"source": "로이터 크립토",
 "time": "2026-12-04T08:13:30+00:00",
 "title": "Crypto market value plunges below $2 trillion after big tech encryption warning",
 "summary": "Crypto market value plunges below $2 trillion after big tech encryption warning Reuters",
 "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNSDNBNUxMNnZKR3NKa09zU0N6VndmOG80d1VOYi12WHA3cHhTbGxsRHVzRzMtQk95all3YXBSTWpYVVJoVmRmdERUZE1tN0dKWGs0YkFFdk1wSF9EaGpqMEc5cElGMTJQU0doaFlvX2hCSExtQ3JlOVUxek5NdUJaT0dlRDdOdFZIc2o5UGdKODU0cmhQckFibXZBOVFEVHBUaVhFOEtoYVZMMzFxWUJIcmItV0RuYmduM2c?oc=5",
 "link": "",
-"base": "미국주식",
+"base": "가상자산",
 "breaking": false
 },
 {
@@ -6499,14 +6751,14 @@
 },
 {
 "id": "rss:a76d1db15b70dc38",
-"market": "사회",
-"source": "연합뉴스 사회",
+"market": "경제",
+"source": "연합뉴스 경제",
 "time": "2026-12-04T08:06:14+00:00",
 "title": "초광역특구법 노동 특례 '평행선'…노사정, 다시 머리를 맞댄다",
 "summary": "(서울=연합뉴스) 옥성구 기자 = 노사정이 '초광역특구법' 사회적 대화에서 주 52시간제 예외 등 노동 특례를 둘러싼 재논의에 나선다.",
 "url": "https://www.yna.co.kr/view/AKR20261204143600530",
 "link": "",
-"base": "사회",
+"base": "경제",
 "breaking": false
 },
 {
@@ -8130,6 +8382,18 @@
 "breaking": false
 },
 {
+"id": "rss:f62d78e38d071d54",
+"market": "국내주식",
+"source": "서울경제 증권",
+"time": "2026-12-04T07:33:17+00:00",
+"title": "[인사] 에스디생명공학",
+"summary": "[인사] 에스디생명공학 서울경제",
+"url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE5POFRuYUpRZGFBeWRpam5DdXV2eEJ4dmtBUExETUE1TEZubkFXb2FfZXNqbGZWT1dPd0E3OTc1ZFpWbjhoNDhMTWxoeXM4eUdsMHc?oc=5",
+"link": "",
+"base": "국내주식",
+"breaking": false
+},
+{
 "id": "rss:91e7d940316e7510",
 "market": "사회",
 "source": "연합뉴스 사회",
@@ -8163,6 +8427,18 @@
 "url": "https://t.me/xvgwhitedog2/92256",
 "link": "https://upbit.com/service_center/notice?id=f44da668-4caa-45e2-ac09-1807191862b5",
 "base": "가상자산",
+"breaking": false
+},
+{
+"id": "rss:d98b0bbfe4ff87a7",
+"market": "국내주식",
+"source": "아시아경제 증권",
+"time": "2026-12-04T07:32:32+00:00",
+"title": "많이 본 뉴스",
+"summary": "많이 본 뉴스 아시아경제",
+"url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1zMUp3NVFONUN1THkybEJ6NkItRUFjc0dTM3dzQ3pOc3BWN29zRk8wWk02amdRZkY1STE4dlcwMmZva0ZEaFNKM3NicXdCUGt3ZnVIeWVTMWN2NmpzNWl3dUMwY3RCSDNCLTljYjVB?oc=5",
+"link": "",
+"base": "국내주식",
 "breaking": false
 },
 {
@@ -8578,8 +8854,8 @@
 "market": "경제",
 "source": "중앙일보 경제",
 "time": "2026-12-04T07:25:52+00:00",
-"title": "연대·IQ·멘사에 ‘노숙 서사’까지…한준호, 전방위 ‘거짓말 의혹’",
-"summary": "연대·IQ·멘사에 ‘노숙 서사’까지…한준호, 전방위 ‘거짓말 의혹’ 중앙일보",
+"title": "“스펙냥이” 한준호 때린 국힘…IQ·멘사·노숙 서사까지 ‘거짓말 의혹’",
+"summary": "“스펙냥이” 한준호 때린 국힘…IQ·멘사·노숙 서사까지 ‘거짓말 의혹’ 중앙일보",
 "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFA5SllGM3Jma2NHWm5MWFphS0tZQWdiR2hIMnZpbVZxbU54SmluT2FScE13MDVTWVJoeUF0YUdOb3M0ZGVlb3E2ZmNrZzc5VHhCN0JoYjBn?oc=5",
 "link": "",
 "base": "경제",
@@ -8677,6 +8953,18 @@
 "title": "역대 최대 철도망 계획서 빠진 GTX A·B·C 연장… 지자체 '재정 부담' 난색",
 "summary": "역대 최대 철도망 계획서 빠진 GTX A·B·C 연장… 지자체 '재정 부담' 난색 한국일보",
 "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTFBnS2h4SlZPWEdDeDFMM2JZZlNGQllMZWNsUUlvN3Nxb1JILW8wOFFsSFREcXVOdnFSQTJISVZka0NpRUo1MHR0dFhwWHZuWVhvN2JnUWZ0N3Q4bFJ5VDV1ZTFZdkRnR0x3RnlRaFlvQXdsb0XSAXNBVV95cUxQZ0toeEpWT1hHQ3gxTDNiWWZTRkJZTGVjbFFJbzdzcW9SSC1vMDhRbEhURHF1TnZxUkEySElWZGtDaUVKNTB0dHRYcFh2bllYbzdiZ1FmdDd0OGxSeVQ1dWUxWXZEZ0dMd0Z5UWhZb0F3bG9F?oc=5",
+"link": "",
+"base": "경제",
+"breaking": false
+},
+{
+"id": "rss:2109c9b2e9e949cb",
+"market": "경제",
+"source": "한국일보 경제",
+"time": "2026-12-04T07:24:00+00:00",
+"title": "역대 최대 철도망 계획서 빠진 GTX A·B·C 연장… 지자체 '재정 부담' 난색",
+"summary": "역대 최대 철도망 계획서 빠진 GTX A·B·C 연장… 지자체 '재정 부담' 난색 한국일보",
+"url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE5mWVhKY1Z2eDI0b0tPM2ZaY3FoUjZ3V05OYlhQWjJyTVFsQS1nSVZJMGxxeV8wTG1hOXU1T1FZbElBWHp2c3kyd25rcjVCdzJhWWlvT25fcE9yRV9XRUxROUNDYWw3cm1sNE0wRzNR0gFzQVVfeXFMUGdLaHhKVk9YR0N4MUwzYllmU0ZCWUxlY2xRSW83c3FvUkgtbzA4UWxIVERxdU52cVJBMkhJVmRrQ2lFSjUwdHR0WHBYdm5ZWG83YmdRZnQ3dDhsUnlUNXVlMVl2RGdHTHdGeVFoWW9Bd2xvRQ?oc=5",
 "link": "",
 "base": "경제",
 "breaking": false
@@ -9354,6 +9642,18 @@
 "breaking": false
 },
 {
+"id": "rss:54f60b8424c3706c",
+"market": "IT·과학",
+"source": "블로터",
+"time": "2026-12-04T07:14:59+00:00",
+"title": "[단독] 현대모비스, 6년 베팅한 英 '엔비직스' 법정관리",
+"summary": "[단독] 현대모비스, 6년 베팅한 英 '엔비직스' 법정관리 블로터",
+"url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTFAxRXo0ZFduZXdScVFrUW1XWmQwRDdnS1FleW8yQlZJMGhMUFQ4Z0liZUlkLXR0N2QyS0x1YzVsMXJSZFRLbW9VOC1Pc0s0NnhxOEJYUGRaclFoalMzRFJYdFgzZkdOVTVW0gFsQVVfeXFMT0Ffc2xTV3FXeHNvY3RYa2FDd0szUEZSQUFHUmw2bk1uSl8tZlA1OE5HTVB2UnBPTmZEdmtibkQ1UWJ6RXR2RHJwZGhxdUtnZThyd2czSXV1UDFGMWtBWHNfanRGa0RFZmI4Q0tv?oc=5",
+"link": "",
+"base": "IT·과학",
+"breaking": false
+},
+{
 "id": "rss:1c4a6e5014c13a0e",
 "market": "국제",
 "source": "연합뉴스 국제",
@@ -9471,6 +9771,18 @@
 "url": "https://www.yna.co.kr/view/AKR20261204133000052",
 "link": "",
 "base": "사회",
+"breaking": false
+},
+{
+"id": "rss:aa58a0a3335c8830",
+"market": "경제",
+"source": "세계일보 경제",
+"time": "2026-12-04T07:12:47+00:00",
+"title": "국민배당으로 자산·소득 격차 확대 막을 수 있나 [논설실의 관점]",
+"summary": "국민배당으로 자산·소득 격차 확대 막을 수 있나 [논설실의 관점] 세계일보",
+"url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE1fNHdsTHgxb3k0NmxKdHBTZkJicG5kUUQ3U21teko3MG5paXVPdHZvcEN2M3BOYW9JR2dDUGhFZkZDN1RmOW9GR0RUX2FrUURC0gFUQVVfeXFMTVdlZjRXSmtNUHlZckh6aHNIVUJweU5aTWhYQkNjdHByYnNPMVRjclljdkRPdUpyaTdrOE1BZXV3R21ZRzZ3dFNFeXlkazduMTJRTU9v?oc=5",
+"link": "",
+"base": "경제",
 "breaking": false
 },
 {
@@ -9961,6 +10273,18 @@
 "title": "한양사이버대, 한국부동산마케팅협회와 산업체 위탁교육 협약 체결",
 "summary": "한양사이버대, 한국부동산마케팅협회와 산업체 위탁교육 협약 체결 한국일보",
 "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTFAyU2lTVEdBY3RrekdBTmFrWmpoZjVKaXg2eHdFRWlnUWxqNDhfMElPSVBzOHdraTVrVnM5ZUpqTF9BN2VvLWNwZDhnN2NXWmFBY1ZCSmhDZkJUdG43ODhaekJudnFMeEtBU1JNVEFB0gFzQVVfeXFMT1RlV2JpYnVjMnJKRHVLMXB3WlRsVDVrU0M2cFptcDR1NUY2Z0QzZmZiQ28zdFJzeGM5bFdudlllSlJiemNMXzlYUnNSNmhkNTJsRFZGZ1hTSmE2OVJnaWNqYzVzQjlIdDJpVENsTFFhcVNqNA?oc=5",
+"link": "",
+"base": "경제",
+"breaking": false
+},
+{
+"id": "rss:8ae5cc73dbc4d3ee",
+"market": "경제",
+"source": "세계일보 경제",
+"time": "2026-12-04T07:07:59+00:00",
+"title": "7거래일 연속 반등은 무리였나...오픈AI 매출이슈에 5600선 반등 실패",
+"summary": "7거래일 연속 반등은 무리였나...오픈AI 매출이슈에 5600선 반등 실패 세계일보",
+"url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE9TNXgxVkplTzk0MXRaZnFud0tKQjRjS0hnUFpFMFBBQWtaSTdBRlhmWFZSSUpqZk95VVh2TW9obWdLcFFqdk4tbktYRkZDbndO0gFUQVVfeXFMTkloa0ZfV1Vpd0FVeUtXV3hlMHVCTHFvcWZmTUNOREJ5LUdQbi1kSVRTaFVwRjJ6ZXZEdmczNUxQMDNPRlZJUFQ2bFBYMkFZT1RGZnlV?oc=5",
 "link": "",
 "base": "경제",
 "breaking": false
@@ -12514,8 +12838,8 @@
 "market": "국내주식",
 "source": "이데일리 증권",
 "time": "2026-12-04T06:33:19+00:00",
-"title": "[속보]'오픈AI 쇼크' 코스피·코스닥 동반 폭락…외국인도 다시 '팔자'",
-"summary": "[속보]'오픈AI 쇼크' 코스피·코스닥 동반 폭락…외국인도 다시 '팔자' 이데일리",
+"title": "[속보]코스피, 5.01% 내린 5241.55…코스닥은 711.39",
+"summary": "[속보]코스피, 5.01% 내린 5241.55…코스닥은 711.39 이데일리",
 "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxOa25xRkJCdllxOGFmbC1wRTlqd0hiYnRKcUNlR0tGaWVHOXJ1Qy1ISm9uQXFlQ2huSVBxdTVuVWFUbTZmRDlmTGdZVnpPUmFldTJURFVIZG8zWHBaaHAtVEplVXA4SFlwX1F4a1N2V2dhQ19FVGxDemQ5OElTcWx1dw?oc=5",
 "link": "",
 "base": "국내주식",
@@ -12642,6 +12966,18 @@
 "breaking": false
 },
 {
+"id": "rss:a78777eee946651a",
+"market": "IT·과학",
+"source": "디지털타임스",
+"time": "2026-12-04T06:31:56+00:00",
+"title": "[속보] 조희대 “법원, 국민권리 수호 최후 보루…어떤 시련에도 사명 다해야”",
+"summary": "[속보] 조희대 “법원, 국민권리 수호 최후 보루…어떤 시련에도 사명 다해야” www.dt.co.kr",
+"url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE1CV3kwVDNQUWkyRDJzRUNPSHNKaFMtaWw1SUJDdGNhTTRuZmdhb3JIbU55SnBJdG1NSmVpSFRVQnRPeGFDRVpjbFBZUUpMZw?oc=5",
+"link": "",
+"base": "IT·과학",
+"breaking": true
+},
+{
 "id": "rss:bcc3bceb1813a9f3",
 "market": "국내주식",
 "source": "매일경제 증권",
@@ -12651,6 +12987,18 @@
 "url": "https://www.mk.co.kr/news/stock/12226213",
 "link": "",
 "base": "국내주식",
+"breaking": false
+},
+{
+"id": "rss:ea44ef0b410dbd23",
+"market": "경제",
+"source": "세계일보 경제",
+"time": "2026-12-04T06:31:05+00:00",
+"title": "동료와 함께 일해도 외롭다… 日 20대 사무직 31% ‘고독감’",
+"summary": "동료와 함께 일해도 외롭다… 日 20대 사무직 31% ‘고독감’ 세계일보",
+"url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE1UQWdoVkNCZ0RoSW0xS05jWWtHVS1fdXN4cTVUT05UTGctRU1rdzF4UXk3OUNCd19mcUFVN0RVM1RQWHhxaVRXYXZkZGdnRXRp0gFUQVVfeXFMTlFoZS02cGk5VnBCdDVEYWQwLUdLSlRyUk9UbkZOQnlJLU1zQ0xQbDB6QUUwcGpLRWFwMkY0azYxWWhSM3Nqc1BPME1oYTAtVkN6cjFn?oc=5",
+"link": "",
+"base": "경제",
 "breaking": false
 },
 {
@@ -14900,13 +15248,13 @@
 {
 "id": "rss:323ab9c3e430c7c6",
 "market": "가상자산",
-"source": "로이터 마켓",
+"source": "로이터 크립토",
 "time": "2026-12-04T05:56:37+00:00",
 "title": "Morning Bid: From AI jitters to crypto nerves",
 "summary": "Morning Bid: From AI jitters to crypto nerves Reuters",
 "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxQWFN6SlRlZ2xnd2ZNMWtTdUFMVzIweWI5Rk9yakdpMXhpZ1ptNlRaME9NZXVQWF9qbk5KWlEtcWpqLWZ6QkxGZmVwNWQzQ2RQdFNwX1BUVUEwX1pNb1dkbmlYZVY2LUl4ZU82LXZDaE9uQ2VGSi1yQXdEZnFfQ0RLcXpZYw?oc=5",
 "link": "",
-"base": "미국주식",
+"base": "가상자산",
 "breaking": false
 },
 {
@@ -17166,6 +17514,18 @@
 "breaking": true
 },
 {
+"id": "rss:0457feacc28700ad",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-04T05:19:55+00:00",
+"title": "Trump heads to Arizona to highlight jobs tied to AI boom after a week of bruising Nvidia headlines",
+"summary": "Trump heads to Arizona to highlight jobs tied to AI boom after a week of bruising Nvidia headlines AP News",
+"url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOVk5MMmlrLWhwbGQ0NUQ1RVlvQUhLVGZnTG1GQVJuSGlQNFRIbkVtSXNZa09aa0daUmpoZzRycXhqd29GalR5NTFLOFEwTHRLT042X2I4MkVOSUhjR25tSkpMME1DWmc2dGpMYmh3MUQzOTcxdUVBMFVMbHFyTzNVcFJZN0gyd1AtVWVGVWNCaTN3U2JPclcxbkFlM29lTkE?oc=5",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
 "id": "rss:b1f9b59017f38f72",
 "market": "부동산",
 "source": "연합뉴스 산업",
@@ -18114,6 +18474,18 @@
 "breaking": false
 },
 {
+"id": "rss:c4fa4883708d73db",
+"market": "경제",
+"source": "서울신문 경제",
+"time": "2026-12-04T05:06:23+00:00",
+"title": "자율형 인공지능 생태계 조성, 국민이 체감하는 서비스로",
+"summary": "자율형 인공지능 생태계 조성, 국민이 체감하는 서비스로 서울Pn",
+"url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTFBiYWxJeUlpNjRXLTJiMDdQaUp1dHVQQnJwcHg1QjJpY2FZRHQwcnRIVENXV0EzallsS3hmTXJSY2NCbGQySU9XM3VmRE9iQWpvTl9ma1hHRll6NVJSTVQ0ZUtB?oc=5",
+"link": "",
+"base": "경제",
+"breaking": false
+},
+{
 "id": "rss:19e332105abb99ce",
 "market": "경제",
 "source": "세계일보 경제",
@@ -18294,18 +18666,6 @@
 "breaking": false
 },
 {
-"id": "rss:8f838e08b8280bb2",
-"market": "경제",
-"source": "서울신문 경제",
-"time": "2026-12-04T05:03:15+00:00",
-"title": "한국·베트남, 상대국 거주 국민의 권익 보호 위해 힘 모은다",
-"summary": "한국·베트남, 상대국 거주 국민의 권익 보호 위해 힘 모은다 서울Pn",
-"url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE9SWUY0dHI3dk5lNGRBb1J6MFNYSHVodlF2cy1BdXVjMm1XYmxrYU1rTlFnSXpudE9UVUNFQnNwTHB1WXRkcURWYkV6SzU0VnVndzRJa3NDNWl6OVcxRWF6Ylpn?oc=5",
-"link": "",
-"base": "경제",
-"breaking": false
-},
-{
 "id": "rss:aae19bc0110421db",
 "market": "사회",
 "source": "동아일보 사회",
@@ -18325,6 +18685,18 @@
 "title": "조희대 \"사법부, 전례 없는 변화와 도전…정치·사회 갈등에 재판 부담 커져\"",
 "summary": "조희대 \"사법부, 전례 없는 변화와 도전…정치·사회 갈등에 재판 부담 커져\" JTBC",
 "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE9nVHk4bWlRLVNtdTd4dThoYmQ3eUphbldyamhOWEhFRjd2MFo5cER6UDY4Ylh5dS1TNTZQV0xmclBlRlRITExWYkMwdTRKRzlySUQwRw?oc=5",
+"link": "",
+"base": "경제",
+"breaking": false
+},
+{
+"id": "rss:8f838e08b8280bb2",
+"market": "경제",
+"source": "서울신문 경제",
+"time": "2026-12-04T05:02:43+00:00",
+"title": "한국·베트남, 상대국 거주 국민의 권익 보호 위해 힘 모은다",
+"summary": "한국·베트남, 상대국 거주 국민의 권익 보호 위해 힘 모은다 서울Pn",
+"url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE9SWUY0dHI3dk5lNGRBb1J6MFNYSHVodlF2cy1BdXVjMm1XYmxrYU1rTlFnSXpudE9UVUNFQnNwTHB1WXRkcURWYkV6SzU0VnVndzRJa3NDNWl6OVcxRWF6Ylpn?oc=5",
 "link": "",
 "base": "경제",
 "breaking": false
@@ -18447,18 +18819,6 @@
 "url": "https://www.donga.com/news/Society/article/all/20261204/135143617/1",
 "link": "",
 "base": "사회",
-"breaking": false
-},
-{
-"id": "rss:0457feacc28700ad",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-04T05:01:00+00:00",
-"title": "Trump heads to Arizona to highlight jobs tied to AI boom after a week of bruising Nvidia headlines",
-"summary": "Trump heads to Arizona to highlight jobs tied to AI boom after a week of bruising Nvidia headlines AP News",
-"url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOVk5MMmlrLWhwbGQ0NUQ1RVlvQUhLVGZnTG1GQVJuSGlQNFRIbkVtSXNZa09aa0daUmpoZzRycXhqd29GalR5NTFLOFEwTHRLT042X2I4MkVOSUhjR25tSkpMME1DWmc2dGpMYmh3MUQzOTcxdUVBMFVMbHFyTzNVcFJZN0gyd1AtVWVGVWNCaTN3U2JPclcxbkFlM29lTkE?oc=5",
-"link": "",
-"base": "미국주식",
 "breaking": false
 },
 {
@@ -25074,18 +25434,6 @@
 "breaking": false
 },
 {
-"id": "rss:5d4fca97f40a91a7",
-"market": "미국주식",
-"source": "연합인포맥스 해외",
-"time": "2026-12-04T02:20:34+00:00",
-"title": "메디큐브 앞세운 에이피알, 7억불 수출의 탑 수상",
-"summary": "에이피알[278470]이 7억 달러 수출을 달성하며 3년 새 수출 규모를 7.3배로 키웠다.에이피알은 삼성동 코엑스에서 열린 '제63회 무역의 날' 기념식에서 '7억불 수출의 탑'을 수상했다고 4일 밝혔다.수출의 탑은 산업통상부와 한국무역협회가 전년 7월 1일부터 당해 연도 6월 30일까지 1년간의 수출 실적을 기준으로 수여한다.에이피알의 연간 수출액은 2023년 1억724만달러에서 2024년 3억3천416만달러, 2025년 4억3천200만달러로 늘어났다.이 기간 연평균 성장률은 94% 수준을 기록했다.메디큐브 화장품과 메디큐브",
-"url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4448072",
-"link": "",
-"base": "미국주식",
-"breaking": false
-},
-{
 "id": "rss:02f358a9e3c56188",
 "market": "문화·생활",
 "source": "연합뉴스 문화",
@@ -25242,18 +25590,6 @@
 "breaking": false
 },
 {
-"id": "rss:d146c88a650e1a79",
-"market": "국내주식",
-"source": "연합인포맥스",
-"time": "2026-12-04T02:19:15+00:00",
-"title": "자본시장 전권 쥔다는 '9인의 위원들'…첫발부터 논란",
-"summary": "자본시장 개혁의 전권을 쥔 자본시장 대전환위원회(자대위)가 출범부터 위원 구성을 놓고 논란이 일고 있다.특정 민간단체 소속 인사가 대거 포진한 가운데 정책의 균형성을 우려하는 목소리가 나온다.4일 금융투자 업계에 따르면 전날 김용범 메리츠금융지주 부회장을 위원장으로 하는 자본시장 대전환위원회가 공식 출범했다.◇자본시장 개혁 맡은 9인, 태반이 한거포 회원전일 공개된 위원회 명단을 보면 위원회는 김 위원장을 포함해 총 9명으로 꾸려졌다.특히 위원 상당수가 기업 지배구조 개선 관련 민간단체인 한국기업거버넌스포럼(한거포)과 직·간접적",
-"url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4448071",
-"link": "",
-"base": "국내주식",
-"breaking": false
-},
-{
 "id": "tg:fourgachi/26357",
 "market": "미국주식",
 "source": "FOMO 4가투",
@@ -25335,6 +25671,18 @@
 "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPdjdpMGtzYzQzZzJRR2lYa0hGNHpwRGktN2hkZElXVTU5WVBsWWdzOVc2N3M0M2J2WmgzbDRzS3lKOG40MEFGb2x5UzRDek1idUZfSjVmYmxGcldnYUVMMjh4eTd1Qnl6ZDRPX3dwNkd0LU42aTJvN0RacTlyNmdDNDBTN19Mc1JwaWZacWpZUzZrMTVCdnlPMUlWcExnZllpb0lNcGpYc1lGMTJEY0hDXzctSG5Pdw?oc=5",
 "link": "",
 "base": "미국주식",
+"breaking": false
+},
+{
+"id": "rss:966bf959a521e0bd",
+"market": "경제",
+"source": "한겨레 경제",
+"time": "2026-12-04T02:18:00+00:00",
+"title": "이민진 작가 주목한 한국 ‘압축적 근대’…중국서도 “완전 우리 얘기네” [.txt]",
+"summary": "이민진 작가 주목한 한국 ‘압축적 근대’…중국서도 “완전 우리 얘기네” [.txt] 한겨레",
+"url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE1oeVJqaE1fSXFYcGRISzlTMXNUODZKZFAtUHVOYTc5WTZpVEd6R0xqTU0tdDF0VkdvYWlXTFBPWThlRWhnOUpseWd1alVibGJkazNwa3BLdDhUOTZqMHpWcnBoaw?oc=5",
+"link": "",
+"base": "경제",
 "breaking": false
 },
 {
@@ -31267,14 +31615,14 @@
 },
 {
 "id": "rss:b7ad73fd074a49df",
-"market": "국내주식",
-"source": "한국경제 증권",
+"market": "미국주식",
+"source": "한국경제 해외증시",
 "time": "2026-12-04T01:01:59+00:00",
 "title": "'젠슨 황 악재' 이제 끝?…증권가가 눈여겨보는 종목들 [분석+]",
 "summary": "'젠슨 황 악재' 이제 끝?…증권가가 눈여겨보는 종목들 [분석+] 한국경제",
 "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFA2UWdyTHF6UzVrN2ZudWRUc0pOa1NJNXkwdjdfWkZFS1J3Y3VYUUVKUTdpTVk1d2JqM1dxOHNjUTVPTV9XRmN5Sy1ReHV6MTNzaU5UOFR6Nmt0QQ?oc=5",
 "link": "",
-"base": "국내주식",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -33655,14 +34003,14 @@
 },
 {
 "id": "rss:7a3e16bb21456034",
-"market": "국내주식",
-"source": "한국경제 증권",
+"market": "미국주식",
+"source": "한국경제 해외증시",
 "time": "2026-12-04T00:33:18+00:00",
 "title": "씽크풀, AI 기반 '미국시장 이슈 투자 인사이트' 고도화…증권사 MTS 공급 확대",
 "summary": "씽크풀, AI 기반 '미국시장 이슈 투자 인사이트' 고도화…증권사 MTS 공급 확대 한국경제",
 "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE50dVZnOEdfRGQxaWl0eVJOeGxUc09jZlhTZWs3T3VsNmpJd09CZHJPa05jaUl3MGR3WTlNSkJLcVVkNWJ1UzJfYmswNnFPUzNEWmp4Z1hsRXJTUQ?oc=5",
 "link": "",
-"base": "국내주식",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -34591,14 +34939,14 @@
 },
 {
 "id": "rss:679670ebc8b6853f",
-"market": "국내주식",
-"source": "한국경제 증권",
+"market": "미국주식",
+"source": "한국경제 해외증시",
 "time": "2026-12-04T00:21:13+00:00",
 "title": "골드만삭스가 마이크론 찍자 '훨훨'…21만전자·140만닉스 눈앞",
 "summary": "골드만삭스가 마이크론 찍자 '훨훨'…21만전자·140만닉스 눈앞 한국경제",
 "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9YOEI5NEFDNEt3UFpYNVpQZnZNa0ZuUjU3R0RFV0hfWGhUemV5MnFMel9zWWExc2twS1hYaHJrT1NZOGNHTUVoWVZaT2YwdzRxemJoUjdQc1RlZw?oc=5",
 "link": "",
-"base": "국내주식",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -37297,6 +37645,18 @@
 "title": "현대차證 “대한제강, 실적 부진하지만…내년 국내 철강 수요 6년만 증가”",
 "summary": "현대차證 “대한제강, 실적 부진하지만…내년 국내 철강 수요 6년만 증가” Chosunbiz",
 "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPVG5WOXo4Tk1EU0dfQlgyVzc3dUQxNkE5bkVnaUlKNW1iQXU3WFY1ZWlRRjNaeTlXX0x3N3JkUWRFekk4S19aNUNFM1hPM1BlOUtYdXpRNWtDNXRJVWRMenByVlQ5S0xBXzFZS3RxZWFiMWRqUWtSdzRpSi1Rb2xPVmJWMnBoaVYt0gGcAUFVX3lxTE9XRGxGY1VVTmVLVFNXcENWaTFqbDdnSkphSWw1Y3BpcGJ6d3JMeTZzNVFmekxsOTl0Xzkxa1laYmEwN09YaUFCdFluTkQzdnBVNnc2UEh0OXRTbXNBV2dFQ010WUNBdW1JNlNRcWdReVdTaTZIRzdHYlBfSDlVdlctSFZsd010MWd5MS1SZEhIT3h3UDFTQ1hVSUlKeA?oc=5",
+"link": "",
+"base": "국내주식",
+"breaking": false
+},
+{
+"id": "rss:05c12d2a7cf8e879",
+"market": "가상자산",
+"source": "이데일리 증권",
+"time": "2026-12-03T23:40:00+00:00",
+"title": "[마켓무버]뉴욕증시, AI發 암호체계 위협에 혼조…가상자산·기술주 희비",
+"summary": "[마켓무버]뉴욕증시, AI發 암호체계 위협에 혼조…가상자산·기술주 희비 이데일리TV",
+"url": "https://news.google.com/rss/articles/CBMifEFVX3lxTFBDX2N6UG9DcU83aDB0Z1NJeXB5SlJ1STgtcXVoS2hHLS1kSF9mckNPbk0yWEJOaS1zWjVlQ3RPNnB3WHdwNkNxcUFrc2I2Sl9SaEZ1QUdlQ3VIVXRpUzEta2FlQUktNHNTM05NYjk5R01EN3JOd2l2NXFuOU8?oc=5",
 "link": "",
 "base": "국내주식",
 "breaking": false
@@ -41178,30 +41538,6 @@
 "breaking": false
 },
 {
-"id": "rss:0effcb131ad7c507",
-"market": "정치",
-"source": "연합뉴스 북한",
-"time": "2026-12-03T21:48:33+00:00",
-"title": "김정은, 방중 마치고 오늘 새벽 귀국…\"中인민 발전성과 체감\"",
-"summary": "(서울=연합뉴스) 권수현 기자 = 김정은 북한 국무위원장이 중국 국빈 방문 일정을 마치고 4일 북한으로 돌아왔다.",
-"url": "https://www.yna.co.kr/view/AKR20261204011300504",
-"link": "",
-"base": "정치",
-"breaking": false
-},
-{
-"id": "rss:b766640e8055ea6d",
-"market": "국제",
-"source": "연합뉴스 국제",
-"time": "2026-12-03T21:48:31+00:00",
-"title": "거침없던 젠슨황, 송곳추궁에 '진땀'…질문 이해못해 되묻기도",
-"summary": "(워싱턴=연합뉴스) 이유미 특파원 = 도널드 트럼프 미국 대통령의 지원에 힘입어 경영 일선에 복귀한 젠슨 황 엔비디아 최고경영자(CEO)가 3일...",
-"url": "https://www.yna.co.kr/view/AKR20261204008200071",
-"link": "",
-"base": "국제",
-"breaking": false
-},
-{
 "id": "tg:insidertracking/70900",
 "market": "미국주식",
 "source": "미국 주식 인사이더",
@@ -41233,30 +41569,6 @@
 "title": "[글로벌증시] 뉴욕증시 혼조…’암호 보안’ 우려에 비트코인 급락",
 "summary": "[글로벌증시] 뉴욕증시 혼조…’암호 보안’ 우려에 비트코인 급락 연합뉴스TV",
 "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFB2ektFM3g5Rmh4cjM1bzk4ZkhPUDk2a2NDdDQ3MHRKcXVXcHdzSnNSZXcwQXlLREx4aXBJcktLWjZJVjViZ1VxcnlQOWJJN2xQRHpwLWpZUXJTRjlFbkFKSDNwTzFkVFk?oc=5",
-"link": "",
-"base": "경제",
-"breaking": false
-},
-{
-"id": "rss:9079e7ceea488938",
-"market": "경제",
-"source": "YTN 경제",
-"time": "2026-12-03T21:46:00+00:00",
-"title": "다시 찾아온 상승장, 섣불리 올라탔다간 또 물린다?",
-"summary": "다시 찾아온 상승장, 섣불리 올라탔다간 또 물린다? YTN",
-"url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE13MDhXbXVHWWw5ZDZMTlVjaWRkLWI3QVBJaGJxbk1CNDdhZ3hwSUxjaWxsMHRLLUFlb2dVa0lpUF9HUUF1SlRGMHVFUDJJY3NxcWpnREhqbU8xTmJNYWhwb3o2V2Y2enoyenROUnVZVUxMaWtiVXc?oc=5",
-"link": "",
-"base": "경제",
-"breaking": false
-},
-{
-"id": "rss:b1e11fdc07ad4a77",
-"market": "경제",
-"source": "KBS 경제",
-"time": "2026-12-03T21:46:00+00:00",
-"title": "[잇슈 컬처] ‘투자 귀재’ 워런 버핏 도서 판매량 급증",
-"summary": "[잇슈 컬처] ‘투자 귀재’ 워런 버핏 도서 판매량 급증 KBS 뉴스",
-"url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE9iRnN4eVNrYm1DbGx6bkxkODFFZlpNcjRrM3oxb2JVOXV6LTlTOU1fSFBMSkFDYndLN3k2dXNtWGotd2ZfNWI1WThQZE5CTjVDNmVkaGVQVnJfOUE0U3JVakF4WXFtZw?oc=5",
 "link": "",
 "base": "경제",
 "breaking": false
@@ -41322,18 +41634,6 @@
 "breaking": false
 },
 {
-"id": "rss:06970bb0423112a1",
-"market": "경제",
-"source": "SBS 경제",
-"time": "2026-12-03T21:43:15+00:00",
-"title": "민주, 청년고용 확대 당정협의회…김민석, 첫 확대간부회의 주재",
-"summary": "민주, 청년고용 확대 당정협의회…김민석, 첫 확대간부회의 주재 news.sbs.co.kr",
-"url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQUjJuTjRZc3BHZ2xGSVd5SUdpZFI0d1U2ay1yVG9YYVQxTE1EZ0liMDFyb1I0MkU2eDdSRG5IS3R4T1VUZzhVVEp1X0FSUlVrM2NaSzhQb2xHcjRwSGstNmNTeGhnNkZWZGJDY09CQjV0ajZWWXR4ZXYybGxzTjZnODllalhQNmVYY0RRdkY4WQ?oc=5",
-"link": "",
-"base": "경제",
-"breaking": false
-},
-{
 "id": "rss:f1f1837a0d120ffc",
 "market": "미국주식",
 "source": "AP 비즈니스",
@@ -41355,18 +41655,6 @@
 "url": "https://t.me/CoinDeskGlobal/25738",
 "link": "https://www.coindesk.com/markets/2026/12/03/bitcoin-core-developers-promise-quantum-fix-proposals-by-end-january-2027",
 "base": "가상자산",
-"breaking": false
-},
-{
-"id": "rss:12bd9c61e3a549d8",
-"market": "IT·과학",
-"source": "아이뉴스24",
-"time": "2026-12-03T21:42:52+00:00",
-"title": "속속 빗장⋯네이버, AI 비서 '피클' 로그인 연동 제한",
-"summary": "속속 빗장⋯네이버, AI 비서 '피클' 로그인 연동 제한 아이뉴스24",
-"url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE9kT3VuVTB1cTk0QWVScWE5Z3NnX0p2dDNEM0JkYU5WLS1KeFg4VDdkc1MxQ1F3RVI2VnVrMHZIVjRmX0NZUGVvR1JQRQ?oc=5",
-"link": "",
-"base": "IT·과학",
 "breaking": false
 },
 {
@@ -41526,42 +41814,6 @@
 "breaking": false
 },
 {
-"id": "rss:71011f0c7a5aa02a",
-"market": "경제",
-"source": "한겨레 경제",
-"time": "2026-12-03T21:39:00+00:00",
-"title": "“트럼프 없는 마가 존속 어려워…공화당 소수당 몰릴 것” [인터뷰]",
-"summary": "“트럼프 없는 마가 존속 어려워…공화당 소수당 몰릴 것” [인터뷰] 한겨레",
-"url": "https://news.google.com/rss/articles/CBMib0FVX3lxTFBxUDB5V3lDSk5lMUNoVG5lX29BNjFUR1FBZVBPM3hwWThHYVhiQVNWOFgxOUZjSzBhSVVkcTVwa0txRjZSYW05b193bTNzSjNoQVNvWXlrSmVFdl9TbkFJYUhqb3V4bXI1bFkyRDBNWQ?oc=5",
-"link": "",
-"base": "경제",
-"breaking": false
-},
-{
-"id": "rss:15f0c23d70a9fcc7",
-"market": "경제",
-"source": "조선일보 경제",
-"time": "2026-12-03T21:37:57+00:00",
-"title": "美 \"암호 체계 바꿔라\" 경고에 보안주 14% 급등… 다우는 8거래일 만에 하락",
-"summary": "美 \"암호 체계 바꿔라\" 경고에 보안주 14% 급등… 다우는 8거래일 만에 하락 조선일보",
-"url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxOMlhxUU1MUXpZb3VHczFyQkFvcFRlbGJNdHJtTGluQWNGZFlWZm4zZWpfcm85Y01iWi1YZGpaSFQxUDd0NFUyNHZPaWRGZXpuY2phMER0UDM4TjhtSGhWdGdQT2d6Nl9QUG5WQVFyb2JIN2dqQ0JyaXBWd2JMaDU4LXR6UjBzYXJo?oc=5",
-"link": "",
-"base": "경제",
-"breaking": false
-},
-{
-"id": "rss:a55f121daf92a647",
-"market": "경제",
-"source": "SBS 경제",
-"time": "2026-12-03T21:37:49+00:00",
-"title": "갑질 논란에…사과도 문책도 없는 '맹탕 이사회'",
-"summary": "갑질 논란에…사과도 문책도 없는 '맹탕 이사회' SBS 뉴스",
-"url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5kNDdsRDkzcWoxQXBEWElwUVJlTDE1Tk1xS3RLb0JJdHY3dlRRSmVPMmVCYkZzdnl6NDV1RmZ4U3MwUFVKbklDNkE5d1J0bFFyY1IyZ3U4eFpDOFVZRmFNMjdaTzZOZHZWcXfSAWZBVV95cUxNUW41aGRQNkVVclo4QXRtWkdvd0FZbU9udm5zZlZMT2I1aG9qcEhoWGRkNi1GV2tsRlFuejZ1NFFWalAzM09vM0M2bU83X0ZMaUFZaVFpQlZfYTBsSzNEbkFmNUdKSFE?oc=5",
-"link": "",
-"base": "경제",
-"breaking": false
-},
-{
 "id": "rss:72556fbec71d3386",
 "market": "미국주식",
 "source": "국민일보 경제",
@@ -41571,30 +41823,6 @@
 "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE5TTDVLLWxxLXU0OTJEc2ZmX1F4U0pCQjJ4bDZwaEZPX1o3bHpfYVVldU5tMXZpcFZmLVQ1WmlLU2xQVUJhNHNYVHF1Vzh2dkJIZ2tjb2d3VE0?oc=5",
 "link": "",
 "base": "경제",
-"breaking": false
-},
-{
-"id": "rss:e41227d38a1174bc",
-"market": "정치",
-"source": "동아일보 정치",
-"time": "2026-12-03T21:36:36+00:00",
-"title": "김정은, 중국 국빈 방문 마치고 귀국…톈진 공장·항만 시찰",
-"summary": "김정은 북한 노동당 총비서가 중국 국빈 방문을 마치고 4일 새벽 전용열차로 귀국했다. 지난달 30일 저녁 평양을 떠난 김 총비서는 지난 1일 베이징에서 시진핑 중국 국가주석과 정상회담을 한 뒤 2~3일 톈진에서 도시계획전람관과 유제품 공장, 톈진항 등을 둘러본 뒤 귀국길에 올랐다. 노동당 기관지 노동신문은 김 총비서가 전날 전용열차로 톈진에서 출발해 이날 ",
-"url": "https://www.donga.com/news/Politics/article/all/20261204/135141396/1",
-"link": "",
-"base": "정치",
-"breaking": false
-},
-{
-"id": "rss:47867a456af79609",
-"market": "사회",
-"source": "동아일보 사회",
-"time": "2026-12-03T21:36:00+00:00",
-"title": "출근길 서울 2.5도·인천 3.5도 초겨울 추위…일교차 최대 15도",
-"summary": "금요일인 4일 출근길 초겨울 날씨가 이어지지만 오후 들어 기온이 올라 일교차가 15도 안팎으로 크게 벌어지겠다.당분간 기온은 평년(최저 -6~4도, 최고 5~13도)보다 높겠다. 기상청은 이날 아침 최저기온을 -4~8도, 낮 최고기온은 10~19도로 예보했다. 북서쪽에서 일시적으로 찬 공기가 내려오면서 전국 대부분 지역의 아침 기온이 전날(3일)보다 5~1",
-"url": "https://www.donga.com/news/Society/article/all/20261204/135141393/1",
-"link": "",
-"base": "사회",
 "breaking": false
 },
 {
@@ -41631,18 +41859,6 @@
 "url": "https://t.me/insidertracking/70899",
 "link": "",
 "base": "미국주식",
-"breaking": false
-},
-{
-"id": "rss:0eee4c3d4438fe4a",
-"market": "경제",
-"source": "MBC 경제",
-"time": "2026-12-03T21:33:37+00:00",
-"title": "김건희 '매관매직'도 유죄‥징역 5년 확정",
-"summary": "김건희 '매관매직'도 유죄‥징역 5년 확정 MBC 뉴스",
-"url": "https://news.google.com/rss/articles/CBMiekFVX3lxTFBsWE1qay14MVpIUzJmenpfRHIyNU91T0E4VTZKaVlEamRaUGE4RjhrbjR6MjF6VDZqcjVYWVhJMjItdjJPbGZoendqRjRGcDdjMzVnVnhBZmJsX1UwaWMxdlZLNFhBNGVqOXJZVWNjakdSNWNjTHZXeVFB0gF6QVVfeXFMTk1aTFNWa05HWXNuZ1k0amx4cWlJV1Y5WUdqcENoNG42QUJpNkJqVmhVLTJqTkhhRENheTNIME1tdTlsclJfQURXZzRZQmg4T1NockY1X1d2ajZocC1nbk9mQjJ1TmVvOGUyZ3FrV2lpcTlXdmJlUkhlLXc?oc=5",
-"link": "",
-"base": "경제",
 "breaking": false
 },
 {
@@ -41718,18 +41934,6 @@
 "breaking": false
 },
 {
-"id": "rss:777bed2b406c7c33",
-"market": "문화·생활",
-"source": "연합뉴스 문화",
-"time": "2026-12-03T21:31:34+00:00",
-"title": "'가능한 사랑' 오스카 향한 여정, '기생충'·'오겜' 닮은 출발",
-"summary": "(로스앤젤레스=연합뉴스) 김경윤 특파원 = 이창동 감독의 영화 '가능한 사랑'이 미국 영화계 최고 권위 시상식인 아카데미(오스카)를 향한 본격적...",
-"url": "https://www.yna.co.kr/view/AKR20261204007600075",
-"link": "",
-"base": "문화·생활",
-"breaking": false
-},
-{
 "id": "tg:insidertracking/70896",
 "market": "미국주식",
 "source": "미국 주식 인사이더",
@@ -41790,27 +41994,15 @@
 "breaking": false
 },
 {
-"id": "rss:dd2316e3ce22d909",
-"market": "사회",
-"source": "연합뉴스 사회",
-"time": "2026-12-03T21:30:13+00:00",
-"title": "부산·울산·경남 대체로 맑아…낮 기온 16∼19도",
-"summary": "(부산=연합뉴스) 오수희 기자 = 4일 부산·울산·경남은 대체로 맑겠으나 오후부터 구름이 많아지겠다.",
-"url": "https://www.yna.co.kr/view/AKR20261204009700051",
-"link": "",
-"base": "사회",
-"breaking": false
-},
-{
 "id": "rss:cf00483c36e16001",
-"market": "국내주식",
-"source": "한국경제 증권",
+"market": "미국주식",
+"source": "한국경제 해외증시",
 "time": "2026-12-03T21:30:04+00:00",
 "title": "돌아온 20만전자·130만닉스…증권가서 포착한 '이 신호' [분석+]",
 "summary": "돌아온 20만전자·130만닉스…증권가서 포착한 '이 신호' [분석+] 한국경제",
 "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE1zOHNHUzltR1R1YWYwaFlsbl9QTkY4SzZuMG8tb0FBaUZlcEx2NnU3eXZSMTZhZEFFcFZ2dUZYc093S3AxNC1oQUxsdFExalZLWVZFcUM3bndkdw?oc=5",
 "link": "",
-"base": "국내주식",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -41847,18 +42039,6 @@
 "url": "https://t.me/insidertracking/70892",
 "link": "",
 "base": "미국주식",
-"breaking": false
-},
-{
-"id": "rss:49f83f842f898a4a",
-"market": "경제",
-"source": "한국경제 경제",
-"time": "2026-12-03T21:29:03+00:00",
-"title": "대중국 수출 구조의 변화…한국에 위기다 [조평규의 중국 본색]",
-"summary": "대중국 수출 구조의 변화…한국에 위기다 [조평규의 중국 본색] 한국경제",
-"url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5hd2lGUVVXaVZxd0Z4WlFmVkttWVZWZUR6UmNUR1EtUVpqeGpObklWZkhSWWdScnI0YnFmcDQ5em5VVGJOcVkzUlc0TFBJeTcxRVZXbS1WVDFxUQ?oc=5",
-"link": "",
-"base": "경제",
 "breaking": false
 },
 {
@@ -41910,18 +42090,6 @@
 "breaking": false
 },
 {
-"id": "rss:6355526acbc65ba3",
-"market": "사회",
-"source": "연합뉴스 사회",
-"time": "2026-12-03T21:27:41+00:00",
-"title": "제주 대체로 맑다가 차차 흐려져…주말 비바람",
-"summary": "(제주=연합뉴스) 고성식 기자 = 4일 제주지역은 대체로 맑다가 밤부터 차차 흐려지겠다.",
-"url": "https://www.yna.co.kr/view/AKR20261204010400056",
-"link": "",
-"base": "사회",
-"breaking": false
-},
-{
 "id": "tg:coinnesskr/240392",
 "market": "가상자산",
 "source": "코인니스",
@@ -41967,30 +42135,6 @@
 "url": "https://t.me/insidertracking/70888",
 "link": "",
 "base": "미국주식",
-"breaking": false
-},
-{
-"id": "rss:443c4328732c434b",
-"market": "경제",
-"source": "KBS 경제",
-"time": "2026-12-03T21:25:00+00:00",
-"title": "사우디서 시리아 사령관 등 4명 사망…후티 “군기지 공격해 다수 살상”",
-"summary": "사우디서 시리아 사령관 등 4명 사망…후티 “군기지 공격해 다수 살상” KBS 뉴스",
-"url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE5QelAyR1hBNUlJNVo2Rzc0NGlrLVdJeExSaER2SEhwNEN3VTRyVmw2dGgzNFh6bm1kRUp4OXJCWnBJYWRQSkUweW9pbmx6Uk5Bdy1ndWZJU3lRVzV2SnlGYldUMGNUZw?oc=5",
-"link": "",
-"base": "경제",
-"breaking": false
-},
-{
-"id": "rss:c3a4de352eb662c7",
-"market": "사회",
-"source": "연합뉴스 사회",
-"time": "2026-12-03T21:24:55+00:00",
-"title": "강원 아침까지 짙은 안개…차차 맑아져 낮 최고 17도",
-"summary": "(춘천=연합뉴스) 강태현 기자 = 금요일인 4일 강원지역은 대체로 맑겠으나 아침까지 가끔 구름이 많겠다.",
-"url": "https://www.yna.co.kr/view/AKR20261204010100062",
-"link": "",
-"base": "사회",
 "breaking": false
 },
 {
@@ -42162,18 +42306,6 @@
 "breaking": false
 },
 {
-"id": "rss:05ee7c30822c126a",
-"market": "사회",
-"source": "연합뉴스 사회",
-"time": "2026-12-03T21:22:08+00:00",
-"title": "대전·세종·충남 대체로 맑고 오전까지 짙은 안개",
-"summary": "(세종=연합뉴스) 양영석 기자 = 4일 대전·세종·충남은 대체로 맑은 가운데 아침에는 기온이 낮아 쌀쌀하겠다.",
-"url": "https://www.yna.co.kr/view/AKR20261204010000063",
-"link": "",
-"base": "사회",
-"breaking": false
-},
-{
 "id": "rss:005c3836145098d1",
 "market": "미국주식",
 "source": "AP 비즈니스",
@@ -42243,18 +42375,6 @@
 "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE00ZUtpSDRudWp5cVMwU2x1dUlXZ1BfeWhZWVhSLUc4MlljMlljdWVKV0dOWl80aUwxQ3k1Tm1DZXJDWXVQMWgwUmtnT2pLZmI3emE2d1UyOEdJdw?oc=5",
 "link": "",
 "base": "가상자산",
-"breaking": false
-},
-{
-"id": "rss:501febcdffab4543",
-"market": "국제",
-"source": "연합뉴스 국제",
-"time": "2026-12-03T21:20:05+00:00",
-"title": "국제유가, 공급 과잉 우려에 사흘 만에 하락…WTI 3%↓",
-"summary": "(뉴욕=연합뉴스) 임수정 특파원 = 국제유가가 3일(현지시간) 미국의 원유 재고 증가와 사상 최대 원유 생산량에 따른 공급 과잉 우려에 사흘 만...",
-"url": "https://www.yna.co.kr/view/AKR20261204010200072",
-"link": "",
-"base": "국제",
 "breaking": false
 },
 {
@@ -42428,13 +42548,13 @@
 {
 "id": "rss:2dcba40bd9c058d3",
 "market": "가상자산",
-"source": "로이터 마켓",
+"source": "로이터 크립토",
 "time": "2026-12-03T21:18:04+00:00",
 "title": "Stocks rise, bitcoin tumbles on encryption worries",
 "summary": "Stocks rise, bitcoin tumbles on encryption worries Reuters",
 "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE0wbWVSRm5uOWpLS1NvamFycVQ4eFl0YS0xMVRDOTNTN1prYlljMU5YRUViZC1lWUhZaXFweVN2d0xQRnpIODhEZWhLZkI3VmZSeEh0a3RMR1J5ZkhSTHBSdzRxM3BSS1d2RWRZeHhYNVIxdDVtM18wZnUxUQ?oc=5",
 "link": "",
-"base": "미국주식",
+"base": "가상자산",
 "breaking": false
 },
 {
@@ -48387,126 +48507,6 @@
 "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxOR2Y1SHJHNWkxZUwxcHI3R1ZHWVkyZW4waHA3ZHVKLW9rcFNPWmVxVzJPZmxNOGxPcklHcEg4WlBhSldsSUNYQmdENk5Iam1ZZ3ZIMERXOHNTOE5LZHJRVUo2SGRXY1hYNHVxX09hV1ZzQ3R4cENRZE90WVRsOGtsdUdkblJPNTkxX1R4RlFneWRsLTVHc1UtN1FGcFdqb3hKRC1sY21kN2I5WjFkamZxY0ZETEN6N2tIRWJfeGxnSGJ5clU?oc=5",
 "link": "",
 "base": "가상자산",
-"breaking": false
-},
-{
-"id": "rss:201000afb5dd27d6",
-"market": "가상자산",
-"source": "Decrypt",
-"time": "2026-12-03T13:52:44+00:00",
-"title": "ApeCoin Drops to Record Low After ApeChain Exploit Conjures 268M APE",
-"summary": "An attacker doubled a balance of 1 APE 28 times in a single transaction, bridging out 138 million tokens before ApeChain was paused.",
-"url": "https://decrypt.co/384472/apecoin-drops-to-record-low-after-apechain-exploit-conjures-268m-ape",
-"link": "",
-"base": "가상자산",
-"breaking": false
-},
-{
-"id": "rss:9dfb75c88d6be59e",
-"market": "국내주식",
-"source": "한국경제TV",
-"time": "2026-12-03T13:50:00+00:00",
-"title": "트럼프, 국방장관 교체설 일축…＂업무 수행에 매우 만족＂",
-"summary": "트럼프, 국방장관 교체설 일축…＂업무 수행에 매우 만족＂ 한국경제TV",
-"url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNTTBHUFUtRWp2Y0hwb0VBTFZ1bDRLSy1COVNNeGJjc3FDYVd1dWdSSUlEZVB2c3NLSTdSc2xGNkp1U2NZRTEwZjBxbi04Ui1zVC1ZYndDU2RRQjlNZTBUSGN6WTlKbUNvSXJTZm9YM3ZLVFMxbVluWllhZ294WDV2NQ?oc=5",
-"link": "",
-"base": "국내주식",
-"breaking": false
-},
-{
-"id": "rss:1071b7831aa2a829",
-"market": "미국주식",
-"source": "CNBC 투자",
-"time": "2026-12-03T13:46:23+00:00",
-"title": "Buffett's best advice for most individual investors",
-"summary": "Buffett's advice to stick with index funds and avoid high fees is often overlooked — at investors' peril.",
-"url": "https://www.cnbc.com/2026/12/03/buffetts-best-advice-for-most-individual-investors.html",
-"link": "",
-"base": "미국주식",
-"breaking": false
-},
-{
-"id": "rss:7e2d7f5aef9a3c86",
-"market": "가상자산",
-"source": "Cointelegraph",
-"time": "2026-12-03T13:46:01+00:00",
-"title": "Crypto teams set timelines for quantum defenses after NSA warning",
-"summary": "Solana is targeting March 2027 for quantum-resistant recovery keys, while Injective plans to adopt NIST-standardized, lattice-based cryptography.",
-"url": "https://cointelegraph.com/news/crypto-protocols-accelerate-post-quantum-upgrades-nsa-warning?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-"link": "",
-"base": "가상자산",
-"breaking": false
-},
-{
-"id": "tg:CoinDeskGlobal/25732",
-"market": "가상자산",
-"source": "코인데스크",
-"time": "2026-12-03T13:45:29+00:00",
-"title": "Polygon brings payments to rival Base, even though its POL token gets no fees",
-"summary": "CEO Marc Boiron says Polygon Labs can earn revenue on transfers and currency conversions regardless of the underlying blockchain.",
-"url": "https://t.me/CoinDeskGlobal/25732",
-"link": "https://www.coindesk.com/business/2026/12/03/polygon-brings-payments-to-rival-base-even-though-its-pol-token-gets-no-fees",
-"base": "가상자산",
-"breaking": false
-},
-{
-"id": "rss:d5049fba203d5a00",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-03T13:45:28+00:00",
-"title": "US unemployment claims tumble to 181,000, lowest since 1969 as layoffs remain scarce",
-"summary": "US unemployment claims tumble to 181,000, lowest since 1969 as layoffs remain scarce AP News",
-"url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQczJ0WTBRc1JjS282SEowTFQ0VEVvTWFaV0lycllvek5keml0SjNEaU5UUG1nOHdKS1lxOGVNRmZvV1ZLQjdSS2RQMGlaLXdYZDUwSldRTy1WWlVSQ2lpNjJUMVhTMG5iMUs0S2RCZkYxejhCY0Q1RlBnOUxDU0dKV1pIcXBRcmhGS2ZwclU3blc2TkdX?oc=5",
-"link": "",
-"base": "미국주식",
-"breaking": false
-},
-{
-"id": "rss:cbd40cbfa73c4617",
-"market": "가상자산",
-"source": "CoinDesk",
-"time": "2026-12-03T13:45:02+00:00",
-"title": "Polygon brings payments to rival Base, even though its POL token gets no fees",
-"summary": "",
-"url": "https://www.coindesk.com/business/2026/12/03/polygon-brings-payments-to-rival-base-even-though-its-pol-token-gets-no-fees",
-"link": "",
-"base": "가상자산",
-"breaking": false
-},
-{
-"id": "rss:e59ce80a58dfc2b9",
-"market": "미국주식",
-"source": "로이터 마켓",
-"time": "2026-12-03T13:44:24+00:00",
-"title": "Hungarian prosecutors reopen EU funds case linked to Orban's son-in-law",
-"summary": "Hungarian prosecutors reopen EU funds case linked to Orban's son-in-law Reuters",
-"url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNVFY3X1d5Y2Nxc181cmJET2tFMnBudkxYMkNZcy1fUGMwczZ0T3QzZGJ1RjBXQzA2emxkejVQd0VXbXAzWTRvQWFuLWdCSjBKSHpidFN0eTlINkxkZVppbnBaMDJZWVpWUmdHM3VEVGZLUmFrRWVIc1NKemlsNER0SUs4Y3RCUjRiRWxIMXRTajlUNXA0ekd5SHRYY09KYVdWUW5qVGVHeXhTS2pQVmFJa1pn?oc=5",
-"link": "",
-"base": "미국주식",
-"breaking": false
-},
-{
-"id": "rss:6cabbf496498b45b",
-"market": "국내주식",
-"source": "MBN 증권",
-"time": "2026-12-03T13:43:00+00:00",
-"title": "투자의 전설 역사 속으로…버핏이 남긴 5가지 투자철학 [이슈 플러스]",
-"summary": "투자의 전설 역사 속으로…버핏이 남긴 5가지 투자철학 [이슈 플러스] 매일경제TV",
-"url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTFBsMUliZTQ0T3I2NVBlNXJzV2kxT1p6Qk9WVTRfejNXWXFmUnZaNG41R0lWeDViZ204OXRkNVFrRUZaLTFRNFpvd3gxWWl5X3E0ZkhfbWpYV092RFEtNVY0ZU9oak9fOUNU?oc=5",
-"link": "",
-"base": "국내주식",
-"breaking": false
-},
-{
-"id": "rss:d15f6622da093e25",
-"market": "국내주식",
-"source": "헤럴드경제 증권",
-"time": "2026-12-03T13:41:52+00:00",
-"title": "영남대 독도연구소, 1948년 독도폭격사건 관련 학술대회 개최",
-"summary": "영남대 독도연구소, 1948년 독도폭격사건 관련 학술대회 개최 헤럴드경제",
-"url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFBuUjlOYV9JV1dZX2g5WGJITkF6cGJxOU1fOU9ac2NlY216d1RrRDVjTVNseUtHaDFMQXRMVDQ3YXI0OWU1RXk1NW5ydGJLc1V4dUxwbGVR?oc=5",
-"link": "",
-"base": "국내주식",
 "breaking": false
 }
 ]
