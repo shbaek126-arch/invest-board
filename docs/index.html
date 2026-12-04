@@ -372,7 +372,7 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
 }
 /* ---- 다듬기: 머리띠 ---- */
 .mast{background:linear-gradient(180deg,#0d1c33,#0a1424);gap:14px;padding-top:calc(9px + env(safe-area-inset-top,0px));padding-bottom:9px}
-.mast h1{display:flex;align-items:center;gap:10px}.mast h1 .logo{width:42px;height:42px;display:grid;place-items:center;border:1px solid #d9b25a77;background:#d9b25a12;margin:0}.mast h1 .logo svg{width:34px;height:34px}.mast h1 .logo .beam{animation:beam 3.2s ease-in-out infinite}@keyframes beam{0%,100%{opacity:.35}50%{opacity:.95}}@media(prefers-reduced-motion:reduce){.mast h1 .logo .beam{animation:none;opacity:.7}}
+.mast h1{display:flex;align-items:center;gap:10px}.mast h1 .logo{width:46px;height:46px;display:grid;place-items:center;border:0;background:none;margin:0 -2px 0 -6px}.mast h1 .logo svg{width:46px;height:46px;filter:drop-shadow(0 0 4px #d9b25a55)}.mast h1 .logo .beam{animation:beam 3.2s ease-in-out infinite}@keyframes beam{0%,100%{opacity:.35}50%{opacity:.95}}@media(prefers-reduced-motion:reduce){.mast h1 .logo .beam{animation:none;opacity:.7}}
 .mast h1 .brand{width:auto;height:auto;background:none;margin:0;display:flex;flex-direction:column;line-height:1.15;font-size:18px;letter-spacing:.01em}.mast h1 .brand small{margin:2px 0 0;font-size:11px;letter-spacing:.06em}
 .clock{display:flex;flex-direction:column;line-height:1.2;padding-left:14px;border-left:1px solid var(--mastline)}.clock small{font-size:11px;color:var(--mastmute)}.clock b{font-size:15px;font-weight:600;color:var(--mastink);letter-spacing:.03em}
 .search{border-radius:4px;transition:border-color .15s}.search:focus-within{border-color:#3cc4b4}
@@ -398,7 +398,7 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
  .search{max-width:none}
  .news td.s,.news th.s{display:none}
 }
-@media(max-width:760px){.clock{display:none!important}.stat{border:0;padding:0}#news tr.w{box-shadow:inset 3px 0 0 var(--c-watch);background:color-mix(in srgb,var(--c-watch) 5%,transparent)}.news tr.w td{background:none}.news tr.w td.t{box-shadow:none}.mast h1 .logo{width:32px;height:32px}.mast h1 .logo svg{width:26px;height:26px}.mast h1 .logo svg{width:15px;height:15px}.mast h1 .brand{font-size:16px}.filters button,.filters button:last-child{padding:6px 10px}.frow>span{padding-top:7px}}
+@media(max-width:760px){.clock{display:none!important}.stat{border:0;padding:0}#news tr.w{box-shadow:inset 3px 0 0 var(--c-watch);background:color-mix(in srgb,var(--c-watch) 5%,transparent)}.news tr.w td{background:none}.news tr.w td.t{box-shadow:none}.mast h1 .logo{width:34px;height:34px;margin:0 -2px 0 -4px}.mast h1 .logo svg{width:34px;height:34px}.mast h1 .brand{font-size:16px}.filters button,.filters button:last-child{padding:6px 10px}.frow>span{padding-top:7px}}
 
 /* 눌러서 고르는 곳 강조 */
 .pick{display:inline-flex;align-items:center;gap:4px;font-size:12px!important;font-weight:700;color:var(--teal)!important;white-space:nowrap}
