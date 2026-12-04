@@ -401,12 +401,18 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
 .subt{position:relative}.subt::before{content:"👆 눌러서 보기";align-self:center;font-size:11px;font-weight:700;color:var(--teal);padding:0 8px 0 10px}
 @media(hover:none){.pick{animation:none}}
 @media(max-width:760px){.subt::before{width:100%;padding:5px 10px 3px}.seg2 button{padding:6px 10px!important}}
+.sheet header .filters{flex:1 1 0;min-width:0}.sheet header>.brf{flex-direction:column;gap:5px;align-self:center;margin-left:auto;flex:0 0 auto}.sheet header>.brf button{width:100%;text-align:center;padding:4px 12px}
+@media(max-width:700px){.sheet header .filters{flex-basis:100%}.sheet header>.brf{flex-direction:row;flex-wrap:wrap;width:100%;justify-content:flex-end}.sheet header>.brf button{width:auto}}
+.sess{display:flex;gap:0;align-items:stretch}.sess>div{display:flex;flex-direction:column;line-height:1.2;padding:0 14px;border-left:1px solid var(--mastline);white-space:nowrap}
+.sess small{font-size:11px;color:var(--mastmute)}.sess b{font-size:13px;font-weight:600;color:var(--mastink);font-variant-numeric:tabular-nums}.sess b i{font-style:normal;font-size:11px;font-weight:700;margin-left:6px;padding:1px 6px;border-radius:8px;border:1px solid var(--mastline);color:var(--mastmute)}
+.sess b i.on{color:#3cc4b4;border-color:#3cc4b488}.sess b i.pre{color:#d9b25a;border-color:#d9b25a77}
+@media(max-width:1150px){.sess>div.ny2{display:none}}@media(max-width:980px){.sess{display:none}}
 </style>
 </head>
 <body>
 <div class="mast">
   <h1><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 4v16M5 8h-1.5v7H5M12 3v18M12 6h-1.5v9H12M19 6v14M19 10h-1.5v5H19" fill="none" stroke="#d9b25a" stroke-width="1.6"/><path d="M6.5 8h1.5v7H6.5zM13.5 6H15v9h-1.5zM20.5 10H22v5h-1.5z" fill="#d9b25a"/></svg></span><span class="brand">인베스트 보드<small>마켓 시황 &amp; 인사이트</small></span></h1>
-  <span class="clock" id="clock"></span>
+  <span class="clock" id="clock"></span><span class="sess" id="sess" aria-label="시장 시간"></span>
   <button class="qbtn" id="qbtn" type="button" aria-label="뉴스 검색 열기">🔍</button>
   <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="뉴스 검색 (예: ETF, 테슬라, 업비트)" autocomplete="off"></label>
   <span class="stat" id="stat"><b></b>불러오는 중</span><button class="rf" id="rf" title="뉴스와 시세 지금 새로 받기">↻ 새로고침</button><span class="acct" id="acct" hidden></span>
@@ -543,7 +549,7 @@ function renderNews(){
   for(const it of items){const m=mkt(it);counts[m]=(counts[m]||0)+1;counts[INVEST.includes(m)?"all":"gen"]++;if(it.breaking)counts.breaking=(counts.breaking||0)+1;const h=watchHits(it);if(h.length){hitsById.set(it.id,h);counts.watch++}}
   $("filters").innerHTML=["투자","일반","분석"].map(g=>`<div class="frow"><span>${g}</span><div>${CATS.filter(c=>c[2]===g).map(([k,l])=>`<button aria-pressed="${k===cat}" data-c="${k}">${l}${g==="분석"?"":`<i>${counts[k]||0}</i>`}</button>`).join("")}</div></div>`).join("");
   const isIns=cat==="insight",isInd=cat==="industry",isM=cat==="money",isT=cat==="theme",isX=cat==="xrp",isA=cat==="advisor",isK=cat==="track";$("trk").hidden=!isK;$("adv").hidden=!isA;$("xrpv").hidden=!isX;$("ins").hidden=!isIns;$("ind").hidden=!isInd;$("mny").hidden=!isM;$("thm").hidden=!isT;$("newsgrid").querySelector("table").hidden=isIns||isInd||isM||isT||isX||isA||isK;
-  BRFN.hidden=false;$("filters").lastElementChild.classList.add("fana");$("filters").lastElementChild.appendChild(BRFN);if(!(isIns||isInd||isM||isT||isX||isA||isK)&&!NB)loadNB();$("brief").hidden=!(isIns||isInd||isM||isT||isX);if(!$("brief").hidden)renderBrief();try{const bk=cat+":"+msub+":"+JSON.stringify(per)+tgrp;if(window._brCat!==bk){briefStop();window._brCat=bk}}catch{}
+  BRFN.hidden=false;$("filters").lastElementChild.classList.add("fana");if(BRFN.previousElementSibling!==$("filters"))$("filters").after(BRFN);if(!(isIns||isInd||isM||isT||isX||isA||isK)&&!NB)loadNB();$("brief").hidden=!(isIns||isInd||isM||isT||isX);if(!$("brief").hidden)renderBrief();try{const bk=cat+":"+msub+":"+JSON.stringify(per)+tgrp;if(window._brCat!==bk){briefStop();window._brCat=bk}}catch{}
   if(isIns){renderInsights();return}if(isInd){renderIndustry();return}if(isM){renderMoney();if(!flows)loadMoney();return}if(isT){renderThemes();if(!themes)loadThemes();return}if(isX){renderXrp();return}if(isA){renderAdvisor();return}if(isK){renderTrack();return}
   const list=items.filter(it=>{const text=it.title+" "+(it.summary||"");
     if(cat==="watch"){if(!hitsById.has(it.id))return false}else if(cat==="breaking"){if(!it.breaking)return false}else if(cat==="all"){if(!INVEST.includes(mkt(it)))return false}else if(cat==="gen"){if(INVEST.includes(mkt(it)))return false}else if(cat!=="every"&&mkt(it)!==cat)return false;
@@ -1080,7 +1086,7 @@ function renderXrp(){
 }
 
 /* ---------- 기관·수급 ---------- */
-let flows=null,holdings=null,wb=null,wper=store.get("wper",5),wwho="f",wside="buy",wsec=null,wstar=false,npsF="all",npsS=null,npsMore=false,npsTopN=20,msub=store.get("msub","who"),mfiler=store.get("mfiler","버크셔 해서웨이"),mmkt="KOSPI",tInv="FOREIGNER",tPer="DAY";
+let flows=null,holdings=null,wb=null,wper=store.get("wper",5),wwho="f",wside="buy",wsec=null,wstar=false,npsF="all",npsP=+store.get("npsp",365)||365,npsS=null,npsMore=false,npsTopN=20,msub=store.get("msub","who"),mfiler=store.get("mfiler","버크셔 해서웨이"),mmkt="KOSPI",tInv="FOREIGNER",tPer="DAY";
 const SEC_COL=["#1d5fbf","#2f7a55","#a86200","#6b4fa8","#c8371e","#1f6f80","#8a6d3b","#5b6b7a","#b04a8a","#4a8ab0","#7a9a2a","#999"];
 const qtr=p=>{const [y,m]=p.split("-");return `${y}년 ${Math.ceil(+m/3)}분기`};
 function usdEok(v){return (v/1e8)>=10000?((v/1e12).toFixed(2)+"조 달러"):((v/1e8).toLocaleString(undefined,{maximumFractionDigits:0})+"억 달러")}
@@ -1242,11 +1248,11 @@ function wtNewsList(it,n){const N=(it.news||[]).filter(x=>wtNews==="all"||(wtNew
 function wtDisc(it){const X=(it.disc||[]).slice(0,15);if(!X.length)return"";
   return `<div class="wide"><h3>${it.type==="us"?"SEC 공시":"공시 (DART)"} <small class="sm">빨강 = 좋은 쪽 · 파랑 = 주의 · 회색 = 참고</small></h3><ul class="wnews">${X.map(x=>`<li><i class="${x.lv>0?"up":x.lv<0?"down":""}">${x.lv>0?"좋음":x.lv<0?"주의":x.key?"중요":"참고"}</i><div><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a><small>${esc(x.d)}${x.who&&x.who!==it.name&&x.who!=="SEC"?" · "+esc(x.who):""}</small></div></li>`).join("")}</ul></div>`}
 function wtFlows(it){const F=it.flows||[];if(!F.length)return"";const sum=(k,n)=>F.slice(-n).reduce((a,x)=>a+(x[k]||0),0);
-  const fr0=F[0][4],fr1=F[F.length-1][4];
+  const fr0=F[Math.max(0,F.length-61)][4],fr1=F[F.length-1][4],est=F.some(x=>x[5]===1);
   return `<div class="wide"><h3>누가 사고 파나 <small class="sm">순매수 추정, 억원</small></h3>
-    <table class="dt"><thead><tr><th>투자자</th><th class="r">하루</th><th class="r">1주</th><th class="r">1개월</th><th class="r hide-s">3개월</th><th class="hide-s">최근 20일</th></tr></thead><tbody>
-    ${[["외국인",1],["기관",2],["개인",3]].map(([nm,k])=>`<tr><td><b>${nm}</b></td>${[1,5,20,60].map((n,j)=>{const v=sum(k,n);return `<td class="r mono ${sgn(v)}${j>2?" hide-s":""}">${plus(Math.round(v*10)/10)}</td>`}).join("")}<td class="hide-s" style="width:120px">${barsOf(F.map(x=>[x[0],x[1],x[2],x[3]]),k,20).replace('class="bars"','class="bars" style="height:24px"')}</td></tr>`).join("")}</tbody></table>
-    ${fr0!=null&&fr1!=null?`<p class="note">외국인 보유율 ${fr1.toFixed(2)}% (3개월 전 ${fr0.toFixed(2)}%, ${(fr1-fr0>=0?"+":"")+(fr1-fr0).toFixed(2)}%p)</p>`:""}</div>`}
+    <table class="dt"><thead><tr><th>투자자</th><th class="r">하루</th><th class="r">1주</th><th class="r">1개월</th><th class="r hide-s">3개월</th><th class="r hide-s">6개월</th><th class="r hide-s">1년</th><th class="hide-s">최근 20일</th></tr></thead><tbody>
+    ${[["외국인",1],["기관",2],["개인",3]].map(([nm,k])=>`<tr><td><b>${nm}</b></td>${[1,5,20,60,120,250].map((n,j)=>{const v=F.length>=n||n<=60?sum(k,n):null;return `<td class="r mono ${sgn(v)}${j>2?" hide-s":""}">${v==null?"-":plus(Math.round(v*10)/10)}</td>`}).join("")}<td class="hide-s" style="width:120px">${barsOf(F.map(x=>[x[0],x[1],x[2],x[3]]),k,20).replace('class="bars"','class="bars" style="height:24px"')}</td></tr>`).join("")}</tbody></table>
+    ${fr0!=null&&fr1!=null?`<p class="note">외국인 보유율 ${fr1.toFixed(2)}% (3개월 전 ${fr0.toFixed(2)}%, ${(fr1-fr0>=0?"+":"")+(fr1-fr0).toFixed(2)}%p)</p>`:""}${est?'<p class="note">6개월·1년의 개인은 최근 60일만 실제 값이고, 그보다 앞은 −(외국인+기관)으로 추정했어요.</p>':""}</div>`}
 function wtExtra(it){const e=it.extra;if(!e)return"";const m=v=>v==null?"-":(v>0?"+":"")+(v/1e6).toLocaleString(undefined,{maximumFractionDigits:1})+"백만 개";
   return `<div class="kpis" style="margin-top:8px"><div><span>현물 ETF 5일 순유입</span><b class="mono ${sgn(e.etf5)}">${m(e.etf5)}</b><small>20일 ${m(e.etf20)}</small></div><div><span>거래소 지갑 1주 변화</span><b class="mono ${sgn(-(e.exb7||0))}">${m(e.exb7)}</b><small>줄면 오래 들고 가려는 쪽 · 30일 ${m(e.exb30)}</small></div><div><span>김치 프리미엄</span><b class="mono">${e.prem!=null?wpc(e.prem):"-"}</b><small>국내가 해외보다 비싼 정도</small></div><div><span>CMF(20일)</span><b class="mono ${sgn(e.cmf)}">${e.cmf!=null?e.cmf.toFixed(2):"-"}</b><small>+ 매수세 · − 매도세</small></div></div>`}
 function wtLinks(it){return `<div class="wlinks">${(it.links||[]).map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join("")}</div>`}
@@ -1322,8 +1328,8 @@ function trackLines(){if(!WT)return[];const L=["종목 감시 브리핑이에요
     if(b[0]||b[1])L.push(`최근 일주일 호재 기사 ${b[0]}건, 악재 기사 ${b[1]}건이에요.`)}
   return L}
 /* ---------- 누가 사고 파나 ---------- */
-const WP=[[1,"하루"],[5,"1주"],[20,"1개월"],[60,"3개월"]],WHO=[["f","외국인"],["o","기관"],["i","개인"]];
-const wpi=()=>Math.max(0,[1,5,20,60].indexOf(+wper)),wpl=()=>WP[wpi()][1];
+const WP=[[1,"하루"],[5,"1주"],[20,"1개월"],[60,"3개월"],[120,"6개월"],[250,"1년"]],WHO=[["f","외국인"],["o","기관"],["i","개인"]];
+const wpi=()=>Math.max(0,WP.map(x=>x[0]).indexOf(+wper)),wpl=()=>WP[wpi()][1];
 function mktRows(){const a=flows&&flows.investors||{};const m={};for(const k of ["KOSPI","KOSDAQ"])for(const r of a[k]||[]){const t=m[r[0]]||(m[r[0]]=[r[0],0,0,0,0]);for(let c=1;c<=4;c++)t[c]+=r[c]||0}return Object.values(m).sort((x,y)=>x[0]<y[0]?-1:1)}
 const dirW=v=>v==null?"-":v>0?"사는 중":v<0?"파는 중":"보합";
 function cellBg(v,mx){if(v==null)return"";const a=Math.min(1,Math.abs(v)/(mx||1));return `background:color-mix(in srgb,var(${v>=0?"--up":"--down"}) ${Math.round(6+a*30)}%,transparent)`}
@@ -1341,7 +1347,7 @@ function whoView(){
     <h3 style="margin-top:10px">한눈에 보는 방향 · ${P}</h3><p class="wsay">${say}</p>
     <div class="wcards">${cards}</div><p class="note" style="margin-top:6px">금액 = 산 금액 − 판 금액(순매수, 원). 아래 막대는 최근 20일, 위 빨강은 산 날 · 아래 파랑은 판 날이에요.</p></div>`;
   if(!wb||!wb.stocks||!wb.stocks.length)return h+'<p class="empty">종목·분야별 자료는 오늘 장 마감 뒤에 처음 채워져요.</p>';
-  const pi=wpi();
+  const pi=wpi();if(pi>=(wb.periods||[]).length)return h+'<p class="empty">분야별·종목별 6개월·1년 자료는 다음 수집(장 마감 뒤)에 처음 채워져요. 지금은 위의 시장 전체 방향만 볼 수 있어요.</p>';
   const secs=wb.sectors.filter(g=>g.n>=2);const mx=Math.max(1,...secs.flatMap(g=>WHO.map(([k])=>Math.abs(g[k][pi]))));
   const srow=g=>`<tr data-wsec="${esc(g.sec)}" class="wsr${wsec===g.sec?" on":""}"><td class="nm"><b>${esc(g.sec)}</b><small>${g.n}종목</small></td>${WHO.map(([k])=>{const v=g[k][pi];return `<td class="r mono ${sgn(v)}" style="${cellBg(v,mx)}">${plus(v)}</td>`}).join("")}</tr>`;
   const sorted=secs.slice().sort((a,b)=>(b.f[pi]+b.o[pi])-(a.f[pi]+a.o[pi]));
@@ -1365,23 +1371,24 @@ function whoView(){
     <div class="wctl"><span class="seg2">${WHO.map(([k,l])=>`<button data-wwho="${k}" aria-pressed="${k===wwho}">${l}</button>`).join("")}</span><span class="seg2"><button data-wside="buy" aria-pressed="${wside==="buy"}">많이 산 종목</button><button data-wside="sell" aria-pressed="${wside==="sell"}">많이 판 종목</button></span><span class="seg2"><button data-wstar="1" aria-pressed="${wstar}">★ 관심종목만</button></span></div>
     <p class="wsay">${whoNm}${whoNm==="기관"?"이":"이"} ${P} 동안 ${wside==="buy"?"가장 많이 산":"가장 많이 판"} 종목 순서예요. 세 투자자 칸을 나란히 보면 누구와 누가 주고받았는지 보여요.</p>
     <table class="dt wst"><thead><tr><th>#</th><th>종목</th>${WHO.map(([k,l])=>`<th class="r${k===wwho?" key":""}">${l}</th>`).join("")}<th class="r hide-s">${whoNm} 연속</th><th class="r hide-s">외국인 보유율<small class="sm"> 3개월 변화</small></th><th class="r hide-s">1개월 주가</th></tr></thead><tbody>${trs}</tbody></table>
-    <p class="note">금액은 날마다 순매수 주식 수 × 그날 종가로 계산한 추정치예요. 기관 안의 연기금만 따로 본 종목별 매매는 한국거래소가 회원에게만 공개해서 넣지 못했어요(연기금·국민연금 탭에서 국민연금 보유·지분 변화를 볼 수 있어요).</p></div>`;
+    <p class="note">금액은 날마다 순매수 주식 수 × 그날 종가로 계산한 추정치예요.${+wper>60?" 6개월·1년은 최근 60일만 개인 실제 값이고, 그보다 앞은 개인 = −(외국인+기관)으로 추정했어요.":""} 기관 안의 연기금만 따로 본 종목별 매매는 한국거래소가 회원에게만 공개해서 넣지 못했어요(연기금·국민연금 탭에서 국민연금 보유·지분 변화를 볼 수 있어요).</p></div>`;
   return h+`<p class="insnote wide">자료: 다음 금융(시장 전체 투자자별), 네이버 증권(종목별 투자자 매매, 업종) · ${wb.asof?fd(wb.asof)+" 장 마감까지":""} · 하루 한 번 갱신</p>`}
 function npsTop(){if(!wb||!wb.nps)return"";const R=wb.nps.reports||[];if(!R.length)return"";
-  const d90=new Date(Date.now()-90*864e5).toISOString().slice(0,10);const r90=R.filter(x=>x[0]>=d90&&x[5]!=null);
+  const NP=[[1,"하루"],[7,"1주"],[30,"1개월"],[90,"3개월"],[180,"6개월"],[365,"1년"]],pl=(NP.find(x=>x[0]===npsP)||NP[5])[1];
+  const d90=new Date(Date.now()-npsP*864e5).toISOString().slice(0,10);const r90=R.filter(x=>(x[0]||x[1])>=d90&&x[5]!=null);
   const up=r90.filter(x=>x[4]==null||x[5]>x[4]),dn=r90.filter(x=>x[4]!=null&&x[5]<x[4]);
   const cnt=a=>{const m={};for(const x of a)m[x[7]||"기타"]=(m[x[7]||"기타"]||0)+1;return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>`${esc(k)} ${v}`).join(", ")};
-  return `<div class="wide sigbox"><h3>최근 3개월 국민연금 지분 변화 요약</h3><p class="wsay">5% 이상 가진 회사에서 지분을 <b class="up">늘린 곳 ${up.length}곳</b>${up.length?` (${cnt(up)})`:""}, <b class="down">줄인 곳 ${dn.length}곳</b>${dn.length?` (${cnt(dn)})`:""}이에요.</p></div>`}
+  return `<div class="wide sigbox"><div class="perbar"><b class="pick">👆 기간을 눌러 고르세요</b><span class="seg2">${NP.map(([n,l])=>`<button data-npsp="${n}" aria-pressed="${npsP===n}">${l}</button>`).join("")}</span><small>아래 지분 변화 표도 같은 기간으로 보여요</small></div><h3 style="margin-top:8px">최근 ${pl} 국민연금 지분 변화 요약</h3><p class="wsay">5% 이상 가진 회사에서 지분을 <b class="up">늘린 곳 ${up.length}곳</b>${up.length?` (${cnt(up)})`:""}, <b class="down">줄인 곳 ${dn.length}곳</b>${dn.length?` (${cnt(dn)})`:""}이에요.</p></div>`}
 function npsView(){
   if(!wb||!wb.nps)return '<p class="empty">국민연금 국내주식 자료는 오늘 장 마감 뒤에 처음 채워져요.</p>';
   const N=wb.nps,H=N.hold||[],R=N.reports||[];let h="";
-  if(R.length){const flt=R.filter(x=>x[5]!=null&&(npsF==="all"||(npsF==="up"?(x[4]==null||x[5]>x[4]):x[4]!=null&&x[5]<x[4]))&&(!npsS||x[7]===npsS));
+  if(R.length){const dP=new Date(Date.now()-npsP*864e5).toISOString().slice(0,10);const flt=R.filter(x=>x[5]!=null&&(x[0]||x[1])>=dP&&(npsF==="all"||(npsF==="up"?(x[4]==null||x[5]>x[4]):x[4]!=null&&x[5]<x[4]))&&(!npsS||x[7]===npsS));
     const rows=flt.slice(0,npsMore?120:15).map(x=>{const d=x[4]!=null?x[5]-x[4]:null;const tag=x[4]==null?'<span class="new">새로 5% 넘음</span>':x[5]<5?'<span class="down">5% 아래로</span>':d>0?'<span class="up">늘림</span>':'<span class="down">줄임</span>';
       return `<tr><td class="nm">${x[3]?`<a href="https://m.stock.naver.com/domestic/stock/${x[3]}/total" target="_blank" rel="noopener"><b>${esc(x[2])}</b></a>`:`<b>${esc(x[2])}</b>`}<small>${esc(x[7]||"")} · ${fd((x[0]||x[1]).replace(/-/g,""))} 기준</small></td><td class="r mono">${x[4]!=null?x[4].toFixed(2)+"%":"-"}</td><td class="r mono"><b>${x[5].toFixed(2)}%</b></td><td class="r mono ${sgn(d)}">${d!=null?(d>0?"+":"")+d.toFixed(2)+"%p":""}<small>${tag}</small></td></tr>`}).join("")||'<tr><td colspan="4" class="legend">해당하는 공시가 없어요</td></tr>';
     const ss=[...new Set(R.map(x=>x[7]).filter(Boolean))].sort();
     h+=`<div class="wide"><h3>국민연금 지분 변화 (5% 이상 보유 공시)</h3>
       <p>국민연금이 어떤 회사 주식을 5% 넘게 갖게 되거나, 그 뒤 1%p 넘게 늘리고 줄이면 금융감독원에 신고해요. 그 신고를 모은 표예요. 보통 다음 달 초에 한꺼번에 나와서 한 달쯤 늦어요.</p>
-      <div class="wctl"><span class="seg2">${[["all","전체"],["up","늘린 곳"],["down","줄인 곳"]].map(([k,l])=>`<button data-npsf="${k}" aria-pressed="${npsF===k}">${l}</button>`).join("")}</span><select data-npss class="wsel"><option value="">모든 분야</option>${ss.map(x=>`<option${x===npsS?" selected":""}>${esc(x)}</option>`).join("")}</select><small class="sm">최근 1년 ${R.length}건</small></div>
+      <div class="wctl"><span class="seg2">${[["all","전체"],["up","늘린 곳"],["down","줄인 곳"]].map(([k,l])=>`<button data-npsf="${k}" aria-pressed="${npsF===k}">${l}</button>`).join("")}</span><select data-npss class="wsel"><option value="">모든 분야</option>${ss.map(x=>`<option${x===npsS?" selected":""}>${esc(x)}</option>`).join("")}</select><small class="sm">고른 기간 ${flt.length}건 · 최근 1년 ${R.length}건</small></div>
       <table class="dt nps5"><thead><tr><th>종목</th><th class="r">직전 지분율</th><th class="r">이번 지분율</th><th class="r">변화</th></tr></thead><tbody>${rows}</tbody></table>${flt.length>15?`<button class="lnk" data-npsmore style="margin-top:6px">${npsMore?"접기":`${Math.min(flt.length,120)-15}건 더 보기`}</button>`:""}</div>`}
   if(H.length){const tot=H.reduce((a,x)=>a+(x[2]||0),0)||1;const S=N.sectors||[];
     const bar=`<div class="stack">${S.map((x,i)=>`<i style="width:${x[1]/tot*100}%;background:${SEC_COL[i%SEC_COL.length]}" title="${esc(x[0])} ${(x[1]/tot*100).toFixed(1)}%"></i>`).join("")}</div><div class="slegend">${S.slice(0,10).map((x,i)=>`<span><b style="background:${SEC_COL[i%SEC_COL.length]}"></b>${esc(x[0])} ${(x[1]/tot*100).toFixed(1)}%</span>`).join("")}</div>`;
@@ -1393,14 +1400,14 @@ function npsView(){
       <div><p class="note">비중 = 국민연금 국내주식 전체 중 그 분야 몫이에요. 지분율 = 그 회사 전체 주식 중 국민연금 몫이에요.</p><p class="note">"최근 공시" 칸은 연말 뒤 5% 공시로 바뀐 최신 지분율이에요. 공시가 없으면 연말 뒤 1%p 넘게 바뀌지 않았다는 뜻이에요.</p><p class="note">"기관 1개월"은 그 종목을 기관 전체(연기금 포함)가 최근 1개월 동안 순매수한 금액이에요.</p></div></div></div>
       <div class="wide"><h3>국민연금 보유 상위 ${npsTopN}종목</h3><table class="dt"><thead><tr><th>#</th><th>종목</th><th class="r hide-s">평가액</th><th class="r">비중</th><th class="r">지분율<small class="sm"> 연말</small></th><th class="r">최근 공시</th><th class="r hide-s">기관 1개월</th></tr></thead><tbody>${top}</tbody></table>${H.length>npsTopN?`<button class="lnk" data-npstop style="margin-top:6px">${npsTopN<100?"100종목까지 보기":"20종목만 보기"}</button>`:""}</div>`}
   return h+`<p class="insnote wide">자료: 공공데이터포털 국민연금공단 국내주식 투자정보(${esc(N.title||"")}), 금융감독원 DART 대량보유상황보고서(제출인 국민연금공단)</p>`}
-const PERS_F=[["1주","1주"],["1개월","1개월"],["3개월","3개월"],["6개월","6개월"],["1년","1년"]],PN={"1주":5,"1개월":20,"3개월":60,"6개월":120,"1년":250};
+const PERS_F=[["하루","하루"],["1주","1주"],["1개월","1개월"],["3개월","3개월"],["6개월","6개월"],["1년","1년"]],PN={"하루":1,"1주":5,"1개월":20,"3개월":60,"6개월":120,"1년":250};
 const fd=d=>d?`${d.slice(2,4)}.${d.slice(4,6)}.${d.slice(6)}`:"";
 function cumSeries(rows,col){let a=0;return rows.map(x=>a+=(x[col]||0))}
 function streak(rows,col){let n=0,s=0;for(let i=rows.length-1;i>=0;i--){const v=rows[i][col]||0,sg=v>0?1:v<0?-1:0;if(!sg)break;if(!s)s=sg;if(sg!==s)break;n++}return [s,n]}
 function flowCum(){
   const P=PN[perGet("money")]?perGet("money"):"1개월",N=PN[P];const r=(flows.investors[mmkt]||[]).slice(-N);if(!r.length)return"";
   const S=[["개인",1,"#a9b4c2"],["외국인",2,"var(--up)"],["기관 합계",3,"#7aa7ff"],["연기금",4,"var(--gold,#d9b25a)"]];
-  const lines=S.map(([nm,c,col])=>{const v=cumSeries(r,c);return {name:nm,c:col,v,last:plus(v[v.length-1])}});
+  const lines=S.map(([nm,c,col])=>{const v=cumSeries(r,c);if(v.length===1)v.unshift(0);return {name:nm,c:col,v,last:plus(v[v.length-1])}});
   const st=S.slice(1).concat([["개인",1]]).map(([nm,c])=>{const [sg,n]=streak(r,c);const days=r.filter(x=>(x[c]||0)>0).length;
     return `<div><span>${nm}</span><b class="mono ${sg>0?"up":sg<0?"down":""}">${n?`${n}일 연속 ${sg>0?"순매수":"순매도"}`:"-"}</b><small>${P} 중 순매수한 날 ${days}/${r.length}일</small></div>`}).join("");
   const short=r.length<N?` (기록 ${r.length}일치)`:"";
@@ -1409,7 +1416,7 @@ function flowCum(){
     <p>선이 오른쪽 위로 올라갈수록 그 기간 동안 계속 사 모으고 있다는 뜻이에요. 외국인·기관·연기금 선이 함께 오르면 수급이 좋은 신호로 봐요.</p>
     ${lineChart(lines,[fd(r[0][0]),fd(r[r.length-1][0])])}
     <div class="kpis" style="margin-top:8px">${st}</div></div>${depCum(P)}`}
-function depCum(P){const d=flows.deposit||[];if(d.length<2)return"";const N=PN[P],r=d.slice(-Math.min(N,d.length));const a=r[0],z=r[r.length-1];
+function depCum(P){const d=flows.deposit||[];if(d.length<2)return"";const N=Math.max(2,PN[P]),r=d.slice(-Math.min(N,d.length));const a=r[0],z=r[r.length-1];
   const k=(i,l)=>{const ch=z[i]-a[i];return `<div><span>${l}</span><b class="mono">${eok(z[i])}</b><small class="${sgn(ch)}">${P} ${plus(ch)} (${a[i]?((z[i]/a[i]-1)*100).toFixed(1):"-"}%)</small></div>`};
   const ra=a[1]?a[3]/a[1]*100:null,rz=z[1]?z[3]/z[1]*100:null;
   return `<div><h3>증시 자금 변화 · ${P} <small class="sm">${fd(a[0])} → ${fd(z[0])}${r.length<N?` (기록 ${r.length}일치)`:""}</small></h3>
@@ -1418,7 +1425,7 @@ function depCum(P){const d=flows.deposit||[];if(d.length<2)return"";const N=PN[P
     <p class="note" style="margin-top:8px">기간 처음을 0%로 놓고 얼마나 늘고 줄었는지 비교한 선이에요.</p>
     ${lineChart([1,3,5].map((i,j)=>({name:["고객예탁금","신용융자","주식형 펀드"][j],c:["#7aa7ff","var(--up)","var(--gold,#d9b25a)"][j],v:r.map(x=>a[i]?(x[i]/a[i]-1)*100:null),last:a[i]?((z[i]/a[i]-1)*100).toFixed(1)+"%":""})),[fd(a[0]),fd(z[0])])}</div>`}
 function pensionCum(){const P=PN[perGet("money")]?perGet("money"):"1개월",N=PN[P];
-  const L=["KOSPI","KOSDAQ"].map((m,i)=>{const r=(flows.investors[m]||[]).slice(-N);const v=cumSeries(r,4);return {r,line:{name:m==="KOSPI"?"코스피":"코스닥",c:i?"#7aa7ff":"var(--gold,#d9b25a)",v,last:plus(v[v.length-1])}}});
+  const L=["KOSPI","KOSDAQ"].map((m,i)=>{const r=(flows.investors[m]||[]).slice(-N);const v=cumSeries(r,4);if(v.length===1)v.unshift(0);return {r,line:{name:m==="KOSPI"?"코스피":"코스닥",c:i?"#7aa7ff":"var(--gold,#d9b25a)",v,last:plus(v[v.length-1])}}});
   const r=L[0].r;if(!r.length)return"";
   return `<div>${perBar("money",PERS_F,`${fd(r[0][0])} ~ ${fd(r[r.length-1][0])}${r.length<N?` (기록 ${r.length}일치)`:""}`)}
     <h3 style="margin-top:8px">연기금 누적 순매수 · ${P}</h3><p>연기금은 오래 들고 가는 돈이라, 꾸준히 사 모으는 구간은 시장 바닥을 받쳐 주는 신호로 많이 봐요.</p>
@@ -1435,13 +1442,14 @@ function flowView(){
   const inv=`<div><h3>투자자별 순매수 <span class="seg2">${["KOSPI","KOSDAQ"].map(m=>`<button data-mmkt="${m}" aria-pressed="${m===mmkt}">${m==="KOSPI"?"코스피":"코스닥"}</button>`).join("")}</span></h3>
     <table class="dt"><thead><tr><th>투자자</th><th class="r">하루</th><th class="r">1주</th><th class="r">1개월</th><th class="r hide-s">3개월</th><th class="r hide-s">6개월</th><th class="r hide-s">1년</th><th class="hide-s">최근 20일 흐름</th></tr></thead><tbody>${names.map((nm,i)=>{const c=i+1;return `<tr><td${i<3?' style="font-weight:700"':""}>${i>2?"&nbsp;&nbsp;":""}${nm}</td>${[1,5,20,60,120,250].map((n,j)=>{const v=r.length>=n?sums(r,c,n):null;return `<td class="r mono ${sgn(v)}${j>=3?" hide-s":""}">${plus(v)}</td>`}).join("")}<td class="hide-s" style="width:120px">${barsOf(r,c,20).replace('class="bars"','class="bars" style="height:24px"')}</td></tr>`}).join("")}</tbody></table>
     <p class="note">기관 합계 아래는 기관의 세부 구성이에요. 기타법인은 일반 회사가 산 금액이에요.</p></div>`;
-  const key=`${tInv}-${mmkt}-${tPer}`;const t=(flows.top||{})[key]||{};
+  const key=`${tInv}-${mmkt}-${tPer}`;let t=(flows.top||{})[key]||{};const longP={SIX_MONTH:[4,"6개월"],YEAR:[5,"1년"]}[tPer];
+  if(longP){const k=tInv==="FOREIGNER"?"f":"o",mk=mmkt==="KOSPI"?"P":"Q",pi=longP[0];const ss=(wb&&wb.stocks||[]).filter(x=>x.mk===mk&&x[k]&&x[k][pi]!=null).map(x=>[x.c,x.n,x[k][pi],null,null]);t={buy:ss.filter(x=>x[2]>0),sell:ss.filter(x=>x[2]<0)}}
   const lst=(a,side)=>(a||[]).slice().sort((x,y)=>side==="buy"?(y[2]||0)-(x[2]||0):(x[2]||0)-(y[2]||0)).slice(0,15).map((x,i)=>`<tr><td class="mono">${i+1}</td><td><a href="https://m.stock.naver.com/domestic/stock/${esc(x[0])}/total" target="_blank" rel="noopener" style="text-decoration:none"><b>${esc(x[1])}</b></a></td><td class="r mono ${side==="buy"?"up":"down"}">${x[2]!=null?eok(Math.abs(x[2])):"-"}</td><td class="r mono ${sgn(x[4])}">${x[4]!=null?(x[4]>0?"+":"")+x[4].toFixed(2)+"%":""}</td></tr>`).join("")||'<tr><td colspan="4" class="legend">자료가 없어요</td></tr>';
-  const sel=`<span class="seg2">${[["FOREIGNER","외국인"],["ORGANIZATION","기관"]].map(([k,l])=>`<button data-tinv="${k}" aria-pressed="${k===tInv}">${l}</button>`).join("")}</span><span class="seg2">${[["DAY","오늘"],["WEEK","1주"],["MONTH","1개월"],["THREE_MONTH","3개월"]].map(([k,l])=>`<button data-tper="${k}" aria-pressed="${k===tPer}">${l}</button>`).join("")}</span>`;
+  const sel=`<span class="seg2">${[["FOREIGNER","외국인"],["ORGANIZATION","기관"]].map(([k,l])=>`<button data-tinv="${k}" aria-pressed="${k===tInv}">${l}</button>`).join("")}</span><span class="seg2">${[["DAY","오늘"],["WEEK","1주"],["MONTH","1개월"],["THREE_MONTH","3개월"],["SIX_MONTH","6개월"],["YEAR","1년"]].map(([k,l])=>`<button data-tper="${k}" aria-pressed="${k===tPer}">${l}</button>`).join("")}</span>`;
   const top=`<div><h3>${tInv==="FOREIGNER"?"외국인":"기관"}이 많이 산 종목 · 판 종목 (${mmkt==="KOSPI"?"코스피":"코스닥"})</h3>${sel}
     <div class="two"><table class="dt"><thead><tr><th>#</th><th>많이 산 종목</th><th class="r">순매수(추정)</th><th class="r">등락</th></tr></thead><tbody>${lst(t.buy,"buy")}</tbody></table>
     <table class="dt"><thead><tr><th>#</th><th>많이 판 종목</th><th class="r">순매도(추정)</th><th class="r">등락</th></tr></thead><tbody>${lst(t.sell,"sell")}</tbody></table></div>
-    <p class="note">금액은 순매수 주식 수 × 현재가로 계산한 추정치예요.</p></div>`;
+    <p class="note">${longP?`6개월·1년은 네이버가 순위를 주지 않아서, 시총 상위 종목(코스피 200 · 코스닥 100)의 날마다 순매수 금액(주식 수 × 그날 종가)을 ${longP[1]} 동안 더해 순위를 매겼어요.`:"금액은 순매수 주식 수 × 현재가로 계산한 추정치예요."}</p></div>`;
   return flowCum()+inv+top+`<p class="insnote">자료: 네이버 증권(증시 자금, 순매수 상위), 다음 금융(투자자별 매매) · 10분마다 갱신 · 1년치까지 보관</p>`;
 }
 async function loadInsights(){try{insights=await getJSON("insights.json?t="+Date.now())}catch{}if(cat==="insight"||cat==="industry")renderNews()}
@@ -1497,6 +1505,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-wstar]")){wstar=!wstar;renderMoney();return}
   if(e.target.closest("[data-npsmore]")){npsMore=!npsMore;renderMoney();return}
   if(e.target.closest("[data-npstop]")){npsTopN=npsTopN<100?100:20;renderMoney();return}
+  const np=e.target.closest("[data-npsp]");if(np){npsP=+np.dataset.npsp;store.set("npsp",npsP);npsMore=false;renderMoney();return}
   const nf=e.target.closest("[data-npsf]");if(nf){npsF=nf.dataset.npsf;renderMoney();return}
   const ms=e.target.closest("[data-msub]");if(ms){msub=ms.dataset.msub;store.set("msub",msub);renderMoney();return}
   const fl=e.target.closest("[data-filer]");if(fl){mfiler=fl.dataset.filer;store.set("mfiler",mfiler);renderMoney();return}
@@ -1517,7 +1526,19 @@ document.addEventListener("input",e=>{if(e.target.id==="tqi"){tqv=e.target.value
 $("rf").addEventListener("click",async()=>{const b=$("rf");b.disabled=true;b.textContent="↻ 받는 중";
   await Promise.allSettled([loadNews(),loadInsights(),loadSnapshots(),tickCoins(),tickGecko(),tickRelay(),tickIdx()]);renderMkt();b.disabled=false;b.textContent="↻ 새로고침"});
 function tick(){const d=new Date();$("clock").innerHTML=`<small>${d.toLocaleDateString("ko-KR",{month:"long",day:"numeric",weekday:"short"})}</small><b>${d.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false})}</b>`}
-tick();setInterval(tick,1000);
+function zt(d,tz){const o={};for(const x of new Intl.DateTimeFormat("en-US",{timeZone:tz,hour12:false,weekday:"short",hour:"2-digit",minute:"2-digit"}).formatToParts(d))o[x.type]=x.value;const h=+o.hour%24,m=+o.minute;return {wd:o.weekday,h,m,min:h*60+m,txt:String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")}}
+function durT(n){if(n>=1440){const d=Math.floor(n/1440),h=Math.floor(n%1440/60);return `${d}일${h?" "+h+"시간":""}`}const h=Math.floor(n/60),m=n%60;return h?`${h}시간${m?" "+m+"분":""}`:`${m}분`}
+function mSess(z,open,close,pre,post){const we=z.wd==="Sat"||z.wd==="Sun";
+  if(!we&&z.min>=open&&z.min<close)return {k:"on",t:"장중",left:close-z.min,next:"마감"};
+  if(!we&&pre!=null&&z.min>=pre&&z.min<open)return {k:"pre",t:"프리장",left:open-z.min,next:"개장"};
+  if(!we&&post!=null&&z.min>=close&&z.min<post)return {k:"pre",t:"애프터장",left:null};
+  const W=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],w0=W.indexOf(z.wd);let add=null;for(let i=0;i<8;i++){const w=(w0+i)%7;if(w&&w<6&&(i||z.min<open)){add=i*1440+open-z.min;break}}
+  return {k:"off",t:we?"주말 휴장":z.min<open?"개장 전":"장 마감",left:add,next:"개장"}}
+function sess(){const el=$("sess");if(!el||el.offsetParent===null&&getComputedStyle(el).display==="none")return;const d=new Date(),k=zt(d,"Asia/Seoul"),n=zt(d,"America/New_York");
+  const K=mSess(k,540,930),N=mSess(n,570,960,240,1200);
+  const nx=[["국내",K],["미국",N]].filter(x=>x[1].left!=null).sort((a,b)=>a[1].left-b[1].left)[0];
+  el.innerHTML=`<div title="국내주식 정규장 09:00~15:30 (휴일은 따로 표시하지 않아요)"><small>서울 · 국내주식</small><b>${k.txt}<i class="${K.k}">${K.t}</i></b></div><div title="미국주식 정규장 09:30~16:00 (뉴욕 시간, 휴일은 따로 표시하지 않아요)"><small>뉴욕 · 미국주식</small><b>${n.txt}<i class="${N.k}">${N.t}</i></b></div>${nx?`<div class="ny2"><small>다음 일정</small><b>${nx[0]} ${nx[1].next}까지 ${durT(nx[1].left)}</b></div>`:""}`}
+tick();sess();setInterval(tick,1000);setInterval(sess,20000);
 
 (async()=>{
   try{RELAY=((await getJSON("config.json")).relay||"").trim().replace(/\/+$/,"")}catch{}

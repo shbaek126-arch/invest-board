@@ -371,15 +371,40 @@ def cik_of(ticker):
     return _TICK.get(ticker.upper())
 
 
-def flows_kr(code):
+def flows_deep(code):
+    """다음 금융 종목 투자자 기록(약 300거래일). 개인은 -(외국인+기관) 추정이라 끝에 1을 붙인다"""
+    out = []
+    for page in (1, 2, 3):
+        j = requests.get(f"https://finance.daum.net/api/investor/days?page={page}&perPage=100&symbolCode=A{code}&pagination=true",
+                         headers={"User-Agent": "Mozilla/5.0", "Referer": "https://finance.daum.net/"}, timeout=20).json()
+        for r in j.get("data") or []:
+            px = num(r.get("tradePrice")) or 0
+            f = (num(r.get("foreignStraightPurchaseVolume")) or 0) * px / 1e8
+            o = (num(r.get("institutionStraightPurchaseVolume")) or 0) * px / 1e8
+            rate = num(r.get("foreignOwnSharesRate"))
+            out.append([r["date"][:10], round(f, 1), round(o, 1), round(-(f + o), 1), round(rate * 100, 2) if rate is not None else None, 1])
+        if page >= (j.get("totalPages") or 1):
+            break
+    return out
+
+
+def flows_kr(code, old=None):
     rows = get(f"https://m.stock.naver.com/api/stock/{code}/trend?pageSize=60").json()
+    keep = {r[0]: r for r in old or []}
+    if len(keep) < 200:
+        try:
+            for r in flows_deep(code):
+                keep.setdefault(r[0], r)
+        except Exception as e:  # noqa: BLE001
+            print("1년 수급 실패", code, e, file=sys.stderr)
     out = []
     for r in rows:
         px = num(r.get("closePrice")) or 0
         d = r["bizdate"]
         out.append([f"{d[:4]}-{d[4:6]}-{d[6:]}"] + [round((num(r.get(k)) or 0) * px / 1e8, 1) for k in ("foreignerPureBuyQuant", "organPureBuyQuant", "individualPureBuyQuant")]
                    + [num(r.get("foreignerHoldRatio"))])
-    return sorted(out)
+    keep.update({r[0]: r for r in out})
+    return [keep[k] for k in sorted(keep)][-300:]
 
 
 def streak(vals):
@@ -635,7 +660,7 @@ def one(it, status, cache, bench_cache):
     flows = []
     if it["type"] == "kr":
         try:
-            flows = flows_kr(iid)
+            flows = flows_kr(iid, old.get("flows"))
         except Exception as e:  # noqa: BLE001
             print("수급 실패", iid, e, file=sys.stderr)
             flows = old.get("flows", [])
@@ -677,7 +702,7 @@ def one(it, status, cache, bench_cache):
            "chart": [[r[0], r[1], r[2]] for r in rows[-260:]],
            "news": [{k: n[k] for k in ("t", "u", "s", "time", "sent", "g", "b")} for n in news[:120]],
            "bal": bal, "disc": disc[:40], "reports": rep,
-           "flows": flows[-60:], "extra": extra, "links": LINKS[it["type"]](it)}
+           "flows": flows[-260:], "extra": extra, "links": LINKS[it["type"]](it)}
     print(it["name"], "시세", len(rows), "뉴스", len(news), "공시", len(disc), "급등락", len(moves), "신호", len(sig), tr.get("label"), flush=True)
     return out
 
