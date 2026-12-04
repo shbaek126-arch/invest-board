@@ -81,11 +81,11 @@ jobs:
           import json, sys
           from datetime import datetime, timedelta, timezone
           kst = datetime.now(timezone(timedelta(hours=9)))
-          if kst.hour < 18:
-              sys.exit(1)
           try:
-              u = json.load(open("docs/whobuys.json"))["updated"]
-              sys.exit(0 if datetime.fromisoformat(u) < datetime.now(timezone.utc) - timedelta(hours=12) else 1)
+              w = json.load(open("docs/whobuys.json"))
+              age = datetime.now(timezone.utc) - datetime.fromisoformat(w["updated"])
+              # 못 읽은 공시가 남았으면 2시간마다 이어서, 아니면 장 마감 뒤 하루 한 번
+              sys.exit(0 if (w.get("pending") and age > timedelta(hours=2)) or (kst.hour >= 18 and age > timedelta(hours=12)) else 1)
           except Exception:
               sys.exit(0)
           PY
