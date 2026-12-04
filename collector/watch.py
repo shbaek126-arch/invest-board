@@ -674,7 +674,7 @@ def main():
     keep = {it["id"] for s in ("current", "past") for it in cfg.get(s, [])}
     cache = {k: v for k, v in cache.items() if k in keep}
     CACHE.write_text(json.dumps(cache, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    OUT.write_text(json.dumps({"updated": NOW.isoformat(timespec="seconds"), "items": items}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    OUT.write_text(json.dumps({"updated": NOW.isoformat(timespec="seconds"), "start": cfg.get("start", ""), "items": items}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("저장", len(items))
 
 
