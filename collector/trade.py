@@ -274,7 +274,7 @@ def judge(months, name):
         tags.append("뜨는 품목")
     if up_ma >= 4:
         tags.append("점점 증가")
-    if dn_ma >= 4:
+    if dn_ma >= 4 and st < 3:  # 1년 전보다 계속 늘고 있으면 '점점 감소'라고 하지 않는다
         tags.append("점점 감소")
     if a3 is not None and a3p is not None and a3p > 0 and a3 < 0:
         tags.append("꺾이는 품목")
