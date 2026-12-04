@@ -9,29 +9,18 @@ jobs:
           python3 - <<'PY'
           import requests,re,io
           from bs4 import BeautifulSoup
-          H={"User-Agent":"Mozilla/5.0"}
-          s=requests.Session();s.headers.update(H)
-          for u in ["https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/list?searchKeyword=%EC%88%98%EC%B6%9C%EC%9E%85+%EB%8F%99%ED%96%A5",
-                    "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/list?pageIndex=1"]:
-              r=s.get(u,timeout=30);print("LIST",r.status_code,len(r.text),u)
-              soup=BeautifulSoup(r.text,"html.parser")
-              for a in soup.select("a[href*='/view']")[:25]:
-                  print("  ",a.get_text(" ",strip=True)[:70],"|",a["href"][:90])
+          s=requests.Session();s.headers.update({"User-Agent":"Mozilla/5.0"})
           r=s.get("https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/172360/view",timeout=30)
           soup=BeautifulSoup(r.text,"html.parser")
-          print("TITLE",soup.title.get_text() if soup.title else "")
-          body=soup.get_text("\n",strip=True);i=body.find("수출")
-          print("BODY",body[i:i+1500])
-          for a in soup.select("a[href*='attach']"):
-              print("ATT",a.get_text(" ",strip=True)[:80],a["href"])
-          for a in soup.select("a[href*='attach/down']")[:4]:
-              href=a["href"];href=href if href.startswith("http") else "https://www.motir.go.kr"+href
-              d=s.get(href,timeout=60);print("DL",d.status_code,d.headers.get("content-type"),d.headers.get("content-disposition"),len(d.content),d.content[:8])
-              if d.content[:4]==b"%PDF":
-                  import pdfplumber
-                  with pdfplumber.open(io.BytesIO(d.content)) as pdf:
-                      print("PAGES",len(pdf.pages))
-                      for pg in pdf.pages[:8]:
-                          t=pg.extract_text() or "";print("----PAGE----");print(t[:2500])
-                  break
+          for a in soup.select("a[href]"):
+              h=a["href"]
+              if "ATCL3f49a5a8c" in h or "list" in h.lower() or "보도" in a.get_text(): print("A",a.get_text(" ",strip=True)[:40],"|",h[:150])
+          for f in soup.select("form"): print("FORM",f.get("action"),f.get("method"),[i.get("name") for i in f.select("input")][:15])
+          for u in ["https://www.motir.go.kr/kor/article/ATCL3f49a5a8c","https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/","https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/list.do",
+                    "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c?searchText=%EC%88%98%EC%B6%9C%EC%9E%85+%EB%8F%99%ED%96%A5"]:
+              try:
+                  r=s.get(u,timeout=30);print("TRY",r.status_code,len(r.text),u)
+                  b=BeautifulSoup(r.text,"html.parser")
+                  for a in b.select("a[href*='/view']")[:12]: print("   ",a.get_text(" ",strip=True)[:60],"|",a["href"][:100])
+              except Exception as e: print("ERR",u,e)
           PY
