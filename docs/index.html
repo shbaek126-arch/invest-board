@@ -371,7 +371,7 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
 }
 /* ---- 다듬기: 머리띠 ---- */
 .mast{background:linear-gradient(180deg,#0d1c33,#0a1424);gap:14px;padding-top:calc(9px + env(safe-area-inset-top,0px));padding-bottom:9px}
-.mast h1{display:flex;align-items:center;gap:10px}.mast h1 .logo{width:32px;height:32px;display:grid;place-items:center;border:1px solid #d9b25a77;background:#d9b25a12;margin:0}
+.mast h1{display:flex;align-items:center;gap:10px}.mast h1 .logo{width:32px;height:32px;display:grid;place-items:center;border:1px solid #d9b25a77;background:#d9b25a12;margin:0}.mast h1 .logo .beam{animation:beam 3.2s ease-in-out infinite}@keyframes beam{0%,100%{opacity:.35}50%{opacity:.95}}@media(prefers-reduced-motion:reduce){.mast h1 .logo .beam{animation:none;opacity:.7}}
 .mast h1 .brand{width:auto;height:auto;background:none;margin:0;display:flex;flex-direction:column;line-height:1.15;font-size:18px;letter-spacing:.01em}.mast h1 .brand small{margin:2px 0 0;font-size:11px;letter-spacing:.06em}
 .clock{display:flex;flex-direction:column;line-height:1.2;padding-left:14px;border-left:1px solid var(--mastline)}.clock small{font-size:11px;color:var(--mastmute)}.clock b{font-size:15px;font-weight:600;color:var(--mastink);letter-spacing:.03em}
 .search{border-radius:4px;transition:border-color .15s}.search:focus-within{border-color:#3cc4b4}
@@ -447,7 +447,7 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
 </head>
 <body>
 <div class="mast">
-  <h1><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 4v16M5 8h-1.5v7H5M12 3v18M12 6h-1.5v9H12M19 6v14M19 10h-1.5v5H19" fill="none" stroke="#d9b25a" stroke-width="1.6"/><path d="M6.5 8h1.5v7H6.5zM13.5 6H15v9h-1.5zM20.5 10H22v5h-1.5z" fill="#d9b25a"/></svg></span><span class="brand">인베스트 보드<small>마켓 시황 &amp; 인사이트</small></span></h1>
+  <h1><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path class="beam" d="M14.6 5.6L22.5 3v5.2zM9.4 5.6L1.5 3v5.2z" fill="#f3dc9a"/><path d="M9 4.2L12 2.2l3 2v1.6H9z" fill="#d9b25a"/><rect x="9.6" y="5.8" width="4.8" height="2.4" fill="#fff3c4"/><path d="M9.3 8.2h5.4l1.4 12H7.9z" fill="#d9b25a"/><path d="M8.9 12h6.2l.35 3H8.55z" fill="#0b1a2e"/><path d="M5 21h14" stroke="#d9b25a" stroke-width="1.6" stroke-linecap="round"/></svg></span><span class="brand">인베스트 보드<small>마켓 시황 &amp; 인사이트</small></span></h1>
   <span class="clock" id="clock"></span><span class="sess" id="sess" aria-label="시장 시간"></span>
   <button class="qbtn" id="qbtn" type="button" aria-label="뉴스 검색 열기">🔍</button>
   <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="뉴스 검색 (예: ETF, 테슬라, 업비트)" autocomplete="off"></label>
