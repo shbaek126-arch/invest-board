@@ -1350,7 +1350,7 @@ const TRTAG={"뜨는 품목":["🚀","up"],"점점 증가":["📈","up"],"점점
 function trTag(t){const k=Object.keys(TRTAG).find(x=>t===x);const [ic,c]=k?TRTAG[k]:[/증가/.test(t)?"▲":"▼",/증가/.test(t)?"up":"down"];return `<span class="trtag ${c}">${ic} ${esc(t)}</span>`}
 function renderTrade(){const box=$("trd");if(box.hidden)return;
   if(!TRD){box.innerHTML='<p class="empty">불러오는 중이에요.</p>';return}
-  const M=TRD.months||[],I=TRD.items||[],G=TRD.regions||[];if(!M.length){box.innerHTML='<p class="empty">수출입 동향 자료를 처음 모으고 있어요. 잠시 뒤 다시 열어 주세요.</p>';return}
+  const M=(TRD.months||[]).filter(m=>m.exp!=null),I=TRD.items||[],G=TRD.regions||[];if(!M.length){box.innerHTML='<p class="empty">수출입 동향 자료를 처음 모으고 있어요. 잠시 뒤 다시 열어 주세요.</p>';return}
   const L=M[M.length-1],mo=+L.ym.slice(5),yr=L.ym.slice(0,4);const cum=M.filter(m=>m.ym.slice(0,4)===yr);const ce=cum.reduce((a,m)=>a+(m.exp||0),0),ci=cum.reduce((a,m)=>a+(m.imp||0),0);
   const prevY=M.filter(m=>m.ym.slice(0,4)===String(yr-1)&&+m.ym.slice(5)<=mo);const pe=prevY.length===cum.length?prevY.reduce((a,m)=>a+(m.exp||0),0):null;
   const kp=`<div class="kpis"><div><span>${mo}월 수출</span><b class="mono">${tusd(L.exp)}</b><small class="${sgn(L.exp_yoy)}">1년 전보다 ${pctS(L.exp_yoy)}</small></div><div><span>${mo}월 수입</span><b class="mono">${tusd(L.imp)}</b><small class="${sgn(L.imp_yoy)}">1년 전보다 ${pctS(L.imp_yoy)}</small></div><div><span>${mo}월 무역수지</span><b class="mono ${sgn(L.bal)}">${L.bal==null?"-":(L.bal>=0?"흑자 ":"적자 ")+tusd(Math.abs(L.bal))}</b><small>${L.daily?"하루 평균 수출 "+tusd(L.daily):""}</small></div><div><span>${yr}년 1~${mo}월 누적 수출</span><b class="mono">${tusd(ce)}</b><small class="${pe?sgn(ce-pe):""}">${pe?"작년 같은 기간보다 "+pctS((ce/pe-1)*100):`수입 ${tusd(ci)}`}</small></div></div>`;
