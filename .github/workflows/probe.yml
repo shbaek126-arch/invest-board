@@ -1,0 +1,41 @@
+name: probe
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: pip install -q requests
+      - name: probe
+        run: |
+          python - <<'P'
+          import requests,json,re
+          def g(u,h=None,**k):
+              try:
+                  r=requests.get(u,headers=h or {"User-Agent":"Mozilla/5.0"},timeout=25,**k);r.encoding=r.apparent_encoding
+                  print("==",u,r.status_code,r.headers.get("content-type"),len(r.content));print(r.text[:700].replace("\n"," "));return r
+              except Exception as e: print("ERR",u,e)
+          NV={"User-Agent":"Mozilla/5.0","Referer":"https://stock.naver.com/"}
+          DA={"User-Agent":"Mozilla/5.0","Referer":"https://finance.daum.net/"}
+          for t in ["INDIVIDUAL","PERSONAL","PENSION_FUND","PENSION","ETC"]:
+              g(f"https://stock.naver.com/api/domestic/market/trend/trendForeignOrg?investorType={t}&tradeType=KRX&marketType=KOSPI&startIdx=0&pageSize=3&periodType=DAY",NV)
+          g("https://m.stock.naver.com/api/stock/005930/trend?pageSize=5",NV)
+          g("https://m.stock.naver.com/api/stock/005930/integration",NV)
+          for u in ["https://finance.daum.net/api/investor/A005930/days?page=1&perPage=5&details=true",
+                    "https://finance.daum.net/api/quote/A005930/investors?page=1&perPage=5",
+                    "https://finance.daum.net/api/quotes/A005930/investors/days?page=1&perPage=5&details=true",
+                    "https://finance.daum.net/api/investor/ranks?market=KOSPI&investor=PENSION_FUND&type=BUY&perPage=5",
+                    "https://finance.daum.net/api/investor/KOSPI/ranks?investor=pensionFund&perPage=5",
+                    "https://finance.daum.net/api/trend/investors_ranks?market=KOSPI&perPage=5"]:
+              g(u,DA)
+          s=requests.Session();s.headers.update({"User-Agent":"Mozilla/5.0","Referer":"https://data.krx.co.kr/contents/MDC/MDI/mdiLoader/index.cmd?menuId=MDC0201020303"})
+          try:
+              s.get("https://data.krx.co.kr/contents/MDC/MDI/mdiLoader/index.cmd?menuId=MDC0201020303",timeout=25)
+              r=s.post("https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd",data={"bld":"dbms/MDC/STAT/standard/MDCSTAT02401","locale":"ko_KR","mktId":"STK","invstTpCd":"6000","strtDd":"20261127","endDd":"20261203","share":"1","money":"1","csvxls_isNo":"false"},timeout=25)
+              print("== KRX",r.status_code,r.text[:700])
+          except Exception as e: print("ERR KRX",e)
+          for u in ["https://www.data.go.kr/catalog/15106890/fileData.json","https://www.data.go.kr/catalog/3070507/fileData.json","https://www.data.go.kr/data/15106890/fileData.do","https://www.data.go.kr/data/3070507/fileData.do"]:
+              r=g(u)
+              if r is not None: print("LINKS",re.findall(r'(fileDownload[^"\']{0,200}|atchFileId[^"\'&]{0,60}|contentUrl[^,]{0,200})',r.text)[:8]); print("TITLE",re.findall(r'<title>([^<]+)',r.text)[:1], re.findall(r'"name"\s*:\s*"([^"]+)"',r.text)[:3])
+          g("https://fund.nps.or.kr/")
+          g("https://fund.nps.or.kr/impa/edwmpblnt/getOHEF0007M0.do")
+          P
