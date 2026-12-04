@@ -5,6 +5,9 @@
 보도자료 PDF는 한 번 읽으면 data/trade_cache.json에 남겨 다시 받지 않는다.
 품목마다 추세(늘어나는 중·줄어드는 중·뜨는 품목 등)를 계산해 화면에 보낸다.
 """
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+from ttsnorm import speak  # noqa: E402
 import io
 import json
 import re
@@ -361,7 +364,7 @@ def brief_audio(text):
     d.mkdir(parents=True, exist_ok=True)
     voice = __import__("os").environ.get("BRIEF_VOICE") or "ko-KR-SunHiNeural"
     try:
-        asyncio.run(edge_tts.Communicate(text.replace("%", "퍼센트"), voice, rate="+6%").save(str(d / "trade.mp3")))
+        asyncio.run(edge_tts.Communicate(speak(text), voice, rate="+6%").save(str(d / "trade.mp3")))
         return RAW_AUDIO
     except Exception as e:  # noqa: BLE001
         print("[실패] 음성", e, file=sys.stderr)

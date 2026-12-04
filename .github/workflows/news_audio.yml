@@ -3,7 +3,7 @@ name: 뉴스 음성 브리핑
 on:
   workflow_dispatch:
   push:
-    paths: ["collector/news_brief.py", "collector/hangyeol.py"]
+    paths: ["collector/news_brief.py", "collector/hangyeol.py", "collector/now_brief.py", "collector/ttsnorm.py"]
 
 permissions:
   contents: write
@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - run: pip install edge-tts
+      - run: pip install edge-tts requests && sudo apt-get install -y -q ffmpeg >/dev/null
       - name: 카테고리별 뉴스 브리핑 만들기
         env:
           BRIEF_VOICE: ${{ vars.BRIEF_VOICE || 'ko-KR-SunHiNeural' }}
@@ -30,6 +30,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python collector/news_brief.py --out /tmp/news-audio
           python collector/hangyeol.py || true
+          python collector/now_brief.py --out /tmp/news-audio || true
           ls -la /tmp/news-audio
       - name: mp3는 audio 브랜치에 덮어쓰기 (기록이 쌓이지 않게)
         run: |
@@ -41,11 +42,11 @@ jobs:
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" audio
       - name: 문장 목록과 보이토스 종합 분석은 main에 올리기
         run: |
-          cp docs/news_brief.json /tmp/nb.json; cp docs/hangyeol.json /tmp/hg.json 2>/dev/null || true
+          cp docs/news_brief.json /tmp/nb.json; cp docs/hangyeol.json /tmp/hg.json 2>/dev/null || true; cp docs/now_brief.json /tmp/now.json 2>/dev/null || true
           for i in 1 2 3; do
             git fetch -q origin main && git reset -q --hard origin/main
-            cp /tmp/nb.json docs/news_brief.json; cp /tmp/hg.json docs/hangyeol.json 2>/dev/null || true
-            git add docs/news_brief.json docs/hangyeol.json
+            cp /tmp/nb.json docs/news_brief.json; cp /tmp/hg.json docs/hangyeol.json 2>/dev/null || true; cp /tmp/now.json docs/now_brief.json 2>/dev/null || true
+            git add docs/news_brief.json docs/hangyeol.json docs/now_brief.json
             git diff --cached --quiet && exit 0
             git commit -q -m "뉴스 음성 브리핑 업데이트"
             git push -q && exit 0

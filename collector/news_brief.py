@@ -5,6 +5,9 @@ edge-tts(분석 탭과 같은 선희 목소리)로 mp3를 만든다.
 - 문장·목록: docs/news_brief.json (main 브랜치)
 - mp3: --out 폴더 (워크플로가 'audio' 브랜치에 덮어써 올린다. 기록이 쌓이지 않게)
 """
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+from ttsnorm import speak  # noqa: E402
 import argparse
 import asyncio
 import json
@@ -147,7 +150,7 @@ async def tts_all(jobs):
         async with sem:
             for i in range(3):
                 try:
-                    await edge_tts.Communicate(speakable(text), VOICE, rate="+6%").save(str(path))
+                    await edge_tts.Communicate(speak(speakable(text)), VOICE, rate="+6%").save(str(path))
                     return True
                 except Exception as e:  # 잠깐 끊기면 다시
                     print("tts retry", path.name, e)

@@ -11,6 +11,9 @@
 - 증권사 리포트: docs/research.json
 - 감시 신호: 추세 전환, 이동평균 돌파·이탈, 신고가·신저가, 거래량 급증, 악재 공시, 연속 매도 등
 """
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+from ttsnorm import speak  # noqa: E402
 import calendar
 import hashlib
 import html
@@ -73,6 +76,109 @@ def sentiment(text):
     if re.search(r"(승인|허가 획득|기술\s?이전|상한가|급등|approved|surge|soar)", text, re.I):
         s += 1
     return (1 if s > 0 else -1 if s < 0 else 0), g, b
+
+
+# ---------------- 문맥 판별 (2026-12-04) ----------------
+# 1) 제목을 절(쉼표·대시·'하지만'·as/while 등)로 나눠, 감시 종목 이름이 들어 있는 절만 본다
+#    -> "비트코인 ETF 유출 속 XRP 유입" 같은 기사에서 다른 자산의 악재를 섞지 않는다
+# 2) 악재 낱말 옆에 '대응·대비·강화·해소' 같은 말이 있으면 그 악재 낱말은 뺀다 (위협에 대비 = 악재 아님)
+#    호재 낱말 옆에 '불발·무산·철회·실패' 같은 말이 있으면 그 호재 낱말은 뺀다 (승인 불발 = 호재 아님)
+# 3) 제목에 종목 이름이 아예 없으면 subj=0 (간접 기사): 화면에 '간접'으로 표시하고 호재·악재 개수에서 뺀다
+# 4) 호재·악재 낱말이 함께 남으면 mix=1: 보이토스(LLM)가 매일 우선 읽어 판단한다 (docs/news_why.json)
+CLAUSE = re.compile(r"\s*(?:[,;|·…]|\s[-–—]\s|:\s|\.\.\.|(?<=[가-힣])(?:지만|으나|는데|면서|하며)\s|\b(?:as|while|but|after|amid|despite|vs\.?)\b)\s*", re.I)
+MITIGATE = re.compile(r"대응|대비|강화|해소|해결|극복|불식|방어|완화|진화|선제|address|counter|prepar|protect|defen[cs]e|mitigat|resolv", re.I)
+NEGATE = re.compile(r"불발|무산|철회|취소|실패|좌절|반려|거절|없[다어]|않|못\s|denied|reject|fail|delay|scrap|cancel", re.I)
+
+
+OTHER_ASSETS = ["비트코인", "Bitcoin", "BTC", "이더리움", "Ethereum", "ETH", "솔라나", "Solana", "SOL", "XRP", "리플", "Ripple",
+                "도지", "Dogecoin", "BNB", "Cardano", "에이다", "USDT", "USDC", "스테이블코인", "stablecoin", "RLUSD", "USD1",
+                "코스피", "코스닥", "나스닥", "Nasdaq", "S&P", "Dow", "다우"]
+
+
+def subject_names(it):
+    base = it["name"].split(" (")[0]
+    names = {base, base.replace(" ", ""), it["id"]}
+    names |= set(it.get("q_ko") or []) | set(q for q in (it.get("q_en") or []) if " " not in q or len(q.split()) == 2 and q.split()[1].lower() not in ("crypto", "ripple"))
+    if it.get("ticker"):
+        names.add(it["ticker"])
+    if it["type"] == "coin":
+        names |= {"XRP", "리플", "엑스알피", "Ripple", "XRPL"} if it["id"] == "XRP" else set()
+        names |= {"솔라나", "Solana", "SOL"} if it["id"] == "SOL" else set()
+    names = {n.strip() for n in names if n and len(n.strip()) >= 2}
+    return sorted(names, key=len, reverse=True)
+
+
+def _has(text, names):
+    t = text.lower()
+    for n in names:
+        if re.fullmatch(r"[A-Za-z0-9.]+", n):
+            if re.search(r"(?<![A-Za-z0-9])" + re.escape(n.lower()) + r"(?![A-Za-z0-9])", t):
+                return True
+        elif n.lower() in t:
+            return True
+    return False
+
+
+def sentiment_ctx(title, summ, names):
+    raw = [c.strip() for c in CLAUSE.split(title) if c and c.strip()]
+    clauses = []
+    for c in raw:  # "이더리움, 솔라나, XRP 상승세..." 처럼 이름만 나열된 짧은 조각은 뒤 조각과 붙인다
+        if clauses and len(clauses[-1].split()) <= 2:
+            clauses[-1] += " " + c
+        else:
+            clauses.append(c)
+    mine = [c for c in clauses if _has(c, names)]
+    subj = 1 if mine else 0
+    # 종목 이름이 든 조각 + 이름은 없지만 다른 자산 이야기도 아닌 조각(같은 주어가 이어지는 경우)을 본다
+    others = [o for o in OTHER_ASSETS if not _has(o, names)]
+    keep = [c for c in clauses if _has(c, names) or not _has(c, others)]
+    text = " ".join(keep) if mine else (title + " " + summ)
+    sent, g, b = sentiment(text)
+    # 악재 낱말이 '대응·대비' 문맥이면 빼고, 호재 낱말이 '불발·무산' 문맥이면 뺀다
+    zone = text
+    if MITIGATE.search(zone):
+        b = [x for x in b if x.split("|")[0] not in ("불확실성",)]
+    if NEGATE.search(zone):
+        g = [x for x in g if x.split("|")[0] not in ("허가·승인", "기술이전·계약", "임상 성과")] if re.search(r"(승인|허가|계약|임상).{0,8}(불발|무산|철회|취소|실패|좌절|반려|거절)|denied|reject", zone, re.I) else g
+    m = re.search(r"(승인|허가|계약|임상|출시).{0,8}(불발|무산|철회|좌절|반려|거절|연기)", zone)
+    if m:
+        b = b + ["임상·허가 차질|" + m.group(0)]
+    s = len(g) - len(b)
+    if re.search(r"(실패|중단|폭락|급락|하한가|상장\s?폐지|bankrupt|plunge|crash)", zone, re.I) and not MITIGATE.search(zone):
+        s -= 1
+    if re.search(r"(승인|허가 획득|기술\s?이전|상한가|급등|approved|surge|soar)", zone, re.I) and not re.search(r"(승인|허가).{0,8}(불발|무산|거절|반려)", zone):
+        s += 1
+    sent = 1 if s > 0 else -1 if s < 0 else 0
+    return sent, g, b, subj, (1 if g and b else 0)
+
+
+# ---------------- 같은 사건 기사 묶기 (2026-12-04) ----------------
+def _grams(t, names=()):
+    for n in names:  # 종목 이름은 모든 기사에 들어 있어 비교에서 뺀다
+        t = re.sub(re.escape(n), " ", t, flags=re.I)
+    t = re.sub(r"\[[^\]]*\]|\([^)]*\)", " ", t.lower())
+    t = re.sub(r"[^0-9a-z가-힣]", "", t)
+    return {t[i:i + 2] for i in range(len(t) - 1)}
+
+
+def cluster_news(news, names=(), thr=0.3, days=3):
+    """제목 글자쌍(2글자) 겹침이 thr 이상이고 3일 안이면 같은 소식으로 본다. 가장 이른 기사 대신 가장 최근 기사를 대표로."""
+    reps = []
+    for n in news:  # news 는 최신순
+        g = _grams(n["t"], names)
+        hit = None
+        for r in reps:
+            if abs(datetime.fromisoformat(r["time"]) - datetime.fromisoformat(n["time"])) > timedelta(days=days):
+                continue
+            if any(len(g & h) / (len(g | h) or 1) >= thr for h in r["_gs"]):
+                hit = r
+                break
+        if hit:
+            hit["_rel"].append(n)
+            hit["_gs"].append(g)
+        else:
+            reps.append(dict(n, _g=g, _gs=[g], _rel=[]))
+    return reps
 
 
 # 공시 제목
@@ -286,8 +392,9 @@ def news_for(it, old):
             continue
         items[iid] = {"id": iid, "t": title, "u": r.get("url", ""), "s": r.get("source", ""), "time": r["time"], "sum": (r.get("sum") or "")[:200]}
     items = {k: n for k, n in items.items() if not re.search(r"\.(jpe?g|png|gif|pdf)$", n["t"], re.I)}
+    names = subject_names(it)
     for n in items.values():  # 규칙이 바뀌어도 같은 기준이 되도록 매번 다시
-        n["sent"], n["g"], n["b"] = sentiment(n["t"] + " " + n.get("sum", ""))
+        n["sent"], n["g"], n["b"], n["subj"], n["mix"] = sentiment_ctx(n["t"], n.get("sum", ""), names)
     cut = (NOW - timedelta(days=KEEP)).isoformat()
     return sorted((n for n in items.values() if n["time"] >= cut), key=lambda n: n["time"], reverse=True)[:1500]
 
@@ -540,12 +647,13 @@ def signals(rows, tr, news, disc, flows, moves, extra, typ):
         if (datetime.strptime(rows[-1][0], "%Y-%m-%d") - datetime.strptime(mv["d"], "%Y-%m-%d")).days <= 5:
             s.append([1 if mv["r"] > 0 else -1, f"{mv['d'][5:].replace('-', '/')} {'급등' if mv['r'] > 0 else '급락'} {mv['r']:+.1f}%. 아래 '급등·급락 이유'를 확인해 보세요."])
     cut7 = (NOW - timedelta(days=7)).isoformat()
-    g7 = sum(1 for n in news if n["time"] >= cut7 and n["sent"] > 0)
-    b7 = sum(1 for n in news if n["time"] >= cut7 and n["sent"] < 0)
+    core = [n for n in news if n.get("subj", 1)]  # news 는 같은 소식을 묶은 대표 기사 목록
+    g7 = sum(1 for n in core if n["time"] >= cut7 and n["sent"] > 0)
+    b7 = sum(1 for n in core if n["time"] >= cut7 and n["sent"] < 0)
     if b7 >= 3 and b7 > g7 * 1.5:
-        s.append([-1, f"최근 7일 악재 기사가 {b7}건으로 호재({g7}건)보다 많아요."])
+        s.append([-1, f"최근 7일 악재 소식이 {b7}건으로 호재({g7}건)보다 많아요(같은 소식은 한 건으로)."])
     elif g7 >= 3 and g7 > b7 * 1.5:
-        s.append([1, f"최근 7일 호재 기사가 {g7}건으로 악재({b7}건)보다 많아요."])
+        s.append([1, f"최근 7일 호재 소식이 {g7}건으로 악재({b7}건)보다 많아요(같은 소식은 한 건으로)."])
     cut14 = (datetime.now(KST) - timedelta(days=14)).strftime("%Y-%m-%d")
     for x in disc:
         if x["d"] >= cut14 and x["lv"]:
@@ -671,7 +779,8 @@ def one(it, status, cache, bench_cache):
     bkey, bench = bench_for(it, info, bench_cache)
     tr = trend(rows)
     moves = big_moves(rows, bench, news, disc, flows, it["type"], it["name"].split(" (")[0], it.get("q_ko", []) + it.get("q_en", []) + (["XRP", "리플", "Ripple"] if it["type"] == "coin" else []))
-    sig = signals(rows, tr, news, disc, flows, moves, extra, it["type"])
+    reps = cluster_news(news, subject_names(it))
+    sig = signals(rows, tr, reps, disc, flows, moves, extra, it["type"])
     c = [r[1] for r in rows]
 
     def chg(n):
@@ -684,8 +793,10 @@ def one(it, status, cache, bench_cache):
         except Exception:  # noqa: BLE001
             pass
     cut7, cut30 = (NOW - timedelta(days=7)).isoformat(), (NOW - timedelta(days=30)).isoformat()
-    bal = {k: [sum(1 for n in news if n["time"] >= cut and n["sent"] > 0), sum(1 for n in news if n["time"] >= cut and n["sent"] < 0),
-               sum(1 for n in news if n["time"] >= cut)] for k, cut in (("d7", cut7), ("d30", cut30))}
+    # 같은 사건은 한 건으로, 종목이 주인공이 아닌 간접 기사는 호재·악재 개수에서 뺀다
+    core = [r for r in reps if r.get("subj", 1)]
+    bal = {k: [sum(1 for n in core if n["time"] >= cut and n["sent"] > 0), sum(1 for n in core if n["time"] >= cut and n["sent"] < 0),
+               sum(1 for n in reps if n["time"] >= cut)] for k, cut in (("d7", cut7), ("d30", cut30))}
     hold = None
     if it.get("since") and c:
         base = next((r[1] for r in rows if r[0] >= it["since"]), None)
@@ -697,7 +808,8 @@ def one(it, status, cache, bench_cache):
            "chg": {"1d": chg(1), "5d": chg(5), "20d": chg(20), "60d": chg(60), "250d": chg(250)},
            "trend": tr, "signals": sig, "moves": moves[:25], "hold": hold,
            "chart": [[r[0], r[1], r[2]] for r in rows[-260:]],
-           "news": [{k: n[k] for k in ("t", "u", "s", "time", "sent", "g", "b")} for n in news[:120]],
+           "news": [dict({k: n.get(k) for k in ("t", "u", "s", "time", "sent", "g", "b", "subj", "mix")},
+                         rel=[{"t": x["t"], "u": x["u"], "s": x["s"]} for x in n["_rel"][:8]], reln=len(n["_rel"])) for n in reps[:120]],
            "bal": bal, "disc": disc[:40], "reports": rep,
            "flows": flows[-260:], "extra": extra, "links": LINKS[it["type"]](it)}
     print(it["name"], "시세", len(rows), "뉴스", len(news), "공시", len(disc), "급등락", len(moves), "신호", len(sig), tr.get("label"), flush=True)
@@ -762,7 +874,7 @@ def brief_script(items):
         L.append(line)
         sg = []
         for z in x.get("signals") or []:
-            if not z or not z[0] or "호재 기사" in z[1]:
+            if not z or not z[0] or ("호재 기사" in z[1] or "호재 소식" in z[1] or "악재 소식" in z[1]):
                 continue
             t2 = z[1].split(" (")[0] if "공시:" in z[1] else z[1]
             t2 = re.sub(r"\s*아래 [^.]*\.?$", "", t2).replace("공시:", "공시,").strip()
@@ -790,7 +902,7 @@ def brief_audio(text):
     t = re.sub(r"-(\d)", r"마이너스 \1", t)
     t = re.sub(r"[()\[\]]", " ", t)
     try:
-        asyncio.run(edge_tts.Communicate(t, VOICE, rate="+6%").save(str(out / "track.mp3")))
+        asyncio.run(edge_tts.Communicate(speak(t), VOICE, rate="+6%").save(str(out / "track.mp3")))
         return RAW_AUDIO
     except Exception as e:  # noqa: BLE001
         print("[실패] 음성", e, file=sys.stderr)
