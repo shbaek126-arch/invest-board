@@ -27,7 +27,7 @@ TODAY = NOW.strftime("%Y-%m-%d")
 PERIODS = [("오늘", 1), ("1주", 7), ("1개월", 30), ("3개월", 90), ("6개월", 180), ("1년", 365)]
 TD = {"1주": 5, "1개월": 20, "3개월": 60, "6개월": 120, "1년": 250}  # 거래일
 TABS = {"insight": "인사이트", "industry": "산업 흐름", "money": "기관·수급", "theme": "국내 테마", "xrp": "XRP 추적"}
-MODEL = os.environ.get("BRIEF_MODEL", "claude-opus-5-5")
+MODEL = os.environ.get("BRIEF_MODEL", "claude-haiku-5-5")
 VOICE = os.environ.get("BRIEF_VOICE", "ko-KR-SunHiNeural")
 
 
