@@ -1,4 +1,4 @@
-"""한결 종합 분석 (AI 없이, 무료).
+"""보이토스 종합 분석 (예전 이름 한결) (AI 없이, 무료).
 
 보드에 쌓인 자료(주가·테마, 수급, 증권사 리포트, 뉴스, 세계 기관, XRP)를 한데 묶어
 - 시장 온도계
@@ -316,7 +316,7 @@ def inventory():
         if days:
             add(nm, what, len(days), days[0], "하루 한 번", "일")
     adv = load("advisor.json", {}) or {}
-    add("한결 노트", "매일 장 마감 뒤", len(adv.get("notes", [])), (adv.get("notes") or [{}])[-1].get("date"), "하루 한 번", "개")
+    add("보이토스 브리핑", "매일 장 마감 뒤", len(adv.get("notes", [])), (adv.get("notes") or [{}])[-1].get("date"), "하루 한 번", "개")
     return rows
 
 
@@ -337,7 +337,7 @@ def main():
     res["bench"] = perf["bench"]
     res["periods"] = perf["periods"]
     (D / "hangyeol.json").write_text(json.dumps(res, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print("한결 종합 분석:", res["thermo"]["total"], res["thermo"]["word"], len(res["sectors"]), "분야")
+    print("보이토스 종합 분석:", res["thermo"]["total"], res["thermo"]["word"], len(res["sectors"]), "분야")
 
 
 if __name__ == "__main__":
