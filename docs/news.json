@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-04T10:01:59.910789+00:00",
+"updated": "2026-12-04T10:18:48.198951+00:00",
 "sources": [
 {
 "source": "제이티의 주식뉴스",
@@ -149,28 +149,28 @@
 },
 {
 "source": "뉴스1 증권",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:news1.kr+(%EC%A6%9D%EC%8B%9C+OR+%EC%BD%94%EC%8A%A4%ED%94%BC+OR+%EC%A3%BC%EA%B0%80)+when:1d&hl=ko&gl=KR&ceid=KR:ko"
 },
 {
 "source": "머니투데이 증권",
-"ok": true,
-"count": 0
+"ok": false,
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:news.mt.co.kr+(%EC%A6%9D%EC%8B%9C+OR+%EC%BD%94%EC%8A%A4%ED%94%BC+OR+%EC%A3%BC%EA%B0%80)+when:1d&hl=ko&gl=KR&cei"
 },
 {
 "source": "서울경제 증권",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:sedaily.com+(%EC%A6%9D%EC%8B%9C+OR+%EC%BD%94%EC%8A%A4%ED%94%BC+OR+%EC%A3%BC%EA%B0%80)+when:1d&hl=ko&gl=KR&ceid="
 },
 {
 "source": "조선비즈 증권",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:biz.chosun.com+(%EC%A6%9D%EC%8B%9C+OR+%EC%BD%94%EC%8A%A4%ED%94%BC+OR+%EC%A3%BC%EA%B0%80)+when:1d&hl=ko&gl=KR&ce"
 },
 {
 "source": "로이터 마켓",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:reuters.com+(%22Wall+Street%22+OR+Nasdaq+OR+%22S%26P+500%22+OR+stocks+OR+Fed)+when:1d&hl=en-US&gl=US&ceid=US:en"
 },
 {
 "source": "CNBC 마켓",
@@ -195,7 +195,7 @@
 {
 "source": "블룸버그 마켓",
 "ok": false,
-"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:bloomberg.com+(stocks+OR+%22Wall+Street%22+OR+Fed+OR+Nasdaq)+when:1d&hl=en-US&gl=US&ceid=US:en"
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:bloomberg.com+(stocks+OR+%22Wall+Street%22+OR+Fed+OR+Nasdaq)+when:1d&hl=en-US&gl=US&ceid=US:en"
 },
 {
 "source": "WSJ 마켓",
@@ -204,8 +204,8 @@
 },
 {
 "source": "AP 비즈니스",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:apnews.com+(stocks+OR+%22Wall+Street%22+OR+economy)+when:1d&hl=en-US&gl=US&ceid=US:en"
 },
 {
 "source": "블록미디어",
@@ -244,13 +244,13 @@
 },
 {
 "source": "블룸버그 크립토",
-"ok": true,
-"count": 30
+"ok": false,
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:bloomberg.com+(intitle:crypto+OR+intitle:bitcoin+OR+intitle:stablecoin+OR+intitle:ether+OR+intitle:tokens)+when"
 },
 {
 "source": "로이터 크립토",
-"ok": true,
-"count": 9
+"ok": false,
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:reuters.com+(intitle:crypto+OR+intitle:bitcoin+OR+intitle:stablecoin+OR+intitle:ether)+when:1d&hl=en-US&gl=US&c"
 },
 {
 "source": "매일경제 경제",
@@ -264,8 +264,8 @@
 },
 {
 "source": "동아일보 경제",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "HTTPSConnectionPool(host='rss.donga.com', port=443): Read timed out. (read timeout=20)"
 },
 {
 "source": "매일경제 부동산",
@@ -299,8 +299,8 @@
 },
 {
 "source": "동아일보 사회",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "HTTPSConnectionPool(host='rss.donga.com', port=443): Read timed out. (read timeout=20)"
 },
 {
 "source": "연합뉴스 국제",
@@ -309,8 +309,8 @@
 },
 {
 "source": "동아일보 국제",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "HTTPSConnectionPool(host='rss.donga.com', port=443): Read timed out. (read timeout=20)"
 },
 {
 "source": "전자신문",
@@ -319,8 +319,8 @@
 },
 {
 "source": "동아일보 IT·과학",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "HTTPSConnectionPool(host='rss.donga.com', port=443): Read timed out. (read timeout=20)"
 },
 {
 "source": "연합뉴스 문화",
@@ -334,83 +334,83 @@
 },
 {
 "source": "동아일보 문화",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "HTTPSConnectionPool(host='rss.donga.com', port=443): Read timed out. (read timeout=20)"
 },
 {
 "source": "한국경제 증권",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:hankyung.com%20(%EC%A6%9D%EC%8B%9C%20OR%20%EC%BD%94%EC%8A%A4%ED%94%BC%20OR%20%EC%BD%94%EC%8A%A4%EB%8B%A5%20OR%2"
 },
 {
 "source": "한국경제TV",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:wowtv.co.kr%20(%EC%A6%9D%EC%8B%9C%20OR%20%EC%BD%94%EC%8A%A4%ED%94%BC%20OR%20%EC%BD%94%EC%8A%A4%EB%8B%A5%20OR%20"
 },
 {
 "source": "이데일리 증권",
 "ok": false,
-"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:edaily.co.kr%20(%EC%A6%9D%EC%8B%9C%20OR%20%EC%BD%94%EC%8A%A4%ED%94%BC%20OR%20%EC%BD%94%EC%8A%A4%EB%8B%A5%20OR%20%"
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:edaily.co.kr%20(%EC%A6%9D%EC%8B%9C%20OR%20%EC%BD%94%EC%8A%A4%ED%94%BC%20OR%20%EC%BD%94%EC%8A%A4%EB%8B%A5%20OR%2"
 },
 {
 "source": "파이낸셜뉴스 증권",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:fnnews.com%20(%EC%A6%9D%EC%8B%9C%20OR%20%EC%BD%94%EC%8A%A4%ED%94%BC%20OR%20%EC%BD%94%EC%8A%A4%EB%8B%A5%20OR%20%"
 },
 {
 "source": "헤럴드경제 증권",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:heraldcorp.com%20(%EC%A6%9D%EC%8B%9C%20OR%20%EC%BD%94%EC%8A%A4%ED%94%BC%20OR%20%EC%BD%94%EC%8A%A4%EB%8B%A5%20OR"
 },
 {
 "source": "아시아경제 증권",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:asiae.co.kr%20(%EC%A6%9D%EC%8B%9C%20OR%20%EC%BD%94%EC%8A%A4%ED%94%BC%20OR%20%EC%BD%94%EC%8A%A4%EB%8B%A5%20OR%20"
 },
 {
 "source": "뉴스토마토",
 "ok": false,
-"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:newstomato.com%20(%EC%A6%9D%EC%8B%9C%20OR%20%EC%BD%94%EC%8A%A4%ED%94%BC%20OR%20%EC%BD%94%EC%8A%A4%EB%8B%A5%20OR%2"
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:newstomato.com%20(%EC%A6%9D%EC%8B%9C%20OR%20%EC%BD%94%EC%8A%A4%ED%94%BC%20OR%20%EC%BD%94%EC%8A%A4%EB%8B%A5%20OR"
 },
 {
 "source": "뉴시스 증권",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:newsis.com%20(%EC%A6%9D%EC%8B%9C%20OR%20%EC%BD%94%EC%8A%A4%ED%94%BC%20OR%20%EC%BD%94%EC%8A%A4%EB%8B%A5%20OR%20%"
 },
 {
 "source": "MBN 증권",
 "ok": false,
-"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:mbn.co.kr%20(%EC%A6%9D%EC%8B%9C%20OR%20%EC%BD%94%EC%8A%A4%ED%94%BC%20OR%20%EC%BD%94%EC%8A%A4%EB%8B%A5%20OR%20%EC%"
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:mbn.co.kr%20(%EC%A6%9D%EC%8B%9C%20OR%20%EC%BD%94%EC%8A%A4%ED%94%BC%20OR%20%EC%BD%94%EC%8A%A4%EB%8B%A5%20OR%20%E"
 },
 {
 "source": "한국경제 해외증시",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:hankyung.com%20(%EB%89%B4%EC%9A%95%EC%A6%9D%EC%8B%9C%20OR%20%EB%82%98%EC%8A%A4%EB%8B%A5%20OR%20%EB%AF%B8%EA%B5%"
 },
 {
 "source": "한국경제 코인",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:hankyung.com%20(%EB%B9%84%ED%8A%B8%EC%BD%94%EC%9D%B8%20OR%20%EA%B0%80%EC%83%81%EC%9E%90%EC%82%B0%20OR%20%EC%BD%"
 },
 {
 "source": "한국경제 경제",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:hankyung.com%20(%EA%B2%BD%EC%A0%9C%20OR%20%EA%B8%88%EB%A6%AC%20OR%20%ED%99%98%EC%9C%A8%20OR%20%EC%A6%9D%EC%8B%9"
 },
 {
 "source": "KBS 경제",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:news.kbs.co.kr%20(%EA%B2%BD%EC%A0%9C%20OR%20%EA%B8%88%EB%A6%AC%20OR%20%ED%99%98%EC%9C%A8%20OR%20%EC%A6%9D%EC%8B"
 },
 {
 "source": "MBC 경제",
 "ok": false,
-"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:imnews.imbc.com%20(%EA%B2%BD%EC%A0%9C%20OR%20%EA%B8%88%EB%A6%AC%20OR%20%ED%99%98%EC%9C%A8%20OR%20%EC%A6%9D%EC%8B%"
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:imnews.imbc.com%20(%EA%B2%BD%EC%A0%9C%20OR%20%EA%B8%88%EB%A6%AC%20OR%20%ED%99%98%EC%9C%A8%20OR%20%EC%A6%9D%EC%8"
 },
 {
 "source": "SBS 경제",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:news.sbs.co.kr%20(%EA%B2%BD%EC%A0%9C%20OR%20%EA%B8%88%EB%A6%AC%20OR%20%ED%99%98%EC%9C%A8%20OR%20%EC%A6%9D%EC%8B%9"
 },
 {
 "source": "YTN 경제",
@@ -419,93 +419,93 @@
 },
 {
 "source": "JTBC 경제",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:news.jtbc.co.kr%20(%EA%B2%BD%EC%A0%9C%20OR%20%EA%B8%88%EB%A6%AC%20OR%20%ED%99%98%EC%9C%A8%20OR%20%EC%A6%9D%EC%8"
 },
 {
 "source": "채널A 경제",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:ichannela.com%20(%EA%B2%BD%EC%A0%9C%20OR%20%EA%B8%88%EB%A6%AC%20OR%20%ED%99%98%EC%9C%A8%20OR%20%EC%A6%9D%EC%8B%"
 },
 {
 "source": "연합뉴스TV 경제",
 "ok": false,
-"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:yonhapnewstv.co.kr%20(%EA%B2%BD%EC%A0%9C%20OR%20%EA%B8%88%EB%A6%AC%20OR%20%ED%99%98%EC%9C%A8%20OR%20%EC%A6%9D%EC%"
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:yonhapnewstv.co.kr%20(%EA%B2%BD%EC%A0%9C%20OR%20%EA%B8%88%EB%A6%AC%20OR%20%ED%99%98%EC%9C%A8%20OR%20%EC%A6%9D%E"
 },
 {
 "source": "조선일보 경제",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:www.chosun.com%20(%EA%B2%BD%EC%A0%9C%20OR%20%EA%B8%88%EB%A6%AC%20OR%20%ED%99%98%EC%9C%A8%20OR%20%EC%A6%9D%EC%8B"
 },
 {
 "source": "중앙일보 경제",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:joongang.co.kr%20(%EA%B2%BD%EC%A0%9C%20OR%20%EA%B8%88%EB%A6%AC%20OR%20%ED%99%98%EC%9C%A8%20OR%20%EC%A6%9D%EC%8B"
 },
 {
 "source": "한국일보 경제",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:hankookilbo.com%20(%EA%B2%BD%EC%A0%9C%20OR%20%EA%B8%88%EB%A6%AC%20OR%20%ED%99%98%EC%9C%A8%20OR%20%EC%A6%9D%EC%8"
 },
 {
 "source": "서울신문 경제",
 "ok": false,
-"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:seoul.co.kr%20(%EA%B2%BD%EC%A0%9C%20OR%20%EA%B8%88%EB%A6%AC%20OR%20%ED%99%98%EC%9C%A8%20OR%20%EC%A6%9D%EC%8B%9C%2"
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:seoul.co.kr%20(%EA%B2%BD%EC%A0%9C%20OR%20%EA%B8%88%EB%A6%AC%20OR%20%ED%99%98%EC%9C%A8%20OR%20%EC%A6%9D%EC%8B%9C"
 },
 {
 "source": "세계일보 경제",
 "ok": false,
-"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:segye.com%20(%EA%B2%BD%EC%A0%9C%20OR%20%EA%B8%88%EB%A6%AC%20OR%20%ED%99%98%EC%9C%A8%20OR%20%EC%A6%9D%EC%8B%9C%20O"
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:segye.com%20(%EA%B2%BD%EC%A0%9C%20OR%20%EA%B8%88%EB%A6%AC%20OR%20%ED%99%98%EC%9C%A8%20OR%20%EC%A6%9D%EC%8B%9C%2"
 },
 {
 "source": "국민일보 경제",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:kmib.co.kr%20(%EA%B2%BD%EC%A0%9C%20OR%20%EA%B8%88%EB%A6%AC%20OR%20%ED%99%98%EC%9C%A8%20OR%20%EC%A6%9D%EC%8B%9C%"
 },
 {
 "source": "문화일보 경제",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:munhwa.com%20(%EA%B2%BD%EC%A0%9C%20OR%20%EA%B8%88%EB%A6%AC%20OR%20%ED%99%98%EC%9C%A8%20OR%20%EC%A6%9D%EC%8B%9C%"
 },
 {
 "source": "경향신문 경제",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:khan.co.kr%20(%EA%B2%BD%EC%A0%9C%20OR%20%EA%B8%88%EB%A6%AC%20OR%20%ED%99%98%EC%9C%A8%20OR%20%EC%A6%9D%EC%8B%9C%"
 },
 {
 "source": "한겨레 경제",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:hani.co.kr%20(%EA%B2%BD%EC%A0%9C%20OR%20%EA%B8%88%EB%A6%AC%20OR%20%ED%99%98%EC%9C%A8%20OR%20%EC%A6%9D%EC%8B%9C%"
 },
 {
 "source": "노컷뉴스 경제",
 "ok": false,
-"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:nocutnews.co.kr%20(%EA%B2%BD%EC%A0%9C%20OR%20%EA%B8%88%EB%A6%AC%20OR%20%ED%99%98%EC%9C%A8%20OR%20%EC%A6%9D%EC%8B%"
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:nocutnews.co.kr%20(%EA%B2%BD%EC%A0%9C%20OR%20%EA%B8%88%EB%A6%AC%20OR%20%ED%99%98%EC%9C%A8%20OR%20%EC%A6%9D%EC%8"
 },
 {
 "source": "아시아투데이 경제",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:asiatoday.co.kr%20(%EA%B2%BD%EC%A0%9C%20OR%20%EA%B8%88%EB%A6%AC%20OR%20%ED%99%98%EC%9C%A8%20OR%20%EC%A6%9D%EC%8"
 },
 {
 "source": "ZDNet Korea",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:zdnet.co.kr%20(%EB%B0%98%EB%8F%84%EC%B2%B4%20OR%20AI%20OR%20%EC%9D%B8%EA%B3%B5%EC%A7%80%EB%8A%A5%20OR%20%EB%B0%"
 },
 {
 "source": "디지털타임스",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:dt.co.kr%20(%EB%B0%98%EB%8F%84%EC%B2%B4%20OR%20AI%20OR%20%EC%9D%B8%EA%B3%B5%EC%A7%80%EB%8A%A5%20OR%20%EB%B0%B0%"
 },
 {
 "source": "아이뉴스24",
 "ok": false,
-"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:inews24.com%20(%EB%B0%98%EB%8F%84%EC%B2%B4%20OR%20AI%20OR%20%EC%9D%B8%EA%B3%B5%EC%A7%80%EB%8A%A5%20OR%20%EB%B0%B0"
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:inews24.com%20(%EB%B0%98%EB%8F%84%EC%B2%B4%20OR%20AI%20OR%20%EC%9D%B8%EA%B3%B5%EC%A7%80%EB%8A%A5%20OR%20%EB%B0%"
 },
 {
 "source": "블로터",
 "ok": false,
-"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:bloter.net%20(%EB%B0%98%EB%8F%84%EC%B2%B4%20OR%20AI%20OR%20%EC%9D%B8%EA%B3%B5%EC%A7%80%EB%8A%A5%20OR%20%EB%B0%B0%"
+"error": "503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=site:bloter.net%20(%EB%B0%98%EB%8F%84%EC%B2%B4%20OR%20AI%20OR%20%EC%9D%B8%EA%B3%B5%EC%A7%80%EB%8A%A5%20OR%20%EB%B0%B"
 }
 ],
 "items": [
@@ -534,6 +534,18 @@
 "breaking": false
 },
 {
+"id": "rss:97384058b6177287",
+"market": "국제",
+"source": "연합뉴스 국제",
+"time": "2026-12-04T10:07:52+00:00",
+"title": "마크롱·버넘 비밀대화?…러 \"핵전쟁 계획\", 영프 \"가짜뉴스\"",
+"summary": "(런던=연합뉴스) 김지연 특파원 = 러시아 언론이 영국·프랑스 정상 간 통화 녹취라고 주장하는 내용을 보도한 이후 러시아가 양국을 맹비난하고 영...",
+"url": "https://www.yna.co.kr/view/AKR20261204166200085",
+"link": "",
+"base": "국제",
+"breaking": false
+},
+{
 "id": "rss:4f486bd64a6a14c0",
 "market": "미국주식",
 "source": "연합인포맥스 해외",
@@ -558,6 +570,90 @@
 "breaking": false
 },
 {
+"id": "tg:coinnesskr/240493",
+"market": "가상자산",
+"source": "코인니스",
+"time": "2026-12-04T10:05:11+00:00",
+"title": "[스택스, 4차 BTC 스테이킹 1045 BTC 유치]",
+"summary": "비트코인 레이어2 프로젝트 스택스(STX)가 공식 X를 통해 4회차 기관 전용 비트코인 스테이킹 프로그램 ‘본드4’(Bond 4)를 통해 1045 BTC를 유치해 모집을 마감했다고 밝혔다. 3차에 참여한 21쉐어스와 불리시가 이번에도 참여했다. 본드4는 비트코인 블록 높이 978,950(12월 5일경)부터 시작되며, 목표 연 수익률은 3%다. 보상은 매주 온체인에서 BTC로 지급된다. 1~4차 누적 모집 규모는 2780 BTC이며, 1~3차에서 지급된 보상은 총 5.44 BTC다. 원문보기: https://www.stacks.co/blog/bitcoin-staking-bond-4-fills-21shares-bullish?ref=stacksblog",
+"url": "https://t.me/coinnesskr/240493",
+"link": "https://coinness.com/news/1178010",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "rss:b43f8cfa330267a2",
+"market": "경제",
+"source": "매일경제 경제",
+"time": "2026-12-04T10:05:08+00:00",
+"title": "[속보] OECD, 한국 성장률 전망 올해 3.8%로 올려…내년 3.1%로 상향",
+"summary": "",
+"url": "https://www.mk.co.kr/news/economy/12226491",
+"link": "",
+"base": "경제",
+"breaking": true
+},
+{
+"id": "rss:afe690571bf7322d",
+"market": "부동산",
+"source": "서울경제 부동산",
+"time": "2026-12-04T10:04:37+00:00",
+"title": "출근길 넓힌 미술관·역과 벽으로 마주한 수도원…건축이 품은 동네의 일상 [2026 한국건축문화대상 수상작]",
+"summary": "",
+"url": "https://www.sedaily.com/article/20123058",
+"link": "",
+"base": "부동산",
+"breaking": false
+},
+{
+"id": "rss:f5db2937c28819ee",
+"market": "사회",
+"source": "연합뉴스 사회",
+"time": "2026-12-04T10:04:02+00:00",
+"title": "전국 법원장도 \"재판독립 침해하는 부당한 탄핵에 단호히 반대\"(종합)",
+"summary": "(서울=연합뉴스) 이영섭 김빛나 기자 = 전국 법원장들이 \"대한민국 헌법이 보장하는 재판 독립을 심대하게 침해하는 부당한 탄핵 등 정치적 시도에...",
+"url": "https://www.yna.co.kr/view/AKR20261204164351004",
+"link": "",
+"base": "사회",
+"breaking": false
+},
+{
+"id": "tg:coinnesskr/240492",
+"market": "가상자산",
+"source": "코인니스",
+"time": "2026-12-04T10:03:23+00:00",
+"title": "[이더판다옵스, 12/8 두 번째 양자내성 데브넷 출시 계획]",
+"summary": "이더리움(ETH) 개발팀 이더판다옵스(ethPandaOps)가 12월 8일을 목표로 두 번째 양자내성 데브넷 pq-devnet-2를 출시할 계획이다. 이번 데브넷은 182개 노드에서 6만5536개 밸리데이터를 운영할 계획이며 제네시스 블록부터 양자내성 메커니즘을 활성화한다. 앞서 가동된 첫 번째 데브넷은 20개 노드와 1만 개 밸리데이터로 구성됐다.",
+"url": "https://t.me/coinnesskr/240492",
+"link": "https://coinness.com/news/1178009",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "rss:bad0100be64361ae",
+"market": "국제",
+"source": "연합뉴스 국제",
+"time": "2026-12-04T10:02:35+00:00",
+"title": "인도서 또 '가짜 술' 마시고 최소 25명 사망·36명 입원",
+"summary": "(하노이=연합뉴스) 박진형 특파원 = 인도에서 가짜 술로 추정되는 술을 마신 주민 최소 25명이 사망했다.",
+"url": "https://www.yna.co.kr/view/AKR20261204165600084",
+"link": "",
+"base": "국제",
+"breaking": false
+},
+{
+"id": "rss:fdd6da7d276cfc36",
+"market": "국제",
+"source": "연합뉴스 국제",
+"time": "2026-12-04T10:00:03+00:00",
+"title": "OECD, 세계 경제성장률 올해 3.2％→내년 3.3％ 회복 전망",
+"summary": "(베를린=연합뉴스) 김계연 특파원 = 경제협력개발기구(OECD)는 인공지능(AI) 관련 투자와 생산·무역 호조로 내년 세계 경제성장률이 소폭 반...",
+"url": "https://www.yna.co.kr/view/AKR20261204006200082",
+"link": "",
+"base": "국제",
+"breaking": false
+},
+{
 "id": "tg:coinreadersofficial/162259",
 "market": "미국주식",
 "source": "코인리더스",
@@ -567,6 +663,18 @@
 "url": "https://t.me/coinreadersofficial/162259",
 "link": "https://coinreaders.com/275932",
 "base": "가상자산",
+"breaking": false
+},
+{
+"id": "rss:0a017a79814a56ed",
+"market": "경제",
+"source": "연합뉴스 경제",
+"time": "2026-12-04T10:00:01+00:00",
+"title": "OECD, 한국 성장률 전망 올해 3.8%로 올려…내년 3.1%로 상향",
+"summary": "(세종=연합뉴스) 김수현 이대희 기자 = 경제협력개발기구(OECD)가 반도체 호황과 내수 회복에 힘입어 올해 한국 경제 성장률이 3.8%, 내년...",
+"url": "https://www.yna.co.kr/view/AKR20261204130700002",
+"link": "",
+"base": "경제",
 "breaking": false
 },
 {
@@ -715,14 +823,14 @@
 },
 {
 "id": "rss:c656d3e20f1411d1",
-"market": "사회",
-"source": "동아일보 사회",
-"time": "2026-12-04T09:55:15+00:00",
+"market": "정치",
+"source": "동아일보 정치",
+"time": "2026-12-04T09:55:00+00:00",
 "title": "李 “농어촌 기본소득, 2028년 모든 인구감소지역 군으로 확대”",
 "summary": "이재명 대통령은 4일 농어촌 기본소득 시범사업 참여 지역을 기존 17개 군에서 내년 36개 군으로 확대하고, 2028년에는 모든 인구감소지역 군으로 넓히겠다고 밝혔다.이 대통령은 이날 자신의 엑스(X·옛 트위터)에 “농어촌 기본소득을 시행할 19개 군을 추가로 선정했다”며 “기존 17개 군을 더하면 내년에는 모두 36개 군에서 농어촌 기본소득을 시행하게 된",
 "url": "https://www.donga.com/news/Politics/article/all/20261204/135146188/2",
 "link": "",
-"base": "사회",
+"base": "정치",
 "breaking": false
 },
 {
@@ -1051,14 +1159,14 @@
 },
 {
 "id": "rss:77601da6506affc4",
-"market": "사회",
-"source": "동아일보 사회",
+"market": "정치",
+"source": "동아일보 정치",
 "time": "2026-12-04T09:42:00+00:00",
-"title": "[속보]법원장회의 “부당한 탄핵 정치적 시도 단호히 반대”",
+"title": "[속보]전국 법원장 “부당한 탄핵 정치적 시도 단호히 반대”",
 "summary": "전국 법원장들이 범여권의 조희대 대법원장 탄핵 추진을 “부당한 탄핵”이라고 정면 비판했다. 이후 서울, 부산 등에서 잇달아 열리는 각 지방법원 판사 회의에도 영향을 미칠 것으로 보인다. 사상 초유의 대법원장 탄핵 추진을 둘러싼 여권과 사법부의 대립이 격화되고 있다는 분석이 나온다.전국법원장회의는 4일 대법원에서 정기회의를 열고 사법의 독립이 침해되는 상황에",
 "url": "https://www.donga.com/news/Politics/article/all/20261204/135146080/2",
 "link": "",
-"base": "사회",
+"base": "정치",
 "breaking": true
 },
 {
@@ -1243,14 +1351,14 @@
 },
 {
 "id": "rss:0bd043f4143916a3",
-"market": "사회",
-"source": "동아일보 사회",
+"market": "정치",
+"source": "동아일보 정치",
 "time": "2026-12-04T09:35:00+00:00",
 "title": "내란특수본 방문한 李…“다신 감히 내란 꿈 못 꾸게 수사”",
-"summary": "이재명 대통령은 4일 “국민 중 아직도 (12·3 비상계엄에) 의문을 가진 분들이 많다”며 “누구도 다시는 감히 내란을 꿈꿀 수 없도록 각오를 다져 철저히 수사하라”고 지시했다고 청와대 김성완 대변인이 밝혔다.김 대변인에 따르면, 이 대통령은 이날 오후 서울 중구 소공동에 있는 ‘내란사건 중대범죄수사청(중수청)·경찰청 합동 특별수사본부’ 사무실을 격려 방문",
+"summary": "이재명 대통령은 4일 내란 사건을 수사하는 특별수사본부를 방문해 “국민 중 아직도 (12·3 비상계엄에) 의문을 가진 분들이 많다”며 “누구도 다시는 감히 내란을 꿈꿀 수 없도록 각오를 다져 철저히 수사하라”고 지시했다고 청와대 김성완 대변인이 밝혔다.김 대변인에 따르면, 이 대통령은 이날 오후 서울 중구 소공동에 있는 ‘내란사건 중대범죄수사청(중수청)·경",
 "url": "https://www.donga.com/news/Politics/article/all/20261204/135145989/1",
 "link": "",
-"base": "사회",
+"base": "정치",
 "breaking": false
 },
 {
@@ -1711,14 +1819,14 @@
 },
 {
 "id": "rss:b3c3e60277370ff9",
-"market": "사회",
-"source": "동아일보 사회",
+"market": "정치",
+"source": "동아일보 정치",
 "time": "2026-12-04T09:16:30+00:00",
 "title": "강경화 주미대사 “북미 대화 가능성 여전히 있다”",
 "summary": "강경화 주미대사는 4일 북미 대화 재개 가능성과 관련해 “(도널드)트럼프 대통령은 전제 조건 없이 북한과 대화할 의향을 지속 표명 중이며, 북한도 핵 보유국 지위 인정 및 대북 적대시 정책 철폐를 요구하면서도 대화의 여지를 열어두고 있기에 북미 대화 가능성은 여전히 있다고 생각한다”고 말했다.강 대사는 이날 서울 외교부 청사에서 열린 기자간담회에서 “향후 ",
 "url": "https://www.donga.com/news/Politics/article/all/20261204/135145971/1",
 "link": "",
-"base": "사회",
+"base": "정치",
 "breaking": false
 },
 {
@@ -2914,7 +3022,7 @@
 "market": "경제",
 "source": "매일경제 경제",
 "time": "2026-12-04T08:45:56+00:00",
-"title": "부산서 울산 151분 → 66분 단축 … 전북선 광역철도 추진",
+"title": "부산서 울산 151분 → 66분 단축 … 전북권 광역철도 추진",
 "summary": "정부가 대구경북신공항 광역철도를 안동까지 연장하고 부산 가덕도신공항에서 울산을 연결하는 광역철도를 구축한다. 충청권 광역급행철도(CTX) 서대전역 연장 사업에 전북권 광역철도 신..",
 "url": "https://www.mk.co.kr/news/economy/12226443",
 "link": "",
@@ -3655,14 +3763,14 @@
 },
 {
 "id": "rss:fbc3ff22c1d236da",
-"market": "사회",
-"source": "동아일보 사회",
+"market": "정치",
+"source": "동아일보 정치",
 "time": "2026-12-04T08:36:00+00:00",
 "title": "野 “스펙냥이 한준호…IQ-멘사 거짓말 탐지기 도입해야”",
 "summary": "국민의힘이 4일 학력 논란과 멘사 가입 진위 논란 등에 휩싸인 한준호 행정안전부 장관 후보자와 관련해 청문회에 거짓말 탐지기를 도입해야 한다고 주장했다. 더불어민주당은 국민의힘을 향해 ‘억지 공세’를 중단하고 직무수행 능력 검증에 집중하라고 지적했다. 박충권 국민의힘 수석대변인은 이날 기자들과 만나 학력 위조 및 지능지수(IQ·아이큐)·멘사 이력 논란에 휩",
 "url": "https://www.donga.com/news/Politics/article/all/20261204/135145734/1",
 "link": "",
-"base": "사회",
+"base": "정치",
 "breaking": false
 },
 {
@@ -4879,26 +4987,26 @@
 },
 {
 "id": "rss:da247e8139d4480c",
-"market": "사회",
-"source": "동아일보 사회",
+"market": "정치",
+"source": "동아일보 정치",
 "time": "2026-12-04T08:03:00+00:00",
 "title": "尹, ‘평양 무인기’ 2심도 유죄…징역 30년→23년 감형",
 "summary": "12·3 비상계엄 선포의 명분을 만들기 위해 북한 평양에 무인기 침투를 지시한 혐의로 기소된 윤석열 전 대통령이 2심에서 징역 23년을 선고받았다.서울고법 형사1부(부장판사 윤성식)는 4일 일반이적 및 직권남용 권리행사 방해 등 혐의로 재판에 넘겨진 윤 전 대통령의 선고공판에서 원심 판결을 파기하고 징역 23년을 선고했다. 1심보다 7년 줄어든 형량이다. ",
 "url": "https://www.donga.com/news/Society/article/all/20261204/135144974/1",
 "link": "",
-"base": "사회",
+"base": "정치",
 "breaking": false
 },
 {
 "id": "rss:a363475cd4dabab8",
-"market": "문화·생활",
-"source": "동아일보 문화",
+"market": "정치",
+"source": "동아일보 정치",
 "time": "2026-12-04T08:03:00+00:00",
 "title": "李 “尹정부, 태권도 北과 공동등재 놓쳐…방법 찾을 것”",
 "summary": "이재명 대통령이 올해 유네스코 무형유산보호협약 정부간위원회(무형유산위원회)에서 북한이 단독 신청한 ‘태권도’와 한국이 단독 신청한 ‘한지’가 각각 인류무형문화유산으로 등재된 것과 관련해, 전임 윤석열 정부 시절 태권도 남북 공동 등재의 ‘골든타임’을 놓쳤다며 향후 북측과의 협의 등을 통해 남북 공동 등재를 추진하겠다는 입장을 밝혔다.이 대통령은 X(옛 트위",
 "url": "https://www.donga.com/news/Politics/article/all/20261204/135145141/1",
 "link": "",
-"base": "문화·생활",
+"base": "정치",
 "breaking": false
 },
 {
@@ -5143,14 +5251,14 @@
 },
 {
 "id": "rss:e49df40afe426472",
-"market": "사회",
-"source": "동아일보 사회",
+"market": "정치",
+"source": "동아일보 정치",
 "time": "2026-12-04T08:00:00+00:00",
 "title": "민주당 “사법부 위기 자초한 장본인은 조희대 대법원장”",
 "summary": "더불어민주당이 4일 열린 전국법원장회의를 계기로 “지금의 사법부 위기를 자초한 장본인이 바로 조희대 대법원장 자신”이라며 조 대법원장과 사법부를 정면 비판했다.더불어민주당 이용우 대변인은 이날 서면 브리핑에서 “조 대법원장은 전국법원장회의에서 사법부가 ‘전례 없는 변화와 도전에 직면해 있다’며 법치주의와 국민의 기본권을 강조했지만, 지금의 사법부 위기를 자",
 "url": "https://www.donga.com/news/Politics/article/all/20261204/135145105/1",
 "link": "",
-"base": "사회",
+"base": "정치",
 "breaking": false
 },
 {
@@ -5635,14 +5743,14 @@
 },
 {
 "id": "rss:99e91d03f089c09b",
-"market": "사회",
-"source": "동아일보 사회",
+"market": "정치",
+"source": "동아일보 정치",
 "time": "2026-12-04T07:51:00+00:00",
 "title": "李국정평가, 긍정 40%-부정 50%…민주 37%-국힘 28%",
 "summary": "이재명 대통령 국정 수행에 대한 긍정 평가가 40%로 집계됐다. 한국갤럽이 1~3일 전국 유권자 1000명을 대상으로 실시해 4일 발표한 여론조사(전화면접 방식·95% 신뢰수준에 표본오차 ±3.1%포인트·자세한 사항은 중앙선거여론조사심의위원회 홈페이지 참조)에 따르면 이 대통령이 “잘하고 있다”는 답변은 40%, “잘못하고 있다”는 답변은 50%였다. 지난",
 "url": "https://www.donga.com/news/Politics/article/all/20261204/135144184/1",
 "link": "",
-"base": "사회",
+"base": "정치",
 "breaking": false
 },
 {
@@ -7747,14 +7855,14 @@
 },
 {
 "id": "rss:cef4500828a1f550",
-"market": "국제",
-"source": "동아일보 국제",
+"market": "정치",
+"source": "동아일보 정치",
 "time": "2026-12-04T07:12:00+00:00",
 "title": "한일 정상, 내달초 日후쿠이 온천서 회담 조율",
 "summary": "한일 양국이 내년 1월 초 다카이치 사나에(高市早苗) 일본 총리의 남편인 야마모토 다쿠(山本拓) 전 자민당 중의원의 고향 후쿠이현에서 이재명 대통령과 다카이치 총리의 정상회담을 개최하는 방안을 조율 중이다.4일 교도통신에 따르면 회담은 내년 1월 8, 9일 개최가 유력하며, 후쿠이현의 아와라 온천이 거론된다. 다카이치 총리는 올 5월 방한 때 이 대통령의 ",
 "url": "https://www.donga.com/news/Inter/article/all/20261204/135144267/1",
 "link": "",
-"base": "국제",
+"base": "정치",
 "breaking": false
 },
 {
@@ -8419,14 +8527,14 @@
 },
 {
 "id": "rss:570e55f2480947c1",
-"market": "사회",
-"source": "동아일보 사회",
+"market": "정치",
+"source": "동아일보 정치",
 "time": "2026-12-04T07:02:00+00:00",
 "title": "‘평양 무인기’ 尹, 2심서 징역 30년→23년 감형",
 "summary": "12·3 비상계엄 선포 명분을 조성하기 위해 평양에 무인기를 침투시킨 혐의(일반이적) 등으로 기소된 윤석열 전 대통령에게 항소심 재판부가 징역 30년을 선고한 1심을 깨고 징역 23년을 선고했다. 그러면서도 재판부는 “(윤 전 대통령이) 헌법이 부여한 군 통수권자로서의 권한을 정치적 이익을 위해 사용할 수 있다고 믿고 계엄 여건 조성을 위해 무인기 작전을 ",
 "url": "https://www.donga.com/news/Society/article/all/20261204/135144481/1",
 "link": "",
-"base": "사회",
+"base": "정치",
 "breaking": false
 },
 {
@@ -14239,14 +14347,14 @@
 },
 {
 "id": "rss:bd31563f90ff06a4",
-"market": "사회",
-"source": "동아일보 사회",
+"market": "정치",
+"source": "동아일보 정치",
 "time": "2026-12-04T05:34:00+00:00",
 "title": "조희대 “법원 중심 잃으면, 국민 기본권도 보장받기 어려워”",
 "summary": "조희대 대법원장이 4일 “우리 법원은 어떠한 시련 속에서도 흔들림 없이 본연의 사명을 다해야 한다”고 밝혔다. 범여권이 탄핵소추 추진을 공식화한 이후 조 대법원장이 입장을 공개적으로 밝힌 것은 처음이다. 다만 ‘탄핵’을 직접 언급하지는 않았다.조 대법원장은 이날 오후 2시 서울 서초구 대법원 청사에서 열린 전국법원장회의 정기회의 인사말에서 “국민의 권리를 ",
 "url": "https://www.donga.com/news/Politics/article/all/20261204/135143863/2",
 "link": "",
-"base": "사회",
+"base": "정치",
 "breaking": false
 },
 {
@@ -15607,14 +15715,14 @@
 },
 {
 "id": "rss:fec2da86301e63aa",
-"market": "사회",
-"source": "동아일보 사회",
+"market": "정치",
+"source": "동아일보 정치",
 "time": "2026-12-04T05:14:00+00:00",
 "title": "李 “김민석의 계엄 사전경고가 엉성한 쿠데타 서두르게 해”",
 "summary": "이재명 대통령이 ‘12·3 비상계엄’ 선포와 해제, 그리고 탄핵 의결로 이어진 위기 극복 과정을 회고하며 당시 김민석 수석최고위원과 박선원 의원의 사전 계엄 예측과 경고가 결정적인 역할을 했다고 평가했다.이 대통령은 X(옛 트위터)에 올린 글에서 “국민과 함께 싸우며 비상계엄 해제에 이어 마침내 탄핵 의결을 이끌어 낸 후 제 입속에서 기도문처럼 떠나지 않던",
 "url": "https://www.donga.com/news/Politics/article/all/20261204/135143746/1",
 "link": "",
-"base": "사회",
+"base": "정치",
 "breaking": false
 },
 {
@@ -15703,14 +15811,14 @@
 },
 {
 "id": "rss:3bda3403379b8832",
-"market": "사회",
-"source": "동아일보 사회",
+"market": "정치",
+"source": "동아일보 정치",
 "time": "2026-12-04T05:12:23+00:00",
 "title": "MB, 국힘 의원 40여명과 오찬 간담회서 정책 중요성 강조…“여의도 잘 안 바뀌어”",
 "summary": "이명박 전 대통령은 4일 나경원 국민의힘 의원이 대표를 맡고 있는 ‘인구와 기후 그리고 내일’ 연구모임이 주최한 간담회에서 국민의힘 의원들을 만나 재임 시절 경험 등을 소개하며 정책의 중요성을 강조했다.이 전 대통령은 이날 오후 서울 여의도 메리어트 호텔에서 열린 오찬 간담회에서 기조 강연을 통해 최근 젊은 세대로부터 많은 편지를 받고 있다는 점을 밝히며 ",
 "url": "https://www.donga.com/news/Politics/article/all/20261204/135143721/1",
 "link": "",
-"base": "사회",
+"base": "정치",
 "breaking": false
 },
 {
@@ -31291,14 +31399,14 @@
 },
 {
 "id": "rss:382e76bc3e81285d",
-"market": "문화·생활",
-"source": "동아일보 문화",
+"market": "정치",
+"source": "동아일보 정치",
 "time": "2026-12-04T00:30:00+00:00",
 "title": "국방부 장관 만난 ‘신병’…안방극장 넘어 軍 소통 파트너로",
 "summary": "실감 나는 병영생활 묘사로 군필자들의 공감을 자아낸 드라마 ‘신병’이 안방극장을 넘어 국방부의 소통 파트너로 나선다.국방부는 강신철 장관이 지난 2일 ‘신병’의 민진기 감독과 제작진, 출연 배우들을 초청해 그간의 노고에 감사를 전하고 협력 확대 방안을 논의했다고 4일 밝혔다.‘신병’은 병영생활 속에서 벌어지는 다양한 에피소드와 청년 장병들의 고민, 전우애와",
 "url": "https://www.donga.com/news/Politics/article/all/20261204/135142048/1",
 "link": "",
-"base": "문화·생활",
+"base": "정치",
 "breaking": false
 },
 {
@@ -42727,14 +42835,14 @@
 },
 {
 "id": "rss:503c2629216d37b4",
-"market": "국제",
-"source": "동아일보 국제",
+"market": "정치",
+"source": "동아일보 정치",
 "time": "2026-12-03T19:30:00+00:00",
 "title": "美 “김정은과 만남 절박하지 않아” G20 앞두고 北과 줄다리기",
 "summary": "마코 루비오 미국 국무장관은 2일(현지 시간) “도널드 트럼프 미 대통령은 김정은 북한 국무위원장과의 만남에 절박하지 않다(not desperate)”고 말했다. 시진핑(習近平) 중국 국가주석과 김 위원장의 회담으로 ‘북핵 묵인’이 북-미 대화 재개의 전제조건이 될 것이란 분석이 나오는 데 대해 일단 신중한 태도를 취한 것. 14, 15일 미국 마이애미에서",
 "url": "https://www.donga.com/news/Politics/article/all/20261204/135140895/2",
 "link": "",
-"base": "국제",
+"base": "정치",
 "breaking": false
 },
 {
@@ -42879,90 +42987,6 @@
 "url": "https://www.donga.com/news/People/article/all/20261204/135140772/2",
 "link": "",
 "base": "사회",
-"breaking": false
-},
-{
-"id": "rss:58f1e526ba67f42f",
-"market": "사회",
-"source": "동아일보 사회",
-"time": "2026-12-03T19:30:00+00:00",
-"title": "[단독]전문의 없는 ‘간판만 피부과’ 1만1500개",
-"summary": "서울 영등포구에서 일하는 김연희 씨(30)는 지난달 중순 팔에 원인을 알 수 없는 두드러기가 생겨 회사 근처 피부과 진료 의원 세 곳을 찾았다. 간판에는 분명 ‘피부과’라고 돼 있었지만, 김 씨는 세 곳 모두에서 “미용 시술만 해서 피부 질환은 진료하지 않는다”는 답을 들었다. 이 의원들은 피부과 전문의가 아닌 의사 1명이 홀로 운영하는 곳이었다. 이처럼 ",
-"url": "https://www.donga.com/news/Society/article/all/20261204/135140820/2",
-"link": "",
-"base": "사회",
-"breaking": false
-},
-{
-"id": "rss:66c07b711f8f38dc",
-"market": "IT·과학",
-"source": "동아일보 IT·과학",
-"time": "2026-12-03T19:30:00+00:00",
-"title": "“76년만의 최강 엘니뇨, 내년 봄까지 갈듯”",
-"summary": "1950년 이후 가장 강력한 ‘슈퍼 엘니뇨’가 내년 봄까지 이어질 것이라는 분석이 나왔다. 최강 엘니뇨의 여파로 12월 초에도 전국 곳곳의 한낮 기온이 20도를 웃도는 이례적인 고온 현상이 이어지는 데 이어 내년 여름은 역사상 가장 더운 여름이 될 것이라는 전망도 나온다. 3일 세계기상기구(WMO)가 공개한 ‘엘니뇨·라니냐 업데이트’ 보고서에 따르면 현재 ",
-"url": "https://www.donga.com/news/Society/article/all/20261204/135140824/2",
-"link": "",
-"base": "IT·과학",
-"breaking": false
-},
-{
-"id": "rss:426a2e7e4c30951a",
-"market": "사회",
-"source": "동아일보 사회",
-"time": "2026-12-03T19:30:00+00:00",
-"title": "스마트폰 보던 눈, 칠판에 집중… 경기 교실이 달라졌다",
-"summary": "2일 오전 8시, 경기 수원시 동원동우고에서는 등교를 마친 학생들이 교실로 들어서며 주머니와 가방에서 스마트폰을 꺼냈다. 휴대전화를 전용 보관함에 넣으면 교사들이 교무실로 옮긴다. 수업 중 울리던 알림음과 벨소리가 사라졌고, 책상 아래로 향하던 학생들의 시선도 칠판과 교사에게 모였다. 이곳에서는 스마트폰 대신 수업에 집중하는 교실 풍경이 자리 잡고 있다. ",
-"url": "https://www.donga.com/news/Society/article/all/20261204/135140304/2",
-"link": "",
-"base": "사회",
-"breaking": false
-},
-{
-"id": "rss:4dbf7ec73be6eac1",
-"market": "사회",
-"source": "동아일보 사회",
-"time": "2026-12-03T19:30:00+00:00",
-"title": "책으로 생각 키우고, 예술로 표현하고, 스포츠로 실천",
-"summary": "인공지능(AI)이 순식간에 방대한 지식을 검색하고 고난도 수능 문제까지 풀어내는 시대다. 정답을 빠르게 찾아 외우는 능력만으로는 더 이상 미래 경쟁력을 갖추기 어렵다. 이제는 AI가 내놓은 답을 비판 없이 받아들이는 데 그쳐서는 안 된다. 학생들에게 필요한 핵심 역량은 스스로 ‘무엇을 궁금해할 것인가’를 고민하며 AI에게 날카로운 질문을 던지고 생각을 확장",
-"url": "https://www.donga.com/news/Society/article/all/20261204/135140302/2",
-"link": "",
-"base": "사회",
-"breaking": false
-},
-{
-"id": "rss:78721d28bdb7c268",
-"market": "국제",
-"source": "동아일보 국제",
-"time": "2026-12-03T19:30:00+00:00",
-"title": "한국의 첫눈과 달항아리, 뉴욕을 홀리다",
-"summary": "“첫눈은 기대와 설렘, 안식의 이미지를 갖고 있습니다. 이는 제네시스의 호스피탤리티(환대) 정신과도 연결됩니다.” 2일(현지 시간) 미국 뉴욕 맨해튼에 있는 현대자동차 제네시스의 복합문화공간 ‘제네시스 하우스’에서 열린 신규 몰입형 전시 ‘첫눈(Cheotnun)’ 앞에서 도슨트가 설명했다. 천장과 바닥을 비롯해 전면이 몰입형 스크린으로 채워진 공간에선 흰 ",
-"url": "https://www.donga.com/news/People/article/all/20261204/135140780/2",
-"link": "",
-"base": "국제",
-"breaking": false
-},
-{
-"id": "rss:9ee4e1b6e0795076",
-"market": "국제",
-"source": "동아일보 국제",
-"time": "2026-12-03T19:30:00+00:00",
-"title": "헤그세스 또 경질설… “트럼프, 국방예산 걸림돌 되자 후임 물색”",
-"summary": "도널드 트럼프 미국 대통령이 피트 헤그세스 전쟁부(국방부) 장관(사진)의 교체를 검토하고 있다고 워싱턴포스트(WP)가 2일 보도했다. 이란 전쟁 장기화로 헤그세스 장관에 대한 책임론이 커지고 있는 데다 그에 관한 각종 논란이 트럼프 행정부가 역점을 두고 추진 중인 1조5000억 달러(약 1980조 원) 규모의 2027회계연도(2026년 10월∼2027년 9",
-"url": "https://www.donga.com/news/Inter/article/all/20261204/135140833/2",
-"link": "",
-"base": "국제",
-"breaking": false
-},
-{
-"id": "rss:959499a6bec59ebf",
-"market": "국제",
-"source": "동아일보 국제",
-"time": "2026-12-03T19:30:00+00:00",
-"title": "에펠탑 로프 타고 내려오는 산타",
-"summary": "2일 프랑스 파리에서 열린 자선 행사에서 산타 복장을 한 자원봉사자들이 아이들에게 성탄절 선물을 나눠 주기 위해 에펠탑에서 로프를 타고 내려오고 있다.",
-"url": "https://www.donga.com/news/Inter/article/all/20261204/135140826/2",
-"link": "",
-"base": "국제",
 "breaking": false
 },
 {
@@ -48483,30 +48507,6 @@
 "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOVXU0SlVhM1NyV3FlUEVyRmYtSllydzIxSDhwR3NJb045YmhSWW16RFRjZV9wSmFqLXJUZEYxcjVWOGFscFlxN2dPcElCdERYZzVzOGstV0VxS3dmR0lNOG44Y0JLaVB3akFLVW53NGxCUnZqNVZGOWF3b2xrRGFtRk1zcC1JbnIzcUFpRkE2UWJ6M1FfU2IzZmhoSmx5eTJrN3BUYw?oc=5",
 "link": "",
 "base": "미국주식",
-"breaking": false
-},
-{
-"id": "rss:18105dc3af2ae436",
-"market": "국내주식",
-"source": "조선비즈 증권",
-"time": "2026-12-03T11:00:00+00:00",
-"title": "[사진]권민규-강건우-정우주, '관중의 마음으로 느끼는 아쉬움'",
-"summary": "[사진]권민규-강건우-정우주, '관중의 마음으로 느끼는 아쉬움' Chosunbiz",
-"url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPMTlkQjRzZGNJNGsyNU5HajR3TTRJOE9CaGs1ZzFOSE5neHVHTWs0OU13WTVhMVA4OXpnbFBSazlUZFp1ekJYR0dtWkRoU2JSSmpiLTNFTGxfalVORElJdXJ4czdGS0ctNk1reDdPa3E3aHNQTTF4bUtqUG05RUtPWUF4bG1ya0hL0gGcAUFVX3lxTE9BZS1fc1VlQlhFdHR6Ry0xTF9EdUdjbnJ2cHcyN09EWU5Vdi1hVjBlOHlaLUtVNElGRFl5YlVBdnBSODZxdzlUVlRDQ1JXOVFjQ2pYSy02ZVJWdEo4ZUJFV2d2dWh4dm1jcGxVQkdHTjgwYnkycnJjMS1hWEtManJ5QW9lVDVPbWlSU2IxRFNNdWt2OGl5cDJGV0JPbA?oc=5",
-"link": "",
-"base": "국내주식",
-"breaking": false
-},
-{
-"id": "rss:e6ebc72fb00e18bb",
-"market": "국내주식",
-"source": "조선비즈 증권",
-"time": "2026-12-03T11:00:00+00:00",
-"title": "[사진]한화 정우주 '겨울엔 농구'",
-"summary": "[사진]한화 정우주 '겨울엔 농구' Chosunbiz",
-"url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQYzB2R1hjU2VIanp4eFNUajhfQm50VFVBUmtMTnl6ZGZNazZ6TjVrX1NBQXpra251UXE5dFhaX244dzNLcVRKNmNkcWNLSWY0VmoyRjJIblVmYTY5TURCeVI3cWFqZl9LNm1HRUFnSFJnUXhJUWZtME5qcy1KN1RrZ19FNXFhVjN00gGcAUFVX3lxTFBOZTVkVlQ2cC1VQ2JLb3lYYm9tSmc3MFV5WHFPY0pVTF9ZTWoxTDlkR1FXNEk4NmdfRHNiM1ViZE9pZmt1cExJV3RxYnR2RXcyUjZ6WERjaFJmeFRDSVBPLTJld3dpWFdELWFyb2NxWW5vQ05xWVlRT3Npalg1cmVRVm9WaEV3MFlobW9VNkdtX0R1dFNmTUl2VTBXZg?oc=5",
-"link": "",
-"base": "국내주식",
 "breaking": false
 }
 ]
