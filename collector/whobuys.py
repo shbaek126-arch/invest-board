@@ -338,24 +338,30 @@ def main():
 
     # 6) DART 국민연금 5% 공시
     end = datetime.now(KST)
+    pending = 0
     try:
         lst = dart_list((end - timedelta(days=400)).strftime("%Y%m%d"), end.strftime("%Y%m%d"))
         print("DART 목록", len(lst), round(time.time() - T0), "초", flush=True)
         todo = [it for it in lst if it["rcp"] not in cache["dart"]]
-        new = 0
-        for k in range(0, len(todo), 20):
-            if time.time() - T0 > BUDGET:
-                print("시간이 다 되어 남은 공시는 다음에", len(todo) - k, flush=True)
+        new = fails = 0
+        for it in todo:  # DART는 빨리 많이 읽으면 막으므로 천천히, 막히면 다음 실행에서 이어서
+            if time.time() - T0 > BUDGET or fails >= 5:
                 break
-            part = todo[k:k + 20]
-            for it, d in zip(part, pmap(lambda x: dart_detail(x["rcp"]), part, workers=3)):
-                if d is None:
-                    continue
-                d.update(it)
-                cache["dart"][it["rcp"]] = d
-                new += 1
-            save_cache(cache)
-            time.sleep(1)
+            try:
+                d = dart_detail(it["rcp"]) or {}
+                fails = 0
+            except Exception as e:  # noqa: BLE001
+                fails += 1
+                print("DART 본문 실패", it["rcp"], str(e)[:80], flush=True)
+                time.sleep(10)
+                continue
+            d.update(it)
+            cache["dart"][it["rcp"]] = d
+            new += 1
+            if new % 20 == 0:
+                save_cache(cache)
+            time.sleep(1.5)
+        pending = len(todo) - new
         print("DART 새로 읽음", new, "/", len(todo), round(time.time() - T0), "초", flush=True)
     except Exception as e:  # noqa: BLE001
         print("[실패] DART", e, file=sys.stderr)
@@ -391,7 +397,7 @@ def main():
         g[3] += 1
     nsec = sorted(([g[0], round(g[1]), round(g[2], 2), g[3]] for g in nsec.values()), key=lambda g: -g[1])
 
-    out = {"updated": NOW.isoformat(timespec="seconds"), "periods": PERIODS,
+    out = {"updated": NOW.isoformat(timespec="seconds"), "periods": PERIODS, "pending": pending,
            "asof": max((s["d"] for s in stocks), default=(old.get("asof") or "")),
            "stocks": stocks, "sectors": sectors,
            "nps": {"title": (cache.get("nps_year") or {}).get("title", ""), "asof": (cache.get("nps_year") or {}).get("asof", ""),
