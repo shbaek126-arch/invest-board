@@ -3,7 +3,7 @@ name: 흐름 브리핑
 on:
   workflow_dispatch:
   push:
-    paths: ["collector/briefing.py", "collector/research.py"]
+    paths: ["collector/briefing.py", "collector/research.py", "docs/briefing_ai.json"]
 
 permissions:
   contents: write

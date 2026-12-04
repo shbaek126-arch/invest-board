@@ -396,7 +396,42 @@ async def tts(text, path):
     await edge_tts.Communicate(speakable(text), VOICE, rate="+6%").save(str(path))
 
 
+AI_FILE = D / "briefing_ai.json"  # 예약 작업(Claude Pro)이 써 둔 브리핑
+
+
+def from_file(tab):
+    """예약 작업이 20시간 안에 써 둔 브리핑이 있으면 쓴다."""
+    try:
+        A = json.loads(AI_FILE.read_text(encoding="utf-8"))
+        x = (A.get("tabs") or {}).get(tab)
+        if x and NOW - datetime.fromisoformat(A["written"]) < timedelta(hours=20):
+            need = SCHEMA["required"]
+            if all(k in x for k in need):
+                return {k: x[k] for k in need}, A.get("by", "Claude")
+    except Exception as e:
+        print("예약 작업 브리핑 읽기 실패", e)
+    return None, None
+
+
+def dump(folder):
+    """예약 작업이 읽을 탭별 자료 묶음과 지난 브리핑을 파일로 내보낸다."""
+    f = Path(folder)
+    f.mkdir(parents=True, exist_ok=True)
+    old = load("briefing.json", {}) or {}
+    for tab, fn in BUNDLES.items():
+        p = (old.get("tabs") or {}).get(tab) or {}
+        prev = {k: p.get(k) for k in ("date", "title", "summary", "watch", "early", "risks")} if p.get("ai") else None
+        (f / f"{tab}.json").write_text(json.dumps({"탭": TABS[tab], "초점": FOCUS[tab], "지난 브리핑": prev, "자료": fn()},
+                                                  ensure_ascii=False, indent=1), encoding="utf-8")
+    (f / "schema.json").write_text(json.dumps(SCHEMA, ensure_ascii=False, indent=1), encoding="utf-8")
+    (f / "guide.txt").write_text(SYSTEM, encoding="utf-8")
+    print("내보냄", f)
+
+
 def main():
+    if "--dump" in sys.argv:
+        dump(sys.argv[sys.argv.index("--dump") + 1])
+        return
     only = [a for a in sys.argv[1:] if a in TABS]
     force = "--force" in sys.argv
     old = load("briefing.json", {}) or {}
@@ -423,7 +458,10 @@ def main():
             p = tabs[tab]
             prev = {"날짜": p.get("date"), "title": p.get("title"), "summary": p.get("summary"), "watch": p.get("watch"), "early": p.get("early")}
         res, ai = None, False
-        if key:
+        fres, by = from_file(tab)
+        if fres:
+            res, ai = fres, True
+        if res is None and key:
             try:
                 res, tk = ask_claude(tab, b, prev)
                 tokens[0] += tk[0]; tokens[1] += tk[1]; ai = True
@@ -431,7 +469,7 @@ def main():
                 print("AI 실패", tab, repr(e)[:300])
         if res is None:
             res = simple(tab, b)
-        res.update({"date": TODAY, "time": NOW.strftime("%H:%M"), "ai": ai, "model": MODEL if ai else None, "bundle_chars": size})
+        res.update({"date": TODAY, "time": NOW.strftime("%H:%M"), "ai": ai, "model": (by if fres else MODEL) if ai else None, "bundle_chars": size})
         try:
             path = AUD / f"brief-{tab}.mp3"
             asyncio.run(tts(res["script"], path))
