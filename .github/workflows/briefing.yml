@@ -26,7 +26,7 @@ jobs:
       - name: 증권사 리포트 받고 브리핑 만들기
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          BRIEF_MODEL: ${{ vars.BRIEF_MODEL || 'claude-opus-5-5' }}
+          BRIEF_MODEL: ${{ vars.BRIEF_MODEL || 'claude-haiku-5-5' }}
           BRIEF_VOICE: ${{ vars.BRIEF_VOICE || 'ko-KR-SunHiNeural' }}
         run: |
           git config user.name "news-bot"
