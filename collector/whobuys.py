@@ -12,6 +12,7 @@ import json
 import re
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -22,6 +23,8 @@ OUT = ROOT / "docs" / "whobuys.json"
 CACHE = ROOT / "data" / "whobuys_cache.json"
 KST = timezone(timedelta(hours=9))
 NOW = datetime.now(timezone.utc)
+T0 = time.time()
+BUDGET = 25 * 60  # 이 시간 넘으면 남은 공시는 다음 실행에서 읽는다
 NV = {"User-Agent": "Mozilla/5.0", "Referer": "https://m.stock.naver.com/"}
 DART = {"User-Agent": "Mozilla/5.0", "Referer": "https://dart.fss.or.kr/dsab007/main.do"}
 EOK = 1e8
@@ -54,16 +57,27 @@ def num(v):
 
 
 def get(url, h=NV, **k):
-    for i in range(3):
+    for i in range(2):
         try:
-            r = requests.get(url, headers=h, timeout=25, **k)
+            r = requests.get(url, headers=h, timeout=15, **k)
             r.raise_for_status()
             return r
         except Exception as e:  # noqa: BLE001
-            if i == 2:
+            if i == 1:
                 raise
-            print("retry", url, e, file=sys.stderr)
-            time.sleep(2)
+            time.sleep(1)
+
+
+def pmap(fn, items, workers=8):
+    """여러 개를 동시에 받는다. 실패한 것은 None"""
+    def safe(x):
+        try:
+            return fn(x)
+        except Exception as e:  # noqa: BLE001
+            print("실패", x, str(e)[:120], file=sys.stderr)
+            return None
+    with ThreadPoolExecutor(workers) as ex:
+        return list(ex.map(safe, items))
 
 
 def sector_of(name):
@@ -162,7 +176,7 @@ def nps_year(cache):
             rows.append([p[1], num(p[2]), num(p[3]), num(p[4])])  # 이름, 평가액(억), 비중%, 지분율%
     asof = (re.search(r"(\d{4})(\d{2})(\d{2})\s*$", title) or re.search(r"(\d{4})년", title))
     d = {"title": title, "asof": f"{asof.group(1)}-12-31" if asof else "", "rows": rows}
-    print("국민연금 연말 보유", title, len(rows))
+    print("국민연금 연말 보유", title, len(rows), flush=True)
     return d
 
 
@@ -222,6 +236,10 @@ def dart_detail(rcp):
     return d
 
 
+def save_cache(cache):
+    CACHE.write_text(json.dumps(cache, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
 def main():
     try:
         cache = json.loads(CACHE.read_text(encoding="utf-8"))
@@ -269,26 +287,21 @@ def main():
     except Exception as e:  # noqa: BLE001
         print("[실패] 업종 목록", e, file=sys.stderr)
         ind_names = cache.get("ind_names", {})
-    need = [c for c in list(uni) + [c for c in nps_codes if c] if c not in cache["ind"]]
-    for c in dict.fromkeys(need):
-        try:
-            cache["ind"][c] = industry_code(c)
-        except Exception as e:  # noqa: BLE001
-            print("업종 실패", c, e, file=sys.stderr)
-        time.sleep(0.05)
-    print("업종 이름", sorted(set(ind_names.values())))
+    need = list(dict.fromkeys(c for c in list(uni) + [c for c in nps_codes[:400] if c] if c not in cache["ind"]))
+    for c, v in zip(need, pmap(industry_code, need)):
+        if v is not None:
+            cache["ind"][c] = v
+    save_cache(cache)
+    print("업종", len(need), "새로 받음", round(time.time() - T0), "초", flush=True)
+    print("업종 이름", sorted(set(ind_names.values())), flush=True)
 
     def sec(c):
         return sector_of(ind_names.get(cache["ind"].get(c, ""), ""))
 
     # 4) 종목별 투자자 매매
     stocks = []
-    for c, s in uni.items():
-        try:
-            rows = trend(c)
-        except Exception as e:  # noqa: BLE001
-            print("매매동향 실패", c, s["name"], e, file=sys.stderr)
-            continue
+    got = pmap(trend, list(uni))
+    for (c, s), rows in zip(uni.items(), got):
         if not rows:
             continue
         sums = [[round(sum(r[k] for r in rows[-n:]), 1) for n in PERIODS] for k in (1, 2, 3)]
@@ -299,8 +312,7 @@ def main():
         stocks.append({"c": c, "n": s["name"], "mk": s["mk"], "cap": s["cap"], "sec": sec(c), "ind": ind_names.get(cache["ind"].get(c, ""), ""),
                        "f": sums[0], "o": sums[1], "i": sums[2], "st": stk, "fr": fr, "px": px, "ch20": ch20,
                        "d": rows[-1][0], "spark": [[r[1], r[2], r[3]] for r in rows[-20:]]})
-        time.sleep(0.05)
-    print("종목", len(stocks))
+    print("종목", len(stocks), round(time.time() - T0), "초", flush=True)
 
     # 5) 분야별 합계
     secs = {}
@@ -316,23 +328,23 @@ def main():
     end = datetime.now(KST)
     try:
         lst = dart_list((end - timedelta(days=400)).strftime("%Y%m%d"), end.strftime("%Y%m%d"))
-        print("DART 목록", len(lst))
+        print("DART 목록", len(lst), round(time.time() - T0), "초", flush=True)
+        todo = [it for it in lst if it["rcp"] not in cache["dart"]]
         new = 0
-        for it in lst:
-            if it["rcp"] in cache["dart"]:
-                continue
-            try:
-                d = dart_detail(it["rcp"]) or {}
-            except Exception as e:  # noqa: BLE001
-                print("DART 본문 실패", it["rcp"], e, file=sys.stderr)
-                continue
-            d.update(it)
-            cache["dart"][it["rcp"]] = d
-            new += 1
-            time.sleep(0.4)
-            if new >= 400:
+        for k in range(0, len(todo), 20):
+            if time.time() - T0 > BUDGET:
+                print("시간이 다 되어 남은 공시는 다음에", len(todo) - k, flush=True)
                 break
-        print("DART 새로 읽음", new)
+            part = todo[k:k + 20]
+            for it, d in zip(part, pmap(lambda x: dart_detail(x["rcp"]), part, workers=3)):
+                if d is None:
+                    continue
+                d.update(it)
+                cache["dart"][it["rcp"]] = d
+                new += 1
+            save_cache(cache)
+            time.sleep(1)
+        print("DART 새로 읽음", new, "/", len(todo), round(time.time() - T0), "초", flush=True)
     except Exception as e:  # noqa: BLE001
         print("[실패] DART", e, file=sys.stderr)
     cut = (end - timedelta(days=400)).strftime("%Y-%m-%d")
@@ -341,11 +353,10 @@ def main():
     for d in reports:
         if not d.get("code"):
             d["code"] = codes.get(d.get("name")) or by_norm.get(norm(d.get("name")))
-        if d.get("code") and d["code"] not in cache["ind"]:
-            try:
-                cache["ind"][d["code"]] = industry_code(d["code"])
-            except Exception:  # noqa: BLE001
-                pass
+    need = list({d["code"] for d in reports if d.get("code") and d["code"] not in cache["ind"]})
+    for c, v in zip(need, pmap(industry_code, need)):
+        if v is not None:
+            cache["ind"][c] = v
     rep_out = [[d.get("asof") or "", d.get("filed") or "", d.get("name"), d.get("code"), d.get("prev"), d.get("now"), d.get("why", ""), sec(d.get("code"))]
                for d in reports]
 
@@ -375,7 +386,7 @@ def main():
                    "hold": hold, "sectors": nsec, "reports": rep_out}}
     if stocks or not old:
         OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    CACHE.write_text(json.dumps(cache, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    save_cache(cache)
     print("저장", OUT, len(stocks), len(hold), len(rep_out))
 
 

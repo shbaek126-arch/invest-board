@@ -27,7 +27,7 @@ jobs:
         run: |
           git config user.name "news-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          python collector/whobuys.py
+          python -u collector/whobuys.py
           mkdir -p /tmp/wb && cp docs/whobuys.json data/whobuys_cache.json /tmp/wb/ || exit 0
           for i in 1 2 3; do
             git fetch -q origin main && git reset -q --hard origin/main
