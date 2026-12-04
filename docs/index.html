@@ -374,6 +374,20 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
  .news td.s,.news th.s{display:none}
 }
 @media(max-width:760px){.clock{display:none!important}.stat{border:0;padding:0}#news tr.w{box-shadow:inset 3px 0 0 var(--c-watch);background:color-mix(in srgb,var(--c-watch) 5%,transparent)}.news tr.w td{background:none}.news tr.w td.t{box-shadow:none}.mast h1 .logo{width:26px;height:26px}.mast h1 .logo svg{width:15px;height:15px}.mast h1 .brand{font-size:16px}.filters button,.filters button:last-child{padding:6px 10px}.frow>span{padding-top:7px}}
+
+/* 눌러서 고르는 곳 강조 */
+.pick{display:inline-flex;align-items:center;gap:4px;font-size:12px!important;font-weight:700;color:var(--teal)!important;white-space:nowrap}
+.seg2,.subt{border:1px solid color-mix(in srgb,var(--teal) 55%,var(--rule2))!important;border-radius:5px;overflow:hidden;box-shadow:0 1px 0 color-mix(in srgb,var(--teal) 25%,transparent)}
+.seg2 button,.subt button,.brper button,.chipsel button,.wcardb,.wsec tr.wsr{cursor:pointer}
+.seg2 button{padding:6px 13px!important;font-size:13px!important;color:var(--ink);border-right:1px solid var(--rule2)!important}.seg2 button:last-child{border-right:0!important}
+.seg2 button:not([aria-pressed=true]):hover,.subt button:not([aria-pressed=true]):hover,.brper button:not([aria-pressed="true"]):hover,.chipsel button:not([aria-pressed=true]):hover{background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.seg2 button[aria-pressed=true],.subt button[aria-pressed=true]{font-weight:700;box-shadow:inset 0 -3px 0 color-mix(in srgb,var(--sheet) 35%,transparent)}
+.seg2 button[aria-pressed=true]::before,.brper button[aria-pressed="true"]::before{content:"✓ ";font-weight:700}
+.brper{align-items:center}.brper button{border-radius:4px;padding:5px 12px!important;font-size:13px!important;border-color:color-mix(in srgb,var(--teal) 45%,var(--rule2))!important}
+.brper button[aria-pressed="true"]{background:var(--teal);color:var(--sheet)!important;font-weight:700}
+.subt{position:relative}.subt::before{content:"👆 눌러서 보기";align-self:center;font-size:11px;font-weight:700;color:var(--teal);padding:0 8px 0 10px}
+@media(hover:none){.pick{animation:none}}
+@media(max-width:760px){.subt::before{width:100%;padding:5px 10px 3px}.seg2 button{padding:6px 10px!important}}
 </style>
 </head>
 <body>
@@ -617,7 +631,7 @@ async function loadNews(){
 /* ---------- 기간 선택 (주·월·년 누적) ---------- */
 const PERS_T=[["d","오늘"],["1주","1주"],["1개월","1개월"],["3개월","3개월"],["6개월","6개월"],["1년","1년"]];
 let per=store.get("per",{});const PER_DEF={money:"1개월"};const perGet=t=>per[t]||PER_DEF[t]||"d";
-function perBar(tab,list,note){return `<div class="perbar"><b>기간</b><span class="seg2">${list.map(([k,l])=>`<button data-per="${tab}:${k}" aria-pressed="${perGet(tab)===k}">${l}</button>`).join("")}</span>${note?`<small>${note}</small>`:""}</div>`}
+function perBar(tab,list,note){return `<div class="perbar"><b class="pick">👆 기간을 눌러 고르세요</b><span class="seg2">${list.map(([k,l])=>`<button data-per="${tab}:${k}" aria-pressed="${perGet(tab)===k}">${l}</button>`).join("")}</span>${note?`<small>${note}</small>`:""}</div>`}
 let perf=null,perfLoading=false;async function loadPerf(){if(perfLoading)return;perfLoading=true;try{perf=await getJSON("theme_perf.json?t="+Date.now())}catch{}perfLoading=false;if(cat==="theme"&&perf)renderThemes()}
 function lineChart(series,labels,h=150){const W=640,H=h,pad=4;const vals=series.flatMap(s=>s.v.filter(x=>x!=null));if(!vals.length)return"";
   let mn=Math.min(0,...vals),mx=Math.max(0,...vals);if(mx===mn)mx=mn+1;const n=Math.max(...series.map(s=>s.v.length));
@@ -843,7 +857,7 @@ function renderBrief(){const box=$("brief");if(box.hidden)return;
     <small>${esc(b.date||"")} ${esc(b.time||"")} · ${b.ai?"AI 분석":"수치 요약"}</small></div>
     <h3 class="brti">${esc(b.title||"")}</h3>
     ${open?`<p class="brsum">${sents(b.summary)}</p>
-    ${ps.length?`<div class="brper">${ps.map(x=>`<button data-brper="${esc(x)}" aria-pressed="${x===sel}">${esc(x)}</button>`).join("")}</div><p class="brpt">${sents(pt?pt.text:"")}</p>`:""}
+    ${ps.length?`<div class="brper"><b class="pick">👆 기간 선택</b>${ps.map(x=>`<button data-brper="${esc(x)}" aria-pressed="${x===sel}">${esc(x)}</button>`).join("")}</div><p class="brpt">${sents(pt?pt.text:"")}</p>`:""}
     <div class="brgrid"><div><h4>👀 관심 가져볼 곳</h4>${li(b.watch)}</div><div><h4>🌱 아직 이른 곳 <small>기대는 크지만 실적·생태계가 더 필요한 곳</small></h4>${li(b.early)}</div>
     <div><h4>⚠ 조심할 점</h4>${li(b.risks)}</div><div><h4>🔄 지난번과 달라진 점</h4>${b.changes?`<p>${sents(b.changes)}</p>`:'<p class="note">비교할 지난 브리핑이 쌓이면 나와요.</p>'}</div></div>
     ${hist.length?`<details class="brhist"><summary>지난 브리핑 ${hist.length}개</summary><ul>${hist.map(d=>{const h=BRH.days[d][cat];return `<li><small>${d.slice(5)}</small> <span class="brmood ${MOOD[h.mood]||""}">${esc(h.mood||"")}</span> <b>${esc(h.title||"")}</b><p>${esc(h.summary||"")}</p></li>`}).join("")}</ul></details>`:""}
@@ -1264,7 +1278,7 @@ const wpi=()=>Math.max(0,[1,5,20,60].indexOf(+wper)),wpl=()=>WP[wpi()][1];
 function mktRows(){const a=flows&&flows.investors||{};const m={};for(const k of ["KOSPI","KOSDAQ"])for(const r of a[k]||[]){const t=m[r[0]]||(m[r[0]]=[r[0],0,0,0,0]);for(let c=1;c<=4;c++)t[c]+=r[c]||0}return Object.values(m).sort((x,y)=>x[0]<y[0]?-1:1)}
 const dirW=v=>v==null?"-":v>0?"사는 중":v<0?"파는 중":"보합";
 function cellBg(v,mx){if(v==null)return"";const a=Math.min(1,Math.abs(v)/(mx||1));return `background:color-mix(in srgb,var(${v>=0?"--up":"--down"}) ${Math.round(6+a*30)}%,transparent)`}
-function wperBar(note){return `<div class="perbar"><b>기간</b><span class="seg2">${WP.map(([n,l])=>`<button data-wper="${n}" aria-pressed="${+wper===n}">${l}</button>`).join("")}</span>${note?`<small>${note}</small>`:""}</div>`}
+function wperBar(note){return `<div class="perbar"><b class="pick">👆 기간을 눌러 고르세요</b><span class="seg2">${WP.map(([n,l])=>`<button data-wper="${n}" aria-pressed="${+wper===n}">${l}</button>`).join("")}</span>${note?`<small>${note}</small>`:""}</div>`}
 function whoView(){
   if(!flows)return '<p class="empty">불러오는 중이에요.</p>';
   const N=+wper,P=wpl(),rows=mktRows(),r=rows.slice(-N);if(!r.length)return '<p class="empty">아직 자료가 없어요.</p>';
