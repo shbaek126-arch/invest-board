@@ -430,7 +430,7 @@ def big_moves(rows, bench, news, disc, flows, typ, name="", aliases=None):
         intitle = lambda n: any(w.lower() in n["t"].lower() for w in names)  # noqa: E731
         near.sort(key=lambda n: (intitle(n), n["sent"] == (1 if up else -1), abs(n["sent"])), reverse=True)
         # 공시: 움직인 방향과 맞는 것 > 중요 공시 > (나머지는 이유로 쓰지 않음)
-        dd = [x for x in disc if d0 <= x["d"] <= end and (x["lv"] == (1 if up else -1) or x["key"])]
+        dd = [x for x in disc if d0 <= x["d"] <= end and (x["lv"] == (1 if up else -1) or (x["lv"] == 0 and x["key"]))]
         dd.sort(key=lambda x: (x["lv"] == (1 if up else -1), x["key"]), reverse=True)
         vr = round(vols[i] / (sum(vols[max(0, i - 20):i]) / max(1, len(vols[max(0, i - 20):i]))), 1) if i and sum(vols[max(0, i - 20):i]) else None
         bm = bmap.get(d)
