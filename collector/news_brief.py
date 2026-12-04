@@ -1,0 +1,189 @@
+"""투자·일반 뉴스 카테고리별 음성 브리핑 (AI 없이, 무료).
+
+최근 몇 시간 기사에서 여러 곳이 함께 다룬 소식을 골라 읽을 문장을 만들고,
+edge-tts(분석 탭과 같은 선희 목소리)로 mp3를 만든다.
+- 문장·목록: docs/news_brief.json (main 브랜치)
+- mp3: --out 폴더 (워크플로가 'audio' 브랜치에 덮어써 올린다. 기록이 쌓이지 않게)
+"""
+import argparse
+import asyncio
+import json
+import os
+import re
+import unicodedata
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+D = Path(__file__).resolve().parent.parent / "docs"
+KST = timezone(timedelta(hours=9))
+NOW = datetime.now(timezone.utc)
+VOICE = os.environ.get("BRIEF_VOICE", "ko-KR-SunHiNeural")
+RAW = "https://raw.githubusercontent.com/shbaek126-arch/invest-board/audio"
+INVEST = ["국내주식", "미국주식", "가상자산"]
+GEN = ["경제", "부동산", "정치", "사회", "국제", "IT·과학", "문화·생활"]
+# 페이지의 카테고리 키, 이름, 파일 이름
+CATS = [("all", "투자 전체", "all"), ("breaking", "속보", "breaking"), ("국내주식", "국내주식", "kr"),
+        ("미국주식", "미국주식", "us"), ("가상자산", "가상자산", "crypto"), ("gen", "일반 전체", "gen"),
+        ("경제", "경제", "econ"), ("부동산", "부동산", "estate"), ("정치", "정치", "politics"),
+        ("사회", "사회", "society"), ("국제", "국제", "world"), ("IT·과학", "IT·과학", "it"),
+        ("문화·생활", "문화·생활", "life"), ("every", "투자와 일반 모든", "every")]
+ORD = ["첫 번째", "두 번째", "세 번째", "네 번째", "다섯 번째", "여섯 번째"]
+HANJA = {"李": "이 ", "尹": "윤 ", "韓": "한국", "美": "미국", "中": "중국", "日": "일본", "北": "북한", "英": "영국", "獨": "독일",
+         "比": " 대비", "發": "발", "證": "증권", "銀": "은행", "株": "주식", "與": "여당", "野": "야당", "靑": "청와대", "軍": "군",
+         "前": "전", "新": "신", "大": "대", "反": "반", "親": "친", "社": "사", "外": "외", "↑": " 상승"}
+STOP = set("속보 단독 종합 영상 포토 사진 오늘 내일 어제 관련 기자 뉴스 지난 이번 대한 위해 따라 이후 오전 오후".split())
+
+
+def pick(key, items):
+    if key == "breaking":
+        return [i for i in items if i.get("breaking")]
+    if key == "all":
+        return [i for i in items if i.get("market") in INVEST]
+    if key == "gen":
+        return [i for i in items if i.get("market") not in INVEST]
+    if key == "every":
+        return items
+    return [i for i in items if i.get("market") == key]
+
+
+def clean_title(t):
+    t = unicodedata.normalize("NFKC", t or "")
+    t = re.sub(r"^\s*[\[【<(]\s*(속보|단독|종합|영상|포토|1보|2보|상보)[^\]】>)]*[\]】>)]\s*", "", t or "")
+    for _ in range(2):
+        t = re.sub(r"^\s*[\[【<][^\]】>]{1,14}[\]】>]\s*", "", t)
+    t = re.sub(r"\s*[\[【][^\]】]*[\]】]?\s*$", "", t).strip().strip("[]【】")
+    for k, v in HANJA.items():
+        t = t.replace(k, v)
+    t = re.sub(r"(\d)\s?m2\b", r"\1제곱미터", t).replace("㎡", "제곱미터").replace("↑", " 상승").replace("↓", " 하락")
+    t = re.sub(r"\s*[\[(](종합|상보|영상|포토)\d*[\])]\s*", " ", t)
+    t = t.replace("…", ", ").replace("...", ", ").replace("‥", ", ")
+    t = re.sub(r"[\"“”'‘’「」『』]", "", t)
+    return re.sub(r"\s+", " ", t).strip(" ,")
+
+
+def words(t):
+    return {w for w in re.findall(r"[가-힣A-Za-z0-9]{2,}", t) if w not in STOP}
+
+
+def first_sentence(s, title):
+    s = re.sub(r"\s+", " ", s or "").strip()
+    if not s:
+        return ""
+    s = re.split(r"(?<=[다요])\.\s|(?<=[.!?])\s", s)[0].strip()
+    if len(s) < 15 or len(s) > 110:
+        return ""
+    if len(words(s) & words(title)) >= max(3, len(words(title)) * 0.7):
+        return ""  # 제목을 되풀이하는 요약은 뺀다
+    s = clean_title(s)
+    return s + "." if s.endswith(("다", "요")) else s if s.endswith(".") else ""
+
+
+def stories(items, n):
+    """비슷한 제목을 묶고, 여러 매체가 다룬 소식·속보·최신 순으로 고른다."""
+    groups = []
+    for it in sorted(items, key=lambda x: x["time"], reverse=True):
+        w = words(it["title"])
+        for g in groups:
+            inter = len(w & g["w"])
+            if inter >= 3 or (w and inter / len(w | g["w"]) >= 0.34):
+                g["items"].append(it)
+                g["srcs"].add(it.get("source"))
+                break
+        else:
+            groups.append({"w": w, "items": [it], "srcs": {it.get("source")}})
+    for g in groups:
+        newest = datetime.fromisoformat(g["items"][0]["time"])
+        g["score"] = len(g["srcs"]) * 2 + len(g["items"]) * 0.5 + (2 if any(i.get("breaking") for i in g["items"]) else 0) \
+            - (NOW - newest).total_seconds() / 3600 * 0.3
+    groups.sort(key=lambda g: g["score"], reverse=True)
+    return groups[:n]
+
+
+def hour_ko(dt):
+    h = dt.hour
+    return f"{'오전' if h < 12 else '오후'} {h if h <= 12 else h - 12 or 12}시"
+
+
+def build(key, label, items):
+    hours = 3
+    sel = [i for i in pick(key, items) if NOW - datetime.fromisoformat(i["time"]) < timedelta(hours=3)]
+    if len(sel) < 6:
+        hours = 12
+        sel = [i for i in pick(key, items) if NOW - datetime.fromisoformat(i["time"]) < timedelta(hours=12)]
+    if not sel:
+        return None
+    n = 6 if key in ("all", "gen", "every") else 5
+    gs = stories(sel, n)
+    now = NOW.astimezone(KST)
+    hw = {3: "세", 12: "열두"}[hours]
+    lines = [f"{label} 뉴스 정리해 드릴게요. 최근 {hw} 시간 동안 기사가 {len(sel)}건 나왔어요."]
+    if len(gs) > 1:
+        lines.append("여러 곳에서 많이 다룬 소식부터 볼게요.")
+    out = []
+    for k, g in enumerate(gs):
+        lead = g["items"][0]
+        t = clean_title(lead["title"])
+        extra = first_sentence(lead.get("summary"), lead["title"])
+        many = f" {len(g['srcs'])}곳에서 다뤘어요." if len(g["srcs"]) >= 3 else ""
+        brk = " 속보로 나온 소식이에요." if lead.get("breaking") and key != "breaking" else ""
+        lines.append(f"{ORD[k]}, {t}.{brk}{many}{(' ' + extra) if extra else ''}")
+        out.append({"title": lead["title"], "source": lead.get("source"), "url": lead.get("url"), "n": len(g["items"])})
+    lines.append("자세한 내용은 목록에서 기사를 눌러 보세요.")
+    return {"label": label, "hours": hours, "n": len(sel), "lines": lines, "stories": out}
+
+
+def speakable(t):
+    t = re.sub(r"\$\s?([\d.,]+)\s?(억|만|조)?", lambda m: m.group(1) + (m.group(2) or "") + " 달러", t)
+    t = t.replace("%", "퍼센트").replace("·", ", ").replace("→", "에서 ").replace("~", "에서 ").replace("↑", " 상승").replace("↓", " 하락")
+    t = re.sub(r"[△▲▼■□◆◇●○※#&@*_=+<>|/\\^]", " ", t)
+    return re.sub(r"[()\[\]{}]", " ", t)
+
+
+async def tts_all(jobs):
+    import edge_tts
+    sem = asyncio.Semaphore(4)
+
+    async def one(text, path):
+        async with sem:
+            for i in range(3):
+                try:
+                    await edge_tts.Communicate(speakable(text), VOICE, rate="+6%").save(str(path))
+                    return True
+                except Exception as e:  # 잠깐 끊기면 다시
+                    print("tts retry", path.name, e)
+                    await asyncio.sleep(3)
+            return False
+
+    return await asyncio.gather(*(one(t, p) for t, p in jobs))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default="/tmp/news-audio")
+    ap.add_argument("--no-audio", action="store_true")
+    a = ap.parse_args()
+    items = json.loads((D / "news.json").read_text(encoding="utf-8"))["items"]
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    stamp = NOW.strftime("%Y%m%d%H%M")
+    res, jobs = {}, []
+    for key, label, slug in CATS:
+        b = build(key, label, items)
+        if not b:
+            continue
+        b["audio"] = f"{RAW}/news-{slug}.mp3?v={stamp}"
+        res[key] = b
+        jobs.append((" ".join(b["lines"]), out / f"news-{slug}.mp3"))
+    if not a.no_audio:
+        ok = asyncio.run(tts_all(jobs))
+        for (key, _), good in zip(res.items(), ok):
+            if not good:
+                res[key].pop("audio")
+    (D / "news_brief.json").write_text(json.dumps(
+        {"updated": NOW.isoformat(timespec="seconds"), "voice": VOICE, "cats": res},
+        ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(len(res), "categories")
+
+
+if __name__ == "__main__":
+    main()
