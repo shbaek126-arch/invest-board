@@ -373,6 +373,10 @@ def simple(tab, b):
     elif tab == "insight":
         for k, v in (b.get("오늘(최근 6시간)") or {}).items():
             lines.append(f"{k} 뉴스 {v['최근6시간 기사']}건, 긍정 {v['긍정']} 부정 {v['부정']}. 많이 언급된 건 {', '.join(x.rsplit(' ', 1)[0] for x in v['많이 언급'][:3])}.")
+    merged = {}
+    for x in periods:
+        merged[x["period"]] = (merged.get(x["period"], "") + " " + x["text"]).strip()
+    periods = [{"period": p, "text": merged[p]} for p, _ in PERIODS if p in merged]
     script = f"{TABS[tab]} 정리해 드릴게요. " + " ".join(lines + [f"{x['period']}은 {x['text']}" for x in periods[:6]])
     script = script.replace("%", "퍼센트")
     return {"title": f"{TABS[tab]} 수치 요약", "mood": "혼조", "summary": " ".join(lines) or "수치 요약이에요.", "periods": periods,
