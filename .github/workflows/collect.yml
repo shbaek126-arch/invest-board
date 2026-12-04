@@ -57,6 +57,24 @@ jobs:
           except Exception:
               sys.exit(0)
           PY
+      - name: 하루 한 번 수출입 동향 보도자료 확인
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY' && gh api -X POST repos/${{ github.repository }}/actions/workflows/trade.yml/dispatches -f ref=main || true
+          import json, sys
+          from datetime import datetime, timedelta, timezone
+          kst = datetime.now(timezone(timedelta(hours=9)))
+          if kst.hour < 11:
+              sys.exit(1)
+          try:
+              u = json.load(open("docs/trade.json"))["updated"]
+              # 1일(발표일)에는 3시간마다, 그 밖에는 하루 한 번
+              gap = 3 if kst.day <= 2 else 20
+              sys.exit(0 if datetime.fromisoformat(u) < datetime.now(timezone.utc) - timedelta(hours=gap) else 1)
+          except Exception:
+              sys.exit(0)
+          PY
       - name: 장 마감 뒤 하루 한 번 테마 기간 수익률 갱신
         env:
           GH_TOKEN: ${{ github.token }}
