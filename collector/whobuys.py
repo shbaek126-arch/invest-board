@@ -1,6 +1,7 @@
 """누가 사고 파나: 종목·분야별 외국인·기관·개인 매매 방향 + 국민연금 국내주식 보유·지분 변화 -> docs/whobuys.json
 
 - 종목별 투자자 매매: 네이버 증권 종목 '투자자별 매매동향' (최근 60거래일, 순매수 주식 수 x 그날 종가 = 추정 금액)
+  60일보다 앞은 다음 금융 종목 투자자 기록(외국인·기관, 약 300거래일)으로 한 번 채우고 캐시에 쌓는다. 그 기간 개인은 -(외국인+기관) 추정
   대상: 코스피 시총 상위 200 + 코스닥 시총 상위 100 + 국민연금 보유 상위 종목
 - 분야: 네이버 증권 업종(종목별, 캐시) -> 보기 쉬운 분야로 묶음
 - 국민연금 전체 보유종목: 공공데이터포털 '국민연금공단_국내주식 투자정보'(연말 기준, 평가액·비중·지분율)
@@ -28,7 +29,9 @@ BUDGET = 25 * 60  # 이 시간 넘으면 남은 공시는 다음 실행에서 �
 NV = {"User-Agent": "Mozilla/5.0", "Referer": "https://m.stock.naver.com/"}
 DART = {"User-Agent": "Mozilla/5.0", "Referer": "https://dart.fss.or.kr/dsab007/main.do"}
 EOK = 1e8
-PERIODS = [1, 5, 20, 60]
+PERIODS = [1, 5, 20, 60, 120, 250]
+KEEP = 300  # 종목별 매매 기록 보관 일수(거래일)
+DM = {"User-Agent": "Mozilla/5.0", "Referer": "https://finance.daum.net/"}
 
 # 네이버 업종 이름 -> 보기 쉬운 분야 (위에서부터 먼저 맞는 것)
 SECTORS = [
@@ -120,6 +123,23 @@ def trend(code):
         f, o, i = (num(r.get(k)) or 0 for k in ("foreignerPureBuyQuant", "organPureBuyQuant", "individualPureBuyQuant"))
         out.append([r["bizdate"], round(f * px / EOK, 1), round(o * px / EOK, 1), round(i * px / EOK, 1), num(r.get("foreignerHoldRatio")), px])
     out.sort()
+    return out
+
+
+def deep(code):
+    """다음 금융: 종목별 외국인·기관 순매수(주식 수) 약 300거래일. 개인은 -(외국인+기관)으로 추정"""
+    out = []
+    for page in (1, 2, 3):
+        j = get(f"https://finance.daum.net/api/investor/days?page={page}&perPage=100&symbolCode=A{code}&pagination=true", h=DM).json()
+        for r in j.get("data") or []:
+            px = num(r.get("tradePrice")) or 0
+            f = (num(r.get("foreignStraightPurchaseVolume")) or 0) * px / EOK
+            o = (num(r.get("institutionStraightPurchaseVolume")) or 0) * px / EOK
+            rate = num(r.get("foreignOwnSharesRate"))
+            out.append([r["date"][:10].replace("-", ""), round(f, 1), round(o, 1), round(-(f + o), 1), round(rate * 100, 2) if rate is not None else None, px, 1])
+        if page >= (j.get("totalPages") or 1):
+            break
+        time.sleep(0.3)
     return out
 
 
@@ -254,6 +274,7 @@ def main():
         cache = {}
     cache.setdefault("ind", {})
     cache.setdefault("dart", {})
+    cache.setdefault("hist", {})
     try:
         old = json.loads(OUT.read_text(encoding="utf-8"))
     except Exception:
@@ -313,23 +334,42 @@ def main():
     # 4) 종목별 투자자 매매
     stocks = []
     got = pmap(trend, list(uni))
-    for (c, s), rows in zip(uni.items(), got):
+    need = [c for c in uni if len(cache["hist"].get(c) or []) < 200 and not (cache.get("deep_done") or {}).get(c)]
+    if need:
+        cache.setdefault("deep_done", {})
+        for c, rows in zip(need, pmap(deep, need, workers=3)):
+            if rows:
+                old_rows = {r[0]: r for r in cache["hist"].get(c) or []}
+                for r in rows:
+                    old_rows.setdefault(r[0], r)
+                cache["hist"][c] = [old_rows[k] for k in sorted(old_rows)][-KEEP:]
+                cache["deep_done"][c] = NOW.strftime("%Y-%m-%d")
+        print("1년치 채움", len(need), round(time.time() - T0), "초", flush=True)
+    for c, rows in zip(list(uni), got):
+        if rows:  # 네이버 60일(개인 실제값)이 다음 추정보다 우선
+            h = {r[0]: r for r in cache["hist"].get(c) or []}
+            h.update({r[0]: r for r in rows})
+            cache["hist"][c] = [h[k] for k in sorted(h)][-KEEP:]
+    cache["hist"] = {c: v for c, v in cache["hist"].items() if c in uni}
+    save_cache(cache)
+    for (c, s) in uni.items():
+        rows = cache["hist"].get(c) or []
         if not rows:
             continue
         sums = [[round(sum(r[k] for r in rows[-n:]), 1) for n in PERIODS] for k in (1, 2, 3)]
         stk = [streak([r[k] for r in rows]) for k in (1, 2, 3)]
-        fr = [rows[-1][4], rows[max(0, len(rows) - 21)][4], rows[0][4]]
+        fr = [rows[-1][4], rows[max(0, len(rows) - 21)][4], rows[max(0, len(rows) - 61)][4], rows[max(0, len(rows) - 250)][4]]
         px = rows[-1][5]
         ch20 = round((px / rows[max(0, len(rows) - 21)][5] - 1) * 100, 1) if rows[max(0, len(rows) - 21)][5] else None
         stocks.append({"c": c, "n": s["name"], "mk": s["mk"], "cap": s["cap"], "sec": sec(c), "ind": ind_names.get(cache["ind"].get(c, ""), ""),
                        "f": sums[0], "o": sums[1], "i": sums[2], "st": stk, "fr": fr, "px": px, "ch20": ch20,
-                       "d": rows[-1][0], "spark": [[r[1], r[2], r[3]] for r in rows[-20:]]})
+                       "d": rows[-1][0], "days": len(rows), "est": next((i for i, r in enumerate(reversed(rows)) if len(r) > 6), None), "spark": [[r[1], r[2], r[3]] for r in rows[-20:]]})
     print("종목", len(stocks), round(time.time() - T0), "초", flush=True)
 
     # 5) 분야별 합계
     secs = {}
     for s in stocks:
-        g = secs.setdefault(s["sec"], {"sec": s["sec"], "n": 0, "f": [0] * 4, "o": [0] * 4, "i": [0] * 4, "cap": 0})
+        g = secs.setdefault(s["sec"], {"sec": s["sec"], "n": 0, "f": [0] * len(PERIODS), "o": [0] * len(PERIODS), "i": [0] * len(PERIODS), "cap": 0})
         g["n"] += 1
         g["cap"] += s["cap"] or 0
         for k in ("f", "o", "i"):
