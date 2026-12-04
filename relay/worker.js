@@ -34,6 +34,42 @@ async function wakeCollector(env) {
   });
 }
 
+// 종목 감시 목록 저장 -> GitHub 감시 수집(watch.yml)에 목록을 넘겨 바로 저장·수집
+const TRACK_MAX = 10;
+function cleanTrack(x) {
+  if (!x || typeof x !== "object") return null;
+  const s = (v, n) => (typeof v === "string" ? v.replace(/[<>"'\\]/g, "").trim().slice(0, n) : "");
+  const id = s(x.id, 20), type = s(x.type, 5), name = s(x.name, 40);
+  if (!id || !name || !["kr", "us", "coin"].includes(type)) return null;
+  if (type === "kr" && !/^[0-9A-Z]{6}$/.test(id)) return null;
+  if (type === "us" && !/^[A-Z0-9.\-]{1,12}$/.test(id)) return null;
+  if (type === "coin" && !/^[A-Z0-9]{2,10}$/.test(id)) return null;
+  const arr = (v) => (Array.isArray(v) ? v.map((w) => s(w, 40)).filter(Boolean).slice(0, 3) : []);
+  const o = { id, type, name, since: s(x.since, 10), q_ko: arr(x.q_ko), q_en: arr(x.q_en) };
+  if (x.until) o.until = s(x.until, 10);
+  if (x.memo) o.memo = s(x.memo, 30);
+  if (x.ticker) o.ticker = s(x.ticker, 12);
+  if (x.cik) o.cik = Number(x.cik) || undefined;
+  return o;
+}
+async function saveTrack(request, env) {
+  const b = await request.json().catch(() => null);
+  if (!b) return json({ error: "잘못된 목록" }, 400);
+  const current = (Array.isArray(b.current) ? b.current : []).map(cleanTrack).filter(Boolean);
+  const past = (Array.isArray(b.past) ? b.past : []).map(cleanTrack).filter(Boolean).slice(0, 60);
+  if (current.length > TRACK_MAX) return json({ error: `감시 종목은 ${TRACK_MAX}개까지예요` }, 400);
+  const ids = new Set(current.map((x) => x.id));
+  const list = { start: String(b.start || "2026-12-04").slice(0, 10), current, past: past.filter((x) => !ids.has(x.id)), updated: new Date().toISOString() };
+  await env.USERS.put("track:list", JSON.stringify(list));
+  if (!env.GH_TOKEN) return json({ ok: true, dispatched: false });
+  const r = await fetch("https://api.github.com/repos/shbaek126-arch/invest-board/actions/workflows/watch.yml/dispatches", {
+    method: "POST",
+    headers: { "Authorization": "Bearer " + env.GH_TOKEN, "Accept": "application/vnd.github+json", "User-Agent": "invest-relay" },
+    body: JSON.stringify({ ref: "main", inputs: { list: JSON.stringify({ start: list.start, current, past: list.past }) } }),
+  });
+  return json({ ok: true, dispatched: r.ok, status: r.status });
+}
+
 const REPO_RAW = "https://raw.githubusercontent.com/shbaek126-arch/invest-board/main/docs";
 const TYPES = {
   html: "text/html; charset=utf-8", json: "application/json; charset=utf-8", js: "text/javascript; charset=utf-8",
@@ -308,6 +344,13 @@ async function handleAuth(request, env, here) {
       if (!list) return json({ error: "잘못된 목록" }, 400);
       await env.USERS.put("watch:" + me.id, JSON.stringify({ list, updated: new Date().toISOString() }));
       return json({ ok: true });
+    }
+  }
+  if (p === "/api/track") {
+    if (m === "GET") return json((await env.USERS.get("track:list", "json")) || { current: null });
+    if (m === "POST") {
+      if (!me.admin) return json({ error: "관리자만 바꿀 수 있어요" }, 403);
+      return saveTrack(request, env);
     }
   }
   if (p === "/account") return accountPage(me);

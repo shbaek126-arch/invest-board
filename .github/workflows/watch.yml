@@ -2,6 +2,11 @@ name: 보유 종목 감시
 
 on:
   workflow_dispatch:
+    inputs:
+      list:
+        description: "화면에서 바꾼 감시 목록(JSON). 비어 있으면 그대로"
+        required: false
+        default: ""
   push:
     paths: ["collector/watch.py", "docs/watch_list.json"]
 
@@ -24,15 +29,17 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - name: 받고 저장
+        env:
+          WATCH_LIST: ${{ inputs.list }}
         run: |
           git config user.name "news-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python -u collector/watch.py
-          mkdir -p /tmp/wt && cp docs/watch.json data/watch_cache.json /tmp/wt/ || exit 0
+          mkdir -p /tmp/wt && cp docs/watch.json docs/watch_list.json data/watch_cache.json /tmp/wt/ || exit 0
           for i in 1 2 3; do
             git fetch -q origin main && git reset -q --hard origin/main
-            cp /tmp/wt/watch.json docs/ && cp /tmp/wt/watch_cache.json data/
-            git add docs/watch.json data/watch_cache.json
+            cp /tmp/wt/watch.json /tmp/wt/watch_list.json docs/ && cp /tmp/wt/watch_cache.json data/
+            git add docs/watch.json docs/watch_list.json data/watch_cache.json
             git diff --cached --quiet && exit 0
             git commit -q -m "보유 종목 감시 업데이트"
             git push -q && exit 0

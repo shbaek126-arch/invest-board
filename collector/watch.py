@@ -16,6 +16,7 @@ import hashlib
 import html
 import json
 import math
+import os
 import re
 import sys
 import time
@@ -130,7 +131,7 @@ def prices(it):
         return naver_day(f"domestic/item/{it['id']}")
     if it["type"] == "us":
         return naver_day(f"foreign/item/{it['id']}")
-    return coinbase_day("XRP-USD")
+    return coinbase_day(f"{it['id']}-USD")
 
 
 def basic(it):
@@ -249,9 +250,9 @@ def naver_news(code, name):
 
 
 def news_for(it, old):
-    items = {} if it["type"] == "coin" else {n["id"]: n for n in old}
+    items = {} if it["id"] == "XRP" else {n["id"]: n for n in old}
     rows = []
-    if it["type"] == "coin":
+    if it["type"] == "coin" and it["id"] == "XRP":
         try:
             x = json.loads((D / "xrp.json").read_text(encoding="utf-8"))
             cut = (NOW - timedelta(days=60)).isoformat()
@@ -261,7 +262,7 @@ def news_for(it, old):
         except Exception as e:  # noqa: BLE001
             print("xrp.json 읽기 실패", e, file=sys.stderr)
     else:
-        for q in it.get("q_ko", [it["name"]]):
+        for q in (it.get("q_ko") or [it["name"]]):
             try:
                 rows += google(q, "ko")
             except Exception as e:  # noqa: BLE001
@@ -358,6 +359,18 @@ def sec(cik):
 
 
 # ---------------- 수급 ----------------
+_TICK = {}
+
+
+def cik_of(ticker):
+    """미국 종목 티커 -> SEC CIK"""
+    if not _TICK:
+        j = get("https://www.sec.gov/files/company_tickers.json", SEC).json()
+        for v in j.values():
+            _TICK[v["ticker"].upper()] = v["cik_str"]
+    return _TICK.get(ticker.upper())
+
+
 def flows_kr(code):
     rows = get(f"https://m.stock.naver.com/api/stock/{code}/trend?pageSize=60").json()
     out = []
@@ -555,6 +568,10 @@ LINKS = {
         ("구글 뉴스(한글)", f"https://news.google.com/search?q={requests.utils.quote(' '.join(it.get('q_ko') or [it['name']]))}&hl=ko&gl=KR&ceid=KR:ko"),
     ],
     "coin": lambda it: [
+        (f"업비트 {it['id']}", f"https://upbit.com/exchange?code=CRIX.UPBIT.KRW-{it['id']}"),
+        (f"코인베이스 {it['id']}", f"https://www.coinbase.com/price/{it['name'].split(' ')[0].lower()}"),
+        ("구글 뉴스", f"https://news.google.com/search?q={requests.utils.quote(it['id'] + ' ' + it['name'])}&hl=ko&gl=KR&ceid=KR:ko"),
+    ] if it["id"] != "XRP" else [
         ("업비트 XRP", "https://upbit.com/exchange?code=CRIX.UPBIT.KRW-XRP"),
         ("코인마켓캡", "https://coinmarketcap.com/currencies/xrp/"),
         ("코인게코", "https://www.coingecko.com/en/coins/xrp"),
@@ -608,8 +625,11 @@ def one(it, status, cache, bench_cache):
             got = dart(it["name"], start)
             seen = {x["u"] for x in got}
             disc = sorted(got + [x for x in disc if x["u"] not in seen], key=lambda x: x["d"], reverse=True)
-        elif it["type"] == "us" and it.get("cik"):
-            disc = sec(int(it["cik"]))
+        elif it["type"] == "us":
+            if not it.get("cik"):
+                it["cik"] = cik_of(it.get("ticker") or it["id"].split(".")[0])
+            if it.get("cik"):
+                disc = sec(int(it["cik"]))
     except Exception as e:  # noqa: BLE001
         print("공시 실패", iid, e, file=sys.stderr)
     flows = []
@@ -620,7 +640,7 @@ def one(it, status, cache, bench_cache):
             print("수급 실패", iid, e, file=sys.stderr)
             flows = old.get("flows", [])
     extra = None
-    if it["type"] == "coin":
+    if it["id"] == "XRP":
         try:
             extra = xrp_extra()
         except Exception as e:  # noqa: BLE001
@@ -650,7 +670,7 @@ def one(it, status, cache, bench_cache):
         endp = next((r[1] for r in reversed(rows) if r[0] <= it["until"]), None) if it.get("until") else None
         hold = {"since": it["since"], "until": it.get("until"), "from_since": pct(endp or c[-1], base) if base else None,
                 "after": pct(c[-1], endp) if endp else None}
-    out = {"id": iid, "type": it["type"], "name": it["name"], "status": status, "memo": it.get("memo", ""), "mk": info.get("mk"), "bench": bkey,
+    out = {"id": iid, "type": it["type"], "name": it["name"], "status": status, "cfg": it, "memo": it.get("memo", ""), "mk": info.get("mk"), "bench": bkey,
            "last": c[-1] if c else None, "date": rows[-1][0] if rows else None,
            "chg": {"1d": chg(1), "5d": chg(5), "20d": chg(20), "60d": chg(60), "250d": chg(250)},
            "trend": tr, "signals": sig, "moves": moves[:25], "hold": hold,
@@ -662,8 +682,44 @@ def one(it, status, cache, bench_cache):
     return out
 
 
+def apply_edit(cfg):
+    """화면에서 바꾼 목록(WATCH_LIST)을 docs/watch_list.json에 반영. 예전 설정(cik 등)은 이어받는다"""
+    raw = os.environ.get("WATCH_LIST", "").strip()
+    if not raw:
+        return cfg
+    try:
+        new = json.loads(raw)
+    except ValueError:
+        print("[목록 무시] JSON이 아님", file=sys.stderr)
+        return cfg
+    known = {x["id"]: x for s in ("past", "current") for x in cfg.get(s, [])}
+    today = datetime.now(KST).strftime("%Y-%m-%d")
+
+    def clean(x, status):
+        if not isinstance(x, dict):
+            return None
+        iid, typ, name = str(x.get("id", ""))[:20], x.get("type"), str(x.get("name", ""))[:40]
+        ok = {"kr": r"[0-9A-Z]{6}", "us": r"[A-Z0-9.\-]{1,12}", "coin": r"[A-Z0-9]{2,10}"}.get(typ)
+        if not ok or not re.fullmatch(ok, iid) or not name:
+            return None
+        o = dict(known.get(iid, {}))
+        o.update({k: v for k, v in x.items() if k in ("id", "type", "name", "memo", "q_ko", "q_en", "ticker", "cik", "since", "until") and v not in (None, "", [])})
+        o["since"] = o.get("since") or today
+        if status == "current":
+            o.pop("until", None)
+        else:
+            o["until"] = o.get("until") or today
+        return o
+    cur = [c for c in (clean(x, "current") for x in new.get("current", [])) if c][:10]
+    ids = {c["id"] for c in cur}
+    past = [c for c in (clean(x, "past") for x in new.get("past", [])) if c and c["id"] not in ids][:60]
+    cfg = {"start": cfg.get("start", "2026-12-04"), "note": cfg.get("note", ""), "current": cur, "past": past}
+    print("목록 바꿈: 감시", [c["name"] for c in cur], "삭제", [c["name"] for c in past], flush=True)
+    return cfg
+
+
 def main():
-    cfg = json.loads((D / "watch_list.json").read_text(encoding="utf-8"))
+    cfg = apply_edit(json.loads((D / "watch_list.json").read_text(encoding="utf-8")))
     try:
         cache = json.loads(CACHE.read_text(encoding="utf-8"))
     except Exception:  # noqa: BLE001
@@ -676,6 +732,7 @@ def main():
                 items.append(one(it, status, cache, bench_cache))
             except Exception as e:  # noqa: BLE001
                 print("[실패]", it.get("name"), e, file=sys.stderr)
+    (D / "watch_list.json").write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
     keep = {it["id"] for s in ("current", "past") for it in cfg.get(s, [])}
     cache = {k: v for k, v in cache.items() if k in keep}
     CACHE.write_text(json.dumps(cache, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
