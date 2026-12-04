@@ -23,7 +23,9 @@ BASE = "https://www.motir.go.kr"
 BOARD = BASE + "/kor/article/ATCL3f49a5a8c"
 H = {"User-Agent": "Mozilla/5.0"}
 WANT = 40  # 최근 몇 달까지 모을지
-TITLE = re.compile(r"^\s*(?:\(\S+\)\s*)?(20\d\d)년\s*(\d{1,2})월\s*수출입\s*동향\s*$")
+TITLE = re.compile(r"^\s*(?:\(\S+\)\s*)?(20\d\d)년\s*(?:연간\s*및\s*|상반기\s*및\s*)?(\d{1,2})월\s*(?:및\s*(?:상반기|연간)\s*)?수출입\s*동향\s*$")
+PARSER = 3  # 읽는 방법을 고치면 올려서 예전 보도자료를 다시 읽게 한다
+FIX = {"철강제품": "철강", "차부품": "자동차부품", "무선통신": "무선통신기기", "OLED": None, "전기차*": None, "전기차": None, "농수산식품": "농수산식품"}
 REGIONS = ["중국", "미국", "일본", "인도", "아세안", "EU", "EU(27)", "중남미", "중동", "CIS", "베트남", "홍콩", "대만", "호주"]
 S = requests.Session()
 S.headers.update(H)
@@ -94,11 +96,72 @@ def pdf_text(aid):
         return None, None
     import pdfplumber
     d = get(pdf if pdf.startswith("http") else BASE + pdf)
-    pages = []
+    pages, tbs = [], []
     with pdfplumber.open(io.BytesIO(d.content)) as doc:
-        for pg in doc.pages[:14]:
-            pages.append(pg.extract_text() or "")
-    return pages, f"{BOARD}/{aid}/view"
+        for i, pg in enumerate(doc.pages[:40]):
+            if i < 14:
+                pages.append(pg.extract_text() or "")
+            try:
+                tbs += pg.extract_tables()
+            except Exception:  # noqa: BLE001
+                pass
+    return (pages, tbs), f"{BOARD}/{aid}/view"
+
+
+def clean_name(n):
+    n = re.sub(r"\s+", "", n or "").replace("*", "")
+    return FIX.get(n, n) if n in FIX else n
+
+
+def series_tables(tbs):
+    """부록 '품목명 / 연도 / 월' 표: 품목마다 13개월 수출액(백만 달러)과 증감률 -> {품목: {YYYY-MM: [억 달러, 증감률]}}"""
+    out = {}
+    for tb in tbs:
+        if not tb or len(tb) < 4 or not tb[0] or "품목" not in str(tb[0][0] or ""):
+            continue
+        yrow, mrow = tb[0], tb[1]
+        cols, year = {}, None
+        for j in range(len(mrow)):
+            yl = str(yrow[j] or "") if j < len(yrow) else ""
+            m = re.search(r"(\d\d)년", yl)
+            if m:
+                year = 2000 + int(m[1])
+            mm = re.match(r"^\s*(\d{1,2})월\s*$", str(mrow[j] or ""))
+            if mm and year:
+                cols[j] = f"{year}-{int(mm[1]):02d}"
+        if len(cols) < 3:
+            continue
+        r = 2
+        while r < len(tb):
+            row = tb[r]
+            name = clean_name(row[0]) if row and row[0] else ""
+            if name and name not in ("합계", "계"):
+                yoy = tb[r + 1] if r + 1 < len(tb) and not tb[r + 1][0] else None
+                for j, ym in cols.items():
+                    a = num(str(row[j] or "")) if j < len(row) else None
+                    y = num(str(yoy[j] or "")) if yoy and j < len(yoy) else None
+                    if a is not None and name:
+                        out.setdefault(name, {})[ym] = [round(a / 100, 1), y]
+            r += 1
+    return out
+
+
+def region_tables(tbs):
+    for tb in tbs:
+        if not tb or len(tb) < 2 or not tb[0] or not re.match(r"구\s*분", str(tb[0][0] or "")):
+            continue
+        names = [re.sub(r"\s+", "", str(x or "")) for x in tb[0][1:]]
+        if sum(n in REGIONS or n.startswith("EU") for n in names) < 4:
+            continue
+        res = {}
+        for n, cell in zip(names, tb[1][1:]):
+            parts = str(cell or "").split("\n")
+            if n.replace(" ", "") in ("전체",) or not parts or num(parts[0]) is None:
+                continue
+            res["EU" if n.startswith("EU") else n] = [num(parts[0]), num(parts[1]) if len(parts) > 1 else None]
+        if len(res) >= 4:
+            return res
+    return {}
 
 
 def tables(text):
@@ -122,7 +185,8 @@ def tables(text):
     return out
 
 
-def parse(pages):
+def parse(data):
+    pages, tbs = data if isinstance(data, tuple) else (data, [])
     full = "\n".join(pages)
     res = {"items": {}, "regions": {}}
     for t in tables(full):
@@ -135,17 +199,23 @@ def parse(pages):
             res["items"].update({k: v for k, v in t.items() if k != "전체"})
         if "전체" in t:
             res["total"] = t["전체"]
+    if not res["regions"] and tbs:
+        res["regions"] = region_tables(tbs)
+    res["series"] = series_tables(tbs) if tbs else {}
     one = re.sub(r"\s+", " ", full)
-    m = re.search(r"수출은?\s*전년\s*동월\s*대비\s*([\d.]+)%\s*(증가|감소)한\s*([\d,.]+)억\s*달러", one)
+    m = re.search(r"\*\s*수출\s*([\d,.]+)억\s*달러\s*\(([+△-]?[\d.]+)%\),\s*수입\s*([\d,.]+)억\s*달러\s*\(([+△-]?[\d.]+)%\),\s*수지\s*([+△-]?[\d,.]+)억\s*달러", one)
     if m:
+        res.update(exp=num(m[1]), exp_yoy=num(m[2]), imp=num(m[3]), imp_yoy=num(m[4]), bal=num(m[5]))
+    m = re.search(r"수출은?\s*전년\s*동월\s*대비\s*[+△]?([\d.]+)%\s*(증가|감소)한\s*([\d,.]+)억\s*달러", one)
+    if m and "exp" not in res:
         res["exp"] = num(m[3])
         res["exp_yoy"] = num(m[1]) * (1 if m[2] == "증가" else -1)
-    m = re.search(r"수입은?\s*([\d.]+)%\s*(증가|감소)한\s*([\d,.]+)억\s*달러", one)
-    if m:
+    m = re.search(r"수입은?\s*[+△]?([\d.]+)%\s*(증가|감소)한\s*([\d,.]+)억\s*달러", one)
+    if m and "imp" not in res:
         res["imp"] = num(m[3])
         res["imp_yoy"] = num(m[1]) * (1 if m[2] == "증가" else -1)
-    m = re.search(r"무역수지는?\s*([\d,.]+)억\s*달러\s*(흑자|적자)", one)
-    if m:
+    m = re.search(r"무역수지는?\s*[+△-]?([\d,.]+)억\s*달러\s*(흑자|적자)", one)
+    if m and "bal" not in res:
         res["bal"] = num(m[1]) * (1 if m[2] == "흑자" else -1)
     if "exp" not in res and res.get("total"):
         res["exp"], res["exp_yoy"] = res["total"]
@@ -220,6 +290,56 @@ def judge(months, name):
             "share": None, "ser": [[ym, a, y] for ym, (a, y) in ser]}
 
 
+RAW_AUDIO = "https://raw.githubusercontent.com/shbaek126-arch/invest-board/audio-trade/trade.mp3"
+
+
+def josa(w, a, b):
+    c = w[-1]
+    return w + (a if "가" <= c <= "힣" and (ord(c) - 0xAC00) % 28 else b)
+
+
+def brief_script(months, items):
+    if not months:
+        return ""
+    L = months[-1]
+    mo = int(L["ym"][5:])
+    def amt(v):
+        return f"{v:,.0f}억 달러" if v is not None else ""
+    def pc(v):
+        return f"{abs(v):.1f}퍼센트 {'늘었' if v > 0 else '줄었'}" if v is not None else ""
+    out = [f"{mo}월 수출입 동향이에요."]
+    if L.get("exp") is not None:
+        out.append(f"수출은 {amt(L['exp'])}로 1년 전보다 {pc(L.get('exp_yoy'))}고, 수입은 {amt(L.get('imp'))}로 {pc(L.get('imp_yoy'))}어요.")
+    if L.get("bal") is not None:
+        out.append(f"무역수지는 {amt(abs(L['bal']))} {'흑자' if L['bal'] >= 0 else '적자'}예요.")
+    top = sorted([x for x in items if x["last_ym"] == L["ym"] and x["last"] is not None], key=lambda x: -x["last"])[:3]
+    if top:
+        out.append("수출이 가장 큰 품목은 " + ", ".join(f"{x['name']} {amt(x['last'])}" for x in top) + "예요.")
+    for tag, say in (("뜨는 품목", "요즘 빠르게 뜨는 품목은"), ("점점 증가", "꾸준히 늘고 있는 품목은"), ("점점 감소", "점점 줄고 있는 품목은"),
+                     ("꺾이는 품목", "늘다가 줄기 시작한 품목은"), ("살아나는 품목", "줄다가 다시 늘기 시작한 품목은")):
+        a = [x["name"] for x in items if tag in x["tags"]]
+        if a:
+            out.append(f"{say} {', '.join(a[:4])}예요.")
+    return " ".join(out)
+
+
+def brief_audio(text):
+    try:
+        import asyncio
+        import edge_tts
+    except Exception:  # noqa: BLE001
+        return None
+    d = Path("/tmp/trade-audio")
+    d.mkdir(parents=True, exist_ok=True)
+    voice = __import__("os").environ.get("BRIEF_VOICE") or "ko-KR-SunHiNeural"
+    try:
+        asyncio.run(edge_tts.Communicate(text.replace("%", "퍼센트"), voice, rate="+6%").save(str(d / "trade.mp3")))
+        return RAW_AUDIO
+    except Exception as e:  # noqa: BLE001
+        print("[실패] 음성", e, file=sys.stderr)
+        return None
+
+
 def main():
     try:
         cache = json.loads(CACHE.read_text(encoding="utf-8"))
@@ -228,7 +348,7 @@ def main():
     found = find_releases(cache)
     print("보도자료", len(found), sorted(found)[-3:] if found else "", flush=True)
     for ym, aid in sorted(found.items(), reverse=True):
-        if ym in cache and cache[ym].get("aid") == aid and cache[ym].get("items"):
+        if ym in cache and cache[ym].get("aid") == aid and cache[ym].get("items") and cache[ym].get("v") == PARSER:
             continue
         try:
             pages, url = pdf_text(aid)
@@ -236,7 +356,7 @@ def main():
                 print("PDF 없음", ym, aid)
                 continue
             res = parse(pages)
-            res.update({"ym": ym, "aid": aid, "url": url})
+            res.update({"ym": ym, "aid": aid, "url": url, "v": PARSER})
             cache[ym] = res
             print(ym, "품목", len(res["items"]), "지역", len(res["regions"]), "수출", res.get("exp"), res.get("exp_yoy"), flush=True)
         except Exception as e:  # noqa: BLE001
@@ -244,7 +364,23 @@ def main():
         time.sleep(1)
     CACHE.parent.mkdir(exist_ok=True)
     CACHE.write_text(json.dumps(cache, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    months = sorted((v for v in cache.values() if v.get("items")), key=lambda v: v["ym"])
+    # 부록 13개월 표(옛 보도자료부터 차례로 덮어씀) + 그달 보도자료 본표(가장 정확) 합치기
+    merged = {}
+    for v in sorted(cache.values(), key=lambda v: v["ym"]):
+        for name, ser in (v.get("series") or {}).items():
+            for ym, av in ser.items():
+                merged.setdefault(ym, {})[name] = av
+    for v in cache.values():
+        own = {clean_name(k): x for k, x in (v.get("items") or {}).items() if clean_name(k)}
+        if len(own) >= 12:
+            merged.setdefault(v["ym"], {}).update(own)
+    months = []
+    for ym in sorted(merged):
+        base = dict(cache.get(ym) or {"ym": ym, "regions": {}})
+        base["items"] = merged[ym]
+        base.setdefault("regions", {})
+        months.append(base)
+    months = [m for m in months if len(m["items"]) >= 8]
     names = []
     for m in months[-12:]:
         for k in m["items"]:
@@ -265,8 +401,20 @@ def main():
         ser = [[m["ym"]] + (m["regions"].get(n) or [None, None]) for m in months]
         regions.append({"name": n, "ser": ser, "last": ser[-1][1], "yoy": ser[-1][2], "s12": slope([x[1] for x in ser[-12:]])})
     total = [{k: m.get(k) for k in ("ym", "exp", "exp_yoy", "imp", "imp_yoy", "bal", "daily", "url")} for m in months]
-    OUT.write_text(json.dumps({"updated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "source": "산업통상부 보도자료 '월 수출입 동향' (관세청 통관 잠정치)",
-                               "months": total, "items": items, "regions": regions}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    script = brief_script(months, items)
+    now = datetime.now(timezone.utc)
+    kst = now.astimezone(__import__("datetime").timezone(__import__("datetime").timedelta(hours=9)))
+    old_brief = {}
+    try:
+        old_brief = json.loads(OUT.read_text(encoding="utf-8")).get("brief") or {}
+    except Exception:  # noqa: BLE001
+        pass
+    if old_brief.get("script") == script and old_brief.get("audio"):
+        brief = old_brief  # 내용이 같으면 음성을 다시 만들지 않는다
+    else:
+        brief = {"script": script, "date": kst.strftime("%Y-%m-%d"), "time": kst.strftime("%H:%M"), "audio": brief_audio(script) if script else None}
+    OUT.write_text(json.dumps({"updated": now.isoformat(timespec="seconds"), "source": "산업통상부 보도자료 '월 수출입 동향' (관세청 통관 잠정치)",
+                               "months": total, "items": items, "regions": regions, "brief": brief}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("저장 월", len(months), "품목", len(items), "지역", len(regions))
 
 
