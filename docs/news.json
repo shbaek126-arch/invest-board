@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-04T12:31:56.062502+00:00",
+"updated": "2026-12-04T12:41:56.423734+00:00",
 "sources": [
 {
 "source": "제이티의 주식뉴스",
@@ -204,8 +204,8 @@
 },
 {
 "source": "AP 비즈니스",
-"ok": false,
-"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:apnews.com+(stocks+OR+%22Wall+Street%22+OR+economy)+when:1d&hl=en-US&gl=US&ceid=US:en"
+"ok": true,
+"count": 40
 },
 {
 "source": "블록미디어",
@@ -245,12 +245,12 @@
 {
 "source": "블룸버그 크립토",
 "ok": true,
-"count": 32
+"count": 31
 },
 {
 "source": "로이터 크립토",
-"ok": true,
-"count": 9
+"ok": false,
+"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:reuters.com+(intitle:crypto+OR+intitle:bitcoin+OR+intitle:stablecoin+OR+intitle:ether)+when:1d&hl=en-US&gl=US&cei"
 },
 {
 "source": "매일경제 경제",
@@ -339,8 +339,8 @@
 },
 {
 "source": "한국경제 증권",
-"ok": false,
-"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:hankyung.com%20(%EC%A6%9D%EC%8B%9C%20OR%20%EC%BD%94%EC%8A%A4%ED%94%BC%20OR%20%EC%BD%94%EC%8A%A4%EB%8B%A5%20OR%20%"
+"ok": true,
+"count": 40
 },
 {
 "source": "한국경제TV",
@@ -364,8 +364,8 @@
 },
 {
 "source": "아시아경제 증권",
-"ok": false,
-"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:asiae.co.kr%20(%EC%A6%9D%EC%8B%9C%20OR%20%EC%BD%94%EC%8A%A4%ED%94%BC%20OR%20%EC%BD%94%EC%8A%A4%EB%8B%A5%20OR%20%E"
+"ok": true,
+"count": 40
 },
 {
 "source": "뉴스토마토",
@@ -384,8 +384,8 @@
 },
 {
 "source": "한국경제 해외증시",
-"ok": false,
-"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:hankyung.com%20(%EB%89%B4%EC%9A%95%EC%A6%9D%EC%8B%9C%20OR%20%EB%82%98%EC%8A%A4%EB%8B%A5%20OR%20%EB%AF%B8%EA%B5%AD"
+"ok": true,
+"count": 40
 },
 {
 "source": "한국경제 코인",
@@ -409,8 +409,8 @@
 },
 {
 "source": "SBS 경제",
-"ok": false,
-"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:news.sbs.co.kr%20(%EA%B2%BD%EC%A0%9C%20OR%20%EA%B8%88%EB%A6%AC%20OR%20%ED%99%98%EC%9C%A8%20OR%20%EC%A6%9D%EC%8B%9"
+"ok": true,
+"count": 40
 },
 {
 "source": "YTN 경제",
@@ -419,13 +419,13 @@
 },
 {
 "source": "JTBC 경제",
-"ok": false,
-"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:news.jtbc.co.kr%20(%EA%B2%BD%EC%A0%9C%20OR%20%EA%B8%88%EB%A6%AC%20OR%20%ED%99%98%EC%9C%A8%20OR%20%EC%A6%9D%EC%8B%"
+"ok": true,
+"count": 40
 },
 {
 "source": "채널A 경제",
 "ok": true,
-"count": 25
+"count": 23
 },
 {
 "source": "연합뉴스TV 경제",
@@ -449,8 +449,8 @@
 },
 {
 "source": "서울신문 경제",
-"ok": false,
-"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:seoul.co.kr%20(%EA%B2%BD%EC%A0%9C%20OR%20%EA%B8%88%EB%A6%AC%20OR%20%ED%99%98%EC%9C%A8%20OR%20%EC%A6%9D%EC%8B%9C%2"
+"ok": true,
+"count": 40
 },
 {
 "source": "세계일보 경제",
@@ -464,8 +464,8 @@
 },
 {
 "source": "문화일보 경제",
-"ok": false,
-"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:munhwa.com%20(%EA%B2%BD%EC%A0%9C%20OR%20%EA%B8%88%EB%A6%AC%20OR%20%ED%99%98%EC%9C%A8%20OR%20%EC%A6%9D%EC%8B%9C%20"
+"ok": true,
+"count": 40
 },
 {
 "source": "경향신문 경제",
@@ -510,6 +510,114 @@
 ],
 "items": [
 {
+"id": "tg:d_ticker/4320",
+"market": "미국주식",
+"source": "딘스티커",
+"time": "2026-12-04T12:40:40+00:00",
+"title": "GE버노바 목표주가 $1200 → $590",
+"summary": "➡️로스차일드 레드번이 4일 GEV 투자의견을 매수 → 중립으로 하향하고 목표주가도 지금보다 30% 낮은 $590을 제시 ➡️2030년대까지 가스터빈 시장의 구조적 공급과잉이 지속된다는 이유. 이는 전형적인 자본 사이클 역학에 기인하는데, 가스터빈 제조사들이 캐파를 공격적으로 확장하고 있는 시기로 평가 ➡️이번 결정은 로스차일드 레드번이 2026년 3월 GEV 투자의견을 매도 → 매수로 상향했던 입장에서 급선회한 것 Pre -5%",
+"url": "https://t.me/d_ticker/4320",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
+"id": "rss:fbacfae49a89db8e",
+"market": "가상자산",
+"source": "The Block",
+"time": "2026-12-04T12:39:57+00:00",
+"title": "Elon Musk says bitcoin’s future is ‘good,’ sees ‘no immediate risk’ to crypto from AI",
+"summary": "Elon Musk praised bitcoin's \"excellent design\" at Tesla's annual meeting, saying his guess was that its long-term future was \"good.\"",
+"url": "https://www.theblock.co/news/ecosystems/2026-12-04-elon-musk-says-bitcoins-future-is-good-sees-no-immediate-risk-to-crypto-from-ai-450156",
+"link": "",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "tg:coinreadersofficial/162272",
+"market": "가상자산",
+"source": "코인리더스",
+"time": "2026-12-04T12:39:36+00:00",
+"title": "BTC, 지난 5분간 1.58% 상승",
+"summary": "",
+"url": "https://t.me/coinreadersofficial/162272",
+"link": "https://coinreaders.com/275964",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "tg:coinreadersofficial/162271",
+"market": "가상자산",
+"source": "코인리더스",
+"time": "2026-12-04T12:39:35+00:00",
+"title": "BTC $52,000 상회",
+"summary": "",
+"url": "https://t.me/coinreadersofficial/162271",
+"link": "https://coinreaders.com/275963",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "rss:b5fde5d8d0b1a9cf",
+"market": "사회",
+"source": "동아일보 사회",
+"time": "2026-12-04T12:37:51+00:00",
+"title": "35년 만에 상자 열었더니…1991년산 애플 컴퓨터 ‘유물’ 그대로",
+"summary": "35년 전 미국 유학 시절 청소 아르바이트로 돈을 모아 장만한 애플 맥킨토시 컴퓨터가 영수증과 사용 설명서, 제품 상자까지 보존된 상태로 발견돼 화제다.4일 사회관계망서비스(SNS) 스레드에는 한 네티즌이 본가에서 발견한 1991년형 애플 맥킨토시 컴퓨터를 공개한 게시물이 올라왔다.작성자 A씨는 “아빠의 35년 만의 애플 언박싱”이라며 “본가에 왔다가 19",
+"url": "https://www.donga.com/news/Society/article/all/20261204/135147135/1",
+"link": "",
+"base": "사회",
+"breaking": false
+},
+{
+"id": "rss:fc51c27d68547601",
+"market": "미국주식",
+"source": "MarketWatch",
+"time": "2026-12-04T12:34:00+00:00",
+"title": "Jensen Huang was in the hot seat. Why a strong jobs report could make Wall Street sweat.",
+"summary": "Get ready for the jobs report as another blow may have landed on the AI trade.",
+"url": "https://www.marketwatch.com/story/jensen-huang-was-in-the-hot-seat-why-a-strong-jobs-report-could-make-wall-street-sweat-61564c0a?mod=mw_rss_topstories",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
+"id": "rss:3b7618ee39b390ab",
+"market": "가상자산",
+"source": "블록미디어",
+"time": "2026-12-04T12:31:57+00:00",
+"title": "메타플래닛, 연내 비트코인 10만개 목표 철회…’보유량 15% 매각’ 길 열었다",
+"summary": "[블록미디어 양원모 기자] 일본 상장사 메타플래닛이 연내 비트코인(BTC) 10만개 확보 목표를 공식 철회하고 보유량의 약 15%를 기준으로 일부 매각할 수 있도록 자본 배분 정책을 개정했다. 자금 조달 여건이 악화하자 외형 확대보다 재무 유연성 확보와 주주 가치 제고에 무게를 두는 모습이다. 4일(현지시각) 메타플래닛은 비트코인 일부 매각을 허용하는 내용을 골자로 자본 배분 정책을 개정했다고 밝혔다. 올해 말까지 [...]",
+"url": "https://www.blockmedia.co.kr/archives/1174452?utm_source=general&utm_medium=rss",
+"link": "",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "tg:CoinSchool_KR/29234",
+"market": "가상자산",
+"source": "코인스쿨",
+"time": "2026-12-04T12:31:08+00:00",
+"title": "💰#BTC 🚀🚀🚀 TP1 달성",
+"summary": "생각했던 것보다 시간이 조금 더 걸렸지만 예상했던 가격대까지 정확하게 도달한 이후 반등세가 나오고 있습니다 앞서 브리핑 드렸던 시나리오처럼 주말까지 강한 매도 압력 없이 상승 흐름을 이어가기를 기대하고 있습니다 다만 아직 하락 추세가 완전히 해소된 것은 아닙니다 롱 포지션 보유자분들은 구간별로 분할 익절을 진행하시고 비중 관리와 SL 관리는 철저하게 해두시길 바랍니다 수익은 확보하면서 남은 물량으로 추가 상승을 지켜보도록 하겠습니다 BTC LONG STUDY 수익축하합니아 #BTC",
+"url": "https://t.me/CoinSchool_KR/29234",
+"link": "",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "rss:4f5885714d903da6",
+"market": "IT·과학",
+"source": "전자신문",
+"time": "2026-12-04T12:29:21+00:00",
+"title": "주말 이틀간 12월 한달치 비 4배 쏟아진다…최고 120㎜ 넘는 '겨울비 폭탄'",
+"summary": "한반도에 겨울철 이례적인 집중호우가 예고됐다. 주말부터 다음 주 중반까지 저기압이 잇따라 한반도를 통과하면서 전국에 강하고 많은 비가 내릴 전망이다. 일부 지역에서는 이틀간 120㎜가 넘는 강수량이 예상되며, 강풍과 천둥·번개까지 동반할 가능성이 있다. 4일 기상청에 따르면 비는 5일 오전 전남과 광주, 제주에서 시작해 오전 중 수도권과 충청권, 전북, 경",
+"url": "https://www.etnews.com/20261204000342",
+"link": "",
+"base": "IT·과학",
+"breaking": false
+},
+{
 "id": "rss:8e143e5260e3f427",
 "market": "미국주식",
 "source": "MarketWatch",
@@ -523,14 +631,14 @@
 },
 {
 "id": "rss:7d3e24b101b60ded",
-"market": "정치",
-"source": "동아일보 정치",
+"market": "사회",
+"source": "동아일보 사회",
 "time": "2026-12-04T12:28:57+00:00",
 "title": "박관천 경호처 정책관 사직서 제출…“경호처 개혁 등 할 일 끝났다”",
 "summary": "박관천 대통령경호처 정책관이 4일 사직서를 제출했다.박 정책관은 이날 뉴스1과의 통화에서 “경호처 개혁 등 내가 할 일이 끝났다”며 “특별한 이유가 있는 건 아니다”라고 사의 배경을 밝혔다.이어 정부 출범 이후 1년 6개월 넘게 일한 만큼 휴식이 필요하다고 덧붙였다.경찰 출신인 박 정책관은 박근혜 정부 당시 청와대 공직기강비서관실 행정관으로 근무하면서 비선",
 "url": "https://www.donga.com/news/Politics/article/all/20261204/135147090/1",
 "link": "",
-"base": "정치",
+"base": "사회",
 "breaking": false
 },
 {
@@ -538,8 +646,8 @@
 "market": "가상자산",
 "source": "코인스쿨",
 "time": "2026-12-04T12:28:42+00:00",
-"title": "🚨 비트코인 급등 +2.3%",
-"summary": "21:28 속보 51,003 → 52,197 1시간 +2.3% 4시간 +4.1% 💥 청산 $5.5M (숏 88%) 📰 소식 ▸ 기술 대패와 미국 달러 랠리 속에서 금은 미국 비농업 고용을… ▸ 미국 머니마켓 펀드 유입, 연준 금리인상 기대로 6년 반 만… 📍 저항 55,127 지지 50,819 👀 50,819 밀리면 힘 빠지는 신호 정보 제공용, 투자 권유 아님 #급변해설",
+"title": "🚨 비트코인 급등 +2.0%",
+"summary": "21:28부터, 21:39 기준 51,003 → 52,026 1시간 +1.7% 4시간 +2.1% 💥 청산 $7.5M (숏 90%) 📰 소식 ▸ 기술 대패와 미국 달러 랠리 속에서 금은 미국 비농업 고용을… ▸ 미국 머니마켓 펀드 유입, 연준 금리인상 기대로 6년 반 만… 📍 저항 55,127 지지 50,819 👀 50,819 밀리면 힘 빠지는 신호 10분마다 갱신 중 정보 제공용, 투자 권유 아님 #급변해설",
 "url": "https://t.me/CoinSchool_KR/29233",
 "link": "",
 "base": "가상자산",
@@ -567,6 +675,18 @@
 "url": "https://decrypt.co/384545/metaplanet-could-sell-15-of-its-bitcoin-ditches-100000-btc-target",
 "link": "",
 "base": "가상자산",
+"breaking": false
+},
+{
+"id": "rss:352fd41efbaeceb7",
+"market": "국내주식",
+"source": "이데일리 증권",
+"time": "2026-12-04T12:23:51+00:00",
+"title": "[美특징주]유아이패스, 가이던스 실망에 개장전 9% ‘뚝’",
+"summary": "[美특징주]유아이패스, 가이던스 실망에 개장전 9% ‘뚝’ 이데일리",
+"url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNV25ZNWhUMExMODdCQUU5SmkwdmNfZTd3eDFFUUxBeHVWOFU1WTdCb1FmVXZpbUhvazhTWUFGNV81NDRfbENVSGItdU9IR045Vm5IMWpTcV9BeFNwUHRwTWEyRlpJWWFhZGJpNXVUUkJJRmJLZWg3dm9QbzJjS2FlYQ?oc=5",
+"link": "",
+"base": "국내주식",
 "breaking": false
 },
 {
@@ -786,18 +906,6 @@
 "breaking": false
 },
 {
-"id": "rss:fc51c27d68547601",
-"market": "미국주식",
-"source": "MarketWatch",
-"time": "2026-12-04T12:10:00+00:00",
-"title": "Jensen Huang was in the hot seat. Why a strong jobs report could make Wall Street sweat.",
-"summary": "Get ready for the jobs report as another blow may have landed on the AI trade.",
-"url": "https://www.marketwatch.com/story/jensen-huang-was-in-the-hot-seat-why-a-strong-jobs-report-could-make-wall-street-sweat-61564c0a?mod=mw_rss_topstories",
-"link": "",
-"base": "미국주식",
-"breaking": false
-},
-{
 "id": "rss:0c41a2ac5e40db5b",
 "market": "미국주식",
 "source": "MarketWatch",
@@ -918,6 +1026,18 @@
 "breaking": false
 },
 {
+"id": "rss:d18258b8106ef95f",
+"market": "국내주식",
+"source": "전자신문",
+"time": "2026-12-04T12:03:40+00:00",
+"title": "6일 동안 꿈을 꾼건가, 깨고 보니 악몽…“아침에 팔 걸” 코스피 희망고문에 팔지도 못했다",
+"summary": "한국 증시가 단기 급등에 따른 차익실현과 인공지능(AI) 산업에 대한 투자심리 악화가 겹치면서 급락했다. 외국인 투자자들이 순매도로 돌아선 가운데 삼성전자와 SK하이닉스 등 반도체 대형주가 큰 폭으로 하락하면서 코스피와 코스닥 시장에 매도 사이드카가 잇따라 발동됐다. 4일 한국거래소에 따르면 코스피는 전 거래일보다 276.72포인트(5.01%) 하락한 5,241.55에 거래를 마쳤다. 지수는 1.83% 상승한 5,619.51로 출발해 장중 5,",
+"url": "https://www.etnews.com/20261204000340",
+"link": "",
+"base": "IT·과학",
+"breaking": false
+},
+{
 "id": "rss:68ecd50bdcfc83fd",
 "market": "미국주식",
 "source": "연합인포맥스 해외",
@@ -987,6 +1107,18 @@
 "url": "https://t.me/coinreadersofficial/162266",
 "link": "https://coinreaders.com/275954",
 "base": "가상자산",
+"breaking": false
+},
+{
+"id": "rss:8d55363298793baf",
+"market": "경제",
+"source": "YTN 경제",
+"time": "2026-12-04T11:57:00+00:00",
+"title": "[서울] 아이 돌보는데 공백 없도록...'심야 돌봄' 연중 운영",
+"summary": "[서울] 아이 돌보는데 공백 없도록...'심야 돌봄' 연중 운영 YTN",
+"url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE5wUnNmLThlUzc1aTludHpSMnVzWHE4SFpqZlVjcURadi05Z2Jua3QxamRUbzNGOE1ZQU01OGM4dFlMNGdMQ0R5ZjNSdVUxWmZJcklBcWlidTQ2b3hCNWc?oc=5",
+"link": "",
+"base": "경제",
 "breaking": false
 },
 {
@@ -1129,6 +1261,18 @@
 "title": "중국서 요거트 떠먹은 김정은…담긴 메시지는",
 "summary": "중국서 요거트 떠먹은 김정은…담긴 메시지는 SBS 뉴스",
 "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTFBLdmp3b3RCOUJtalF3Q2VfTnRQbGluV29JSkVUUVlJeW1OVUpKaktWVXRZU1dBMFF1bl82WlNXR3JOQ2p0d1NXSkNjeC1PY2JkZjQwTVcxbndDMFFkWlljdkY0TkF4YmtoS1HSAWZBVV95cUxOc3lnY0c1NncxT29hZDZtSlU2UkJCMWlSZVo3LTZvZ2ZyVm1qQVdUWGYzVlNyejVsYXZCb292MWRXaHc2TGVDOUo0WUNWdnBCRmpZMDhqSmpQQ1NhRThkbFFtZG5QMFE?oc=5",
+"link": "",
+"base": "경제",
+"breaking": false
+},
+{
+"id": "rss:fd1b1ed974b88c44",
+"market": "경제",
+"source": "SBS 경제",
+"time": "2026-12-04T11:50:23+00:00",
+"title": "중국서 요거트 떠먹은 김정은…담긴 메시지는",
+"summary": "중국서 요거트 떠먹은 김정은…담긴 메시지는 news.sbs.co.kr",
+"url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxPTlBmR0NvbmN5RXZ2Z0pKYkFMMVJFd0c2SUZDWlYwdDloRVdnTHFocGtRTFg3aGVOMkdvelE5TnlHb0hhWkR6dHRhNjY4RUF4SGxwOHI0MTM5RFlmcVJtZFV0LTVNQ0NNR0dpZWtGLUs3bDVQX096Y0lZSTh5MkFQbi03elMzZw?oc=5",
 "link": "",
 "base": "경제",
 "breaking": false
@@ -1606,7 +1750,7 @@
 "market": "사회",
 "source": "동아일보 사회",
 "time": "2026-12-04T11:23:00+00:00",
-"title": "법원장 전원 “사법 독립 침해 용인 못해”…조희대 탄핵 반대 목소리 확산",
+"title": "조희대, ‘법 앞에 평등’ 헌법 11조 적힌 넥타이 착용",
 "summary": "“재판을 이유로 사법의 독립을 위협하는 행위는 헌법질서 아래 결코 용인될 수 없음을 분명히 밝힌다.”전국 각급 법원장들은 4일 전국법원장회의에서 여권의 조희대 대법원장 탄핵 추진에 대해 “사법 독립이 침해되는 엄중한 상황에 대해 심각한 우려를 표한다”며 이같이 한목소리를 냈다. 특히 지난달 30일 진행된 전국법관대표회의 결과보다 한층 강한 어조로 “재판의 ",
 "url": "https://www.donga.com/news/Society/article/all/20261204/135145103/1",
 "link": "",
@@ -1950,6 +2094,18 @@
 "breaking": false
 },
 {
+"id": "rss:d97415606256eee9",
+"market": "경제",
+"source": "MBC 경제",
+"time": "2026-12-04T11:05:28+00:00",
+"title": "라디오뉴스",
+"summary": "라디오뉴스 MBC 뉴스",
+"url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE1hcnhLNFJ6QXVOQzdxdmx4aks1UUlVTDFyTnpvSXJURDZWTnJCYTJkU3hXajZ3bDJrVVdvZTg0ZTYyZDEtcG9lUVpoMXJjN3l4YVVUUThRbnA5X1RKRU41STRPSnJsTklFS2tFWk1aNkJqRUJJTnRv?oc=5",
+"link": "",
+"base": "경제",
+"breaking": false
+},
+{
 "id": "rss:83654b630d4bf79a",
 "market": "경제",
 "source": "서울신문 경제",
@@ -2094,6 +2250,18 @@
 "breaking": false
 },
 {
+"id": "rss:fddc5615273a3f1f",
+"market": "경제",
+"source": "한국경제 경제",
+"time": "2026-12-04T11:00:03+00:00",
+"title": "\"중국이 제일 무서워요\"…잘나가던 K반도체에 켜진 경고등 [분석+]",
+"summary": "\"중국이 제일 무서워요\"…잘나가던 K반도체에 켜진 경고등 [분석+] 한국경제",
+"url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5Lbm1paFptWWU3R3BIbDZyQmN3bHBWTkhJbGNOM21JdVRJVENzaEJhZkJUWFZGampZbklPdGgwdG90RC0teGJBV1ZiWTR3VmtLam4yUWxDTFlmQQ?oc=5",
+"link": "",
+"base": "경제",
+"breaking": false
+},
+{
 "id": "tg:coinreadersofficial/162264",
 "market": "미국주식",
 "source": "코인리더스",
@@ -2163,6 +2331,18 @@
 "url": "https://t.me/habit4117/89546",
 "link": "https://www.hankyung.com/article/2026120407687",
 "base": "국내주식",
+"breaking": false
+},
+{
+"id": "rss:38ebecae0afbcba1",
+"market": "미국주식",
+"source": "JTBC 경제",
+"time": "2026-12-04T10:55:39+00:00",
+"title": "‘엔비디아칩’ 중국산 위성, 이란군 손에…미군기지 겨눴나",
+"summary": "‘엔비디아칩’ 중국산 위성, 이란군 손에…미군기지 겨눴나 JTBC",
+"url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTFBkaHhLNzlzTmFSZF9RZWdQMERscHZ6ejcxUGF4T3BQMmhIZTA4UVlYWkJQb0xrdXhIYjVOQktkU1h6QW1QTkRhbXJfTndvYm8tYkE?oc=5",
+"link": "",
+"base": "경제",
 "breaking": false
 },
 {
@@ -2946,6 +3126,18 @@
 "breaking": false
 },
 {
+"id": "rss:1e2e989877332ef5",
+"market": "미국주식",
+"source": "로이터 마켓",
+"time": "2026-12-04T10:27:43+00:00",
+"title": "Venezuelan crude keeps flowing to Spain at record pace",
+"summary": "Venezuelan crude keeps flowing to Spain at record pace Reuters",
+"url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNcTZ5b28yQjlYcHAxT1VyUTlDTm82N1Zac2VWa1ViOEpFZzdxcnRPbXlGSUZkWUhGaFVfMlJNbm5ySHhxUjluTGRCZm1KbGkzcnJjbFJvcE1QdnpaWWNoZy1GS0wwYWpnaUotUXlfTVJYeHJUVENrRHlwVzAtdXloS0ZWaGtqdE4wZDFNT21HYmRCNVI1R1JVMDZmcS1Jbl9PSFE?oc=5",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
 "id": "rss:2ae6a8ef38e1717d",
 "market": "미국주식",
 "source": "로이터 마켓",
@@ -2984,13 +3176,13 @@
 {
 "id": "rss:8bb595bdcb176f76",
 "market": "가상자산",
-"source": "로이터 크립토",
+"source": "로이터 마켓",
 "time": "2026-12-04T10:26:59+00:00",
 "title": "Bitcoin slides towards $50,000 as AI threat to encryption sends investors into quantum-safe assets",
 "summary": "Bitcoin slides towards $50,000 as AI threat to encryption sends investors into quantum-safe assets Reuters",
 "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxPWEVabDRsbER2a3VzWDZEYldjZVRUYll4U2xLUEtGZFpSaEhXNVgzT0F1SHVINW5RcWxOVXpYOWY2ZFNsWWNjSmdDc0JBa1B0enh2YVZORE5oMlQxY3ZJdUhQRkF6dVZhazhha05PVDgwR0Nuck04VGhjUWthOXhUaTh2X0ZnTVRKMklFMmwwV19XYk1leExORWFuWGQ0TmJjVGpOYjlLRktidWwyNDBzajFDZl81dXNDbFFqcWpkR2owNTlVUnc?oc=5",
 "link": "",
-"base": "가상자산",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -3159,6 +3351,18 @@
 "url": "https://t.me/enjoymyhobby/98859",
 "link": "",
 "base": "가상자산",
+"breaking": false
+},
+{
+"id": "rss:e0caa10f123f45be",
+"market": "IT·과학",
+"source": "디지털타임스",
+"time": "2026-12-04T10:20:08+00:00",
+"title": "“IQ가 154? 163? 여의도 전청조”…한준호 학력·이력·IQ 논란, 韓 측 “기재 미흡”",
+"summary": "“IQ가 154? 163? 여의도 전청조”…한준호 학력·이력·IQ 논란, 韓 측 “기재 미흡” www.dt.co.kr",
+"url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE1OTldBLV85YmlKaXpyel9hN1V2VU9SSDduNEh1VTRmdnhwS2cwRFg0Zl9Nd2dnYThtSGRZUFVVVW1IWk9ucW1ORWt0Mm5wZw?oc=5",
+"link": "",
+"base": "IT·과학",
 "breaking": false
 },
 {
@@ -3637,6 +3841,18 @@
 "title": "OECD \"내년에 더 돈 풀면 경기 과열, 추가 긴축 불가피\"",
 "summary": "OECD \"내년에 더 돈 풀면 경기 과열, 추가 긴축 불가피\" 조선일보",
 "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPMFdqSk9jSy1JbmVUSldqNy1VV05HbDIyaFV4UFdxajRRY0JJM1dHNkNjLUxqLVRTa21rTHN4WFZqOGphQjFEQm8wYzZrazhBX2VqcldHblFVWElYOUxUZHVTVU9pUnFXTjhhRXFBUzZjYlQxYUplYzl4VkF5Y3lFQ21pVlF2eEdqb1d0dVB3?oc=5",
+"link": "",
+"base": "경제",
+"breaking": false
+},
+{
+"id": "rss:391b60bbbf83ad51",
+"market": "경제",
+"source": "조선일보 경제",
+"time": "2026-12-04T10:03:37+00:00",
+"title": "잠재성장률 2.3→2.4%…‘반도체 효과’에 2000년대 첫 반등",
+"summary": "잠재성장률 2.3→2.4%…‘반도체 효과’에 2000년대 첫 반등 조선일보",
+"url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxOTzJTQXE0VmhZSjZDYXc2eGJJd2JQdXJpTGpqZjVValRNVG5rekhVTXFuUnBHc2ZrQ0N0NGpuOXpGLU9aS3RGQ284QmpieGZ3ckRkNHVYNXRyN3JJbC0tVTh4MFQzMmRfcVR3bE8zdUpDajNMTlJUS0dXSWtRdWExejdiSmw3QWxIbWpvbkln?oc=5",
 "link": "",
 "base": "경제",
 "breaking": false
@@ -4410,6 +4626,18 @@
 "breaking": false
 },
 {
+"id": "rss:193f6ca939237362",
+"market": "경제",
+"source": "JTBC 경제",
+"time": "2026-12-04T09:48:00+00:00",
+"title": "‘계엄하려고 무인기’ 윤석열 항소심 징역 23년…‘7년 감형’ 왜?",
+"summary": "‘계엄하려고 무인기’ 윤석열 항소심 징역 23년…‘7년 감형’ 왜? JTBC",
+"url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE51emYxYnU1VzItaDBIdXR5eHdDZ0duMTBuR3puSTJpZm40MkZidDJkVWlkOGlYQnBONVk0NEpFc08xUjQ0bW1TdmRibjNTcTZTaEhSbA?oc=5",
+"link": "",
+"base": "경제",
+"breaking": false
+},
+{
 "id": "tg:honeylifetip/10419",
 "market": "국내주식",
 "source": "Trends & Tips",
@@ -4794,6 +5022,18 @@
 "breaking": false
 },
 {
+"id": "rss:5cdf6353e4613202",
+"market": "경제",
+"source": "국민일보 경제",
+"time": "2026-12-04T09:35:13+00:00",
+"title": "홍콩 민주화운동 상징 조슈아 웡, 징역 10년에 불복 항소",
+"summary": "홍콩 민주화운동 상징 조슈아 웡, 징역 10년에 불복 항소 국민일보",
+"url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFBxUXJzTUZ2R0hwZFdyVzBVUWItaGYxdlJqOEJRcThlR1V4X1dBOXhETW5pTHU4ZjNsLTFnM2xKaFNiZjRSTUYwTkFCT0xWSGRYWkFsOV9MeWo?oc=5",
+"link": "",
+"base": "경제",
+"breaking": false
+},
+{
 "id": "rss:0bd043f4143916a3",
 "market": "사회",
 "source": "동아일보 사회",
@@ -5094,6 +5334,18 @@
 "breaking": false
 },
 {
+"id": "rss:53c594e1075cc24a",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-04T09:27:56+00:00",
+"title": "Xi Jinping",
+"summary": "Xi Jinping AP News",
+"url": "https://news.google.com/rss/articles/CBMiSEFVX3lxTE9DS0lFMF84d0hDeko4UVVkbndGQVhTT1RaX3V3TkNYX0ZtZzg2MlVwV2FNQ1ktdTcxekhERXM2ZHF2RUZMU0lWbg?oc=5",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
 "id": "rss:547f9a2a42c34467",
 "market": "정치",
 "source": "연합뉴스 북한",
@@ -5139,6 +5391,18 @@
 "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFBNUXJ3NFFCMjBsYUYtUFlQS3VwQzRNclRjc09Yd3RIWFV3cFBPaUVqdnZWck9JcTlGbFBGOFhXclZCWVJhV2FNR1FKN0JIdWkwMXpJLXd3?oc=5",
 "link": "",
 "base": "국내주식",
+"breaking": false
+},
+{
+"id": "rss:aa55a873649221fd",
+"market": "경제",
+"source": "국민일보 경제",
+"time": "2026-12-04T09:26:30+00:00",
+"title": "러시아 핵무기 산실 사로프서 화재⋯‘중대 사고’로 5명 사망",
+"summary": "러시아 핵무기 산실 사로프서 화재⋯‘중대 사고’로 5명 사망 국민일보",
+"url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE9kS3E0a25ma0w0bm1pUlJwaVRpNlFVanJxSWhabWRIZkd1WEFLemJseDhtTkxKdHNTM3NPeFJpSHZoaG1Cdm5SRzRpTE1WMnVrWEliVlB0c1I?oc=5",
+"link": "",
+"base": "경제",
 "breaking": false
 },
 {
@@ -5694,6 +5958,18 @@
 "breaking": false
 },
 {
+"id": "rss:44fde1870bf6f9cc",
+"market": "국내주식",
+"source": "헤럴드경제 증권",
+"time": "2026-12-04T09:05:21+00:00",
+"title": "[속보] 세종시 중학교 흉기 살인 피의자는 35세 김건학",
+"summary": "[속보] 세종시 중학교 흉기 살인 피의자는 35세 김건학 헤럴드경제",
+"url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE9NTUJ0ZDhrY0xjSGdjLWhvZHdiUFBjOFRfcElEZDNoQmYxYmFOamt3WDJ3ckNuWXgtZktoTUJpNXg5bkE4aG1DeGFtY092RTBwbTU5T2M1MA?oc=5",
+"link": "",
+"base": "국내주식",
+"breaking": true
+},
+{
 "id": "rss:24e3ae38cfbe69f5",
 "market": "경제",
 "source": "중앙일보 경제",
@@ -5775,6 +6051,18 @@
 "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4448021",
 "link": "",
 "base": "국내주식",
+"breaking": false
+},
+{
+"id": "rss:58426bf592ee6b42",
+"market": "경제",
+"source": "국민일보 경제",
+"time": "2026-12-04T09:02:48+00:00",
+"title": "세종 중학교 흉기난동 피의자 신상공개⋯35세 김건학",
+"summary": "세종 중학교 흉기난동 피의자 신상공개⋯35세 김건학 국민일보",
+"url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFBnMHFhdWVnQ210RmZwcVppWk1JcXFxV3pmb3VjYUxJNlc4RHh5d1hTaTIzdWl4dExDUVVheTlvSDdLaG9DYk1VNGZRMjJTOWF4c3Q1c3lrelg?oc=5",
+"link": "",
+"base": "경제",
 "breaking": false
 },
 {
@@ -6121,6 +6409,18 @@
 "title": "[사설]고등교육 재정 늘어도 강사 처우는 제자리, 지원금 연계해 개선해야",
 "summary": "[사설]고등교육 재정 늘어도 강사 처우는 제자리, 지원금 연계해 개선해야 경향신문",
 "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQUnVPMmw2RFBnOWZ5Z0xaZzkxeDllNTRvSHFEY0dVc3BCRjZiY3dxeWNDTk5ENWhqSms3YmRqSHdLMFhacnpkVkhrY3hVWFNaTzBJQTl0VlRtV3I0eDVTQVJCN2Z3aDd5amd3bVR1eTBlTDllcnhadFBMTjNCdkx1bFdiM3U3Zlp1X1dTQjlzUFo2UFVYOGNJT3hQVU9wb3k4Zm1KLU9NRm1Jd9IBX0FVX3lxTFBETnY2anZtOWlTcjFvc3FxWFFNbTZTMmpkamFNNWRGdzhfdFRCb0hRbGpmTU1Kb1FGUWoyZFJBRlNBUDVicy1rU0Z4RG50dkZqaFIyajV3bTFIQWNld2Fv?oc=5",
+"link": "",
+"base": "경제",
+"breaking": false
+},
+{
+"id": "rss:d1eeb5319562de53",
+"market": "경제",
+"source": "경향신문 경제",
+"time": "2026-12-04T09:00:00+00:00",
+"title": "[사설]고등교육 재정 늘어도 강사 처우는 제자리, 지원금 연계해 개선해야",
+"summary": "[사설]고등교육 재정 늘어도 강사 처우는 제자리, 지원금 연계해 개선해야 경향신문",
+"url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE4zUzZDMWg2RlVBVzI2WFVLSER4ZTZvZXlOTDJ1TU1kNWhCeWxKZ1F6MXhCQ214WmpMYldWT1JOaDBsVk85a0ExV0dsbjlCRGJWcHdhTVN5VkxoZ9IBX0FVX3lxTFBETnY2anZtOWlTcjFvc3FxWFFNbTZTMmpkamFNNWRGdzhfdFRCb0hRbGpmTU1Kb1FGUWoyZFJBRlNBUDVicy1rU0Z4RG50dkZqaFIyajV3bTFIQWNld2Fv?oc=5",
 "link": "",
 "base": "경제",
 "breaking": false
@@ -8118,6 +8418,18 @@
 "breaking": false
 },
 {
+"id": "rss:6c7f5163085129c5",
+"market": "부동산",
+"source": "한국경제 경제",
+"time": "2026-12-04T08:19:58+00:00",
+"title": "\"소득명세서 뽑아오세요\"…강남 아파트 사려다 벌어진 일",
+"summary": "\"소득명세서 뽑아오세요\"…강남 아파트 사려다 벌어진 일 한국경제",
+"url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFBObzcwTWFaQlRUcXU4X2NXTmJTUzRoSWV4V3ZDcUlKR2N5ejBEV0JOUXB4SkhWUEVxY0JWTDJleXg1dkRaZFNuc2N6QmlsSGxZRmo5VUJqMWd0Zw?oc=5",
+"link": "",
+"base": "경제",
+"breaking": false
+},
+{
 "id": "rss:92126eff877c84b1",
 "market": "사회",
 "source": "연합뉴스 사회",
@@ -8598,6 +8910,18 @@
 "breaking": false
 },
 {
+"id": "rss:a94b7fc8903f5ccf",
+"market": "경제",
+"source": "국민일보 경제",
+"time": "2026-12-04T08:06:05+00:00",
+"title": "딴세상 얘기… ‘재산 1조3000억’ 韓, 1년새 68% 급증",
+"summary": "딴세상 얘기… ‘재산 1조3000억’ 韓, 1년새 68% 급증 국민일보",
+"url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE1TS2lsZkZXWUZQQ0p5ejZZdUFIakhoZktEeDRmci1xTllaLXdhNmV5WGc3eGVnV1lwcnExeGtxQ09ZTXg4U0pNYTR5czN5TnQzcmZfUGp3T0s?oc=5",
+"link": "",
+"base": "경제",
+"breaking": false
+},
+{
 "id": "rss:784c8ccc38799b68",
 "market": "사회",
 "source": "동아일보 사회",
@@ -8611,14 +8935,14 @@
 },
 {
 "id": "rss:6ed1ed5e933290f8",
-"market": "경제",
-"source": "한국경제 경제",
+"market": "미국주식",
+"source": "한국경제 해외증시",
 "time": "2026-12-04T08:05:34+00:00",
 "title": "日키옥시아 18조원대 자사주 매입…美증시 상장 서류 제출",
 "summary": "日키옥시아 18조원대 자사주 매입…美증시 상장 서류 제출 한국경제",
 "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9paENFZkFTMTR6S1dVVmVkV2YyNzhvd1JlSW5CclhBemhPWnRtLUVOMUprZXk3SnV0eWh6bWhDVndIRWhLaXFVWUN4MHltTUtocGRoZ0N4THY3UQ?oc=5",
 "link": "",
-"base": "경제",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -9207,6 +9531,18 @@
 "url": "https://www.yna.co.kr/view/AKR20261204135800005",
 "link": "",
 "base": "문화·생활",
+"breaking": false
+},
+{
+"id": "rss:84aded5f3a4ab8f9",
+"market": "미국주식",
+"source": "로이터 마켓",
+"time": "2026-12-04T07:56:48+00:00",
+"title": "UK energy watchdog approves long-duration renewable power storage projects",
+"summary": "UK energy watchdog approves long-duration renewable power storage projects Reuters",
+"url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxQdFhtc0ExdEhhWXJEdHo5eU5qOHBqczc5bzJDbU1zVVFHTlRsNEl2VS10cGlaZXJ4bXljUzR3MlV4QkQ4VUt1YkRVZWszaGRab1d2b2Z2b0pLSlFpVHFCTW0zRE1tSFRDY3F2bjhpWm9zeTRtMWZvVWtvQ2puRlpGdTJVNTY1Y3RtZXZXYmxfZmp3RGVkN19OYU0tcWQ5Y0I4aHVGTVlTOUFoOVVIXy1fWWdWMkZmd29YcEFObnFpSlhjeWp3?oc=5",
+"link": "",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -14734,8 +15070,8 @@
 "market": "국내주식",
 "source": "이데일리 증권",
 "time": "2026-12-04T06:33:19+00:00",
-"title": "[속보]코스피, 5.01% 내린 5241.55…코스닥은 711.39",
-"summary": "[속보]코스피, 5.01% 내린 5241.55…코스닥은 711.39 이데일리",
+"title": "[속보]'오픈AI 쇼크' 코스피·코스닥 동반 폭락…외국인도 다시 '팔자'",
+"summary": "[속보]'오픈AI 쇼크' 코스피·코스닥 동반 폭락…외국인도 다시 '팔자' 이데일리",
 "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxOa25xRkJCdllxOGFmbC1wRTlqd0hiYnRKcUNlR0tGaWVHOXJ1Qy1ISm9uQXFlQ2huSVBxdTVuVWFUbTZmRDlmTGdZVnpPUmFldTJURFVIZG8zWHBaaHAtVEplVXA4SFlwX1F4a1N2V2dhQ19FVGxDemQ5OElTcWx1dw?oc=5",
 "link": "",
 "base": "국내주식",
@@ -17156,13 +17492,13 @@
 {
 "id": "rss:323ab9c3e430c7c6",
 "market": "가상자산",
-"source": "로이터 크립토",
+"source": "로이터 마켓",
 "time": "2026-12-04T05:56:37+00:00",
 "title": "Morning Bid: From AI jitters to crypto nerves",
 "summary": "Morning Bid: From AI jitters to crypto nerves Reuters",
 "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxQWFN6SlRlZ2xnd2ZNMWtTdUFMVzIweWI5Rk9yakdpMXhpZ1ptNlRaME9NZXVQWF9qbk5KWlEtcWpqLWZ6QkxGZmVwNWQzQ2RQdFNwX1BUVUEwX1pNb1dkbmlYZVY2LUl4ZU82LXZDaE9uQ2VGSi1yQXdEZnFfQ0RLcXpZYw?oc=5",
 "link": "",
-"base": "가상자산",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -18018,6 +18354,18 @@
 "breaking": false
 },
 {
+"id": "rss:de3a5d68f16325c6",
+"market": "경제",
+"source": "국민일보 경제",
+"time": "2026-12-04T05:44:18+00:00",
+"title": "양천구 숙원 ‘신정차량기지 이전·2호선 김포 연장’ 국가철도망 계획 반영",
+"summary": "양천구 숙원 ‘신정차량기지 이전·2호선 김포 연장’ 국가철도망 계획 반영 국민일보",
+"url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE1vSmNhLXZVUEZoMGcwWnhVTnl3VmV2QXU0UXVPX3VPblNLUXlWZzgxbzdnZUNjZUhsd2tiNHpUNXZKT1BITmEwQjdVRUdRVjRFNFFOWFU5WUE?oc=5",
+"link": "",
+"base": "경제",
+"breaking": false
+},
+{
 "id": "rss:49337ac12dd62bce",
 "market": "국내주식",
 "source": "연합뉴스 마켓",
@@ -18391,14 +18739,14 @@
 },
 {
 "id": "rss:38768d2705114f92",
-"market": "사회",
-"source": "동아일보 사회",
+"market": "경제",
+"source": "동아일보 경제",
 "time": "2026-12-04T05:37:00+00:00",
 "title": "윤호중 “추미애, 재정위기 과장”…유시민엔 “진보지성 몰락”",
 "summary": "윤호중 행정안전부 장관이 추미애 경기도지사의 ‘경기도 재정 위기론’에 대해 “위기를 과장해 유감”이라고 밝혔다. 정부와 여당을 연일 비판하는 유시민 작가를 두고는 “지성의 몰락을 보는 것 같아 안타깝다”고 했다.윤 장관은 3일 정부서울청사에서 열린 출입기자단 간담회에서 추 지사가 2일 행안부를 향해 ‘경기도의 재정난을 제대로 반영하지 못한 직무 유기’라고 ",
 "url": "https://www.donga.com/news/Society/article/all/20261204/135143634/1",
 "link": "",
-"base": "사회",
+"base": "경제",
 "breaking": false
 },
 {
@@ -18523,14 +18871,14 @@
 },
 {
 "id": "rss:bd31563f90ff06a4",
-"market": "사회",
-"source": "동아일보 사회",
+"market": "정치",
+"source": "동아일보 정치",
 "time": "2026-12-04T05:34:00+00:00",
 "title": "조희대 “법원 중심 잃으면, 국민 기본권도 보장받기 어려워”",
 "summary": "조희대 대법원장이 4일 “우리 법원은 어떠한 시련 속에서도 흔들림 없이 본연의 사명을 다해야 한다”고 밝혔다. 범여권이 탄핵소추 추진을 공식화한 이후 조 대법원장이 입장을 공개적으로 밝힌 것은 처음이다. 다만 ‘탄핵’을 직접 언급하지는 않았다.조 대법원장은 이날 오후 2시 서울 서초구 대법원 청사에서 열린 전국법원장회의 정기회의 인사말에서 “국민의 권리를 ",
 "url": "https://www.donga.com/news/Politics/article/all/20261204/135143863/2",
 "link": "",
-"base": "사회",
+"base": "정치",
 "breaking": false
 },
 {
@@ -23970,6 +24318,18 @@
 "breaking": false
 },
 {
+"id": "rss:6802949838d33309",
+"market": "경제",
+"source": "경향신문 경제",
+"time": "2026-12-04T03:27:00+00:00",
+"title": "청년 민심 달래기 나선 여당 “65세 정년연장 법안, 확정 아냐···청년 입장 들어야”",
+"summary": "청년 민심 달래기 나선 여당 “65세 정년연장 법안, 확정 아냐···청년 입장 들어야” 경향신문",
+"url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5SVDRYSDBhQVFuMUZPbFR4bm1iT3YtbURaOGFpcV9ESmM0d0FCM3lXYWpBLUtWWTFCWGRNaUxqVWhreU15S19meUFkbDNvOG1FTlYxQzl0RjZxd9IBX0FVX3lxTFAxSzhVODktMHUyUm00SEQ3MllmMVNkRG9IVWdrSG52dEtGTWJXMll5ZmdIeEQwTFBSVy1raTBvWmlXOVY4VVg1eWVBOHVyd0ExX1JjZXBfZUtPbC1ZYndV?oc=5",
+"link": "",
+"base": "경제",
+"breaking": false
+},
+{
 "id": "rss:2b2024355adf5b35",
 "market": "가상자산",
 "source": "연합뉴스 마켓",
@@ -24186,6 +24546,18 @@
 "breaking": false
 },
 {
+"id": "rss:42fc5a74fef1374f",
+"market": "경제",
+"source": "국민일보 경제",
+"time": "2026-12-04T03:16:34+00:00",
+"title": "울산~가덕도 신공항 60분 도착 광역철도 추진",
+"summary": "울산~가덕도 신공항 60분 도착 광역철도 추진 국민일보",
+"url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFBtQjdORDdwUG5HaU1KSDZ3OE5PWGozczBFOHRPWTBlUnhxN3hNaXRGaGtlQ0RoZnl2aVd6Q01wQnJTcXg0bVBScW12Z3VINzlpd3lDVGV4M08?oc=5",
+"link": "",
+"base": "경제",
+"breaking": false
+},
+{
 "id": "rss:289427960721b0cf",
 "market": "IT·과학",
 "source": "전자신문",
@@ -24351,6 +24723,18 @@
 "url": "https://t.me/coinnesskr/240436",
 "link": "https://coinness.com/news/1177951",
 "base": "가상자산",
+"breaking": false
+},
+{
+"id": "rss:b724c713dcc885a5",
+"market": "경제",
+"source": "MBC 경제",
+"time": "2026-12-04T03:12:27+00:00",
+"title": "김정은, 첫 국빈방중 마무리‥\"중국 발전상 체감\"",
+"summary": "김정은, 첫 국빈방중 마무리‥\"중국 발전상 체감\" MBC 뉴스",
+"url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE9LSW04cGRsNVRfd0Utb3NsLURuQ3BmMzlqLXN6ZHI2aEllWF9GV01WN1JibEczSXRJSVBpT1lLbXFnT3lvQTMtdFN4WnZQbFlxX3dKeHE0YlJQOV8xV0dmUGlLcHFsaFZmak4yTldPM1JOTnRPMjRFUdIBeEFVX3lxTE5JRTBwM2IydjJSVnFlUDdteWUzbW9aZUZDdDRJOWx5blZfcE5wNHZ4dWEyelkxRVd2ZVplU3l5OWhleUpxekg3UmRoYUdJOU1zN1phN002aUpPLXBiTVhEZFpjSTFBNUhSOUhhZjN6REJ5QXJMUml0Zg?oc=5",
+"link": "",
+"base": "경제",
 "breaking": false
 },
 {
@@ -25645,6 +26029,18 @@
 "title": "젠슨 황 “올해 초까지 내연 관계…사랑한 사이 아냐”",
 "summary": "젠슨 황 “올해 초까지 내연 관계…사랑한 사이 아냐” 채널A",
 "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTFBUVVA5YTBCQjZOc3BIc3huUDAxZFk0MExRZXUyWW5QWDVJTk1tT25XTlhYMDhRWXFrS2xyVEczdlBBdDFxaEVCZ0k0R0l4OEFZdzB5N1ZhQjEzTnRManctWHltMNIBY0FVX3lxTFBUVVA5YTBCQjZOc3BIc3huUDAxZFk0MExRZXUyWW5QWDVJTk1tT25XTlhYMDhRWXFrS2xyVEczdlBBdDFxaEVCZ0k0R0l4OEFZdzB5N1ZhQjEzTnRManctWHltMA?oc=5",
+"link": "",
+"base": "경제",
+"breaking": false
+},
+{
+"id": "rss:e180df96f310ad10",
+"market": "경제",
+"source": "채널A 경제",
+"time": "2026-12-04T02:52:00+00:00",
+"title": "젠슨 황 “올해 초까지 내연 관계…사랑한 사이 아냐”",
+"summary": "젠슨 황 “올해 초까지 내연 관계…사랑한 사이 아냐” 채널A",
+"url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE9xZktPRmpKMGxDYl9xX0NrbkszX3NSRlFsS1RIWlIwLVBhaEdDeUdEcktkdUpXR1JUeUczYk5sM2tyZDk5SkpSTU5teVd0WlI3TnBjLWdCaXZWU0JZU0HSAWNBVV95cUxQVFVQOWEwQkI2TnNwSHN4blAwMWRZNDBMUWV1MlluUFg1SU5NbU9uV05YWDA4UVlxa0tsclRHM3ZQQXQxcWhFQmdJNEdJeDhBWXcweTdWYUIxM050TGp3LVh5bTA?oc=5",
 "link": "",
 "base": "경제",
 "breaking": false
@@ -28443,6 +28839,18 @@
 "url": "https://www.blockmedia.co.kr/archives/1174373?utm_source=general&utm_medium=rss",
 "link": "",
 "base": "가상자산",
+"breaking": false
+},
+{
+"id": "rss:edf64880130b2156",
+"market": "경제",
+"source": "국민일보 경제",
+"time": "2026-12-04T02:11:11+00:00",
+"title": "野 “대한민국이 성남민국으로” “잘못된 인사에 눈감아”",
+"summary": "野 “대한민국이 성남민국으로” “잘못된 인사에 눈감아” 국민일보",
+"url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE93d3NRbmFCYmRDa0NraTBwRWNOb1d2b29lOVMxTnlkV3VqTEhITHF3SWZlZmQ2Y1VsMHhxYnpidUhWVmdmS0pOcEFwM2JEUU5FVVNNQ1NVazQ?oc=5",
+"link": "",
+"base": "경제",
 "breaking": false
 },
 {
@@ -36090,6 +36498,18 @@
 "breaking": false
 },
 {
+"id": "rss:b57b1e4b9419825a",
+"market": "경제",
+"source": "MBC 경제",
+"time": "2026-12-04T00:36:53+00:00",
+"title": "국빈 방중 마치고 새벽 귀국‥\"중국 발전상 체감\"",
+"summary": "국빈 방중 마치고 새벽 귀국‥\"중국 발전상 체감\" MBC 뉴스",
+"url": "https://news.google.com/rss/articles/CBMid0FVX3lxTFBNSXlXcmRTZ1NycjlFN2NkeFg3d1VhY01JWDJLanhwaWU3bDRtMHpuQ3l3UmxURjMtNHZWYlZ2ZjlPNklzT3d3Z3BHVkd6c19GdFR4YVJDd3JBMkYtTnhHaFlCZ1lweGo5NjlHd2VNejh4RlFRTHZZ0gF3QVVfeXFMTThtOElPWTRYOHpaZnphTTNRUE93Y3JSZ3hTYzJXRGtKcDh6Ykx1cTNXUWFYemJORVl6VU1TeFN6bjg1Ql9OUXptZ0J4dm14b0lOSC1iM0Q0TDBHeThoZ2VzOFFUcUE2VVE4ZlFBSlFaODNEbllkWkk?oc=5",
+"link": "",
+"base": "경제",
+"breaking": false
+},
+{
 "id": "rss:7e40416d75e217fb",
 "market": "문화·생활",
 "source": "연합뉴스 건강",
@@ -36133,6 +36553,18 @@
 "title": "입사도 안 했는데 출산휴가 급여 수령...30대女 ＇집유＇",
 "summary": "입사도 안 했는데 출산휴가 급여 수령...30대女 ＇집유＇ 한국경제TV",
 "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE5TTGFObGVwMXptWVZ2MFNHRktVWTE5c0Q5M3oyVUxQdFVmQnUzUWtWQnl5Z2VmS1Z3MWJpZGxmb2hTczZsOWp0WmN1N3NLWVRQak1meHVKSkFjNk11ZFpTQWRyWlVzRTFzYWo1bUwtemNRZnJNZHVF?oc=5",
+"link": "",
+"base": "국내주식",
+"breaking": false
+},
+{
+"id": "rss:a4e428cb05b44620",
+"market": "국내주식",
+"source": "조선비즈 증권",
+"time": "2026-12-04T00:36:00+00:00",
+"title": "[특징주] 코오롱티슈진, 美 임상 3상 결과 발표 앞두고 7%대 급락",
+"summary": "[특징주] 코오롱티슈진, 美 임상 3상 결과 발표 앞두고 7%대 급락 Chosunbiz",
+"url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPa2J3SE1CcDNwN1ZfdEtKanR0bGVaX29mclBZbDhSNDlMVjlCaDdKMUNDaGNVMjZoN3didjBsV1JvNWtlYVlFaE5pYlFWWlRRRVBZLTR5ZmUyY2lDVUVEWDZxc0hoTkgxZVhDMXBoZFA3MV9WZXJQazJtdmR0YjNNdEJORy1qbzFG0gGcAUFVX3lxTFByak03aTFvYTJqMEpVWW5WVDRTYnhDZ0ZWcFNHMGdRWXJRWmU1M0pNYUxSX1R2S2prY25OM3NhMFd1RVp4STVHbXZmTm5MVlhseEFmZnEwQS1QVkpXWFJOVHBfcnBMRERLN1loYm5FbFhDQ3BXaUxZa3hnN0N0ZGRfT1lQUDF3R3FfOE9LT002OEtNc1pwZUYyYWZRMA?oc=5",
 "link": "",
 "base": "국내주식",
 "breaking": false
@@ -38502,6 +38934,18 @@
 "breaking": false
 },
 {
+"id": "rss:8c93a58e6ba715c5",
+"market": "경제",
+"source": "서울신문 경제",
+"time": "2026-12-04T00:03:23+00:00",
+"title": "한-중, 식품 안전 협력 대응에 손잡아",
+"summary": "한-중, 식품 안전 협력 대응에 손잡아 서울Pn",
+"url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTFAxWHg4d3o5YWdJODN0YVlqTG9ET0lfMk5VakMxYmg0bTg0U1FpMHZES3lRek1CSERTOUhacC1xX1ZuX1lvRzZPdjRWd0pYQ191NnpiSGVQX0YyRlNKTV85ZXFB?oc=5",
+"link": "",
+"base": "경제",
+"breaking": false
+},
+{
 "id": "rss:b0fbb5fade57bd4a",
 "market": "경제",
 "source": "연합뉴스 산업",
@@ -38523,6 +38967,18 @@
 "url": "https://www.yna.co.kr/view/AKR20261204031600008",
 "link": "",
 "base": "국내주식",
+"breaking": false
+},
+{
+"id": "rss:9dc845e87cc48163",
+"market": "경제",
+"source": "서울신문 경제",
+"time": "2026-12-04T00:02:41+00:00",
+"title": "장애인스포츠의 공정한 경쟁 기반, 스포츠등급분류 체계 강화한다",
+"summary": "장애인스포츠의 공정한 경쟁 기반, 스포츠등급분류 체계 강화한다 서울Pn",
+"url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTFB0XzZmdHZWWWRxbDBkTHdFVW56Tjg3QnE1RW9BQWdCZnEzZlR3QUR3MTJ3QWhYOWgtNjVWeDNJZEl4MkpOaURrdEdmbTVidG9ha0RjRktPeVhZOEFCTm83UFFR?oc=5",
+"link": "",
+"base": "경제",
 "breaking": false
 },
 {
@@ -39642,42 +40098,6 @@
 "breaking": false
 },
 {
-"id": "rss:4e00e934049c89c6",
-"market": "경제",
-"source": "연합뉴스 산업",
-"time": "2026-12-03T23:47:03+00:00",
-"title": "SK해운, 'K-LNG'로 새 출발…\"글로벌 3위권 LNG 선사 도약\"",
-"summary": "(서울=연합뉴스) 김윤구 기자 = SK해운이 'K-LNG'로 사명을 변경하고 액화천연가스(LNG)와 액화석유가스(LPG) 수송 전문 선사로 새 ...",
-"url": "https://www.yna.co.kr/view/AKR20261204030300003",
-"link": "",
-"base": "경제",
-"breaking": false
-},
-{
-"id": "rss:68bdb9f6c10305d1",
-"market": "사회",
-"source": "연합뉴스 사회",
-"time": "2026-12-03T23:46:34+00:00",
-"title": "교육부, 전국 부교육감과 긴급회의…학교안전강화 방안 모색",
-"summary": "(서울=연합뉴스) 노재현 기자 = 최은옥 교육부 장관 직무대행은 4일 오후 정부세종청사에서 16개 시도교육청 부교육감과 '학교 안전 강화를 위한...",
-"url": "https://www.yna.co.kr/view/AKR20261204029000530",
-"link": "",
-"base": "사회",
-"breaking": false
-},
-{
-"id": "rss:399ec7f71e7cdf44",
-"market": "국제",
-"source": "연합뉴스 국제",
-"time": "2026-12-03T23:46:30+00:00",
-"title": "시리아 내전때 사린가스 공격 관여한 아사드 최측근 佛 법정에",
-"summary": "(서울=연합뉴스) 이신영 기자 = 2013년 시리아에서 발생한 화학무기 공격에 연루된 전직 장성이 프랑스 법정에 서게 됐다.",
-"url": "https://www.yna.co.kr/view/AKR20261204025300009",
-"link": "",
-"base": "국제",
-"breaking": false
-},
-{
 "id": "rss:a267ff2e063f1909",
 "market": "가상자산",
 "source": "조선비즈 증권",
@@ -39690,18 +40110,6 @@
 "breaking": false
 },
 {
-"id": "rss:11bfed5a1e17ed40",
-"market": "경제",
-"source": "YTN 경제",
-"time": "2026-12-03T23:46:00+00:00",
-"title": "불성실 '운임총액 안내' 외국 항공사 15곳 과태료",
-"summary": "불성실 '운임총액 안내' 외국 항공사 15곳 과태료 YTN",
-"url": "https://news.google.com/rss/articles/CBMidkFVX3lxTFAxazZZMk90R01XUk1xMUZLMW1MdDJKZmdUUlQ4Y2JtbFpqdDcyNGJ6aTBlS3JjMmFuZ3NrUDEwaFc1M21NMWtfTHJZaHpWS2VwRVJwemZtN25fQzRwOW5HNm1WNDJjTzhxR1ZOenZxYWNKUUM1VVE?oc=5",
-"link": "",
-"base": "경제",
-"breaking": false
-},
-{
 "id": "tg:CoinSchool_KR/29218",
 "market": "가상자산",
 "source": "코인스쿨",
@@ -39711,18 +40119,6 @@
 "url": "https://t.me/CoinSchool_KR/29218",
 "link": "",
 "base": "가상자산",
-"breaking": false
-},
-{
-"id": "rss:b4c5f781a982e3a5",
-"market": "문화·생활",
-"source": "연합뉴스 문화",
-"time": "2026-12-03T23:45:41+00:00",
-"title": "역대 최대 판 커진 11월 '쇼핑대전'…쿠팡, 6.3조로 1위 수성",
-"summary": "(서울=연합뉴스) 조민정 기자 = 지난달 주요 이커머스와 패션브랜드들이 참전한 '쇼핑대전'에서 쿠팡의 결제액이 가장 컸던 것으로 추정됐다.",
-"url": "https://www.yna.co.kr/view/AKR20261204027400030",
-"link": "",
-"base": "문화·생활",
 "breaking": false
 },
 {
@@ -39762,54 +40158,6 @@
 "breaking": false
 },
 {
-"id": "rss:61cf68d64d2e33f3",
-"market": "경제",
-"source": "SBS 경제",
-"time": "2026-12-03T23:45:10+00:00",
-"title": "\"안보에 여야 없다\" 초당적 파상공세…더 커진 젠슨 황 스캔들",
-"summary": "\"안보에 여야 없다\" 초당적 파상공세…더 커진 젠슨 황 스캔들 news.sbs.co.kr",
-"url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxQOG8wVktrUmNvOS1sR09HTEQyRTdwQkhra3VpMWVhdzBrbkNmejNfQzVPSDFRVU5qZmdoSkxMMVVQNmkxc09pbWllbXRRU280MEVIZ2pfTER1WUV4QzQ5MjRVNk9BdDg4b2tpX1ZpeHBhQmZBTmpPcFBqRmFvVmJ4RGpNUWhNYTA?oc=5",
-"link": "",
-"base": "경제",
-"breaking": false
-},
-{
-"id": "rss:49b4cadeab30f7fd",
-"market": "IT·과학",
-"source": "전자신문",
-"time": "2026-12-03T23:45:00+00:00",
-"title": "삭발에 흰 죄수복, 손발엔 족쇄…갱단원 563명 집단재판 나선 엘살바도르",
-"summary": "강력한 갱단 소탕 정책을 펼치고 있는 중미 엘살바도르에서 갱단 조직원으로 지목된 563명에 대한 집단재판이 시작됐다. 살인과 테러 등 각종 범죄 혐의를 받는 피고인들은 손과 발에 수갑과 족쇄를 찬 채 교도소에서 화상으로 재판에 참석했다. 1일(현지시간) AFP통신에 따르면 엘살바도르 당국은 이날 악명 높은 갱단 '바리오 18'(Barrio 18) 소속으로 ",
-"url": "https://www.etnews.com/20261203000322",
-"link": "",
-"base": "IT·과학",
-"breaking": false
-},
-{
-"id": "rss:d16075a949bcde7f",
-"market": "경제",
-"source": "SBS 경제",
-"time": "2026-12-03T23:45:00+00:00",
-"title": "젠슨 황 \"기밀 취급 인가 있었지만 앨리스 황 관계 보고 안 해\"",
-"summary": "젠슨 황 \"기밀 취급 인가 있었지만 앨리스 황 관계 보고 안 해\" news.sbs.co.kr",
-"url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE1jTHltYmVqc0hXLUVwLVFKbmdObHVacGJkZDNEN0ZNSndfYkRiS05ZSVMtY2g3VnRfZUhBSjExUm4yMk5wcE9kWUVTQkx3bGVVOEh6b0t3RENyN01melV0M01oN28wZw?oc=5",
-"link": "",
-"base": "경제",
-"breaking": false
-},
-{
-"id": "rss:83c99f5887b78156",
-"market": "부동산",
-"source": "YTN 경제",
-"time": "2026-12-03T23:45:00+00:00",
-"title": "집값 꺾였다? \"그들만의 리그일 뿐, '여기'는 심상치않다\"",
-"summary": "집값 꺾였다? \"그들만의 리그일 뿐, '여기'는 심상치않다\" YTN",
-"url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE82YnhScmx2NmZhOV9NZkk3V1FETXh5aTFobkN1aTJ4andtcUlFSC1fOUJfUTZTRGhRTkl5UW9XR3hNd0hQQWhZM3g1ZC1XN1dESllnQnFPRE12YkFNNFJzWDNfb2pTeEpHazdjeDktNHBrSDJNMkE?oc=5",
-"link": "",
-"base": "경제",
-"breaking": false
-},
-{
 "id": "rss:cca91c5b08fc6624",
 "market": "국내주식",
 "source": "연합뉴스 마켓",
@@ -39819,18 +40167,6 @@
 "url": "https://www.yna.co.kr/view/AKR20261204029700008",
 "link": "",
 "base": "국내주식",
-"breaking": false
-},
-{
-"id": "rss:2bde7966e6cebcb2",
-"market": "경제",
-"source": "조선일보 경제",
-"time": "2026-12-03T23:44:17+00:00",
-"title": "증시 급락에 직격탄... 3분기 증권사 순이익 60% 급감",
-"summary": "증시 급락에 직격탄... 3분기 증권사 순이익 60% 급감 조선일보",
-"url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPaXM0cFFrM0RNYmlYVS1XSG9LSnhHc1dVMGdHNkVYN2xjNl9kdF9VNVZuT3c4anlxTm1zeFdYV3NWeXVTLVBOcktsdTlsUzhacEd5dlBYWi1CRVNFTDZkV29JM2tBNF9RaE1IWHFMd0dkVXpUTkZ1ZnRXMzNaQ2s2NU1EQUZuWGZTM245VzRB?oc=5",
-"link": "",
-"base": "경제",
 "breaking": false
 },
 {
@@ -39853,30 +40189,6 @@
 "title": "젠슨 황이 확인시켜준 코스피 단기 바닥, '랠리'까지 이어질까?",
 "summary": "젠슨 황이 확인시켜준 코스피 단기 바닥, '랠리'까지 이어질까? YTN",
 "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE1BcERRSmh2UDZldTNZTGY1WTF0emdPUGttaVhoVGUwRk1zZXBmMEdxOU9TY3pmNVBnTG9NQW91ZkRqNVZoUDBtUDdwWVFtLTFYUmdSOHJRM2NaMjlPb1dFRFp3Q3F2Yjg4R1NjMTVEczhFSVQ0NWc?oc=5",
-"link": "",
-"base": "경제",
-"breaking": false
-},
-{
-"id": "rss:c8f66d3f8a8792a8",
-"market": "국제",
-"source": "연합뉴스 국제",
-"time": "2026-12-03T23:43:44+00:00",
-"title": "美의회, 중국車 수입·판매·현지 생산 2042년까지 금지 추진",
-"summary": "(서울=연합뉴스) 고일환 기자 = 미국 의회가 중국 자동차의 미국 시장 진입을 원천적으로 차단하기 위한 입법에 나섰다.",
-"url": "https://www.yna.co.kr/view/AKR20261204028200009",
-"link": "",
-"base": "국제",
-"breaking": false
-},
-{
-"id": "rss:81a9b533816cda0c",
-"market": "경제",
-"source": "연합뉴스 산업",
-"time": "2026-12-03T23:43:20+00:00",
-"title": "[게임스냅] 넥슨 '아크 레이더스', PS 파트너 어워드 최고상",
-"summary": "(서울=연합뉴스) 이학범 기자 = 넥슨의 슈팅 게임 '아크 레이더스'가 플레이스테이션 시상식에서 최고상을 받았다. 버스에잇과 NC AI는 인공지...",
-"url": "https://www.yna.co.kr/view/AKR20261204023300017",
 "link": "",
 "base": "경제",
 "breaking": false
@@ -39930,54 +40242,6 @@
 "breaking": false
 },
 {
-"id": "rss:b06c6e3b6f04c43f",
-"market": "사회",
-"source": "연합뉴스 사회",
-"time": "2026-12-03T23:42:27+00:00",
-"title": "시군 경계 넘나드는 재선충병…홍천군수 \"국가가 방제 주도해야\"",
-"summary": "(홍천=연합뉴스) 강태현 기자 = \"재선충병은 나무 한 그루가 죽는 데서 그치는 게 아니예요. 그런 나무가 늘어 숲이 쇠약해지면 그 숲에서 나는...",
-"url": "https://www.yna.co.kr/view/AKR20261204024200062",
-"link": "",
-"base": "사회",
-"breaking": false
-},
-{
-"id": "rss:00ee5ee9e94719d6",
-"market": "문화·생활",
-"source": "연합뉴스 건강",
-"time": "2026-12-03T23:41:58+00:00",
-"title": "'스시자로' 국내 재판매 등 비만약 불법판매 게시물 92건 적발",
-"summary": "(서울=연합뉴스) 신선미 기자 = 글루카곤 유사 펩타이드-1(GLP-1) 계열 비만치료제를 온라인에서 불법 판매하려 한 사례가 무더기로 적발됐다...",
-"url": "https://www.yna.co.kr/view/AKR20261204027300017",
-"link": "",
-"base": "문화·생활",
-"breaking": false
-},
-{
-"id": "rss:1d4962d75dbf0f56",
-"market": "문화·생활",
-"source": "연합뉴스 건강",
-"time": "2026-12-03T23:41:57+00:00",
-"title": "[부산소식] 일회용품 사용 줄이기 우수업소 선정",
-"summary": "(부산=연합뉴스) ▲ 일회용품 사용 줄이기 우수업소 선정 = 부산시는 제2회 일회용품 사용 줄이기 우수업소로 해운대구 카페 '행커'를 선정했다고...",
-"url": "https://www.yna.co.kr/view/AKR20261204020700051",
-"link": "",
-"base": "문화·생활",
-"breaking": false
-},
-{
-"id": "rss:c28643aa949baec1",
-"market": "문화·생활",
-"source": "연합뉴스 문화",
-"time": "2026-12-03T23:41:24+00:00",
-"title": "관악구, '다산목민대상' 대통령상 수상",
-"summary": "(서울=연합뉴스) 정준영 기자 = 서울 관악구(구청장 박준희)는 3일 행정안전부가 주최한 제18회 '다산목민대상' 시상식에서 대상인 대통령상을 ...",
-"url": "https://www.yna.co.kr/view/AKR20261204029800004",
-"link": "",
-"base": "문화·생활",
-"breaking": false
-},
-{
 "id": "rss:e1ea7b4cc7768e43",
 "market": "국내주식",
 "source": "뉴스1 증권",
@@ -39987,30 +40251,6 @@
 "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE91WGx0WXNfdGNxR1gzSGdZVldXUE1NaG9OZWtUNGhhdFREWmtMV1czdld5YzViXy0wRHJqcUVIU3FlMlVyN1lueFpzWEdHUDRiaG4tS2hRYjZrMzA?oc=5",
 "link": "",
 "base": "국내주식",
-"breaking": false
-},
-{
-"id": "rss:68087872cccd56ed",
-"market": "사회",
-"source": "동아일보 사회",
-"time": "2026-12-03T23:41:00+00:00",
-"title": "남고생이 여교사 머리채 잡고 밀쳐…교원단체 “교육청 직접 나서야”",
-"summary": "강원 지역의 한 고등학교에서 남학생이 여교사를 폭행한 사건과 관련해 도내 교원단체들이 교육 당국의 엄정한 대응과 재발 방지 대책 마련을 촉구했다.전국교직원노동조합 강원지부는 3일 성명을 내고 “정당한 교육활동을 수행하던 교사가 폭력의 대상이 되는 현실에 참담함을 느낀다”며 “피해 교사의 온전한 회복을 위해 교육 당국이 모든 책임을 다할 것을 촉구한다”고 밝",
-"url": "https://www.donga.com/news/Society/article/all/20261204/135141664/2",
-"link": "",
-"base": "사회",
-"breaking": false
-},
-{
-"id": "rss:9652cc8cbf150eab",
-"market": "문화·생활",
-"source": "연합뉴스 문화",
-"time": "2026-12-03T23:40:05+00:00",
-"title": "'님의 침묵' 100주년…시와 음악으로 만해 기린다",
-"summary": "(서울=연합뉴스) 김기훈 기자 = 설악·만해사상실천선양회와 포타라카 낙산비치웰니스는 이달 18일 오후 4시 30분 강원도 양양군 포타라카 낙산비...",
-"url": "https://www.yna.co.kr/view/AKR20261204028800005",
-"link": "",
-"base": "문화·생활",
 "breaking": false
 },
 {
@@ -40035,18 +40275,6 @@
 "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTFBDX2N6UG9DcU83aDB0Z1NJeXB5SlJ1STgtcXVoS2hHLS1kSF9mckNPbk0yWEJOaS1zWjVlQ3RPNnB3WHdwNkNxcUFrc2I2Sl9SaEZ1QUdlQ3VIVXRpUzEta2FlQUktNHNTM05NYjk5R01EN3JOd2l2NXFuOU8?oc=5",
 "link": "",
 "base": "국내주식",
-"breaking": false
-},
-{
-"id": "rss:33cd26d0744bdfc9",
-"market": "경제",
-"source": "서울신문 경제",
-"time": "2026-12-03T23:39:49+00:00",
-"title": "신문구독",
-"summary": "신문구독 서울Pn",
-"url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxQbm9HNHRrVW9TMFRVemdfejhuZG5CZDBveG1OZ3VxNHdMb1Q0dGhXN0V5WnI1WDllVEMxc1c4cGhsaEZydGpqVG9YX0gwalBWQ0JSUndTVkxHa2k2OTg5SlpHU2pldzh5T1I0YXNkS0ViWFhSSV8ybW1PeHE0V3czX29JTHVMSnJJYlRn?oc=5",
-"link": "",
-"base": "경제",
 "breaking": false
 },
 {
@@ -40098,18 +40326,6 @@
 "breaking": false
 },
 {
-"id": "rss:f86ebe09cb10dee1",
-"market": "경제",
-"source": "국민일보 경제",
-"time": "2026-12-03T23:39:13+00:00",
-"title": "난리난 부산⋯ 올해 외국인 관광객 연 500만명 돌파 전망",
-"summary": "난리난 부산⋯ 올해 외국인 관광객 연 500만명 돌파 전망 국민일보",
-"url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE5VVlBOSG4yNE9lQkdkTTlUa0VSTkIxSWpxYy1JZkRVLTQtQXJELTkwRUc2SndxU0hOd0cwZHJ4TTA2ZFRmWTRZdUJHQWFibl9OUnZrZWZLbGs?oc=5",
-"link": "",
-"base": "경제",
-"breaking": false
-},
-{
 "id": "rss:6c113100c8fd8aee",
 "market": "국내주식",
 "source": "헤럴드경제 증권",
@@ -40131,30 +40347,6 @@
 "url": "https://t.me/CoinSchool_KR/29217",
 "link": "",
 "base": "가상자산",
-"breaking": false
-},
-{
-"id": "rss:eef5a6e911942d36",
-"market": "경제",
-"source": "경향신문 경제",
-"time": "2026-12-03T23:38:00+00:00",
-"title": "야구로 풀어낸 재일 한국인 가족 이야기…‘독고탁의 한국인’ 복간",
-"summary": "야구로 풀어낸 재일 한국인 가족 이야기…‘독고탁의 한국인’ 복간 경향신문",
-"url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxORnpyb3F5QlJYRGc0MUsza3phb3dxQUU4QU52a2FLUFEwalVER2M3bUt4RHdCTXZBeFZZNGFJa3BzMG9KaEtiOW9QZ0sySmF1SmJvNno5NkgyRmI5OS1PSmtPOFFkS1p5ckVaZjFTUkh4RGtZTXIyOTBDMk1NdmJBYzJSaXZUZHg1NHdpZFlxdDRvWnJidTBvem5SRmpFSlhHSjcxUWE3aHZUQdIBX0FVX3lxTFA4WWg4NDRBbXpCbF93R1ZPMWROYTZsdkdxSXF6MlZnbzFFNTc5UXpweTlTNTJTdWpQd1QzSlNseEJQdkxtX0VCdnAtTExoWEt4UmdMT1VaelNxUExpNnJv?oc=5",
-"link": "",
-"base": "경제",
-"breaking": false
-},
-{
-"id": "rss:ab569d05c82263fb",
-"market": "경제",
-"source": "경향신문 경제",
-"time": "2026-12-03T23:38:00+00:00",
-"title": "야구로 풀어낸 재일 한국인 가족 이야기…‘독고탁의 한국인’ 50년 만에 복간",
-"summary": "야구로 풀어낸 재일 한국인 가족 이야기…‘독고탁의 한국인’ 50년 만에 복간 경향신문",
-"url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFBYNzdidldQZ1FQdXBRQXlOZzd5aGZMMTRXWUFzOFRaakFWMVRtR1NGdnRGNklSSi1DdVlzYWxmQTdKQ3Z1WV9raHZKUjE3cFNkaU9qQUtrTklNd9IBX0FVX3lxTFA4WWg4NDRBbXpCbF93R1ZPMWROYTZsdkdxSXF6MlZnbzFFNTc5UXpweTlTNTJTdWpQd1QzSlNseEJQdkxtX0VCdnAtTExoWEt4UmdMT1VaelNxUExpNnJv?oc=5",
-"link": "",
-"base": "경제",
 "breaking": false
 },
 {
@@ -40227,18 +40419,6 @@
 "url": "https://www.yna.co.kr/view/AKR20261204027100003",
 "link": "",
 "base": "경제",
-"breaking": false
-},
-{
-"id": "rss:e56630298d0e7cc3",
-"market": "문화·생활",
-"source": "동아일보 문화",
-"time": "2026-12-03T23:35:49+00:00",
-"title": "“넌 꿈이 뭐야?” 덜어내고 찾은 진짜 마크…몽환 감성 한스푼",
-"summary": "가수 마크가 화려한 퍼포먼스 대신 온전한 자신의 내면과 몽환적인 감성을 담은 솔로 앨범으로 돌아온다.마크는 4일 오후 2시 각종 온라인 음원 사이트를 통해 스튜디오 앨범 ‘윈드밀’(WINDMILL)을 발매한다.그동안 NCT 그룹 활동에서 강렬하고 에너지 넘치는 퍼포먼스로 대중을 압도했던 마크는 솔로 전향 이후 화려한 장식을 덜어내고 진솔한 화법을 택해 음악",
-"url": "https://www.donga.com/news/Entertainment/article/all/20261204/135141651/1",
-"link": "",
-"base": "문화·생활",
 "breaking": false
 },
 {
@@ -40669,6 +40849,18 @@
 "title": "IBK증권 \"셀트리온, 4분기 역대 최대 실적 경신 전망\"",
 "summary": "(서울=연합뉴스) 황철환 기자 = IBK투자증권은 셀트리온[068270]의 2026년 4분기 영업이익이 6천250억원으로 전년도 같은 기간보다 ...",
 "url": "https://www.yna.co.kr/view/AKR20261204024800008",
+"link": "",
+"base": "국내주식",
+"breaking": false
+},
+{
+"id": "rss:e2f5fd4929f7195a",
+"market": "국내주식",
+"source": "아시아경제 증권",
+"time": "2026-12-03T23:21:00+00:00",
+"title": "휴젤, 대한피부항노화학회와 글로벌 웨비나 성료",
+"summary": "휴젤, 대한피부항노화학회와 글로벌 웨비나 성료 아시아경제",
+"url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPMEp2UzJOY21nXzNzbXBZenFuX05ndVo0Wm45Y0FCVW9Md1g2bnBKVkxmOTZqcFZ4bmpNZGNBblg4NDNFLWlkWHVBeG9KQUV3STZBTWItUUdNQk1ydjg1bkx3UXRPOFFTc2tiRksyMUNXSWd0NDFNWWZDMU4wUVdNbk5R?oc=5",
 "link": "",
 "base": "국내주식",
 "breaking": false
@@ -41955,6 +42147,18 @@
 "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxNNjZDSXJ6NVBQVE5NbzFxX2NyRzZZZ2V4YWlGdTliVVQtcHBMdzhiMWJjM1NGUm5OT0lpOTA2Sk83SUtrWTI3dndMSTh3NEFSSHZDNTFGNHYzN3hNdWNpcDBYRXBKcDU5dzFjME9DOGJoanUtRjl3MzE0QVdXQ3dRVzhqZXhkajFYM2xVcUI5VDAyV20xUTZRbw?oc=5",
 "link": "",
 "base": "미국주식",
+"breaking": false
+},
+{
+"id": "rss:711267c15f27494e",
+"market": "미국주식",
+"source": "헤럴드경제 증권",
+"time": "2026-12-03T22:24:53+00:00",
+"title": "젠슨황, 트럼프와 ‘엔비디아 주식 매입’ 논의했나…그의 답변은 [1일1트]",
+"summary": "젠슨황, 트럼프와 ‘엔비디아 주식 매입’ 논의했나…그의 답변은 [1일1트] 헤럴드경제",
+"url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE9lODdwS1hVazlpbm81X21oQWRSQ3ZhbWltLXVuMzZWRmYzVzh1eHI2WnU5bDVpSEhqcXFoRVltYXVXOVFxRk1VWnh5UVp4UkJFaU51dE9B?oc=5",
+"link": "",
+"base": "국내주식",
 "breaking": false
 },
 {
@@ -43892,13 +44096,13 @@
 {
 "id": "rss:2dcba40bd9c058d3",
 "market": "가상자산",
-"source": "로이터 크립토",
+"source": "로이터 마켓",
 "time": "2026-12-03T21:18:04+00:00",
 "title": "Stocks rise, bitcoin tumbles on encryption worries",
 "summary": "Stocks rise, bitcoin tumbles on encryption worries Reuters",
 "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE0wbWVSRm5uOWpLS1NvamFycVQ4eFl0YS0xMVRDOTNTN1prYlljMU5YRUViZC1lWUhZaXFweVN2d0xQRnpIODhEZWhLZkI3VmZSeEh0a3RMR1J5ZkhSTHBSdzRxM3BSS1d2RWRZeHhYNVIxdDVtM18wZnUxUQ?oc=5",
 "link": "",
-"base": "가상자산",
+"base": "미국주식",
 "breaking": false
 },
 {
@@ -48303,210 +48507,6 @@
 "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPMm1Vdi1YTDZKdDlHbGtNZk5IZmFoRG9DeFVpSmg3VXFSY1J4Ti1lQnM5a2xUcVNOelBFUk1ENUs5TmtGd3E1YVVrUG1mQld5MDREZnhEcl9hR0pPQ2hVRzJyQ3VSMmNMdTF6TWdBejRVV25iR0Y2dWlmODYwWW9iLUNpMTVvd2tKNUtIVlRJSXJmVHdxOEVOQ2tkdUlMMDZsZ0ZwR3VYV2s2VUZoX0JrZg?oc=5",
 "link": "",
 "base": "미국주식",
-"breaking": false
-},
-{
-"id": "rss:8fa5a9c9860efdea",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-03T16:11:00+00:00",
-"title": "Kyiv opera house staff clear debris after Russian strike that killed longtime musician",
-"summary": "Kyiv opera house staff clear debris after Russian strike that killed longtime musician AP News",
-"url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxOdmNlWUIwdU5YczhMM1d2ajJ3dWVvZXBNLVZ3a1FHN0pRNmNNczJva0ZHOXU2dV9lS25uUUVLSnBkWThkY3JhTVlwWGNRcHlQcXlRWFRmOWd2QVRuR1A4Y20ybTEtSmdjVW8tVDVkUWdoT09sX0xDakd0eWlFUHNUNFhXRVlNb1lfY3BmVXRuN1RDMjltWWNvdzMxVQ?oc=5",
-"link": "",
-"base": "미국주식",
-"breaking": false
-},
-{
-"id": "tg:coinnesskr/240347",
-"market": "가상자산",
-"source": "코인니스",
-"time": "2026-12-03T16:10:18+00:00",
-"title": "[아베 모바일 앱, 솔라나 기반 USDC·USDT 입금 지원]",
-"summary": "대출 프로토콜 아베(AAVE)는 아베 모바일 앱에서 솔라나(Solana) 네트워크를 통한 USDC와 USDT 입금을 지원하기 시작했다고 밝혔다.",
-"url": "https://t.me/coinnesskr/240347",
-"link": "https://coinness.com/news/1177861",
-"base": "가상자산",
-"breaking": false
-},
-{
-"id": "tg:xvgwhitedog2/92227",
-"market": "가상자산",
-"source": "하양이아빠",
-"time": "2026-12-03T16:10:00+00:00",
-"title": "비트코인 5년 만에 최대 청산 규모 기록 출처",
-"summary": "중앙화 거래소 기준 10/10 사태를 넘어섬",
-"url": "https://t.me/xvgwhitedog2/92227",
-"link": "https://x.com/glassnode/status/2128492101847634378",
-"base": "가상자산",
-"breaking": false
-},
-{
-"id": "tg:xvgwhitedog2/92226",
-"market": "가상자산",
-"source": "하양이아빠",
-"time": "2026-12-03T16:09:50+00:00",
-"title": "CZ \"BNB체인 4~8주 내 양자내성암호 전환 목표\"",
-"summary": "원문 패닉에 빠질 필요는 없습니다.",
-"url": "https://t.me/xvgwhitedog2/92226",
-"link": "https://x.com/cz_binance/status/2128499619986657387",
-"base": "가상자산",
-"breaking": false
-},
-{
-"id": "rss:f4d0b5c8673f9906",
-"market": "가상자산",
-"source": "YTN 경제",
-"time": "2026-12-03T16:09:00+00:00",
-"title": "암호화 보안 경고에 비트코인 8%대 급락...투자 심리 위축",
-"summary": "암호화 보안 경고에 비트코인 8%대 급락...투자 심리 위축 YTN",
-"url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE0wUXItNUdRQWxiZmtQYzQyS0NKMzRJY1g5QkVnMUNUNDNfeWRFZks1aHpKLXE1LTZVcGJ6UDhwcHZ2Z2p0dHo0UDJmLUswRkJSa1BqalZHUl8tQkdxdmc?oc=5",
-"link": "",
-"base": "경제",
-"breaking": false
-},
-{
-"id": "rss:cec31a396abc0dea",
-"market": "미국주식",
-"source": "로이터 마켓",
-"time": "2026-12-03T16:08:22+00:00",
-"title": "BP sets up $6 billion fund investing in US Treasuries to draw line under Deepwater Horizon",
-"summary": "BP sets up $6 billion fund investing in US Treasuries to draw line under Deepwater Horizon Reuters",
-"url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNUWRkd3JGczR0UzN3cVhEcXNTRVR0WWJNTlY3d2VhUFMzR3pST1EwSXZBRmlVREhnQmVoVWtFWF96QTJKMUd5ekdCMUVwVlg1SmVmTHVhUkt1ZVpFZ0VHRmlZczVHckdKU2theklYMjdCV2x0dmFXZ0M1UlFoS01RQmotVHM2T0wwQ2xpb0NobGpid2xPeWNuOUtTU2dxanJ2MEZnNHdsUEEtWm5maTVXblJkSGdPWGhmbVh4NHp3?oc=5",
-"link": "",
-"base": "미국주식",
-"breaking": false
-},
-{
-"id": "rss:f05aeee49053c037",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-03T16:08:00+00:00",
-"title": "US-backed deal for assets of Russia's Lukoil may produce billions but take a year, officials tell AP",
-"summary": "US-backed deal for assets of Russia's Lukoil may produce billions but take a year, officials tell AP AP News",
-"url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxPeVM4X09HanVXR2ZLRnUzOUc1d1RGN2t6LXJSNWlzZlFsbzhkd1RPbTkxUmgtaXhzQVFFZzZJNFR6YjRPTmdwOUV2QnRvWUw2WkE5MnZzNnRPZ1ZXVGc2MUxwckRBbUoyRUNnc1pWWkdmcGo4eklOMmhEbkV6RThrOWhyNlRHOE83cVk1T2Zzcks2ejQ3WkRKUENFR1V3LUJZ?oc=5",
-"link": "",
-"base": "미국주식",
-"breaking": false
-},
-{
-"id": "tg:xvgwhitedog2/92225",
-"market": "가상자산",
-"source": "하양이아빠",
-"time": "2026-12-03T16:07:49+00:00",
-"title": "🔗 CQ Julio Moreno \"사토시 시대 채굴자의 코인 이동, 특이한 일이 아니다\"",
-"summary": "사토시 시대 채굴자들이 코인을 움직이는 건 특이한 일이 아닙니다. 오늘 800 BTC가 이동했고, 1월에는 2,000 BTC가 움직였습니다. 2024년 한 해 동안 사토시 시대 채굴자들이 이동시킨 코인은 9,700 BTC였습니다. 📈 원문보기 | @cryptoquant_official",
-"url": "https://t.me/xvgwhitedog2/92225",
-"link": "https://x.com/jjcmoreno/status/2128493659737964753",
-"base": "가상자산",
-"breaking": false
-},
-{
-"id": "tg:xvgwhitedog2/92224",
-"market": "가상자산",
-"source": "하양이아빠",
-"time": "2026-12-03T16:07:44+00:00",
-"title": "🔗 Original | Author MAC_D",
-"summary": "📈 View Chart \"#BTC 실현 가격 하방 돌파, 과거 사이클과 비교해 보면\" 오늘 미국 NSA와 주요 기술 기업들이 포스트 양자 암호화로의 전환을 촉구하는 소식이 전해지며 비트코인이 급락했습니다. BTC는 현재 $51,700에 거래되고 있으며, 실현 가격인 $52,870보다 약 2.21% 아래 수준입니다. 과거 약세장에서 비트코인이 실현 가격 아래로 얼마나 하락했는지, 그리고 회복에 얼마나 걸렸는지 살펴봤습니다. 각 약세장별 최대 하락폭과 회복 기간을 보면, 2011년 1차 약세장에서는 -60.41%까지 하락했고 회복에 279일이 걸렸습니다. 2014~15년 2차 약세장에서는 -43.62%로 384일, 2018~20년 3차 약세장에서는 -30.89%로 486일, 2022년 4차 약세장에서는 -23.",
-"url": "https://t.me/xvgwhitedog2/92224",
-"link": "https://cryptoquant.com/insights/quicktake/6b117aecba432f11b85f8663-BTC-Falls-Below-Realized-Price-A-Comparison-of-Past-Cycles?utm_source=telegram&amp;utm_medium=sns&amp;utm_campaign=Quicktake&amp;utm_term=Korean",
-"base": "가상자산",
-"breaking": false
-},
-{
-"id": "tg:xvgwhitedog2/92223",
-"market": "가상자산",
-"source": "하양이아빠",
-"time": "2026-12-03T16:07:11+00:00",
-"title": "#BTC, 실현가격 하회 및 과거 사이클 비교",
-"summary": "오늘 미국 NSA와 빅테크의 양자내성암호 전환 촉구 뉴스 이후 비트코인이 급락했으며 현 가격은 $51.7K로 실현가격($52.87K)을 약 2.21% 하회하고 있습니다. 이에 과거 하락장에서 비트코인이 실현가격 대비 얼마나 하락했고, 이를 회복하는 데 얼마나 걸렸는지 살펴봤습니다. 실현가격 대비 최대 하락률 / 최종 회복 기간 - 1국면(2011년): -60.41% / 279일 - 2국면(2014~15년): -43.62% / 384일 - 3국면(2018~20년): -30.89% / 486일 - 4국면(2022년): -23.98% / 214일 ※ 기간은 각 하락 국면에서 실현가격을 처음 하회한 시점부터 최종적으로 회복하기까지의 기간. 각 국면의 최대 하락 폭은 직전 국면 대비 약 22~29%씩 감소했습니다. ",
-"url": "https://t.me/xvgwhitedog2/92223",
-"link": "",
-"base": "가상자산",
-"breaking": false
-},
-{
-"id": "rss:86284140af45895f",
-"market": "미국주식",
-"source": "로이터 마켓",
-"time": "2026-12-03T16:07:09+00:00",
-"title": "Palestine Action activists guilty over attack on UK defence company",
-"summary": "Palestine Action activists guilty over attack on UK defence company Reuters",
-"url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxQU1AtV0luOGREV3I2U25SZm4tQWxUc3AtN0dwM2RxVGtKOWxTMlB6R055eFZNN2JGUnFDTlZpRHUzWU85WUNiQ0JqNWZaQmo0Z0RTUnQzREp3NlJDVFVzNGtvVVBpbDVKRFFtV2txYzROdTl0ZmRtWUpQNkxEOHRqWjdjNDBKN3U5X0NDSWc2QnZncldDOG9sanhNUjRsX05NaWZRTXJxVDhmTklJYjQ1NEtYM2V1ZmhnYlN3UUhCU0J3a0cwM3c?oc=5",
-"link": "",
-"base": "미국주식",
-"breaking": false
-},
-{
-"id": "tg:coinnesskr/240346",
-"market": "가상자산",
-"source": "코인니스",
-"time": "2026-12-03T16:06:34+00:00",
-"title": "[오로라, 스텔라 대출 프로토콜 족스노에 크로스체인 입금 연동]",
-"summary": "니어 기반 EVM 호환 레이어2 네트워크 오로라(AURORA)는 스텔라(Stellar) 기반 대출·차입 프로토콜 족스노 네트워크(XoxnoNetwork)에 오로라 인텐츠 디포짓(Aurora Intents Deposits)이 연동됐다고 밝혔다. 이용자는 지갑을 연결하거나 QR 코드를 스캔해 비트코인·솔라나·EVM 체인의 유동성을 스텔라로 옮기고 대출 풀에 공급할 수 있다. 수동 브리징이 필요 없으며, 기밀 모드(Confidential mode)에서는 출발 지갑이 노출되지 않는다고 설명했다. 이 기능은 니어 인텐츠(NEAR Intents)를 기반으로 작동한다.",
-"url": "https://t.me/coinnesskr/240346",
-"link": "https://coinness.com/news/1177860",
-"base": "가상자산",
-"breaking": false
-},
-{
-"id": "tg:coinnesskr/240345",
-"market": "가상자산",
-"source": "코인니스",
-"time": "2026-12-03T16:05:39+00:00",
-"title": "[BTC $55,000 상회]",
-"summary": "코인니스 마켓 모니터링에 따르면 BTC가 55,000 달러를 상회했다. 바이낸스 USDT 마켓 기준 BTC는 55,035.45달러에 거래되고 있다.",
-"url": "https://t.me/coinnesskr/240345",
-"link": "https://coinness.com/news/1177859",
-"base": "가상자산",
-"breaking": false
-},
-{
-"id": "tg:coinnesskr/240344",
-"market": "가상자산",
-"source": "코인니스",
-"time": "2026-12-03T16:05:20+00:00",
-"title": "[지엠엑스, 구리·백금 무기한 선물 거래 개시…최대 15배 레버리지]",
-"summary": "탈중앙화 거래소 지엠엑스(GMX)는 아비트럼(Arbitrum)에서 구리와 백금 무기한 선물 시장인 COPPER/USD와 PLATINUM/USD 거래를 시작했다고 밝혔다. 기존 금·은 시장에 추가된 두 시장은 24시간 거래와 최대 15배 레버리지를 지원하며, 낮은 수수료를 제공한다고 설명했다.",
-"url": "https://t.me/coinnesskr/240344",
-"link": "https://coinness.com/news/1177858",
-"base": "가상자산",
-"breaking": false
-},
-{
-"id": "rss:0740df73171a90d3",
-"market": "미국주식",
-"source": "한겨레 경제",
-"time": "2026-12-03T16:05:00+00:00",
-"title": "엔비디아 ‘수출 통제’ 누가 맡았나…젠슨 황·법무책임자 진술 엇갈려",
-"summary": "엔비디아 ‘수출 통제’ 누가 맡았나…젠슨 황·법무책임자 진술 엇갈려 한겨레",
-"url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE9tUkMtYkh6cjA4T2RQZV81dUNEdDlIMEVOTjBjUUtqVkRMOEVrZDViM1dmZXMzdFVDU2x5ZWc4THItNEduZ05ZTkJ5di1xN1QxX3k2OG4zY21TcXNHMjBZS2pHUmMydDhHQ2RDTVdBcw?oc=5",
-"link": "",
-"base": "경제",
-"breaking": false
-},
-{
-"id": "tg:coinnesskr/240343",
-"market": "가상자산",
-"source": "코인니스",
-"time": "2026-12-03T16:04:48+00:00",
-"title": "[워런 의원 \"양자컴퓨팅에 따른 BTC 보안 우려할 권리 있다\"]",
-"summary": "미국 국가안보국(NSA)이 양자내성 암호화 기술로의 전환을 가속화할 것을 촉구한 가운데, 민주당 상원의원 엘리자베스 워런(Elizabeth Warren)이 양자컴퓨팅이 비트코인에 미칠 영향에 대한 우려가 제기되는 것은 당연하다고 말했다. 그는 CNBC와의 인터뷰에서 \"사람들에게 걱정하지 말라고 말하지 않겠다. 나 역시 항상 걱정한다\"고 덧붙였다. 엘리자베스 워런은 오는 1월 상원 은행위원회 위원장에 취임할 예정이다.",
-"url": "https://t.me/coinnesskr/240343",
-"link": "https://coinness.com/news/1177857",
-"base": "가상자산",
-"breaking": false
-},
-{
-"id": "tg:coinnesskr/240342",
-"market": "가상자산",
-"source": "코인니스",
-"time": "2026-12-03T16:03:40+00:00",
-"title": "[비트코인, 2023년 3월 이후 첫 실현가격 $5.2742만 하회]",
-"summary": "암호화폐 거래소 비트파이넥스(LEO)에 따르면, 비트코인(BTC) 가격이 2023년 3월 이후 처음으로 실현가격인 5만2742달러 아래로 떨어졌다. 비트파이넥스 알파 분석가들은 11월 초 실현가격 수준을 시험할 가능성을 지적했다. 과거 약세장에서 비트코인은 실현가격 아래에 133~284일간 머물렀으며, 각 사이클의 저점은 이 기간에 형성됐다.",
-"url": "https://t.me/coinnesskr/240342",
-"link": "https://coinness.com/news/1177856",
-"base": "가상자산",
 "breaking": false
 }
 ]
