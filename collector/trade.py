@@ -24,7 +24,7 @@ BOARD = BASE + "/kor/article/ATCL3f49a5a8c"
 H = {"User-Agent": "Mozilla/5.0"}
 WANT = 40  # 최근 몇 달까지 모을지
 TITLE = re.compile(r"^\s*(?:\(\S+\)\s*)?(20\d\d)년\s*(?:연간\s*및\s*|상반기\s*및\s*)?(\d{1,2})월\s*(?:및\s*(?:상반기|연간)\s*)?수출입\s*동향\s*$")
-PARSER = 3  # 읽는 방법을 고치면 올려서 예전 보도자료를 다시 읽게 한다
+PARSER = 4  # 읽는 방법을 고치면 올려서 예전 보도자료를 다시 읽게 한다
 FIX = {"철강제품": "철강", "차부품": "자동차부품", "무선통신": "무선통신기기", "OLED": None, "전기차*": None, "전기차": None, "농수산식품": "농수산식품"}
 REGIONS = ["중국", "미국", "일본", "인도", "아세안", "EU", "EU(27)", "중남미", "중동", "CIS", "베트남", "홍콩", "대만", "호주"]
 S = requests.Session()
@@ -115,8 +115,9 @@ def clean_name(n):
 
 def series_tables(tbs):
     """부록 '품목명 / 연도 / 월' 표: 품목마다 13개월 수출액(백만 달러)과 증감률 -> {품목: {YYYY-MM: [억 달러, 증감률]}}"""
-    out = {}
+    best, best_score = {}, 0
     for tb in tbs:
+        out = {}
         if not tb or len(tb) < 4 or not tb[0] or "품목" not in str(tb[0][0] or ""):
             continue
         yrow, mrow = tb[0], tb[1]
@@ -143,7 +144,12 @@ def series_tables(tbs):
                     if a is not None and name:
                         out.setdefault(name, {})[ym] = [round(a / 100, 1), y]
             r += 1
-    return out
+        # 지역별 부록 표도 같은 모양이라, 반도체 금액이 가장 큰 표(전체 수출 기준)를 고른다
+        semi = out.get("반도체") or {}
+        score = sum(v[0] for v in semi.values()) / (len(semi) or 1) * min(len(out), 20)
+        if score > best_score:
+            best, best_score = out, score
+    return best
 
 
 def region_tables(tbs):
@@ -189,16 +195,22 @@ def parse(data):
     pages, tbs = data if isinstance(data, tuple) else (data, [])
     full = "\n".join(pages)
     res = {"items": {}, "regions": {}}
+    groups, cur = [], {}
     for t in tables(full):
         keys = [k for k in t if k != "전체"]
         if not keys:
             continue
         if sum(k in REGIONS for k in keys) >= len(keys) / 2:
-            res["regions"] = {("EU" if k.startswith("EU") else k): v for k, v in t.items() if k != "전체"}  # 뒤쪽(소수점 있는) 표가 우선
-        else:
-            res["items"].update({k: v for k, v in t.items() if k != "전체"})
+            if "전체" not in t or not res["regions"] or True:
+                res.setdefault("_regs", []).append(t)
+            continue
+        cur.update({k: v for k, v in t.items() if k != "전체"})
         if "전체" in t:
-            res["total"] = t["전체"]
+            groups.append((cur, t["전체"]))
+            cur = {}
+    if cur:
+        groups.append((cur, None))
+    res["_groups"] = groups
     if not res["regions"] and tbs:
         res["regions"] = region_tables(tbs)
     res["series"] = series_tables(tbs) if tbs else {}
@@ -225,6 +237,22 @@ def parse(data):
     m = re.search(r"에너지\s*수입은?\s*\(?([\d,.]+)억\s*달러\)?\s*([\d.]+)%\s*(증가|감소)", one)
     if m:
         res["energy_imp"] = [num(m[1]), num(m[2]) * (1 if m[3] == "증가" else -1)]
+    exp = res.get("exp")
+    # 6월·12월 보도자료에는 상반기·연간 표도 있어서, '전체'가 그달 수출과 맞는 표를 고른다
+    ok = [g for g, tot in groups if tot and exp and abs(tot[0] - exp) / exp < 0.05]
+    if ok:
+        res["items"] = ok[-1]
+    elif groups and not any(tot for _, tot in groups):
+        res["items"] = groups[0][0]
+    elif groups and not exp:
+        res["items"] = groups[-1][0]
+    for t in res.pop("_regs", []):
+        tot = t.get("전체")
+        if not tot or not exp or abs(tot[0] - exp) / exp < 0.05:
+            res["regions"] = {("EU" if k.startswith("EU") else k): v for k, v in t.items() if k != "전체"}
+    res.pop("_groups", None)
+    if not res["regions"] and tbs:
+        res["regions"] = region_tables(tbs)
     return res
 
 
