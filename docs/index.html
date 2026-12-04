@@ -245,7 +245,7 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .tbadge{display:inline-block;font-size:12px;font-weight:700;color:var(--tc);border:1px solid var(--tc);border-radius:3px;padding:1px 7px;align-self:flex-start;vertical-align:2px}
 .wdh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:6px}.wdh h3{margin:0;font-size:19px}.wdh>span{font-size:17px;font-weight:700}
 .wsig{list-style:none;margin:0;padding:0}.wsig li{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--rule);font-size:14px;line-height:1.5}
-.wwhy{margin:3px 0 0;font-size:12px;line-height:1.55;color:var(--mute)}.wwhy b{color:var(--ink);font-weight:600;margin-right:4px}.wwhy q{color:var(--ink);quotes:"‘" "’"}
+.wwhy{margin:3px 0 0;font-size:12px;line-height:1.55;color:var(--mute)}.wwhy b{color:var(--ink);font-weight:600;margin-right:4px}.wwhy.ai{color:var(--ink)}.wwhy.ai b{color:#d9b25a}.wwhy small{color:var(--mute)}.wwhy q{color:var(--ink);quotes:"‘" "’"}
 .wsig li i{font-style:normal;font-size:11px;font-weight:700;padding:1px 6px;border-radius:3px;border:1px solid currentColor;flex:0 0 auto;margin-top:2px}.wsig li.g i{color:var(--up)}.wsig li.b i{color:var(--down)}.wsig li.n i{color:var(--mute)}
 .wlink{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .wmv{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}.wmv>div{border:1px solid var(--rule2);border-left:3px solid var(--up);border-radius:3px;padding:8px 10px}.wmv>div.b{border-left-color:var(--down)}
@@ -1275,7 +1275,7 @@ function pensionView(){
 
 /* ---------- 🔭 종목 감시 ---------- */
 let WT=null,wtSel=store.get("wtsel",null),wtNews="all",TRK=null,wtAdd=false,wtDel=null,wtMsg="";
-async function loadWatch(){try{WT=await getJSON("watch.json?t="+Date.now())}catch{}try{const r=await fetch("api/track",{cache:"no-store"});if(r.ok&&(r.headers.get("content-type")||"").includes("json")){const j=await r.json();if(j&&Array.isArray(j.current))TRK=j}}catch{}if(cat==="track")renderTrack();if(cat==="xrp"&&xrp)renderXrp()}
+async function loadWatch(){try{WT=await getJSON("watch.json?t="+Date.now())}catch{}try{const j=await getJSON("news_why.json?t="+Date.now());NWT=new Map();for(const L of Object.values(j.items||{}))for(const x of L)NWT.set(x.t,x)}catch{}try{const r=await fetch("api/track",{cache:"no-store"});if(r.ok&&(r.headers.get("content-type")||"").includes("json")){const j=await r.json();if(j&&Array.isArray(j.current))TRK=j}}catch{}if(cat==="track")renderTrack();if(cat==="xrp"&&xrp)renderXrp()}
 const TCOL={"상승 추세":"var(--up)","상승 쪽 기울기":"var(--up)","하락 추세":"var(--down)","하락 쪽 기울기":"var(--down)"};
 const TWORD={"상승":"오르는 중","하락":"내리는 중","반등 시도":"반등 시도","눌림":"잠시 눌림"};
 const wpx=(it,v)=>v==null?"-":it.type==="kr"?Math.round(v).toLocaleString()+"원":"$"+(v<10?v.toFixed(4).replace(/0+$/,"").replace(/\.$/,""):v.toLocaleString(undefined,{maximumFractionDigits:2}));
@@ -1314,14 +1314,15 @@ const WHY={"기술이전·계약":"계약이 맺어지면 앞으로 들어올 �
   "실적 부진":"돈을 덜 벌거나 손실이 나면 회사 가치가 낮게 평가돼요.","목표가 하향":"증권사가 기대를 낮추면 파는 사람이 늘어나는 경우가 많아요.",
   "소송·규제·사고":"소송·처벌·거래 정지는 돈이 나가거나 신뢰가 떨어지는 일이에요.","매도세·약세":"파는 돈이 더 많다는 뜻이라 흐름이 약하다는 신호예요.",
   "불확실성":"취소·지연·우려 같은 말은 앞날이 흐려졌다는 뜻이라 투자자가 조심하게 돼요."};
-function wtWhy(x){const g=(x.g||[]).map(v=>[1,...String(v).split("|")]),b=(x.b||[]).map(v=>[-1,...String(v).split("|")]);const A=x.sent>0?g:x.sent<0?b:g.concat(b);if(!A.length)return x.sent?`<p class="wwhy"><b>${x.sent>0?"왜 호재?":"왜 악재?"}</b> 제목에 ${x.sent>0?"승인·급등 같은 좋은 결과":"실패·급락·폭락 같은 나쁜 결과"}를 바로 말하는 낱말이 있어요.</p>`:"";
+let NWT=new Map();const wSent=x=>{const a=NWT.get(x.t);return a?a.sent:x.sent};
+function wtWhy(x){const ai=NWT.get(x.t);if(ai)return `<p class="wwhy ai"><b>보이토스 ${ai.sent>0?"호재":ai.sent<0?"악재":"판단"}</b> ${esc(ai.why)}${ai.sent!==x.sent?` <small>(낱말 규칙으로는 ${x.sent>0?"호재":x.sent<0?"악재":"중립"})</small>`:""}</p>`;const g=(x.g||[]).map(v=>[1,...String(v).split("|")]),b=(x.b||[]).map(v=>[-1,...String(v).split("|")]);const A=x.sent>0?g:x.sent<0?b:g.concat(b);if(!A.length)return x.sent?`<p class="wwhy"><b>${x.sent>0?"왜 호재?":"왜 악재?"}</b> 제목에 ${x.sent>0?"승인·급등 같은 좋은 결과":"실패·급락·폭락 같은 나쁜 결과"}를 바로 말하는 낱말이 있어요.</p>`:"";
   return `<p class="wwhy"><b>${x.sent>0?"왜 호재?":x.sent<0?"왜 악재?":"엇갈림"}</b> ${A.map(([lv,n,w])=>`${w?`<q>${esc(w)}</q> → `:""}<span class="${lv>0?"up":"down"}">${esc(n)}</span>${WHY[n]?": "+esc(WHY[n]):""}`).join(" / ")}</p>`}
-function wtNewsList(it,n){const N=(it.news||[]).filter(x=>wtNews==="all"||(wtNews==="g"?x.sent>0:x.sent<0)).slice(0,n||20);
+function wtNewsList(it,n){const N=(it.news||[]).filter(x=>wtNews==="all"||(wtNews==="g"?wSent(x)>0:wSent(x)<0)).slice(0,n||20);
   const b7=it.bal&&it.bal.d7||[0,0,0],b30=it.bal&&it.bal.d30||[0,0,0];
   const bar=(b)=>{const t=Math.max(1,b[2]);return `<div class="udbar" style="height:7px"><b style="width:${b[0]/t*100}%"></b><s style="width:${b[1]/t*100}%"></s></div>`};
   return `<div class="two"><div><small class="sm">최근 7일 · 기사 ${b7[2]}건 · <span class="up">호재 ${b7[0]}</span> · <span class="down">악재 ${b7[1]}</span></small>${bar(b7)}</div><div><small class="sm">최근 30일 · 기사 ${b30[2]}건 · <span class="up">호재 ${b30[0]}</span> · <span class="down">악재 ${b30[1]}</span></small>${bar(b30)}</div></div>
-    <div class="wctl" style="margin-top:6px"><span class="seg2">${[["all","전체"],["g","호재만"],["b","악재만"]].map(([k,l])=>`<button data-wtn="${k}" aria-pressed="${wtNews===k}">${l}</button>`).join("")}</span><small class="sm" style="margin-left:8px">호재·악재는 기사 제목의 낱말로 나눈 거라 틀릴 수 있어요.</small></div>
-    <ul class="wnews">${N.map(x=>`<li><i class="${x.sent>0?"up":x.sent<0?"down":""}">${x.sent>0?"호재":x.sent<0?"악재":"중립"}</i><div><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a><small>${esc(x.s)} · ${tAgo(x.time)}</small>${wtWhy(x)}</div></li>`).join("")||'<li class="note">해당하는 기사가 없어요.</li>'}</ul>`}
+    <div class="wctl" style="margin-top:6px"><span class="seg2">${[["all","전체"],["g","호재만"],["b","악재만"]].map(([k,l])=>`<button data-wtn="${k}" aria-pressed="${wtNews===k}">${l}</button>`).join("")}</span><small class="sm" style="margin-left:8px">금색 '보이토스' 설명은 매일 저녁 보이토스가 주요 기사를 읽고 쓴 거예요. 나머지는 제목 낱말로 나눈 거라 틀릴 수 있어요.</small></div>
+    <ul class="wnews">${N.map(x=>`<li><i class="${wSent(x)>0?"up":wSent(x)<0?"down":""}">${wSent(x)>0?"호재":wSent(x)<0?"악재":"중립"}</i><div><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a><small>${esc(x.s)} · ${tAgo(x.time)}</small>${wtWhy(x)}</div></li>`).join("")||'<li class="note">해당하는 기사가 없어요.</li>'}</ul>`}
 function wtDisc(it){const X=(it.disc||[]).slice(0,15);if(!X.length)return"";
   return `<div class="wide"><h3>${it.type==="us"?"SEC 공시":"공시 (DART)"} <small class="sm">빨강 = 좋은 쪽 · 파랑 = 주의 · 회색 = 참고</small></h3><ul class="wnews">${X.map(x=>`<li><i class="${x.lv>0?"up":x.lv<0?"down":""}">${x.lv>0?"좋음":x.lv<0?"주의":x.key?"중요":"참고"}</i><div><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a><small>${esc(x.d)}${x.who&&x.who!==it.name&&x.who!=="SEC"?" · "+esc(x.who):""}</small></div></li>`).join("")}</ul></div>`}
 function wtFlows(it){const F=it.flows||[];if(!F.length)return"";const sum=(k,n)=>F.slice(-n).reduce((a,x)=>a+(x[k]||0),0);
