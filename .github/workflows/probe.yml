@@ -1,0 +1,28 @@
+name: probe
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: pip install -q edge-tts requests beautifulsoup4
+      - name: tts
+        run: |
+          edge-tts --list-voices | grep -i ko-KR || true
+          T="오늘 시장 흐름 짧게 정리해 볼게요. 코스피는 이틀 연속 올랐는데, 반도체보다는 양자컴퓨터 쪽으로 관심이 확 쏠렸어요. 다만 아직 실적이 받쳐주는 회사는 많지 않아서, 조금 더 지켜볼 필요가 있어 보여요."
+          mkdir out
+          for v in ko-KR-SunHiNeural ko-KR-InJoonNeural ko-KR-HyunsuMultilingualNeural; do edge-tts --voice $v --rate=+5% --text "$T" --write-media out/$v.mp3 && ls -la out/$v.mp3 || echo FAIL $v; done
+      - uses: actions/upload-artifact@v4
+        with: {name: tts, path: out}
+      - name: research
+        run: |
+          python - <<'P'
+          import requests,re
+          H={"User-Agent":"Mozilla/5.0"}
+          for u in ["https://finance.naver.com/research/industry_list.naver","https://finance.naver.com/research/invest_list.naver","https://finance.naver.com/research/market_info_list.naver","https://finance.naver.com/research/company_list.naver","https://m.stock.naver.com/api/research/category/industry?page=1&pageSize=5","https://m.stock.naver.com/front-api/research/list?category=industry&page=1&pageSize=5"]:
+              try:
+                  r=requests.get(u,headers=H,timeout=20);r.encoding=r.apparent_encoding
+                  t=r.text
+                  print("==",u,r.status_code,len(t))
+                  print(re.findall(r'<a href="([a-z_]+read\.naver\?[^"]+)"[^>]*>([^<]{5,80})</a>',t)[:6] or t[:300])
+              except Exception as e: print("ERR",u,e)
+          P
