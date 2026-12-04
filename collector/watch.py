@@ -44,8 +44,8 @@ GOOD = [
     ("임상 성과", r"임상.{0,8}(성공|통과|충족|긍정|개시|진입|돌입|순항)|톱라인|유효성 입증|topline|met (its )?primary|positive (data|results|topline)|phase \d.{0,20}(success|positive)"),
     ("실적 개선", r"흑자\s?전환|사상\s?최대|최대\s?실적|어닝\s?서프라이즈|실적\s?(개선|호조|급증)|매출\s?(급증|증가|성장)|beats?\b|record (revenue|sales|quarter)|raises? (guidance|outlook)|profit(able|ability)? (rise|jump|grow)"),
     ("목표가 상향·추천", r"목표\s?(주가|가)\s?(상향|올려|높여)|투자\s?의견\s?(상향|매수)|매수\s?추천|커버리지 개시|upgrade[sd]?|price target (raised|hike)|raises? (price )?target|outperform|overweight|buy rating"),
-    ("주주 환원", r"자사주\s?(매입|취득|소각)|무상\s?증자|배당\s?(확대|증가)|buyback|repurchase|dividend (hike|increase)"),
-    ("성장·확장", r"마일스톤|특허\s?(등록|취득|획득)|증설|진출|확대|선정|편입|협력|제휴|파트너십|MOU|partnership|collaborat|expan|milestone|patent|grant|loan (guarantee|approval)|DOE"),
+    ("주주 환원·내부자 매수", r"자사주.{0,20}(매입|취득|소각)|(CEO|CFO|임원|대표|회장|insider|director)s?.{0,30}(buys?|bought|purchas|매입|매수|사들)|무상\s?증자|배당\s?(확대|증가)|buyback|repurchase|dividend (hike|increase)"),
+    ("성장·확장", r"수상|수출의 탑|특허.{0,15}(방어|뒤집|인정)|제네릭.{0,6}(차단|봉쇄)|마일스톤|특허\s?(등록|취득|획득)|증설|진출|확대|선정|편입|협력|제휴|파트너십|MOU|partnership|collaborat|expan|milestone|patent|grant|loan (guarantee|approval)|DOE"),
     ("매수세·강세", r"순매수|러브콜|사들|매집|신고가|급등|강세|상한가|반등|돌파|ETF.{0,10}(유입|승인)|inflow|surge|soar|jump|rall(y|ies)|rebound|all[- ]time high|accumulat"),
 ]
 BAD = [
@@ -55,7 +55,7 @@ BAD = [
     ("목표가 하향", r"목표\s?(주가|가)\s?(하향|낮춰|내려)|투자\s?의견\s?(하향|매도|중립)|downgrade[sd]?|price target (cut|lowered)|cuts? (price )?target|underperform|sell rating"),
     ("소송·규제·사고", r"소송|피소|횡령|배임|압수수색|검찰|기소|과징금|제재|불성실\s?공시|관리\s?종목|거래\s?정지|상장\s?폐지|감사의견|해킹|lawsuit|sued|probe|investigation|SEC (charges|sues|lawsuit)|subpoena|fraud|delist|bankrupt|default|hack|exploit|recall|warning letter"),
     ("매도세·약세", r"순매도|대량\s?매도|매도\s?폭탄|차익\s?실현|신저가|급락|폭락|약세|하한가|투매|이탈|ETF.{0,10}유출|outflow|plunge|tumble|slump|sink|crash|sell-?off|dump|tank|slide"),
-    ("불확실성", r"우려|리스크|경고|불확실|취소|해지|철회|무산|연기|지연|layoff|warns?\b|cancel|terminat|delay|uncertain|concern"),
+    ("불확실성", r"붕괴|제동|발목|우려|리스크|경고|불확실|취소|해지|철회|무산|연기|지연|layoff|warns?\b|cancel|terminat|delay|uncertain|concern"),
 ]
 GOOD_RX = [(n, re.compile(r, re.I)) for n, r in GOOD]
 BAD_RX = [(n, re.compile(r, re.I)) for n, r in BAD]
@@ -82,7 +82,7 @@ SEC_ITEMS = {"1.01": ("계약 체결", 1), "1.02": ("계약 종료", -1), "1.03"
              "4.01": ("감사인 변경", -1), "4.02": ("재무제표 신뢰 불가", -1), "5.02": ("임원 변경", 0), "5.03": ("정관 변경", 0), "5.07": ("주총 결과", 0),
              "7.01": ("공정공시", 0), "8.01": ("기타 중요사항", 0), "9.01": ("첨부", 0)}
 SEC_FORMS = {"424B": ("증권 발행 설명서(증자)", -1), "S-3": ("증권 발행 등록(증자 가능)", -1), "S-1": ("증권 발행 등록", -1), "10-Q": ("분기 보고서", 0),
-             "10-K": ("연간 보고서", 0), "DEF 14A": ("주총 안건", 0), "SC 13G": ("5% 이상 보유 신고", 0), "SC 13D": ("5% 이상 보유(경영 참여)", 0), "4": ("임원 주식 거래", 0)}
+             "10-K": ("연간 보고서", 0), "144": ("내부자 주식 매도 예정 신고", -1), "DEF 14A": ("주총 안건", 0), "SC 13G": ("5% 이상 보유 신고", 0), "SC 13D": ("5% 이상 보유(경영 참여)", 0), "4": ("임원 주식 거래", 0)}
 
 
 def num(v):
@@ -249,14 +249,15 @@ def naver_news(code, name):
 
 
 def news_for(it, old):
-    items = {n["id"]: n for n in old}
+    items = {} if it["type"] == "coin" else {n["id"]: n for n in old}
     rows = []
     if it["type"] == "coin":
         try:
             x = json.loads((D / "xrp.json").read_text(encoding="utf-8"))
             cut = (NOW - timedelta(days=60)).isoformat()
+            # 가격 전망·예측 기사는 소식이 아니라서 뺀다
             rows += [{"title": n["title"], "url": n.get("url", ""), "source": n.get("source", ""), "time": n["time"], "sum": n.get("sum", "")}
-                     for n in x.get("news", []) if n["time"] >= cut]
+                     for n in x.get("news", []) if n["time"] >= cut and "시세·전망" not in (n.get("t") or [])]
         except Exception as e:  # noqa: BLE001
             print("xrp.json 읽기 실패", e, file=sys.stderr)
     else:
