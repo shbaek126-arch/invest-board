@@ -648,7 +648,7 @@ const relayJSON=u=>getJSON(RELAY+(RELAY.includes("?")?"&":"?")+"u="+encodeURICom
 
 async function loadSnapshots(){
   try{const j=await getJSON("market/kr.json?t="+Date.now());snapAt=j.updated;
-    lists.kr=j.rows.map(([id,name,mk,price,ratio,val])=>put({t:"kr",id,code:id,name,sub:id+" · "+(mk==="P"?"코스피":"코스닥"),price,ratio,value:val?krw(val*1e6):"-",terms:[name.replace(/우$|\(.*\)$/,"")]}))}catch{}
+    lists.kr=j.rows.map(([id,name,mk,price,ratio,val])=>put({t:"kr",id,code:id,name,sub:id+" · "+(mk==="P"?"코스피":"코스닥"),price,ratio,value:val?krw(val*1e6):"-",vmil:val||0,terms:[name.replace(/우$|\(.*\)$/,"")]}))}catch{}
   try{const j=await getJSON("market/us.json?t="+Date.now());
     lists.us=j.rows.map(([id,sym,name,eng,ex,price,ratio,val])=>put({t:"us",id,code:sym,name,alt:eng,sub:sym+" · "+ex,price,ratio,value:String(val).replace(/(\d)\s*원$/,"$1원"),terms:[name.replace(/\s*(ADR|클래스\s*\w|보통주)$/,""),sym]}))}catch{}
   try{const j=await getJSON("market/idx.json?t="+Date.now());
@@ -684,7 +684,7 @@ async function tickRelay(){
   if(!RELAY||document.hidden)return;const vis=[...visibleKeys()].map(k=>all.get(k)).filter(Boolean);
   const kr=vis.filter(i=>i.t==="kr").map(i=>i.id),us=vis.filter(i=>i.t==="us").map(i=>i.id);
   const jobs=[];
-  for(let i=0;i<kr.length;i+=40)jobs.push(relayJSON("https://polling.finance.naver.com/api/realtime/domestic/stock/"+kr.slice(i,i+40).join(",")).then(j=>{for(const d of j.datas||[]){const it=all.get("kr:"+d.itemCode);if(it){it.price=num(d.closePrice);it.ratio=num(d.fluctuationsRatio);if(d.accumulatedTradingValue)it.value=d.accumulatedTradingValue+"원"}}}));
+  for(let i=0;i<kr.length;i+=40)jobs.push(relayJSON("https://polling.finance.naver.com/api/realtime/domestic/stock/"+kr.slice(i,i+40).join(",")).then(j=>{for(const d of j.datas||[]){const it=all.get("kr:"+d.itemCode);if(it){it.price=num(d.closePrice);it.ratio=num(d.fluctuationsRatio);if(d.accumulatedTradingValue){const n=num(d.accumulatedTradingValue);if(n!=null)it.value=krw(it.vmil&&n>it.vmil*1e4?n:n*1e6)}}}}));
   for(let i=0;i<us.length;i+=20)jobs.push(relayJSON("https://polling.finance.naver.com/api/realtime/worldstock/stock/"+us.slice(i,i+20).join(",")).then(j=>{for(const d of j.datas||[]){const it=all.get("us:"+d.reutersCode);if(it){it.price=num(d.closePrice);it.ratio=num(d.fluctuationsRatio);if(d.accumulatedTradingValue)it.value=d.accumulatedTradingValue}}}));
   const r=await Promise.allSettled(jobs);
   const bad=r.filter(x=>x.status==="rejected").length;if(bad&&bad===r.length)console.warn("중계 서버 응답 없음");
