@@ -222,8 +222,6 @@ def google(q, lang, days=30):
         m = re.search(r"\s+-\s+([^-]{2,40})$", title)
         if m:
             src, title = m.group(1).strip(), title[:m.start()].strip()
-        if "한국경제" in src or "hankyung" in (e.get("link") or ""):
-            continue  # 사용자 요청으로 제외
         out.append({"title": title, "url": e.get("link", ""), "source": src or "구글 뉴스",
                     "time": datetime.fromtimestamp(calendar.timegm(t), timezone.utc).isoformat(timespec="seconds")})
     return out
@@ -239,8 +237,6 @@ def naver_news(code, name):
                 body = html.unescape(a.get("body") or "")
                 if name not in t and name not in body[:120]:
                     continue  # 시장 전체 기사는 뺀다
-                if a.get("officeName") == "한국경제":
-                    continue
                 dt = a.get("datetime") or ""
                 try:
                     tm = datetime.strptime(dt, "%Y%m%d%H%M").replace(tzinfo=KST).astimezone(timezone.utc).isoformat(timespec="seconds")
