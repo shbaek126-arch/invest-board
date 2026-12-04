@@ -20,9 +20,9 @@ from bs4 import BeautifulSoup
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "news.json"
 KEEP_HOURS = 72          # 화면에 보관할 기간
-MAX_ITEMS = 1500         # 투자 뉴스(국내주식·미국주식·가상자산) 최대 건수
+MAX_ITEMS = 2200         # 투자 뉴스(국내주식·미국주식·가상자산) 최대 건수
 GENERAL_HOURS = 36       # 일반 뉴스(경제·정치·사회 등) 보관 기간
-MAX_GENERAL = 1200
+MAX_GENERAL = 1800
 INVEST = ("국내주식", "미국주식", "가상자산")
 LEGACY = {"코인": "가상자산", "국장": "국내주식", "미장": "미국주식"}
 TITLES = {}
