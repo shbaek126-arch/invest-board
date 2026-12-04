@@ -686,8 +686,8 @@ async function tickIdx(){
   await Promise.allSettled(lists.idx.filter(it=>it.url&&(vis.has(it.key)||/코스피|코스닥|나스닥 종합|S&P 500|다우존스|필라델피아 반도체|원\/달러/.test(it.name))).map(it=>relayJSON(it.url).then(d=>{d=d.exchangeInfo||d.result||d;it.price=num(d.closePrice);it.ratio=num(d.fluctuationsRatio)})));
 }
 async function loadNews(){
-  try{const j=await getJSON("news.json?t="+Date.now());items=j.items||[];const bad=(j.sources||[]).filter(s=>!s.ok).map(s=>s.source);
-    setStat("뉴스 "+hhmm(new Date(j.updated))+" 갱신"+(bad.length?" · 수집 실패 "+bad.length+"곳":""),bad.length>0)}
+  try{const j=await getJSON("news.json?t="+Date.now());items=j.items||[];const bad=(j.sources||[]).filter(s=>!s.ok&&(s.fails||0)>=3).map(s=>s.source);
+    setStat("뉴스 "+hhmm(new Date(j.updated))+" 갱신"+(bad.length?" · 수집 실패 "+bad.length+"곳":""),bad.length>0);try{$("stat").title=bad.length?"30분 넘게 못 받은 곳: "+bad.join(", "):"모든 언론사 정상 (잠깐 막힌 곳은 다음 수집 때 다시 받아요)"}catch{}}
   catch{setStat("뉴스를 불러오지 못함",true)}
   renderNews();if(items[0])setTimeout(()=>{lastSeen=items[0].time;store.set("seen",lastSeen)},5000);
 }

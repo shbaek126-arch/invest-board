@@ -163,9 +163,12 @@ def classify(item, default):
 
 def main():
     old = {}
+    prev = {}  # 지난 실행의 언론사별 상태 (마지막 성공 시각·연속 실패 횟수)
     if OUT.exists():
         try:
-            old = {it["id"]: it for it in json.loads(OUT.read_text(encoding="utf-8"))["items"]}
+            j = json.loads(OUT.read_text(encoding="utf-8"))
+            old = {it["id"]: it for it in j["items"]}
+            prev = {s["source"]: s for s in j.get("sources", [])}
         except Exception:
             pass
     status = []
@@ -179,15 +182,39 @@ def main():
                 old[it["id"]] = it
         except Exception as e:
             status.append({"source": name, "ok": False, "error": str(e)[:200], "title": TITLES.get(name, "")})
+    now0 = datetime.now(timezone.utc)
     for name, url, market in read_rows("feeds.txt"):
+        p = prev.get(name, {})
+        g = "news.google.com" in url
+        # 구글 뉴스는 짧은 시간에 많이 부르면 429(너무 많은 요청)로 막는다.
+        # 그래서 구글 뉴스 경유 언론사는 30분에 한 번 정도만 받고, 사이사이 쉬었다가 부른다.
+        # 언론사마다 세 묶음 중 하나에 넣어, 10분마다 한 묶음씩 돌아가며 받는다 (마지막 성공이 35분 넘으면 바로 받음)
+        turn = (now0.hour * 6 + now0.minute // 10) % 3 == int(hashlib.md5(name.encode()).hexdigest(), 16) % 3
+        if g and p.get("okAt") and not turn:
+            try:
+                if datetime.fromisoformat(p["okAt"]) > now0 - timedelta(minutes=35):
+                    status.append({"source": name, "ok": True, "count": p.get("count", 0), "okAt": p["okAt"], "skip": True})
+                    continue
+            except Exception:
+                pass
         try:
-            items = rss(url, name, market)
-            status.append({"source": name, "ok": True, "count": len(items)})
+            if g:
+                time.sleep(1.5)
+            try:
+                items = rss(url, name, market)
+            except requests.HTTPError as e:
+                if g and e.response is not None and e.response.status_code == 429:
+                    time.sleep(8)
+                    items = rss(url, name, market)
+                else:
+                    raise
+            status.append({"source": name, "ok": True, "count": len(items), "okAt": now0.isoformat(timespec="seconds")})
             for it in items:
                 it["base"] = market
                 old[it["id"]] = it
         except Exception as e:
-            status.append({"source": name, "ok": False, "error": str(e)[:200]})
+            status.append({"source": name, "ok": False, "error": str(e)[:200], "okAt": p.get("okAt"),
+                           "fails": (p.get("fails", 0) if not p.get("ok", True) else 0) + 1})
 
     for it in old.values():  # 예전 기사도 같은 기준으로 다시 분류
         it["market"] = classify(it, it.get("base", it["market"]))
