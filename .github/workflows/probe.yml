@@ -9,25 +9,15 @@ jobs:
         run: |
           python - <<'P'
           import requests,re
-          NV={"User-Agent":"Mozilla/5.0","Referer":"https://m.stock.naver.com/"}
-          def g(u,h=NV,n=600,**k):
-              try:
-                  r=requests.get(u,headers=h,timeout=30,**k);r.encoding=r.apparent_encoding;print("==",u,r.status_code,len(r.content));print(r.text[:n].replace("\n"," "));return r
-              except Exception as e: print("ERR",u,e)
-          g("https://m.stock.naver.com/api/stocks/marketValue/KOSPI?page=1&pageSize=3")
-          r=g("https://m.stock.naver.com/api/stock/005930/trend?pageSize=60",n=200)
-          if r is not None: print("NROWS",len(r.json()), r.json()[-1]["bizdate"])
-          r=g("https://m.stock.naver.com/api/stock/005930/trend?pageSize=20&bizdate=20260901",n=200)
-          g("https://m.stock.naver.com/api/stocks/industry?page=1&pageSize=3")
-          g("https://m.stock.naver.com/api/stocks/industry/278?page=1&pageSize=3")
-          r=g("https://m.stock.naver.com/api/stock/005930/integration",n=100)
-          if r is not None:
-              j=r.json();print("KEYS",list(j.keys()));print("IND",{k:j[k] for k in j if "ndus" in k.lower() or "sector" in k.lower()})
-          g("https://kind.krx.co.kr/corpgeneral/corpList.do?method=download&searchType=13",{"User-Agent":"Mozilla/5.0"},n=900)
-          D={"User-Agent":"Mozilla/5.0","Referer":"https://dart.fss.or.kr/dsab007/main.do"}
-          try:
-              r=requests.post("https://dart.fss.or.kr/dsab007/detailSearch.ax",headers=D,data={"currentPage":"1","maxResults":"15","maxLinks":"10","sort":"date","series":"desc","textPresenterNm":"국민연금공단","startDate":"20260701","endDate":"20261204","publicType":"D001"},timeout=30)
-              print("== DART",r.status_code,len(r.text));t=re.sub(r"\s+"," ",re.sub(r"<[^>]+>"," ",r.text));print(t[:1500])
-              print("RCP",re.findall(r"rcpNo=(\d+)",r.text)[:5])
-          except Exception as e: print("ERR DART",e)
+          H={"User-Agent":"Mozilla/5.0","Referer":"https://dart.fss.or.kr/"}
+          t=requests.get("https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261102000302",headers=H,timeout=30).text
+          print("NODES",re.findall(r"node1\['(\w+)'\]\s*=\s*\"([^\"]*)\"",t)[:24])
+          print("VIEWDOC",re.findall(r"viewDoc\(([^)]*)\)",t)[:5])
+          m=re.search(r"node1\['dcmNo'\]\s*=\s*\"(\d+)\"",t)
+          dcm=m.group(1) if m else None
+          if dcm:
+              for ele in ["0","1","2","3"]:
+                  r=requests.get(f"https://dart.fss.or.kr/report/viewer.do?rcpNo=20261102000302&dcmNo={dcm}&eleId={ele}&offset=0&length=0&dtd=dart4.xsd",headers=H,timeout=30)
+                  s=re.sub(r"\s+"," ",re.sub(r"<[^>]+>"," ",r.text))
+                  print("== ele",ele,len(s));print(s[:2500])
           P
