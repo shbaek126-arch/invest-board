@@ -199,8 +199,22 @@ def thermo(perf, mon, ih, themes):
     thm = list(perf.get("groups", {}).values())
     br = sum(x["b"][0] for x in thm) / len(thm) if thm else 50
     g.append({"name": "상승 폭", "v": clamp(br), "note": f"분야별 1주 오른 종목 비율 평균 {br:.0f}%"})
-    core = [x["v"] for x in g if not x.get("inverse")]
-    total = round(sum(core) / len(core))
+    # 7 오늘 시장 충격 (2026-12-04 추가): 지수 하루 등락이 크면 온도에 바로 반영되도록 가중치를 키운다
+    try:
+        rows = {r[0]: r for r in json.loads((D / "market" / "idx.json").read_text(encoding="utf-8"))["rows"]}
+        k1, q1, n1 = (rows.get(x, [None] * 5)[4] for x in ("코스피", "코스닥", "나스닥 종합"))
+        vix = rows.get("VIX 공포지수", [None] * 4)[3]
+        day = (k1 or 0) * 0.5 + (q1 or 0) * 0.3 + (n1 or 0) * 0.2
+        sv = clamp(50 + day * 8)
+        big = abs(k1 or 0) >= 2 or abs(q1 or 0) >= 2.5
+        g.append({"name": "오늘 시장 충격", "v": sv, "w": 3 if big else 1,
+                  "note": f"하루 등락 코스피 {k1:+.2f}%, 코스닥 {q1:+.2f}%, 나스닥 {n1:+.2f}%" + (" · 큰 움직임이라 3배로 반영" if big else "")})
+        if vix:
+            g.append({"name": "변동성(VIX)", "v": clamp(50 - (vix - 18) * 2.5), "note": f"미국 공포지수 VIX {vix:.1f} (20 넘으면 불안, 30 넘으면 공포)"})
+    except Exception as e:  # noqa: BLE001
+        print("시장 충격 계산 실패", e)
+    core = [(x["v"], x.get("w", 1)) for x in g if not x.get("inverse")]
+    total = round(sum(v * w for v, w in core) / sum(w for _, w in core))
     word = "뜨거움" if total >= 75 else "따뜻함" if total >= 58 else "보통" if total >= 42 else "서늘함" if total >= 25 else "차가움"
     return {"total": total, "word": word, "gauges": g}
 

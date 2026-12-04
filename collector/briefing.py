@@ -6,6 +6,9 @@
    키가 없으면 수치로 만든 간단한 브리핑을 쓴다.
 3) edge-tts(마이크로소프트 신경망 음성, 무료)로 대본을 mp3로 만든다.
 """
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+from ttsnorm import speak  # noqa: E402
 import asyncio
 import json
 import os
@@ -393,7 +396,7 @@ def speakable(t):
 
 async def tts(text, path):
     import edge_tts
-    await edge_tts.Communicate(speakable(text), VOICE, rate="+6%").save(str(path))
+    await edge_tts.Communicate(speak(speakable(text)), VOICE, rate="+6%").save(str(path))
 
 
 AI_FILE = D / "briefing_ai.json"  # 예약 작업(Claude Pro)이 써 둔 브리핑

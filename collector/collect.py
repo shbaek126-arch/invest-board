@@ -175,13 +175,16 @@ def main():
     for name, cid, market in read_rows("channels.txt"):
         try:
             items = telegram(cid, name, market)
-            status.append({"source": name, "ok": True, "count": len(items), "title": TITLES.get(name, "")})
+            status.append({"source": name, "ok": True, "count": len(items), "title": TITLES.get(name, ""),
+                           "okAt": datetime.now(timezone.utc).isoformat(timespec="seconds")})
             for it in items:
                 it["base"] = market
                 it["market"] = classify(it, market)
                 old[it["id"]] = it
         except Exception as e:
-            status.append({"source": name, "ok": False, "error": str(e)[:200], "title": TITLES.get(name, "")})
+            p = prev.get(name, {})
+            status.append({"source": name, "ok": False, "error": str(e)[:200], "title": TITLES.get(name, ""), "okAt": p.get("okAt"),
+                           "fails": (p.get("fails", 0) if not p.get("ok", True) else 0) + 1})
     now0 = datetime.now(timezone.utc)
     for name, url, market in read_rows("feeds.txt"):
         p = prev.get(name, {})
