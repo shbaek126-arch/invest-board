@@ -1,0 +1,37 @@
+name: probe
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: pip install requests beautifulsoup4 pdfplumber
+      - run: |
+          python3 - <<'PY'
+          import sys,io,re,json;sys.path.insert(0,'collector')
+          import trade, pdfplumber
+          from bs4 import BeautifulSoup
+          for page in range(1,40):
+              r=trade.get(trade.BOARD,params={"searchCondition":"1","searchKeyword":"수출입 동향","pageIndex":page})
+              soup=BeautifulSoup(r.text,"html.parser")
+              ls=soup.select("a[href*='/view']")
+              if not ls: break
+              for a in ls:
+                  t=a.get_text(" ",strip=True)
+                  if "수출입" in t and not trade.TRADE_OK(t) if hasattr(trade,'TRADE_OK') else ("수출입" in t and not trade.TITLE.match(t)): print("UNMATCHED",t[:80],a["href"][:60])
+          for aid in ["170484","169872","169134"]:
+              r=trade.get(f"{trade.BOARD}/{aid}/view");soup=BeautifulSoup(r.text,"html.parser")
+              pdf=[a["href"] for a in soup.select("a[href*='attach/down']") if ".pdf" in a.get_text(" ",strip=True).lower()]
+              print("=====",aid,pdf[:1])
+              if not pdf: 
+                  print([a.get_text(" ",strip=True) for a in soup.select("a[href*='attach/down']")]);continue
+              d=trade.get(trade.BASE+pdf[0])
+              with pdfplumber.open(io.BytesIO(d.content)) as doc:
+                  for i,pg in enumerate(doc.pages[:10]):
+                      for tb in pg.extract_tables():
+                          flat=json.dumps(tb,ensure_ascii=False)
+                          if "반도체" in flat or "중국" in flat or "수출" in flat[:200]:
+                              print("--TABLE p",i+1);print(flat[:1500])
+                      t=pg.extract_text() or ""
+                      if i<2: print("--TEXT p",i+1);print(t[:1800])
+          PY
