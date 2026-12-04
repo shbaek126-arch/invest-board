@@ -1,0 +1,452 @@
+"""분석 탭 흐름 브리핑 -> docs/briefing.json, docs/briefing_history.json, docs/audio/brief-*.mp3
+
+탭(인사이트·산업 흐름·기관·수급·국내 테마·XRP)마다
+1) 오늘·1주·1개월·3개월·6개월·1년 지표, 뉴스 제목, 증권사 리포트를 한 묶음으로 만든다.
+2) ANTHROPIC_API_KEY 가 있으면 Claude 가 흐름을 읽고 브리핑(관심 둘 곳, 아직 이른 곳, 위험, 지난번과 달라진 점, 말하듯 읽을 대본)을 쓴다.
+   키가 없으면 수치로 만든 간단한 브리핑을 쓴다.
+3) edge-tts(마이크로소프트 신경망 음성, 무료)로 대본을 mp3로 만든다.
+"""
+import asyncio
+import json
+import os
+import re
+import statistics
+import sys
+from collections import Counter, defaultdict
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+D = ROOT / "docs"
+OUT = D / "briefing.json"
+HIST = D / "briefing_history.json"
+AUD = D / "audio"
+KST = timezone(timedelta(hours=9))
+NOW = datetime.now(KST)
+TODAY = NOW.strftime("%Y-%m-%d")
+PERIODS = [("오늘", 1), ("1주", 7), ("1개월", 30), ("3개월", 90), ("6개월", 180), ("1년", 365)]
+TD = {"1주": 5, "1개월": 20, "3개월": 60, "6개월": 120, "1년": 250}  # 거래일
+TABS = {"insight": "인사이트", "industry": "산업 흐름", "money": "기관·수급", "theme": "국내 테마", "xrp": "XRP 추적"}
+MODEL = os.environ.get("BRIEF_MODEL", "claude-opus-5-5")
+VOICE = os.environ.get("BRIEF_VOICE", "ko-KR-SunHiNeural")
+
+
+def load(name, default=None):
+    try:
+        return json.loads((D / name).read_text(encoding="utf-8"))
+    except Exception:
+        return default
+
+
+def day(off):
+    return (NOW - timedelta(days=off)).strftime("%Y-%m-%d")
+
+
+def r1(v, n=1):
+    return None if v is None else round(v, n)
+
+
+# ---------------- 자료 묶음 ----------------
+
+def research_digest(kinds, per_sub=4, days_recent=21):
+    R = load("research.json", {}) or {}
+    items = [x for x in R.get("items", []) if x[1] in kinds]
+    if not items:
+        return {"설명": "증권사 리포트 자료 없음"}
+    first = min(x[5] for x in items)
+    out = {"자료 시작일": first, "기간별 업종 리포트 수": {}, "최근 리포트 제목": {}}
+    for p, n in PERIODS[1:]:
+        cur = Counter(x[2] or x[1] for x in items if x[5] >= day(n - 1))
+        prev = Counter(x[2] or x[1] for x in items if day(2 * n - 1) <= x[5] < day(n - 1))
+        out["기간별 업종 리포트 수"][p] = {k: [v, prev.get(k, 0)] for k, v in cur.most_common(15)}
+    rec = defaultdict(list)
+    for x in items:
+        if x[5] >= day(days_recent):
+            k = x[2] or x[1]
+            if len(rec[k]) < per_sub:
+                rec[k].append(f"{x[5][5:]} {x[4]} · {x[6] + ' · ' if x[6] else ''}{x[3]}")
+    out["최근 리포트 제목"] = dict(list(rec.items())[:25])
+    out["설명"] = "기간별 업종 리포트 수 값은 [이번 기간, 바로 앞 같은 길이 기간]. 증권사가 많이 다루기 시작한 업종은 관심이 커지는 곳."
+    return out
+
+
+def company_reports(days=30, top=25):
+    R = load("research.json", {}) or {}
+    c = Counter(x[6] for x in R.get("items", []) if x[1] == "종목" and x[5] >= day(days) and x[6])
+    p = Counter(x[6] for x in R.get("items", []) if x[1] == "종목" and day(2 * days) <= x[5] < day(days) and x[6])
+    return {k: [v, p.get(k, 0)] for k, v in c.most_common(top)}
+
+
+def news_heads(markets=None, n=40, hours=36, rx=None):
+    N = load("news.json", {}) or {}
+    cut = (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat()
+    out = []
+    for it in N.get("items", []):
+        if it.get("time", "") < cut:
+            continue
+        if markets and it.get("market") not in markets:
+            continue
+        if rx and not re.search(rx, it.get("title", "")):
+            continue
+        out.append(("[속보] " if it.get("breaking") else "") + it["title"] + f" ({it.get('source', '')})")
+        if len(out) >= n:
+            break
+    return out
+
+
+def insight_bundle():
+    I = load("insights.json", {}) or {}
+    H = load("insight_history.json", {"days": {}}) or {"days": {}}
+    P = load("theme_perf.json", {}) or {}
+    today = {}
+    for k, c in (I.get("cats") or {}).items():
+        today[k] = {"최근6시간 기사": c["count6"], "평소 대비": r1(c["count6"] / c["rate_prev"], 2) if c.get("rate_prev") else None,
+                    "긍정": c["pos"], "부정": c["neg"], "많이 언급": [f"{t['name']} {t['count']}" for t in c["top"][:10]],
+                    "갑자기 늘어난 단어": [w["word"] for w in c["rising"][:10]], "헤드라인": [h["title"] for h in c["headlines"][:6]]}
+    per = {}
+    ds = sorted(H["days"])
+    for p, n in PERIODS[1:]:
+        cur = [d for d in ds if d >= day(n - 1)]
+        prev = [d for d in ds if day(2 * n - 1) <= d < day(n - 1)]
+        row = {}
+        for k in ("국내주식", "미국주식", "가상자산"):
+            def agg(dd):
+                t = {"n": 0, "pos": 0, "neg": 0, "m": Counter()}
+                for d in dd:
+                    x = H["days"][d].get(k)
+                    if x:
+                        t["n"] += x["n"]; t["pos"] += x["pos"]; t["neg"] += x["neg"]; t["m"].update(x["m"])
+                return t
+            a, b = agg(cur), agg(prev)
+            si = lambda t: round((t["pos"] - t["neg"]) / (t["pos"] + t["neg"]) * 100) if t["pos"] + t["neg"] else None
+            row[k] = {"기록일수": len(cur), "기사": a["n"], "분위기지수": si(a), "앞기간 분위기지수": si(b), "많이 언급": [f"{x} {v}" for x, v in a["m"].most_common(8)]}
+        per[p] = row
+    return {
+        "설명": "뉴스 분위기지수 = (긍정-부정)/(긍정+부정)×100. 뉴스 기록은 " + (ds[0] if ds else "최근") + "부터라 긴 기간은 아직 일부만 있음.",
+        "지수 기간 수익률(%)": {"기간": P.get("periods"), **(P.get("bench") or {})},
+        "오늘(최근 6시간)": today, "기간별 뉴스 분위기": per,
+        "증권사 시황·전략·경제 리포트": research_digest({"투자전략", "경제", "시황", "채권"}, per_sub=6, days_recent=10),
+        "많이 다뤄진 종목 리포트(최근 30일, [이번,앞 30일])": company_reports(),
+    }
+
+
+def industry_bundle():
+    I = (load("insights.json", {}) or {}).get("industry") or {}
+    S = load("sector_history.json", {"days": {}}) or {"days": {}}
+    P = load("theme_perf.json", {}) or {}
+    ds = sorted(S["days"])
+    per = {}
+    for p, n in PERIODS[1:]:
+        cur = [d for d in ds if d >= day(n - 1)]
+        prev = [d for d in ds if day(2 * n - 1) <= d < day(n - 1)]
+        def agg(dd):
+            t, c = 0, Counter()
+            for d in dd:
+                t += S["days"][d]["total"]; c.update(S["days"][d]["s"])
+            return t, c
+        ta, ca = agg(cur); tb, cb = agg(prev)
+        per[p] = {"기록일수": len(cur), "분야 비중(%)·앞기간": {k: [r1(v / ta * 100), r1(cb.get(k, 0) / tb * 100) if tb else None] for k, v in ca.most_common(18)}}
+    today = [{"분야": s["name"], "24시간 기사": s["n24"], "비중%": s["share"], "평소 대비": s.get("change"), "기관 기사": s.get("inst"),
+              "헤드라인": [h["title"] for h in s.get("headlines", [])[:3]]} for s in (I.get("sectors") or [])[:18]]
+    groups = {g: {"기간": P.get("periods"), "평균수익률%": v["r"], "앞기간%": v["p"], "오른 종목 비율%": v["b"]} for g, v in (P.get("groups") or {}).items()}
+    return {
+        "설명": "분야 비중 = 투자 뉴스 중 그 분야가 차지한 몫. 뉴스 기록은 " + (ds[0] if ds else "최근") + "부터. 주가로 확인하려면 테마 분야 수익률(1년치 있음)과 증권사 업종 리포트(1년치)를 같이 볼 것.",
+        "오늘(최근 24시간) 분야": today, "기간별 분야 비중": per,
+        "국내 테마 분야 기간 수익률": groups, "지수 기간 수익률(%)": {"기간": P.get("periods"), **(P.get("bench") or {})},
+        "세계 금융기관 기사(7일)": [f"{x['name']} {x['count']}건 ({', '.join(x['sectors'][:3])})" for x in (I.get("inst") or [])[:12]],
+        "기관 기사 제목": [f"{h['inst']}: {h['title']}" for h in (I.get("inst_heads") or [])[:15]],
+        "증권사 산업 리포트": research_digest({"산업"}, per_sub=4, days_recent=21),
+    }
+
+
+def money_bundle():
+    F = load("flows.json", {}) or {}
+    Hd = load("holdings.json", {}) or {}
+    inv = {}
+    for m, rows in (F.get("investors") or {}).items():
+        x = {}
+        for p, n in TD.items():
+            r = rows[-n:]
+            x[p] = {nm: round(sum((q[c] or 0) for q in r)) for nm, c in (("개인", 1), ("외국인", 2), ("기관", 3), ("연기금", 4))}
+        def streak(c):
+            s, k = 0, 0
+            for q in reversed(rows):
+                v = q[c] or 0
+                g = (v > 0) - (v < 0)
+                if not g or (s and g != s):
+                    break
+                s, k = g, k + 1
+            return k * s
+        x["연속(+매수/-매도 일수)"] = {nm: streak(c) for nm, c in (("개인", 1), ("외국인", 2), ("기관", 3), ("연기금", 4))}
+        x["최근일"] = rows[-1][0] if rows else None
+        inv[m] = x
+    dep = F.get("deposit") or []
+    depo = {}
+    if dep:
+        z = dep[-1]
+        for p, n in TD.items():
+            a = dep[-min(n, len(dep))]
+            depo[p] = {"예탁금 변화%": r1((z[1] / a[1] - 1) * 100) if a[1] else None, "신용융자 변화%": r1((z[3] / a[3] - 1) * 100) if a[3] else None,
+                       "주식형펀드 변화%": r1((z[5] / a[5] - 1) * 100) if a[5] else None}
+        depo["현재(억원)"] = {"예탁금": z[1], "신용융자": z[3], "주식형펀드": z[5], "채권형펀드": z[6]}
+    top = {}
+    for k, v in (F.get("top") or {}).items():
+        if k.endswith("-DAY") or k.endswith("-MONTH") or k.endswith("-THREE_MONTH"):
+            top[k] = {"순매수 상위": [x[1] for x in v.get("buy", [])[:8]], "순매도 상위": [x[1] for x in v.get("sell", [])[:8]]}
+    filers = []
+    for f in Hd.get("filers", []):
+        filers.append({"기관": f["name"], "기준": f["period"], "상위": [f"{h.get('kr') or h['issuer']} {h.get('weight')}%" for h in f["holds"][:6]],
+                       "새로 담음": [h.get("kr") or h["issuer"] for h in f["holds"] if h.get("chg") == "신규"][:5],
+                       "늘림": [h.get("kr") or h["issuer"] for h in f["holds"] if h.get("chg") == "늘림"][:5],
+                       "줄임": [h.get("kr") or h["issuer"] for h in f["holds"] if h.get("chg") == "줄임"][:5],
+                       "모두 팖": [h.get("kr") or h["issuer"] for h in f.get("sold", [])][:5]})
+    common = [f"{c.get('kr') or c['issuer']}({c.get('sector')}) 보유 {len(c['who'])}곳, 새로/늘림 {len(c['new'])}곳" for c in (Hd.get("common") or [])[:15]]
+    return {"설명": "금액 단위 억원, 순매수 합계. 기간은 거래일 기준(1주=5일, 1개월=20일, 3개월=60일, 6개월=120일, 1년=250일). 13F는 1~3개월 늦은 미국 주식 보유 공시.",
+            "투자자별 순매수": inv, "증시 자금": depo, "외국인·기관 순매수 상위 종목": top, "세계 기관 13F": filers, "여러 기관이 함께 담은 종목": common,
+            "증권사 투자전략 리포트": research_digest({"투자전략"}, per_sub=6, days_recent=10)}
+
+
+def theme_bundle():
+    T = load("themes.json", {}) or {}
+    P = load("theme_perf.json", {}) or {}
+    per = P.get("periods") or []
+    themes = [(g["name"], t) for g in T.get("groups", []) for t in g["themes"]]
+    out = {"설명": "수익률 = 테마에 속한 종목들의 기간 수익률 평균(%). 오른 종목 비율 = 기간 동안 오른 종목 몫(%). 앞기간 = 바로 앞 같은 길이 기간.",
+           "지수": {"기간": per, **(P.get("bench") or {})},
+           "오늘 강한 테마": [f"{t['name']}({g}) {t['chg']}%" for g, t in sorted(themes, key=lambda x: -(x[1]["chg"] or -99))[:12]],
+           "오늘 약한 테마": [f"{t['name']}({g}) {t['chg']}%" for g, t in sorted(themes, key=lambda x: (x[1]["chg"] or 99))[:6]],
+           "분야 기간 수익률": {g: {"수익률": v["r"], "앞기간": v["p"], "오른비율": v["b"]} for g, v in (P.get("groups") or {}).items()}}
+    pt = P.get("themes") or {}
+    for i, p in enumerate(per):
+        ranked = sorted([(g, t) for g, t in themes if pt.get(str(t["no"])) and pt[str(t["no"])]["r"][i] is not None], key=lambda x: -pt[str(x[1]["no"])]["r"][i])
+        prevr = {str(t["no"]): k for k, (g, t) in enumerate(sorted([(g, t) for g, t in themes if pt.get(str(t["no"])) and pt[str(t["no"])]["p"][i] is not None], key=lambda x: -pt[str(x[1]["no"])]["p"][i]))}
+        top = [f"{t['name']}({g}) {pt[str(t['no'])]['r'][i]}% 오른비율{pt[str(t['no'])]['b'][i]}%" for g, t in ranked[:10]]
+        up = sorted(((prevr[str(t['no'])] - k, t["name"], g) for k, (g, t) in enumerate(ranked[:40]) if str(t["no"]) in prevr), reverse=True)[:6]
+        out[f"{p} 상위 테마"] = top
+        out[f"{p} 순위 급상승"] = [f"{n}({g}) +{d}계단" for d, n, g in up if d >= 15]
+    out["증권사 종목 리포트 많이 나온 종목(30일, [이번,앞])"] = company_reports()
+    out["증권사 산업 리포트"] = research_digest({"산업"}, per_sub=3, days_recent=14)
+    return out
+
+
+def xrp_bundle():
+    X = load("xrp.json", {}) or {}
+    M = X.get("market") or []
+    Dd = (X.get("chain") or {}).get("days") or {}
+    ds = sorted(Dd)
+    tot = lambda d: sum((Dd[d].get("exb") or {}).values())
+    kr = lambda d: sum(v for k, v in (Dd[d].get("exb") or {}).items() if k in (X.get("kr_ex") or []))
+    E = (X.get("etf") or {}).get("totals") or []
+    N = X.get("news") or []
+    per = {}
+    for p, n in PERIODS[1:]:
+        f = day(n - 1)
+        m = [r for r in M if r[0] >= f]
+        m0 = ([r for r in M if r[0] < f] or [None])[-1] or (m[0] if m else None)
+        c = [d for d in ds if d >= f]
+        c0 = ([d for d in ds if d < f] or [None])[-1] or (c[0] if c else None)
+        e = [r for r in E if r[0] >= f]
+        news = [x for x in N if x["time"][:10] >= f]
+        cnt = lambda fld: dict(Counter(t for x in news for t in x.get(fld, [])).most_common(8))
+        per[p] = {"가격 변화%": r1((M[-1][1] / m0[1] - 1) * 100) if m0 and M else None,
+                  "OBV 변화": round(M[-1][3] - m0[3]) if m0 and M else None,
+                  "평균 김프%": r1(statistics.mean([r[7] for r in m if r[7] is not None]), 2) if [r for r in m if r[7] is not None] else None,
+                  "거래소 보유 변화(XRP)": round(tot(ds[-1]) - tot(c0)) if c0 and ds and c0 != ds[-1] else None,
+                  "한국 거래소 변화": round(kr(ds[-1]) - kr(c0)) if c0 and ds and c0 != ds[-1] else None,
+                  "리플 지갑 변화": round((Dd[ds[-1]].get("rb") or 0) - (Dd[c0].get("rb") or 0)) if c0 and ds and c0 != ds[-1] else None,
+                  "ETF 순유입(달러)": round(sum(r[4] or 0 for r in e)) if e else None,
+                  "기사 수": len(news), "사건": cnt("e"), "나라": cnt("c"), "금융권": cnt("i"), "주제": cnt("t")}
+    return {"설명": "거래소 보유 감소=거래소 밖으로 빠짐(매집 쪽). ETF 순유입+=기관 매수. 기사 분류는 제목 기반. 시세 전망 기사는 주제 '시세·전망'.",
+            "현재": {"가격$": M[-1][1] if M else None, "CMF20": M[-1][4] if M else None, "ETF 보유 XRP": E[-1][1] if E else None,
+                   "에스크로": Dd[ds[-1]].get("escrow") if ds else None},
+            "기간별": per,
+            "최근 기사(시세 전망 제외)": [f"{x['time'][5:10]} {x['title']} [{','.join(x.get('c', []) + x.get('i', []) + x.get('e', []))}]" for x in N if "시세·전망" not in x.get("t", [])][:35]}
+
+
+BUNDLES = {"insight": insight_bundle, "industry": industry_bundle, "money": money_bundle, "theme": theme_bundle, "xrp": xrp_bundle}
+
+FOCUS = {
+    "insight": "국내주식·미국주식·가상자산 시장 전체의 분위기와 흐름. 뉴스 분위기, 언급 종목 변화, 지수 흐름, 증권사 시황·전략 리포트를 엮어서 지금 시장이 어떤 국면인지.",
+    "industry": "산업 분야별 흐름. 어느 분야로 관심과 돈이 몰리고 빠지는지, 기간별(오늘·1주·1개월·3개월·6개월·1년) 흐름, 증권사 업종 리포트가 늘어나는 분야, 주가(테마 분야 수익률)로 확인되는지. 실적·수주로 이어지는 분야와 아직 기대만 있는(생태계가 더 필요한) 분야를 구분.",
+    "money": "돈의 흐름. 외국인·기관·연기금·개인 수급의 기간별 방향과 연속성, 증시 대기자금(예탁금)과 빚투(신용융자), 외국인·기관이 사고파는 종목, 세계 큰손(13F)의 포지션 변화.",
+    "theme": "국내 테마 흐름. 기간별로 주도 테마가 어떻게 바뀌는지, 지수보다 강한 테마, 오른 종목 비율로 본 폭넓은 상승인지 일부 종목만인지, 새로 뜨는 테마와 식는 테마, 증권사 리포트가 받쳐주는지.",
+    "xrp": "XRP 흐름. 온체인(거래소 보유량, 리플 지갑), 현물 ETF 자금, 가격·거래량 지표, 나라·금융권 도입 기사를 엮어 매집인지 분산인지, 실제 도입이 진행되는지 기대만 있는지.",
+}
+
+SYSTEM = """너는 개인 투자자의 대시보드에 들어가는 '흐름 브리핑'을 쓰는 시장 분석가야.
+받는 사람은 비전문가라서 어려운 용어는 쉬운 말로 풀어 줘. 주어진 자료에 있는 숫자와 사실만 근거로 쓰고, 자료에 없는 수치는 지어내지 마.
+뉴스 기록처럼 기간이 짧은 자료는 짧다고 솔직히 말해. 매수·매도 지시는 하지 말고 '관심 가져볼 만한 곳', '아직 이른 곳'처럼 관찰 관점으로 써.
+script 필드는 소리 내어 읽을 대본이야. 아나운서 말투가 아니라 옆자리 동료가 커피 마시며 설명해 주듯 자연스러운 구어체(~요)로, 숫자는 꼭 필요한 것만 반올림해서 말해.
+기호(%, $, ·, 괄호, 화살표)는 대본에 쓰지 말고 말로 풀어 써(예: 3.2퍼센트, 2억 달러). 대본은 900~1500자."""
+
+SCHEMA = {
+    "type": "object", "additionalProperties": False,
+    "required": ["title", "mood", "summary", "periods", "watch", "early", "risks", "changes", "script"],
+    "properties": {
+        "title": {"type": "string", "description": "한 줄 핵심 (40자 안팎)"},
+        "mood": {"type": "string", "enum": ["긍정", "다소 긍정", "혼조", "다소 부정", "부정"]},
+        "summary": {"type": "string", "description": "전체 흐름 3~5문장"},
+        "periods": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["period", "text"],
+                    "properties": {"period": {"type": "string", "enum": [p for p, _ in PERIODS]}, "text": {"type": "string"}}}},
+        "watch": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["name", "why"],
+                  "properties": {"name": {"type": "string"}, "why": {"type": "string"}}}},
+        "early": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["name", "why"],
+                  "properties": {"name": {"type": "string"}, "why": {"type": "string"}}}},
+        "risks": {"type": "array", "items": {"type": "string"}},
+        "changes": {"type": "string", "description": "지난 브리핑과 비교해 달라진 점. 지난 브리핑이 없으면 빈 문자열"},
+        "script": {"type": "string"},
+    },
+}
+
+
+def ask_claude(tab, bundle, prev):
+    import anthropic
+    client = anthropic.Anthropic()
+    msg = (f"오늘은 {TODAY} (한국 시간 {NOW.strftime('%H:%M')})이야. 탭: {TABS[tab]}\n이번 브리핑의 초점: {FOCUS[tab]}\n\n"
+           f"periods 에는 오늘·1주·1개월·3개월·6개월·1년 각각의 흐름을 1~3문장으로 써. 자료가 부족한 기간은 그렇다고 써.\n"
+           f"watch 는 관심 가져볼 곳 3~5개, early 는 기대는 크지만 실적·생태계가 아직 더 필요한 곳 2~4개, risks 는 2~4개.\n\n"
+           f"[지난 브리핑]\n{json.dumps(prev, ensure_ascii=False) if prev else '없음'}\n\n"
+           f"[자료]\n{json.dumps(bundle, ensure_ascii=False, separators=(',', ':'))}")
+    kw = dict(model=MODEL, max_tokens=16000, system=SYSTEM, messages=[{"role": "user", "content": msg}],
+              output_config={"effort": "high", "format": {"type": "json_schema", "schema": SCHEMA}})
+    if MODEL in ("claude-opus-5-5", "claude-sonnet-5-5"):
+        kw["extra_headers"] = {"anthropic-beta": "server-side-fallback-2026-07-01"}
+        kw["extra_body"] = {"fallbacks": "default"}
+    r = client.messages.create(**kw)
+    if r.stop_reason == "refusal":
+        raise RuntimeError("거절됨")
+    text = next(b.text for b in r.content if b.type == "text")
+    u = r.usage
+    print(TABS[tab], "토큰 입력", u.input_tokens, "출력", u.output_tokens, "모델", r.model)
+    return json.loads(text), (u.input_tokens, u.output_tokens)
+
+
+# ---------------- 키가 없을 때: 수치로 만든 간단한 브리핑 ----------------
+
+def won(v):
+    v = v or 0
+    a = abs(v)
+    t = f"{a / 10000:.1f}조" if a >= 10000 else f"{round(a):,}억"
+    return f"{t} 원 {'순매수' if v >= 0 else '순매도'}"
+
+
+def qty(v):
+    if v is None:
+        return "자료 없음"
+    a = abs(v)
+    t = f"{a / 1e8:.1f}억" if a >= 1e8 else f"{round(a / 1e4):,}만" if a >= 1e4 else f"{round(a):,}"
+    return ("+" if v > 0 else "-") + t
+
+
+def pct(v):
+    return "자료 없음" if v is None else f"{abs(v):.1f}퍼센트 {'상승' if v > 0 else '하락' if v < 0 else '보합'}"
+
+
+def simple(tab, b):
+    lines, periods, watch = [], [], []
+    if tab in ("theme", "industry", "insight") and isinstance(b.get("지수 기간 수익률(%)", b.get("지수")), dict):
+        bx = b.get("지수 기간 수익률(%)") or b.get("지수")
+        for i, p in enumerate(bx.get("기간") or []):
+            periods.append({"period": p, "text": f"코스피 {pct((bx.get('KOSPI') or [None]*9)[i])}, 코스닥 {pct((bx.get('KOSDAQ') or [None]*9)[i])}."})
+    if tab == "theme":
+        for p in ("1주", "1개월", "3개월"):
+            if b.get(f"{p} 상위 테마"):
+                lines.append(f"{p} 상위 테마는 {', '.join(x.split('(')[0] for x in b[f'{p} 상위 테마'][:3])} 순이에요.")
+        watch = [{"name": x.split(" +")[0], "why": "앞 기간보다 순위가 크게 올랐어요"} for x in b.get("1개월 순위 급상승", [])[:4]]
+    elif tab == "industry":
+        for p, v in b.get("기간별 분야 비중", {}).items():
+            ks = list(v["분야 비중(%)·앞기간"].items())
+            if ks:
+                periods.append({"period": p, "text": f"많이 다뤄진 분야는 {', '.join(k for k, _ in ks[:3])}. (뉴스 기록 {v['기록일수']}일치)"})
+        up = [k for k, (a, c) in (b.get("기간별 분야 비중", {}).get("1주", {}).get("분야 비중(%)·앞기간") or {}).items() if c and a >= c * 1.3]
+        watch = [{"name": k, "why": "앞 기간보다 뉴스 비중이 30% 넘게 커졌어요"} for k in up[:4]]
+        lines.append("뉴스 비중이 큰 분야는 " + ", ".join(x["분야"] for x in b.get("오늘(최근 24시간) 분야", [])[:3]) + " 순이에요.")
+    elif tab == "money":
+        for m, x in b.get("투자자별 순매수", {}).items():
+            for p in ("1주", "1개월", "3개월"):
+                v = x.get(p) or {}
+                periods.append({"period": p, "text": f"{'코스피' if m == 'KOSPI' else '코스닥'} 외국인 {won(v.get('외국인'))}, 기관 {won(v.get('기관'))}, 연기금 {won(v.get('연기금'))}, 개인 {won(v.get('개인'))}."})
+        lines.append("외국인과 연기금의 기간별 순매수 방향을 같이 보세요.")
+    elif tab == "xrp":
+        for p, v in b.get("기간별", {}).items():
+            periods.append({"period": p, "text": f"가격 {pct(v['가격 변화%'])}, 거래소 보유량 {qty(v['거래소 보유 변화(XRP)'])} XRP, ETF 순유입 {qty(v['ETF 순유입(달러)'])} 달러, 기사 {v['기사 수']}건."})
+    elif tab == "insight":
+        for k, v in (b.get("오늘(최근 6시간)") or {}).items():
+            lines.append(f"{k} 뉴스 {v['최근6시간 기사']}건, 긍정 {v['긍정']} 부정 {v['부정']}. 많이 언급된 건 {', '.join(x.rsplit(' ', 1)[0] for x in v['많이 언급'][:3])}.")
+    script = f"{TABS[tab]} 정리해 드릴게요. " + " ".join(lines + [f"{x['period']}은 {x['text']}" for x in periods[:6]])
+    script = script.replace("%", "퍼센트")
+    return {"title": f"{TABS[tab]} 수치 요약", "mood": "혼조", "summary": " ".join(lines) or "수치 요약이에요.", "periods": periods,
+            "watch": watch, "early": [], "risks": [], "changes": "", "script": script}
+
+
+# ---------------- 음성 ----------------
+
+def speakable(t):
+    t = re.sub(r"\$\s?([\d.,]+)\s?(억|만|조)?", lambda m: m.group(1) + (m.group(2) or "") + " 달러", t)
+    t = t.replace("%", "퍼센트").replace("·", ", ").replace("→", "에서 ").replace("~", "에서 ")
+    return re.sub(r"[()\[\]]", " ", t)
+
+
+async def tts(text, path):
+    import edge_tts
+    await edge_tts.Communicate(speakable(text), VOICE, rate="+6%").save(str(path))
+
+
+def main():
+    only = [a for a in sys.argv[1:] if a in TABS]
+    force = "--force" in sys.argv
+    old = load("briefing.json", {}) or {}
+    hist = load("briefing_history.json", {"days": {}}) or {"days": {}}
+    if not force and old.get("updated"):
+        age = NOW - datetime.fromisoformat(old["updated"])
+        if age < timedelta(hours=10):
+            print("10시간이 안 지나서 건너뜁니다")
+            return
+    key = bool(os.environ.get("ANTHROPIC_API_KEY"))
+    print("AI 사용" if key else "API 키 없음: 수치 요약으로 만듭니다", MODEL if key else "")
+    tabs = dict(old.get("tabs") or {})
+    AUD.mkdir(exist_ok=True)
+    tokens = [0, 0]
+    for tab in (only or TABS):
+        try:
+            b = BUNDLES[tab]()
+        except Exception as e:
+            print("자료 묶기 실패", tab, e)
+            continue
+        size = len(json.dumps(b, ensure_ascii=False))
+        prev = None
+        if tab in tabs and tabs[tab].get("ai"):
+            p = tabs[tab]
+            prev = {"날짜": p.get("date"), "title": p.get("title"), "summary": p.get("summary"), "watch": p.get("watch"), "early": p.get("early")}
+        res, ai = None, False
+        if key:
+            try:
+                res, tk = ask_claude(tab, b, prev)
+                tokens[0] += tk[0]; tokens[1] += tk[1]; ai = True
+            except Exception as e:
+                print("AI 실패", tab, repr(e)[:300])
+        if res is None:
+            res = simple(tab, b)
+        res.update({"date": TODAY, "time": NOW.strftime("%H:%M"), "ai": ai, "model": MODEL if ai else None, "bundle_chars": size})
+        try:
+            path = AUD / f"brief-{tab}.mp3"
+            asyncio.run(tts(res["script"], path))
+            res["audio"] = f"audio/brief-{tab}.mp3"
+            res["audio_kb"] = round(path.stat().st_size / 1024)
+        except Exception as e:
+            print("음성 실패", tab, e)
+            res["audio"] = None
+        tabs[tab] = res
+        hist["days"].setdefault(TODAY, {})[tab] = {k: res.get(k) for k in ("title", "mood", "summary", "watch", "early", "risks", "ai")}
+        print(TABS[tab], "자료", size, "자", "→", res["title"])
+    cut = day(400)
+    hist["days"] = {d: v for d, v in hist["days"].items() if d >= cut}
+    OUT.write_text(json.dumps({"updated": NOW.isoformat(timespec="seconds"), "voice": VOICE, "tabs": tabs},
+                              ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    HIST.write_text(json.dumps(hist, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    if tokens[0]:
+        print("합계 토큰 입력", tokens[0], "출력", tokens[1])
+
+
+if __name__ == "__main__":
+    main()
