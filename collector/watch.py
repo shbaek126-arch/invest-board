@@ -280,13 +280,14 @@ def news_for(it, old):
                 print("네이버 뉴스 실패", it["name"], e, file=sys.stderr)
     for r in rows:
         title = re.sub(r"\s+", " ", r["title"]).strip()
-        if not title:
+        if not title or re.search(r"\.(jpe?g|png|gif|pdf)$", title, re.I):
             continue
         key = re.sub(r"[^0-9a-z가-힣]", "", title.lower())[:50]
         iid = hashlib.md5(key.encode()).hexdigest()[:12]
         if iid in items:
             continue
         items[iid] = {"id": iid, "t": title, "u": r.get("url", ""), "s": r.get("source", ""), "time": r["time"], "sum": (r.get("sum") or "")[:200]}
+    items = {k: n for k, n in items.items() if not re.search(r"\.(jpe?g|png|gif|pdf)$", n["t"], re.I)}
     for n in items.values():  # 규칙이 바뀌어도 같은 기준이 되도록 매번 다시
         n["sent"], n["g"], n["b"] = sentiment(n["t"] + " " + n.get("sum", ""))
     cut = (NOW - timedelta(days=KEEP)).isoformat()
