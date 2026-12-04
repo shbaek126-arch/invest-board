@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-04T03:56:25.905913+00:00",
+"updated": "2026-12-04T04:02:08.250032+00:00",
 "sources": [
 {
 "source": "제이티의 주식뉴스",
@@ -28,7 +28,7 @@
 {
 "source": "코인리더스",
 "ok": true,
-"count": 19,
+"count": 20,
 "title": "코인리더스(coinreaders) 뉴스"
 },
 {
@@ -154,13 +154,13 @@
 },
 {
 "source": "머니투데이 증권",
-"ok": true,
-"count": 0
+"ok": false,
+"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:news.mt.co.kr+(%EC%A6%9D%EC%8B%9C+OR+%EC%BD%94%EC%8A%A4%ED%94%BC+OR+%EC%A3%BC%EA%B0%80)+when:1d&hl=ko&gl=KR&ceid="
 },
 {
 "source": "서울경제 증권",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:sedaily.com+(%EC%A6%9D%EC%8B%9C+OR+%EC%BD%94%EC%8A%A4%ED%94%BC+OR+%EC%A3%BC%EA%B0%80)+when:1d&hl=ko&gl=KR&ceid=KR"
 },
 {
 "source": "조선비즈 증권",
@@ -169,8 +169,8 @@
 },
 {
 "source": "로이터 마켓",
-"ok": true,
-"count": 40
+"ok": false,
+"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:reuters.com+(%22Wall+Street%22+OR+Nasdaq+OR+%22S%26P+500%22+OR+stocks+OR+Fed)+when:1d&hl=en-US&gl=US&ceid=US:en"
 },
 {
 "source": "CNBC 마켓",
@@ -249,8 +249,8 @@
 },
 {
 "source": "로이터 크립토",
-"ok": true,
-"count": 6
+"ok": false,
+"error": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site:reuters.com+(intitle:crypto+OR+intitle:bitcoin+OR+intitle:stablecoin+OR+intitle:ether)+when:1d&hl=en-US&gl=US&cei"
 },
 {
 "source": "매일경제 경제",
@@ -264,8 +264,8 @@
 },
 {
 "source": "동아일보 경제",
-"ok": false,
-"error": "('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
+"ok": true,
+"count": 40
 },
 {
 "source": "매일경제 부동산",
@@ -289,8 +289,8 @@
 },
 {
 "source": "동아일보 정치",
-"ok": false,
-"error": "HTTPSConnectionPool(host='rss.donga.com', port=443): Read timed out. (read timeout=20)"
+"ok": true,
+"count": 40
 },
 {
 "source": "연합뉴스 사회",
@@ -299,8 +299,8 @@
 },
 {
 "source": "동아일보 사회",
-"ok": false,
-"error": "('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
+"ok": true,
+"count": 40
 },
 {
 "source": "연합뉴스 국제",
@@ -309,8 +309,8 @@
 },
 {
 "source": "동아일보 국제",
-"ok": false,
-"error": "('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
+"ok": true,
+"count": 40
 },
 {
 "source": "전자신문",
@@ -319,8 +319,8 @@
 },
 {
 "source": "동아일보 IT·과학",
-"ok": false,
-"error": "HTTPSConnectionPool(host='rss.donga.com', port=443): Read timed out. (read timeout=20)"
+"ok": true,
+"count": 40
 },
 {
 "source": "연합뉴스 문화",
@@ -334,11 +334,59 @@
 },
 {
 "source": "동아일보 문화",
-"ok": false,
-"error": "HTTPSConnectionPool(host='rss.donga.com', port=443): Read timed out. (read timeout=20)"
+"ok": true,
+"count": 40
 }
 ],
 "items": [
+{
+"id": "tg:coinreadersofficial/162203",
+"market": "미국주식",
+"source": "코인리더스",
+"time": "2026-12-04T04:00:04+00:00",
+"title": "트럼프 \"연준의장과 통화…'인플레 입스' 말고 금리 내려야\"",
+"summary": "",
+"url": "https://t.me/coinreadersofficial/162203",
+"link": "https://coinreaders.com/275822",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "tg:coinreadersofficial/162202",
+"market": "가상자산",
+"source": "코인리더스",
+"time": "2026-12-04T04:00:02+00:00",
+"title": "'AI 위협론' 가상자산 시장서 3조원대 청산…거래량은 '쑥'",
+"summary": "",
+"url": "https://t.me/coinreadersofficial/162202",
+"link": "https://coinreaders.com/275821",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "tg:coinreadersofficial/162201",
+"market": "가상자산",
+"source": "코인리더스",
+"time": "2026-12-04T03:59:34+00:00",
+"title": "블랙록 “하이퍼리퀴드 연매출, 이더리움의 3.6배”",
+"summary": "",
+"url": "https://t.me/coinreadersofficial/162201",
+"link": "https://coinreaders.com/275820",
+"base": "가상자산",
+"breaking": false
+},
+{
+"id": "tg:jthotissue/64489",
+"market": "가상자산",
+"source": "제이티의 주식뉴스",
+"time": "2026-12-04T03:57:07+00:00",
+"title": "비탈릭, 개인 지갑에 양자내성암호 도입 추진 - 디지털애셋 (Digital Asset)",
+"summary": "인공지능(AI) 발전에 따른 가상자산(디지털자산) 보안 우려가 커지는 가운데 비탈릭 부테린 이더리움 공동창업자가 개인용 다중서명 지갑에 양자내성암호 기술을 적용할",
+"url": "https://t.me/jthotissue/64489",
+"link": "https://digitalasset.works/news/articleView.html?idxno=44799",
+"base": "국내주식",
+"breaking": false
+},
 {
 "id": "tg:coinnesskr/240439",
 "market": "가상자산",
@@ -2435,6 +2483,18 @@
 "title": "주가 급락에 인재 유출 우려… 엔비디아, 특별 주식 보상 지급",
 "summary": "주가 급락에 인재 유출 우려… 엔비디아, 특별 주식 보상 지급 Chosunbiz",
 "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxQRFJzUTI2RzVjOGlFeEJab3owcEFNaU13a0dtME1pbURjeFNpTll6S0JMMUpTeGNXUVFuOHEzZEwyY2NxZWh0aHBWRXl0TlZTQWhKSGlKSV82ZzBUa1ltOS1EQjMwRGtSM1lCVllWZEo3MnlmYV9BR2p6bzJENkdXUjl0bHpmQ013RGRWc2lsRlJ6N3dWUWl2aERmVHNuUdIBsgFBVV95cUxNNENvcFNwLXRCVHAyYXNmTTJkeGh3NGRZdXF1Z0FTR21FdnpkV2FpcXRKcjgtT1RDZlJyVDhxTzhOaTR3bVNTT3huMF9yNGNRbFRyRG1NZFF2dS13UjhPRVFRVVVfZWFFQm83ejQ3MlJldXphclVKTi0tYmpaUUZ6Yi1Cc0NNM2VPOFpOS3U2Tml5dGNtMEZKLTBHaHhXczdYZDJkM1lCcXVHZ1lNWEZ6NXhn?oc=5",
+"link": "",
+"base": "국내주식",
+"breaking": false
+},
+{
+"id": "rss:83faca2fba149cfb",
+"market": "미국주식",
+"source": "조선비즈 증권",
+"time": "2026-12-04T02:32:00+00:00",
+"title": "주가 급락에 인재 유출 우려… 엔비디아, 특별 주식 보상 지급",
+"summary": "주가 급락에 인재 유출 우려… 엔비디아, 특별 주식 보상 지급 Chosunbiz",
+"url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNNENvcFNwLXRCVHAyYXNmTTJkeGh3NGRZdXF1Z0FTR21FdnpkV2FpcXRKcjgtT1RDZlJyVDhxTzhOaTR3bVNTT3huMF9yNGNRbFRyRG1NZFF2dS13UjhPRVFRVVVfZWFFQm83ejQ3MlJldXphclVKTi0tYmpaUUZ6Yi1Cc0NNM2VPOFpOS3U2Tml5dGNtMEZKLTBHaHhXczdYZDJkM1lCcXVHZ1lNWEZ6NXhn0gGyAUFVX3lxTE00Q29wU3AtdEJUcDJhc2ZNMmR4aHc0ZFl1cXVnQVNHbUV2emRXYWlxdEpyOC1PVENmUnJUOHFPOE5pNHdtU1NPeG4wX3I0Y1FsVHJEbU1kUXZ1LXdSOE9FUVFVVV9lYUVCbzd6NDcyUmV1emFyVUpOLS1ialpRRnpiLUJzQ00zZU84Wk5LdTZOaXl0Y20wRkotMEdoeFdzN1hkMmQzWUJxdUdnWU1YRno1eGc?oc=5",
 "link": "",
 "base": "국내주식",
 "breaking": false
@@ -17584,6 +17644,18 @@
 "breaking": false
 },
 {
+"id": "rss:d5049fba203d5a00",
+"market": "미국주식",
+"source": "AP 비즈니스",
+"time": "2026-12-03T17:46:00+00:00",
+"title": "US unemployment claims tumble to 181,000, lowest since 1969 as layoffs remain scarce",
+"summary": "US unemployment claims tumble to 181,000, lowest since 1969 as layoffs remain scarce AP News",
+"url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQczJ0WTBRc1JjS282SEowTFQ0VEVvTWFaV0lycllvek5keml0SjNEaU5UUG1nOHdKS1lxOGVNRmZvV1ZLQjdSS2RQMGlaLXdYZDUwSldRTy1WWlVSQ2lpNjJUMVhTMG5iMUs0S2RCZkYxejhCY0Q1RlBnOUxDU0dKV1pIcXBRcmhGS2ZwclU3blc2TkdX?oc=5",
+"link": "",
+"base": "미국주식",
+"breaking": false
+},
+{
 "id": "rss:0b4368d401b0f992",
 "market": "국내주식",
 "source": "연합인포맥스",
@@ -22225,18 +22297,6 @@
 "url": "https://t.me/CoinDeskGlobal/25732",
 "link": "https://www.coindesk.com/business/2026/12/03/polygon-brings-payments-to-rival-base-even-though-its-pol-token-gets-no-fees",
 "base": "가상자산",
-"breaking": false
-},
-{
-"id": "rss:d5049fba203d5a00",
-"market": "미국주식",
-"source": "AP 비즈니스",
-"time": "2026-12-03T13:45:28+00:00",
-"title": "US unemployment claims tumble to 181,000, lowest since 1969 as layoffs remain scarce",
-"summary": "US unemployment claims tumble to 181,000, lowest since 1969 as layoffs remain scarce AP News",
-"url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQczJ0WTBRc1JjS282SEowTFQ0VEVvTWFaV0lycllvek5keml0SjNEaU5UUG1nOHdKS1lxOGVNRmZvV1ZLQjdSS2RQMGlaLXdYZDUwSldRTy1WWlVSQ2lpNjJUMVhTMG5iMUs0S2RCZkYxejhCY0Q1RlBnOUxDU0dKV1pIcXBRcmhGS2ZwclU3blc2TkdX?oc=5",
-"link": "",
-"base": "미국주식",
 "breaking": false
 },
 {
@@ -26944,30 +27004,6 @@
 "breaking": false
 },
 {
-"id": "tg:coinnesskr/240245",
-"market": "가상자산",
-"source": "코인니스",
-"time": "2026-12-03T09:44:09+00:00",
-"title": "[지난 1시간 5.88억 달러 규모 선물 포지션 강제 청산]",
-"summary": "주요 거래소에서 지난 1시간 5.88억 달러 규모의 선물 포지션이 강제 청산됐다. 24시간 기준으로는 14억 달러 규모의 선물 포지션이 강제 청산됐다.",
-"url": "https://t.me/coinnesskr/240245",
-"link": "https://coinness.com/news/1177759",
-"base": "가상자산",
-"breaking": false
-},
-{
-"id": "tg:chavoonnam/39384",
-"market": "국내주식",
-"source": "차분남",
-"time": "2026-12-03T09:44:06+00:00",
-"title": "롱충이가 되어봅니다. Soon.",
-"summary": "",
-"url": "https://t.me/chavoonnam/39384",
-"link": "",
-"base": "국내주식",
-"breaking": false
-},
-{
 "id": "rss:c7b56b82033061a0",
 "market": "사회",
 "source": "연합뉴스 사회",
@@ -26980,30 +27016,6 @@
 "breaking": false
 },
 {
-"id": "tg:habit4117/89466",
-"market": "국내주식",
-"source": "습관이 부자를 만든다",
-"time": "2026-12-03T09:43:42+00:00",
-"title": "김용범號 자본시장대전환위원회 공식 출범…직보하라 주문",
-"summary": "",
-"url": "https://t.me/habit4117/89466",
-"link": "https://magazine.hankyung.com/business/article/202612037418b",
-"base": "국내주식",
-"breaking": false
-},
-{
-"id": "tg:bloomingbit_io/45674",
-"market": "가상자산",
-"source": "블루밍비트",
-"time": "2026-12-03T09:43:30+00:00",
-"title": "❇️ [속보] 비트코인 5만5000달러도 붕괴…하락세 심화",
-"summary": "🔗 [블루밍비트에서 보기]",
-"url": "https://t.me/bloomingbit_io/45674",
-"link": "https://bloomingbit.io/feed/news/125802",
-"base": "가상자산",
-"breaking": true
-},
-{
 "id": "rss:351e5abf996902d6",
 "market": "정치",
 "source": "연합뉴스 정치",
@@ -27013,18 +27025,6 @@
 "url": "https://www.yna.co.kr/view/AKR20261203186900001",
 "link": "",
 "base": "정치",
-"breaking": false
-},
-{
-"id": "rss:4c662c479c92b332",
-"market": "미국주식",
-"source": "로이터 마켓",
-"time": "2026-12-03T09:42:59+00:00",
-"title": "Stellantis considering partnership with Chinese automaker in Germany, Le Monde says",
-"summary": "Stellantis considering partnership with Chinese automaker in Germany, Le Monde says Reuters",
-"url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxQcDNDUzZJWVFvcTU5RFhTaUJPa3dnbjlKY1o3M3Vya2pmV2JZUDJtRUtZa1poZXBxalo3UkEzUWdNY2NGcklhckVfRGpFTzVpcENJUkR2NE9VdzAwMlZLZ0UzakpMUUZhRlVMaTluSGNQd01PdnpkNzFLQ1J4UGVySTZBVzdZRnk0c1BZSVE4RTQ4cU5MTDFVNmZoa0RBOUNqT1F5aVZBZF9mWVVjZVp3MDNyRHNWZjlaYVl0U0Jqc2l4eXdpd2c?oc=5",
-"link": "",
-"base": "미국주식",
 "breaking": false
 },
 {
