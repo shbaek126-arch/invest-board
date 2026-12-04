@@ -348,7 +348,7 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
 .tkr.wt,.tks{cursor:pointer}.tkr.wt:hover .n{text-decoration:underline}
 .tks{font-size:12px;line-height:19px;color:var(--mastink)}.tks small{display:block;color:#d9b25a;font-size:11px}.tks span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tkpg{position:absolute;right:10px;bottom:-12px;padding:0 4px;background:var(--mastfield);font-size:10px;color:var(--mastmute);line-height:12px}
-.today .tt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:76px;box-sizing:border-box;background:linear-gradient(180deg,#d9b25a10,#d9b25a04);border:1px solid #d9b25a88;color:#d9b25a;font:inherit;font-size:12px;padding:6px 16px;border-radius:7px;cursor:pointer;white-space:nowrap;animation:brandglow 3.2s ease-in-out infinite}.today .tt b{color:#d9b25a;font-size:20px;line-height:22px}.today .tt small{font-size:11.5px;color:var(--mastink)}
+.today .tt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:76px;box-sizing:border-box;--tc:#d9b25a;background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 12%,transparent),color-mix(in srgb,var(--tc) 3%,transparent));border:1px solid color-mix(in srgb,var(--tc) 60%,transparent);color:var(--tc);font:inherit;font-size:12px;padding:6px 16px;border-radius:7px;cursor:pointer;white-space:nowrap;animation:tglow var(--ts,3.2s) ease-in-out infinite}.today .tt b{color:var(--tc);font-size:20px;line-height:22px}.today .tt small{font-size:11.5px;color:var(--mastink)}
 @media(prefers-reduced-motion:reduce){.tkc{transition:none}.today .tt{animation:none}}
 @media(min-width:761px) and (max-width:1500px){.today{gap:10px}.tkc{padding:0 8px}.tkr{grid-template-columns:minmax(3em,1fr) auto auto;gap:6px;font-size:12px}}
 .dupb{display:inline-block;margin-top:5px;border:1px solid var(--rule2);background:transparent;color:var(--mute);font:inherit;font-size:11.5px;padding:1px 8px;border-radius:10px;cursor:pointer}.dupb small{opacity:.8;margin-left:4px}
@@ -432,6 +432,7 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
 }
 /* 인베스트 보드 제목: 은은하게 빛나는 금색 테두리 */
 .mast h1{padding:7px 26px 7px 12px;border:1px solid #d9b25a88;border-radius:8px;background:linear-gradient(180deg,#d9b25a10,#d9b25a04);box-shadow:0 0 6px #d9b25a55,inset 0 0 6px #d9b25a22;animation:brandglow 3.2s ease-in-out infinite}
+@keyframes tglow{0%,100%{box-shadow:0 0 5px color-mix(in srgb,var(--tc) 30%,transparent),inset 0 0 5px color-mix(in srgb,var(--tc) 12%,transparent)}50%{box-shadow:0 0 15px color-mix(in srgb,var(--tc) 70%,transparent),inset 0 0 9px color-mix(in srgb,var(--tc) 22%,transparent)}}
 @keyframes brandglow{0%,100%{box-shadow:0 0 5px #d9b25a44,inset 0 0 5px #d9b25a1a;border-color:#d9b25a77}50%{box-shadow:0 0 14px #d9b25aaa,inset 0 0 8px #d9b25a33;border-color:#e8c877}}
 @media(prefers-reduced-motion:reduce){.mast h1{animation:none}}
 @media(max-width:760px){.mast h1{padding:3px 9px 3px 4px}}
@@ -829,10 +830,11 @@ function tkCells(){const row=(n,k,id)=>`<div class="tkr${id?" wt":""}" data-tk="
 function tkFill(el){el.querySelectorAll("[data-tk]").forEach(sp=>{const v=tkVal(sp.dataset.tk);if(!v)return;const[p,r,c]=v;sp.querySelector("b").textContent=(c||"")+tkF(p);const i=sp.querySelector("i");i.textContent=tkR(r);i.className=r>0?"up":r<0?"down":""})}
 let TKP=[];
 let TKF=0;
+const tkTC=v=>v>=75?"--tc:#ff5a4f;--ts:1.8s":v>=58?"--tc:#ff9b4a;--ts:2.4s":v>=42?"--tc:#d9b25a;--ts:3.2s":v>=25?"--tc:#5fc0cf;--ts:3.8s":"--tc:#5b8fff;--ts:4.4s";
 function tkBuild(el,L,R){TKP=[];TKF=L.length;const cell=pages=>{const n=TKP.push({pages,i:0})-1;return `<div class="tkc${n===0||n===TKF?" on":""}" data-tkc="${n}">${pages[0]}${pages.length>1?`<span class="tkpg">1/${pages.length}</span>`:""}</div>`};
   const box=(lbl,C)=>C.length?`<div class="tkbox" data-lbl="${lbl}" style="grid-template-columns:repeat(${C.length},minmax(0,1fr))">${C.map(cell).join("")}</div>`:"<div></div>";
   const T=(HG||HGT)&&(HG||HGT).thermo;
-  el.innerHTML=box("지수",L)+box("내 보유·감시 종목",R)+(T?`<button class="tt" data-today-hg type="button" title="보이토스 브리핑의 시장 온도계">🌡 시장 온도<b>${T.total}</b><small>${esc(T.word)}</small></button>`:"");
+  el.innerHTML=box("지수",L)+box("내 보유·감시 종목",R)+(T?`<button class="tt" data-today-hg type="button" style="${tkTC(T.total)}" title="보이토스 브리핑의 시장 온도계 (0 차가움 ~ 100 뜨거움)">🌡 시장 온도<b>${T.total}</b><small>${esc(T.word)}</small></button>`:"");
   tkFill(el)}
 setInterval(()=>{const el=$("today");if(!el||document.hidden||innerWidth>760)return;el.querySelectorAll(".tkbox").forEach(b=>{if(b.matches(":hover"))return;const C=[...b.children],k=C.findIndex(c=>c.classList.contains("on"));if(C.length<2)return;const nx=C[(k+1)%C.length];
   C[k].classList.add("fade");setTimeout(()=>{C[k].classList.remove("on","fade");nx.classList.add("on")},450)})},6000);
