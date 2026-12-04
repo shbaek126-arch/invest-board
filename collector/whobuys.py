@@ -45,7 +45,7 @@ SECTORS = [
     ("인터넷·소프트웨어·게임", r"소프트웨어|IT서비스|양방향|인터넷|게임"),
     ("통신·미디어·엔터", r"통신|방송|미디어|엔터|광고|출판|영화"),
     ("운송·물류", r"운송|항공사|해운|물류|도로|철도|항만"),
-    ("소비재·유통", r"화장품|식품|음료|담배|유통|백화점|소매|판매|섬유|의류|호텔|레저|레스토랑|가정용|가구|교육|생활|다각화된소비자"),
+    ("소비재·유통", r"화장품|문구|식품|음료|담배|유통|백화점|소매|판매|섬유|의류|호텔|레저|레스토랑|가정용|가구|교육|생활|다각화된소비자"),
 ]
 
 
@@ -88,15 +88,14 @@ def sector_of(name):
 
 
 def market_list():
+    """코스피·코스닥 전체 종목(시총 순). 이름->코드 찾기에도 쓴다"""
+    jobs = [(mk, p) for mk, n in (("KOSPI", 12), ("KOSDAQ", 20)) for p in range(1, n + 1)]
+    pages = pmap(lambda x: get(f"https://m.stock.naver.com/api/stocks/marketValue/{x[0]}?page={x[1]}&pageSize=100").json(), jobs)
     out = []
-    for mk, pages in (("KOSPI", 2), ("KOSDAQ", 1)):
-        for p in range(1, pages + 1):
-            j = get(f"https://m.stock.naver.com/api/stocks/marketValue/{mk}?page={p}&pageSize=100").json()
-            for s in j.get("stocks", []):
-                if s.get("stockEndType") != "stock":
-                    continue
-                out.append({"code": s["itemCode"], "name": s["stockName"], "mk": "P" if mk == "KOSPI" else "Q",
-                            "cap": num(s.get("marketValue"))})  # 억원
+    for (mk, p), j in zip(jobs, pages):
+        for k, s in enumerate((j or {}).get("stocks", [])):
+            out.append({"code": s["itemCode"], "name": s["stockName"], "mk": "P" if mk == "KOSPI" else "Q", "end": s.get("stockEndType"),
+                        "rank": (p - 1) * 100 + k, "cap": num(s.get("marketValue"))})  # 억원
     return out
 
 
@@ -182,10 +181,18 @@ def nps_year(cache):
 
 def dart_list(start, end):
     out, page = [], 1
+    form = {"maxResults": "100", "maxLinks": "10", "sort": "date", "series": "desc",
+            "textPresenterNm": "국민연금공단", "startDate": start, "endDate": end, "publicType": "D001"}
     while page <= 20:
-        r = requests.post("https://dart.fss.or.kr/dsab007/detailSearch.ax", headers=DART, timeout=30, data={
-            "currentPage": str(page), "maxResults": "100", "maxLinks": "10", "sort": "date", "series": "desc",
-            "textPresenterNm": "국민연금공단", "startDate": start, "endDate": end, "publicType": "D001"})
+        for i in range(3):
+            try:
+                r = requests.post("https://dart.fss.or.kr/dsab007/detailSearch.ax", headers=DART, timeout=60, data=dict(form, currentPage=str(page)))
+                break
+            except Exception as e:  # noqa: BLE001
+                if i == 2:
+                    raise
+                print("DART 목록 재시도", e, flush=True)
+                time.sleep(5)
         t = r.text
         rows = re.findall(r"<tr[^>]*>(.*?)</tr>", t, re.S)
         got = 0
@@ -268,8 +275,13 @@ def main():
     # 2) 대상 종목
     uni = {}
     try:
-        for s in market_list():
-            uni[s["code"]] = s
+        allst = market_list()
+        for s in allst:
+            codes.setdefault(s["name"], s["code"])
+            by_norm.setdefault(norm(s["name"]), s["code"])
+            if s["end"] == "stock" and s["rank"] < (200 if s["mk"] == "P" else 100):
+                uni[s["code"]] = s
+        print("전체 종목", len(allst), "대상", len(uni), flush=True)
     except Exception as e:  # noqa: BLE001
         print("[실패] 시총 목록", e, file=sys.stderr)
     nps_rows = (cache.get("nps_year") or {}).get("rows", [])
@@ -287,7 +299,7 @@ def main():
     except Exception as e:  # noqa: BLE001
         print("[실패] 업종 목록", e, file=sys.stderr)
         ind_names = cache.get("ind_names", {})
-    need = list(dict.fromkeys(c for c in list(uni) + [c for c in nps_codes[:400] if c] if c not in cache["ind"]))
+    need = list(dict.fromkeys(c for c in list(uni) + [c for c in nps_codes if c] if c not in cache["ind"]))
     for c, v in zip(need, pmap(industry_code, need)):
         if v is not None:
             cache["ind"][c] = v
