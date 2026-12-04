@@ -478,7 +478,7 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
     <div class="segs" id="segs"></div>
     <form class="find" id="findf"><input id="fq" type="search" placeholder="종목명 또는 코드 (예: 삼성전자, 005930, AAPL, BTC)" autocomplete="off"><button type="button" id="fclr" hidden>지우기</button></form>
     <div class="scroll" id="mkscroll"><table class="mk">
-      <thead><tr><th></th><th>종목</th><th class="r">현재가</th><th class="r">등락률</th><th class="r vol">거래대금</th></tr></thead>
+      <thead><tr><th></th><th>종목</th><th class="r">현재가</th><th class="r">등락률</th><th class="r vol" id="volh" title="해외지표는 지수·환율·금리라 거래대금 대신 전일 대비 변동폭을 보여 줘요">거래대금</th></tr></thead>
       <tbody id="mkt"></tbody>
     </table></div>
   </section>
@@ -567,6 +567,7 @@ function renderMkt(){
   try{renderToday()}catch{}
   if(dragK)return;
   const {rows,kind,search}=currentRows();$("fclr").hidden=!$("fq").value;
+  {const h=$("volh");if(h)h.textContent=seg==="idx"&&!search?"전일 대비":"거래대금"}
   let html="";
   if(!rows.length)html=`<tr><td colspan="5" class="empty">${search?"찾는 종목이 없어요.":isW(seg)?"위 검색창에서 찾아 + 관심종목 추가를 누르세요.":"시세를 불러오는 중이에요."}</td></tr>`;
   else if(isW(seg)&&!search){const n=rows.length;
@@ -651,7 +652,7 @@ async function loadSnapshots(){
   try{const j=await getJSON("market/us.json?t="+Date.now());
     lists.us=j.rows.map(([id,sym,name,eng,ex,price,ratio,val])=>put({t:"us",id,code:sym,name,alt:eng,sub:sym+" · "+ex,price,ratio,value:String(val).replace(/(\d)\s*원$/,"$1원"),terms:[name.replace(/\s*(ADR|클래스\s*\w|보통주)$/,""),sym]}))}catch{}
   try{const j=await getJSON("market/idx.json?t="+Date.now());
-    lists.idx=j.rows.map(([name,group,url,price,ratio])=>put({t:"idx",id:name,name,group,url,sub:group,price,ratio,unit:/^원\//.test(name)?"원":/금리/.test(name)?"%":"",terms:[name]}))}catch{}
+    lists.idx=j.rows.map(([name,group,url,price,ratio,dif])=>{const u=/^원\//.test(name)?"원":/금리/.test(name)?"%p":"";return put({t:"idx",id:name,name,group,url,sub:group,price,ratio,value:dif==null?"":(dif>0?"+":dif<0?"−":"")+Math.abs(dif).toLocaleString("ko-KR",{maximumFractionDigits:2})+u,unit:/^원\//.test(name)?"원":/금리/.test(name)?"%":"",terms:[name]})})}catch{}
 }
 async function loadCoins(){
   try{coinsCfg=(await getJSON("coins.json")).coins||[]}catch{coinsCfg=[]}
