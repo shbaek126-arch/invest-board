@@ -1,0 +1,53 @@
+name: 뉴스 음성 브리핑
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ["collector/news_brief.py"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: news-audio
+  cancel-in-progress: false
+
+jobs:
+  news-audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install edge-tts
+      - name: 카테고리별 뉴스 브리핑 만들기
+        env:
+          BRIEF_VOICE: ${{ vars.BRIEF_VOICE || 'ko-KR-SunHiNeural' }}
+        run: |
+          git config user.name "news-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python collector/news_brief.py --out /tmp/news-audio
+          ls -la /tmp/news-audio
+      - name: mp3는 audio 브랜치에 덮어쓰기 (기록이 쌓이지 않게)
+        run: |
+          cd /tmp/news-audio
+          git init -q -b audio
+          git config user.name "news-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "뉴스 음성 브리핑"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" audio
+      - name: 문장 목록은 main에 올리기
+        run: |
+          cp docs/news_brief.json /tmp/nb.json
+          for i in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            cp /tmp/nb.json docs/news_brief.json
+            git add docs/news_brief.json
+            git diff --cached --quiet && exit 0
+            git commit -q -m "뉴스 음성 브리핑 업데이트"
+            git push -q && exit 0
+            sleep 5
+          done
+          exit 1
