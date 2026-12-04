@@ -313,15 +313,44 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
  .qbtn{display:inline-block;margin-left:auto;background:none;border:1px solid var(--mastline);color:var(--mastink);font:inherit;font-size:14px;padding:3px 9px;cursor:pointer}
  .mast .search{display:none}.mast.qopen{flex-wrap:wrap}.mast.qopen .search{display:flex}
  .stat{font-size:11px}.rf{font-size:0;padding:4px 9px}.rf::before{content:"↻";font-size:14px}
- .today{flex-wrap:nowrap;overflow-x:auto;padding:6px 12px;font-size:12px;scrollbar-width:none}.today>*{flex:0 0 auto}td.nm{position:relative}td.nm:has(.delb){padding-right:26px}.delb{float:none;position:absolute;right:4px;top:10px;margin:0;font-size:15px}.today::-webkit-scrollbar{display:none}.today .tt{margin-left:0}
+ .today{flex-wrap:nowrap;overflow-x:auto;padding:6px 12px;font-size:12px;scrollbar-width:none}.today>*{flex:0 0 auto}.today::-webkit-scrollbar{display:none}.today .tt{margin-left:0}
  body{padding-bottom:calc(58px + env(safe-area-inset-bottom,0px))}.mnav{display:grid}
  .frow>div{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.frow>div::-webkit-scrollbar{display:none}.filters button{flex:0 0 auto!important;padding:7px 10px}
 }
+/* ---- 다듬기: 머리띠 ---- */
+.mast{background:linear-gradient(180deg,#0d1c33,#0a1424);gap:14px;padding-top:calc(9px + env(safe-area-inset-top,0px));padding-bottom:9px}
+.mast h1{display:flex;align-items:center;gap:10px}.mast h1 .logo{width:32px;height:32px;display:grid;place-items:center;border:1px solid #d9b25a77;background:#d9b25a12;margin:0}
+.mast h1 .brand{width:auto;height:auto;background:none;margin:0;display:flex;flex-direction:column;line-height:1.15;font-size:18px;letter-spacing:.01em}.mast h1 .brand small{margin:2px 0 0;font-size:11px;letter-spacing:.06em}
+.clock{display:flex;flex-direction:column;line-height:1.2;padding-left:14px;border-left:1px solid var(--mastline)}.clock small{font-size:11px;color:var(--mastmute)}.clock b{font-size:15px;font-weight:600;color:var(--mastink);letter-spacing:.03em}
+.search{border-radius:4px;transition:border-color .15s}.search:focus-within{border-color:#3cc4b4}
+.stat{border:1px solid var(--mastline);border-radius:12px;padding:3px 10px}
+.rf{border-radius:4px;padding:5px 12px}
+.sheet h2{display:flex;flex-direction:column;line-height:1.2}.sheet h2 small{font-size:11px;font-weight:400;color:var(--mute);letter-spacing:0;margin:3px 0 0}
+/* ---- 다듬기: 필터는 낱개 칩으로 (줄바꿈해도 테두리가 맞게) ---- */
+.filters{gap:6px}.frow{align-items:flex-start}.frow>span{width:34px;padding-top:6px}
+.frow>div{border:0;gap:5px}
+.filters button,.filters button:last-child{border:1px solid var(--rule2);border-radius:3px;padding:5px 10px;line-height:1.35}
+.filters button[aria-pressed=true]{border-color:var(--teal)}
+.frow.fana>div button{border-color:color-mix(in srgb,var(--gold) 45%,var(--rule2))}.frow.fana>div button[aria-pressed=true]{border-color:var(--teal)}
+/* ---- 다듬기: 문장 구분 ---- */
+.sn{display:block}.sn+.sn{margin-top:5px}
+.brsum,.brpt,.hgsay{line-height:1.7}
+.brgrid li{margin:0 0 6px}
+/* ---- 시세 삭제 버튼 위치 통일 ---- */
+.delb{float:none;position:static;margin:0 0 0 8px;padding:0 3px;font-size:13px;font-weight:400;vertical-align:1px}
+/* ---- 태블릿 (761~1100px): 위아래로 쌓아 넓게 ---- */
+@media (min-width:761px) and (max-width:1100px){
+ html,body{height:auto}body{overflow:auto}.mast{position:sticky;top:0;z-index:5}
+ main{grid-template-columns:minmax(0,1fr);overflow:visible}.sheet{overflow:visible}.news .scroll{overflow:visible}.mkp .scroll{max-height:46vh}
+ .search{max-width:none}.today{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.today>*{flex:0 0 auto}.today .tt{margin-left:0}
+ .news td.s,.news th.s{display:none}
+}
+@media(max-width:760px){.clock{display:none!important}.stat{border:0;padding:0}#news tr.w{box-shadow:inset 3px 0 0 var(--c-watch);background:color-mix(in srgb,var(--c-watch) 5%,transparent)}.news tr.w td{background:none}.news tr.w td.t{box-shadow:none}.mast h1 .logo{width:26px;height:26px}.mast h1 .logo svg{width:15px;height:15px}.mast h1 .brand{font-size:16px}.filters button,.filters button:last-child{padding:6px 10px}.frow>span{padding-top:7px}}
 </style>
 </head>
 <body>
 <div class="mast">
-  <h1><span></span>인베스트 보드<small>마켓 시황 &amp; 인사이트</small></h1>
+  <h1><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 4v16M5 8h-1.5v7H5M12 3v18M12 6h-1.5v9H12M19 6v14M19 10h-1.5v5H19" fill="none" stroke="#d9b25a" stroke-width="1.6"/><path d="M6.5 8h1.5v7H6.5zM13.5 6H15v9h-1.5zM20.5 10H22v5h-1.5z" fill="#d9b25a"/></svg></span><span class="brand">인베스트 보드<small>마켓 시황 &amp; 인사이트</small></span></h1>
   <span class="clock" id="clock"></span>
   <button class="qbtn" id="qbtn" type="button" aria-label="뉴스 검색 열기">🔍</button>
   <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="뉴스 검색 (예: ETF, 테슬라, 업비트)" autocomplete="off"></label>
@@ -330,7 +359,7 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
 <div class="today" id="today" aria-label="오늘 한눈에"></div>
 <main>
   <section class="sheet mkp">
-    <header><h2>시세</h2><small id="pxsrc"></small></header>
+    <header><h2>시세<small>관심종목 · 시장 가격</small></h2><small id="pxsrc"></small></header>
     <div class="segs" id="segs"></div>
     <form class="find" id="findf"><input id="fq" type="search" placeholder="종목명 또는 코드 (예: 삼성전자, 005930, AAPL, BTC)" autocomplete="off"><button type="button" id="fclr" hidden>지우기</button></form>
     <div class="scroll" id="mkscroll"><table class="mk">
@@ -339,7 +368,7 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
     </table></div>
   </section>
   <section class="sheet news">
-    <header><h2>뉴스</h2><div class="filters" id="filters"></div><small id="cnt"></small><span class="brf" id="brf" hidden><button id="brfgo" type="button">🔊 브리핑 듣기</button><button class="brtxt" data-brtxt type="button">📄 브리핑 내용</button><button id="brfrate" type="button" title="읽는 속도">1.0배</button></span></header>
+    <header><h2>뉴스<small>뉴스 · 분석</small></h2><div class="filters" id="filters"></div><small id="cnt"></small><span class="brf" id="brf" hidden><button id="brfgo" type="button">🔊 브리핑 듣기</button><button class="brtxt" data-brtxt type="button">📄 브리핑 내용</button><button id="brfrate" type="button" title="읽는 속도">1.0배</button></span></header>
     <div class="scroll" id="newsgrid"><table>
       <thead><tr><th>시각</th><th>분류</th><th>헤드라인 · 요약</th><th class="s">출처</th></tr></thead>
       <tbody id="news"></tbody>
@@ -404,7 +433,7 @@ function row(it,showKind,addBtn,order){
   const key=it.key,on=watch.includes(key);const r=it.ratio;const cls=r>0?"up":r<0?"down":"";
   const mv=order?`<span class="mv"><button data-mv="-1" data-key="${esc(key)}" aria-label="위로" ${order==="first"||order==="only"?"disabled":""}>▲</button><button data-mv="1" data-key="${esc(key)}" aria-label="아래로" ${order==="last"||order==="only"?"disabled":""}>▼</button></span>`:"";
   return `<tr class="row${pick===key?" on":""}" data-k="${esc(key)}"${order?' draggable="true"':""}><td class="st">${order?'<span class="grip" title="끌어서 순서 바꾸기">⋮⋮</span>':""}<button class="star${on?" on":""}" data-star="${esc(key)}" aria-label="관심종목 ${on?"해제":"추가"}">${on?"★":"☆"}</button>${mv}</td>
-  <td class="nm k-${it.t}"><b>${esc(it.name)}</b><small>${showKind?`<span style="color:var(--c)">${KLABEL[it.t]}</span> · `:""}${esc(it.sub||"")}<a href="${esc(link(it))}" target="_blank" rel="noopener">${linkLabel(it)}</a></small>${order?`<button class="delb" data-del="${esc(key)}" aria-label="${esc(it.name)} 관심종목에서 삭제" title="관심종목에서 삭제">✕</button>`:""}${addBtn?`<button class="addb${on?" on":""}" data-star="${esc(key)}">${on?"✓ 관심종목에 있음":"+ 관심종목 추가"}</button>`:""}</td>
+  <td class="nm k-${it.t}"><b>${esc(it.name)}${order?`<button class="delb" data-del="${esc(key)}" aria-label="${esc(it.name)} 관심종목에서 삭제" title="관심종목에서 삭제">✕</button>`:""}</b><small>${showKind?`<span style="color:var(--c)">${KLABEL[it.t]}</span> · `:""}${esc(it.sub||"")}<a href="${esc(link(it))}" target="_blank" rel="noopener">${linkLabel(it)}</a></small>${addBtn?`<button class="addb${on?" on":""}" data-star="${esc(key)}">${on?"✓ 관심종목에 있음":"+ 관심종목 추가"}</button>`:""}</td>
   <td class="r px mono">${fmtPrice(it)}</td><td class="r"><span class="chg mono ${cls}">${r==null?"-":(r>0?"▲ ":r<0?"▼ ":"")+Math.abs(r).toFixed(2)+"%"}</span></td><td class="r vol mono">${esc(it.value||"-")}</td></tr>`;
 }
 function currentRows(){
@@ -678,9 +707,9 @@ function renderAdvisor(){const box=$("adv");
   const tally={};for(const x of ns)for(const f of x.followup||[])tally[f.verdict]=(tally[f.verdict]||0)+1;const tk=Object.keys(tally);
   box.innerHTML=`<div class="brcard advc"><div class="brhd"><b class="advt">🧑‍💼 한결 노트</b><span class="brmood ${MOOD[n.mood]||""}">${esc(n.mood||"")}</span><small>${esc(n.date||"")} ${esc((n.written||"").slice(11,16))} 작성</small>
       <span class="advnav">${advIdx<ns.length-1?`<button data-advi="${advIdx+1}">◂ 이전 노트</button>`:""}${advIdx>0?`<button data-advi="${advIdx-1}">다음 노트 ▸</button>`:""}</span></div>
-    <h3 class="brti">${esc(n.headline||"")}</h3><p class="brsum">${esc(n.summary||"")}</p>
+    <h3 class="brti">${esc(n.headline||"")}</h3><p class="brsum">${sents(n.summary)}</p>
     <div class="brgrid"><div><h4>📌 이번에 지켜볼 것</h4>${ul(n.focus)}</div><div><h4>✅ 해 볼 일</h4>${ul(n.todo)}</div>
-    <div><h4>⚠ 조심할 점</h4>${ul(n.caution)}</div><div><h4>🗺 긴 흐름 메모</h4>${n.long?`<p>${esc(n.long)}</p>`:'<p class="note">노트가 쌓이면 몇 주, 몇 달 흐름을 여기에 정리해요.</p>'}</div></div>
+    <div><h4>⚠ 조심할 점</h4>${ul(n.caution)}</div><div><h4>🗺 긴 흐름 메모</h4>${n.long?`<p>${sents(n.long)}</p>`:'<p class="note">노트가 쌓이면 몇 주, 몇 달 흐름을 여기에 정리해요.</p>'}</div></div>
     <h4 class="advh">🔁 지난 조언 점검</h4>${n.followup&&n.followup.length?`<table class="advf"><tr><th>지난번에 말한 것</th><th>지금 보니</th><th>판정</th></tr>${n.followup.map(f=>`<tr><td>${esc(f.was||"")}</td><td>${esc(f.now||"")}</td><td><span class="brmood ${VERD[f.verdict]||""}">${esc(f.verdict||"")}</span></td></tr>`).join("")}</table>`:'<p class="note">첫 노트라 점검할 지난 조언이 아직 없어요. 다음 노트부터 지난번 말이 맞았는지 스스로 채점해요.</p>'}
     ${tk.length?`<p class="advscore">한결 성적표 (지금까지): ${tk.map(k=>`${esc(k)} ${tally[k]}`).join(" · ")}</p>`:""}
     <details class="brhist"${ns.length>1?"":" hidden"}><summary>지난 노트 ${ns.length-1}개</summary><ul>${ns.map((x,i)=>i===advIdx?"":`<li><button class="advlink" data-advi="${i}"><small>${esc(x.date||"")}</small> <b>${esc(x.headline||"")}</b></button></li>`).join("")}</ul></details>
@@ -706,6 +735,7 @@ window.addEventListener("scroll",()=>{$("totop").hidden=window.scrollY<1200||get
 $("newsgrid").addEventListener("scroll",()=>{if(window.innerWidth>760)$("totop").hidden=$("newsgrid").scrollTop<1200},{passive:true});
 /* ---------- 한결 종합 분석 ---------- */
 const sg=v=>v==null?"":v>0?"+"+v:String(v);
+const sents=t=>String(t||"").split(/(?<=[.!?])\s+(?=\S)/).filter(x=>x.trim()).map(x=>`<span class="sn">${esc(x)}</span>`).join("");
 const hgHeat=(v,m)=>{if(v==null)return "";const a=Math.min(1,Math.abs(v)/(m||1));return `background:color-mix(in srgb,var(${v>=0?"--up":"--down"}) ${Math.round(a*38)}%,transparent)`};
 const eokS=v=>{if(v==null)return "-";const a=Math.abs(v);return (v>0?"+":v<0?"-":"")+(a>=10000?(a/10000).toFixed(1)+"조":a.toLocaleString("ko-KR")+"억")};
 function hgHtml(){if(!HG)return "";const T=HG.thermo,S=HG.sectors||[],P=HG.periods||["1주","1개월","3개월","6개월","1년"];
@@ -715,7 +745,7 @@ function hgHtml(){if(!HG)return "";const T=HG.thermo,S=HG.sectors||[],P=HG.perio
   const th=`<section class="hgsec"><h3>🌡 시장 온도계 <small>국내 증시가 지금 얼마나 달아올랐는지</small></h3>
     <div class="hgthermo"><div class="hgbig"><b>${T.total}</b><span>${esc(T.word)}</span><small>0 차가움 · 50 보통 · 100 뜨거움</small></div>
     <div class="hgg">${T.gauges.map(g=>`<div class="hggr" title="${esc(g.note)}"><span>${esc(g.name)}</span><i><em style="width:${g.v}%"${g.inverse?' class="inv"':""}></em></i><b>${g.v}</b><small>${esc(g.note)}</small></div>`).join("")}</div></div>
-    <p class="hgsay">💬 ${esc(thSay(T))}</p></section>`;
+    <p class="hgsay">💬 ${sents(thSay(T))}</p></section>`;
   // 2 순환 지도
   const W=640,H=360,pad=40,xs=S.map(x=>x.rel[4]).filter(v=>v!=null),ys=S.map(x=>x.rel[1]).filter(v=>v!=null);
   const mx=Math.max(5,...xs.map(Math.abs))*1.15,my=Math.max(3,...ys.map(Math.abs))*1.2;
@@ -734,7 +764,7 @@ function hgHtml(){if(!HG)return "";const T=HG.thermo,S=HG.sectors||[],P=HG.perio
       <text x="${W/2}" y="${H-4}" text-anchor="middle" class="axl">← 1년 약함 · 1년 강함 →</text>
       ${dots}</svg>
     <p class="hglegend"><span><i class="d3"></i>세 렌즈 일치</span><span><i class="d2"></i>두 렌즈</span><span><i class="d1"></i>한 렌즈</span><span><i class="d0"></i>없음</span> <small>렌즈: 주가(1개월 평균보다 강함) · 리포트(3개월 15% 이상 증가) · 뉴스(오늘 관심 15% 이상 높음)</small></p>
-    <p class="hgsay">💬 ${esc(mapSay(byPh,three))}</p></section>`;
+    <p class="hgsay">💬 ${sents(mapSay(byPh,three))}</p></section>`;
   // 3 흐름표
   const mxr=P.map((_,i)=>Math.max(...S.map(x=>Math.abs(x.r[i]||0)),1));
   const tb=`<section class="hgsec"><h3>🗺 산업 흐름표 <small>주가·증권사 리포트·뉴스 세 렌즈로 본 14개 분야</small></h3><div class="hgscroll"><table class="hgt">
@@ -751,7 +781,7 @@ function hgHtml(){if(!HG)return "";const T=HG.thermo,S=HG.sectors||[],P=HG.perio
   const mt=m=>{const t=M[m];if(!t)return "";const mm=PP.map(p=>Math.max(...Object.values(t).map(v=>Math.abs(v[p]||0)),1));
     return `<table class="hgt hgm"><tr><th>${m==="KOSPI"?"코스피":"코스닥"}</th>${PP.map(p=>`<th>${p}</th>`).join("")}<th>연속</th></tr>${Object.entries(t).map(([k,v])=>`<tr><td><b>${k}</b></td>${PP.map((p,i)=>`<td style="${hgHeat(v[p],mm[i])}">${eokS(v[p])}</td>`).join("")}<td>${Math.abs(v.streak)>=2?`${Math.abs(v.streak)}일 ${v.streak>0?"매수":"매도"}`:"-"}</td></tr>`).join("")}</table>`};
   const dt=`<table class="hgt hgm"><tr><th>증시 자금</th>${PP.map(p=>`<th>${p}</th>`).join("")}</tr>${["예탁금","신용"].map(k=>`<tr><td><b>${k==="신용"?"신용융자(빚투)":"고객예탁금"}</b></td>${PP.map(p=>{const v=(dep[p]||{})[k];return `<td style="${hgHeat(v,30)}">${v==null?"-":sg(v)+"%"}</td>`}).join("")}</tr>`).join("")}</table>`;
-  const money=`<section class="hgsec"><h3>💰 돈의 흐름 <small>누가 사고 누가 팔았나 (순매수 합계)</small></h3><div class="hgscroll">${mt("KOSPI")}${mt("KOSDAQ")}${dt}</div><p class="hgsay">💬 ${esc(moneySay(M))}</p></section>`;
+  const money=`<section class="hgsec"><h3>💰 돈의 흐름 <small>누가 사고 누가 팔았나 (순매수 합계)</small></h3><div class="hgscroll">${mt("KOSPI")}${mt("KOSDAQ")}${dt}</div><p class="hgsay">💬 ${sents(moneySay(M))}</p></section>`;
   // 5 증권사 관심
   const B=HG.broker||{},ind=(B.industry||[]).filter(x=>x.chg!=null),top=ind.slice(0,7),bot=ind.slice(-4).reverse(),bm=Math.max(...ind.map(x=>Math.abs(x.chg)),1);
   const bar=x=>`<div class="hgbar" title="${esc(x.name)} · 앞 3개월 ${x.prev}건 → 최근 3개월 ${x.now}건"><span>${esc(x.name)}</span><i><em class="${x.chg>=0?"p":"m"}" style="width:${Math.abs(x.chg)/bm*100}%"></em></i><b>${sg(x.chg)}%</b></div>`;
@@ -784,10 +814,10 @@ function renderBrief(){const box=$("brief");if(box.hidden)return;
   box.innerHTML=`<div class="brhd"><button class="brtog" data-brtog>${open?"▾":"▸"} 🧭 흐름 브리핑</button><span class="brmood ${MOOD[b.mood]||""}">${esc(b.mood||"")}</span>
     <small>${esc(b.date||"")} ${esc(b.time||"")} · ${b.ai?"AI 분석":"수치 요약"}</small></div>
     <h3 class="brti">${esc(b.title||"")}</h3>
-    ${open?`<p class="brsum">${esc(b.summary||"")}</p>
-    ${ps.length?`<div class="brper">${ps.map(x=>`<button data-brper="${esc(x)}" aria-pressed="${x===sel}">${esc(x)}</button>`).join("")}</div><p class="brpt">${esc(pt?pt.text:"")}</p>`:""}
+    ${open?`<p class="brsum">${sents(b.summary)}</p>
+    ${ps.length?`<div class="brper">${ps.map(x=>`<button data-brper="${esc(x)}" aria-pressed="${x===sel}">${esc(x)}</button>`).join("")}</div><p class="brpt">${sents(pt?pt.text:"")}</p>`:""}
     <div class="brgrid"><div><h4>👀 관심 가져볼 곳</h4>${li(b.watch)}</div><div><h4>🌱 아직 이른 곳 <small>기대는 크지만 실적·생태계가 더 필요한 곳</small></h4>${li(b.early)}</div>
-    <div><h4>⚠ 조심할 점</h4>${li(b.risks)}</div><div><h4>🔄 지난번과 달라진 점</h4>${b.changes?`<p>${esc(b.changes)}</p>`:'<p class="note">비교할 지난 브리핑이 쌓이면 나와요.</p>'}</div></div>
+    <div><h4>⚠ 조심할 점</h4>${li(b.risks)}</div><div><h4>🔄 지난번과 달라진 점</h4>${b.changes?`<p>${sents(b.changes)}</p>`:'<p class="note">비교할 지난 브리핑이 쌓이면 나와요.</p>'}</div></div>
     ${hist.length?`<details class="brhist"><summary>지난 브리핑 ${hist.length}개</summary><ul>${hist.map(d=>{const h=BRH.days[d][cat];return `<li><small>${d.slice(5)}</small> <span class="brmood ${MOOD[h.mood]||""}">${esc(h.mood||"")}</span> <b>${esc(h.title||"")}</b><p>${esc(h.summary||"")}</p></li>`}).join("")}</ul></details>`:""}
     ${b.ai?"":'<p class="note">지금은 숫자만 정리한 요약이에요. AI 분석을 켜면 흐름 해석, 관심 분야, 아직 이른 분야가 채워져요.</p>'}
     <p class="note">자료: 이 탭의 지표·뉴스와 증권사 리포트(네이버 증권 리서치). 참고용이에요.</p>`:""}`}
@@ -1217,7 +1247,7 @@ $("q").addEventListener("input",renderNews);
 document.addEventListener("input",e=>{if(e.target.id==="tqi"){tqv=e.target.value;renderThemes()}});
 $("rf").addEventListener("click",async()=>{const b=$("rf");b.disabled=true;b.textContent="↻ 받는 중";
   await Promise.allSettled([loadNews(),loadInsights(),loadSnapshots(),tickCoins(),tickGecko(),tickRelay(),tickIdx()]);renderMkt();b.disabled=false;b.textContent="↻ 새로고침"});
-function tick(){const d=new Date();$("clock").textContent=d.toLocaleDateString("ko-KR",{month:"long",day:"numeric",weekday:"short"})+" "+d.toLocaleTimeString("ko-KR",{hour12:false})}
+function tick(){const d=new Date();$("clock").innerHTML=`<small>${d.toLocaleDateString("ko-KR",{month:"long",day:"numeric",weekday:"short"})}</small><b>${d.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false})}</b>`}
 tick();setInterval(tick,1000);
 
 (async()=>{
