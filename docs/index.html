@@ -351,6 +351,7 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
 .tkpg{position:absolute;right:10px;bottom:-12px;padding:0 4px;background:var(--mastfield);font-size:10px;color:var(--mastmute);line-height:12px}
 .today .tt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:76px;box-sizing:border-box;--tc:#d9b25a;background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 12%,transparent),color-mix(in srgb,var(--tc) 3%,transparent));border:1px solid color-mix(in srgb,var(--tc) 60%,transparent);color:var(--tc);font:inherit;font-size:12px;padding:6px 16px;border-radius:7px;cursor:pointer;white-space:nowrap;animation:tglow var(--ts,3.2s) ease-in-out infinite}.today .tt b{color:var(--tc);font-size:20px;line-height:22px}.today .tt small{font-size:11.5px;color:var(--mastink)}
 @media(prefers-reduced-motion:reduce){.tkc{transition:none}.today .tt{animation:none}}
+@media(min-width:761px) and (max-width:1100px){.tkbox{grid-template-columns:minmax(0,1fr)!important}.tkc{border-left:0}.tkc:not(.on){display:none}}
 @media(min-width:761px) and (max-width:1500px){.today{gap:10px}.tkc{padding:0 8px}.tkr{grid-template-columns:minmax(3em,1fr) auto auto;gap:6px;font-size:12px}}
 .dupb{display:inline-block;margin-top:5px;border:1px solid var(--rule2);background:transparent;color:var(--mute);font:inherit;font-size:11.5px;padding:1px 8px;border-radius:10px;cursor:pointer}.dupb small{opacity:.8;margin-left:4px}
 #news tr.dup td{background:color-mix(in srgb,var(--rule) 45%,transparent)}#news tr.dup td.h a{font-weight:500;font-size:13px}#news tr.dup td.h p{display:none}#news tr[hidden]{display:none}
@@ -441,6 +442,15 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
 @keyframes brandglow{0%,100%{box-shadow:0 0 5px #d9b25a44,inset 0 0 5px #d9b25a1a;border-color:#d9b25a77}50%{box-shadow:0 0 14px #d9b25aaa,inset 0 0 8px #d9b25a33;border-color:#e8c877}}
 @media(prefers-reduced-motion:reduce){.mast h1{animation:none}}
 @media(max-width:760px){.mast h1{padding:3px 9px 3px 4px}}
+/* 휴대폰 머리글: 1줄 = 로고·제목 + 검색·새로고침, 2줄 = 수집 상태 + 계정 */
+@media(max-width:760px){
+ .mast{flex-wrap:wrap!important;row-gap:6px;column-gap:8px}
+ .mast h1{flex:0 1 auto;min-width:0;order:1}.mast h1 .brand{overflow:hidden;text-overflow:ellipsis}
+ .mast .qbtn{order:2;margin-left:auto;flex:0 0 auto}.mast .rf{order:3;flex:0 0 auto}
+ .mast .stat{order:4;flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+ .mast .acct{order:5;flex:0 0 auto;font-size:11px}.mast .acct a{margin-left:6px}
+ .mast.qopen .search{order:6;flex:1 1 100%}
+}
 /* 시계·장 시간 묶음은 제목과 떨어뜨려 오른쪽으로 */
 @media(min-width:761px){.mast .clock{margin-left:36px}}
 </style>
@@ -841,7 +851,7 @@ function tkBuild(el,L,R){TKP=[];TKF=L.length;const cell=pages=>{const n=TKP.push
   const T=(HG||HGT)&&(HG||HGT).thermo;
   el.innerHTML=box("지수",L)+box("내 보유·감시 종목",R)+(T?`<button class="tt" data-today-hg type="button" style="${tkTC(T.total)}" title="보이토스 브리핑의 시장 온도계 (0 차가움 ~ 100 뜨거움)">🌡 시장 온도<b>${T.total}</b><small>${esc(T.word)}</small></button>`:"");
   tkFill(el)}
-setInterval(()=>{const el=$("today");if(!el||document.hidden||innerWidth>760)return;el.querySelectorAll(".tkbox").forEach(b=>{if(b.matches(":hover"))return;const C=[...b.children],k=C.findIndex(c=>c.classList.contains("on"));if(C.length<2)return;const nx=C[(k+1)%C.length];
+setInterval(()=>{const el=$("today");if(!el||document.hidden||innerWidth>1100)return;el.querySelectorAll(".tkbox").forEach(b=>{if(b.matches(":hover"))return;const C=[...b.children],k=C.findIndex(c=>c.classList.contains("on"));if(C.length<2)return;const nx=C[(k+1)%C.length];
   C[k].classList.add("fade");setTimeout(()=>{C[k].classList.remove("on","fade");nx.classList.add("on")},450)})},6000);
 setInterval(()=>{const el=$("today");if(!el||document.hidden)return;el.querySelectorAll("[data-tkc]").forEach(c=>{const P=TKP[+c.dataset.tkc];if(!P||P.pages.length<2||c.closest(".tkbox").matches(":hover"))return;
   c.classList.add("fade");setTimeout(()=>{P.i=(P.i+1)%P.pages.length;c.innerHTML=P.pages[P.i]+`<span class="tkpg">${P.i+1}/${P.pages.length}</span>`;tkFill(c);c.classList.remove("fade")},450)})},8000);
