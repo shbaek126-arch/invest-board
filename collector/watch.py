@@ -1,0 +1,681 @@
+"""보유 종목 감시 -> docs/watch.json (무료, AI 없음)
+
+감시 목록은 docs/watch_list.json (current = 지금 감시, past = 지난 종목).
+종목마다
+- 시세: 네이버 증권 일봉(국내·미국), 코인베이스 일봉(XRP). 비교 지수: 코스피/코스닥, 나스닥, 비트코인
+- 추세: 5·20·60·120일 이동평균, 기울기, RSI, 52주 고저 -> 단기·중기·장기 판정
+- 급등·급락: 평소 움직임보다 크게 오르내린 날을 찾고, 그날 앞뒤 뉴스·공시·시장·수급으로 이유를 추정
+- 뉴스: 구글 뉴스 검색(한·영) + 네이버 종목 뉴스(국내) + XRP 추적 뉴스(XRP) -> 호재·악재 낱말 규칙으로 분류
+- 공시: DART(국내, 키 없음) / SEC EDGAR(미국)
+- 수급: 외국인·기관·개인(국내, 네이버), ETF·거래소 흐름(XRP, xrp.json)
+- 증권사 리포트: docs/research.json
+- 감시 신호: 추세 전환, 이동평균 돌파·이탈, 신고가·신저가, 거래량 급증, 악재 공시, 연속 매도 등
+"""
+import calendar
+import hashlib
+import html
+import json
+import math
+import re
+import sys
+import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import feedparser
+import requests
+
+ROOT = Path(__file__).resolve().parent.parent
+D = ROOT / "docs"
+OUT = D / "watch.json"
+CACHE = ROOT / "data" / "watch_cache.json"
+KST = timezone(timedelta(hours=9))
+NOW = datetime.now(timezone.utc)
+NV = {"User-Agent": "Mozilla/5.0", "Referer": "https://m.stock.naver.com/"}
+UA = {"User-Agent": "Mozilla/5.0 (compatible; invest-board/1.0)"}
+SEC = {"User-Agent": "InvestBoard research bot admin@investboard-bot.org"}
+DART = {"User-Agent": "Mozilla/5.0", "Referer": "https://dart.fss.or.kr/dsab007/main.do"}
+KEEP = 400
+
+# ---------------- 호재·악재 낱말 ----------------
+GOOD = [
+    ("기술이전·계약", r"기술\s?이전|라이선스\s?(아웃|계약)|L/O|공급\s?계약|판매\s?계약|계약\s?(체결|따내|수주)|수주|license (deal|agreement)|licensing|contract|award(ed|s)?|\border(s)? (from|for|worth)|supply (deal|agreement)|signs?\b|secures?\b|wins?\b"),
+    ("허가·승인", r"허가|승인|인증 (획득|취득)|지정 (획득|받)|approv|clearance|authoriz|designation|granted"),
+    ("임상 성과", r"임상.{0,8}(성공|통과|충족|긍정|개시|진입|돌입|순항)|톱라인|유효성 입증|topline|met (its )?primary|positive (data|results|topline)|phase \d.{0,20}(success|positive)"),
+    ("실적 개선", r"흑자\s?전환|사상\s?최대|최대\s?실적|어닝\s?서프라이즈|실적\s?(개선|호조|급증)|매출\s?(급증|증가|성장)|beats?\b|record (revenue|sales|quarter)|raises? (guidance|outlook)|profit(able|ability)? (rise|jump|grow)"),
+    ("목표가 상향·추천", r"목표\s?(주가|가)\s?(상향|올려|높여)|투자\s?의견\s?(상향|매수)|매수\s?추천|커버리지 개시|upgrade[sd]?|price target (raised|hike)|raises? (price )?target|outperform|overweight|buy rating"),
+    ("주주 환원", r"자사주\s?(매입|취득|소각)|무상\s?증자|배당\s?(확대|증가)|buyback|repurchase|dividend (hike|increase)"),
+    ("성장·확장", r"마일스톤|특허\s?(등록|취득|획득)|증설|진출|확대|선정|편입|협력|제휴|파트너십|MOU|partnership|collaborat|expan|milestone|patent|grant|loan (guarantee|approval)|DOE"),
+    ("매수세·강세", r"순매수|러브콜|사들|매집|신고가|급등|강세|상한가|반등|돌파|ETF.{0,10}(유입|승인)|inflow|surge|soar|jump|rall(y|ies)|rebound|all[- ]time high|accumulat"),
+]
+BAD = [
+    ("증자·희석", r"유상\s?증자|전환\s?사채|\bCB\b|신주인수권|\bBW\b|교환\s?사채|주식\s?발행|증권\s?발행|오버행|보호\s?예수 해제|락업 해제|블록딜|offering|dilut|convertible|at-the-market|ATM program|shelf registration|share sale|reverse split|unlock"),
+    ("임상·허가 차질", r"임상.{0,8}(실패|중단|지연|미충족|보류|철회)|허가.{0,4}(거절|반려|불발|지연)|보완\s?요구|\bCRL\b|complete response letter|fail(s|ed|ure)? to meet|halt(s|ed)? (trial|study)|clinical hold|reject"),
+    ("실적 부진", r"적자\s?(전환|확대|지속)|어닝\s?쇼크|실적\s?(부진|악화|감소)|매출\s?(감소|급감)|영업\s?손실|손실\s?확대|miss(es|ed)? (estimates|expectations)|\bmiss(es|ed)?\b|loss(es)? widen|cuts? (guidance|outlook)|going concern|impairment"),
+    ("목표가 하향", r"목표\s?(주가|가)\s?(하향|낮춰|내려)|투자\s?의견\s?(하향|매도|중립)|downgrade[sd]?|price target (cut|lowered)|cuts? (price )?target|underperform|sell rating"),
+    ("소송·규제·사고", r"소송|피소|횡령|배임|압수수색|검찰|기소|과징금|제재|불성실\s?공시|관리\s?종목|거래\s?정지|상장\s?폐지|감사의견|해킹|lawsuit|sued|probe|investigation|SEC (charges|sues|lawsuit)|subpoena|fraud|delist|bankrupt|default|hack|exploit|recall|warning letter"),
+    ("매도세·약세", r"순매도|대량\s?매도|매도\s?폭탄|차익\s?실현|신저가|급락|폭락|약세|하한가|투매|이탈|ETF.{0,10}유출|outflow|plunge|tumble|slump|sink|crash|sell-?off|dump|tank|slide"),
+    ("불확실성", r"우려|리스크|경고|불확실|취소|해지|철회|무산|연기|지연|layoff|warns?\b|cancel|terminat|delay|uncertain|concern"),
+]
+GOOD_RX = [(n, re.compile(r, re.I)) for n, r in GOOD]
+BAD_RX = [(n, re.compile(r, re.I)) for n, r in BAD]
+
+
+def sentiment(text):
+    g = [n for n, rx in GOOD_RX if rx.search(text)]
+    b = [n for n, rx in BAD_RX if rx.search(text)]
+    # 결과를 직접 말하는 낱말(실패·급락 등)이 '임상' 같은 중립 낱말보다 세다
+    s = len(g) - len(b)
+    if re.search(r"(실패|중단|폭락|급락|하한가|상장\s?폐지|bankrupt|plunge|crash)", text, re.I):
+        s -= 1
+    if re.search(r"(승인|허가 획득|기술\s?이전|상한가|급등|approved|surge|soar)", text, re.I):
+        s += 1
+    return (1 if s > 0 else -1 if s < 0 else 0), g, b
+
+
+# 공시 제목
+DISC_BAD = r"유상증자|전환사채|신주인수권|교환사채|감자|전환가액.{0,4}조정|불성실|관리종목|소송|횡령|배임|거래정지|상장폐지|감사의견|최대주주.{0,6}변경|주식등의대량보유.{0,10}처분|증권신고서"
+DISC_GOOD = r"자기주식.{0,6}(취득|소각)|무상증자|단일판매|공급계약|기술이전|라이선스|특허|마일스톤|현금ㆍ현물배당|배당결정|수주"
+DISC_KEY = r"투자판단관련주요경영사항|주요사항보고서|영업\(잠정\)실적|잠정실적|회사합병|분할|임상|품목허가"
+SEC_ITEMS = {"1.01": ("계약 체결", 1), "1.02": ("계약 종료", -1), "1.03": ("파산 신청", -1), "2.02": ("실적 발표", 0), "2.05": ("구조조정 비용", -1),
+             "2.06": ("자산 손상", -1), "3.01": ("상장 기준 미달 통지", -1), "3.02": ("주식 발행(사모)", -1), "3.03": ("주주 권리 변경", 0),
+             "4.01": ("감사인 변경", -1), "4.02": ("재무제표 신뢰 불가", -1), "5.02": ("임원 변경", 0), "5.03": ("정관 변경", 0), "5.07": ("주총 결과", 0),
+             "7.01": ("공정공시", 0), "8.01": ("기타 중요사항", 0), "9.01": ("첨부", 0)}
+SEC_FORMS = {"424B": ("증권 발행 설명서(증자)", -1), "S-3": ("증권 발행 등록(증자 가능)", -1), "S-1": ("증권 발행 등록", -1), "10-Q": ("분기 보고서", 0),
+             "10-K": ("연간 보고서", 0), "DEF 14A": ("주총 안건", 0), "SC 13G": ("5% 이상 보유 신고", 0), "SC 13D": ("5% 이상 보유(경영 참여)", 0), "4": ("임원 주식 거래", 0)}
+
+
+def num(v):
+    try:
+        return float(str(v).replace(",", "").replace("+", "").replace("%", ""))
+    except (TypeError, ValueError):
+        return None
+
+
+def get(url, h=NV, timeout=25, **k):
+    for i in range(3):
+        try:
+            r = requests.get(url, headers=h, timeout=timeout, **k)
+            r.raise_for_status()
+            return r
+        except Exception:  # noqa: BLE001
+            if i == 2:
+                raise
+            time.sleep(2)
+
+
+# ---------------- 시세 ----------------
+def naver_day(path, days=560):
+    end = datetime.now(KST)
+    url = (f"https://api.stock.naver.com/chart/{path}/day?startDateTime={(end - timedelta(days=days)).strftime('%Y%m%d')}0000"
+           f"&endDateTime={end.strftime('%Y%m%d')}2359")
+    rows = get(url).json()
+    return [[f"{r['localDate'][:4]}-{r['localDate'][4:6]}-{r['localDate'][6:]}", r["closePrice"], r.get("accumulatedTradingVolume") or 0,
+             r.get("highPrice"), r.get("lowPrice"), r.get("foreignRetentionRate")] for r in rows if r.get("closePrice")]
+
+
+def coinbase_day(pid):
+    end = int(time.time())
+    out = {}
+    for k in range(2):
+        e = end - k * 300 * 86400
+        s = e - 300 * 86400
+        for t, lo, hi, op, cl, vol in get(f"https://api.exchange.coinbase.com/products/{pid}/candles?granularity=86400&start={s}&end={e}", UA).json():
+            out[datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%d")] = [cl, vol, hi, lo, None]
+    return [[d] + out[d] for d in sorted(out)]
+
+
+def prices(it):
+    if it["type"] == "kr":
+        return naver_day(f"domestic/item/{it['id']}")
+    if it["type"] == "us":
+        return naver_day(f"foreign/item/{it['id']}")
+    return coinbase_day("XRP-USD")
+
+
+def basic(it):
+    if it["type"] == "kr":
+        j = get(f"https://m.stock.naver.com/api/stock/{it['id']}/basic").json()
+        return {"mk": (j.get("stockExchangeType") or {}).get("code"), "name": j.get("stockName")}
+    if it["type"] == "us":
+        j = get(f"https://api.stock.naver.com/stock/{it['id']}/basic").json()
+        return {"mk": (j.get("stockExchangeType") or {}).get("code"), "name": j.get("stockName")}
+    return {"mk": "COIN"}
+
+
+# ---------------- 추세 ----------------
+def ma(v, n, i=None):
+    i = len(v) - 1 if i is None else i
+    if i + 1 < n:
+        return None
+    return sum(v[i + 1 - n:i + 1]) / n
+
+
+def rsi(v, n=14):
+    if len(v) <= n:
+        return None
+    g = l = 0.0
+    for a, b in zip(v[-n - 1:-1], v[-n:]):
+        d = b - a
+        g += max(d, 0)
+        l += max(-d, 0)
+    return 100.0 if l == 0 else round(100 - 100 / (1 + g / l), 1)
+
+
+def pct(a, b):
+    return round((a / b - 1) * 100, 2) if a and b else None
+
+
+def trend(rows):
+    c = [r[1] for r in rows]
+    if len(c) < 30:
+        return {}
+    last = c[-1]
+    m = {n: ma(c, n) for n in (5, 20, 60, 120)}
+    slope = {n: pct(ma(c, n), ma(c, n, len(c) - 11)) if len(c) > n + 10 else None for n in (20, 60, 120)}  # 2주 전보다 몇 % 올랐나
+    yr = c[-250:]
+    hi, lo = max(yr), min(yr)
+
+    def judge(n, s):
+        mv = m.get(n)
+        if mv is None:
+            return None
+        if last > mv and (s or 0) > 0:
+            return "상승"
+        if last < mv and (s or 0) < 0:
+            return "하락"
+        if last > mv:
+            return "반등 시도"
+        return "눌림"
+    short, mid, long_ = judge(20, slope[20]), judge(60, slope[60]), judge(120, slope[120])
+    score = sum({"상승": 2, "반등 시도": 1, "눌림": -1, "하락": -2}.get(x, 0) for x in (short, mid, long_))
+    if m[20] and m[60] and last > m[20] > m[60] and (slope[60] or 0) > 0:
+        label = "상승 추세"
+    elif m[20] and m[60] and last < m[20] < m[60] and (slope[60] or 0) < 0:
+        label = "하락 추세"
+    elif score >= 2:
+        label = "상승 쪽 기울기"
+    elif score <= -2:
+        label = "하락 쪽 기울기"
+    else:
+        label = "옆걸음(방향 탐색)"
+    rets = [b / a - 1 for a, b in zip(c[-21:-1], c[-20:])]
+    vol20 = round(math.sqrt(sum(x * x for x in rets) / len(rets)) * 100, 2) if rets else None
+    return {"label": label, "score": score, "short": short, "mid": mid, "long": long_, "ma": {k: round(v, 4) if v else None for k, v in m.items()},
+            "slope": slope, "rsi": rsi(c), "hi52": hi, "lo52": lo, "from_hi": pct(last, hi), "from_lo": pct(last, lo), "vol20": vol20,
+            "pos52": round((last - lo) / (hi - lo) * 100) if hi > lo else None}
+
+
+# ---------------- 뉴스 ----------------
+def google(q, lang, days=30):
+    hl = "hl=ko&gl=KR&ceid=KR:ko" if lang == "ko" else "hl=en-US&gl=US&ceid=US:en"
+    r = get("https://news.google.com/rss/search?q=" + requests.utils.quote(f'"{q}" when:{days}d') + "&" + hl, UA)
+    out = []
+    for e in feedparser.parse(r.content).entries[:60]:
+        t = e.get("published_parsed")
+        if not t:
+            continue
+        title = html.unescape(e.get("title", ""))
+        src = ""
+        m = re.search(r"\s+-\s+([^-]{2,40})$", title)
+        if m:
+            src, title = m.group(1).strip(), title[:m.start()].strip()
+        if "한국경제" in src or "hankyung" in (e.get("link") or ""):
+            continue  # 사용자 요청으로 제외
+        out.append({"title": title, "url": e.get("link", ""), "source": src or "구글 뉴스",
+                    "time": datetime.fromtimestamp(calendar.timegm(t), timezone.utc).isoformat(timespec="seconds")})
+    return out
+
+
+def naver_news(code, name):
+    out = []
+    for p in (1, 2):
+        j = get(f"https://m.stock.naver.com/api/news/stock/{code}?pageSize=20&page={p}").json()
+        for g in j:
+            for a in g.get("items", []):
+                t = html.unescape(a.get("titleFull") or a.get("title") or "")
+                body = html.unescape(a.get("body") or "")
+                if name not in t and name not in body[:120]:
+                    continue  # 시장 전체 기사는 뺀다
+                if a.get("officeName") == "한국경제":
+                    continue
+                dt = a.get("datetime") or ""
+                try:
+                    tm = datetime.strptime(dt, "%Y%m%d%H%M").replace(tzinfo=KST).astimezone(timezone.utc).isoformat(timespec="seconds")
+                except ValueError:
+                    continue
+                out.append({"title": t, "url": a.get("mobileNewsUrl") or "", "source": a.get("officeName") or "네이버", "time": tm, "sum": body[:200]})
+    return out
+
+
+def news_for(it, old):
+    items = {n["id"]: n for n in old}
+    rows = []
+    if it["type"] == "coin":
+        try:
+            x = json.loads((D / "xrp.json").read_text(encoding="utf-8"))
+            cut = (NOW - timedelta(days=60)).isoformat()
+            rows += [{"title": n["title"], "url": n.get("url", ""), "source": n.get("source", ""), "time": n["time"], "sum": n.get("sum", "")}
+                     for n in x.get("news", []) if n["time"] >= cut]
+        except Exception as e:  # noqa: BLE001
+            print("xrp.json 읽기 실패", e, file=sys.stderr)
+    else:
+        for q in it.get("q_ko", [it["name"]]):
+            try:
+                rows += google(q, "ko")
+            except Exception as e:  # noqa: BLE001
+                print("구글 뉴스 실패", q, e, file=sys.stderr)
+            time.sleep(1)
+        for q in it.get("q_en", []):
+            try:
+                rows += google(q, "en")
+            except Exception as e:  # noqa: BLE001
+                print("구글 뉴스 실패", q, e, file=sys.stderr)
+            time.sleep(1)
+        if it["type"] == "kr":
+            try:
+                rows += naver_news(it["id"], it["name"])
+            except Exception as e:  # noqa: BLE001
+                print("네이버 뉴스 실패", it["name"], e, file=sys.stderr)
+    for r in rows:
+        title = re.sub(r"\s+", " ", r["title"]).strip()
+        if not title:
+            continue
+        key = re.sub(r"[^0-9a-z가-힣]", "", title.lower())[:50]
+        iid = hashlib.md5(key.encode()).hexdigest()[:12]
+        if iid in items:
+            continue
+        items[iid] = {"id": iid, "t": title, "u": r.get("url", ""), "s": r.get("source", ""), "time": r["time"], "sum": (r.get("sum") or "")[:200]}
+    for n in items.values():  # 규칙이 바뀌어도 같은 기준이 되도록 매번 다시
+        n["sent"], n["g"], n["b"] = sentiment(n["t"] + " " + n.get("sum", ""))
+    cut = (NOW - timedelta(days=KEEP)).isoformat()
+    return sorted((n for n in items.values() if n["time"] >= cut), key=lambda n: n["time"], reverse=True)[:1500]
+
+
+# ---------------- 공시 ----------------
+def dart(name, start):
+    out, page = [], 1
+    while page <= 5:
+        r = None
+        for i in range(3):
+            try:
+                r = requests.post("https://dart.fss.or.kr/dsab007/detailSearch.ax", headers=DART, timeout=60, data={
+                    "currentPage": str(page), "maxResults": "100", "maxLinks": "10", "sort": "date", "series": "desc",
+                    "textCrpNm": name, "startDate": start, "endDate": datetime.now(KST).strftime("%Y%m%d")})
+                break
+            except Exception:  # noqa: BLE001
+                time.sleep(5)
+        if r is None:
+            break
+        got = 0
+        for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", r.text, re.S):
+            m = re.search(r"rcpNo=(\d{14})", tr)
+            if not m:
+                continue
+            cells = [re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", c))).strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)]
+            if len(cells) < 5:
+                continue
+            corp = re.sub(r"^(유|코|넥|기)\s+", "", cells[1])
+            if name.replace(" ", "") not in corp.replace(" ", ""):
+                continue
+            title, who, day = cells[2], cells[3], cells[4].replace(".", "-")
+            lv = -1 if re.search(DISC_BAD, title) else 1 if re.search(DISC_GOOD, title) else 0
+            key = 1 if (lv or re.search(DISC_KEY, title)) else 0
+            out.append({"d": day, "t": title, "who": who, "u": f"https://dart.fss.or.kr/dsaf001/main.do?rcpNo={m.group(1)}", "lv": lv, "key": key})
+            got += 1
+        if got < 100:
+            break
+        page += 1
+        time.sleep(1)
+    return out
+
+
+def sec(cik):
+    j = get(f"https://data.sec.gov/submissions/CIK{cik:010d}.json", SEC).json()
+    rec = j["filings"]["recent"]
+    out = []
+    cut = (NOW - timedelta(days=KEEP)).strftime("%Y-%m-%d")
+    for form, day, acc, doc, items in zip(rec["form"], rec["filingDate"], rec["accessionNumber"], rec["primaryDocument"], rec.get("items", [""] * len(rec["form"]))):
+        if day < cut:
+            break
+        lv, label = 0, form
+        for k, (nm, l) in SEC_FORMS.items():
+            if form.startswith(k) and (k != "4" or form == "4"):
+                label, lv = f"{form} {nm}", l
+                break
+        if form.startswith("8-K"):
+            parts = [SEC_ITEMS.get(x.strip()) for x in (items or "").split(",") if SEC_ITEMS.get(x.strip())]
+            parts = [p for p in parts if p[0] != "첨부"]
+            label = "8-K 수시 보고: " + (", ".join(p[0] for p in parts) or "기타")
+            lv = min([p[1] for p in parts] + [0]) if any(p[1] < 0 for p in parts) else max([p[1] for p in parts] + [0])
+        if form == "4":
+            continue  # 임원 거래는 너무 많아서 뺀다
+        out.append({"d": day, "t": label, "who": "SEC", "u": f"https://www.sec.gov/Archives/edgar/data/{cik}/{acc.replace('-', '')}/{doc}", "lv": lv,
+                    "key": 1 if lv or form.startswith(("8-K", "10-")) else 0})
+    return out
+
+
+# ---------------- 수급 ----------------
+def flows_kr(code):
+    rows = get(f"https://m.stock.naver.com/api/stock/{code}/trend?pageSize=60").json()
+    out = []
+    for r in rows:
+        px = num(r.get("closePrice")) or 0
+        d = r["bizdate"]
+        out.append([f"{d[:4]}-{d[4:6]}-{d[6:]}"] + [round((num(r.get(k)) or 0) * px / 1e8, 1) for k in ("foreignerPureBuyQuant", "organPureBuyQuant", "individualPureBuyQuant")]
+                   + [num(r.get("foreignerHoldRatio"))])
+    return sorted(out)
+
+
+def streak(vals):
+    n, s = 0, 0
+    for v in reversed(vals):
+        sg = 1 if v > 0 else -1 if v < 0 else 0
+        if not sg or (s and sg != s):
+            break
+        s, n = sg, n + 1
+    return s * n
+
+
+def xrp_extra():
+    x = json.loads((D / "xrp.json").read_text(encoding="utf-8"))
+    tot = [r for r in x.get("etf", {}).get("totals", []) if r[3] is not None]
+    days = x.get("chain", {}).get("days", {})
+    ds = sorted(days)
+
+    def exb(d):
+        return sum((days[d].get("exb") or {}).values()) if d in days else None
+    ex_now = exb(ds[-1]) if ds else None
+    back = lambda n: exb(ds[-1 - n]) if len(ds) > n else None  # noqa: E731
+    mk = x.get("market", [])
+    return {"etf5": round(sum(r[3] for r in tot[-5:])) if tot else None, "etf20": round(sum(r[3] for r in tot[-20:])) if tot else None,
+            "etf_days": [[r[0], r[3]] for r in tot[-30:]],
+            "exb": ex_now, "exb7": (ex_now - back(7)) if ex_now and back(7) else None, "exb30": (ex_now - back(30)) if ex_now and back(30) else None,
+            "prem": mk[-1][7] if mk else None, "cmf": mk[-1][4] if mk else None}
+
+
+# ---------------- 급등·급락 이유 ----------------
+def big_moves(rows, bench, news, disc, flows, typ):
+    c = [r[1] for r in rows]
+    rets = [None] + [pct(b, a) for a, b in zip(c[:-1], c[1:])]
+    vols = [r[2] or 0 for r in rows]
+    bmap = {}
+    if bench:
+        for a, b in zip(bench[:-1], bench[1:]):
+            bmap[b[0]] = pct(b[1], a[1])
+    fmap = {f[0]: f for f in flows or []}
+    out = []
+    base = 6.0 if typ != "coin" else 7.0
+    for i in range(max(1, len(rows) - 180), len(rows)):
+        r = rets[i]
+        if r is None:
+            continue
+        win = [x for x in rets[max(1, i - 60):i] if x is not None]
+        sd = math.sqrt(sum(x * x for x in win) / len(win)) if win else 3
+        if abs(r) < max(base, 2.5 * sd):
+            continue
+        d = rows[i][0]
+        d0 = (datetime.strptime(d, "%Y-%m-%d") - timedelta(days=3 if datetime.strptime(d, "%Y-%m-%d").weekday() == 0 else 1)).strftime("%Y-%m-%d")
+        up = r > 0
+        # 뉴스: 전날~그날 (국내 시각 기준. 미국 주식은 한국 시각으로 다음 날 새벽까지)
+        end = (datetime.strptime(d, "%Y-%m-%d") + timedelta(days=1)).strftime("%Y-%m-%d")
+
+        def local_day(n):
+            t = datetime.fromisoformat(n["time"])
+            t = t.astimezone(KST) if typ == "kr" else t.astimezone(timezone(timedelta(hours=-5))) if typ == "us" else t
+            return t.strftime("%Y-%m-%d")
+        near = [n for n in news if d0 <= local_day(n) <= d]
+        near.sort(key=lambda n: (n["sent"] == (1 if up else -1), abs(n["sent"])), reverse=True)
+        dd = [x for x in disc if d0 <= x["d"] <= end]
+        vr = round(vols[i] / (sum(vols[max(0, i - 20):i]) / max(1, len(vols[max(0, i - 20):i]))), 1) if i and sum(vols[max(0, i - 20):i]) else None
+        bm = bmap.get(d)
+        f = fmap.get(d)
+        why = []
+        if dd:
+            why.append("공시: " + dd[0]["t"][:40])
+        same = [n for n in near if n["sent"] == (1 if up else -1)]
+        if same:
+            why.append(("호재" if up else "악재") + " 기사: " + same[0]["t"][:60])
+        elif near:
+            why.append("관련 기사: " + near[0]["t"][:60])
+        if bm is not None and abs(bm) >= 1.5 and (bm > 0) == up:
+            why.append(f"시장 전체도 {'+' if bm > 0 else ''}{bm:.1f}% 같은 방향")
+        if f:
+            big = max(((["외국인", "기관", "개인"][k], f[k + 1]) for k in range(3)), key=lambda x: abs(x[1]))
+            if abs(big[1]) >= 10:
+                why.append(f"{big[0]} {'순매수' if big[1] > 0 else '순매도'} {abs(big[1]):,.0f}억")
+        if vr and vr >= 3:
+            why.append(f"거래량 평소의 {vr}배")
+        if not dd and not near and not (bm is not None and abs(bm) >= 1.5):
+            why.append("뚜렷한 기사·공시 없음 (수급·기대감·테마 움직임으로 추정)")
+        out.append({"d": d, "r": r, "px": rows[i][1], "vr": vr, "bm": bm, "why": why,
+                    "news": [{"t": n["t"], "u": n["u"], "s": n["s"], "sent": n["sent"]} for n in near[:4]],
+                    "disc": [{"t": x["t"], "u": x["u"], "lv": x["lv"]} for x in dd[:3]]})
+    return out[::-1]
+
+
+# ---------------- 감시 신호 ----------------
+def signals(rows, tr, news, disc, flows, moves, extra, typ):
+    s = []  # [수준(-1 주의, 1 좋음, 0 참고), 문장]
+    if not rows or not tr:
+        return s
+    c = [r[1] for r in rows]
+    last = c[-1]
+    m = tr["ma"]
+
+    def crossed(n, days=3):
+        if len(c) < n + days + 1:
+            return 0
+        now_above = c[-1] > ma(c, n)
+        was_above = c[-1 - days] > ma(c, n, len(c) - 1 - days)
+        return 1 if now_above and not was_above else -1 if was_above and not now_above else 0
+    for n, nm in ((20, "20일선(한 달 평균)"), (60, "60일선(석 달 평균)"), (120, "120일선(반년 평균)")):
+        x = crossed(n)
+        if x:
+            s.append([x, f"최근 며칠 사이 주가가 {nm} {'위로 올라섰어요' if x > 0 else '아래로 내려갔어요'}."])
+    if len(c) > 66:
+        a_now, b_now = ma(c, 20), ma(c, 60)
+        a_old, b_old = ma(c, 20, len(c) - 6), ma(c, 60, len(c) - 6)
+        if a_now and b_now and a_old and b_old:
+            if a_old <= b_old and a_now > b_now:
+                s.append([1, "20일선이 60일선을 위로 뚫었어요(골든크로스). 중기 흐름이 좋아지는 신호로 많이 봐요."])
+            elif a_old >= b_old and a_now < b_now:
+                s.append([-1, "20일선이 60일선 아래로 내려갔어요(데드크로스). 중기 흐름이 약해지는 신호로 많이 봐요."])
+    if tr.get("from_hi") is not None and tr["from_hi"] >= -1:
+        s.append([1, "1년 중 가장 높은 가격 근처예요(신고가 부근)."])
+    if tr.get("from_lo") is not None and tr["from_lo"] <= 3:
+        s.append([-1, "1년 중 가장 낮은 가격 근처예요(신저가 부근)."])
+    if tr.get("rsi") is not None:
+        if tr["rsi"] >= 75:
+            s.append([0, f"RSI {tr['rsi']:.0f}: 짧은 기간 많이 올라 과열 구간이에요. 쉬어 갈 수 있어요."])
+        elif tr["rsi"] <= 25:
+            s.append([0, f"RSI {tr['rsi']:.0f}: 짧은 기간 많이 빠져 과매도 구간이에요. 반등이 나오기도 해요."])
+    vols = [r[2] or 0 for r in rows]
+    if len(vols) > 21 and sum(vols[-21:-1]):
+        vr = vols[-1] / (sum(vols[-21:-1]) / 20)
+        if vr >= 3:
+            s.append([0, f"마지막 거래일 거래량이 평소의 {vr:.1f}배로 크게 늘었어요."])
+    for mv in moves[:3]:
+        if (datetime.strptime(rows[-1][0], "%Y-%m-%d") - datetime.strptime(mv["d"], "%Y-%m-%d")).days <= 5:
+            s.append([1 if mv["r"] > 0 else -1, f"{mv['d'][5:].replace('-', '/')} {'급등' if mv['r'] > 0 else '급락'} {mv['r']:+.1f}%. 아래 '급등·급락 이유'를 확인해 보세요."])
+    cut7 = (NOW - timedelta(days=7)).isoformat()
+    g7 = sum(1 for n in news if n["time"] >= cut7 and n["sent"] > 0)
+    b7 = sum(1 for n in news if n["time"] >= cut7 and n["sent"] < 0)
+    if b7 >= 3 and b7 > g7 * 1.5:
+        s.append([-1, f"최근 7일 악재 기사가 {b7}건으로 호재({g7}건)보다 많아요."])
+    elif g7 >= 3 and g7 > b7 * 1.5:
+        s.append([1, f"최근 7일 호재 기사가 {g7}건으로 악재({b7}건)보다 많아요."])
+    cut14 = (datetime.now(KST) - timedelta(days=14)).strftime("%Y-%m-%d")
+    for x in disc:
+        if x["d"] >= cut14 and x["lv"]:
+            s.append([x["lv"], f"{x['d'][5:].replace('-', '/')} 공시: {x['t'][:50]}"])
+    if flows:
+        for k, nm in ((1, "외국인"), (2, "기관")):
+            st = streak([f[k] for f in flows])
+            if abs(st) >= 5:
+                s.append([1 if st > 0 else -1, f"{nm}이 {abs(st)}일 연속 {'사고' if st > 0 else '팔고'} 있어요."])
+    if extra:
+        if extra.get("etf5") is not None and abs(extra["etf5"]) >= 1e6:
+            s.append([1 if extra["etf5"] > 0 else -1, f"XRP 현물 ETF 최근 5일 {'순유입' if extra['etf5'] > 0 else '순유출'} {abs(extra['etf5']) / 1e6:,.1f}백만 XRP."])
+        if extra.get("exb7") is not None and extra.get("exb") and abs(extra["exb7"]) / extra["exb"] >= 0.01:
+            s.append([-1 if extra["exb7"] > 0 else 1, f"거래소 지갑 XRP가 1주 동안 {abs(extra['exb7']) / 1e6:,.0f}백만 개 {'늘었어요(팔려는 물량 증가로 봐요)' if extra['exb7'] > 0 else '줄었어요(개인 지갑으로 옮겨 오래 들고 가려는 신호로 봐요)'}."])
+        if extra.get("prem") is not None and abs(extra["prem"]) >= 3:
+            s.append([0, f"김치 프리미엄 {extra['prem']:+.1f}%: 국내 가격이 해외보다 {'비싸요' if extra['prem'] > 0 else '싸요'}."])
+    return s
+
+
+LINKS = {
+    "kr": lambda it: [
+        ("네이버 증권 종목", f"https://m.stock.naver.com/domestic/stock/{it['id']}/total"),
+        ("네이버 종목 뉴스", f"https://m.stock.naver.com/domestic/stock/{it['id']}/news"),
+        ("네이버 종목토론", f"https://m.stock.naver.com/domestic/stock/{it['id']}/discussion"),
+        ("투자자별 매매", f"https://m.stock.naver.com/domestic/stock/{it['id']}/investor"),
+        ("증권사 리포트", f"https://m.stock.naver.com/domestic/stock/{it['id']}/research"),
+        ("재무·실적", f"https://m.stock.naver.com/domestic/stock/{it['id']}/finance/quarter"),
+        ("DART 전자공시", f"https://dart.fss.or.kr/dsab007/main.do?option=corp&textCrpNm={requests.utils.quote(it['name'])}"),
+        ("KIND 거래소 공시", f"https://kind.krx.co.kr/disclosure/searchdisclosurebycorp.do?method=searchDisclosureByCorpMain&searchCorpName={requests.utils.quote(it['name'])}"),
+        ("다음 금융", f"https://finance.daum.net/quotes/A{it['id']}"),
+        ("구글 뉴스", f"https://news.google.com/search?q={requests.utils.quote(it['name'])}&hl=ko&gl=KR&ceid=KR:ko"),
+    ],
+    "us": lambda it: [
+        ("네이버 해외주식", f"https://m.stock.naver.com/worldstock/stock/{it['id']}/total"),
+        ("Yahoo Finance", f"https://finance.yahoo.com/quote/{it['ticker']}"),
+        ("SEC 공시(EDGAR)", f"https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK={it.get('cik')}&type=&dateb=&owner=include&count=40"),
+        ("Finviz 요약·뉴스", f"https://finviz.com/quote.ashx?t={it['ticker']}"),
+        ("공매도·기관 보유(Nasdaq)", f"https://www.nasdaq.com/market-activity/stocks/{it['ticker'].lower()}/short-interest"),
+        ("StockTwits 토론", f"https://stocktwits.com/symbol/{it['ticker']}"),
+        ("회사 IR", "https://www.ir.plugpower.com/" if it["ticker"] == "PLUG" else f"https://www.google.com/search?q={it['ticker']}+investor+relations"),
+        ("구글 뉴스(영문)", f"https://news.google.com/search?q={requests.utils.quote(' '.join(it.get('q_en') or [it['ticker']]))}&hl=en-US&gl=US&ceid=US:en"),
+        ("구글 뉴스(한글)", f"https://news.google.com/search?q={requests.utils.quote(' '.join(it.get('q_ko') or [it['name']]))}&hl=ko&gl=KR&ceid=KR:ko"),
+    ],
+    "coin": lambda it: [
+        ("업비트 XRP", "https://upbit.com/exchange?code=CRIX.UPBIT.KRW-XRP"),
+        ("코인마켓캡", "https://coinmarketcap.com/currencies/xrp/"),
+        ("코인게코", "https://www.coingecko.com/en/coins/xrp"),
+        ("XRPSCAN (원장·고래 지갑)", "https://xrpscan.com/"),
+        ("XRP 현물 ETF 흐름 (XRP Insights)", "https://xrp-insights.com/"),
+        ("리플 공식 소식", "https://ripple.com/insights/"),
+        ("XRPL 개발 소식", "https://xrpl.org/blog/"),
+        ("코인니스 속보", "https://coinness.com/"),
+        ("구글 뉴스(영문)", "https://news.google.com/search?q=XRP%20Ripple&hl=en-US&gl=US&ceid=US:en"),
+        ("구글 뉴스(한글)", "https://news.google.com/search?q=%EB%A6%AC%ED%94%8C%20XRP&hl=ko&gl=KR&ceid=KR:ko"),
+    ],
+}
+
+
+def bench_for(it, info, cache):
+    key = {"kr": "KOSDAQ" if (info.get("mk") == "KQ") else "KOSPI", "us": ".IXIC", "coin": "BTC"}[it["type"]]
+    if key in cache:
+        return key, cache[key]
+    try:
+        if key == "BTC":
+            rows = coinbase_day("BTC-USD")
+        elif key == ".IXIC":
+            rows = naver_day("foreign/index/.IXIC")
+        else:
+            rows = naver_day(f"domestic/index/{key}")
+    except Exception as e:  # noqa: BLE001
+        print("비교 지수 실패", key, e, file=sys.stderr)
+        rows = []
+    cache[key] = rows
+    return key, rows
+
+
+def one(it, status, cache, bench_cache):
+    iid = it["id"]
+    old = cache.get(iid, {})
+    info = {}
+    try:
+        info = basic(it)
+    except Exception as e:  # noqa: BLE001
+        print("기본 정보 실패", iid, e, file=sys.stderr)
+    try:
+        rows = prices(it)
+    except Exception as e:  # noqa: BLE001
+        print("시세 실패", iid, e, file=sys.stderr)
+        rows = old.get("rows", [])
+    news = news_for(it, old.get("news", [])) if status == "current" else old.get("news", [])
+    disc = old.get("disc", [])
+    try:
+        if it["type"] == "kr":
+            start = (datetime.now(KST) - timedelta(days=KEEP if not disc else 60)).strftime("%Y%m%d")
+            got = dart(it["name"], start)
+            seen = {x["u"] for x in got}
+            disc = sorted(got + [x for x in disc if x["u"] not in seen], key=lambda x: x["d"], reverse=True)
+        elif it["type"] == "us" and it.get("cik"):
+            disc = sec(int(it["cik"]))
+    except Exception as e:  # noqa: BLE001
+        print("공시 실패", iid, e, file=sys.stderr)
+    flows = []
+    if it["type"] == "kr":
+        try:
+            flows = flows_kr(iid)
+        except Exception as e:  # noqa: BLE001
+            print("수급 실패", iid, e, file=sys.stderr)
+            flows = old.get("flows", [])
+    extra = None
+    if it["type"] == "coin":
+        try:
+            extra = xrp_extra()
+        except Exception as e:  # noqa: BLE001
+            print("XRP 추가 지표 실패", e, file=sys.stderr)
+    cache[iid] = {"rows": rows, "news": news, "disc": disc, "flows": flows}
+    bkey, bench = bench_for(it, info, bench_cache)
+    tr = trend(rows)
+    moves = big_moves(rows, bench, news, disc, flows, it["type"])
+    sig = signals(rows, tr, news, disc, flows, moves, extra, it["type"])
+    c = [r[1] for r in rows]
+
+    def chg(n):
+        return pct(c[-1], c[-1 - n]) if len(c) > n else None
+    rep = []
+    if it["type"] == "kr":
+        try:
+            R = json.loads((D / "research.json").read_text(encoding="utf-8"))
+            rep = [{"d": r[5], "t": r[3], "s": r[4]} for r in R["items"] if r[7] == iid][:15]
+        except Exception:  # noqa: BLE001
+            pass
+    cut7, cut30 = (NOW - timedelta(days=7)).isoformat(), (NOW - timedelta(days=30)).isoformat()
+    bal = {k: [sum(1 for n in news if n["time"] >= cut and n["sent"] > 0), sum(1 for n in news if n["time"] >= cut and n["sent"] < 0),
+               sum(1 for n in news if n["time"] >= cut)] for k, cut in (("d7", cut7), ("d30", cut30))}
+    hold = None
+    if it.get("since") and c:
+        base = next((r[1] for r in rows if r[0] >= it["since"]), None)
+        endp = next((r[1] for r in reversed(rows) if r[0] <= it["until"]), None) if it.get("until") else None
+        hold = {"since": it["since"], "until": it.get("until"), "from_since": pct(endp or c[-1], base) if base else None,
+                "after": pct(c[-1], endp) if endp else None}
+    out = {"id": iid, "type": it["type"], "name": it["name"], "status": status, "memo": it.get("memo", ""), "mk": info.get("mk"), "bench": bkey,
+           "last": c[-1] if c else None, "date": rows[-1][0] if rows else None,
+           "chg": {"1d": chg(1), "5d": chg(5), "20d": chg(20), "60d": chg(60), "250d": chg(250)},
+           "trend": tr, "signals": sig, "moves": moves[:25], "hold": hold,
+           "chart": [[r[0], r[1], r[2]] for r in rows[-260:]],
+           "news": [{k: n[k] for k in ("t", "u", "s", "time", "sent", "g", "b")} for n in news[:120]],
+           "bal": bal, "disc": disc[:40], "reports": rep,
+           "flows": flows[-60:], "extra": extra, "links": LINKS[it["type"]](it)}
+    print(it["name"], "시세", len(rows), "뉴스", len(news), "공시", len(disc), "급등락", len(moves), "신호", len(sig), tr.get("label"), flush=True)
+    return out
+
+
+def main():
+    cfg = json.loads((D / "watch_list.json").read_text(encoding="utf-8"))
+    try:
+        cache = json.loads(CACHE.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        cache = {}
+    bench_cache = {}
+    items = []
+    for status in ("current", "past"):
+        for it in cfg.get(status, []):
+            try:
+                items.append(one(it, status, cache, bench_cache))
+            except Exception as e:  # noqa: BLE001
+                print("[실패]", it.get("name"), e, file=sys.stderr)
+    keep = {it["id"] for s in ("current", "past") for it in cfg.get(s, [])}
+    cache = {k: v for k, v in cache.items() if k in keep}
+    CACHE.write_text(json.dumps(cache, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    OUT.write_text(json.dumps({"updated": NOW.isoformat(timespec="seconds"), "items": items}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print("저장", len(items))
+
+
+if __name__ == "__main__":
+    main()
