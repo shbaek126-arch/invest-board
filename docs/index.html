@@ -831,7 +831,7 @@ function tkBuild(el,L,R){const box=(lbl,G)=>G.length?`<div class="tkbox" data-lb
   el.innerHTML=box("지수 전광판",L)+box("내 보유·감시 종목",R)+(T?`<button class="tt" data-today-hg type="button" title="보이토스 브리핑의 시장 온도계">🌡 시장 온도 <b>${T.total}</b>${esc(T.word)}</button>`:"");
   tkFill(el);
   el.querySelectorAll(".tkl").forEach((ln,n)=>{const t=ln.firstChild,g=t.firstChild,bw=ln.clientWidth||300;let w=g.offsetWidth||1;const h=g.innerHTML;let k=1;while(w*k<bw&&k<8)k++;
-    if(k>1)g.innerHTML=h.repeat(k);t.innerHTML=g.outerHTML+g.outerHTML;const half=w*k;t.style.setProperty("--d",Math.max(18,half/24).toFixed(1)+"s");t.style.setProperty("--dl",(-(n*7)%13)+"s")})}
+    if(k>1)g.innerHTML=h.repeat(k);t.innerHTML=g.outerHTML+g.outerHTML;const half=w*k;t.style.setProperty("--d",Math.max(40,half/10).toFixed(1)+"s");t.style.setProperty("--dl",(-(n*7)%13)+"s")})}
 function renderToday(){const el=$("today");if(!el)return;const[L,R]=tkLines();
   const T=(HG||HGT)&&(HG||HGT).thermo;const sig=JSON.stringify([L,R,T&&T.total,T&&T.word,innerWidth>760]);
   if(!L.length&&!R.length&&!T){el.hidden=true;return}el.hidden=false;
