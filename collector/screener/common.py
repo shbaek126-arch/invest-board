@@ -32,7 +32,7 @@ def _throttle(host, gap):
         _last[host] = time.time()
 
 
-GAPS = {"data.sec.gov": 0.13, "www.sec.gov": 0.13, "dart.fss.or.kr": 0.35, "comp.fnguide.com": 0.12, "opendart.fss.or.kr": 0.1}
+GAPS = {"data.sec.gov": 0.13, "www.sec.gov": 0.13, "dart.fss.or.kr": 0.6, "comp.fnguide.com": 0.12, "opendart.fss.or.kr": 0.1}
 
 
 def get(url, headers=None, tries=3, timeout=40, method="GET", data=None, params=None):
@@ -48,7 +48,7 @@ def get(url, headers=None, tries=3, timeout=40, method="GET", data=None, params=
             return r
         except Exception as e:  # noqa: BLE001
             err = e
-            time.sleep(2 * (i + 1))
+            time.sleep((6 if "dart" in host else 2) * (i + 1))
     raise RuntimeError(f"{url} 받기 실패: {err}")
 
 
