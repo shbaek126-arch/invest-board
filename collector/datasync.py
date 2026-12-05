@@ -125,6 +125,27 @@ def push(msg, paths):
     raise SystemExit("data 브랜치에 올리지 못했어요.")
 
 
+def ensure_fresh():
+    """GitHub Actions 밖(예약 작업 등)에서 스크립트를 돌릴 때 data 브랜치 자료를 먼저 받아 옴.
+    10분 안에 이미 받았으면 건너뜀. 실패해도 멈추지 않음."""
+    if os.environ.get("GITHUB_ACTIONS"):
+        return
+    try:
+        root = Path(__file__).resolve().parent.parent
+        mark = root / ".git" / "datasync-pulled"
+        if mark.exists() and time.time() - mark.stat().st_mtime < 600:
+            return
+        here = os.getcwd()
+        os.chdir(root)
+        try:
+            pull()
+            mark.touch()
+        finally:
+            os.chdir(here)
+    except Exception as e:
+        print("data 브랜치 자료를 받지 못했어요 (main 에 있는 자료로 계속):", e)
+
+
 if __name__ == "__main__":
     if len(sys.argv) >= 2 and sys.argv[1] == "pull":
         pull()
