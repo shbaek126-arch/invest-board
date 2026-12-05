@@ -3,6 +3,7 @@ name: 수출입 동향
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths: ["collector/trade.py"]
 
 permissions:
@@ -29,18 +30,9 @@ jobs:
         run: |
           git config user.name "news-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python collector/datasync.py pull
           python -u collector/trade.py
           if [ -f /tmp/trade-audio/trade.mp3 ]; then
             (cd /tmp/trade-audio && git init -q -b audio-trade && git add -A && git -c user.name=news-bot -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -q -m "수출입 음성" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" audio-trade) || echo "음성 올리기 실패"
           fi
-          cp docs/trade.json data/trade_cache.json /tmp/ || exit 0
-          for i in 1 2 3; do
-            git fetch -q origin main && git reset -q --hard origin/main
-            cp /tmp/trade.json docs/ && cp /tmp/trade_cache.json data/
-            git add docs/trade.json data/trade_cache.json
-            git diff --cached --quiet && exit 0
-            git commit -q -m "수출입 동향 업데이트"
-            git push -q && exit 0
-            sleep 5
-          done
-          exit 1
+          python collector/datasync.py push "수출입 동향 업데이트" docs/trade.json data/trade_cache.json
