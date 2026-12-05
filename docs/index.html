@@ -444,6 +444,10 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
 .trbars{display:flex;align-items:flex-end;gap:3px;border-bottom:1px solid var(--rule2);padding-top:6px}.trbars i{flex:1;background:color-mix(in srgb,var(--teal) 55%,transparent);border-radius:3px 3px 0 0;min-height:1px}.trbars i.last{background:var(--teal)}.trbars i.na{height:100%;background:transparent;border:1px dashed var(--rule2);border-bottom:0;opacity:.6}.trbw{position:relative}.trmx{position:absolute;left:0;top:-2px;font-style:normal;font-size:12px;color:var(--mute);background:color-mix(in srgb,var(--sheet) 80%,transparent);padding:1px 3px;border-radius:3px;z-index:1}.trlab{display:flex;gap:3px;font-size:12px;color:var(--mute)}.trlab span{flex:1;overflow:visible;white-space:nowrap;min-width:0}.trlab span:last-child{text-align:right;direction:rtl}.trbars i.m{background:color-mix(in srgb,var(--down) 60%,transparent)}
 .trsp{width:100px;height:26px;display:block}.trgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:6px 0}.trg h4{margin:0 0 4px;font-size:13px}.trg .lnk{margin:0 8px 4px 0;font-size:13px}
 .trtag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:9px;border:1px solid var(--rule2);margin:1px 4px 1px 0;white-space:nowrap}.trtag.up{color:var(--up);border-color:color-mix(in srgb,var(--up) 45%,transparent)}.trtag.down{color:var(--down);border-color:color-mix(in srgb,var(--down) 45%,transparent)}
+.dsc .dsbar{display:block;height:6px;background:var(--rule);border-radius:3px;overflow:hidden}.dsc .dsbar i{display:block;height:100%;background:var(--teal)}
+.dsq{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px 14px}.dsq>div{border-top:1px solid var(--rule);padding-top:6px}.dsqh{display:flex;justify-content:space-between;font-size:13px;margin-bottom:3px}.dsqh b{color:var(--gold)}
+.dsq p{margin:4px 0;font-size:12.5px}.dsq blockquote{margin:3px 0;padding:2px 8px;border-left:2px solid var(--rule2);font-size:12px;color:var(--mute)}.dsg{margin:8px 0 3px;font-size:13px;color:var(--gold)}.dsg.up{color:var(--up)}.dsg.down{color:var(--down)}
+.dsins ul{margin:2px 0 4px;padding-left:18px}.dsins li{margin:2px 0;font-size:13px}.dsbiz{font-size:13px;line-height:1.6;margin:4px 0 8px}.dsck td.up{color:var(--up)}.dsck td.down{color:var(--down)}.dsck td.warn{color:var(--gold)}.dsc .perbar{display:flex;flex-wrap:wrap;gap:8px}
 .trtags{margin-top:3px}.trd .wst tr{cursor:pointer}.trdet{border:1px solid var(--teal);border-radius:6px;padding:12px}
 .advorig{margin:0 0 6px;font-size:12px;color:var(--gold,#d9b25a);letter-spacing:.02em}
 /* 뉴스 머리: 왼쪽 제목 · 가운데 필터(분석 줄 빈칸은 새 탭 자리로 남김) · 오른쪽 위 브리핑 버튼, 오른쪽 아래 기사 수 */
@@ -529,7 +533,7 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
     <div class="scroll" id="newsgrid"><table>
       <thead><tr><th>기사 시각<small>한국 시간</small></th><th>분류</th><th>헤드라인 · 요약</th><th class="s">출처</th></tr></thead>
       <tbody id="news"></tbody>
-    </table><div class="brcard" id="brief" hidden></div><div class="ins" id="ins" hidden></div><div class="ind" id="ind" hidden></div><div class="mny" id="mny" hidden></div><div class="mny thm" id="thm" hidden></div><div class="mny xrpv" id="xrpv" hidden></div><div class="mny trk" id="trk" hidden></div><div class="mny trd" id="trd" hidden></div><div class="adv" id="adv" hidden></div></div>
+    </table><div class="brcard" id="brief" hidden></div><div class="ins" id="ins" hidden></div><div class="ind" id="ind" hidden></div><div class="mny" id="mny" hidden></div><div class="mny thm" id="thm" hidden></div><div class="mny xrpv" id="xrpv" hidden></div><div class="mny trk" id="trk" hidden></div><div class="mny trd" id="trd" hidden></div><div class="mny trd dsc" id="dsc" hidden></div><div class="adv" id="adv" hidden></div></div>
   </section>
 </main>
 <script>
@@ -550,7 +554,7 @@ const NEWSCAT_REV={kr:"국내주식",us:"미국주식",coin:"가상자산"};
 const LEGACY={"국장":"국내주식","미장":"미국주식","코인":"가상자산"};
 const CATS=[["all","전체","투자"],["breaking","⚡ 속보","투자"],["국내주식","국내주식","투자"],["미국주식","미국주식","투자"],["가상자산","가상자산","투자"],["watch","★ 관심종목","투자"],
   ["gen","일반 전체","일반"],["경제","경제","일반"],["부동산","부동산","일반"],["정치","정치","일반"],["사회","사회","일반"],["국제","국제","일반"],["IT·과학","IT·과학","일반"],["문화·생활","문화·생활","일반"],["every","투자+일반 모두","일반"],
-  ["advisor","🧑‍💼 보이토스 비서 브리핑","분석"],["insight","📊 인사이트","분석"],["industry","🏭 산업 흐름","분석"],["trade","🚢 수출입 동향","분석"],["money","🏦 기관·수급","분석"],["theme","🧩 국내 테마","분석"],["track","🔭 종목 감시","분석"],["xrp","💠 XRP 추적","분석"]];
+  ["advisor","🧑‍💼 보이토스 비서 브리핑","분석"],["insight","📊 인사이트","분석"],["industry","🏭 산업 흐름","분석"],["trade","🚢 수출입 동향","분석"],["money","🏦 기관·수급","분석"],["theme","🧩 국내 테마","분석"],["track","🔭 종목 감시","분석"],["discover","🔎 종목 발굴","분석"],["xrp","💠 XRP 추적","분석"]];
 /* 내 분야: 기사 제목·요약의 낱말로 분야를 나눠요. 보이는 분야는 사용자가 ✎ 분야 편집에서 최대 10개 골라요. */
 const TOPICS=[["반도체","반도체|HBM|D램|DRAM|낸드|NAND|파운드리|하이닉스|삼성전자|엔비디아|TSMC|마이크론|웨이퍼|칩 "],
   ["AI","\\bAI\\b|인공지능|챗GPT|ChatGPT|오픈AI|OpenAI|생성형|데이터센터|LLM"],
@@ -685,9 +689,9 @@ function renderNews(){
   const counts={all:0,gen:0,every:items.length,watch:0};const hitsById=new Map();const tRx=!ANA.includes(cat)&&tsel.length?selRx():null;if(ANA.includes(cat))$("tpbox").hidden=true;
   for(const it of items){const m=mkt(it);counts[m]=(counts[m]||0)+1;counts[INVEST.includes(m)?"all":"gen"]++;if(it.breaking)counts.breaking=(counts.breaking||0)+1;const h=watchHits(it);if(h.length){hitsById.set(it.id,h);counts.watch++}}
   $("filters").innerHTML=["분석","투자","일반"].map(g=>`<div class="frow${g==="분석"?" fana":""}"><span>${g==="분석"?"분석 화면":g}</span><div>${CATS.filter(c=>c[2]===g).map(([k,l])=>`<button aria-pressed="${k===cat}" data-c="${k}">${l}${g==="분석"?"":`<i>${counts[k]||0}</i>`}</button>`).join("")}</div></div>`).join("")+topicRow();
-  const isIns=cat==="insight",isInd=cat==="industry",isM=cat==="money",isT=cat==="theme",isX=cat==="xrp",isA=cat==="advisor",isK=cat==="track",isR=cat==="trade";$("trk").hidden=!isK;$("trd").hidden=!isR;$("adv").hidden=!isA;$("xrpv").hidden=!isX;$("ins").hidden=!isIns;$("ind").hidden=!isInd;$("mny").hidden=!isM;$("thm").hidden=!isT;$("newsgrid").querySelector("table").hidden=isIns||isInd||isM||isT||isX||isA||isK||isR;
-  BRFN.hidden=false;fadeF();if(BRFN.previousElementSibling!==$("filters"))$("filters").after(BRFN);if(!(isIns||isInd||isM||isT||isX||isA||isK||isR)&&!NB)loadNB();$("brief").hidden=!(isIns||isInd||isM||isT||isX||isR);if(!$("brief").hidden)renderBrief();try{const bk=cat+":"+msub+":"+JSON.stringify(per)+tgrp+":"+tsel.join(",");if(window._brCat!==bk){briefStop();window._brCat=bk}}catch{}
-  if(isIns){renderInsights();return}if(isInd){renderIndustry();return}if(isM){renderMoney();if(!flows)loadMoney();return}if(isT){renderThemes();if(!themes)loadThemes();return}if(isX){renderXrp();return}if(isA){renderAdvisor();return}if(isK){renderTrack();return}if(isR){renderTrade();if(!TRD)loadTrade();return}
+  const isIns=cat==="insight",isInd=cat==="industry",isM=cat==="money",isT=cat==="theme",isX=cat==="xrp",isA=cat==="advisor",isK=cat==="track",isR=cat==="trade",isD=cat==="discover";$("trk").hidden=!isK;$("trd").hidden=!isR;$("dsc").hidden=!isD;$("adv").hidden=!isA;$("xrpv").hidden=!isX;$("ins").hidden=!isIns;$("ind").hidden=!isInd;$("mny").hidden=!isM;$("thm").hidden=!isT;$("newsgrid").querySelector("table").hidden=isIns||isInd||isM||isT||isX||isA||isK||isR||isD;
+  BRFN.hidden=false;fadeF();if(BRFN.previousElementSibling!==$("filters"))$("filters").after(BRFN);if(!(isIns||isInd||isM||isT||isX||isA||isK||isR||isD)&&!NB)loadNB();$("brief").hidden=!(isIns||isInd||isM||isT||isX||isR);if(!$("brief").hidden)renderBrief();try{const bk=cat+":"+msub+":"+JSON.stringify(per)+tgrp+":"+tsel.join(",");if(window._brCat!==bk){briefStop();window._brCat=bk}}catch{}
+  if(isIns){renderInsights();return}if(isInd){renderIndustry();return}if(isM){renderMoney();if(!flows)loadMoney();return}if(isT){renderThemes();if(!themes)loadThemes();return}if(isX){renderXrp();return}if(isA){renderAdvisor();return}if(isK){renderTrack();return}if(isR){renderTrade();if(!TRD)loadTrade();return}if(isD){renderDiscover();if(!DSC)loadDiscover();return}
   const list=items.filter(it=>{const text=it.title+" "+(it.summary||"");
     if(cat==="watch"){if(!hitsById.has(it.id))return false}else if(cat==="breaking"){if(!it.breaking)return false}else if(cat==="all"){if(!INVEST.includes(mkt(it)))return false}else if(cat==="gen"){if(INVEST.includes(mkt(it)))return false}else if(cat!=="every"&&mkt(it)!==cat)return false;
     if(tRx&&!tRx.test(text))return false;
@@ -1129,7 +1133,7 @@ function brMarkets(b){const M=b.markets||null,sp=M?null:brSplit(b.summary);
     if(!body&&!w.length&&!e.length&&!r.length)return"";
     return `<div class="${cls}"><h4>${label}</h4>${body}${w.length?`<h5>👀 관심 가져볼 곳</h5>${li(w)}`:""}${e.length?`<h5>🌱 아직 이른 곳</h5>${li(e)}`:""}${r.length?`<h5>⚠ 조심할 점</h5>${li(r)}`:""}</div>`};
   return `<div class="brmk">${box("국내주식","국내주식","k-kr")}${box("미국주식","해외주식 (미국)","k-us")}${box("가상자산","가상자산 (코인)","k-coin")}${box("all","시장 전체","k-all")}</div>`}
-const BRFN=document.getElementById("brf");const ANA=["advisor","insight","industry","money","theme","track","xrp","trade"];let NB=null;
+const BRFN=document.getElementById("brf");const ANA=["advisor","insight","industry","money","theme","track","xrp","trade","discover"];let NB=null;
 async function loadNB(){try{NB=await getJSON("news_brief.json")}catch{}}
 const nbOf=()=>{if(ANA.includes(cat)||!NB)return null;
   /* 분야를 골랐으면 고른 분야 브리핑을 차례로 이어 붙여요 */
@@ -1270,6 +1274,7 @@ function briefLines(){
   else if(cat==="xrp")return XBR;
   else if(cat==="track")return trackLines();
   else if(cat==="trade")return tradeLines();
+  else if(cat==="discover")return discoverLines();
   else if(cat==="advisor"&&brMode==="now"&&nowOk())return NOW.sections.map(x=>x.text);
   else if(cat==="advisor"){const n=advNote();return n&&n.script?n.script.split(/(?<=[.!?])\s+/):[]}
   else if(!ANA.includes(cat)){const nb=nbOf();if(nb)return nb.lines;const xs=catItems().slice(0,5);
@@ -1658,6 +1663,72 @@ function trackLines(){if(!WT)return[];if(WT.brief&&WT.brief.script)return WT.bri
     if(sg.length)L.push(sg.slice(0,2).map(s=>s[1]).join(" "));
     if(b[0]||b[1])L.push(`최근 일주일 호재 기사 ${b[0]}건, 악재 기사 ${b[1]}건이에요.`)}
   return L}
+/* ---------- 🔎 종목 발굴 (SPEC.md 종목 발굴 마스터 스펙 v2.0) ---------- */
+let DSC=null,DAI=null,dsView=store.get("dsview","pass"),dsMk=store.get("dsmk","all"),dsSel=null,dsSort="score";
+async function loadDiscover(){try{DSC=await getJSON("discover.json")}catch{DSC=DSC||{}}try{DAI=await getJSON("discover_ai.json")}catch{DAI=DAI||{items:{}}}if(cat==="discover")renderDiscover()}
+const dMoney=(v,mk)=>{if(v==null)return"-";const a=Math.abs(v);if(mk==="kr")return a>=1e12?(v/1e12).toFixed(1)+"조원":Math.round(v/1e8).toLocaleString()+"억원";return a>=1e9?"$"+(v/1e9).toFixed(1)+"B":"$"+Math.round(v/1e6).toLocaleString()+"M"};
+const dPct=v=>v==null?"-":(+v).toFixed(1)+"%";const dX=v=>v==null?"-":(+v).toFixed(1)+"배";
+const dsAI=c=>((DAI||{}).items||{})[c.id];
+const dsName=c=>c.mk==="us"&&c.name_kr?`${c.name_kr} <small class="sm">${esc(c.code)}</small>`:esc(c.name)+(c.mk==="us"?` <small class="sm">${esc(c.code)}</small>`:"");
+function dsList(){if(!DSC)return[];const L=(dsView==="near"?DSC.near:DSC.passed)||[];return L.filter(c=>dsMk==="all"||c.mk===dsMk).slice().sort((a,b)=>{const q=x=>(dsAI(x)||{}).total;
+  return dsSort==="ai"?(q(b)??-1)-(q(a)??-1):dsSort==="cap"?(b.mk===a.mk?(b.cap||0)-(a.cap||0):a.mk==="kr"?-1:1):dsSort==="per"?((a.metrics.per??999)-(b.metrics.per??999)):(b.score||0)-(a.score||0)})}
+function discoverLines(){if(!DSC||!DSC.passed)return[];const P=DSC.passed;const L=[`종목 발굴 조건을 모두 통과한 회사는 ${P.length}곳이에요.`];
+  for(const c of P.slice(0,6)){const a=dsAI(c);L.push(`${c.mk==="us"&&c.name_kr?c.name_kr:c.name}. ${a&&a.one_line?a.one_line:c.insight.line}`)}
+  if((DSC.near||[]).length)L.push(`조건 하나만 아깝게 못 넘은 회사도 ${DSC.near.length}곳 있어요.`);return L}
+const DSTAGE={1:"1단계 지뢰 제거",2:"2단계 재무 질",3:"3단계 시장별 숫자",5:"5단계 수급·밸류에이션"};
+function dsChecks(c){const by={};for(const ch of c.checks)(by[ch.s]=by[ch.s]||[]).push(ch);
+  return [1,2,3,5].filter(s=>by[s]).map(s=>{const L=by[s];const bad=L.filter(x=>x.hard&&x.ok===false).length,unk=L.filter(x=>x.ok==null).length;
+    return `<details class="sigbox dsck"${bad?" open":""}><summary><b>${DSTAGE[s]}</b> <small class="sm">${L.filter(x=>x.ok===true).length}개 통과${bad?` · <span class="down">${bad}개 못 넘음</span>`:""}${unk?` · ${unk}개 자료 없음`:""}</small></summary>
+    <table class="dt"><thead><tr><th style="width:26px"></th><th>조건</th><th>이 회사</th><th class="hide-s">기준</th></tr></thead><tbody>${L.map(x=>`<tr><td class="${x.ok===true?"up":x.ok===false?(x.hard?"down":"warn"):"sm"}">${x.ok===true?"✓":x.ok===false?(x.hard?"✕":"△"):"?"}</td><td>${esc(x.t)}${x.hard?"":' <small class="sm">(점검·우대)</small>'}</td><td class="mono">${esc(x.v||"-")}</td><td class="hide-s"><small class="sm">${esc(x.need||"")}</small></td></tr>`).join("")}</tbody></table></details>`}).join("")}
+function dsQual(c){const a=dsAI(c);const Q=(DSC&&DSC.qual_items)||[];
+  if(!a)return `<div class="sigbox"><h3>🧭 4단계 정성 평가 <small class="sm">기술력·해자·공급망·지배구조</small></h3><p class="note">아직 채점 전이에요. 매주 일요일 아침 사업보고서(미국은 10-K)를 읽고 항목별 100점으로 채점해서 여기에 보여 줘요.</p></div>`;
+  const grp={};for(const q of Q)(grp[q.g]=grp[q.g]||[]).push(q);
+  return `<div class="sigbox"><h3>🧭 4단계 정성 평가 <b class="mono" style="color:var(--gold)">${a.total}점</b> <small class="sm">사업보고서·10-K를 읽고 항목별 100점 만점 채점${a.t?" · "+esc(a.t.slice(0,10)):""}</small></h3>
+    ${Object.entries(grp).map(([g,L])=>`<h4 class="dsg">${esc(g)}</h4><div class="dsq">${L.map(q=>{const it=(a.items||{})[q.k];if(!it)return"";return `<div><div class="dsqh"><span>${esc(q.n)}</span><b class="mono">${it.score}</b></div><span class="dsbar"><i style="width:${Math.max(0,Math.min(100,it.score))}%"></i></span><p>${esc(it.reason)}</p>${(it.evidence||[]).map(e=>`<blockquote>“${esc(e)}”</blockquote>`).join("")}</div>`}).join("")}</div>`).join("")}</div>`}
+function dsDetail(c){const m=c.metrics,a=dsAI(c),f=c.fin;const yrs=f.years||[];
+  const row=(n,v,fmt)=>`<tr><td>${n}</td>${yrs.map((_,i)=>`<td class="r mono">${fmt((v||[])[i])}</td>`).join("")}</tr>`;
+  const mny=v=>dMoney(v,c.mk);
+  const kp=`<div class="kpis"><div><span>시가총액</span><b class="mono">${mny(c.cap)}</b><small>${esc(c.market)}</small></div><div><span>매출 3년 성장(연)</span><b class="mono">${dPct(m.rev_cagr)}</b><small>영업이익 ${dPct(m.op_cagr)}</small></div><div><span>영업이익률(3년 평균)</span><b class="mono">${dPct(m.opm)}</b><small>매출총이익률 ${dPct(m.gpm)}</small></div><div><span>ROE(최근)</span><b class="mono">${dPct((m.roe_list||[]).slice(-1)[0])}</b><small>ROIC ${m.roic>=999?"순현금":dPct(m.roic)}</small></div><div><span>FCF 마진</span><b class="mono">${dPct(m.fcf_margin)}</b><small>부채비율 ${dPct(m.de)}</small></div><div><span>PER</span><b class="mono">${dX(m.per)}</b><small>${m.per_band?`5년 ${m.per_band[0]}~${m.per_band[1]}배`:"밴드 자료 없음"}${m.peg?` · PEG ${m.peg}`:""}</small></div></div>`;
+  const ins=c.insight||{};
+  const risk=Object.values(c.risk||{}).flat();
+  return `<div class="wide trdet dsdet"><h3>${dsName(c)} <small class="sm">${esc(c.sector||"")}</small> <button class="lnk" data-dsi="">닫기</button></h3>
+    ${c.status==="near"?`<p class="wsay"><b class="down">아깝게 빠진 이유:</b> ${esc((c.fails||[]).join(", "))}</p>`:""}
+    <p class="wsay"><b>${esc(a&&a.one_line?a.one_line:ins.line||"")}</b></p>
+    ${a&&a.business?`<p class="dsbiz">${esc(a.business)}</p>`:c.summary?`<p class="dsbiz">${esc(c.summary)}</p>`:""}
+    ${(c.tags||[]).length?`<div class="trtags">${c.tags.map(t=>`<span class="trtag up">★ ${esc(t)}</span>`).join("")}</div>`:""}
+    ${kp}
+    <div class="dsins"><div class="sigbox trins"><h3>💡 인사이트</h3>
+      ${(ins.good||[]).length?`<h4 class="dsg up">강점 (숫자로 확인)</h4><ul>${ins.good.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+      ${a&&(a.strengths||[]).length?`<h4 class="dsg up">강점 (사업 내용)</h4><ul>${a.strengths.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+      ${(ins.watch||[]).length||(a&&(a.risks||[]).length)?`<h4 class="dsg down">살펴볼 점</h4><ul>${(ins.watch||[]).concat(a?a.risks||[]:[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+      ${a&&(a.verify||[]).length?`<h4 class="dsg">더 확인해 볼 것</h4><ul>${a.verify.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+    </div></div>
+    <h3 style="margin-top:10px">최근 실적 <small class="sm">${c.mk==="kr"?"연결 기준":"10-K 기준"}</small></h3>
+    <div style="overflow-x:auto"><table class="dt"><thead><tr><th>항목</th>${yrs.map(y=>`<th class="r">${esc(y)}</th>`).join("")}</tr></thead><tbody>
+      ${row("매출",f.rev,mny)}${row("영업이익",f.op,mny)}${row("순이익",f.ni,mny)}${row("영업이익률",f.opm,dPct)}${row("ROE",f.roe,dPct)}${row("영업현금흐름",f.ocf,mny)}${row("잉여현금흐름",f.fcf,mny)}</tbody></table></div>
+    ${dsQual(c)}
+    <h3 style="margin-top:10px">조건 점검표 <small class="sm">✓ 통과 · ✕ 못 넘음 · △ 점검 표시 · ? 자료 없음</small></h3>${dsChecks(c)}
+    ${risk.length?`<details class="sigbox"><summary><b>눈여겨볼 공시</b> <small class="sm">${risk.length}건</small></summary><ul>${risk.slice(0,12).map(e=>`<li>${esc(e.d)} ${e.u?`<a href="${esc(e.u)}" target="_blank" rel="noopener">${esc(e.t)}</a>`:esc(e.t)}</li>`).join("")}</ul></details>`:""}
+    <p class="note">${(c.links||[]).map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(" · ")}</p></div>`}
+function renderDiscover(){const box=$("dsc");if(box.hidden)return;
+  if(!DSC){box.innerHTML='<p class="empty">불러오는 중이에요.</p>';return}
+  if(!DSC.funnel){box.innerHTML='<div class="wide"><h3>🔎 새 종목 발굴</h3><p class="empty">첫 스크리닝을 돌리는 중이에요. 한국·미국 상장사 전체를 살펴서 30분쯤 걸려요. 끝나면 여기에 나와요.</p></div>';return}
+  const P=DSC.passed||[],N=DSC.near||[];const cnt=(L,mk)=>L.filter(c=>mk==="all"||c.mk===mk).length;
+  const top=`<div class="wide"><h3>🔎 새 종목 발굴 <small class="sm">종목 발굴 마스터 스펙 v${esc(DSC.version||"")} · ${new Date(DSC.updated).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})} 기준</small></h3>
+    <p class="note">한국(코스피·코스닥)과 미국(뉴욕증권거래소·나스닥) 상장사 전체에서 지뢰 제거 → 재무 질 → 시장별 숫자 → 수급·밸류에이션 조건을 모두 통과한 회사예요. 통과한 회사에는 사업보고서를 읽은 정성 평가와 인사이트를 붙여요. 매주 일요일 아침에 다시 찾아요.</p>
+    <div class="perbar"><span class="seg2">${[["pass",`통과 ${cnt(P,dsMk)}곳`],["near",`아깝게 빠진 곳 ${cnt(N,dsMk)}곳`],["funnel","단계별 통과 수"]].map(([k,l])=>`<button data-dsv="${k}" aria-pressed="${dsView===k}">${l}</button>`).join("")}</span>
+    <span class="seg2">${[["all","전체"],["kr","국내주식"],["us","미국주식"]].map(([k,l])=>`<button data-dsm="${k}" aria-pressed="${dsMk===k}">${l}</button>`).join("")}</span></div></div>`;
+  let body="";
+  if(dsView==="funnel"){body=["kr","us"].filter(mk=>(DSC.funnel||{})[mk]&&(dsMk==="all"||dsMk===mk)).map(mk=>{const F=DSC.funnel[mk];const mx=Math.max(1,...F.map(x=>x[1]));
+      return `<div class="wide"><h3>${mk==="kr"?"국내주식":"미국주식"} 단계별 통과 수</h3><table class="dt"><tbody>${F.map(([l,n],i)=>`<tr><td>${esc(l)}</td><td class="r mono" style="white-space:nowrap">${n.toLocaleString()}곳</td><td class="hide-s" style="width:38%"><span class="dsbar"><i style="width:${Math.max(n?1:0,Math.sqrt(n/mx)*100)}%"></i></span></td><td class="r"><small class="sm">${i&&F[i-1][1]>n?"−"+(F[i-1][1]-n).toLocaleString():""}</small></td></tr>`).join("")}</tbody></table>
+      <p class="note">자료를 받는 비용 때문에 재무 숫자로 먼저 거르고, 남은 회사만 공시·시세를 자세히 봐요. 모든 조건을 다 보는 것은 같아요.</p></div>`}).join("")}
+  else{const L=dsList();const sel=L.find(c=>c.id===dsSel)||(dsSel&&[...P,...N].find(c=>c.id===dsSel));
+    const rows=L.map(c=>{const a=dsAI(c),m=c.metrics;return `<tr class="wsr${dsSel===c.id?" on":""}" data-dsi="${esc(c.id)}"><td class="nm"><b>${dsName(c)}</b><small>${c.mk==="kr"?"국내":"미국"} · ${esc((c.sector||"").slice(0,24))}</small></td><td class="r mono">${dMoney(c.cap,c.mk)}</td><td class="r mono">${dPct(m.rev_cagr)}</td><td class="r mono hide-s">${dPct(m.opm)}</td><td class="r mono hide-s">${dPct((m.roe_list||[]).slice(-1)[0])}</td><td class="r mono hide-s">${dX(m.per)}</td><td class="r mono">${c.score}</td><td class="r mono">${a?a.total:'<small class="sm">채점 전</small>'}</td><td class="hide-s">${dsView==="near"?`<small class="down">${esc((c.fails||[]).join(", "))}</small>`:(c.tags||[]).slice(0,2).map(t=>`<small class="trtag up">${esc(t)}</small>`).join(" ")}</td></tr>`}).join("");
+    body=`${sel?dsDetail(sel):""}<div class="wide"><h3>${dsView==="near"?"조건 하나만 아깝게 못 넘은 회사":"모든 조건을 통과한 회사"} <small class="sm">행을 누르면 회사 정보·인사이트</small></h3>
+      <div class="wctl"><span class="seg2">${[["score","정량 점수 순"],["ai","정성 점수 순"],["cap","회사 크기 순"],["per","PER 낮은 순"]].map(([k,l])=>`<button data-dss="${k}" aria-pressed="${dsSort===k}">${l}</button>`).join("")}</span></div>
+      ${L.length?`<table class="dt wst"><thead><tr><th>회사</th><th class="r">시가총액</th><th class="r">매출 성장</th><th class="r hide-s">영업이익률</th><th class="r hide-s">ROE</th><th class="r hide-s">PER</th><th class="r">정량 점수</th><th class="r">정성 점수</th><th class="hide-s">${dsView==="near"?"못 넘은 조건":"우대"}</th></tr></thead><tbody>${rows}</tbody></table>`:`<p class="empty">${dsView==="near"?"아깝게 빠진 회사가 없어요.":"이번 주에는 모든 조건을 통과한 회사가 없어요. '아깝게 빠진 곳'을 눌러 보세요."}</p>`}
+      <p class="note">정량 점수: 매출·영업이익 성장, 영업이익률, ROE, ROIC, FCF 마진, PEG가 기준을 얼마나 넉넉히 넘는지(100점 만점). 정성 점수: 4단계 기술력·해자·공급망·지배구조 채점(100점 만점).</p></div>`}
+  box.innerHTML=top+body+`<p class="insnote wide">자료: 네이버 증권(종목·시세), FnGuide(국내 재무제표·재무비율), DART 전자공시(국내 공시·사업보고서), 나스닥(미국 종목·시가총액), SEC EDGAR(미국 재무제표·공시·10-K). 조건은 저장소의 collector/screen_spec.yaml 숫자로 바꿀 수 있어요.${DSC.n_errors?` · 이번에 자료를 못 받은 곳 ${DSC.n_errors}건`:""}</p>`}
 /* ---------- 수출입 동향 ---------- */
 let TRD=null,trView=store.get("trview","m"),trSel=null,trSort="amt";
 async function loadTrade(){try{TRD=await getJSON("trade.json")}catch{TRD=TRD||{}}if(cat==="trade")renderTrade()}
@@ -1916,6 +1987,10 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-wstar]")){wstar=!wstar;renderMoney();return}
   if(e.target.closest("[data-npsmore]")){npsMore=!npsMore;renderMoney();return}
   if(e.target.closest("[data-npstop]")){npsTopN=npsTopN<100?100:20;renderMoney();return}
+  const dsv=e.target.closest("[data-dsv]");if(dsv){dsView=dsv.dataset.dsv;store.set("dsview",dsView);dsSel=null;renderDiscover();return}
+  const dsm=e.target.closest("[data-dsm]");if(dsm){dsMk=dsm.dataset.dsm;store.set("dsmk",dsMk);renderDiscover();return}
+  const dss=e.target.closest("[data-dss]");if(dss){dsSort=dss.dataset.dss;renderDiscover();return}
+  const dsi=e.target.closest("[data-dsi]");if(dsi&&!e.target.closest("a")){dsSel=dsi.dataset.dsi===dsSel?null:dsi.dataset.dsi||null;renderDiscover();if(dsSel)setTimeout(()=>{const d=document.querySelector(".dsdet");if(d)d.scrollIntoView({behavior:"smooth",block:"start"})},30);return}
   const trv=e.target.closest("[data-trv]");if(trv){trView=trv.dataset.trv;store.set("trview",trView);renderTrade();return}
   const trs=e.target.closest("[data-trs]");if(trs){trSort=trs.dataset.trs;renderTrade();return}
   const tri=e.target.closest("[data-tri]");if(tri){trSel=tri.dataset.tri&&trSel!==tri.dataset.tri?tri.dataset.tri:null;renderTrade();if(trSel)setTimeout(()=>{const d=document.querySelector(".trdet");if(d)d.scrollIntoView({behavior:"smooth",block:"start"})},50);return}
