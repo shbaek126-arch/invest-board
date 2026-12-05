@@ -664,7 +664,7 @@ const mkt=it=>LEGACY[it.market]||it.market;
 const hhmm=d=>d.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",hour12:false});
 function hl(s,q){s=esc(s);return q?s.replace(new RegExp(reEsc(esc(q)),"gi"),m=>`<mark>${m}</mark>`):s}
 function topicRow(){if(ANA.includes(cat))return"";
-  const base=catItems();const n=k=>{const r=topicRx(k);let c=0;for(const it of base)if(r.test(it.title+" "+(it.summary||"")))c++;return c};
+  const q=$("q").value.trim().toLowerCase();const base=catItems().map(it=>it.title+" "+(it.summary||"")).filter((t,i,a)=>!q||(t+" ").toLowerCase().includes(q));const n=k=>{const r=topicRx(k);let c=0;for(const t of base)if(r.test(t))c++;return c};
   return `<div class="frow ftopic"><span>분야</span><div><button class="tpset" data-tpset aria-pressed="false" aria-expanded="${!$("tpbox").hidden}" title="보고 싶은 분야 고르기(최대 ${TOPIC_MAX}개)">✎ 분야 편집</button>${myTopics.map(k=>`<button aria-pressed="${k===topic}" data-topic="${esc(k)}" title="${k===topic?"다시 누르면 풀려요":"이 분야 기사만 보기"}">${esc(k)}<i>${n(k)}</i></button>`).join("")}</div></div>`}
 function renderTopicBox(){const b=$("tpbox");
   b.innerHTML=`<div class="tph"><b>보고 싶은 분야를 고르세요 <small>(최대 ${TOPIC_MAX}개 · ${myTopics.length}개 골랐어요)</small></b><button data-tpclose type="button" aria-label="닫기">✕</button></div><div class="tpg">${TOPICS.map(([k])=>{const on=myTopics.includes(k);return `<label${!on&&myTopics.length>=TOPIC_MAX?' class="off"':""}><input type="checkbox" data-tpk="${esc(k)}"${on?" checked":""}${!on&&myTopics.length>=TOPIC_MAX?" disabled":""}>${esc(k)}</label>`}).join("")}</div><p>고른 분야만 버튼으로 나와요. 기사 제목·요약에 그 분야 낱말이 있으면 골라 보여 줘요.${acct?" 로그인 계정에 저장돼서 다른 기기에서도 똑같이 보여요.":""}</p>`}
@@ -1826,7 +1826,7 @@ document.addEventListener("click",e=>{
   const sr=e.target.closest("[data-sec]");if(sr){openSec=openSec===sr.dataset.sec?null:sr.dataset.sec;renderIndustry();return}
   const ib=e.target.closest("[data-inst]");if(ib){pickInst=pickInst===ib.dataset.inst?null:ib.dataset.inst;renderIndustry();return}
   const iw=e.target.closest("[data-iw]");if(iw){pick=null;renderMkt();$("q").value=iw.dataset.iw;cat="all";store.set("cat",cat);renderNews();$("newsgrid").scrollTop=0;return}
-  const tpb=e.target.closest("[data-topic]");if(tpb){topic=topic===tpb.dataset.topic?null:tpb.dataset.topic;store.set("topic",topic);renderNews();$("newsgrid").scrollTop=0;return}
+  const tpb=e.target.closest("[data-topic]");if(tpb){topic=topic===tpb.dataset.topic?null:tpb.dataset.topic;store.set("topic",topic);if(topic&&pick){pick=null;renderMkt()}renderNews();$("newsgrid").scrollTop=0;return}
   if(e.target.closest("[data-tpset]")){const b=$("tpbox");b.hidden=!b.hidden;if(!b.hidden)renderTopicBox();renderNews();return}
   if(e.target.closest("[data-tpclose]")){$("tpbox").hidden=true;renderNews();return}
   const f=e.target.closest("[data-c]");if(f){cat=f.dataset.c;store.set("cat",cat);renderNews();$("newsgrid").scrollTop=0;return}
