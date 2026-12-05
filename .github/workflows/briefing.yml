@@ -3,6 +3,7 @@ name: 흐름 브리핑
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths: ["collector/briefing.py", "collector/research.py", "docs/briefing_ai.json", "docs/advisor.json"]
 
 permissions:
@@ -31,16 +32,7 @@ jobs:
         run: |
           git config user.name "news-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python collector/datasync.py pull
           python collector/research.py || true
           python collector/briefing.py ${{ github.event_name == 'push' && '--force' || '' }}
-          mkdir -p /tmp/b && cp -r docs/research.json docs/briefing.json docs/briefing_history.json docs/audio /tmp/b/ 2>/dev/null || true
-          for i in 1 2 3; do
-            git fetch -q origin main && git reset -q --hard origin/main
-            cp -r /tmp/b/* docs/ 2>/dev/null || true
-            git add docs/research.json docs/briefing.json docs/briefing_history.json docs/audio
-            git diff --cached --quiet && exit 0
-            git commit -q -m "흐름 브리핑 업데이트"
-            git push -q && exit 0
-            sleep 5
-          done
-          exit 1
+          python collector/datasync.py push "흐름 브리핑 업데이트" docs/research.json docs/briefing.json docs/briefing_history.json docs/audio

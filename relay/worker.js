@@ -70,14 +70,32 @@ async function saveTrack(request, env) {
   return json({ ok: true, dispatched: r.ok, status: r.status });
 }
 
-const REPO_RAW = "https://raw.githubusercontent.com/shbaek126-arch/invest-board/main/docs";
+const RAW = "https://raw.githubusercontent.com/shbaek126-arch/invest-board";
+const REPO_RAW = RAW + "/main/docs";
+// 수집 자료는 기록이 쌓이지 않는 'data' 브랜치에 있습니다 (저장소가 커지지 않게).
+// 사람이 쓰는 몇 개 파일과 화면(index.html)은 main 에 있습니다. data 에 없으면 main 에서 찾습니다.
+const DATA_RAW = RAW + "/data/docs";
+const MAIN_ONLY = new Set(["/index.html", "/coins.json", "/advisor.json", "/briefing_ai.json", "/news_why.json"]);
 const TYPES = {
   html: "text/html; charset=utf-8", json: "application/json; charset=utf-8", js: "text/javascript; charset=utf-8",
   css: "text/css; charset=utf-8", png: "image/png", svg: "image/svg+xml", ico: "image/x-icon", txt: "text/plain; charset=utf-8",
+  mp3: "audio/mpeg",
 };
 
-// 화면·데이터 파일을 GitHub 에서 가져와 전달 (1분 단위로 새로 받음)
-async function serveSite(url) {
+// 파일 하나를 data 브랜치 → main 순서로 가져오기 (1분 단위로 새로 받음)
+async function rawFetch(path, ttl = 60) {
+  const bust = Math.floor(Date.now() / (ttl * 1000));
+  const get = (base) => fetch(`${base}${path}?t=${bust}`, { cf: { cacheTtl: ttl, cacheEverything: true } });
+  if (!MAIN_ONLY.has(path)) {
+    const r = await get(DATA_RAW);
+    if (r.ok) return r;
+    try { await r.body?.cancel(); } catch {}
+  }
+  return get(REPO_RAW);
+}
+
+// 화면·데이터 파일 전달. 내용이 그대로면 304(바뀐 것 없음)만 보내서 다시 받지 않게 합니다.
+async function serveSite(url, request) {
   let path = decodeURIComponent(url.pathname);
   if (path === "/" || path === "") path = "/index.html";
   if (path.includes("..")) return new Response("not found", { status: 404 });
@@ -85,20 +103,26 @@ async function serveSite(url) {
     return new Response(JSON.stringify({ relay: url.origin }), { headers: { "Content-Type": TYPES.json, "Cache-Control": "no-cache" } });
   }
   const ext = (path.split(".").pop() || "").toLowerCase();
-  const bust = Math.floor(Date.now() / 60000);
-  const r = await fetch(`${REPO_RAW}${path}?t=${bust}`, { cf: { cacheTtl: 60, cacheEverything: true } });
+  const r = await rawFetch(path);
   if (!r.ok) return new Response("not found", { status: 404 });
-  return new Response(r.body, {
-    headers: {
-      "Content-Type": TYPES[ext] || "application/octet-stream",
-      "Cache-Control": "no-cache",
-      "X-Content-Type-Options": "nosniff",
-      "Referrer-Policy": "no-referrer",
-    },
-  });
+  const headers = {
+    "Content-Type": TYPES[ext] || "application/octet-stream",
+    "Cache-Control": "no-cache",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+  };
+  const etag = r.headers.get("ETag");
+  if (etag) {
+    headers["ETag"] = etag;
+    const tag = (t) => t.trim().replace(/^W\//, "");
+    const inm = (request && request.headers.get("If-None-Match")) || "";
+    if (inm && inm.split(",").some((t) => tag(t) === tag(etag))) {
+      try { await r.body?.cancel(); } catch {}
+      return new Response(null, { status: 304, headers });
+    }
+  }
+  return new Response(r.body, { headers });
 }
-
-
 
 // ---------- 아이디·비밀번호 로그인 ----------
 const COOKIE = "ib_sess";
@@ -181,7 +205,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;b
 async function publicData() {
   const get = async (p) => {
     try {
-      const r = await fetch(`${REPO_RAW}/${p}?t=${Math.floor(Date.now() / 120000)}`, { cf: { cacheTtl: 120, cacheEverything: true } });
+      const r = await rawFetch("/" + p, 120);
       return r.ok ? await r.json() : null;
     } catch { return null; }
   };
@@ -438,7 +462,7 @@ export default {
       return new Response("forbidden origin", { status: 403, headers: cors });
     }
     const target = here.searchParams.get("u");
-    if (!target) return serveSite(here);
+    if (!target) return serveSite(here, request);
     let url;
     try { url = new URL(target); } catch { return new Response("bad url", { status: 400, headers: cors }); }
     if (url.protocol !== "https:" || !ALLOWED_HOSTS.includes(url.hostname)) {

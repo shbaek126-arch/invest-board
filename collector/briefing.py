@@ -452,6 +452,8 @@ def advisor_audio():
 
 def main():
     if "--dump" in sys.argv:
+        import datasync
+        datasync.ensure_fresh()  # 최신 수집 자료는 data 브랜치에 있음
         dump(sys.argv[sys.argv.index("--dump") + 1])
         return
     advisor_audio()
