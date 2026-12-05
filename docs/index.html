@@ -164,6 +164,7 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .heads small{color:var(--mute);margin-left:4px}
 .card .up{color:var(--up)}.card .down{color:var(--down)}
 .insnote{grid-column:1/-1;font-size:12px;color:var(--mute);margin:0}
+.cyc{font-size:12px;color:var(--mute);margin:0 0 8px;padding:4px 8px;border-left:2px solid var(--gold,#d9b25a)}.cyc b{color:var(--ink,inherit);font-weight:600;margin-right:6px}.cyc:empty{display:none}
 @media(max-width:1300px){.ins{grid-template-columns:minmax(0,1fr)}}
 .ind{padding:14px;display:flex;flex-direction:column;gap:16px}
 .ind[hidden]{display:none}
@@ -530,7 +531,7 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
   <section class="sheet news">
     <header><h2>뉴스<small>뉴스 · 분석</small></h2><div class="filters" id="filters"></div><small id="cnt"></small><span class="brf" id="brf" hidden><button id="brfgo" type="button">🔊 브리핑 듣기</button><button class="brtxt" data-brtxt type="button">📄 브리핑 내용</button><button id="brfrate" type="button" title="읽는 속도" aria-label="읽는 속도 바꾸기">속도 1.0배</button></span></header>
     <div class="tpbox" id="tpbox" hidden></div>
-    <div class="scroll" id="newsgrid"><table>
+    <div class="scroll" id="newsgrid"><p class="cyc" id="cyc"></p><table>
       <thead><tr><th>기사 시각<small>한국 시간</small></th><th>분류</th><th>헤드라인 · 요약</th><th class="s">출처</th></tr></thead>
       <tbody id="news"></tbody>
     </table><div class="brcard" id="brief" hidden></div><div class="ins" id="ins" hidden></div><div class="ind" id="ind" hidden></div><div class="mny" id="mny" hidden></div><div class="mny thm" id="thm" hidden></div><div class="mny xrpv" id="xrpv" hidden></div><div class="mny trk" id="trk" hidden></div><div class="mny trd" id="trd" hidden></div><div class="mny trd dsc" id="dsc" hidden></div><div class="adv" id="adv" hidden></div></div>
@@ -552,6 +553,19 @@ const KLABEL={kr:"국내주식",us:"미국주식",idx:"지표",coin:"코인"};
 const NEWSCAT={"국내주식":"kr","미국주식":"us","가상자산":"coin"};
 const NEWSCAT_REV={kr:"국내주식",us:"미국주식",coin:"가상자산"};
 const LEGACY={"국장":"국내주식","미장":"미국주식","코인":"가상자산"};
+/* 탭마다 '언제 업데이트되나' 한 줄 (시각은 한국 시간, 실제 일정은 .github/workflows 와 예약 작업 기준) */
+const NEWS_CYC="새 기사를 10분마다 모아요. 화면은 켜 둔 동안 1분마다 새 기사가 있는지 확인해요.";
+const CYC={advisor:"비서 노트는 매일 오후 5시 47분(한국 시간)에 새로 써요. 지금 브리핑·종합 분석은 1시간마다 바뀌어요.",
+  insight:"통계는 10분마다 다시 세요. AI 흐름 브리핑과 음성은 매일 오후 5시 47분(한국 시간) 뒤에 새로 만들어요.",
+  industry:"분야 통계·기관 기사는 10분마다 다시 세요. AI 흐름 브리핑과 음성은 매일 오후 5시 47분(한국 시간) 뒤에 새로 만들어요.",
+  trade:"하루 한 번 확인해요. 산업통상부가 매달 1일에 발표하니, 1~2일에는 3시간마다 확인해요.",
+  money:{who:"평일 장 마감 뒤 오후 6시(한국 시간) 이후 하루 한 번 업데이트돼요.",pension:"연기금 하루 매매는 10분마다, 국민연금 5% 지분 공시는 평일 오후 6시(한국 시간) 이후 하루 한 번 확인해요. 국민연금 전체 보유 목록은 1년에 한 번(연말 기준) 공개돼요.",
+    flow:"10분마다 업데이트돼요.",hold:"하루 한 번 확인해요. 기관 보유 공시(13F)는 분기마다 한 번, 분기 끝나고 45일 안에 나와요."},
+  theme:"장 열린 시간(평일 오전 8시 50분~오후 4시, 한국 시간)에는 10분마다, 그 밖에는 3시간마다 업데이트돼요. 기간 수익률은 매일 오후 4시 뒤에 한 번 계산해요.",
+  track:"1시간마다 업데이트돼요. 종목을 추가·삭제하면 2~3분 뒤 바로 다시 모아요.",
+  discover:"매주 일요일 오전 6시 17분(한국 시간)에 새로 찾고, 오전 8시 43분에 회사별 정성 평가를 더해요.",
+  xrp:"30분마다 업데이트돼요."};
+function cycLine(){const c=CYC[cat],t=c==null?NEWS_CYC:typeof c==="string"?c:(c[msub]||"");return t?`<b>🔄 업데이트 주기</b>${t}`:""}
 const CATS=[["all","전체","투자"],["breaking","⚡ 속보","투자"],["국내주식","국내주식","투자"],["미국주식","미국주식","투자"],["가상자산","가상자산","투자"],["watch","★ 관심종목","투자"],
   ["gen","일반 전체","일반"],["경제","경제","일반"],["부동산","부동산","일반"],["정치","정치","일반"],["사회","사회","일반"],["국제","국제","일반"],["IT·과학","IT·과학","일반"],["문화·생활","문화·생활","일반"],["every","투자+일반 모두","일반"],
   ["advisor","🧑‍💼 보이토스 비서 브리핑","분석"],["insight","📊 인사이트","분석"],["industry","🏭 산업 흐름","분석"],["trade","🚢 수출입 동향","분석"],["money","🏦 기관·수급","분석"],["theme","🧩 국내 테마","분석"],["track","🔭 종목 감시","분석"],["discover","🔎 종목 발굴","분석"],["xrp","💠 XRP 추적","분석"]];
@@ -689,7 +703,7 @@ function renderNews(){
   const counts={all:0,gen:0,every:items.length,watch:0};const hitsById=new Map();const tRx=!ANA.includes(cat)&&tsel.length?selRx():null;if(ANA.includes(cat))$("tpbox").hidden=true;
   for(const it of items){const m=mkt(it);counts[m]=(counts[m]||0)+1;counts[INVEST.includes(m)?"all":"gen"]++;if(it.breaking)counts.breaking=(counts.breaking||0)+1;const h=watchHits(it);if(h.length){hitsById.set(it.id,h);counts.watch++}}
   $("filters").innerHTML=["분석","투자","일반"].map(g=>`<div class="frow${g==="분석"?" fana":""}"><span>${g==="분석"?"분석 화면":g}</span><div>${CATS.filter(c=>c[2]===g).map(([k,l])=>`<button aria-pressed="${k===cat}" data-c="${k}">${l}${g==="분석"?"":`<i>${counts[k]||0}</i>`}</button>`).join("")}</div></div>`).join("")+topicRow();
-  const isIns=cat==="insight",isInd=cat==="industry",isM=cat==="money",isT=cat==="theme",isX=cat==="xrp",isA=cat==="advisor",isK=cat==="track",isR=cat==="trade",isD=cat==="discover";$("trk").hidden=!isK;$("trd").hidden=!isR;$("dsc").hidden=!isD;$("adv").hidden=!isA;$("xrpv").hidden=!isX;$("ins").hidden=!isIns;$("ind").hidden=!isInd;$("mny").hidden=!isM;$("thm").hidden=!isT;$("newsgrid").querySelector("table").hidden=isIns||isInd||isM||isT||isX||isA||isK||isR||isD;
+  $("cyc").innerHTML=cycLine();const isIns=cat==="insight",isInd=cat==="industry",isM=cat==="money",isT=cat==="theme",isX=cat==="xrp",isA=cat==="advisor",isK=cat==="track",isR=cat==="trade",isD=cat==="discover";$("trk").hidden=!isK;$("trd").hidden=!isR;$("dsc").hidden=!isD;$("adv").hidden=!isA;$("xrpv").hidden=!isX;$("ins").hidden=!isIns;$("ind").hidden=!isInd;$("mny").hidden=!isM;$("thm").hidden=!isT;$("newsgrid").querySelector("table").hidden=isIns||isInd||isM||isT||isX||isA||isK||isR||isD;
   BRFN.hidden=false;fadeF();if(BRFN.previousElementSibling!==$("filters"))$("filters").after(BRFN);if(!(isIns||isInd||isM||isT||isX||isA||isK||isR||isD)&&!NB)loadNB();$("brief").hidden=!(isIns||isInd||isM||isT||isX||isR);if(!$("brief").hidden)renderBrief();try{const bk=cat+":"+msub+":"+JSON.stringify(per)+tgrp+":"+tsel.join(",");if(window._brCat!==bk){briefStop();window._brCat=bk}}catch{}
   if(isIns){renderInsights();return}if(isInd){renderIndustry();return}if(isM){renderMoney();if(!flows)loadMoney();return}if(isT){renderThemes();if(!themes)loadThemes();return}if(isX){renderXrp();return}if(isA){renderAdvisor();return}if(isK){renderTrack();return}if(isR){renderTrade();if(!TRD)loadTrade();return}if(isD){renderDiscover();if(!DSC)loadDiscover();return}
   const list=items.filter(it=>{const text=it.title+" "+(it.summary||"");
@@ -1481,7 +1495,7 @@ function themeSearch(q){
     <div><h3>종목 ${cs.length}개 <small class="sm">종목 아래에 속한 테마가 나와요</small></h3>${stockTable(stockRows(cs,true,undefined,pi),pi>=0?P:"")}</div>`}
 async function loadMoney(){try{flows=await getJSON("flows.json")}catch{}try{wb=await getJSON("whobuys.json")}catch{}try{holdings=await getJSON("holdings.json")}catch{}if(cat==="money")renderMoney()}
 function renderMoney(){
-  const box=$("mny");$("cnt").textContent="";
+  const box=$("mny");$("cnt").textContent="";$("cyc").innerHTML=cycLine();
   const tabs=[["who","누가 사고 파나"],["pension","연기금·국민연금"],["flow","증시 자금·수급"],["hold","세계 기관 보유종목"]];
   let h=`<div class="subt">${tabs.map(([k,l])=>`<button data-msub="${k}" aria-pressed="${k===msub}">${l}</button>`).join("")}</div>`;
   if(msub==="hold")h+=holdView();else if(msub==="pension")h+=pensionView();else if(msub==="who")h+=whoView();else h+=flowView();
