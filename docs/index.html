@@ -104,7 +104,8 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .filters button[aria-pressed=true]{background:var(--teal);color:var(--sheet);font-weight:700}
 .filters button:not([aria-pressed=true]):hover{background:var(--hi)}
 .filters i{font-style:normal;opacity:.6;margin-left:4px;font-size:12px}
-.frow.ftopic>span{color:var(--gold)}.filters .tpset{border-style:dashed!important;color:var(--mute)}
+.frow.ftopic>span{color:var(--gold)}.frow.ftopic>div{gap:4px;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:thin;min-width:0}.frow.ftopic{min-width:0}.filters .frow.ftopic button{flex:0 0 auto!important}.filters .frow.ftopic button{padding:5px 7px;font-size:12.5px}.filters .frow.ftopic i{margin-left:3px}
+.filters .frow.ftopic .tpset{border:1px solid var(--gold)!important;color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,transparent);font-weight:700}.filters .frow.ftopic .tpset[aria-expanded=true]{background:var(--gold);color:var(--sheet)}
 .tpbox{margin:0 14px 10px;border:1px solid var(--gold);padding:10px 12px;background:var(--sheet)}.tpbox[hidden]{display:none}
 .tph{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.tph b{color:var(--gold);font-size:13px}.tph small{color:var(--mute);font-weight:400;margin-left:4px}
 .tph button{border:0;background:transparent;color:var(--mute);cursor:pointer;font-size:14px;padding:2px 6px}
@@ -543,7 +544,7 @@ const LEGACY={"국장":"국내주식","미장":"미국주식","코인":"가상�
 const CATS=[["all","전체","투자"],["breaking","⚡ 속보","투자"],["국내주식","국내주식","투자"],["미국주식","미국주식","투자"],["가상자산","가상자산","투자"],["watch","★ 관심종목","투자"],
   ["gen","일반 전체","일반"],["경제","경제","일반"],["부동산","부동산","일반"],["정치","정치","일반"],["사회","사회","일반"],["국제","국제","일반"],["IT·과학","IT·과학","일반"],["문화·생활","문화·생활","일반"],["every","투자+일반 모두","일반"],
   ["advisor","🧑‍💼 보이토스 비서 브리핑","분석"],["insight","📊 인사이트","분석"],["industry","🏭 산업 흐름","분석"],["trade","🚢 수출입 동향","분석"],["money","🏦 기관·수급","분석"],["theme","🧩 국내 테마","분석"],["track","🔭 종목 감시","분석"],["xrp","💠 XRP 추적","분석"]];
-/* 내 분야: 기사 제목·요약의 낱말로 분야를 나눠요. 보이는 분야는 사용자가 ⚙ 고르기에서 최대 6개 골라요. */
+/* 내 분야: 기사 제목·요약의 낱말로 분야를 나눠요. 보이는 분야는 사용자가 ✎ 분야 편집에서 최대 10개 골라요. */
 const TOPICS=[["반도체","반도체|HBM|D램|DRAM|낸드|NAND|파운드리|하이닉스|삼성전자|엔비디아|TSMC|마이크론|웨이퍼|칩 "],
   ["AI","\\bAI\\b|인공지능|챗GPT|ChatGPT|오픈AI|OpenAI|생성형|데이터센터|LLM"],
   ["2차전지","2차전지|이차전지|배터리|양극재|음극재|전해질|분리막|리튬|에코프로|LG에너지솔루션|LG엔솔|삼성SDI|SK온|포스코퓨처엠|엘앤에프"],
@@ -560,7 +561,7 @@ const TOPICS=[["반도체","반도체|HBM|D램|DRAM|낸드|NAND|파운드리|하
   ["소비·유통","유통|식품|화장품|면세|편의점|백화점|이커머스|쿠팡"],
   ["통신·보안","통신|5G|6G|보안|해킹|SK텔레콤|KT|LG유플러스"],
   ["건설·부동산","건설|부동산|분양|재건축|아파트|PF"]].map(([n,r])=>[n,new RegExp(r)]);
-const TOPIC_MAX=6;
+const TOPIC_MAX=10;
 let myTopics=store.get("mytopics",["반도체","2차전지","전고체 배터리","수소"]).filter(n=>TOPICS.some(t=>t[0]===n)),topic=store.get("topic",null),topicSet=false;
 if(!myTopics.includes(topic))topic=null;
 const topicRx=n=>(TOPICS.find(t=>t[0]===n)||[])[1];
@@ -664,7 +665,7 @@ const hhmm=d=>d.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",hour
 function hl(s,q){s=esc(s);return q?s.replace(new RegExp(reEsc(esc(q)),"gi"),m=>`<mark>${m}</mark>`):s}
 function topicRow(){if(ANA.includes(cat))return"";
   const base=catItems();const n=k=>{const r=topicRx(k);let c=0;for(const it of base)if(r.test(it.title+" "+(it.summary||"")))c++;return c};
-  return `<div class="frow ftopic"><span>분야</span><div>${myTopics.map(k=>`<button aria-pressed="${k===topic}" data-topic="${esc(k)}" title="${k===topic?"다시 누르면 풀려요":"이 분야 기사만 보기"}">${esc(k)}<i>${n(k)}</i></button>`).join("")}<button class="tpset" data-tpset aria-pressed="false" aria-expanded="${!$("tpbox").hidden}" title="보고 싶은 분야 고르기">⚙ 고르기</button></div></div>`}
+  return `<div class="frow ftopic"><span>분야</span><div><button class="tpset" data-tpset aria-pressed="false" aria-expanded="${!$("tpbox").hidden}" title="보고 싶은 분야 고르기(최대 ${TOPIC_MAX}개)">✎ 분야 편집</button>${myTopics.map(k=>`<button aria-pressed="${k===topic}" data-topic="${esc(k)}" title="${k===topic?"다시 누르면 풀려요":"이 분야 기사만 보기"}">${esc(k)}<i>${n(k)}</i></button>`).join("")}</div></div>`}
 function renderTopicBox(){const b=$("tpbox");
   b.innerHTML=`<div class="tph"><b>보고 싶은 분야를 고르세요 <small>(최대 ${TOPIC_MAX}개 · ${myTopics.length}개 골랐어요)</small></b><button data-tpclose type="button" aria-label="닫기">✕</button></div><div class="tpg">${TOPICS.map(([k])=>{const on=myTopics.includes(k);return `<label${!on&&myTopics.length>=TOPIC_MAX?' class="off"':""}><input type="checkbox" data-tpk="${esc(k)}"${on?" checked":""}${!on&&myTopics.length>=TOPIC_MAX?" disabled":""}>${esc(k)}</label>`}).join("")}</div><p>고른 분야만 버튼으로 나와요. 기사 제목·요약에 그 분야 낱말이 있으면 골라 보여 줘요.${acct?" 로그인 계정에 저장돼서 다른 기기에서도 똑같이 보여요.":""}</p>`}
 function setTopics(L){myTopics=TOPICS.map(t=>t[0]).filter(n=>L.includes(n));topicSet=true;store.set("mytopics",myTopics);store.set("mytopicsset",true);if(!myTopics.includes(topic)){topic=null;store.set("topic",null)}pushWatch();renderTopicBox();renderNews()}
@@ -1762,6 +1763,7 @@ $("mkt").addEventListener("drop",e=>{const tr=e.target.closest("tr[draggable]");
 $("mkt").addEventListener("dragend",()=>{dragK=null;document.querySelectorAll("#mkt tr.drag,#mkt tr.over").forEach(x=>x.classList.remove("drag","over"))});
 function saveWatch(){store.set("watch2",watch);pushWatch();buildWatchRx();renderSegs();renderMkt();renderNews()}
 document.addEventListener("input",e=>{if(e.target.id==="wtq")wtSearch(e.target.value)});
+document.addEventListener("wheel",e=>{const d=e.target.closest(".ftopic>div");if(d&&d.scrollWidth>d.clientWidth&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){d.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
 document.addEventListener("change",e=>{if(e.target.matches("[data-tpk]")){const k=e.target.dataset.tpk;setTopics(e.target.checked?myTopics.concat(k):myTopics.filter(x=>x!==k));return}if(e.target.matches("[data-npss]")){npsS=e.target.value||null;renderMoney()}});
 document.addEventListener("click",e=>{
   const del=e.target.closest("[data-del]");if(del){e.stopPropagation();const k=del.dataset.del,i=watch.indexOf(k);removed={k,i,name:(all.get(k)||{}).name||k};watch=watch.filter(x=>x!==k);saveWatch();return}
