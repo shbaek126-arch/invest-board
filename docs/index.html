@@ -555,10 +555,10 @@ const TOPICS=[["반도체","반도체|HBM|D램|DRAM|낸드|NAND|파운드리|하
   ["원전·전력","원전|원자력|SMR|소형모듈원자로|변압기|전력망|전력기기|송전|두산에너빌리티"],
   ["바이오","바이오|제약|신약|임상|FDA|항체|셀트리온|알테오젠|비만치료제"],
   ["자동차·전기차","자동차|전기차|현대차|기아|테슬라|자율주행|완성차"],
-  ["우주항공","우주|위성|발사체|누리호|스페이스X|SpaceX|항공기"],
+  ["우주항공","우주항공|우주산업|우주청|우주선|우주발사|항공우주|위성|발사체|누리호|스페이스X|SpaceX|항공기"],
   ["게임·콘텐츠","게임|엔터|K팝|K-팝|드라마|웹툰|넷플릭스|하이브"],
   ["금융·핀테크","은행|증권사|보험|핀테크|금융지주|스테이블코인|토큰증권|STO"],
-  ["소비·유통","유통|식품|화장품|면세|편의점|백화점|이커머스|쿠팡"],
+  ["소비·유통","유통(?!량)|식품|화장품|면세|편의점|백화점|이커머스|쿠팡"],
   ["통신·보안","통신|5G|6G|보안|해킹|SK텔레콤|KT|LG유플러스"],
   ["건설·부동산","건설|부동산|분양|재건축|아파트|PF"]].map(([n,r])=>[n,new RegExp(r)]);
 const TOPIC_MAX=10;
@@ -679,7 +679,7 @@ function renderNews(){
   for(const it of items){const m=mkt(it);counts[m]=(counts[m]||0)+1;counts[INVEST.includes(m)?"all":"gen"]++;if(it.breaking)counts.breaking=(counts.breaking||0)+1;const h=watchHits(it);if(h.length){hitsById.set(it.id,h);counts.watch++}}
   $("filters").innerHTML=["분석","투자","일반"].map(g=>`<div class="frow${g==="분석"?" fana":""}"><span>${g==="분석"?"분석 화면":g}</span><div>${CATS.filter(c=>c[2]===g).map(([k,l])=>`<button aria-pressed="${k===cat}" data-c="${k}">${l}${g==="분석"?"":`<i>${counts[k]||0}</i>`}</button>`).join("")}</div></div>`).join("")+topicRow();
   const isIns=cat==="insight",isInd=cat==="industry",isM=cat==="money",isT=cat==="theme",isX=cat==="xrp",isA=cat==="advisor",isK=cat==="track",isR=cat==="trade";$("trk").hidden=!isK;$("trd").hidden=!isR;$("adv").hidden=!isA;$("xrpv").hidden=!isX;$("ins").hidden=!isIns;$("ind").hidden=!isInd;$("mny").hidden=!isM;$("thm").hidden=!isT;$("newsgrid").querySelector("table").hidden=isIns||isInd||isM||isT||isX||isA||isK||isR;
-  BRFN.hidden=false;fadeF();if(BRFN.previousElementSibling!==$("filters"))$("filters").after(BRFN);if(!(isIns||isInd||isM||isT||isX||isA||isK||isR)&&!NB)loadNB();$("brief").hidden=!(isIns||isInd||isM||isT||isX);if(!$("brief").hidden)renderBrief();try{const bk=cat+":"+msub+":"+JSON.stringify(per)+tgrp;if(window._brCat!==bk){briefStop();window._brCat=bk}}catch{}
+  BRFN.hidden=false;fadeF();if(BRFN.previousElementSibling!==$("filters"))$("filters").after(BRFN);if(!(isIns||isInd||isM||isT||isX||isA||isK||isR)&&!NB)loadNB();$("brief").hidden=!(isIns||isInd||isM||isT||isX);if(!$("brief").hidden)renderBrief();try{const bk=cat+":"+msub+":"+JSON.stringify(per)+tgrp+":"+tsel.join(",");if(window._brCat!==bk){briefStop();window._brCat=bk}}catch{}
   if(isIns){renderInsights();return}if(isInd){renderIndustry();return}if(isM){renderMoney();if(!flows)loadMoney();return}if(isT){renderThemes();if(!themes)loadThemes();return}if(isX){renderXrp();return}if(isA){renderAdvisor();return}if(isK){renderTrack();return}if(isR){renderTrade();if(!TRD)loadTrade();return}
   const list=items.filter(it=>{const text=it.title+" "+(it.summary||"");
     if(cat==="watch"){if(!hitsById.has(it.id))return false}else if(cat==="breaking"){if(!it.breaking)return false}else if(cat==="all"){if(!INVEST.includes(mkt(it)))return false}else if(cat==="gen"){if(INVEST.includes(mkt(it)))return false}else if(cat!=="every"&&mkt(it)!==cat)return false;
@@ -1074,7 +1074,13 @@ function renderBrief(){const box=$("brief");if(box.hidden)return;
     <p class="note">자료: 이 탭의 지표·뉴스와 증권사 리포트(네이버 증권 리서치). 참고용이에요.</p>`:""}`}
 const BRFN=document.getElementById("brf");const ANA=["advisor","insight","industry","money","theme","track","xrp","trade"];let NB=null;
 async function loadNB(){try{NB=await getJSON("news_brief.json")}catch{}}
-const nbOf=()=>!ANA.includes(cat)&&NB&&(NB.cats||{})[cat];
+const nbOf=()=>{if(ANA.includes(cat)||!NB)return null;
+  /* 분야를 골랐으면 고른 분야 브리핑을 차례로 이어 붙여요 */
+  const T=NB.topics||{},L=tsel.map(k=>T[k]).filter(Boolean);
+  if(tsel.length&&L.length){if(L.length===1)return L[0];
+    const lines=[`고르신 ${tsel.filter(k=>T[k]).join(", ")} 분야 뉴스를 차례로 정리해 드릴게요.`];L.forEach(b=>lines.push(...b.lines.filter(l=>!/^자세한 내용은/.test(l))));lines.push("자세한 내용은 목록에서 기사를 눌러 보세요.");
+    return {label:tsel.filter(k=>T[k]).join("·")+" 분야",hours:Math.max(...L.map(b=>b.hours)),n:L.reduce((a,b)=>a+b.n,0),lines,stories:L.flatMap(b=>b.stories||[]),audios:L.map(b=>b.audio).filter(Boolean)}}
+  return (NB.cats||{})[cat]};
 function catItems(){return items.filter(it=>cat==="watch"?watchHits(it).length>0:cat==="breaking"?it.breaking:cat==="all"?INVEST.includes(mkt(it)):cat==="gen"?!INVEST.includes(mkt(it)):cat==="every"||mkt(it)===cat)}
 async function briefText(){if(cat==="advisor"){if(!nowOk())await loadNow();if(nowOk())return nowText()}const nb=nbOf();if(nb)return newsText(nb);const b=cat==="advisor"?advB():ANA.includes(cat)&&BRF&&(BRF.tabs||{})[cat];const lines=speakLines();const sp=ttsSpans(lines);
   const title=b?b.title:ANA.includes(cat)?"브리핑":"뉴스 브리핑";const sub=b?`${b.date||""} ${b.time||""} · ${b.ai?"AI 분석":"수치 요약"}`:ANA.includes(cat)?"지금 화면 수치로 만든 브리핑":"지금 목록의 최신 기사 제목";
@@ -1088,15 +1094,21 @@ function newsText(nb){const t=new Date(NB.updated);
   m.innerHTML=`<div class="brbox" role="dialog" aria-modal="true" aria-label="브리핑 내용"><div class="brmh"><div><small>📰 뉴스 브리핑 · ${hhmm(t)} 기준 · 최근 ${nb.hours}시간 기사 ${nb.n}건</small><h3>${esc(nb.label)} 주요 소식</h3></div><button class="brx" data-brclose type="button" aria-label="닫기">✕</button></div>
     <div class="brmb">${ttsSpans(nb.lines).map(l=>`<p>${l}</p>`).join("")}
     ${nb.stories&&nb.stories.length?`<h4 class="brsrc">기사 원문</h4><ol class="brsrc">${nb.stories.map(x=>`<li><a href="${esc(/^https?:/.test(x.url||"")?x.url:"#")}" target="_blank" rel="noopener">${esc(x.title)}</a> <small>${esc(x.source||"")}${x.n>1?` 외 ${x.n-1}건`:""}</small></li>`).join("")}</ol>`:""}
-    <p class="note">여러 매체가 함께 다룬 기사를 골라 제목과 첫 문장을 읽어 줘요. 1시간마다 새로 만들어요.</p></div>
+    <p class="note">여러 매체가 함께 다룬 기사를 골라 제목과 첫 문장을 읽어 줘요. 1시간마다 새로 만들어요.${tsel.length?" 분야 브리핑은 모든 분류의 기사에서 그 분야 낱말이 나온 기사로 만들어요.":""}</p></div>
     <div class="brmf"><button class="brfin brvm" data-devvoice type="button" title="선희 음성(서버에서 만든 mp3)과 이 기기에 깔린 음성 중 고르기">${store.get("devvoice",false)?"🗣 이 기기 음성":"🎙 선희 음성"}</button><button class="brfin" data-brief type="button">${brOn?"⏹ 멈춤":"🔊 브리핑 듣기"}</button><button class="brfin" data-brclose type="button">닫기</button></div></div>`;
   m.hidden=false;document.body.style.overflow="hidden"}
 function briefTextClose(){const m=$("brmodal");if(m){m.hidden=true;document.body.style.overflow=""}}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")briefTextClose()});
 async function briefAudio(){if(!ANA.includes(cat)&&(!NB||Date.now()-new Date(NB.updated)>36e5))await loadNB();
-  if(cat==="advisor"&&brMode==="now"&&!nowOk())await loadNow();if(cat==="advisor"&&!BRF)await loadBrief();if(cat==="track"&&!WT)await loadWatch().catch(()=>{});if(cat==="trade"&&!TRD)await loadTrade();const b=cat==="advisor"?(brMode==="now"&&nowOk()?(NOW.audio?{audio:NOW.audio,date:NOW.updated,marks:NOW.marks}:{audio:null}):advB(true)):cat==="track"?WT&&WT.brief:cat==="trade"?TRD&&TRD.brief:ANA.includes(cat)?BRF&&(BRF.tabs||{})[cat]:nbOf();if(!b||!b.audio)return false;
+  if(cat==="advisor"&&brMode==="now"&&!nowOk())await loadNow();if(cat==="advisor"&&!BRF)await loadBrief();if(cat==="track"&&!WT)await loadWatch().catch(()=>{});if(cat==="trade"&&!TRD)await loadTrade();const b=cat==="advisor"?(brMode==="now"&&nowOk()?(NOW.audio?{audio:NOW.audio,date:NOW.updated,marks:NOW.marks}:{audio:null}):advB(true)):cat==="track"?WT&&WT.brief:cat==="trade"?TRD&&TRD.brief:ANA.includes(cat)?BRF&&(BRF.tabs||{})[cat]:nbOf();if(b&&b.audios&&b.audios.length>1)return playSeq(b.audios);if(b&&b.audios&&!b.audio)b.audio=b.audios[0];if(!b||!b.audio)return false;
   try{const k=b.audio+(b.date||"")+(b.time||"");if(!brUrl[k]){const r=await fetch(b.audio.includes("?")?b.audio:b.audio+"?t="+encodeURIComponent((b.date||"")+(b.time||"")),{cache:"no-cache"});if(!r.ok)return false;brUrl[k]=URL.createObjectURL(new Blob([await r.arrayBuffer()],{type:"audio/mpeg"}))}
     brAud=new Audio(brUrl[k]);brAud.playbackRate=brRate;brAud.onended=()=>briefStop();if(b.marks&&b.marks.length){const mk=b.marks;brAud.ontimeupdate=()=>{const t=brAud?brAud.currentTime:0;let i=0;mk.forEach((m,j)=>{if(t>=m)i=j});if(i!==nowCur){nowCur=i;nowHi(i)}}}brOn=true;document.querySelectorAll("#brfgo,[data-brief]").forEach(x=>x.textContent="⏹ 멈춤");await brAud.play();return true}catch{briefStop();return false}}
+const seqP={};async function playSeq(list){/* 분야 mp3를 차례로: 첫 파일만 받고 바로 재생, 다음 파일은 듣는 동안 미리 받아요 */
+  const get=a=>seqP[a]||(seqP[a]=fetch(a,{cache:"no-cache"}).then(async r=>r.ok?URL.createObjectURL(new Blob([await r.arrayBuffer()],{type:"audio/mpeg"})):null).catch(()=>null).then(u=>{if(!u)delete seqP[a];return u}));
+  let i=-1;const next=async()=>{while(++i<list.length){const u=await get(list[i]);if(u)return u}return null};
+  try{const u=await next();if(!u)return false;
+    const go=u=>{brAud=new Audio(u);brAud.playbackRate=brRate;if(i+1<list.length)get(list[i+1]);brAud.onended=async()=>{if(!brOn)return;const v=await next();if(brOn&&v)go(v);else briefStop()};brAud.play().catch(()=>briefStop())};
+    brOn=true;document.querySelectorAll("#brfgo,[data-brief]").forEach(x=>x.textContent="⏹ 멈춤");go(u);return true}catch{briefStop();return false}}
 /* ---------- 이 기기 음성 (무료 브라우저 음성) ---------- */
 const TTSW=[["XRPL","엑스알피 레저"],["XRP","엑스알피"],["BTC","비트코인"],["ETH","이더리움"],["SOL","솔라나"],["ETFs","이티에프"],["ETF","이티에프"],["FOMC","에프오엠씨"],["Fed","연준"],["FED","연준"],["CPI","소비자물가지수"],["PCE","개인소비지출 물가"],["GDP","지디피"],["IPO","기업공개"],["M&A","인수합병"],["CEO","최고경영자"],["SEC","미국 증권거래위원회"],["FDA","미국 식품의약국"],["KRX","한국거래소"],["VIX","빅스"],["RSI","알에스아이"],["OBV","오비브이"],["CMF","씨엠에프"],["USDT","테더"],["USDC","유에스디씨"],["RLUSD","알엘유에스디"],["S&P","에스앤피"],["NASDAQ","나스닥"],["KOSPI","코스피"],["KOSDAQ","코스닥"],["HBM","에이치비엠"],["ADC","에이디씨"],["AI","에이아이"],["EV","전기차"],["ESS","이에스에스"],["USD","미국 달러"],["KRW","원화"],["YoY","작년 같은 달보다"],["QoQ","지난 분기보다"],["MoM","지난달보다"]].sort((a,b)=>b[0].length-a[0].length);
 const tN=x=>{x=x.replace(/,/g,"");return x.includes(".")?x.replace(/0+$/,"").replace(/\.$/,""):x};
