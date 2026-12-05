@@ -228,6 +228,7 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .tg{border:1px solid var(--rule2);border-left:4px solid var(--hc);padding:10px 12px;cursor:pointer;background:color-mix(in srgb,var(--hc) var(--hp),transparent);text-align:left;color:var(--ink);font:inherit;display:block;width:100%}
 .tg:hover{border-color:var(--teal);border-left-color:var(--hc)}.tg h4{margin:0;font-size:15px;display:flex;justify-content:space-between;gap:6px}.tg h4 i{font-style:normal}
+.tg p.tco{margin:-2px 0 6px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tg p.tco b{font-weight:600}.gco{margin:0 0 4px}.gco h3{margin:0 0 6px}
 .tg p{margin:2px 0 6px;font-size:12px;color:var(--mute)}.tg ol{margin:0;padding:0;list-style:none;font-size:12px}.tg li{display:flex;justify-content:space-between;gap:6px;padding:1px 0}.tg li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .udbar{display:flex;height:5px;margin:4px 0 6px;background:var(--rule)}.udbar b{background:var(--up)}.udbar s{background:var(--down);margin-left:auto}
 .crumb{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.crumb button{border:1px solid var(--rule2);background:transparent;padding:5px 10px;cursor:pointer;font-size:13px;color:var(--ink)}.crumb b{font-size:17px}
@@ -1435,7 +1436,7 @@ function renderThemes(){
         <h3 style="margin-top:10px">주도 테마 <small class="sm">지수보다 많이 오르고, 속한 종목의 60% 이상이 오른 테마</small></h3><div class="hot">${lead.map(x=>chip(x,`오른 종목 ${perf.themes[x[1].no].b[pi]}%`)).join("")||'<span class="legend">조건에 맞는 테마가 없어요</span>'}</div>
         <h3 style="margin-top:10px">새로 뜨는 테마 <small class="sm">바로 앞 ${P}보다 순위가 크게 오른 테마</small></h3><div class="hot">${rise.map(([x,d])=>chip(x,`${prank[x[1].no]}위 → ${rank[x[1].no]}위`)).join("")||'<span class="legend">크게 오른 테마가 없어요</span>'}</div>
         <h3 style="margin-top:10px">식어가는 테마 <small class="sm">앞 ${P}에는 상위권이었는데 순위가 크게 내려간 테마</small></h3><div class="hot">${cool.map(([x,d])=>chip(x,`${prank[x[1].no]}위 → ${rank[x[1].no]}위`)).join("")||'<span class="legend">크게 내려간 테마가 없어요</span>'}</div></div>`}
-    b.innerHTML=`${bar}<div><p class="note" style="margin:0 0 6px">네이버 증권 테마 ${all.length}개를 ${G.length}개 분야로 묶었어요. 분야를 누르면 세부 테마가, 세부 테마를 누르면 종목이 나와요.</p>${sig}
+    b.innerHTML=`${bar}<div><p class="note" style="margin:0 0 6px">네이버 증권 테마 ${all.length}개를 ${G.length}개 분야로 묶었어요. 분야를 누르면 그 분야의 대표 회사와 세부 테마가, 세부 테마를 누르면 속한 회사가 나와요.</p>${sig}
       <h3 style="margin-top:10px">${P==="d"?"오늘":P} 강한 테마</h3><div class="hot">${byR.slice(0,10).map(x=>chip(x)).join("")}</div>
       <h3 style="margin-top:10px">${P==="d"?"오늘":P} 약한 테마</h3><div class="hot">${byR.slice(-5).reverse().map(x=>chip(x)).join("")}</div></div>
       <div><h3>분야별 테마 <small class="sm">${P==="d"?"오늘":P} 평균 등락률이 높은 순 · 색이 진할수록 많이 움직였어요</small></h3>
@@ -1443,25 +1444,30 @@ function renderThemes(){
         const upw=gp?gp.b[pi]??0:x.up/tot*100,dnw=gp?100-(gp.b[pi]??0):x.down/tot*100;
         return `<button class="tg" data-tg="${esc(x.name)}" style="${heat(useP?v/(pi>=3?6:pi>=1?3:1.5):v)}"><h4>${esc(x.name)}<i class="${sgn(v)}">${pc(v)}</i></h4><p>${esc(x.desc)} · 테마 ${x.themes.length}개 · ${x.n}종목${gp?` · 오른 종목 ${gp.b[pi]}%`:""}</p>
         <div class="udbar"><b style="width:${upw}%"></b><s style="width:${dnw}%"></s></div>
-        <ol>${x.themes.slice().sort((a,c)=>(R(c)??-99)-(R(a)??-99)).slice(0,3).map(t=>`<li><span>${esc(t.name)}</span><i class="${sgn(R(t))}" style="font-style:normal">${pc(R(t))}</i></li>`).join("")}</ol></button>`}).join("")}</div></div>
+        <p class="tco">대표 회사 ${coTop(x.themes,3,x.name).map(y=>`<b>${esc(y.st[0])}</b>`).join(" · ")}</p><ol>${x.themes.slice().sort((a,c)=>(R(c)??-99)-(R(a)??-99)).slice(0,3).map(t=>`<li><span>${esc(t.name)}</span><i class="${sgn(R(t))}" style="font-style:normal">${pc(R(t))}</i></li>`).join("")}</ol></button>`}).join("")}</div></div>
       <p class="insnote">${useP?`기간 수익률 = 속한 종목들의 ${P} 수익률 평균(같은 비중). 순위 변화는 바로 앞 같은 길이 기간의 순위와 비교해요. 매일 장 마감 뒤 새로 계산해요.`:"평균 등락률 = 그 분야에 속한 종목들의 오늘 등락률 평균."} 한 종목이 여러 테마에 들어 있을 수 있어요. 자료: 네이버 증권</p>`;
     return}
   const ths=g.themes.slice().sort((a,c)=>(R(c)??-99)-(R(a)??-99));
   const th=ths.find(t=>t.no==tth)||ths[0];const gp=useP?perf.groups[g.name]:null,gv=gp?gp.r[pi]:g.avg;
   b.innerHTML=`${bar}<div class="crumb"><button data-tg="">← 전체 분야</button><b>${esc(g.name)}</b><span class="${sgn(gv)}" style="font-weight:700">${pc(gv)}</span><small style="color:var(--mute)">${esc(g.desc)} · 테마 ${g.themes.length}개 · ${g.n}종목 · ${gp?`${P} 동안 오른 종목 ${gp.b[pi]}%`:`오른 종목 ${g.up} / 내린 종목 ${g.down}`}</small></div>
+    <div class="gco"><h3>${esc(g.name)} 대표 회사 <small class="sm">이 분야가 본업인 회사 중 회사 크기(시가총액) 순 10곳 · 이름을 누르면 종목 정보 · ☆를 누르면 관심종목</small></h3>${coTable(coTop(g.themes,10,g.name),true)}<p class="note" style="margin:4px 0 0">여러 분야에 걸친 회사는 속한 테마가 많은 분야에서만 대표로 넣었어요. 세부 테마를 누르면 그 테마의 모든 회사가 나와요.</p></div>
     <div class="tl"><div class="tlist">${ths.map(t=>{const tp=useP?perf.themes[t.no]:null;const n=(t.rise+t.fall+t.flat)||1;const upw=tp?tp.b[pi]??0:t.rise/n*100,dnw=tp?100-(tp.b[pi]??0):t.fall/n*100;
       return `<button data-tt="${t.no}" aria-pressed="${t===th}"><b>${esc(t.name)}</b><span class="${sgn(R(t))}" style="font-weight:700">${pc(R(t))}</span>
       <small>${t.codes.length}종목 · ${tp?`오른 종목 ${tp.b[pi]}% · 전체 ${rk(t)}`:`상승 ${t.rise} 하락 ${t.fall} · 전체 ${rank[t.no]||"-"}위`}<span class="udbar" style="display:flex;margin:3px 0 0"><b style="width:${upw}%"></b><s style="width:${dnw}%"></s></span></small></button>`}).join("")}</div>
     <div id="tst">${themeStocks(th,useP?pi:-1)}</div></div>`;
 }
-function stockRows(codes,showThemes,skip,pi){const S=themes.stocks,PS=pi>=0&&perf?perf.stocks:null;
-  if(PS)codes=codes.slice().sort((a,c)=>(PS[c]?.[pi]??-999)-(PS[a]?.[pi]??-999));
+function stockRows(codes,showThemes,skip,pi,keep){const S=themes.stocks,PS=pi>=0&&perf?perf.stocks:null;
+  if(PS&&!keep)codes=codes.slice().sort((a,c)=>(PS[c]?.[pi]??-999)-(PS[a]?.[pi]??-999));
   return codes.filter(c=>S[c]).map(c=>{const [nm,pr,ch,val,cap,mk]=S[c],k="kr:"+c,on=watch.includes(k);const other=showThemes?(themes.byCode[c]||[]).map(([,t])=>t.name).filter(n=>n!==skip):[];const pr2=PS?PS[c]?.[pi]:null;
     return `<tr><td class="st"><button class="star${on?" on":""}" data-star="${k}" aria-label="관심종목 ${on?"해제":"추가"}">${on?"★":"☆"}</button></td><td class="nm"><a href="https://m.stock.naver.com/domestic/stock/${c}/total" target="_blank" rel="noopener" style="text-decoration:none"><b>${esc(nm)}</b></a><small>${mk} · ${c}</small>${other.length?`<small class="oth" title="${esc(other.join(", "))}">${skip?"함께: ":"테마: "}${other.slice(0,3).map(esc).join(", ")}${other.length>3?" 외 "+(other.length-3)+"개":""}</small>`:""}</td>
       <td class="r mono">${pr!=null?pr.toLocaleString():"-"}</td><td class="r mono ${sgn(ch)}">${pc(ch)}</td>${PS?`<td class="r mono ${sgn(pr2)}" style="font-weight:700">${pr2==null?"-":(pr2>0?"+":"")+pr2.toFixed(1)+"%"}</td>`:""}<td class="r mono hide-s">${eokN(val)}</td><td class="r mono hide-s">${eokN(cap)}</td></tr>`}).join("")}
 const stockTable=(rows,pl)=>`<table class="dt tstock"><thead><tr><th style="width:24px"></th><th>종목</th><th class="r">현재가</th><th class="r">오늘</th>${pl?`<th class="r">${pl}</th>`:""}<th class="r hide-s">거래대금</th><th class="r hide-s">시가총액</th></tr></thead><tbody>${rows||'<tr><td colspan="7" class="legend">종목이 없어요</td></tr>'}</tbody></table>`;
-function themeStocks(t,pi){if(!t)return"";const tp=pi>=0?perf.themes[t.no]:null,P=pi>=0?perf.periods[pi]:"";
-  return `<h3>${esc(t.name)} <span class="${sgn(tp?tp.r[pi]:t.chg)}">${pc(tp?tp.r[pi]:t.chg)}</span> <small class="sm">${t.codes.length}종목 · ${tp?`${P} 수익률 높은 순 · 오른 종목 ${tp.b[pi]}% · 중간값 ${pc(tp.med[pi])}`:"오늘 등락률 높은 순"} · ☆를 누르면 관심종목에 담겨요</small></h3>${stockTable(stockRows(t.codes,true,t.name,pi),tp?P:"")}`}
+let tsort=store.get("tsort","cap");
+function themeStocks(t,pi){if(!t)return"";const tp=pi>=0?perf.themes[t.no]:null,P=pi>=0?perf.periods[pi]:"",byCap=tsort==="cap";
+  const codes=byCap?t.codes.filter(c=>themes.stocks[c]).sort((a,c)=>(themes.stocks[c][4]||0)-(themes.stocks[a][4]||0)):t.codes;
+  const seg=`<span class="seg2">${[["cap","회사 크기 순"],["chg",tp?P+" 수익률 순":"오늘 등락률 순"]].map(([k,l])=>`<button data-tso="${k}" aria-pressed="${tsort===k}">${l}</button>`).join("")}</span>`;
+  return `<h3>${esc(t.name)} <span class="${sgn(tp?tp.r[pi]:t.chg)}">${pc(tp?tp.r[pi]:t.chg)}</span> <small class="sm">${t.codes.length}종목${tp?` · 오른 종목 ${tp.b[pi]}% · 중간값 ${pc(tp.med[pi])}`:""} · 이름을 누르면 종목 정보 · ☆를 누르면 관심종목</small></h3>
+    <div class="perbar" style="margin:4px 0 6px"><b>정렬</b>${seg}<small>${byCap?"회사 크기(시가총액)가 큰 회사부터":"많이 오른 회사부터"}</small></div>${stockTable(stockRows(codes,true,t.name,pi,byCap),tp?P:"")}`}
 function themeSearch(q){
   const P=perGet("theme"),pi=perf&&P!=="d"?perf.periods.indexOf(P):-1;
   const ts=themes.groups.flatMap(g=>g.themes.filter(t=>t.name.toLowerCase().includes(q)).map(t=>[g.name,t]));
@@ -1676,14 +1682,20 @@ const TRCO={"반도체":["반도체 대표주(생산)","HBM(고대역폭메모�
   "디스플레이":["OLED(유기 발광 다이오드)","플렉서블 디스플레이"],"무선통신기기":["스마트폰","카메라모듈/부품","갤럭시 부품주"],
   "일반기계":["건설기계","공작기계","로봇(산업용/협동로봇 등)"],"비철금속":["비철금속"],"농수산식품":["음식료업종","김밥(냉동김밥 등)","수산"],
   "가전":["IT 대표주","공기청정기"],"섬유":["화학섬유","패션/의류"],"정밀기기":["의료기기"]};
+/* 테마 묶음들 -> 속한 상장사를 회사 크기(시가총액) 순으로. from = 그 회사가 들어 있는 묶음 이름 */
+function coTop(list,n,home){const seen={};for(const t of list){if(!t)continue;for(const c of t.codes){const st=themes.stocks[c];if(!st||(home&&!coHome(c).has(home)))continue;(seen[c]=seen[c]||{c,st,from:[]}).from.push(t.name)}}
+  return Object.values(seen).sort((a,b)=>(b.st[4]||0)-(a.st[4]||0)).slice(0,n)}
+/* 회사의 '본 분야' = 그 회사가 속한 테마가 가장 많은 분야(그만큼 많은 분야도 함께) (삼성전자가 모든 분야 대표로 나오지 않게) */
+function coHome(c){const H=themes.home||(themes.home={});if(H[c])return H[c];const n={};for(const [g] of themes.byCode[c]||[])n[g]=(n[g]||0)+1;
+  const mx=Math.max(0,...Object.values(n));return H[c]=new Set(Object.keys(n).filter(g=>n[g]===mx||(n[g]>=2&&n[g]>=mx*0.6)))}
+function coTable(L,star){const mx=Math.max(1,...L.map(x=>x.st[4]||0));
+  return `<table class="dt"><thead><tr>${star?'<th style="width:24px"></th>':""}<th style="white-space:nowrap">순위</th><th>회사</th><th class="r">시가총액</th><th class="hide-s">크기 비교</th><th class="r" style="white-space:nowrap">오늘 주가</th><th class="hide-s">묶음</th></tr></thead><tbody>${L.map((x,i)=>{const k="kr:"+x.c,on=star&&watch.includes(k);return `<tr>${star?`<td class="st"><button class="star${on?" on":""}" data-star="${k}" aria-label="관심종목 ${on?"해제":"추가"}">${on?"★":"☆"}</button></td>`:""}<td class="mono">${i+1}</td><td class="nm"><a href="https://m.stock.naver.com/domestic/stock/${esc(x.c)}/total" target="_blank" rel="noopener"><b>${esc(x.st[0])}</b></a><small>${esc(x.st[5]||"")}</small></td><td class="r mono">${eok(x.st[4])}원</td><td class="hide-s"><span class="gauge" style="display:inline-block;width:90px;height:6px;background:var(--rule)"><i style="display:block;height:100%;width:${(x.st[4]||0)/mx*100}%;background:var(--teal)"></i></span></td><td class="r mono ${sgn(x.st[2])}">${x.st[2]==null?"-":pctS(x.st[2])}</td><td class="hide-s"><small class="sm">${esc(x.from.slice(0,3).join(", "))}${x.from.length>3?" 외 "+(x.from.length-3)+"개":""}</small></td></tr>`}).join("")}</tbody></table>`}
 function trCompanies(name){const want=TRCO[name];if(!want)return null;if(!themes){loadThemes().then(()=>{if(cat==="trade")renderTrade()});return "loading"}
-  const th={};for(const g of themes.groups)for(const t of g.themes)th[t.name]=t;const seen={};
-  for(const n of want){const t=th[n];if(!t)continue;for(const c of t.codes){const st=themes.stocks[c];if(!st)continue;(seen[c]=seen[c]||{c,st,from:[]}).from.push(n)}}
-  return Object.values(seen).sort((a,b)=>(b.st[4]||0)-(a.st[4]||0)).slice(0,10)}
+  const th={};for(const g of themes.groups)for(const t of g.themes)th[t.name]=t;
+  return coTop(want.map(n=>th[n]),10)}
 function trCoBox(name){const L=trCompanies(name);if(L===null)return `<p class="note">이 품목과 이어지는 상장사 묶음이 아직 없어요.</p>`;if(L==="loading")return '<p class="note">관련 회사를 불러오는 중이에요.</p>';if(!L.length)return "";
-  const mx=Math.max(1,...L.map(x=>x.st[4]||0));
   return `<h3 style="margin-top:12px">${esc(name)} 관련 상장사 <small class="sm">회사 크기(시가총액) 순 · 누르면 종목 정보</small></h3>
-    <table class="dt"><thead><tr><th>순위</th><th>회사</th><th class="r">시가총액</th><th class="hide-s">크기 비교</th><th class="r">오늘 주가</th><th class="hide-s">묶음</th></tr></thead><tbody>${L.map((x,i)=>`<tr><td class="mono">${i+1}</td><td class="nm"><a href="https://m.stock.naver.com/domestic/stock/${esc(x.c)}/total" target="_blank" rel="noopener"><b>${esc(x.st[0])}</b></a><small>${esc(x.st[5]||"")}</small></td><td class="r mono">${eok(x.st[4])}원</td><td class="hide-s"><span class="gauge" style="display:inline-block;width:90px;height:6px;background:var(--rule)"><i style="display:block;height:100%;width:${(x.st[4]||0)/mx*100}%;background:var(--teal)"></i></span></td><td class="r mono ${sgn(x.st[2])}">${x.st[2]==null?"-":pctS(x.st[2])}</td><td class="hide-s"><small class="sm">${esc(x.from.join(", "))}</small></td></tr>`).join("")}</tbody></table>
+    ${coTable(L)}
     <p class="note">회사별 수출액은 관세청·산업통상부가 공개하지 않아서, 실제 수출 기여 순위가 아니라 이 품목과 관련된 상장사를 회사 크기 순으로 보여 줘요. 보통 큰 회사가 수출도 많지만 꼭 그렇지는 않아요. 자료: 네이버 증권 테마 묶음.</p>`}
 function renderTrade(){const box=$("trd");if(box.hidden)return;
   if(!TRD){box.innerHTML='<p class="empty">불러오는 중이에요.</p>';return}
@@ -1886,6 +1898,7 @@ document.addEventListener("click",e=>{
   if(e.target.id==="brfrate"){const R=[1,1.2,1.4,0.8];brRate=R[(R.indexOf(brRate)+1)%R.length];store.set("brrate",brRate);e.target.textContent="속도 "+brRate.toFixed(1)+"배";if(brAud)brAud.playbackRate=brRate;else if(brDev)ttsP.setRate(brRate);return}
   if(e.target.id==="xnopx"){store.set("xnopx",e.target.checked);renderXrp();return}
   const xs=e.target.closest("[data-xsel]");if(xs){xsel=xs.dataset.xsel||null;if(xsel&&xsel===window._xlast)xsel=null;window._xlast=xsel;renderXrp();return}
+  const tsb=e.target.closest("[data-tso]");if(tsb){tsort=tsb.dataset.tso;store.set("tsort",tsort);renderThemes();return}
   const tgb=e.target.closest("[data-tg],[data-tt]");if(tgb&&cat==="theme"){if(tgb.dataset.tg!==undefined){tgrp=tgb.dataset.tg||null;store.set("tgrp",tgrp);tth=null}if(tgb.dataset.tt)tth=+tgb.dataset.tt;if(tgb.dataset.tg!==undefined&&tqv){tqv="";$("tqi").value=""}renderThemes();if(tgb.dataset.tt&&innerWidth<=760)$("tst")?.scrollIntoView({behavior:"smooth"});else if(tgb.dataset.tg!==undefined)$("newsgrid").scrollTop=0;return}
   if(e.target.closest("[data-wtadd]")){wtAdd=!wtAdd;wtMsg="";renderTrack();if(wtAdd)setTimeout(()=>$("wtq")?.focus(),50);return}
   const wpk=e.target.closest("[data-wpick]");if(wpk){trkAdd(wpk.dataset.wpick);return}
