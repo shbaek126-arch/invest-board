@@ -3,6 +3,7 @@ name: 기관 보유종목
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths: ["collector/holdings13f.py"]
 
 permissions:
@@ -27,15 +28,6 @@ jobs:
         run: |
           git config user.name "news-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python collector/datasync.py pull
           python collector/holdings13f.py ${{ github.event_name == 'push' && '--force' || '' }}
-          cp docs/holdings.json data/13f_cache.json data/sec_meta.json /tmp/ 2>/dev/null || true
-          for i in 1 2 3; do
-            git fetch -q origin main && git reset -q --hard origin/main
-            mkdir -p data && cp /tmp/holdings.json docs/ && cp /tmp/13f_cache.json /tmp/sec_meta.json data/ 2>/dev/null || true
-            git add docs/holdings.json data
-            git diff --cached --quiet && exit 0
-            git commit -q -m "기관 보유종목 업데이트"
-            git push -q && exit 0
-            sleep 5
-          done
-          exit 1
+          python collector/datasync.py push "기관 보유종목 업데이트" docs/holdings.json data/13f_cache.json data/sec_meta.json

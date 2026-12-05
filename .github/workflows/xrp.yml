@@ -3,6 +3,7 @@ name: XRP 추적
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths: ["collector/xrp.py"]
 
 permissions:
@@ -27,15 +28,6 @@ jobs:
         run: |
           git config user.name "news-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python collector/datasync.py pull
           python collector/xrp.py
-          cp docs/xrp.json data/xrp_accounts.json /tmp/ || exit 0
-          for i in 1 2 3; do
-            git fetch -q origin main && git reset -q --hard origin/main
-            mkdir -p data && cp /tmp/xrp.json docs/ && cp /tmp/xrp_accounts.json data/
-            git add docs/xrp.json data/xrp_accounts.json
-            git diff --cached --quiet && exit 0
-            git commit -q -m "XRP 추적 업데이트"
-            git push -q && exit 0
-            sleep 5
-          done
-          exit 1
+          python collector/datasync.py push "XRP 추적 업데이트" docs/xrp.json data/xrp_accounts.json
