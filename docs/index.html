@@ -1668,6 +1668,23 @@ function trSpark(ser){const v=ser.slice(-12).map(x=>x[1]);const ok=v.filter(x=>x
   return `<svg class="trsp" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${v.map((a,i)=>a==null?"":`${i&&v[i-1]!=null?"L":"M"}${X(i).toFixed(1)},${Y(a).toFixed(1)}`).join("")}" fill="none" stroke="var(--teal)" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`}
 const TRTAG={"뜨는 품목":["🚀","up"],"점점 증가":["📈","up"],"점점 감소":["📉","down"],"꺾이는 품목":["↘","down"],"살아나는 품목":["↗","up"]};
 function trTag(t){const k=Object.keys(TRTAG).find(x=>t===x);const [ic,c]=k?TRTAG[k]:[/증가/.test(t)?"▲":"▼",/증가/.test(t)?"up":"down"];return `<span class="trtag ${c}">${ic} ${esc(t)}</span>`}
+/* 수출 품목 -> 관련 상장사 (네이버 테마 묶음에서 찾아 시가총액 순). 회사별 수출액은 공개되지 않아 '수출 기여 순위'가 아님 */
+const TRCO={"반도체":["반도체 대표주(생산)","HBM(고대역폭메모리)","반도체 장비","반도체 재료/부품"],"컴퓨터":["데이터센터","CXL(컴퓨트익스프레스링크)","소캠(SOCAMM)"],
+  "석유제품":["정유","윤활유"],"전기기기":["전력설비","전선","전력저장장치(ESS)"],"화장품":["화장품","미용기기"],"선박":["조선","조선기자재"],
+  "이차전지":["2차전지(생산)","2차전지(소재/부품)","2차전지"],"자동차":["자동차 대표주","전기차"],"자동차부품":["자동차부품","타이어"],
+  "바이오헬스":["제약업체","바이오시밀러(복제 바이오의약품)","의료기기"],"철강":["철강 주요종목","강관업체(Steel pipe)"],"석유화학":["석유화학"],
+  "디스플레이":["OLED(유기 발광 다이오드)","플렉서블 디스플레이"],"무선통신기기":["스마트폰","카메라모듈/부품","갤럭시 부품주"],
+  "일반기계":["건설기계","공작기계","로봇(산업용/협동로봇 등)"],"비철금속":["비철금속"],"농수산식품":["음식료업종","김밥(냉동김밥 등)","수산"],
+  "가전":["IT 대표주","공기청정기"],"섬유":["화학섬유","패션/의류"],"정밀기기":["의료기기"]};
+function trCompanies(name){const want=TRCO[name];if(!want)return null;if(!themes){loadThemes().then(()=>{if(cat==="trade")renderTrade()});return "loading"}
+  const th={};for(const g of themes.groups)for(const t of g.themes)th[t.name]=t;const seen={};
+  for(const n of want){const t=th[n];if(!t)continue;for(const c of t.codes){const st=themes.stocks[c];if(!st)continue;(seen[c]=seen[c]||{c,st,from:[]}).from.push(n)}}
+  return Object.values(seen).sort((a,b)=>(b.st[4]||0)-(a.st[4]||0)).slice(0,10)}
+function trCoBox(name){const L=trCompanies(name);if(L===null)return `<p class="note">이 품목과 이어지는 상장사 묶음이 아직 없어요.</p>`;if(L==="loading")return '<p class="note">관련 회사를 불러오는 중이에요.</p>';if(!L.length)return "";
+  const mx=Math.max(1,...L.map(x=>x.st[4]||0));
+  return `<h3 style="margin-top:12px">${esc(name)} 관련 상장사 <small class="sm">회사 크기(시가총액) 순 · 누르면 종목 정보</small></h3>
+    <table class="dt"><thead><tr><th>순위</th><th>회사</th><th class="r">시가총액</th><th class="hide-s">크기 비교</th><th class="r">오늘 주가</th><th class="hide-s">묶음</th></tr></thead><tbody>${L.map((x,i)=>`<tr><td class="mono">${i+1}</td><td class="nm"><a href="https://m.stock.naver.com/domestic/stock/${esc(x.c)}/total" target="_blank" rel="noopener"><b>${esc(x.st[0])}</b></a><small>${esc(x.st[5]||"")}</small></td><td class="r mono">${eok(x.st[4])}원</td><td class="hide-s"><span class="gauge" style="display:inline-block;width:90px;height:6px;background:var(--rule)"><i style="display:block;height:100%;width:${(x.st[4]||0)/mx*100}%;background:var(--teal)"></i></span></td><td class="r mono ${sgn(x.st[2])}">${x.st[2]==null?"-":pctS(x.st[2])}</td><td class="hide-s"><small class="sm">${esc(x.from.join(", "))}</small></td></tr>`).join("")}</tbody></table>
+    <p class="note">회사별 수출액은 관세청·산업통상부가 공개하지 않아서, 실제 수출 기여 순위가 아니라 이 품목과 관련된 상장사를 회사 크기 순으로 보여 줘요. 보통 큰 회사가 수출도 많지만 꼭 그렇지는 않아요. 자료: 네이버 증권 테마 묶음.</p>`}
 function renderTrade(){const box=$("trd");if(box.hidden)return;
   if(!TRD){box.innerHTML='<p class="empty">불러오는 중이에요.</p>';return}
   const M=(TRD.months||[]).filter(m=>m.exp!=null),I=TRD.items||[],G=TRD.regions||[];if(!M.length){box.innerHTML='<p class="empty">수출입 동향 자료를 처음 모으고 있어요. 잠시 뒤 다시 열어 주세요.</p>';return}
@@ -1687,7 +1704,7 @@ function renderTrade(){const box=$("trd");if(box.hidden)return;
     det=`<div class="wide trdet"><h3>${esc(sel.name)} 수출 흐름 <button class="lnk" data-tri="">닫기</button></h3>
       <p class="wsay">최근 ${ymL(sel.last_ym)} ${tusd(sel.last)} (${pctS(sel.yoy)}) · 최근 3개월 평균 증감률 ${pctS(sel.yoy3)} (그 앞 3개월 ${pctS(sel.yoy3p)}) · ${sel.streak>0?`${sel.streak}개월 연속 증가`:sel.streak<0?`${-sel.streak}개월 연속 감소`:"방향 바뀜"} · 12개월 기울기 ${sel.s12!=null?pctS(sel.s12)+"/월":"-"}</p>
       ${trBars(ser,"exp",110)}${lineChart([{name:"1년 전 대비 증감률",c:"var(--gold,#d9b25a)",v:ser.map(x=>x.yoy),last:pctS(sel.yoy)}],[ymL(ser[0].ym),ymL(sel.last_ym)],90,v=>(+v.toFixed(1))+"%")}
-      <table class="dt" style="margin-top:8px"><thead><tr><th>연도</th><th class="r">수출 합계</th><th class="r">한 달 평균</th><th class="r">모은 달</th></tr></thead><tbody>${Y.map(y=>`<tr><td><b>${y.y}년</b></td><td class="r mono">${tusd(y.s)}</td><td class="r mono">${tusd(y.s/y.n)}</td><td class="r"><small class="sm">${y.n}개월</small></td></tr>`).join("")}</tbody></table></div>`}
+      <table class="dt" style="margin-top:8px"><thead><tr><th>연도</th><th class="r">수출 합계</th><th class="r">한 달 평균</th><th class="r">모은 달</th></tr></thead><tbody>${Y.map(y=>`<tr><td><b>${y.y}년</b></td><td class="r mono">${tusd(y.s)}</td><td class="r mono">${tusd(y.s/y.n)}</td><td class="r"><small class="sm">${y.n}개월</small></td></tr>`).join("")}</tbody></table>${trCoBox(sel.name)}</div>`}
   const reg=G.slice().sort((a,b)=>(b.last||0)-(a.last||0)).map(x=>`<tr><td><b>${esc(x.name)}</b></td><td class="r mono">${tusd(x.last)}</td><td class="r mono ${sgn(x.yoy)}">${pctS(x.yoy)}</td><td class="hide-s">${trSpark(x.ser.map(r=>[r[0],r[1]]))}</td><td class="r mono hide-s ${sgn(x.s12)}">${x.s12!=null?pctS(x.s12)+"/월":"-"}</td></tr>`).join("");
   box.innerHTML=`<div class="wide">${view}<h3 style="margin-top:8px">${yr}년 ${mo}월 수출입 동향</h3>${kp}<div style="margin-top:12px">${chart}</div></div>
     ${(TRD.insight||[]).length?`<div class="wide sigbox trins"><h3>🔎 수출입 인사이트 <small class="sm">숫자가 무슨 뜻인지 풀어 봤어요</small></h3><div class="trinsg">${TRD.insight.map(x=>`<div><h4><i class="${x.tone||""}">${x.tone==="up"?"▲":x.tone==="down"?"▼":"●"}</i>${esc(x.h)}</h4><p>${esc(x.t)}</p></div>`).join("")}</div><p class="note">발표 숫자로 만든 해석이에요(매달 새 보도자료가 나오면 다시 써요).</p></div>`:""}
