@@ -111,8 +111,8 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .tph button{border:0;background:transparent;color:var(--mute);cursor:pointer;font-size:14px;padding:2px 6px}
 .tpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px 12px}.tpg label{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;padding:3px 0}.tpg label.off{opacity:.45;cursor:default}
 .tpbox p{margin:8px 0 0;font-size:12px;color:var(--mute)}
-.news td.t{width:74px;white-space:nowrap;font-size:13px;padding-top:10px}
-.news td.t small{display:block;color:var(--mute);font-size:12px}
+.news td.t{width:84px;white-space:nowrap;font-size:13px;padding-top:10px}
+.news td.t small{display:block;color:var(--mute);font-size:12px}.news thead th small{display:block;font-weight:400;font-size:11px;opacity:.7}
 .news td.c{width:84px;padding-top:10px}
 .tag{display:inline-block;font-size:12px;font-weight:500;padding:1px 7px;border:1px solid var(--c);color:var(--c);white-space:nowrap}
 .news td.h a{color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;line-height:1.45}
@@ -520,7 +520,7 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
     <header><h2>뉴스<small>뉴스 · 분석</small></h2><div class="filters" id="filters"></div><small id="cnt"></small><span class="brf" id="brf" hidden><button id="brfgo" type="button">🔊 브리핑 듣기</button><button class="brtxt" data-brtxt type="button">📄 브리핑 내용</button><button id="brfrate" type="button" title="읽는 속도" aria-label="읽는 속도 바꾸기">속도 1.0배</button></span></header>
     <div class="tpbox" id="tpbox" hidden></div>
     <div class="scroll" id="newsgrid"><table>
-      <thead><tr><th>시각</th><th>분류</th><th>헤드라인 · 요약</th><th class="s">출처</th></tr></thead>
+      <thead><tr><th>기사 시각<small>한국 시간</small></th><th>분류</th><th>헤드라인 · 요약</th><th class="s">출처</th></tr></thead>
       <tbody id="news"></tbody>
     </table><div class="brcard" id="brief" hidden></div><div class="ins" id="ins" hidden></div><div class="ind" id="ind" hidden></div><div class="mny" id="mny" hidden></div><div class="mny thm" id="thm" hidden></div><div class="mny xrpv" id="xrpv" hidden></div><div class="mny trk" id="trk" hidden></div><div class="mny trd" id="trd" hidden></div><div class="adv" id="adv" hidden></div></div>
   </section>
@@ -661,6 +661,9 @@ function watchHits(it){const s=it.title+" "+(it.summary||"");return watchRx.filt
 
 /* ---------- 뉴스 ---------- */
 const mkt=it=>LEGACY[it.market]||it.market;
+const KSTF=new Intl.DateTimeFormat("ko-KR",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false});
+const kstParts=d=>Object.fromEntries(KSTF.formatToParts(d).map(p=>[p.type,p.value]));
+const kstDate=d=>{const p=kstParts(d);return `${p.year}.${p.month}.${p.day}`},kstTime=d=>{const p=kstParts(d);return `${p.hour==="24"?"00":p.hour}:${p.minute}`};
 const hhmm=d=>d.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",hour12:false});
 function hl(s,q){s=esc(s);return q?s.replace(new RegExp(reEsc(esc(q)),"gi"),m=>`<mark>${m}</mark>`):s}
 function topicRow(){if(ANA.includes(cat))return"";
@@ -688,8 +691,8 @@ function renderNews(){
   if(!list.length){$("news").innerHTML=`<tr><td colspan="4" class="empty">${items.length?"조건에 맞는 뉴스가 없어요.":"뉴스를 불러오는 중이에요."}</td></tr>`;return}
   const today=new Date().toDateString();
   const rowOf=(it,gi,dup,nd)=>{const d=new Date(it.time);const m=mkt(it);const h=hitsById.get(it.id);
-    const day=d.toDateString()===today?"":`<small>${d.getMonth()+1}월 ${d.getDate()}일</small>`;const url=/^https?:/.test(it.url)?it.url:"#";
-    return `<tr class="${dup?"dup ":""}${h?"w ":""}${lastSeen&&it.time>lastSeen?"new":""}"${dup?` data-dupof="${gi}"${openDup.has(G[gi][0].id)?"":" hidden"}`:""}><td class="t mono">${hhmm(d)}${day}</td><td class="c"><span class="tag ${tagCls(m)}">${esc(m)}</span></td><td class="h">${it.breaking?'<span class="brk">속보</span>':""}<a href="${esc(url)}" target="_blank" rel="noopener">${hl(it.title,q)}</a><span class="src">${esc(it.source)}</span>${it.summary?`<p>${hl(it.summary,q)}</p>`:""}${h?`<div class="chips">${h.slice(0,4).map(w=>`<span>★ ${esc(w.name)}</span>`).join("")}</div>`:""}${nd?`<button class="dupb" data-dup="${gi}" data-lead="${esc(it.id)}" type="button" aria-expanded="${openDup.has(it.id)}">같은 소식 ${nd}건 더 ${openDup.has(it.id)?"▴":"▾"} <small>${esc([...new Set(G[gi].slice(1).map(x=>x.source))].slice(0,3).join(", "))}</small></button>`:""}</td><td class="s">${esc(it.source)}</td></tr>`};
+    const day=`<small>${kstDate(d)}</small>`;const url=/^https?:/.test(it.url)?it.url:"#";
+    return `<tr class="${dup?"dup ":""}${h?"w ":""}${lastSeen&&it.time>lastSeen?"new":""}"${dup?` data-dupof="${gi}"${openDup.has(G[gi][0].id)?"":" hidden"}`:""}><td class="t mono" title="기사 등록 시각(한국 시간)">${day}${kstTime(d)}</td><td class="c"><span class="tag ${tagCls(m)}">${esc(m)}</span></td><td class="h">${it.breaking?'<span class="brk">속보</span>':""}<a href="${esc(url)}" target="_blank" rel="noopener">${hl(it.title,q)}</a><span class="src">${esc(it.source)}</span>${it.summary?`<p>${hl(it.summary,q)}</p>`:""}${h?`<div class="chips">${h.slice(0,4).map(w=>`<span>★ ${esc(w.name)}</span>`).join("")}</div>`:""}${nd?`<button class="dupb" data-dup="${gi}" data-lead="${esc(it.id)}" type="button" aria-expanded="${openDup.has(it.id)}">같은 소식 ${nd}건 더 ${openDup.has(it.id)?"▴":"▾"} <small>${esc([...new Set(G[gi].slice(1).map(x=>x.source))].slice(0,3).join(", "))}</small></button>`:""}</td><td class="s">${esc(it.source)}</td></tr>`};
   const shown=G.slice(0,newsLimit);
   $("news").innerHTML=shown.map((g,gi)=>rowOf(g[0],gi,false,g.length-1)+g.slice(1).map(x=>rowOf(x,gi,true,0)).join("")).join("")+(G.length>newsLimit?`<tr class="nmore"><td colspan="4"><button data-nmore type="button">뉴스 더 보기 (${G.length-newsLimit}건 남음)</button></td></tr>`:"");
 }
