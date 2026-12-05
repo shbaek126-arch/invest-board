@@ -27,7 +27,8 @@ def universe():
                 continue
             px = num(r.get("lastsale"))
             vol = num(r.get("volume")) or 0
-            out.append({"id": "us:" + sym, "mk": "us", "code": sym, "name": (r.get("name") or sym).strip(), "market": ex.upper(),
+            nm = re.sub(r"\s+(Class [A-C] )?(Common Stock|Common Shares|Ordinary Shares|American Depositary Shares?|Sponsored ADR|ADS)\b.*$", "", (r.get("name") or sym).strip())
+            out.append({"id": "us:" + sym, "mk": "us", "code": sym, "name": nm or sym, "market": ex.upper(),
                         "cap": num(r.get("marketCap")) or 0, "price": px, "tv1": (px or 0) * vol,
                         "sector": r.get("sector") or "", "industry": r.get("industry") or "", "country": r.get("country") or "",
                         "ipoyear": int(num(r.get("ipoyear")) or 0) or None})
@@ -217,9 +218,10 @@ def classify(sub, lookback=3):
             ev["late"].append(dict(e, t=f"{form} 정기보고서 늦게 냄"))
         if form in ("10-K/A", "10-Q/A", "20-F/A"):
             ev["amend"].append(dict(e, t=f"{form} 보고서 정정"))
+    norm = lambda x: re.sub(r"[^a-z0-9]", "", re.sub(r"\b(inc|corp|corporation|co|ltd|plc|holdings?|group|company|the)\b", "", (x or "").lower()))  # noqa: E731
     for fn in sub.get("formerNames") or []:
         to = (fn.get("to") or "")[:10]
-        if to >= cut5:
+        if to >= cut5 and norm(fn.get("name")) != norm(sub.get("name")):
             ev["rename"].append({"d": to, "t": f"이전 이름: {fn.get('name')}", "u": ""})
     return {"ev": ev, "total3": total3, "sic": sub.get("sic"), "sicd": sub.get("sicDescription") or "",
             "name": sub.get("name") or "", "rec": rec, "cik": cik}

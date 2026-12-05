@@ -19,6 +19,14 @@ from bs4 import BeautifulSoup
 from .common import DART, KST, NAVER, BROWSER, clean, get, num
 
 EOK = 1e8
+DIAG = {"fnguide_ok": 0, "fnguide_empty": 0, "wise_ok": 0, "wise_empty": 0, "naver_only": 0, "ratio_fnguide": 0, "ratio_wise": 0, "ratio_none": 0, "samples": []}
+WR = dict(BROWSER, Referer="https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx")
+
+
+def _sample(src, r):
+    if len(DIAG["samples"]) < 6:
+        title = re.search(r"<title[^>]*>(.*?)</title>", r.text or "", re.S | re.I)
+        DIAG["samples"].append(f"{src} {r.status_code} {len(r.text or '')}자 {clean(title.group(1))[:40] if title else ''} | {clean(r.text or '')[:160]}")
 FIN_RX = re.compile(r"은행|증권|보험|금융|카드|캐피탈|창업투자|신탁|저축|리츠|부동산투자")
 
 
@@ -110,7 +118,8 @@ def fg_url(page, code, report=""):
 
 
 def fg_main(code):
-    t = get(fg_url("SVD_Main", code), BROWSER).text
+    r = get(fg_url("SVD_Main", code), dict(BROWSER, Referer="https://comp.fnguide.com/"))
+    t = r.text
     hl_con = fg_tables(t, ["highlight_D_Y"])
     hl_sep = fg_tables(t, ["highlight_B_Y"])
     soup = BeautifulSoup(t, "html.parser")
@@ -119,14 +128,62 @@ def fg_main(code):
     s2 = soup.select_one(".stxt2")
     sector = re.sub(r"^(KSE|KOSDAQ|KONEX)\s*", "", s1.get_text(" ", strip=True)) if s1 else ""
     fics = re.sub(r"^FICS\s*", "", s2.get_text(" ", strip=True)) if s2 else ""
+    if hl_con:
+        DIAG["fnguide_ok"] += 1
+    else:
+        DIAG["fnguide_empty"] += 1
+        _sample("FnGuide", r)
     return {"con": hl_con, "sep": hl_sep, "summary": re.sub(r"\s+", " ", summ).strip()[:1200],
-            "sector": sector.strip(), "fics": fics.strip()}
+            "sector": sector.strip(), "fics": fics.strip(), "src": "fnguide" if hl_con else ""}
 
 
 def fg_detail(code):
-    fin = fg_tables(get(fg_url("SVD_Finance", code, "D"), BROWSER).text, ["divSonikY", "divDaechaY", "divCashY"])
-    rat = fg_tables(get(fg_url("SVD_FinanceRatio", code, "D"), BROWSER).text)
+    h = dict(BROWSER, Referer="https://comp.fnguide.com/")
+    fin = fg_tables(get(fg_url("SVD_Finance", code, "D"), h).text, ["divSonikY", "divDaechaY", "divCashY"])
+    rat = fg_tables(get(fg_url("SVD_FinanceRatio", code, "D"), h).text)
     return fin, rat
+
+
+# ---------------- 네이버 기업분석(와이즈리포트) — FnGuide 가 막힐 때 ----------------
+def wr_main(code):
+    url = f"https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd={code}"
+    r = get(url, WR)
+    t = r.text
+    enc = re.search(r"encparam\s*[:=]\s*['\"]([^'\"]+)['\"]", t)
+    cid = re.search(r"\bid\s*[:=]\s*['\"]([^'\"]*)['\"]", t)
+    wics = re.search(r"WICS\s*:\s*([^<]+)<", t)
+    kse = re.search(r"(?:KOSPI|KOSDAQ|코스피|코스닥)\s*:\s*([^<]+)<", t)
+    summ = " ".join(clean(x) for x in re.findall(r"<li[^>]*class=\"dot_cmp\"[^>]*>(.*?)</li>", t, re.S))
+    con = {}
+    if enc:
+        f = get(f"https://navercomp.wisereport.co.kr/v2/company/ajax/cF1001.aspx?cmp_cd={code}&fin_typ=0&freq_typ=Y"
+                f"&encparam={enc.group(1)}&id={cid.group(1) if cid else ''}", dict(WR, Referer=url))
+        con = fg_tables(f.text)
+        if not con:
+            _sample("와이즈리포트 cF1001", f)
+    else:
+        _sample("와이즈리포트", r)
+    DIAG["wise_ok" if con else "wise_empty"] += 1
+    return {"con": con, "sep": {}, "summary": summ[:1200], "sector": clean(kse.group(1)) if kse else "",
+            "fics": clean(wics.group(1)) if wics else "", "enc": enc.group(1) if enc else "", "src": "wise" if con else ""}
+
+
+def wr_ratio(code, enc):
+    out = {}
+    for rpt in (1, 3, 4):  # 수익성, 안정성, 활동성
+        j = get(f"https://navercomp.wisereport.co.kr/v2/company/cF4002.aspx?cmp_cd={code}&frq=0&rpt={rpt}&finGubun=MAIN"
+                f"&frqTyp=0&cn=&encparam={enc}", WR).json()
+        per = []
+        for y in j.get("YYMM") or []:
+            m = PERIOD.search(str(y))
+            per.append((f"{m.group(1)}/{m.group(2)}" + ("E" if re.search(r"\(E\)|추정", str(y)) else "")) if m else None)
+        for row in j.get("DATA") or []:
+            name = re.sub(r"^[.\s·]+", "", re.sub(r"<[^>]+>|\s+", "", str(row.get("ACC_NM") or "")))
+            if not name or name in out:
+                continue
+            vals = [row.get(f"DATA{i}") for i in range(1, len(per) + 1)]
+            out[name] = {p: num(v) for p, v in zip(per, vals) if p}
+    return out
 
 
 # ---------------- 네이버 연간 실적 (FnGuide 대신) ----------------
@@ -190,10 +247,11 @@ def build_fin(main, fin=None, rat=None, naver=None):
         "gp": S(pick(fin, "매출총이익")),
         "op": S(pick(fin, "영업이익") or pick(hl, "영업이익")),
         "ni": S(pick(fin, "당기순이익") or pick(hl, "당기순이익")),
-        "ni_owner": S(pick(hl, "지배주주순이익", "당기순이익(지배)")),
+        "ni_owner": S(pick(hl, "지배주주순이익", "당기순이익(지배)", "지배주주순이익(억원)")),
         "op_sep": S(pick(sep, "영업이익")), "ni_sep": S(pick(sep, "당기순이익")),
         "eq": S(pick(fin, "자본") or pick(hl, "자본총계")),
         "eq_owner": S(pick(hl, "지배주주지분", "자본총계(지배)")),
+        "debt_ib": S(pick(hl, "이자발생부채")),
         "capital": S(pick(hl, "자본금")),
         "liab": S(pick(fin, "부채") or pick(hl, "부채총계")),
         "ca": S(pick(fin, "유동자산")), "cl": S(pick(fin, "유동부채")),
@@ -202,8 +260,8 @@ def build_fin(main, fin=None, rat=None, naver=None):
         "debt": [sum(x for x in t if x is not None) if any(x is not None for x in t) else None
                  for t in zip(S(pick(fin, "단기차입금")), S(pick(fin, "장기차입금")), S(pick(fin, "사채")),
                               S(pick(fin, "유동성장기부채")), S(pick(fin, "유동성장기차입금")))],
-        "ocf": S(pick(fin, "영업활동으로인한현금흐름", "영업활동현금흐름")),
-        "capex": [None if v is None else abs(v) for v in S(pick(fin, "유형자산의증가", "유형자산의취득"))],
+        "ocf": S(pick(fin, "영업활동으로인한현금흐름", "영업활동현금흐름") or pick(hl, "영업활동현금흐름", "영업활동으로인한현금흐름")),
+        "capex": [None if v is None else abs(v) for v in S(pick(fin, "유형자산의증가", "유형자산의취득") or pick(hl, "CAPEX"))],
         "intang_capex": [None if v is None else abs(v) for v in S(pick(fin, "무형자산의증가", "무형자산의취득"))],
         "da": [None if a is None and b is None else (a or 0) + (b or 0)
                for a, b in zip(S(pick(fin, "감가상각비")), S(pick(fin, "무형자산상각비")))],
@@ -220,10 +278,13 @@ def build_fin(main, fin=None, rat=None, naver=None):
         "cr": P(pick(rat, "유동비율")), "qr": P(pick(rat, "당좌비율")),
         "icr": P(pick(rat, "이자보상배율")),
         "gpm": P(pick(rat, "매출총이익율", "매출총이익률")),
+        "opm_r": P(pick(rat, "영업이익률")),
         "ar_turn": P(pick(rat, "매출채권회전율")), "inv_turn": P(pick(rat, "재고자산회전율")),
         "per": P(pick(hl, "PER", "PER(배)")), "pbr": P(pick(hl, "PBR", "PBR(배)")),
         "shares": P(pick(hl, "발행주식수(보통주)", "발행주식수")),
     }
+    if not any(x is not None for x in f["debt"]) and any(x is not None for x in f["debt_ib"]):
+        f["debt"] = f["debt_ib"]
     f["has_ratio_page"] = bool(rat)
     return f
 
