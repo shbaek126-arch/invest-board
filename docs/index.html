@@ -135,6 +135,12 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .bar .p{background:var(--up)}.bar .n{background:var(--rule2)}.bar .m{background:var(--down)}
 .legend{font-size:12px;color:var(--mute);display:flex;gap:10px;flex-wrap:wrap}
 .vol{font-size:13px}
+.minsg{border:1px solid var(--rule);border-left:3px solid var(--gold);padding:8px 10px;background:color-mix(in srgb,var(--gold) 4%,transparent)}.minsg h4{color:var(--gold);font-weight:700}
+.minsg ul{margin:0;padding-left:16px;font-size:13px;line-height:1.6}.minsg li{margin:2px 0}.minsg .ai{margin:8px 0 0;padding-top:8px;border-top:1px dashed var(--rule2);font-size:13px;line-height:1.6}.minsg .ai b{color:var(--gold)}.minsg .ai small{display:block;color:var(--mute);font-size:12px}
+.brmk{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:10px 0}.brmk>div{border:1px solid var(--rule);border-left:3px solid var(--c,var(--gold));padding:8px 10px}.brmk h4{margin:0 0 6px;font-size:14px;color:var(--c,var(--gold))}.brmk h5{margin:8px 0 3px;font-size:12px;font-weight:500;color:var(--mute)}.brmk p{margin:0;line-height:1.6;font-size:13.5px}.brmk .pt{font-weight:700;margin-bottom:4px}.brmk .brl{font-size:13px}
+.brmk .k-all{--c:var(--gold)}@media (max-width:700px){.brmk{grid-template-columns:1fr}}
+.brcard:empty{display:none}.brgrid[hidden]{display:none}
+.trins{border-left-color:var(--teal)}.trinsg{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}.trinsg div{border-top:1px solid var(--rule);padding-top:6px}.trinsg h4{margin:0 0 3px;font-size:13px;color:var(--gold)}.trinsg h4 i{font-style:normal;margin-right:4px}.trinsg h4 i.up{color:var(--up)}.trinsg h4 i.down{color:var(--down)}.trinsg p{margin:0;font-size:13.5px;line-height:1.6}@media (max-width:700px){.trinsg{grid-template-columns:1fr}}
 .tops{list-style:none;margin:0;padding:0}
 .tops li{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--rule);cursor:pointer;font-size:13px}
 .tops li:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
@@ -640,7 +646,7 @@ function renderNews(){
   for(const it of items){const m=mkt(it);counts[m]=(counts[m]||0)+1;counts[INVEST.includes(m)?"all":"gen"]++;if(it.breaking)counts.breaking=(counts.breaking||0)+1;const h=watchHits(it);if(h.length){hitsById.set(it.id,h);counts.watch++}}
   $("filters").innerHTML=["분석","투자","일반"].map(g=>`<div class="frow${g==="분석"?" fana":""}"><span>${g==="분석"?"분석 화면":g}</span><div>${CATS.filter(c=>c[2]===g).map(([k,l])=>`<button aria-pressed="${k===cat}" data-c="${k}">${l}${g==="분석"?"":`<i>${counts[k]||0}</i>`}</button>`).join("")}</div></div>`).join("");
   const isIns=cat==="insight",isInd=cat==="industry",isM=cat==="money",isT=cat==="theme",isX=cat==="xrp",isA=cat==="advisor",isK=cat==="track",isR=cat==="trade";$("trk").hidden=!isK;$("trd").hidden=!isR;$("adv").hidden=!isA;$("xrpv").hidden=!isX;$("ins").hidden=!isIns;$("ind").hidden=!isInd;$("mny").hidden=!isM;$("thm").hidden=!isT;$("newsgrid").querySelector("table").hidden=isIns||isInd||isM||isT||isX||isA||isK||isR;
-  BRFN.hidden=false;fadeF();if(BRFN.previousElementSibling!==$("filters"))$("filters").after(BRFN);if(!(isIns||isInd||isM||isT||isX||isA||isK||isR)&&!NB)loadNB();$("brief").hidden=!(isIns||isInd||isM||isT||isX);if(!$("brief").hidden)renderBrief();try{const bk=cat+":"+msub+":"+JSON.stringify(per)+tgrp;if(window._brCat!==bk){briefStop();window._brCat=bk}}catch{}
+  BRFN.hidden=false;fadeF();if(BRFN.previousElementSibling!==$("filters"))$("filters").after(BRFN);if(!(isIns||isInd||isM||isT||isX||isA||isK||isR)&&!NB)loadNB();$("brief").hidden=!(isIns||isInd||isM||isT||isX||isR);if(!$("brief").hidden)renderBrief();try{const bk=cat+":"+msub+":"+JSON.stringify(per)+tgrp;if(window._brCat!==bk){briefStop();window._brCat=bk}}catch{}
   if(isIns){renderInsights();return}if(isInd){renderIndustry();return}if(isM){renderMoney();if(!flows)loadMoney();return}if(isT){renderThemes();if(!themes)loadThemes();return}if(isX){renderXrp();return}if(isA){renderAdvisor();return}if(isK){renderTrack();return}if(isR){renderTrade();if(!TRD)loadTrade();return}
   const list=items.filter(it=>{const text=it.title+" "+(it.summary||"");
     if(cat==="watch"){if(!hitsById.has(it.id))return false}else if(cat==="breaking"){if(!it.breaking)return false}else if(cat==="all"){if(!INVEST.includes(mkt(it)))return false}else if(cat==="gen"){if(INVEST.includes(mkt(it)))return false}else if(cat!=="every"&&mkt(it)!==cat)return false;
@@ -808,7 +814,38 @@ function insightPeriod(P){
         <div class="legend"><span>앞 ${P}: ${s0==null?"기록 없음":(s0>0?"+":"")+s0}</span>${s0!=null&&s1!=null?`<span class="${s1>s0?"up":s1<s0?"down":""}">${s1>s0?"좋아짐":s1<s0?"나빠짐":"같음"}</span>`:""}</div>
         <div class="bars" style="height:40px">${daily.map((v,i)=>`<i class="${v>=0?"p":"m"}" style="--h:${Math.min(50,Math.abs(v)/2)}%" title="${cur[i].slice(5)} ${Math.round(v)}"></i>`).join("")}</div></div>
       <div><h4>관심도 (하루 평균 기사 수)</h4><div class="vol"><b class="mono">${avg}건</b> ${pavg?`· 앞 ${P} ${pavg}건 <b class="${avg>pavg*1.2?"up":avg<pavg*0.8?"down":""}">${avg>=pavg?"+":""}${Math.round((avg/pavg-1)*100)}%</b>`:""}</div></div>
-      <div><h4>${P} 많이 언급된 종목 (누르면 검색)</h4><ul class="tops">${tops.map((t,i)=>`<li data-iw="${esc(t)}"><em>${i+1}</em><b>${esc(t)}</b><span class="gauge"><i style="width:${A.m[t]/mx*100}%"></i></span><small>${A.m[t]}건</small><span class="r" style="font-size:12px">${!prev.length?"":pr[t]?(pr[t]>i+1?`<span class="up">▲${pr[t]-i-1}</span>`:pr[t]<i+1?`<span class="down">▼${i+1-pr[t]}</span>`:"-"):'<span class="new">새로</span>'}</span></li>`).join("")}</ul></div></div>`}).join("")}
+      <div><h4>${P} 많이 언급된 종목 (누르면 검색)</h4><ul class="tops">${tops.map((t,i)=>`<li data-iw="${esc(t)}"><em>${i+1}</em><b>${esc(t)}</b><span class="gauge"><i style="width:${A.m[t]/mx*100}%"></i></span><small>${A.m[t]}건</small><span class="r" style="font-size:12px">${!prev.length?"":pr[t]?(pr[t]>i+1?`<span class="up">▲${pr[t]-i-1}</span>`:pr[t]<i+1?`<span class="down">▼${i+1-pr[t]}</span>`:"-"):'<span class="new">새로</span>'}</span></li>`).join("")}</ul></div>
+      ${minsBox(k,mktSayP(P,A,B,s1,s0,avg,pavg,tops,pr,prev.length>0))}</div>`}).join("")}
+/* 시장별 인사이트: 숫자를 '무슨 뜻인지'로 풀어 쓴 규칙 해석 + 보이토스(AI) 해석 */
+const MKN={"국내주식":"국내주식","미국주식":"해외주식","가상자산":"가상자산"};
+function mktSay(c,keys){const o=[];if(!c)return o;const P=c.pos,N=c.neg;
+  const idx=keys.map(k=>all.get(k)).filter(x=>x&&x.ratio!=null);const iv=idx.length?idx.reduce((a,x)=>a+ +x.ratio,0)/idx.length:null;
+  const mood=P+N<5?0:P>=N*1.5?1:N>=P*1.5?-1:0;
+  if(P+N>=5)o.push(mood>0?`긍정 기사가 부정의 ${(P/Math.max(1,N)).toFixed(1)}배라 기대 쪽 이야기가 많아요.`:mood<0?`부정 기사가 긍정의 ${(N/Math.max(1,P)).toFixed(1)}배라 걱정 쪽 이야기가 많아요.`:"긍정과 부정 기사가 비슷해 방향을 정하지 못한 분위기예요.");
+  if(iv!=null&&mood){const ia=iv>0.3?1:iv<-0.3?-1:0;const nm=idx.map(x=>x.name).join("·");
+    if(ia&&ia===mood)o.push(`${nm}도 ${ia>0?"올라":"내려"} 뉴스와 지수가 같은 방향이에요. 흐름이 뚜렷한 편이에요.`);
+    else if(ia&&ia!==mood)o.push(`그런데 ${nm}는 ${ia>0?"오르고":"내리고"} 있어 뉴스 분위기와 엇갈려요. 가격을 움직인 이유가 뉴스 밖(수급·해외 흐름)에 있을 수 있어요.`);}
+  const t=(c.top||[]).slice(0,8),tot=t.reduce((a,x)=>a+x.count,0);
+  if(t.length>=2){const two=t.slice(0,2).map(x=>({n:x.name,it:all.get(x.key)}));const r=two.map(x=>x.it&&x.it.ratio!=null?+x.it.ratio:null);
+    const nm=two.map(x=>x.n+(x.it&&x.it.ratio!=null?`(${(+x.it.ratio>0?"+":"")+(+x.it.ratio).toFixed(1)}%)`:"")).join("·");
+    if(r[0]!=null&&r[1]!=null)o.push(r[0]<0&&r[1]<0?`가장 많이 언급된 ${nm}가 함께 내려, 이 종목들이 시장 분위기를 끌어내리는 중심이에요.`:r[0]>0&&r[1]>0?`가장 많이 언급된 ${nm}가 함께 올라, 이 종목들이 분위기를 이끌고 있어요.`:`가장 많이 언급된 ${nm}의 주가 방향이 갈려, 종목별로 이야기가 달라요.`);
+    else o.push(`가장 많이 언급된 건 ${nm}예요.`);
+    const sh=tot?t[0].count/tot*100:0;if(sh>=35)o.push(`상위 종목 언급의 ${Math.round(sh)}%가 ${t[0].name}에 몰려 있어요. 이 한 종목 소식에 분위기가 크게 좌우돼요.`)}
+  const diff=c.rate_prev?Math.round((c.count6/c.rate_prev-1)*100):null;if(diff!=null&&diff>=50)o.push(`기사가 평소보다 ${diff}% 많아요. 큰 사건이 있을 때 이렇게 늘어요. 하루이틀 뒤 기사 수가 줄면서 분위기가 어느 쪽으로 정리되는지 보세요.`);
+  const w=(c.rising||[]).slice(0,3).map(x=>`'${x.word}'`);if(w.length)o.push(`갑자기 늘어난 단어는 ${w.join(", ")}예요. 지금 이야기가 이쪽으로 옮겨 가는 중이에요.`);
+  return o}
+function mktSayP(P,A,B,s1,s0,avg,pavg,tops,pr,hasPrev){const o=[];
+  if(s1!=null)o.push(`${P} 동안 분위기 지수는 ${s1>0?"+":""}${s1}${s0!=null?`로 앞 ${P}(${s0>0?"+":""}${s0})보다 ${s1>s0+10?"꽤 좋아졌어요":s1<s0-10?"꽤 나빠졌어요":"비슷해요"}`:" 수준이에요"}.`);
+  if(pavg)o.push(avg>pavg*1.2?`하루 기사 수가 앞 ${P}보다 늘어 관심이 커지는 시장이에요.`:avg<pavg*0.8?`하루 기사 수가 앞 ${P}보다 줄어 관심이 식는 쪽이에요.`:`관심도(기사 수)는 앞 ${P}와 비슷해요.`);
+  if(tops.length){o.push(`${P} 내내 가장 많이 다뤄진 건 ${tops.slice(0,3).join(", ")}예요.`);
+    if(hasPrev){const nw=tops.filter(t=>!pr[t]).slice(0,3);const jump=tops.map((t,i)=>[t,pr[t]?pr[t]-i-1:0]).filter(x=>x[1]>=3).sort((a,b)=>b[1]-a[1]).slice(0,2);
+      if(nw.length)o.push(`${nw.join(", ")}는 앞 ${P}엔 순위에 없다가 새로 들어왔어요. 새로 관심이 몰린 곳이에요.`);
+      if(jump.length)o.push(`${jump.map(x=>`${x[0]}(▲${x[1]})`).join(", ")}는 순위가 크게 올랐어요.`)}}
+  return o}
+function minsBox(k,say){const b=BRF&&(BRF.tabs||{}).insight;const m=b&&b.ai&&b.markets&&b.markets[k];
+  const ai=m?`<div class="ai"><b>🧭 보이토스 해석</b> ${m.point?`<b>${esc(m.point)}</b>`:""}<br>${esc(m.insight||"")}${m.watch&&m.watch.length?`<br>👀 ${m.watch.map(esc).join(" · ")}`:""}${m.risks&&m.risks.length?`<br>⚠ ${m.risks.map(esc).join(" · ")}`:""}<small>${esc(b.date||"")} ${esc(b.time||"")} 흐름 브리핑에서</small></div>`:"";
+  if(!say.length&&!ai)return"";
+  return `<div class="minsg"><h4>💡 인사이트 · ${MKN[k]||k}</h4>${say.length?`<ul>${say.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}${ai}</div>`}
 function renderInsights(){
   const box=$("ins");
   if(!insights){box.innerHTML='<p class="empty insnote">인사이트를 불러오는 중이에요.</p>';$("cnt").textContent="";return}
@@ -832,6 +869,7 @@ function renderInsights(){
         <div class="legend"><span>긍정 ${c.pos}건</span><span>중립 ${c.neutral}건</span><span>부정 ${c.neg}건</span></div></div>
       <div><h4>뉴스 양</h4><div class="vol">${volTxt}</div></div>
       <div><h4>많이 언급된 종목 (누르면 관련 뉴스)</h4><ul class="tops">${tops}</ul></div>
+      ${minsBox(k,mktSay(c,keys))}
       <div><h4>요즘 갑자기 늘어난 단어 (누르면 검색)</h4><div class="words">${words}</div></div>
       <div><h4>주요 헤드라인</h4><ul class="heads">${heads}</ul></div></div>`}).join("")+
     '<p class="insnote">뉴스 제목·요약에 나온 단어를 세어 만든 통계예요. 긍정·부정은 "상승·급등·호재" 같은 단어와 "하락·급락·악재" 같은 단어로 판단해요. 투자 판단의 참고용으로만 보세요. (10분마다 갱신)</p>';
@@ -1013,10 +1051,10 @@ function nowText(){const t=new Date(NOW.updated);
   m.hidden=false;document.body.style.overflow="hidden"}
 let nowCur=-1;
 const MOOD={"긍정":"up","다소 긍정":"up","부정":"down","다소 부정":"down","혼조":""};
-async function loadBrief(){try{[BRF,BRH]=await Promise.all([getJSON("briefing.json"),getJSON("briefing_history.json").catch(()=>null)])}catch{BRF=BRF||{}}renderBrief()}
+async function loadBrief(){try{[BRF,BRH]=await Promise.all([getJSON("briefing.json"),getJSON("briefing_history.json").catch(()=>null)])}catch{BRF=BRF||{}}renderBrief();if(cat==="insight"&&insights)renderInsights()}
 function renderBrief(){const box=$("brief");if(box.hidden)return;
   if(!BRF){box.innerHTML='<p class="note">흐름 브리핑을 불러오는 중이에요.</p>';loadBrief();return}
-  const b=(BRF.tabs||{})[cat];if(!b){box.innerHTML='<p class="note">🧭 이 탭의 흐름 브리핑은 장 마감 뒤(한국 시간 오후 5시 이후) 하루 한 번 만들어져요.</p>';return}
+  const b=(BRF.tabs||{})[cat];if(!b&&cat==="trade"){box.innerHTML="";return}if(!b){box.innerHTML='<p class="note">🧭 이 탭의 흐름 브리핑은 장 마감 뒤(한국 시간 오후 5시 이후) 하루 한 번 만들어져요.</p>';return}
   const open=store.get("bropen",true);const ps=(b.periods||[]).map(x=>x.period);
   const tabP={insight:"ins",industry:"ind",money:"money",theme:"theme",xrp:"xrp"}[cat];const cp=perGet(tabP)==="d"?"오늘":perGet(tabP);
   const sel=ps.includes(brPer)?brPer:ps.includes(cp)?cp:ps[0];const pt=(b.periods||[]).find(x=>x.period===sel);
@@ -1025,13 +1063,31 @@ function renderBrief(){const box=$("brief");if(box.hidden)return;
   box.innerHTML=`<div class="brhd"><button class="brtog" data-brtog>${open?"▾":"▸"} 🧭 흐름 브리핑</button><span class="brmood ${MOOD[b.mood]||""}">${esc(b.mood||"")}</span>
     <small>${esc(b.date||"")} ${esc(b.time||"")} · ${b.ai?"AI 분석":"수치 요약"}</small></div>
     <h3 class="brti">${esc(b.title||"")}</h3>
-    ${open?`<p class="brsum">${sents(b.summary)}</p>
+    ${open?`<p class="brsum">${sents(cat==="insight"&&!(b.markets)?brSplit(b.summary).all:b.summary)}</p>
     ${ps.length?`<div class="brper"><b class="pick">👆 기간 선택</b>${ps.map(x=>`<button data-brper="${esc(x)}" aria-pressed="${x===sel}">${esc(x)}</button>`).join("")}</div><p class="brpt">${sents(pt?pt.text:"")}</p>`:""}
-    <div class="brgrid"><div><h4>👀 관심 가져볼 곳</h4>${li(b.watch)}</div><div><h4>🌱 아직 이른 곳 <small>기대는 크지만 실적·생태계가 더 필요한 곳</small></h4>${li(b.early)}</div>
+    ${cat==="insight"?brMarkets(b):""}
+    <div class="brgrid"${cat==="insight"?' hidden':''}><div><h4>👀 관심 가져볼 곳</h4>${li(b.watch)}</div><div><h4>🌱 아직 이른 곳 <small>기대는 크지만 실적·생태계가 더 필요한 곳</small></h4>${li(b.early)}</div>
     <div><h4>⚠ 조심할 점</h4>${li(b.risks)}</div><div><h4>🔄 지난번과 달라진 점</h4>${b.changes?`<p>${sents(b.changes)}</p>`:'<p class="note">비교할 지난 브리핑이 쌓이면 나와요.</p>'}</div></div>
+    ${cat==="insight"?`<div><h4 style="margin:6px 0 4px;font-size:13px">🔄 지난번과 달라진 점</h4>${b.changes?`<p>${sents(b.changes)}</p>`:'<p class="note">비교할 지난 브리핑이 쌓이면 나와요.</p>'}</div>`:""}
     ${hist.length?`<details class="brhist"><summary>지난 브리핑 ${hist.length}개</summary><ul>${hist.map(d=>{const h=BRH.days[d][cat];return `<li><small>${d.slice(5)}</small> <span class="brmood ${MOOD[h.mood]||""}">${esc(h.mood||"")}</span> <b>${esc(h.title||"")}</b><p>${esc(h.summary||"")}</p></li>`}).join("")}</ul></details>`:""}
     ${b.ai?"":'<p class="note">지금은 숫자만 정리한 요약이에요. AI 분석을 켜면 흐름 해석, 관심 분야, 아직 이른 분야가 채워져요.</p>'}
     <p class="note">자료: 이 탭의 지표·뉴스와 증권사 리포트(네이버 증권 리서치). 참고용이에요.</p>`:""}`}
+/* 인사이트 브리핑을 시장(국내주식·해외주식·가상자산·시장 전체)별로 나눠 보여 주기 */
+const MKRX={"가상자산":/비트코인|코인|가상자산|가상화폐|이더리움|리플|XRP|암호화폐|스테이블|업비트|빗썸|메타플래닛|공포·탐욕|블록체인|솔라나|알트/gi,
+  "미국주식":/미국|나스닥|S&P|다우|엔비디아|애플|테슬라|오라클|코어위브|네비우스|마이크로소프트|구글|아마존|연준|트럼프|달러|월가|뉴욕|오픈AI|빅테크/gi,
+  "국내주식":/코스피|코스닥|국내|삼성|하이닉스|SK|현대|LG|외국인|기관|연기금|원화|사이드카|증권사|한국|개인 투자자|리포트/gi};
+function mktOf(t){t=String(t||"");if(/세 시장|위험자산 전반|모든 시장/.test(t))return"all";const sc=Object.entries(MKRX).map(([k,rx])=>[k,(t.match(rx)||[]).length]).sort((a,b)=>b[1]-a[1]);
+  return !sc[0][1]||sc[0][1]===sc[1][1]?"all":sc[0][0]}
+function brSplit(text){const g={"국내주식":[],"미국주식":[],"가상자산":[],all:[]};String(text||"").split(/(?<=[.!?요])\s+(?=\S)/).filter(x=>x.trim()).forEach(x=>g[mktOf(x)].push(x));g.all=g.all.join(" ");return g}
+function brMarkets(b){const M=b.markets||null,sp=M?null:brSplit(b.summary);
+  const bin=a=>{const g={"국내주식":[],"미국주식":[],"가상자산":[],all:[]};(a||[]).forEach(x=>g[mktOf(typeof x==="string"?x:x.name+" "+x.why)].push(x));return g};
+  const W=bin(b.watch),E=bin(b.early),K=bin(b.risks);
+  const li=a=>`<ul class="brl">${a.map(x=>typeof x==="string"?`<li>${esc(x)}</li>`:`<li><b>${esc(x.name)}</b> ${esc(x.why)}</li>`).join("")}</ul>`;
+  const box=(k,label,cls)=>{const m=M&&M[k];const w=(W[k]||[]).concat(m&&m.watch||[]),e=E[k]||[],r=(K[k]||[]).concat(m&&m.risks||[]);
+    const body=m?`${m.point?`<p class="pt">${esc(m.point)}</p>`:""}<p>${sents(m.insight)}</p>`:k==="all"?"":sp[k].length?`<p>${sents(sp[k].join(" "))}</p>`:"";
+    if(!body&&!w.length&&!e.length&&!r.length)return"";
+    return `<div class="${cls}"><h4>${label}</h4>${body}${w.length?`<h5>👀 관심 가져볼 곳</h5>${li(w)}`:""}${e.length?`<h5>🌱 아직 이른 곳</h5>${li(e)}`:""}${r.length?`<h5>⚠ 조심할 점</h5>${li(r)}`:""}</div>`};
+  return `<div class="brmk">${box("국내주식","국내주식","k-kr")}${box("미국주식","해외주식 (미국)","k-us")}${box("가상자산","가상자산 (코인)","k-coin")}${box("all","시장 전체","k-all")}</div>`}
 const BRFN=document.getElementById("brf");const ANA=["advisor","insight","industry","money","theme","track","xrp","trade"];let NB=null;
 async function loadNB(){try{NB=await getJSON("news_brief.json")}catch{}}
 const nbOf=()=>!ANA.includes(cat)&&NB&&(NB.cats||{})[cat];
@@ -1039,7 +1095,7 @@ function catItems(){return items.filter(it=>cat==="watch"?watchHits(it).length>0
 async function briefText(){if(cat==="advisor"){if(!nowOk())await loadNow();if(nowOk())return nowText()}const nb=nbOf();if(nb)return newsText(nb);const b=cat==="advisor"?advB():ANA.includes(cat)&&BRF&&(BRF.tabs||{})[cat];const lines=speakLines();const sp=ttsSpans(lines);
   const title=b?b.title:ANA.includes(cat)?"브리핑":"뉴스 브리핑";const sub=b?`${b.date||""} ${b.time||""} · ${b.ai?"AI 분석":"수치 요약"}`:ANA.includes(cat)?"지금 화면 수치로 만든 브리핑":"지금 목록의 최신 기사 제목";
   let m=$("brmodal");if(!m){m=document.createElement("div");m.id="brmodal";m.className="brmodal";document.body.appendChild(m)}
-  m.innerHTML=`<div class="brbox" role="dialog" aria-modal="true" aria-label="브리핑 내용"><div class="brmh"><div><small>🧭 ${esc({advisor:"보이토스 브리핑",insight:"인사이트",industry:"산업 흐름",money:"기관·수급",theme:"국내 테마",xrp:"XRP 추적"}[cat]||"")} 브리핑 · ${esc(sub)}</small><h3>${esc(title)}</h3></div><button class="brx" data-brclose type="button" aria-label="닫기">✕</button></div>
+  m.innerHTML=`<div class="brbox" role="dialog" aria-modal="true" aria-label="브리핑 내용"><div class="brmh"><div><small>🧭 ${esc({advisor:"보이토스 브리핑",insight:"인사이트",industry:"산업 흐름",money:"기관·수급",theme:"국내 테마",xrp:"XRP 추적",trade:"수출입 동향"}[cat]||"")} 브리핑 · ${esc(sub)}</small><h3>${esc(title)}</h3></div><button class="brx" data-brclose type="button" aria-label="닫기">✕</button></div>
     <div class="brmb">${sp.reduce((g,l,i)=>(i%3?g[g.length-1].push(l):g.push([l]),g),[]).map(g=>`<p>${g.join(" ")}</p>`).join("")}</div>
     <div class="brmf"><button class="brfin brvm" data-devvoice type="button" title="선희 음성(서버에서 만든 mp3)과 이 기기에 깔린 음성 중 고르기">${store.get("devvoice",false)?"🗣 이 기기 음성":"🎙 선희 음성"}</button><button class="brfin" data-brief type="button">${brOn?"⏹ 멈춤":"🔊 브리핑 듣기"}</button><button class="brfin" data-brclose type="button">닫기</button></div></div>`;
   m.hidden=false;document.body.style.overflow="hidden"}
@@ -1582,6 +1638,7 @@ function renderTrade(){const box=$("trd");if(box.hidden)return;
       <table class="dt" style="margin-top:8px"><thead><tr><th>연도</th><th class="r">수출 합계</th><th class="r">한 달 평균</th><th class="r">모은 달</th></tr></thead><tbody>${Y.map(y=>`<tr><td><b>${y.y}년</b></td><td class="r mono">${tusd(y.s)}</td><td class="r mono">${tusd(y.s/y.n)}</td><td class="r"><small class="sm">${y.n}개월</small></td></tr>`).join("")}</tbody></table></div>`}
   const reg=G.slice().sort((a,b)=>(b.last||0)-(a.last||0)).map(x=>`<tr><td><b>${esc(x.name)}</b></td><td class="r mono">${tusd(x.last)}</td><td class="r mono ${sgn(x.yoy)}">${pctS(x.yoy)}</td><td class="hide-s">${trSpark(x.ser.map(r=>[r[0],r[1]]))}</td><td class="r mono hide-s ${sgn(x.s12)}">${x.s12!=null?pctS(x.s12)+"/월":"-"}</td></tr>`).join("");
   box.innerHTML=`<div class="wide">${view}<h3 style="margin-top:8px">${yr}년 ${mo}월 수출입 동향</h3>${kp}<div style="margin-top:12px">${chart}</div></div>
+    ${(TRD.insight||[]).length?`<div class="wide sigbox trins"><h3>🔎 수출입 인사이트 <small class="sm">숫자가 무슨 뜻인지 풀어 봤어요</small></h3><div class="trinsg">${TRD.insight.map(x=>`<div><h4><i class="${x.tone||""}">${x.tone==="up"?"▲":x.tone==="down"?"▼":"●"}</i>${esc(x.h)}</h4><p>${esc(x.t)}</p></div>`).join("")}</div><p class="note">발표 숫자로 만든 해석이에요(매달 새 보도자료가 나오면 다시 써요).</p></div>`:""}
     <div class="wide sigbox"><h3>품목 신호 한눈에 <small class="sm">눌러서 품목 흐름 보기</small></h3><div class="trgs">${grp}</div>
       <p class="note">🚀 뜨는 품목: 최근 3개월 평균 증감률 20% 이상이고 그 앞 3개월보다 15%p 이상 빨라짐 · 📈 점점 증가 / 📉 점점 감소: 3개월 평균 수출액이 최근 5달 중 4달 이상 오름/내림 · ↘ 꺾이는 품목: 증가하다 감소로 바뀜 · ↗ 살아나는 품목: 감소하다 증가로 바뀜</p></div>
     ${det}
