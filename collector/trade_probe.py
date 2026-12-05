@@ -37,3 +37,18 @@ for aid in want:
             print("PDF 없음", aid, [a.get_text(" ", strip=True) for a in soup.select("a[href*='attach/down']")], flush=True)
     except Exception as e:
         print("실패", aid, e, flush=True)
+# PDF를 글자·표로 풀어 저장 (점검용)
+import pdfplumber, io
+for f in sorted(out.glob("*.pdf")):
+    pages, tbs = [], []
+    try:
+        with pdfplumber.open(f) as doc:
+            for i, pg in enumerate(doc.pages[:40]):
+                pages.append(pg.extract_text() or "")
+                try:
+                    tbs.append(pg.extract_tables())
+                except Exception:
+                    tbs.append([])
+    except Exception as e:
+        print("읽기 실패", f, e)
+    (out / (f.stem + ".json")).write_text(json.dumps({"pages": pages, "tables": tbs}, ensure_ascii=False), encoding="utf-8")
