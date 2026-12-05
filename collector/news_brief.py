@@ -30,6 +30,26 @@ CATS = [("all", "투자 전체", "all"), ("breaking", "속보", "breaking"), ("�
         ("경제", "경제", "econ"), ("부동산", "부동산", "estate"), ("정치", "정치", "politics"),
         ("사회", "사회", "society"), ("국제", "국제", "world"), ("IT·과학", "IT·과학", "it"),
         ("문화·생활", "문화·생활", "life"), ("every", "투자와 일반 모든", "every")]
+# 뉴스 '분야' 줄과 같은 분야·낱말 (docs/index.html 의 TOPICS 와 똑같이 맞춰 두세요)
+TOPICS = [
+    ('반도체', 'semi', r"반도체|HBM|D램|DRAM|낸드|NAND|파운드리|하이닉스|삼성전자|엔비디아|TSMC|마이크론|웨이퍼|칩 "),
+    ('AI', 'ai', r"\bAI\b|인공지능|챗GPT|ChatGPT|오픈AI|OpenAI|생성형|데이터센터|LLM"),
+    ('2차전지', 'battery', r"2차전지|이차전지|배터리|양극재|음극재|전해질|분리막|리튬|에코프로|LG에너지솔루션|LG엔솔|삼성SDI|SK온|포스코퓨처엠|엘앤에프"),
+    ('전고체 배터리', 'solidstate', r"전고체"),
+    ('수소', 'hydrogen', r"수소|연료전지"),
+    ('로봇', 'robot', r"로봇|휴머노이드"),
+    ('조선·방산', 'ship', r"조선|방산|방위산업|함정|잠수함|LNG선|K9|K2전차|천무|한화에어로|한화오션|HD현대중공업|LIG넥스원"),
+    ('원전·전력', 'nuclear', r"원전|원자력|SMR|소형모듈원자로|변압기|전력망|전력기기|송전|두산에너빌리티"),
+    ('바이오', 'bio', r"바이오|제약|신약|임상|FDA|항체|셀트리온|알테오젠|비만치료제"),
+    ('자동차·전기차', 'auto', r"자동차|전기차|현대차|기아|테슬라|자율주행|완성차"),
+    ('우주항공', 'space', r"우주항공|우주산업|우주청|우주선|우주발사|항공우주|위성|발사체|누리호|스페이스X|SpaceX|항공기"),
+    ('게임·콘텐츠', 'game', r"게임|엔터|K팝|K-팝|드라마|웹툰|넷플릭스|하이브"),
+    ('금융·핀테크', 'fin', r"은행|증권사|보험|핀테크|금융지주|스테이블코인|토큰증권|STO"),
+    ('소비·유통', 'consumer', r"유통(?!량)|식품|화장품|면세|편의점|백화점|이커머스|쿠팡"),
+    ('통신·보안', 'telecom', r"통신|5G|6G|보안|해킹|SK텔레콤|KT|LG유플러스"),
+    ('건설·부동산', 'build', r"건설|부동산|분양|재건축|아파트|PF"),
+]
+TOPIC_RX = {n: re.compile(r.replace(r"\b", "(?<![A-Za-z])", 1).replace(r"\b", "(?![A-Za-z])", 1) if r.startswith(r"\b") else r) for n, _, r in TOPICS}
 ORD = ["첫 번째", "두 번째", "세 번째", "네 번째", "다섯 번째", "여섯 번째"]
 HANJA = {"李": "이 ", "尹": "윤 ", "韓": "한국", "美": "미국", "中": "중국", "日": "일본", "北": "북한", "英": "영국", "獨": "독일",
          "比": " 대비", "發": "발", "證": "증권", "銀": "은행", "株": "주식", "與": "여당", "野": "야당", "靑": "청와대", "軍": "군",
@@ -107,18 +127,22 @@ def hour_ko(dt):
     return f"{'오전' if h < 12 else '오후'} {h if h <= 12 else h - 12 or 12}시"
 
 
-def build(key, label, items):
+def build(key, label, items, pool=None):
+    pool = pick(key, items) if pool is None else pool
     hours = 3
-    sel = [i for i in pick(key, items) if NOW - datetime.fromisoformat(i["time"]) < timedelta(hours=3)]
+    sel = [i for i in pool if NOW - datetime.fromisoformat(i["time"]) < timedelta(hours=3)]
     if len(sel) < 6:
         hours = 12
-        sel = [i for i in pick(key, items) if NOW - datetime.fromisoformat(i["time"]) < timedelta(hours=12)]
+        sel = [i for i in pool if NOW - datetime.fromisoformat(i["time"]) < timedelta(hours=12)]
+    if len(sel) < 3 and pool is not None and key.startswith("t:"):
+        hours = 24
+        sel = [i for i in pool if NOW - datetime.fromisoformat(i["time"]) < timedelta(hours=24)]
     if not sel:
         return None
     n = 6 if key in ("all", "gen", "every") else 5
-    gs = stories(sel, n)
+    gs = [g for g in stories(sel, n + 3) if len(clean_title(g["items"][0]["title"])) >= 6][:n]
     now = NOW.astimezone(KST)
-    hw = {3: "세", 12: "열두"}[hours]
+    hw = {3: "세", 12: "열두", 24: "스물네"}[hours]
     lines = [f"{label} 뉴스 정리해 드릴게요. 최근 {hw} 시간 동안 기사가 {len(sel)}건 나왔어요."]
     if len(gs) > 1:
         lines.append("여러 곳에서 많이 다룬 소식부터 볼게요.")
@@ -176,16 +200,30 @@ def main():
             continue
         b["audio"] = f"{RAW}/news-{slug}.mp3?v={stamp}"
         res[key] = b
-        jobs.append((" ".join(b["lines"]), out / f"news-{slug}.mp3"))
+        jobs.append((" ".join(b["lines"]), out / f"news-{slug}.mp3", res, key))
+    # 분야별 브리핑: 모든 분류의 기사에서 그 분야 낱말이 나온 기사로 만든다
+    topics = {}
+    for name, slug, _ in TOPICS:
+        rx = TOPIC_RX[name]
+        # 제목에 그 분야 낱말이 있는 기사로 만들고, 하루 동안 하나도 없을 때만 요약에 나온 기사도 넣는다
+        pool = [i for i in items if rx.search(i["title"])]
+        if sum(1 for i in pool if NOW - datetime.fromisoformat(i["time"]) < timedelta(hours=24)) == 0:
+            pool = [i for i in items if rx.search(i["title"] + " " + (i.get("summary") or ""))]
+        b = build("t:" + name, name + " 분야", items, pool)
+        if not b:
+            continue
+        b["audio"] = f"{RAW}/topic-{slug}.mp3?v={stamp}"
+        topics[name] = b
+        jobs.append((" ".join(b["lines"]), out / f"topic-{slug}.mp3", topics, name))
     if not a.no_audio:
-        ok = asyncio.run(tts_all(jobs))
-        for (key, _), good in zip(res.items(), ok):
+        ok = asyncio.run(tts_all([(t, p) for t, p, _, _ in jobs]))
+        for (_, _, box, key), good in zip(jobs, ok):
             if not good:
-                res[key].pop("audio")
+                box[key].pop("audio")
     (D / "news_brief.json").write_text(json.dumps(
-        {"updated": NOW.isoformat(timespec="seconds"), "voice": VOICE, "cats": res},
+        {"updated": NOW.isoformat(timespec="seconds"), "voice": VOICE, "cats": res, "topics": topics},
         ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(len(res), "categories")
+    print(len(res), "categories,", len(topics), "topics")
 
 
 if __name__ == "__main__":
