@@ -355,4 +355,8 @@ def main():
 
 
 if __name__ == "__main__":
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import datasync
+    datasync.ensure_fresh()  # 최신 수집 자료는 data 브랜치에 있음 (Actions 안에서는 건너뜀)
     main()

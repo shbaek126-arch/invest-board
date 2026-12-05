@@ -8,7 +8,8 @@ on:
         required: false
         default: ""
   push:
-    paths: ["collector/watch.py", "docs/watch_list.json"]
+    branches: [main]
+    paths: ["collector/watch.py"]
 
 permissions:
   contents: write
@@ -35,18 +36,9 @@ jobs:
         run: |
           git config user.name "news-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python collector/datasync.py pull
           python -u collector/watch.py
           if [ -f /tmp/track-audio/track.mp3 ]; then
             (cd /tmp/track-audio && git init -q -b audio-track && git add -A && git -c user.name=news-bot -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -q -m "종목 감시 음성" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" audio-track) || echo "음성 올리기 실패"
           fi
-          mkdir -p /tmp/wt && cp docs/watch.json docs/watch_list.json data/watch_cache.json /tmp/wt/ || exit 0
-          for i in 1 2 3; do
-            git fetch -q origin main && git reset -q --hard origin/main
-            cp /tmp/wt/watch.json /tmp/wt/watch_list.json docs/ && cp /tmp/wt/watch_cache.json data/
-            git add docs/watch.json docs/watch_list.json data/watch_cache.json
-            git diff --cached --quiet && exit 0
-            git commit -q -m "보유 종목 감시 업데이트"
-            git push -q && exit 0
-            sleep 5
-          done
-          exit 1
+          python collector/datasync.py push "보유 종목 감시 업데이트" docs/watch.json docs/watch_list.json data/watch_cache.json
