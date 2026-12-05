@@ -473,6 +473,116 @@ def brief_script(months, items):
     return " ".join(out)
 
 
+# 품목 -> 주식시장에서 이어지는 업종 (수출 숫자를 주식 흐름과 엮어 읽기 위한 짝)
+SECTOR = {"반도체": "반도체", "컴퓨터": "서버·데이터센터 부품", "석유제품": "정유", "전기기기": "전력기기(변압기·전선)",
+          "화장품": "화장품", "선박": "조선", "이차전지": "2차전지", "자동차": "자동차", "자동차부품": "자동차부품",
+          "바이오헬스": "바이오·제약", "철강": "철강", "석유화학": "화학", "디스플레이": "디스플레이",
+          "무선통신기기": "스마트폰 부품", "일반기계": "기계", "비철금속": "비철금속", "농수산식품": "음식료",
+          "가전": "가전", "섬유": "섬유·의류", "생활용품": "생활용품", "정밀기기": "정밀기기", "플라스틱제품": "플라스틱"}
+
+
+def _pf(v):
+    return f"{'+' if v > 0 else ''}{v:.1f}%"
+
+
+def jlist(names, a="은", b="는"):
+    """['A', 'B'] -> 'A, B는' (마지막 낱말에 맞는 조사)"""
+    names = list(names)
+    return ", ".join(names[:-1] + [josa(names[-1], a, b)]) if names else ""
+
+
+def _avg(v):
+    v = [x for x in v if x is not None]
+    return sum(v) / len(v) if v else None
+
+
+def insights(total, items, regions):
+    """숫자를 '무슨 뜻인지'로 풀어 쓴 수출입 인사이트. [{h, t, tone}] (tone: up/down/'')"""
+    M = [m for m in total if m.get("exp") is not None]
+    if len(M) < 4:
+        return []
+    L = M[-1]
+    lym = L["ym"]
+    by = {m["ym"]: m for m in total}
+    ya = by.get(f"{int(lym[:4]) - 1}{lym[4:]}") or {}
+    out = []
+    # 1) 전체 수출 흐름: 최근 3개월과 그 앞 3개월의 증가 폭, 연속 증가
+    y3, y3p = _avg([m.get("exp_yoy") for m in M[-3:]]), _avg([m.get("exp_yoy") for m in M[-6:-3]])
+    st = streak([m.get("exp_yoy") for m in M])
+    if y3 is not None:
+        t = f"최근 3개월 수출은 1년 전보다 평균 {_pf(y3)}"
+        if y3p is not None:
+            gap = y3 - y3p
+            t += f"로, 그 앞 3개월({_pf(y3p)})보다 " + ("증가 폭이 더 커졌어요. 수출 경기가 빨라지는 중이에요." if gap >= 5 and y3 > 0 else
+                                                     "증가 폭이 줄었어요. 늘고는 있지만 속도는 느려지는 중이에요." if gap <= -5 and y3 > 0 else
+                                                     "감소 폭이 커졌어요. 수출 경기가 식는 쪽이에요." if gap <= -5 else
+                                                     "감소 폭이 줄었어요. 바닥을 지나는지 지켜볼 때예요." if gap >= 5 else "비슷한 속도예요.")
+        else:
+            t += "예요."
+        if abs(st) >= 3:
+            t += f" {abs(st)}개월 연속 1년 전보다 {'많아요' if st > 0 else '적어요'}."
+        out.append({"h": "수출 흐름", "t": t, "tone": "up" if y3 > 0 else "down"})
+    # 2) 한 품목 쏠림: 1위 품목의 비중과, 그 품목을 뺀 나머지 수출의 증감
+    cur = sorted([x for x in items if x.get("last_ym") == lym and x.get("last") is not None], key=lambda x: -x["last"])
+    if cur and L.get("exp"):
+        top = cur[0]
+        sh = top["last"] / L["exp"] * 100
+        prev_amt = next((a for ym, a, _ in top["ser"] if ym == ya.get("ym")), None)
+        if sh >= 25:
+            t = f"{josa(top['name'], '이', '가')} {int(lym[5:])}월 수출의 {sh:.0f}%예요."
+            if prev_amt and ya.get("exp"):
+                psh = prev_amt / ya["exp"] * 100
+                t += f" 1년 전 같은 달엔 {psh:.0f}%였어요."
+                rest, rest0 = L["exp"] - top["last"], ya["exp"] - prev_amt
+                if rest0 > 0:
+                    rr = (rest / rest0 - 1) * 100
+                    t += f" {josa(top['name'], '을', '를')} 뺀 나머지 수출은 1년 전보다 {_pf(rr)}" + (
+                        "라, 전체 수출 증가는 대부분 이 한 품목 덕분이에요." if rr < (L.get("exp_yoy") or 0) / 3 else "로 나머지도 함께 늘고 있어요.")
+            t += f" 그래서 수출 숫자는 {SECTOR.get(top['name'], top['name'])} 경기와 함께 움직여요."
+            out.append({"h": "한 품목 쏠림", "t": t, "tone": ""})
+    # 3) 뜨는 쪽 / 식는 쪽 / 살아나는 쪽 -> 이어지는 업종
+    hot = [x for x in items if "뜨는 품목" in x["tags"] or ("점점 증가" in x["tags"] and (x.get("yoy3") or 0) >= 20)]
+    hot.sort(key=lambda x: -(x.get("last") or 0))
+    if hot:
+        nm = [x["name"] for x in hot[:5]]
+        sec = [SECTOR.get(n, n) for n in nm]
+        out.append({"h": "수출이 받쳐 주는 업종", "t": f"{', '.join(f'{x['name']}({_pf(x['yoy3'])})' for x in hot[:5] if x.get('yoy3') is not None)}, 이 품목들은 최근 3개월 수출이 빠르게 늘고 있어요. "
+                    f"주식으로는 {', '.join(dict.fromkeys(sec))} 업종과 이어져요. 기대만이 아니라 실제 수출 숫자가 받쳐 주는 곳이라, 이 업종의 실적 발표와 주가가 수출 흐름을 따라가는지 같이 보면 좋아요.", "tone": "up"})
+    cold = [x for x in items if {"꺾이는 품목", "점점 감소"} & set(x["tags"]) or (x.get("streak") or 0) <= -3]
+    if cold:
+        out.append({"h": "식는 쪽", "t": f"{jlist(x['name'] for x in cold[:5])} 수출이 줄거나 늘다가 꺾였어요"
+                    f"({', '.join(SECTOR.get(x['name'], x['name']) for x in cold[:5])} 업종). 일시적인지 보려면 다음 달에도 1년 전보다 줄어드는지 확인해 보세요.", "tone": "down"})
+    back = [x for x in items if "살아나는 품목" in x["tags"]]
+    if back:
+        out.append({"h": "살아나는 쪽", "t": f"{jlist(x['name'] for x in back[:5])} 줄다가 최근 다시 늘기 시작했어요. 아직 한두 달 숫자라, 두세 달 더 늘어야 회복이라고 볼 수 있어요.", "tone": "up"})
+    # 4) 지역: 가장 빨리 느는 곳과 줄어드는 곳
+    rg = [r for r in regions if r.get("yoy") is not None and r.get("last")]
+    if rg:
+        big = sorted(rg, key=lambda r: -r["last"])[:3]
+        fast = max(rg, key=lambda r: r["yoy"])
+        down = [r for r in rg if r["yoy"] < 0]
+        t = f"수출이 큰 곳은 {', '.join(f'{r['name']}({_pf(r['yoy'])})' for r in big)} 순이고, " + (f"그중 {josa(fast['name'], '이', '가')} 가장 빨리 늘었어요." if fast in big else f"가장 빨리 늘어난 곳은 {fast['name']}({_pf(fast['yoy'])})예요.")
+        if down:
+            t += f" {jlist(r['name'] for r in down)} 1년 전보다 줄었어요."
+        out.append({"h": "나라·지역", "t": t, "tone": ""})
+    # 5) 수입과 무역수지
+    if L.get("imp_yoy") is not None and L.get("bal") is not None:
+        i3 = _avg([m.get("imp_yoy") for m in M[-3:]])
+        t = f"수입은 최근 3개월 평균 {_pf(i3)}로 수출보다 " + ("덜 늘어" if y3 is not None and i3 < y3 else "더 늘어") + \
+            f" 무역수지가 {'흑자' if L['bal'] >= 0 else '적자'} {abs(L['bal']):,.0f}억 달러예요."
+        if ya.get("bal") is not None:
+            t += f" 1년 전 같은 달({'흑자' if ya['bal'] >= 0 else '적자'} {abs(ya['bal']):,.0f}억 달러)보다 " + ("좋아졌어요." if L["bal"] > ya["bal"] else "나빠졌어요.")
+        t += " 흑자가 크면 달러가 많이 들어와 원화에는 힘이 되는 쪽이에요."
+        out.append({"h": "수입·무역수지", "t": t, "tone": "up" if L["bal"] >= 0 else "down"})
+    # 6) 다음 발표에서 볼 것
+    if cur:
+        top = cur[0]
+        if top.get("yoy3") is not None:
+            out.append({"h": "다음 달에 볼 것", "t": f"다음 달 1일 발표에서 {top['name']} 증가율이 최근 3개월 평균({_pf(top['yoy3'])})보다 크게 낮아지면, 전체 수출을 끌어올리던 힘이 약해진다는 첫 신호예요. "
+                        "작년 숫자가 높았던 달은 증가율이 낮게 나오기 쉬우니, 금액(억 달러)도 같이 보세요.", "tone": ""})
+    return out
+
+
 def brief_audio(text):
     try:
         import asyncio
@@ -571,6 +681,11 @@ def main():
         regions.append({"name": n, "ser": ser, "last": ser[-1][1], "yoy": ser[-1][2], "s12": slope([x[1] for x in ser[-12:]])})
     total = [{k: m.get(k) for k in ("ym", "exp", "exp_yoy", "imp", "imp_yoy", "bal", "daily", "cum_exp", "cum_imp", "url")} for m in months]
     script = brief_script(months, items)
+    ins = insights(total, items, regions)
+    if ins:
+        say = " ".join(re.sub(r"\s*\([^)]*\)", "", x["t"]) for x in ins[:4])  # 괄호 속 숫자는 읽지 않는다
+        say = re.sub(r"\+([\d.]+)%", r"\1퍼센트", re.sub(r"-([\d.]+)%", r"마이너스 \1퍼센트", say))
+        script += " 흐름을 풀어 보면요. " + say
     now = datetime.now(timezone.utc)
     kst = now.astimezone(__import__("datetime").timezone(__import__("datetime").timedelta(hours=9)))
     old_brief = {}
@@ -583,7 +698,7 @@ def main():
     else:
         brief = {"script": script, "date": kst.strftime("%Y-%m-%d"), "time": kst.strftime("%H:%M"), "audio": brief_audio(script) if script else None}
     OUT.write_text(json.dumps({"updated": now.isoformat(timespec="seconds"), "source": "산업통상부 보도자료 '월 수출입 동향' (관세청 통관 잠정치)",
-                               "months": total, "items": items, "regions": regions, "brief": brief}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+                               "months": total, "items": items, "regions": regions, "insight": ins, "brief": brief}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("저장 월", len(months), "품목", len(items), "지역", len(regions))
 
 
