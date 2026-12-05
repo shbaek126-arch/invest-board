@@ -106,13 +106,19 @@ def run_kr(spec, limit, cache):
 
     def core(c):
         hit = kc.get(c["code"])
-        if hit and hit.get("t", "") > fresh and hit.get("main"):
+        if hit and hit.get("t", "") > fresh and (hit.get("main") or {}).get("src"):
             main = hit["main"]
         else:
+            has = lambda m: m and kr.pick(m.get("con") or {}, "매출액", "영업수익")  # noqa: E731
             main = safe(lambda: kr.fg_main(c["code"]), c, "FnGuide")
-            if not main or not kr.pick(main.get("con") or {}, "매출액", "영업수익"):
+            if not has(main):
+                wm = safe(lambda: kr.wr_main(c["code"]), c, "와이즈리포트")
+                if has(wm):
+                    main = dict(wm, summary=(main or {}).get("summary") or wm.get("summary"))
+            if not has(main):
                 nv = safe(lambda: kr.naver_annual(c["code"]), c, "네이버 실적")
-                main = dict(main or {}, con=nv or {})
+                kr.DIAG["naver_only"] += 1
+                main = dict(main or {}, con=nv or {}, src="naver" if nv else "")
             kc[c["code"]] = {"t": datetime.now(timezone.utc).isoformat(), "main": main}
         c["main"] = main
         c["sector"] = main.get("fics") or main.get("sector") or ""
@@ -140,12 +146,20 @@ def run_kr(spec, limit, cache):
 
     def detail(c):
         hit = kc.get(c["code"]) or {}
-        if hit.get("fin") and hit.get("t", "") > fresh:
-            d = (hit["fin"], hit["rat"])
+        if hit.get("rat") and hit.get("t", "") > fresh:
+            d = (hit.get("fin") or {}, hit["rat"])
         else:
-            d = safe(lambda: kr.fg_detail(c["code"]), c, "FnGuide 재무")
-            if d:
-                hit.update(fin=d[0], rat=d[1])
+            d = None
+            if c["main"].get("src") == "fnguide":
+                d = safe(lambda: kr.fg_detail(c["code"]), c, "FnGuide 재무")
+            if d and d[1]:
+                kr.DIAG["ratio_fnguide"] += 1
+            else:
+                enc = c["main"].get("enc") or ((safe(lambda: kr.wr_main(c["code"]), c, "와이즈리포트") or {}).get("enc"))
+                rat = safe(lambda: kr.wr_ratio(c["code"], enc), c, "와이즈리포트 비율") if enc else None
+                kr.DIAG["ratio_wise" if rat else "ratio_none"] += 1
+                d = ((d or ({}, {}))[0], rat or {})
+            hit.update(fin=d[0], rat=d[1])
         return evaluate_fin(c, d)
 
     pre = pmap(detail, pre)
@@ -267,7 +281,7 @@ def finish(mk, spec, U, pre, F):
     deep = {id(c): c for c in alive + near_pool}.values()
     deep = list(deep)
     log(f"[{mk}] 공시·시세 확인 {len(deep)}곳")
-    pmap(lambda c: safe(lambda: deep_fn(c, spec), c, "공시·시세"), deep, 3 if mk == "kr" else 4)
+    pmap(lambda c: safe(lambda: deep_fn(c, spec), c, "공시·시세"), deep, 2 if mk == "kr" else 4)
     for label, keys in STEPS[3:]:
         alive = [c for c in alive if not fails(c, keys)]
         F.append((label, len(alive)))
@@ -414,7 +428,7 @@ def main():
         "near": near + [c for c in old.get("near", []) if c["mk"] not in res],
         "items": [k for k, *_ in insight.QUAL_ITEMS],
         "qual_items": [{"k": k, "g": g, "n": n, "d": d} for k, g, n, d in insight.QUAL_ITEMS],
-        "errors": ERR[:40], "n_errors": len(ERR), "secs": round(time.time() - t0),
+        "errors": ERR[:40], "n_errors": len(ERR), "secs": round(time.time() - t0), "diag": {"kr": kr.DIAG},
     }
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     TEXTS.parent.mkdir(parents=True, exist_ok=True)
@@ -424,6 +438,9 @@ def main():
     log(f"\n통과 {len(passed)}곳, 아깝게 빠진 곳 {len(near)}곳, 오류 {len(ERR)}건, {out['secs']}초")
     for e in ERR[:15]:
         log("  오류:", e)
+    log("한국 재무 자료 출처:", {k: v for k, v in kr.DIAG.items() if k != "samples"})
+    for x in kr.DIAG["samples"]:
+        log("  응답 예:", x)
 
 
 if __name__ == "__main__":
