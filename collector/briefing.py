@@ -29,7 +29,8 @@ NOW = datetime.now(KST)
 TODAY = NOW.strftime("%Y-%m-%d")
 PERIODS = [("오늘", 1), ("1주", 7), ("1개월", 30), ("3개월", 90), ("6개월", 180), ("1년", 365)]
 TD = {"1주": 5, "1개월": 20, "3개월": 60, "6개월": 120, "1년": 250}  # 거래일
-TABS = {"insight": "인사이트", "industry": "산업 흐름", "money": "기관·수급", "theme": "국내 테마", "xrp": "XRP 추적"}
+TABS = {"insight": "인사이트", "industry": "산업 흐름", "money": "기관·수급", "theme": "국내 테마", "xrp": "XRP 추적", "trade": "수출입 동향"}
+MARKETS = ["국내주식", "미국주식", "가상자산"]  # 인사이트 탭의 시장 구분 (화면에서는 미국주식을 해외주식으로 보여 줌)
 MODEL = os.environ.get("BRIEF_MODEL", "claude-haiku-5-5")
 VOICE = os.environ.get("BRIEF_VOICE", "ko-KR-SunHiNeural")
 
@@ -266,13 +267,25 @@ def xrp_bundle():
             "최근 기사(시세 전망 제외)": [f"{x['time'][5:10]} {x['title']} [{','.join(x.get('c', []) + x.get('i', []) + x.get('e', []))}]" for x in N if "시세·전망" not in x.get("t", [])][:35]}
 
 
-BUNDLES = {"insight": insight_bundle, "industry": industry_bundle, "money": money_bundle, "theme": theme_bundle, "xrp": xrp_bundle}
+def trade_bundle():
+    T = load("trade.json", {}) or {}
+    M = [m for m in T.get("months") or [] if m.get("exp") is not None]
+    return {"설명": "산업통상부 월 수출입 동향(관세청 통관 잠정치). 금액 단위 억 달러, 증감률은 1년 전 같은 달 대비 %. 매달 1일 발표라 한 달에 한 번 바뀜.",
+            "월별(최근 25개월)": [{k: m.get(k) for k in ("ym", "exp", "exp_yoy", "imp", "imp_yoy", "bal")} for m in M[-25:]],
+            "품목": [{k: x.get(k) for k in ("name", "last", "last_ym", "yoy", "yoy3", "yoy3p", "streak", "s12", "trend", "tags", "share")} for x in T.get("items") or []],
+            "지역": [{k: r.get(k) for k in ("name", "last", "yoy", "s12")} for r in T.get("regions") or []],
+            "규칙으로 뽑은 해석": [f"{x['h']}: {x['t']}" for x in T.get("insight") or []],
+            "증권사 경제·시황 리포트": research_digest({"경제", "시황", "투자전략"}, per_sub=4, days_recent=14)}
+
+
+BUNDLES = {"insight": insight_bundle, "industry": industry_bundle, "money": money_bundle, "theme": theme_bundle, "xrp": xrp_bundle, "trade": trade_bundle}
 
 FOCUS = {
     "insight": "국내주식·미국주식·가상자산 시장 전체의 분위기와 흐름. 뉴스 분위기, 언급 종목 변화, 지수 흐름, 증권사 시황·전략 리포트를 엮어서 지금 시장이 어떤 국면인지.",
     "industry": "산업 분야별 흐름. 어느 분야로 관심과 돈이 몰리고 빠지는지, 기간별(오늘·1주·1개월·3개월·6개월·1년) 흐름, 증권사 업종 리포트가 늘어나는 분야, 주가(테마 분야 수익률)로 확인되는지. 실적·수주로 이어지는 분야와 아직 기대만 있는(생태계가 더 필요한) 분야를 구분.",
     "money": "돈의 흐름. 외국인·기관·연기금·개인 수급의 기간별 방향과 연속성, 증시 대기자금(예탁금)과 빚투(신용융자), 외국인·기관이 사고파는 종목, 세계 큰손(13F)의 포지션 변화.",
     "theme": "국내 테마 흐름. 기간별로 주도 테마가 어떻게 바뀌는지, 지수보다 강한 테마, 오른 종목 비율로 본 폭넓은 상승인지 일부 종목만인지, 새로 뜨는 테마와 식는 테마, 증권사 리포트가 받쳐주는지.",
+    "trade": "수출입 흐름. 월별 수출·수입·무역수지의 방향과 속도, 한 품목(반도체 등)에 쏠린 정도와 그 품목을 뺀 나머지 수출, 뜨는·식는·살아나는 품목이 주식시장의 어느 업종과 이어지는지, 나라·지역별 변화, 다음 발표에서 확인할 점. 월 자료라 periods 의 오늘·1주는 '최근 발표 달' 기준으로 쓰고, 1주는 자료가 없다고 써도 돼.",
     "xrp": "XRP 흐름. 온체인(거래소 보유량, 리플 지갑), 현물 ETF 자금, 가격·거래량 지표, 나라·금융권 도입 기사를 엮어 매집인지 분산인지, 실제 도입이 진행되는지 기대만 있는지.",
 }
 
@@ -301,6 +314,22 @@ SCHEMA = {
     },
 }
 
+# 인사이트 탭만: 시장(국내주식·미국주식·가상자산)별로 나눠 쓴 해석
+MARKET_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["point", "insight", "watch", "risks"],
+                 "properties": {"point": {"type": "string", "description": "이 시장 한 줄 핵심 (30자 안팎)"},
+                                "insight": {"type": "string", "description": "많이 언급된 종목·뉴스·지수를 엮어 '왜 이런 흐름인지, 무엇을 뜻하는지' 2~4문장"},
+                                "watch": {"type": "array", "items": {"type": "string"}, "description": "이 시장에서 지켜볼 것 1~3개"},
+                                "risks": {"type": "array", "items": {"type": "string"}, "description": "이 시장에서 조심할 점 0~2개"}}}
+SCHEMA_INSIGHT = json.loads(json.dumps(SCHEMA))
+SCHEMA_INSIGHT["required"] = SCHEMA["required"] + ["markets"]
+SCHEMA_INSIGHT["properties"]["markets"] = {"type": "object", "additionalProperties": False, "required": MARKETS,
+                                           "description": "시장별로 나눈 해석. watch·early·risks 와 겹쳐도 되지만 시장별로 구체적으로",
+                                           "properties": {m: MARKET_SCHEMA for m in MARKETS}}
+
+
+def schema_of(tab):
+    return SCHEMA_INSIGHT if tab == "insight" else SCHEMA
+
 
 def ask_claude(tab, bundle, prev):
     import anthropic
@@ -311,7 +340,7 @@ def ask_claude(tab, bundle, prev):
            f"[지난 브리핑]\n{json.dumps(prev, ensure_ascii=False) if prev else '없음'}\n\n"
            f"[자료]\n{json.dumps(bundle, ensure_ascii=False, separators=(',', ':'))}")
     kw = dict(model=MODEL, max_tokens=16000, system=SYSTEM, messages=[{"role": "user", "content": msg}],
-              output_config={"effort": "high", "format": {"type": "json_schema", "schema": SCHEMA}})
+              output_config={"effort": "high", "format": {"type": "json_schema", "schema": schema_of(tab)}})
     if MODEL in ("claude-opus-5-5", "claude-sonnet-5-5"):
         kw["extra_headers"] = {"anthropic-beta": "server-side-fallback-2026-07-01"}
         kw["extra_body"] = {"fallbacks": "default"}
@@ -410,10 +439,19 @@ def from_file(tab):
         if x and NOW - datetime.fromisoformat(A["written"]) < timedelta(hours=20):
             need = SCHEMA["required"]
             if all(k in x for k in need):
-                return {k: x[k] for k in need}, A.get("by", "Claude")
+                # markets(인사이트 탭의 시장별 해석)는 있으면 함께 쓴다
+                return {k: x[k] for k in need + ["markets"] if k in x}, A.get("by", "Claude")
     except Exception as e:
         print("예약 작업 브리핑 읽기 실패", e)
     return None, None
+
+
+EXTRA = """[탭별로 더 쓸 것]
+- insight 탭은 schema_insight.json 형식이야: 기본 항목에 더해 markets 를 꼭 써. markets 는 {"국내주식": {...}, "미국주식": {...}, "가상자산": {...}} 이고
+  각각 point(한 줄 핵심), insight(많이 언급된 종목·헤드라인·지수 움직임을 엮어 왜 이런 흐름인지 2~4문장), watch(지켜볼 것 1~3개, 문자열), risks(조심할 점 0~2개, 문자열).
+  화면에서 각 시장 카드의 '많이 언급된 종목' 바로 아래에 '보이토스 해석'으로 보여 줘.
+- trade 탭(수출입 동향, trade.json)도 기본 schema.json 형식으로 써서 tabs.trade 에 넣어. 월 자료라 periods 의 '오늘'은 최근 발표 달 이야기로 쓰고,
+  watch 에는 수출 숫자가 받쳐 주는 업종, early 에는 수출이 막 늘기 시작해 아직 확인이 더 필요한 품목을 써."""
 
 
 def dump(folder):
@@ -424,10 +462,15 @@ def dump(folder):
     for tab, fn in BUNDLES.items():
         p = (old.get("tabs") or {}).get(tab) or {}
         prev = {k: p.get(k) for k in ("date", "title", "summary", "watch", "early", "risks")} if p.get("ai") else None
-        (f / f"{tab}.json").write_text(json.dumps({"탭": TABS[tab], "초점": FOCUS[tab], "지난 브리핑": prev, "자료": fn()},
+        if p.get("ai") and p.get("markets"):
+            prev = dict(prev or {}, markets=p["markets"])
+        more = {"쓸 형식": "schema_insight.json (기본 항목 + markets: 국내주식·미국주식·가상자산별 point·insight·watch·risks)"} if tab == "insight" else \
+            {"쓸 형식": "schema.json, docs/briefing_ai.json 의 tabs.trade 에 넣기"} if tab == "trade" else {}
+        (f / f"{tab}.json").write_text(json.dumps({"탭": TABS[tab], "초점": FOCUS[tab], **more, "지난 브리핑": prev, "자료": fn()},
                                                   ensure_ascii=False, indent=1), encoding="utf-8")
     (f / "schema.json").write_text(json.dumps(SCHEMA, ensure_ascii=False, indent=1), encoding="utf-8")
-    (f / "guide.txt").write_text(SYSTEM, encoding="utf-8")
+    (f / "schema_insight.json").write_text(json.dumps(SCHEMA_INSIGHT, ensure_ascii=False, indent=1), encoding="utf-8")
+    (f / "guide.txt").write_text(SYSTEM + "\n\n" + EXTRA, encoding="utf-8")
     print("내보냄", f)
 
 
@@ -492,6 +535,9 @@ def main():
                 tokens[0] += tk[0]; tokens[1] += tk[1]; ai = True
             except Exception as e:
                 print("AI 실패", tab, repr(e)[:300])
+        if res is None and tab == "trade":
+            print("수출입 동향은 AI 브리핑이 있을 때만 만들어요(규칙 해석은 trade.json 에 있음)")
+            continue
         if res is None:
             res = simple(tab, b)
         res.update({"date": TODAY, "time": NOW.strftime("%H:%M"), "ai": ai, "model": (by if fres else MODEL) if ai else None, "bundle_chars": size})
@@ -504,7 +550,7 @@ def main():
             print("음성 실패", tab, e)
             res["audio"] = None
         tabs[tab] = res
-        hist["days"].setdefault(TODAY, {})[tab] = {k: res.get(k) for k in ("title", "mood", "summary", "watch", "early", "risks", "ai")}
+        hist["days"].setdefault(TODAY, {})[tab] = {k: res.get(k) for k in ("title", "mood", "summary", "watch", "early", "risks", "ai", "markets") if k in res}
         print(TABS[tab], "자료", size, "자", "→", res["title"])
     cut = day(400)
     hist["days"] = {d: v for d, v in hist["days"].items() if d >= cut}
