@@ -472,8 +472,8 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
 /* 3. 분석 화면은 뉴스 분류와 다른 탭 줄로 */
 .frow.fana{padding-bottom:8px;margin-bottom:4px;border-bottom:1px solid var(--rule2)}
 .frow.fana>span{color:var(--gold);width:auto;min-width:34px;white-space:nowrap}
-.frow.fana>div button,.frow.fana>div button:last-child{border:0!important;border-bottom:2px solid transparent!important;border-radius:0;background:transparent;padding:5px 8px}
-.frow.fana>div button[aria-pressed=true]{border-bottom-color:var(--teal)!important;color:var(--teal);font-weight:700;background:transparent}
+.frow.fana>div button,.frow.fana>div button:last-child{border:1px solid color-mix(in srgb,var(--gold) 45%,var(--rule2))!important;border-radius:3px;background:transparent;padding:5px 10px}
+.frow.fana>div button[aria-pressed=true]{border-color:var(--teal)!important;background:var(--teal);color:var(--sheet);font-weight:700}
 .frow>div.fade{-webkit-mask-image:linear-gradient(90deg,#000 80%,transparent);mask-image:linear-gradient(90deg,#000 80%,transparent)}
 @media(max-width:760px){.frow.fana{flex-direction:column;gap:2px}.frow.fana>span{padding-top:0}}
 .dupb small{font-size:12px}
