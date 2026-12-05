@@ -14,7 +14,7 @@ on:
         required: false
         default: "0"
   push:
-    branches: [main]
+    branches: [main, claude/project-thread-3dssh0]   # 작업 브랜치는 시험용 (합치기 전에 뺌)
     paths: ["collector/discover.py", "collector/screener/**", "collector/screen_spec.yaml"]
 
 permissions:
@@ -43,7 +43,7 @@ jobs:
           git config user.name "news-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python collector/datasync.py pull
-          python -u collector/discover.py --market "${{ inputs.market || 'all' }}" --limit "${{ inputs.limit || '0' }}"
+          python -u collector/discover.py --market "${{ inputs.market || 'all' }}" --limit "${{ inputs.limit || (github.ref_name != 'main' && '40' || '0') }}"
           python collector/datasync.py push "종목 발굴 업데이트" docs/discover.json data/discover_texts.json data/discover_cache.json
           # API 키로 4단계 채점을 새로 했으면 main 에도 (사람·예약 작업이 쓰는 파일)
           if ! git diff --quiet -- docs/discover_ai.json 2>/dev/null || [ -n "$(git status --porcelain docs/discover_ai.json)" ]; then
