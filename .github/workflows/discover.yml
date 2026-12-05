@@ -1,0 +1,51 @@
+name: 새 종목 발굴
+
+on:
+  schedule:
+    - cron: "17 21 * * 6"   # 매주 일요일 아침 6시 17분(한국 시간)
+  workflow_dispatch:
+    inputs:
+      market:
+        description: "all / kr / us"
+        required: false
+        default: "all"
+      limit:
+        description: "시험용: 시가총액 큰 N곳만 (0 = 전부)"
+        required: false
+        default: "0"
+  push:
+    branches: [main]
+    paths: ["collector/discover.py", "collector/screener/**", "collector/screen_spec.yaml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: discover
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt anthropic
+      - name: 스크리닝하고 저장
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}            # 없어도 됨 (있으면 5년 감사의견도 공식 API로 확인)
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}  # 없어도 됨 (없으면 예약 작업이 4단계 채점)
+        run: |
+          git config user.name "news-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python collector/datasync.py pull
+          python -u collector/discover.py --market "${{ inputs.market || 'all' }}" --limit "${{ inputs.limit || '0' }}"
+          python collector/datasync.py push "종목 발굴 업데이트" docs/discover.json data/discover_texts.json data/discover_cache.json
+          # API 키로 4단계 채점을 새로 했으면 main 에도 (사람·예약 작업이 쓰는 파일)
+          if ! git diff --quiet -- docs/discover_ai.json 2>/dev/null || [ -n "$(git status --porcelain docs/discover_ai.json)" ]; then
+            git add docs/discover_ai.json && git commit -q -m "종목 발굴 4단계 정성 평가" && (git pull -q --rebase origin main && git push -q origin HEAD:main) || echo "정성 평가 저장 실패"
+          fi

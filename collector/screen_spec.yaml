@@ -1,0 +1,76 @@
+# 종목 발굴 조건 (SPEC.md 의 '종목 발굴 마스터 스펙 v2.0' 을 프로그램이 읽는 숫자로 옮긴 것)
+# - 숫자만 바꾸면 다음 실행부터 그대로 적용돼요.
+# - 조건을 새로 넣고 싶으면 아래에 줄을 추가하고, collector/screener/rules.py 에 같은 이름의 검사를 하나 넣으면 돼요.
+# - hard: true  = 하나라도 어기면 탈락 / hard: false = 탈락시키지 않고 '우대'나 '점검' 표시만
+version: "2.0"
+
+universe:
+  markets: [KOSPI, KOSDAQ, NYSE, NASDAQ]
+  exclude_names: "스팩|SPAC|리츠|REIT|ETF|ETN|Acquisition Corp|Warrant|Units?$|Preferred|우$|우B$|우C$|\\d+우"
+  min_listed_years: 3          # 상장 후 3년 미만 제외
+
+# 1단계: 상장폐지·지뢰 원천 차단 (하나라도 해당하면 탈락)
+exclusion:
+  lookback_years: 3            # 관리종목·메자닌·최대주주 변경 등을 보는 기간
+  audit_years: 5               # 감사의견을 보는 기간
+  mezzanine_max: 1             # 3년 안 CB·BW·EB 발행이 이 횟수를 넘으면 '수시 발행'
+  rights_offering_max: 1       # 3년 안 유상증자가 이 횟수를 넘으면 '잦은 증자'
+  owner_change_max: 1          # 3년 안 최대주주 변경이 이 횟수를 넘으면 탈락 (2회 이상)
+  name_change_max: 1           # 5년 안 상호 변경이 이 횟수를 넘으면 탈락
+  correction_ratio_max: 0.25   # 3년 안 공시 중 정정 공시 비율
+  correction_min_count: 8      #   (정정이 이 건수 이상일 때만 비율을 따져요)
+  loss_years_max: 2            # 연속 영업적자·순손실이 이 해 수를 넘으면 탈락 (3년 연속부터)
+  ocf_to_ni_min: 0.7           # 3년 누적 영업현금 / 3년 누적 순이익이 이보다 낮으면 '이익의 질' 의심
+  intangible_to_op_max: 0.3    # 3년 누적 무형자산 증가(개발비 등) / 3년 누적 영업이익이 이보다 크면 의심
+
+# 2단계: 재무 건전성·자본 효율성·이익의 질
+quality:
+  roic_min: 12.0
+  gross_margin_min: 30.0       # 3년 평균 30% 이상, 또는 3년 연속 오르는 중이면 통과
+  ocf_positive_years: 3
+  fcf_positive_years: 3        # 최근 3년 중 잉여현금이 플러스인 해 수
+  fcf_margin_min: 5.0          # 잉여현금 / 매출 3년 평균
+  interest_coverage_min: 5.0
+  current_ratio_min: 150.0
+  quick_ratio_min: 100.0
+  turnover_drop_max: 0.3       # 매출채권·재고 회전율이 앞 해들 평균보다 30% 넘게 떨어지면 탈락
+  retention_ratio_min_kr: 500.0
+  # 순현금 보유는 '우대' 표시
+
+# 3단계: 시장별 숫자 기준
+market:
+  KR:
+    market_cap_min: 300000000000      # 원
+    revenue_cagr_min: 10.0
+    op_income_cagr_min: 10.0
+    op_margin_avg_min: 10.0
+    op_margin_bonus: 15.0             # 이 이상이면 '독점 기술 우대' 표시
+    roe_min: 10.0                     # 3년 연속
+    debt_ratio_max: 100.0             # %, 금융업 제외
+    avg_trading_value_min: 1500000000 # 원, 최근 60거래일 평균
+    shareholder_return_years: 3       # 3년 연속 배당 또는 자사주 매입·소각
+  US:
+    market_cap_min: 2000000000        # 달러
+    revenue_cagr_min: 12.0
+    op_income_cagr_min: 12.0
+    op_margin_avg_min: 15.0
+    op_margin_bonus: 20.0             # 소프트웨어·플랫폼 업종 우대 기준
+    roe_min: 15.0
+    debt_ratio_max: 100.0
+    avg_trading_value_min: 10000000   # 달러
+    dividend_growth_years: 5          # 배당 5년 이상 증가 또는
+    buyback_years: 3                  # 최근 3년 자사주 매입
+
+# 5단계: 수급·밸류에이션
+valuation:
+  band_years: 5                # PER·PBR 밴드 기간
+  exclude_above_band: true     # 지금 PER 과 PBR 이 둘 다 5년 밴드 상단(최고값)을 넘으면 탈락
+  peg_max: 1.5                 # 넘으면 '점검' 표시 (탈락 아님)
+  ev_ebitda_peer_max: 1.5      # 같은 업종 평균의 1.5배를 넘으면 '점검' 표시
+  foreign_ratio_bonus_kr: 20.0 # 외국인 지분율 이 이상이면 '우대'
+  short_ratio_max_us: 10.0     # 공매도 잔고 비율(유통주식 대비 %) 넘으면 '점검'
+
+# 4단계 정성 평가 (사업보고서·10-K 글을 Claude 가 읽고 항목별 100점 채점)
+qualitative:
+  model: claude-opus-5-5
+  max_companies: 40
