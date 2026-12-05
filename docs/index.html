@@ -562,9 +562,10 @@ const TOPICS=[["반도체","반도체|HBM|D램|DRAM|낸드|NAND|파운드리|하
   ["통신·보안","통신|5G|6G|보안|해킹|SK텔레콤|KT|LG유플러스"],
   ["건설·부동산","건설|부동산|분양|재건축|아파트|PF"]].map(([n,r])=>[n,new RegExp(r)]);
 const TOPIC_MAX=10;
-let myTopics=store.get("mytopics",["반도체","2차전지","전고체 배터리","수소"]).filter(n=>TOPICS.some(t=>t[0]===n)),topic=store.get("topic",null),topicSet=false;
-if(!myTopics.includes(topic))topic=null;
+let myTopics=store.get("mytopics",["반도체","2차전지","전고체 배터리","수소"]).filter(n=>TOPICS.some(t=>t[0]===n)),tsel=(()=>{const v=store.get("topics",null);if(Array.isArray(v))return v;const o=store.get("topic",null);return o?[o]:[]})().filter(n=>myTopics.includes(n)),topicSet=false;
 const topicRx=n=>(TOPICS.find(t=>t[0]===n)||[])[1];
+const selRx=()=>{const rs=tsel.map(topicRx).filter(Boolean);return rs.length?{test:t=>rs.some(r=>r.test(t))}:null};
+const saveSel=()=>store.set("topics",tsel);
 const INVEST=["국내주식","미국주식","가상자산"],GENCLS={"경제":"g1","부동산":"g2","정치":"g3","사회":"g4","국제":"g5","IT·과학":"g6","문화·생활":"g7"};
 const tagCls=m=>NEWSCAT[m]?"k-"+NEWSCAT[m]:GENCLS[m]?"k-"+GENCLS[m]:"k-idx";
 const DEFAULT_WATCH=["coin:KRW-BTC","coin:KRW-ETH","coin:KRW-XRP","coin:KRW-SOL","coin:KRW-DOGE","coin:KRW-USDT","coin:KRW-XLM","cg:hyperliquid"];
@@ -668,13 +669,13 @@ const hhmm=d=>d.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",hour
 function hl(s,q){s=esc(s);return q?s.replace(new RegExp(reEsc(esc(q)),"gi"),m=>`<mark>${m}</mark>`):s}
 function topicRow(){if(ANA.includes(cat))return"";
   const q=$("q").value.trim().toLowerCase();const base=catItems().map(it=>it.title+" "+(it.summary||"")).filter((t,i,a)=>!q||(t+" ").toLowerCase().includes(q));const n=k=>{const r=topicRx(k);let c=0;for(const t of base)if(r.test(t))c++;return c};
-  return `<div class="frow ftopic"><span>분야</span><div><button class="tpset" data-tpset aria-pressed="false" aria-expanded="${!$("tpbox").hidden}" title="보고 싶은 분야 고르기(최대 ${TOPIC_MAX}개)">✎ 분야 편집</button>${myTopics.map(k=>`<button aria-pressed="${k===topic}" data-topic="${esc(k)}" title="${k===topic?"다시 누르면 풀려요":"이 분야 기사만 보기"}">${esc(k)}<i>${n(k)}</i></button>`).join("")}</div></div>`}
+  return `<div class="frow ftopic"><span>분야</span><div><button class="tpset" data-tpset aria-pressed="false" aria-expanded="${!$("tpbox").hidden}" title="보고 싶은 분야 고르기(최대 ${TOPIC_MAX}개)">✎ 분야 편집</button>${myTopics.map(k=>`<button aria-pressed="${tsel.includes(k)}" data-topic="${esc(k)}" title="${tsel.includes(k)?"다시 누르면 빠져요":"누르면 이 분야를 더해요(여러 개 함께 고를 수 있어요)"}">${esc(k)}<i>${n(k)}</i></button>`).join("")}</div></div>`}
 function renderTopicBox(){const b=$("tpbox");
   b.innerHTML=`<div class="tph"><b>보고 싶은 분야를 고르세요 <small>(최대 ${TOPIC_MAX}개 · ${myTopics.length}개 골랐어요)</small></b><button data-tpclose type="button" aria-label="닫기">✕</button></div><div class="tpg">${TOPICS.map(([k])=>{const on=myTopics.includes(k);return `<label${!on&&myTopics.length>=TOPIC_MAX?' class="off"':""}><input type="checkbox" data-tpk="${esc(k)}"${on?" checked":""}${!on&&myTopics.length>=TOPIC_MAX?" disabled":""}>${esc(k)}</label>`}).join("")}</div><p>고른 분야만 버튼으로 나와요. 기사 제목·요약에 그 분야 낱말이 있으면 골라 보여 줘요.${acct?" 로그인 계정에 저장돼서 다른 기기에서도 똑같이 보여요.":""}</p>`}
-function setTopics(L){myTopics=TOPICS.map(t=>t[0]).filter(n=>L.includes(n));topicSet=true;store.set("mytopics",myTopics);store.set("mytopicsset",true);if(!myTopics.includes(topic)){topic=null;store.set("topic",null)}pushWatch();renderTopicBox();renderNews()}
+function setTopics(L){myTopics=TOPICS.map(t=>t[0]).filter(n=>L.includes(n));topicSet=true;store.set("mytopics",myTopics);store.set("mytopicsset",true);tsel=tsel.filter(n=>myTopics.includes(n));saveSel();pushWatch();renderTopicBox();renderNews()}
 function renderNews(){
   const q=$("q").value.trim().toLowerCase();const pickW=pick&&all.get(pick)?termRx(all.get(pick).terms||[all.get(pick).name]):null;
-  const counts={all:0,gen:0,every:items.length,watch:0};const hitsById=new Map();const tRx=!ANA.includes(cat)&&topic?topicRx(topic):null;if(ANA.includes(cat))$("tpbox").hidden=true;
+  const counts={all:0,gen:0,every:items.length,watch:0};const hitsById=new Map();const tRx=!ANA.includes(cat)&&tsel.length?selRx():null;if(ANA.includes(cat))$("tpbox").hidden=true;
   for(const it of items){const m=mkt(it);counts[m]=(counts[m]||0)+1;counts[INVEST.includes(m)?"all":"gen"]++;if(it.breaking)counts.breaking=(counts.breaking||0)+1;const h=watchHits(it);if(h.length){hitsById.set(it.id,h);counts.watch++}}
   $("filters").innerHTML=["분석","투자","일반"].map(g=>`<div class="frow${g==="분석"?" fana":""}"><span>${g==="분석"?"분석 화면":g}</span><div>${CATS.filter(c=>c[2]===g).map(([k,l])=>`<button aria-pressed="${k===cat}" data-c="${k}">${l}${g==="분석"?"":`<i>${counts[k]||0}</i>`}</button>`).join("")}</div></div>`).join("")+topicRow();
   const isIns=cat==="insight",isInd=cat==="industry",isM=cat==="money",isT=cat==="theme",isX=cat==="xrp",isA=cat==="advisor",isK=cat==="track",isR=cat==="trade";$("trk").hidden=!isK;$("trd").hidden=!isR;$("adv").hidden=!isA;$("xrpv").hidden=!isX;$("ins").hidden=!isIns;$("ind").hidden=!isInd;$("mny").hidden=!isM;$("thm").hidden=!isT;$("newsgrid").querySelector("table").hidden=isIns||isInd||isM||isT||isX||isA||isK||isR;
@@ -685,9 +686,9 @@ function renderNews(){
     if(tRx&&!tRx.test(text))return false;
     if(pickW&&!((pickW[0]&&pickW[0].test(text))||(pickW[1]&&pickW[1].test(text))))return false;
     if(q&&!(text+" "+it.source).toLowerCase().includes(q))return false;return true}).slice(0,400);
-  const nk=cat+"|"+q+"|"+pick+"|"+topic;if(window._nk!==nk){window._nk=nk;newsLimit=60}
+  const nk=cat+"|"+q+"|"+pick+"|"+tsel.join(",");if(window._nk!==nk){window._nk=nk;newsLimit=60}
   const G=dedupe(list);
-  $("cnt").textContent=(pick&&all.get(pick)?all.get(pick).name+" 관련 ":"")+(tRx?topic+" 분야 ":"")+G.length+"건"+(list.length>G.length?` (같은 소식 ${list.length-G.length}건 묶음)`:"");
+  $("cnt").textContent=(pick&&all.get(pick)?all.get(pick).name+" 관련 ":"")+(tRx?tsel.join("·")+" 분야 ":"")+G.length+"건"+(list.length>G.length?` (같은 소식 ${list.length-G.length}건 묶음)`:"");
   if(!list.length){$("news").innerHTML=`<tr><td colspan="4" class="empty">${items.length?"조건에 맞는 뉴스가 없어요.":"뉴스를 불러오는 중이에요."}</td></tr>`;return}
   const today=new Date().toDateString();
   const rowOf=(it,gi,dup,nd)=>{const d=new Date(it.time);const m=mkt(it);const h=hitsById.get(it.id);
@@ -717,7 +718,7 @@ async function initAccount(){
   try{const r=await fetch("api/me",{cache:"no-store"});if(!r.ok)return;const ct=r.headers.get("content-type")||"";if(!ct.includes("json"))return;acct=await r.json()}catch{return}
   $("acct").hidden=false;$("acct").innerHTML=`👤 ${esc(acct.id)}${acct.admin?'<a href="admin">사용자 관리</a>':'<a href="account">내 계정</a>'}<a href="logout">로그아웃</a>`;
   try{const j=await getJSON("api/watch");
-    if(Array.isArray(j.list)){const tp=j.list.filter(x=>x.startsWith("topic:")).map(x=>x.slice(6));watch=j.list.filter(x=>!x.startsWith("topic:"));store.set("watch2",watch);if(j.list.includes("topic:!")||tp.length){myTopics=tp.filter(n=>TOPICS.some(t=>t[0]===n));store.set("mytopics",myTopics);if(!myTopics.includes(topic))topic=null;renderNews()}}
+    if(Array.isArray(j.list)){const tp=j.list.filter(x=>x.startsWith("topic:")).map(x=>x.slice(6));watch=j.list.filter(x=>!x.startsWith("topic:"));store.set("watch2",watch);if(j.list.includes("topic:!")||tp.length){myTopics=tp.filter(n=>TOPICS.some(t=>t[0]===n));store.set("mytopics",myTopics);tsel=tsel.filter(n=>myTopics.includes(n));saveSel();renderNews()}}
     else{pushWatch()}  // 처음 로그인: 이 기기에 있던 관심종목을 계정으로 옮김
   }catch{}
 }
@@ -1829,10 +1830,10 @@ document.addEventListener("click",e=>{
   const sr=e.target.closest("[data-sec]");if(sr){openSec=openSec===sr.dataset.sec?null:sr.dataset.sec;renderIndustry();return}
   const ib=e.target.closest("[data-inst]");if(ib){pickInst=pickInst===ib.dataset.inst?null:ib.dataset.inst;renderIndustry();return}
   const iw=e.target.closest("[data-iw]");if(iw){pick=null;renderMkt();$("q").value=iw.dataset.iw;cat="all";store.set("cat",cat);renderNews();$("newsgrid").scrollTop=0;return}
-  const tpb=e.target.closest("[data-topic]");if(tpb){topic=topic===tpb.dataset.topic?null:tpb.dataset.topic;store.set("topic",topic);if(topic&&pick){pick=null;renderMkt()}renderNews();$("newsgrid").scrollTop=0;return}
+  const tpb=e.target.closest("[data-topic]");if(tpb){const k=tpb.dataset.topic;tsel=tsel.includes(k)?tsel.filter(x=>x!==k):myTopics.filter(x=>x===k||tsel.includes(x));saveSel();if(tsel.length&&pick){pick=null;renderMkt()}renderNews();$("newsgrid").scrollTop=0;return}
   if(e.target.closest("[data-tpset]")){const b=$("tpbox");b.hidden=!b.hidden;if(!b.hidden)renderTopicBox();renderNews();return}
   if(e.target.closest("[data-tpclose]")){$("tpbox").hidden=true;renderNews();return}
-  const f=e.target.closest("[data-c]");if(f){cat=f.dataset.c;store.set("cat",cat);renderNews();$("newsgrid").scrollTop=0;return}
+  const f=e.target.closest("[data-c]");if(f){cat=f.dataset.c;if(["all","gen","every"].includes(cat)&&tsel.length){tsel=[];saveSel()}store.set("cat",cat);renderNews();$("newsgrid").scrollTop=0;return}
   const r=e.target.closest("tr.row");if(r){pick=pick===r.dataset.k?null:r.dataset.k;renderMkt();renderNews()}
 });
 $("findf").addEventListener("submit",e=>e.preventDefault());
