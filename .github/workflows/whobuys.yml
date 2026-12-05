@@ -3,6 +3,7 @@ name: 누가 사고 파나 (종목·분야 수급, 국민연금)
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths: ["collector/whobuys.py"]
 
 permissions:
@@ -27,15 +28,6 @@ jobs:
         run: |
           git config user.name "news-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python collector/datasync.py pull
           python -u collector/whobuys.py
-          mkdir -p /tmp/wb && cp docs/whobuys.json data/whobuys_cache.json /tmp/wb/ || exit 0
-          for i in 1 2 3; do
-            git fetch -q origin main && git reset -q --hard origin/main
-            cp /tmp/wb/whobuys.json docs/ && cp /tmp/wb/whobuys_cache.json data/
-            git add docs/whobuys.json data/whobuys_cache.json
-            git diff --cached --quiet && exit 0
-            git commit -q -m "종목·분야 수급, 국민연금 보유 업데이트"
-            git push -q && exit 0
-            sleep 5
-          done
-          exit 1
+          python collector/datasync.py push "종목·분야 수급, 국민연금 보유 업데이트" docs/whobuys.json data/whobuys_cache.json
