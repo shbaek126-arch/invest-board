@@ -13,5 +13,8 @@ jobs:
         with: {python-version: "3.12"}
       - run: pip install requests beautifulsoup4
       - run: python -u collector/trade_probe.py
-      - uses: actions/upload-artifact@v4
+        timeout-minutes: 20
+        continue-on-error: true
+      - if: always()
+        uses: actions/upload-artifact@v4
         with: {name: trade-pdfs, path: /tmp/probe}
