@@ -544,6 +544,12 @@ function link(it){
 }
 const linkLabel=it=>it.t==="coin"?(it.usd?"상세↗":"업비트↗"):"상세↗";
 
+/* 미국주식 거래대금은 원화로 통일: 네이버 원화 값이 있으면 그대로, 'N억 USD' 꼴이면 원/달러 환율로 바꾼다 */
+function usKrw(d){if(d.accumulatedTradingValueKrwHangeul)return String(d.accumulatedTradingValueKrwHangeul).replace(/(\d)\s*원$/,"$1원");
+  const t=String(d.accumulatedTradingValue||"");if(!t)return "";const fx=(all.get("idx:원/달러 환율")||{}).price;if(!fx||!/USD/i.test(t))return t;
+  let n=0;const m=t.replace(/,/g,"").match(/([\d.]+)\s*조/),e=t.replace(/,/g,"").match(/([\d.]+)\s*억/),k=t.replace(/,/g,"").match(/([\d.]+)\s*만/);
+  if(m)n+=+m[1]*1e12;if(e)n+=+e[1]*1e8;if(k)n+=+k[1]*1e4;if(!n){const x=num(t);if(x==null)return t;n=x}
+  return krw(n*fx)}
 function row(it,showKind,addBtn,order){
   const key=it.key,on=watch.includes(key);const r=it.ratio;const cls=r>0?"up":r<0?"down":"";
   const mv=order?`<span class="mv"><button data-mv="-1" data-key="${esc(key)}" aria-label="위로" ${order==="first"||order==="only"?"disabled":""}>▲</button><button data-mv="1" data-key="${esc(key)}" aria-label="아래로" ${order==="last"||order==="only"?"disabled":""}>▼</button></span>`:"";
@@ -685,7 +691,7 @@ async function tickRelay(){
   const kr=vis.filter(i=>i.t==="kr").map(i=>i.id),us=vis.filter(i=>i.t==="us").map(i=>i.id);
   const jobs=[];
   for(let i=0;i<kr.length;i+=40)jobs.push(relayJSON("https://polling.finance.naver.com/api/realtime/domestic/stock/"+kr.slice(i,i+40).join(",")).then(j=>{for(const d of j.datas||[]){const it=all.get("kr:"+d.itemCode);if(it){it.price=num(d.closePrice);it.ratio=num(d.fluctuationsRatio);if(d.accumulatedTradingValue){const n=num(d.accumulatedTradingValue);if(n!=null)it.value=krw(it.vmil&&n>it.vmil*1e4?n:n*1e6)}}}}));
-  for(let i=0;i<us.length;i+=20)jobs.push(relayJSON("https://polling.finance.naver.com/api/realtime/worldstock/stock/"+us.slice(i,i+20).join(",")).then(j=>{for(const d of j.datas||[]){const it=all.get("us:"+d.reutersCode);if(it){it.price=num(d.closePrice);it.ratio=num(d.fluctuationsRatio);if(d.accumulatedTradingValue)it.value=d.accumulatedTradingValue}}}));
+  for(let i=0;i<us.length;i+=20)jobs.push(relayJSON("https://polling.finance.naver.com/api/realtime/worldstock/stock/"+us.slice(i,i+20).join(",")).then(j=>{for(const d of j.datas||[]){const it=all.get("us:"+d.reutersCode);if(it){it.price=num(d.closePrice);it.ratio=num(d.fluctuationsRatio);const v=usKrw(d);if(v)it.value=v}}}));
   const r=await Promise.allSettled(jobs);
   const bad=r.filter(x=>x.status==="rejected").length;if(bad&&bad===r.length)console.warn("중계 서버 응답 없음");
 }
