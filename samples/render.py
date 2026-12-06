@@ -35,3 +35,4 @@ async def main():
         print(name, p.stat().st_size)
 
 asyncio.run(main())
+
