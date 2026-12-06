@@ -297,24 +297,11 @@ def main():
         out = pathlib.Path(a.out)
         out.mkdir(parents=True, exist_ok=True)
         try:
-            parts, t = [], 0.0
-            gap = out / "_gap.mp3"
-            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-t", "0.6", "-i",
-                            "anullsrc=r=24000:cl=mono", str(gap)], check=True)
-            for i, s in enumerate(secs):
-                p = out / f"_now{i}.mp3"
-                asyncio.run(tts(s["text"], p))
-                res["marks"].append(round(t, 2))
-                t += duration(p) + 0.6
-                parts.append(p)
-            lst = out / "_now.txt"
-            lst.write_text("".join(f"file '{p}'\nfile '{gap}'\n" for p in parts))
-            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst),
-                            "-ar", "24000", "-ac", "1", "-b:a", "64k", str(out / "now.mp3")], check=True)
-            for p in parts + [gap, lst]:
-                p.unlink()
+            from ttsnorm import paced
+            path = out / "now.mp3"
+            res["marks"] = asyncio.run(paced([x["text"] for x in secs], path, VOICE, rate="+6%", para_gaps=[0.9, 0.9]))
             res["audio"] = RAW_AUDIO
-            res["dur"] = round(t, 1)
+            res["dur"] = round(duration(path), 1)
         except Exception as e:  # 음성이 안 되면 글만 남긴다
             print("음성 실패:", e)
             res["marks"] = []
