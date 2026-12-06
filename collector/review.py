@@ -265,7 +265,8 @@ def kr_deep(c, rv, spec):
     ev, cut3 = cls["ev"], cls["cut3"]
     in3 = lambda k: [e for e in ev[k] if e["d"] >= cut3]  # noqa: E731
     drop = []
-    if in3("warn"):
+    warn = [e for e in in3("warn") if "예고" not in e["t"]]
+    if warn:
         drop.append("관리·투자경고 등 지정 이력")
     if ev["delist"]:
         drop.append("상장폐지 실질심사 이력")
@@ -277,6 +278,8 @@ def kr_deep(c, rv, spec):
         drop.append(f"최대주주 변경 {len(in3('owner'))}회")
     c["drop"] = drop
     cau = list(c.get("cautions") or [])
+    if any("예고" in e["t"] for e in in3("warn")):
+        cau.append("불성실공시 지정 예고 이력(3년)")
     if len(in3("mezz")) >= rv["mezzanine_warn"]:
         cau.append(f"3년 안 CB·BW·EB 발행 {len(in3('mezz'))}건")
     if len(in3("rights")) >= rv["rights_warn"]:
@@ -389,6 +392,10 @@ def us_deep(c, rv):
     sub = us.submissions(c["cik"])
     cls = us.classify(sub, 3)
     ev = cls["ev"]
+    # 같은 날 3.01(상장 이전)과 5.01(지배권 변경)이 함께 나오면 지주회사 만들기·본사 이전 같은 회사 구조 바꾸기라 위험으로 안 봐요
+    reorg = {e["d"] for e in ev["delist"]} & {e["d"] for e in ev["control"]}
+    if reorg:
+        ev = dict(ev, delist=[e for e in ev["delist"] if e["d"] not in reorg], control=[e for e in ev["control"] if e["d"] not in reorg])
     drop = []
     if ev["delist"]:
         drop.append("상장 유지 기준 미달 통지")
