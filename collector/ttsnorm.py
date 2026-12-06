@@ -110,7 +110,7 @@ if __name__ == "__main__":
 # 긴 글을 한 번에 음성 엔진에 넣으면 문장이 길어질수록 말이 빨라지고, 쉼표에서 거의 쉬지 않는다.
 # 그래서 문장마다(긴 문장은 쉼표마다) 따로 읽고, 사이에 정해 둔 길이의 쉼을 넣어 잇는다.
 PAUSE_COMMA, PAUSE_SENT, PAUSE_PARA = 0.22, 0.38, 0.7
-LONG = 48  # 이보다 긴 문장은 쉼표에서 나눠 읽는다
+LONG = 40  # 이보다 긴 문장은 쉼표에서 나눠 읽는다
 
 
 def pieces(text):
@@ -153,11 +153,19 @@ async def paced(paras, path, voice, rate="+6%", para_gaps=None, sem=None, prep=N
         paras = [paras]
     sem = sem or asyncio.Semaphore(4)
 
-    async def say(t, p):
+    base = int(re.sub(r"[^\d-]", "", rate) or 0)
+
+    def rate_for(t):
+        """음성 엔진은 문장이 길수록 빨리 읽는다. 긴 조각은 조금 늦춰 전체 빠르기를 고르게 맞춘다."""
+        n = len(t.replace(" ", ""))
+        r = round(base - max(0, n - 18) * 0.35)
+        return f"{max(r, base - 10):+d}%"
+
+    async def say(t, p, whole=False):
         async with sem:
             for i in range(3):
                 try:
-                    await edge_tts.Communicate(t, voice, rate=rate).save(str(p))
+                    await edge_tts.Communicate(t, voice, rate=rate if whole else rate_for(t)).save(str(p))
                     if Path(p).stat().st_size > 0:
                         return
                 except Exception as e:  # 잠깐 끊기면 다시
@@ -166,7 +174,7 @@ async def paced(paras, path, voice, rate="+6%", para_gaps=None, sem=None, prep=N
             raise RuntimeError("tts failed: " + t[:30])
 
     if not shutil.which("ffmpeg"):
-        await say(prep(" ".join(paras)), path)
+        await say(prep(" ".join(paras)), path, whole=True)
         return [0.0] * len(paras)
 
     def dur(p):

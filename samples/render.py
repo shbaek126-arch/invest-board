@@ -1,6 +1,7 @@
 """속도 전후 견본 (이 브랜치 전용). before=지금(구간 통째로), after=문장마다(paced). 문장별 속도도 잰다."""
 import asyncio, json, pathlib, subprocess, sys
 sys.path.insert(0, "collector")
+import ttsnorm
 from ttsnorm import speak, paced, pieces  # noqa: E402
 import edge_tts  # noqa: E402
 V = "ko-KR-SunHiNeural"
@@ -31,7 +32,8 @@ async def main():
         await paced(paras, out / f"{name}-after.mp3", V, para_gaps=[0.9] * len(paras))
         for t, _ in pieces(speak(" ".join(paras)))[:40]:
             q = out / "_m.mp3"
-            await edge_tts.Communicate(t, V, rate="+6%").save(str(q))
+            n0 = len(t.replace(" ", "")); r = f"{max(round(6 - max(0, n0 - 18) * 0.35), -4):+d}%"
+            await edge_tts.Communicate(t, V, rate=r).save(str(q))
             n = len(t.replace(" ", ""))
             rep.append(f"{name}\t{n / max(dur(q), .1):.2f}\t{t[:40]}")
             q.unlink()
