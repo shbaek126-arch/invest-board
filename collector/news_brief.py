@@ -51,6 +51,20 @@ TOPICS = [
 ]
 TOPIC_RX = {n: re.compile(r.replace(r"\b", "(?<![A-Za-z])", 1).replace(r"\b", "(?![A-Za-z])", 1) if r.startswith(r"\b") else r) for n, _, r in TOPICS}
 ORD = ["첫 번째", "두 번째", "세 번째", "네 번째", "다섯 번째", "여섯 번째"]
+# 소식을 이어 갈 때 쓰는 말 (번호만 세면 딱딱하게 들려서, 2026-12-06)
+LINK = ["먼저", "이어서", "다음은", "또", "그리고", "마지막으로"]
+# 신문 제목 끝말 -> 말로 하는 끝맺음 (제목을 그대로 읽으면 뚝 끊겨 들린다)
+ENDS = [("하회", "아래로 내려왔어요"), ("상회", "위로 올라섰어요"), ("돌파", "넘어섰어요"), ("붕괴", "아래로 무너졌어요"),
+        ("급등", "크게 올랐어요"), ("급락", "크게 내렸어요"), ("상승", "올랐어요"), ("하락", "내렸어요"),
+        ("반등", "다시 올랐어요"), ("기록", "기록했어요"), ("발표", "발표했어요"), ("추진", "추진한대요"),
+        ("검토", "검토한대요"), ("전망", "이라는 전망이 나왔어요"), ("우려", "라는 우려가 나왔어요"), ("선언", "선언했어요"),
+        ("확정", "확정됐어요"), ("출시", "출시했어요"), ("체결", "체결했어요"), ("합의", "합의했어요"), ("승인", "승인됐어요"),
+        ("회복", "회복했어요"), ("유입", "들어왔어요"), ("증가", "늘었어요"), ("감소", "줄었어요"), ("연기", "미뤘어요"),
+        ("철회", "철회했어요"), ("거절", "거절했어요"), ("사망", "숨졌어요"), ("인상", "올렸어요"), ("인하", "내렸어요"), ("동결", "동결했어요"), ("경고", "경고했어요"), ("공개", "공개했어요")]
+# 목록에 섞여 들어오는 읽을 가치 없는 제목
+JUNK = re.compile(r"^(많이 본 뉴스|뉴스데스크|주요 뉴스|오늘의 뉴스|헤드라인)$")
+WHALE = re.compile(r"^[\d,.]+\s*[A-Z]{2,6}\s*이체")
+EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]")
 HANJA = {"李": "이 ", "尹": "윤 ", "韓": "한국", "美": "미국", "中": "중국", "日": "일본", "北": "북한", "英": "영국", "獨": "독일",
          "比": " 대비", "發": "발", "證": "증권", "銀": "은행", "株": "주식", "與": "여당", "野": "야당", "靑": "청와대", "軍": "군",
          "前": "전", "新": "신", "大": "대", "反": "반", "親": "친", "社": "사", "外": "외", "↑": " 상승"}
@@ -70,7 +84,7 @@ def pick(key, items):
 
 
 def clean_title(t):
-    t = unicodedata.normalize("NFKC", t or "")
+    t = EMOJI.sub("", unicodedata.normalize("NFKC", t or ""))
     t = re.sub(r"^\s*[\[【<(]\s*(속보|단독|종합|영상|포토|1보|2보|상보)[^\]】>)]*[\]】>)]\s*", "", t or "")
     for _ in range(2):
         t = re.sub(r"^\s*[\[【<][^\]】>]{1,14}[\]】>]\s*", "", t)
@@ -79,9 +93,63 @@ def clean_title(t):
         t = t.replace(k, v)
     t = re.sub(r"(\d)\s?m2\b", r"\1제곱미터", t).replace("㎡", "제곱미터").replace("↑", " 상승").replace("↓", " 하락")
     t = re.sub(r"\s*[\[(](종합|상보|영상|포토)\d*[\])]\s*", " ", t)
-    t = t.replace("…", ", ").replace("...", ", ").replace("‥", ", ")
+    t = t.replace("…", ", ").replace("...", ", ").replace("‥", ", ").replace(" / ", ", ")
     t = re.sub(r"[\"“”'‘’「」『』]", "", t)
     return re.sub(r"\s+", " ", t).strip(" ,")
+
+
+def readable(t):
+    """소리 내어 읽을 만한 제목인지: 영어 제목·고래 이체 알림·'많이 본 뉴스' 같은 것은 뺀다."""
+    t = clean_title(t)
+    if len(t) < 6 or JUNK.match(t) or WHALE.match(t):
+        return False
+    ko = len(re.findall(r"[가-힣]", t))
+    return ko >= 4 and ko / max(1, len(re.sub(r"[\s\d.,%$]", "", t))) >= 0.4
+
+
+def has_batchim(c):
+    return "가" <= c <= "힣" and (ord(c) - 0xAC00) % 28 > 0
+
+
+TAILS = ["소식이에요", "기사가 나왔어요", "보도도 있어요"]
+
+
+def spoken(t, k=0):
+    """신문 제목을 말하는 문장으로 바꾼다 (2026-12-06).
+    '비트코인 4만 6천 달러 하회' -> '비트코인 4만 6천 달러 아래로 내려왔어요.'
+    '…난제도 풀었다' -> '…난제도 풀었다는 소식이에요.'
+    그 밖의 명사형 제목 -> '…이라는 기사가 나왔어요.' (끝말을 돌아가며 써서 같은 말이 되풀이되지 않게)"""
+    t = re.sub(r"\s*,\s*", ", ", t.rstrip(" .,!")).replace("?,", "?")
+    tail = TAILS[k % len(TAILS)]
+    if t.endswith("?"):
+        return f"{t.rstrip('?')}, 이런 질문을 다룬 기사도 있어요."
+    last = t.split(", ")[-1]
+    for w, say in ENDS:
+        if last.endswith(" " + w) or (last.endswith(w) and len(last) > len(w) + 2):
+            head = t[: -len(w)].rstrip()
+            if say.startswith(("이라", "라")):
+                return f"{head}{'이라' if has_batchim(head[-1]) else '라'}{say.split('라', 1)[1]}."
+            return f"{head} {say}."
+    if re.search(r"(습니다|어요|아요|해요|예요|이에요)$", t):
+        return t + "."
+    if t.endswith("다"):
+        return f"{t}는 {tail}."
+    if re.search(r"[은는]$", t):
+        return f"{t}, 이런 내용이에요."
+    c = t[-1]
+    if "가" <= c <= "힣" and c not in "려져해돼와워나서고어아게지":
+        return f"{t}{'이라는' if has_batchim(c) else '라는'} {tail}."
+    return f"{t}, 이런 소식이에요."
+
+
+def talk(s):
+    """기사 요약의 글말 끝맺음(~했다)을 말하는 끝맺음(~했어요)으로."""
+    for a, b in (("했다.", "했어요."), ("됐다.", "됐어요."), ("였다.", "였어요."), ("었다.", "었어요."), ("았다.", "았어요."),
+                 ("이다.", "이에요."), ("한다.", "한대요."), ("된다.", "된대요."), ("있다.", "있어요."), ("없다.", "없어요."),
+                 ("밝혔다.", "밝혔어요."), ("나타났다.", "나타났어요.")):
+        if s.endswith(a):
+            return s[: -len(a)] + b
+    return s
 
 
 def words(t):
@@ -140,22 +208,33 @@ def build(key, label, items, pool=None):
     if not sel:
         return None
     n = 6 if key in ("all", "gen", "every") else 5
-    gs = [g for g in stories(sel, n + 3) if len(clean_title(g["items"][0]["title"])) >= 6][:n]
+    # 영어·알림성 제목을 빼고, 같은 이야기가 두 번 나오지 않게 한다
+    gs, seen = [], {}
+    for g in stories([i for i in sel if readable(i["title"])], n + 6):
+        w = words(speak(clean_title(g["items"][0]["title"])))
+        if len(w & set(seen)) >= 2 or any(seen.get(x, 0) >= 2 for x in w):
+            continue  # 같은 이야기, 또는 같은 낱말(예: 비트코인)이 벌써 두 번 나왔으면 건너뛴다
+        for x in w:
+            seen[x] = seen.get(x, 0) + 1
+        gs.append(g)
+        if len(gs) == n:
+            break
     now = NOW.astimezone(KST)
     hw = {3: "세", 12: "열두", 24: "스물네"}[hours]
-    lines = [f"{label} 뉴스 정리해 드릴게요. 최근 {hw} 시간 동안 기사가 {len(sel)}건 나왔어요."]
-    if len(gs) > 1:
-        lines.append("여러 곳에서 많이 다룬 소식부터 볼게요.")
-    out = []
+    lines = [f"{label} 뉴스예요. 최근 {hw} 시간 동안 기사가 {len(sel)}건 나왔는데, 여러 곳에서 다룬 소식 위주로 짚어 볼게요."
+             if len(gs) > 1 else f"{label} 뉴스예요. 최근 {hw} 시간 동안 기사가 {len(sel)}건 나왔어요."]
+    out, said_brk = [], False
     for k, g in enumerate(gs):
         lead = g["items"][0]
         t = clean_title(lead["title"])
         extra = first_sentence(lead.get("summary"), lead["title"])
-        many = f" {len(g['srcs'])}곳에서 다뤘어요." if len(g["srcs"]) >= 3 else ""
-        brk = " 속보로 나온 소식이에요." if lead.get("breaking") and key != "breaking" else ""
-        lines.append(f"{ORD[k]}, {t}.{brk}{many}{(' ' + extra) if extra else ''}")
+        many = f" 매체 {len(g['srcs'])}곳이 함께 다뤘어요." if len(g["srcs"]) >= 3 else ""
+        brk = "속보로 들어온 소식인데요, " if lead.get("breaking") and key != "breaking" and not said_brk else ""
+        said_brk = said_brk or bool(brk)
+        lead_in = LINK[-1] if k == len(gs) - 1 and k > 1 else LINK[min(k, 4)]
+        lines.append(f"{lead_in}, {brk}{spoken(t, k)}{many}{(' ' + talk(extra)) if extra else ''}")
         out.append({"title": lead["title"], "source": lead.get("source"), "url": lead.get("url"), "n": len(g["items"])})
-    lines.append("자세한 내용은 목록에서 기사를 눌러 보세요.")
+    lines.append("여기까지예요. 자세한 내용은 목록에서 기사를 눌러 보세요.")
     return {"label": label, "hours": hours, "n": len(sel), "lines": lines, "stories": out}
 
 
@@ -166,19 +245,63 @@ def speakable(t):
     return re.sub(r"[()\[\]{}]", " ", t)
 
 
-async def tts_all(jobs):
-    import edge_tts
-    sem = asyncio.Semaphore(4)
+GAP_AFTER_INTRO, GAP_BETWEEN = 0.7, 0.45  # 소식 사이 쉼(초). 한 번에 읽으면 숨 쉴 틈 없이 이어 붙어 들린다 (2026-12-06)
 
-    async def one(text, path):
+
+def _silence(path, sec):
+    import subprocess
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-t", str(sec), "-i",
+                    "anullsrc=r=24000:cl=mono", "-b:a", "48k", str(path)], check=True)
+
+
+async def tts_lines(lines, path, sem):
+    """문장(소식)마다 따로 읽고 사이에 짧은 쉼을 넣어 한 파일로 잇는다. ffmpeg 가 없으면 한 번에 읽는다."""
+    import edge_tts
+    import shutil
+    import subprocess
+    import tempfile
+
+    async def say(text, p):
         async with sem:
             for i in range(3):
                 try:
-                    await edge_tts.Communicate(speak(speakable(text)), VOICE, rate="+6%").save(str(path))
-                    return True
+                    await edge_tts.Communicate(speak(speakable(text)), VOICE, rate="+6%").save(str(p))
+                    return
                 except Exception as e:  # 잠깐 끊기면 다시
-                    print("tts retry", path.name, e)
+                    print("tts retry", p.name, e)
                     await asyncio.sleep(3)
+            raise RuntimeError("tts failed")
+
+    if not shutil.which("ffmpeg") or len(lines) < 2:
+        await say(" ".join(lines), path)
+        return
+    with tempfile.TemporaryDirectory() as td:
+        td = Path(td)
+        parts = [td / f"{i}.mp3" for i in range(len(lines))]
+        await asyncio.gather(*(say(t, p) for t, p in zip(lines, parts)))
+        g1, g2 = td / "g1.mp3", td / "g2.mp3"
+        _silence(g1, GAP_AFTER_INTRO)
+        _silence(g2, GAP_BETWEEN)
+        seq = []
+        for i, p in enumerate(parts):
+            seq.append(p)
+            if i < len(parts) - 1:
+                seq.append(g1 if i == 0 else g2)
+        lst = td / "list.txt"
+        lst.write_text("".join(f"file '{p}'\n" for p in seq))
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst),
+                        "-ar", "24000", "-ac", "1", "-b:a", "48k", str(path)], check=True)
+
+
+async def tts_all(jobs):
+    sem = asyncio.Semaphore(4)
+
+    async def one(lines, path):
+        try:
+            await tts_lines(lines, path, sem)
+            return True
+        except Exception as e:
+            print("tts failed", path.name, e)
             return False
 
     return await asyncio.gather(*(one(t, p) for t, p in jobs))
@@ -200,7 +323,7 @@ def main():
             continue
         b["audio"] = f"{RAW}/news-{slug}.mp3?v={stamp}"
         res[key] = b
-        jobs.append((" ".join(b["lines"]), out / f"news-{slug}.mp3", res, key))
+        jobs.append((b["lines"], out / f"news-{slug}.mp3", res, key))
     # 분야별 브리핑: 모든 분류의 기사에서 그 분야 낱말이 나온 기사로 만든다
     topics = {}
     for name, slug, _ in TOPICS:
@@ -214,7 +337,7 @@ def main():
             continue
         b["audio"] = f"{RAW}/topic-{slug}.mp3?v={stamp}"
         topics[name] = b
-        jobs.append((" ".join(b["lines"]), out / f"topic-{slug}.mp3", topics, name))
+        jobs.append((b["lines"], out / f"topic-{slug}.mp3", topics, name))
     if not a.no_audio:
         ok = asyncio.run(tts_all([(t, p) for t, p, _, _ in jobs]))
         for (_, _, box, key), good in zip(jobs, ok):
