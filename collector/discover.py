@@ -336,6 +336,36 @@ def collect_texts(c, old):
     return {"t": datetime.now(timezone.utc).isoformat(), "src": src, "texts": tx}
 
 
+def rule_lines(spec):
+    """조건 파일(screen_spec.yaml)을 쉬운 말로 (화면의 '조건 한눈에 보기')"""
+    ex, q, v, K, U = spec["exclusion"], spec["quality"], spec["valuation"], spec["market"]["KR"], spec["market"]["US"]
+    eok = lambda x: f"{x / 1e8:,.0f}억 원" if x < 1e12 else f"{x / 1e12:,.1f}조 원"  # noqa: E731
+    usd = lambda x: f"{x / 1e8:,.0f}억 달러"  # noqa: E731
+    return [
+        {"g": "0. 대상", "t": [f"한국 코스피·코스닥, 미국 뉴욕증권거래소·나스닥 상장사 전체에서 스팩·리츠·우선주·ETF를 빼요.",
+                             f"상장한 지 {spec['universe']['min_listed_years']}년이 넘은 회사만 봐요."]},
+        {"g": "1단계 지뢰 제거 (하나라도 걸리면 탈락)", "t": [
+            "최근 3년 관리종목·투자경고 지정, 상장폐지 심사, 거래정지 이력이 없어야 해요.",
+            f"최근 {ex['audit_years']}년 감사의견이 모두 '적정'이고, 횡령·배임·분식 공시가 없어야 해요.",
+            f"최근 3년 CB·BW·EB 발행 {ex['mezzanine_max']}건 이하, 유상증자 {ex['rights_offering_max']}건 이하, 최대주주 변경 {ex['owner_change_max']}회 이하예요.",
+            f"영업적자·순손실이 {ex['loss_years_max'] + 1}년 연속이면 탈락이에요.",
+            f"벌어들인 이익만큼 현금이 실제로 들어와야 해요 (3년 영업현금 ÷ 순이익 {ex['ocf_to_ni_min']} 이상).",
+            "물적분할(쪼개기 상장)·잦은 상호 변경·잦은 정정 공시가 없어야 해요."]},
+        {"g": "2단계 재무 질", "t": [
+            f"투자한 돈으로 버는 힘(ROIC) {q['roic_min']:g}% 이상, 매출총이익률 {q['gross_margin_min']:g}% 이상(또는 3년 연속 오름)이에요.",
+            f"최근 3년 영업현금흐름·잉여현금흐름이 모두 플러스이고, 잉여현금이 매출의 {q['fcf_margin_min']:g}% 이상이에요.",
+            f"이자를 낼 힘(이자보상배율) {q['interest_coverage_min']:g}배 이상, 유동비율 {q['current_ratio_min']:g}%·당좌비율 {q['quick_ratio_min']:g}% 이상이에요.",
+            f"한국은 유보율 {q['retention_ratio_min_kr']:g}% 이상이에요."]},
+        {"g": "3단계 시장별 숫자", "t": [
+            f"한국: 시가총액 {eok(K['market_cap_min'])} 이상, 매출·영업이익 3년 연평균 +{K['revenue_cagr_min']:g}% 이상, 영업이익률 {K['op_margin_avg_min']:g}% 이상, ROE 3년 연속 {K['roe_min']:g}% 이상, 부채비율 {K['debt_ratio_max']:g}% 이하, 하루 거래대금 {eok(K['avg_trading_value_min'])} 이상, 3년 연속 배당이나 자사주 매입.",
+            f"미국: 시가총액 {usd(U['market_cap_min'])} 이상, 매출·영업이익 3년 연평균 +{U['revenue_cagr_min']:g}% 이상, 영업이익률 {U['op_margin_avg_min']:g}% 이상, ROE {U['roe_min']:g}% 이상, 부채비율 {U['debt_ratio_max']:g}% 이하, 배당 {U['dividend_growth_years']}년 이상 증가나 최근 {U['buyback_years']}년 자사주 매입."]},
+        {"g": "4단계 정성 평가 (탈락 없이 점수만)", "t": ["보이토스가 사업보고서·10-K를 읽고 기술력·해자·공급망·지배구조를 19개 항목, 100점 만점으로 채점해요."]},
+        {"g": "5단계 밸류에이션", "t": [
+            f"지금 PER과 PBR이 둘 다 {v['band_years']}년 중 가장 높은 수준을 넘으면 탈락이에요.",
+            f"PEG {v['peg_max']:g} 초과, 같은 업종보다 EV/EBITDA가 {v['ev_ebitda_peer_max']:g}배 넘게 비쌈은 '점검' 표시만 해요."]},
+    ]
+
+
 def ai_dump(path):
     """예약 작업(Claude)이 docs/discover_ai.json 을 채우도록: 채점이 없거나 30일 지난 회사의 글과 형식"""
     d = load(OUT, {})
@@ -428,6 +458,7 @@ def main():
         "near": near + [c for c in old.get("near", []) if c["mk"] not in res],
         "items": [k for k, *_ in insight.QUAL_ITEMS],
         "qual_items": [{"k": k, "g": g, "n": n, "d": d} for k, g, n, d in insight.QUAL_ITEMS],
+        "rules": rule_lines(spec),
         "errors": ERR[:40], "n_errors": len(ERR), "secs": round(time.time() - t0), "diag": {"kr": kr.DIAG},
     }
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
