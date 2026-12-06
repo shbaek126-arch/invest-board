@@ -345,12 +345,12 @@ def ai_dump(path):
     todo = []
     for c in (d.get("passed") or []) + (d.get("near") or [])[:10]:
         cur = (ai.get("items") or {}).get(c["id"])
-        if cur and cur.get("t", "") > old:
+        if cur and cur.get("t", "") > old and cur.get("story"):
             continue
         todo.append({"id": c["id"], "name": c["name"], "name_kr": c.get("name_kr", ""), "status": c["status"],
                      "prompt": insight.prompt(c, (tx.get(c["id"]) or {}).get("texts")), "source": (tx.get(c["id"]) or {}).get("src")})
     out = {"how": "각 회사의 prompt 를 system 지시대로 읽고 schema 모양 JSON 으로 채점해 docs/discover_ai.json 의 items[id] 에 넣는다 "
-                  "(t = 채점 시각 ISO, by = 'scheduled'). updated 도 고친다. 다른 회사의 기존 채점은 그대로 둔다.",
+                  "(t = 채점 시각 ISO, by = 'scheduled'). story(회사 이야기)도 꼭 채운다. updated 도 고친다. 다른 회사의 기존 채점은 그대로 둔다.",
            "system": insight.SYSTEM, "schema": insight.SCHEMA, "todo": todo}
     Path(path).write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"정성 평가할 회사 {len(todo)}곳 -> {path}")
