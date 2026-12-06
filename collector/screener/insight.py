@@ -37,9 +37,33 @@ ITEM_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["sc
                "properties": {"score": {"type": "integer", "description": "0~100. 자료로 확인 못하면 50 근처로 두고 reason 에 '확인 필요'라고 쓴다"},
                               "reason": {"type": "string", "description": "한두 문장, 쉬운 한국어"},
                               "evidence": {"type": "array", "items": {"type": "string"}, "description": "자료에서 그대로 옮긴 근거 문장 0~2개(없으면 빈 배열)"}}}
+PART_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["name", "share", "trend", "note"],
+               "properties": {"name": {"type": "string", "description": "사업(제품군) 이름"},
+                              "share": {"type": "string", "description": "최근 연도 매출 비중, 예: '47%', '약 5%', '확인 필요'"},
+                              "trend": {"type": "string", "enum": ["늘어남", "유지", "줄어듦", "확인 필요"],
+                                        "description": "최근 2~3년 비중이 늘어나는지, 비슷한지, 줄어드는지"},
+                              "note": {"type": "string", "description": "한 문장: 숫자 흐름(예: 2023년 42% → 2025년 47%)이나 무엇을 파는지"}}}
+STORY_SCHEMA = {
+    "type": "object", "additionalProperties": False,
+    "required": ["field", "money", "segments", "why", "demand", "outlook", "new_biz", "flow"],
+    "properties": {
+        "field": {"type": "string", "description": "이 회사가 하는 분야를 비전문가에게 설명 2~3문장 (어떤 산업, 제품이 어디에 쓰이는지)"},
+        "money": {"type": "string", "description": "무엇 때문에 돈을 벌고 있는지 2~3문장 (누가 왜 돈을 내는지, 이익이 남는 이유)"},
+        "segments": {"type": "array", "items": PART_SCHEMA, "description": "사업(제품군)별 매출 비중과 흐름 2~5개, 큰 순서"},
+        "why": {"type": "string", "description": "시장이 이 회사에 관심을 가지는 이유 2~3문장 (어떤 흐름·사건 때문에)"},
+        "demand": {"type": "object", "additionalProperties": False, "required": ["scope", "reason"],
+                   "properties": {"scope": {"type": "string", "enum": ["넓음", "보통", "좁음"],
+                                            "description": "이 회사 제품·서비스를 찾는 산업·기업이 많은지(넓음) 몇몇 곳에 국한되는지(좁음)"},
+                                  "reason": {"type": "string", "description": "누가 찾는지와 그 판단 이유 1~2문장"}}},
+        "outlook": {"type": "string", "description": "이 사업의 앞으로 전망·회사가 밝힌 비전 2~3문장 (기회와 걸림돌을 함께, 매수 권유 없이)"},
+        "new_biz": {"type": "array", "items": PART_SCHEMA,
+                    "description": "새로 시작했거나 진행 중인 사업과 그 매출 비중·흐름 (없으면 빈 배열, 아직 매출 없으면 share '매출 전')"},
+        "flow": {"type": "string", "description": "최근 3~5년 회사 흐름 인사이트 3~4문장: 매출·이익이 어떻게 변했고 왜 그랬는지, 지금 어느 국면인지"},
+    },
+}
 SCHEMA = {
     "type": "object", "additionalProperties": False,
-    "required": ["items", "total", "one_line", "business", "strengths", "risks", "verify"],
+    "required": ["items", "total", "one_line", "business", "strengths", "risks", "verify", "story"],
     "properties": {
         "items": {"type": "object", "additionalProperties": False, "required": [k for k, *_ in QUAL_ITEMS],
                   "properties": {k: ITEM_SCHEMA for k, *_ in QUAL_ITEMS}},
@@ -49,6 +73,7 @@ SCHEMA = {
         "strengths": {"type": "array", "items": {"type": "string"}, "description": "강점 3~4개"},
         "risks": {"type": "array", "items": {"type": "string"}, "description": "약점·위험 2~4개"},
         "verify": {"type": "array", "items": {"type": "string"}, "description": "투자자가 직접 더 확인해 볼 것 2~4개 (어디서 무엇을)"},
+        "story": STORY_SCHEMA,
     },
 }
 
@@ -56,7 +81,9 @@ SYSTEM = (
     "너는 가치투자 전문 애널리스트다. 회사의 사업보고서(또는 10-K) 발췌와 재무 숫자를 읽고 '종목 발굴 마스터 스펙 v2.0' 4단계 항목을 "
     "항목마다 100점 만점으로 채점한다. 근거(evidence)는 주어진 글에서 그대로 옮긴 문장만 쓰고, 글에 없으면 빈 배열로 둔다. "
     "글로 확인할 수 없는 항목(임직원 리뷰 등)은 일반적으로 알려진 사실을 조심스럽게 쓰되 '확인 필요'라고 밝히고 점수를 50 근처로 둔다. "
-    "매수·매도를 권하지 말고, 사실과 판단 근거만 쉬운 한국어로 쓴다. 사용자는 비전문가다."
+    "story 에는 회사가 하는 분야, 돈을 버는 이유, 사업별 매출 비중과 흐름, 시장이 관심을 갖는 이유, 수요가 넓은지 좁은지, 전망, "
+    "신규 사업의 매출 비중과 흐름, 최근 몇 년의 회사 흐름을 정리한다. 비중·흐름은 [최근 실적]과 발췌의 숫자로 쓰고, 없으면 '확인 필요'라고 쓴다. "
+    "매수·매도를 권하지 말고, 사실과 판단 근거만 쉬운 한국어(~요 말투)로 쓴다. 사용자는 비전문가다."
 )
 
 
@@ -68,7 +95,12 @@ def prompt(c, texts):
             "R&D 비율(매출 대비)": pct(m.get("rnd_ratio")), "PER": m.get("per"), "PEG": m.get("peg")}
     items = "\n".join(f"- {k}: [{g}] {n} — {d}" for k, g, n, d in QUAL_ITEMS)
     body = "\n\n".join(f"### {k}\n{v}" for k, v in (texts or {}).items()) or "(사업보고서 글을 받지 못함 — 알려진 사실로만, 확인 필요 표시)"
-    return f"[채점 항목]\n{items}\n\n[재무 숫자]\n{json.dumps(nums, ensure_ascii=False)}\n\n[사업보고서·10-K 발췌]\n{body}"
+    f = c.get("fin") or {}
+    yrs = f.get("years") or []
+    hist = {y: {"매출": money((f.get("rev") or [None] * 9)[i], c["mk"]), "영업이익": money((f.get("op") or [None] * 9)[i], c["mk"])}
+            for i, y in enumerate(yrs)}
+    return (f"[채점 항목]\n{items}\n\n[재무 숫자]\n{json.dumps(nums, ensure_ascii=False)}\n\n"
+            f"[최근 실적]\n{json.dumps(hist, ensure_ascii=False)}\n\n[사업보고서·10-K 발췌]\n{body}")
 
 
 def evaluate(c, texts, model="claude-opus-5-5"):
