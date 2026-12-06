@@ -593,7 +593,8 @@ def brief_audio(text):
     d.mkdir(parents=True, exist_ok=True)
     voice = __import__("os").environ.get("BRIEF_VOICE") or "ko-KR-SunHiNeural"
     try:
-        asyncio.run(edge_tts.Communicate(speak(text), voice, rate="+6%").save(str(d / "trade.mp3")))
+        from ttsnorm import paced  # 문장마다 고른 속도로 (2026-12-06)
+        asyncio.run(paced([x for x in re.split(r"\n\s*\n", text) if x.strip()] or [text], d / "trade.mp3", voice, rate="+6%"))
         return RAW_AUDIO
     except Exception as e:  # noqa: BLE001
         print("[실패] 음성", e, file=sys.stderr)
