@@ -23,7 +23,7 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r requirements.txt edge-tts anthropic
+      - run: pip install -r requirements.txt edge-tts anthropic && (sudo apt-get install -y -q ffmpeg >/dev/null || true)
       - name: 증권사 리포트 받고 브리핑 만들기
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

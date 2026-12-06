@@ -424,8 +424,10 @@ def speakable(t):
 
 
 async def tts(text, path):
-    import edge_tts
-    await edge_tts.Communicate(speak(speakable(text)), VOICE, rate="+6%").save(str(path))
+    # 문장마다 따로 읽어 고른 속도와 쉼으로 잇는다 (2026-12-06, ttsnorm.paced)
+    from ttsnorm import paced
+    paras = [x for x in re.split(r"\n\s*\n", text or "") if x.strip()] or [text]
+    await paced(paras, path, VOICE, rate="+6%", prep=lambda t: speak(speakable(t)))
 
 
 AI_FILE = D / "briefing_ai.json"  # 예약 작업(Claude Pro)이 써 둔 브리핑
