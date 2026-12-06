@@ -1,0 +1,25 @@
+name: 음성 견본 (전후 비교, 이 브랜치 전용)
+
+on:
+  push:
+    branches: [claude/project-thread-rl4ftz]
+    paths: ["samples/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install edge-tts requests && sudo apt-get install -y -q ffmpeg >/dev/null
+      - run: python samples/render.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-samples
+          path: /tmp/samples/*.mp3
