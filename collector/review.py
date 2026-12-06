@@ -250,8 +250,8 @@ def run_kr(rv, spec, cache, watch, near_ids, offline, limit):
     deep = cand[:rv["deep_max"]] + [c for c in U if c["id"] in watch and c not in cand[:rv["deep_max"]]]
     if not offline:
         pmap(lambda c: safe(lambda: kr_deep(c, rv, spec), c["name"], "공시"), deep, 2)
-    ok = [c for c in deep if not c.get("drop")]
-    F.append(("위험 공시 없음(관리종목·감사의견·횡령·최대주주 변경 등)", len([c for c in ok if c in cand])))
+    ok = [c for c in deep if not c.get("drop") or c["id"] in watch]  # 관찰 카드 회사는 위험 공시가 있어도 보여 줘요
+    F.append(("위험 공시 없음(관리종목·감사의견·횡령·최대주주 변경 등)", len([c for c in ok if c in cand and not c.get("drop")])))
     return F, ok, cand
 
 
@@ -284,7 +284,7 @@ def kr_deep(c, rv, spec):
     if (c["g"].get("loss_years") or 0) >= 3:
         cau.append(f"{c['g']['loss_years']}년 연속 영업적자")
     c["cautions"] = cau
-    c["risk"] = [dict(e, k=k) for k in ("mezz", "rights", "owner") for e in in3(k)[:2]]
+    c["risk"] = [dict(e, k=k) for k in ("warn", "delist", "audit", "crime", "owner", "mezz", "rights") for e in (ev[k] if k in ("delist", "audit", "crime") else in3(k))[:2]]
     c["signals"] = signals_kr(rows, rv["signal_months"])
     return c
 
@@ -377,8 +377,8 @@ def run_us(rv, spec, cache, watch, near_ids, offline, limit):
         for c in deep:
             c["name_kr"] = c.get("name_kr") or kname.get(c["code"].upper(), "")
         pmap(lambda c: safe(lambda: us_deep(c, rv), c["name"], "공시·시세"), deep, 4)
-    ok = [c for c in deep if not c.get("drop")]
-    F.append(("위험 공시 없음(상장 유지 미달·파산·재무 정정 등)", len([c for c in ok if c in cand])))
+    ok = [c for c in deep if not c.get("drop") or c["id"] in watch]
+    F.append(("위험 공시 없음(상장 유지 미달·파산·재무 정정 등)", len([c for c in ok if c in cand and not c.get("drop")])))
     return F, ok, cand
 
 
@@ -399,6 +399,7 @@ def us_deep(c, rv):
     if ev["control"]:
         drop.append("경영권 변경")
     c["drop"] = drop
+    c["risk"] = [dict(e, k=k) for k in ("delist", "bankrupt", "restate", "control") for e in ev[k][:2]]
     cau = list(c.get("cautions") or [])
     if (c["g"].get("loss_years") or 0) >= 3:
         cau.append(f"{c['g']['loss_years']}년 연속 영업적자")
@@ -449,6 +450,7 @@ def item_out(c, rv):
             "listed": c.get("listed"), "recent": bool(c.get("recent")), "ret1y": c.get("ret1y"),
             "summary": (c.get("summary") or "")[:600], "g": g, "fin": fin_out(c.get("f") or {}, c["mk"]),
             "signals": c.get("signals") or [], "cautions": c.get("cautions") or [], "risk": c.get("risk") or [],
+            "drop": c.get("drop") or [],
             "badges": badges(c, rv), "score": score(c), "links": links(c)}
 
 
@@ -536,7 +538,7 @@ def main():
         for label, n in F:
             print(f"  {n:>6,}곳  {label}")
         cset = {id(c) for c in cand}
-        got = sorted([c for c in ok if id(c) in cset], key=lambda c: -score(c))[:rv["show_max"]]
+        got = sorted([c for c in ok if id(c) in cset and not c.get("drop")], key=lambda c: -score(c))[:rv["show_max"]]
         items += [item_out(c, rv) for c in got]
         shown = {c["id"] for c in got}
         wl += [item_out(c, rv) for c in ok if c["id"] in watch and c["id"] not in shown]
