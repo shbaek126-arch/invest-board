@@ -15,7 +15,7 @@ on:
         default: "0"
   push:
     branches: [main]
-    paths: ["collector/discover.py", "collector/screener/**", "collector/screen_spec.yaml"]
+    paths: ["collector/discover.py", "collector/review.py", "collector/screener/**", "collector/screen_spec.yaml"]
 
 permissions:
   contents: write
@@ -44,7 +44,10 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python collector/datasync.py pull
           python -u collector/discover.py --market "${{ inputs.market || 'all' }}" --limit "${{ inputs.limit || '0' }}"
-          python collector/datasync.py push "종목 발굴 업데이트" docs/discover.json data/discover_texts.json data/discover_cache.json
+          # 🌱 투자검토 새싹 후보 (종목 발굴이 받은 재무 자료를 다시 써요). 실패해도 종목 발굴 결과는 저장
+          python -u collector/review.py --market "${{ inputs.market || 'all' }}" || echo "새싹 후보 찾기 실패"
+          R=""; [ -f docs/review.json ] && R=docs/review.json
+          python collector/datasync.py push "종목 발굴 업데이트" docs/discover.json $R data/discover_texts.json data/discover_cache.json
           # API 키로 4단계 채점을 새로 했으면 main 에도 (사람·예약 작업이 쓰는 파일)
           if ! git diff --quiet -- docs/discover_ai.json 2>/dev/null || [ -n "$(git status --porcelain docs/discover_ai.json)" ]; then
             git add docs/discover_ai.json && git commit -q -m "종목 발굴 4단계 정성 평가" && (git pull -q --rebase origin main && git push -q origin HEAD:main) || echo "정성 평가 저장 실패"
