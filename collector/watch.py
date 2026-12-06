@@ -902,7 +902,8 @@ def brief_audio(text):
     t = re.sub(r"-(\d)", r"마이너스 \1", t)
     t = re.sub(r"[()\[\]]", " ", t)
     try:
-        asyncio.run(edge_tts.Communicate(speak(t), VOICE, rate="+6%").save(str(out / "track.mp3")))
+        from ttsnorm import paced  # 문장마다 고른 속도로 (2026-12-06)
+        asyncio.run(paced([x for x in re.split(r"\n\s*\n", t) if x.strip()] or [t], out / "track.mp3", VOICE, rate="+6%"))
         return RAW_AUDIO
     except Exception as e:  # noqa: BLE001
         print("[실패] 음성", e, file=sys.stderr)
