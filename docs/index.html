@@ -448,7 +448,7 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
 .dsc .dsbar{display:block;height:6px;background:var(--rule);border-radius:3px;overflow:hidden}.dsc .dsbar i{display:block;height:100%;background:var(--teal)}
 .dsq{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px 14px}.dsq>div{border-top:1px solid var(--rule);padding-top:6px}.dsqh{display:flex;justify-content:space-between;font-size:13px;margin-bottom:3px}.dsqh b{color:var(--gold)}
 .dsq p{margin:4px 0;font-size:12.5px}.dsq blockquote{margin:3px 0;padding:2px 8px;border-left:2px solid var(--rule2);font-size:12px;color:var(--mute)}.dsg{margin:8px 0 3px;font-size:13px;color:var(--gold)}.dsg.up{color:var(--up)}.dsg.down{color:var(--down)}
-.dsins ul{margin:2px 0 4px;padding-left:18px}.dsins li{margin:2px 0;font-size:13px}.dsbiz{font-size:13px;line-height:1.6;margin:4px 0 8px}.dsck td.up{color:var(--up)}.dsck td.down{color:var(--down)}.dsck td.warn{color:var(--gold)}.dsc .perbar{display:flex;flex-wrap:wrap;gap:8px}
+.dsins ul{margin:2px 0 4px;padding-left:18px}.dsins li{margin:2px 0;font-size:13px}.dsbiz{font-size:13px;line-height:1.6;margin:4px 0 8px}.dstory{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:4px 18px}.dstory p{font-size:13px;line-height:1.6;margin:2px 0 6px}.dstory .full{grid-column:1/-1}.dspart td{font-size:13px;vertical-align:top}.dspart td.mono{white-space:nowrap}.dspart .show-s{display:none}@media(max-width:760px){.dspart .show-s{display:block}}.dsck td.up{color:var(--up)}.dsck td.down{color:var(--down)}.dsck td.warn{color:var(--gold)}.dsc .perbar{display:flex;flex-wrap:wrap;gap:8px}
 .trtags{margin-top:3px}.trd .wst tr{cursor:pointer}.trdet{border:1px solid var(--teal);border-radius:6px;padding:12px}
 .advorig{margin:0 0 6px;font-size:12px;color:var(--gold,#d9b25a);letter-spacing:.02em}
 /* 뉴스 머리: 왼쪽 제목 · 가운데 필터(분석 줄 빈칸은 새 탭 자리로 남김) · 오른쪽 위 브리핑 버튼, 오른쪽 아래 기사 수 */
@@ -1699,6 +1699,22 @@ function dsQual(c){const a=dsAI(c);const Q=(DSC&&DSC.qual_items)||[];
   const grp={};for(const q of Q)(grp[q.g]=grp[q.g]||[]).push(q);
   return `<div class="sigbox"><h3>🧭 4단계 정성 평가 <b class="mono" style="color:var(--gold)">${a.total}점</b> <small class="sm">사업보고서·10-K를 읽고 항목별 100점 만점 채점${a.t?" · "+esc(a.t.slice(0,10)):""}</small></h3>
     ${Object.entries(grp).map(([g,L])=>`<h4 class="dsg">${esc(g)}</h4><div class="dsq">${L.map(q=>{const it=(a.items||{})[q.k];if(!it)return"";return `<div><div class="dsqh"><span>${esc(q.n)}</span><b class="mono">${it.score}</b></div><span class="dsbar"><i style="width:${Math.max(0,Math.min(100,it.score))}%"></i></span><p>${esc(it.reason)}</p>${(it.evidence||[]).map(e=>`<blockquote>“${esc(e)}”</blockquote>`).join("")}</div>`}).join("")}</div>`).join("")}</div>`}
+const DTR={"늘어남":["▲ 늘어남","up"],"유지":["■ 유지","sm"],"줄어듦":["▼ 줄어듦","down"],"확인 필요":["? 확인 필요","sm"]};
+function dsParts(L){return `<table class="dt dspart"><thead><tr><th>사업</th><th class="r">매출 비중</th><th>흐름</th><th class="hide-s">설명</th></tr></thead><tbody>${L.map(x=>{const t=DTR[x.trend]||[x.trend||"",""];return `<tr><td><b>${esc(x.name)}</b><div class="show-s"><small class="sm">${esc(x.note||"")}</small></div></td><td class="r mono">${esc(x.share||"-")}</td><td class="${t[1]}" style="white-space:nowrap">${esc(t[0])}</td><td class="hide-s"><small>${esc(x.note||"")}</small></td></tr>`}).join("")}</tbody></table>`}
+function dsStory(c){const a=dsAI(c),s=a&&a.story;
+  if(!s)return `<div class="sigbox"><h3>📖 회사 이야기</h3><p class="note">아직 정리 전이에요. 매주 일요일 정성 평가 때 함께 정리해서 여기에 보여 줘요.</p></div>`;
+  const sc={"넓음":"up","보통":"","좁음":"down"}[s.demand&&s.demand.scope]||"";
+  const nb=s.new_biz||[];
+  return `<div class="sigbox"><h3>📖 회사 이야기 <small class="sm">무엇을 하고, 왜 돈을 벌고, 어디로 가는지</small></h3><div class="dstory">
+    <div><h4 class="dsg">🏭 이 회사가 하는 분야</h4><p>${esc(s.field)}</p></div>
+    <div><h4 class="dsg">💰 무엇으로 돈을 버나</h4><p>${esc(s.money)}</p></div>
+    ${(s.segments||[]).length?`<div class="full"><h4 class="dsg">사업별 매출 비중과 흐름</h4>${dsParts(s.segments)}</div>`:""}
+    <div><h4 class="dsg">👀 왜 관심을 받나</h4><p>${esc(s.why)}</p></div>
+    <div><h4 class="dsg">🎯 찾는 곳이 많은가 <span class="trtag ${sc}">${esc(s.demand?s.demand.scope:"")}</span></h4><p>${esc(s.demand?s.demand.reason:"")}</p></div>
+    <div class="full"><h4 class="dsg">🔭 앞으로의 전망</h4><p>${esc(s.outlook)}</p></div>
+    <div class="full"><h4 class="dsg">🌱 새로 하는 사업</h4>${nb.length?dsParts(nb):`<p>눈에 띄는 신규 사업은 없어요. 기존 사업을 키우는 데 집중하고 있어요.</p>`}</div>
+    <div class="full"><h4 class="dsg">📈 회사 흐름</h4><p>${esc(s.flow)}</p></div>
+  </div></div>`}
 function dsDetail(c){const m=c.metrics,a=dsAI(c),f=c.fin;const yrs=f.years||[];
   const row=(n,v,fmt)=>`<tr><td>${n}</td>${yrs.map((_,i)=>`<td class="r mono">${fmt((v||[])[i])}</td>`).join("")}</tr>`;
   const mny=v=>dMoney(v,c.mk);
@@ -1711,6 +1727,7 @@ function dsDetail(c){const m=c.metrics,a=dsAI(c),f=c.fin;const yrs=f.years||[];
     ${a&&a.business?`<p class="dsbiz">${esc(a.business)}</p>`:c.summary?`<p class="dsbiz">${esc(c.summary)}</p>`:""}
     ${(c.tags||[]).length?`<div class="trtags">${c.tags.map(t=>`<span class="trtag up">★ ${esc(t)}</span>`).join("")}</div>`:""}
     ${kp}
+    ${dsStory(c)}
     <div class="dsins"><div class="sigbox trins"><h3>💡 인사이트</h3>
       ${(ins.good||[]).length?`<h4 class="dsg up">강점 (숫자로 확인)</h4><ul>${ins.good.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
       ${a&&(a.strengths||[]).length?`<h4 class="dsg up">강점 (사업 내용)</h4><ul>${a.strengths.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
