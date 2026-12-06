@@ -245,52 +245,14 @@ def speakable(t):
     return re.sub(r"[()\[\]{}]", " ", t)
 
 
-GAP_AFTER_INTRO, GAP_BETWEEN = 0.7, 0.45  # 소식 사이 쉼(초). 한 번에 읽으면 숨 쉴 틈 없이 이어 붙어 들린다 (2026-12-06)
-
-
-def _silence(path, sec):
-    import subprocess
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-t", str(sec), "-i",
-                    "anullsrc=r=24000:cl=mono", "-b:a", "48k", str(path)], check=True)
+GAP_AFTER_INTRO, GAP_BETWEEN = 0.7, 0.55  # 소식 사이 쉼(초) (2026-12-06)
 
 
 async def tts_lines(lines, path, sem):
-    """문장(소식)마다 따로 읽고 사이에 짧은 쉼을 넣어 한 파일로 잇는다. ffmpeg 가 없으면 한 번에 읽는다."""
-    import edge_tts
-    import shutil
-    import subprocess
-    import tempfile
-
-    async def say(text, p):
-        async with sem:
-            for i in range(3):
-                try:
-                    await edge_tts.Communicate(speak(speakable(text)), VOICE, rate="+6%").save(str(p))
-                    return
-                except Exception as e:  # 잠깐 끊기면 다시
-                    print("tts retry", p.name, e)
-                    await asyncio.sleep(3)
-            raise RuntimeError("tts failed")
-
-    if not shutil.which("ffmpeg") or len(lines) < 2:
-        await say(" ".join(lines), path)
-        return
-    with tempfile.TemporaryDirectory() as td:
-        td = Path(td)
-        parts = [td / f"{i}.mp3" for i in range(len(lines))]
-        await asyncio.gather(*(say(t, p) for t, p in zip(lines, parts)))
-        g1, g2 = td / "g1.mp3", td / "g2.mp3"
-        _silence(g1, GAP_AFTER_INTRO)
-        _silence(g2, GAP_BETWEEN)
-        seq = []
-        for i, p in enumerate(parts):
-            seq.append(p)
-            if i < len(parts) - 1:
-                seq.append(g1 if i == 0 else g2)
-        lst = td / "list.txt"
-        lst.write_text("".join(f"file '{p}'\n" for p in seq))
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst),
-                        "-ar", "24000", "-ac", "1", "-b:a", "48k", str(path)], check=True)
+    """소식(줄)마다, 그 안에서는 문장마다 따로 읽어 고른 속도로 잇는다 (ttsnorm.paced)."""
+    from ttsnorm import paced
+    gaps = [GAP_AFTER_INTRO] + [GAP_BETWEEN] * len(lines)
+    await paced(lines, path, VOICE, rate="+6%", para_gaps=gaps, sem=sem, prep=lambda t: speak(speakable(t)))
 
 
 async def tts_all(jobs):
