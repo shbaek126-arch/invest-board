@@ -631,7 +631,7 @@ const CYC={advisor:"비서 노트는 매일 오후 5시 47분(한국 시간)에 
 function cycLine(){const c=CYC[cat],t=c==null?NEWS_CYC:typeof c==="string"?c:(c[msub]||"");return t?`<b>🔄 업데이트 주기</b>${t}`:""}
 const CATS=[["all","전체","투자"],["breaking","⚡ 속보","투자"],["국내주식","국내주식","투자"],["미국주식","미국주식","투자"],["가상자산","가상자산","투자"],["watch","★ 관심종목","투자"],
   ["gen","일반 전체","일반"],["경제","경제","일반"],["부동산","부동산","일반"],["정치","정치","일반"],["사회","사회","일반"],["국제","국제","일반"],["IT·과학","IT·과학","일반"],["문화·생활","문화·생활","일반"],["every","투자+일반 모두","일반"],
-  ["advisor","🧑‍💼 보이토스 비서 브리핑","분석"],["insight","📊 인사이트","분석"],["gauge","📐 투자지표","분석"],["industry","🏭 산업 흐름","분석"],["trade","🚢 수출입 동향","분석"],["money","🏦 기관·수급","분석"],["theme","🧩 국내 테마","분석"],["track","🔭 종목 감시","분석"],["discover","🔎 종목 발굴","분석"],["review","🌱 투자검토","분석"],["xrp","💠 XRP 추적","분석"]];
+  ["advisor","🧑‍💼 보이토스 비서 브리핑","분석"],["insight","📊 보이토스 인사이트","분석"],["gauge","📐 투자지표","분석"],["industry","🏭 산업 흐름","분석"],["trade","🚢 수출입 동향","분석"],["money","🏦 기관·수급","분석"],["theme","🧩 국내 테마","분석"],["track","🔭 종목 감시","분석"],["discover","🔎 종목 발굴","분석"],["review","🌱 투자검토","분석"],["xrp","💠 XRP 추적","분석"]];
 /* 내 분야: 기사 제목·요약의 낱말로 분야를 나눠요. 보이는 분야는 사용자가 ✎ 분야 편집에서 최대 10개 골라요. */
 const TOPICS=[["반도체","반도체|HBM|D램|DRAM|낸드|NAND|파운드리|하이닉스|삼성전자|엔비디아|TSMC|마이크론|웨이퍼|칩 "],
   ["AI","\\bAI\\b|인공지능|챗GPT|ChatGPT|오픈AI|OpenAI|생성형|데이터센터|LLM"],
@@ -1241,7 +1241,7 @@ function catItems(){return items.filter(it=>cat==="watch"?watchHits(it).length>0
 async function briefText(){if(cat==="advisor"){if(!nowOk())await loadNow();if(nowOk())return nowText()}const nb=nbOf();if(nb)return newsText(nb);const b=cat==="advisor"?advB():ANA.includes(cat)&&BRF&&(BRF.tabs||{})[cat];const lines=speakLines();const sp=ttsSpans(lines);
   const title=b?b.title:ANA.includes(cat)?"브리핑":"뉴스 브리핑";const sub=b?`${b.date||""} ${b.time||""} · ${b.ai?"AI 분석":"수치 요약"}`:ANA.includes(cat)?"지금 화면 수치로 만든 브리핑":"지금 목록의 최신 기사 제목";
   let m=$("brmodal");if(!m){m=document.createElement("div");m.id="brmodal";m.className="brmodal";document.body.appendChild(m)}
-  m.innerHTML=`<div class="brbox" role="dialog" aria-modal="true" aria-label="브리핑 내용"><div class="brmh"><div><small>🧭 ${esc({advisor:"보이토스 브리핑",insight:"인사이트",industry:"산업 흐름",money:"기관·수급",theme:"국내 테마",xrp:"XRP 추적",trade:"수출입 동향"}[cat]||"")} 브리핑 · ${esc(sub)}</small><h3>${esc(title)}</h3></div><button class="brx" data-brclose type="button" aria-label="닫기">✕</button></div>
+  m.innerHTML=`<div class="brbox" role="dialog" aria-modal="true" aria-label="브리핑 내용"><div class="brmh"><div><small>🧭 ${esc({advisor:"보이토스 브리핑",insight:"보이토스 인사이트",industry:"산업 흐름",money:"기관·수급",theme:"국내 테마",xrp:"XRP 추적",trade:"수출입 동향"}[cat]||"")} 브리핑 · ${esc(sub)}</small><h3>${esc(title)}</h3></div><button class="brx" data-brclose type="button" aria-label="닫기">✕</button></div>
     <div class="brmb">${sp.reduce((g,l,i)=>(i%3?g[g.length-1].push(l):g.push([l]),g),[]).map(g=>`<p>${g.join(" ")}</p>`).join("")}</div>
     <div class="brmf"><button class="brfin brvm" data-devvoice type="button" title="선희 음성(서버에서 만든 mp3)과 이 기기에 깔린 음성 중 고르기">${store.get("devvoice",false)?"🗣 이 기기 음성":"🎙 선희 음성"}</button><button class="brfin" data-brief type="button">${brMine()?"⏹ 멈춤":"🔊 브리핑 듣기"}</button><button class="brfin" data-brclose type="button">닫기</button></div></div>`;
   m.hidden=false;document.body.style.overflow="hidden"}
