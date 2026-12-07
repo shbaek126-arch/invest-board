@@ -135,13 +135,15 @@ TAB_SOURCES = {
     "theme": ["테마", "테마수익률", "종목수급", "리포트"],
     "xrp": ["XRP", "코인시장", "지표", "보유감시"],
     "trade": ["수출입", "리포트", "지표"],
+    "crypto": ["코인시장", "XRP", "지표"],
     "advisor": ["종합분석", "보유감시", "지표", "수급", "코인시장"],
 }
 
 # 투자지표 중 탭마다 실제로 쓰는 지표(이 밖의 지표 문제는 그 탭 점검에 넣지 않음). 없으면 전부
 IND_OF = {"industry": {"export", "semi", "sox", "wti", "usdkrw"}, "trade": {"export", "semi", "usdkrw", "sox"},
           "money": {"usdkrw", "foreign", "deposit", "credit", "kr10y", "us10y", "dollar", "vix"},
-          "xrp": {"btc", "kimp", "fng", "dom", "stable", "funding", "fedbs"}}
+          "xrp": {"btc", "kimp", "fng", "dom", "stable", "funding", "fedbs"},
+          "crypto": {"btc", "kimp", "fng", "dom", "stable", "funding", "fedbs", "dollar", "us10y", "vix"}}
 
 # 탭 자료 묶음의 칸 이름 → 출처 (dump 할 때 '칸별 출처'로 같이 내보냄)
 SECTION_SOURCES = {
@@ -159,6 +161,9 @@ SECTION_SOURCES = {
               "분야별 외국인·기관 순매수(억원)": ["종목수급"]},
     "xrp": {"현재": ["XRP"], "기간별": ["XRP"], "최근 기사(시세 전망 제외)": ["XRP"], "가상자산 시장(가상자산 동향 탭)": ["코인시장"],
             "코인 지표": ["지표"], "XRP 추세(종목 감시 탭)": ["보유감시"]},
+    "crypto": {"자동 요약·신호": ["코인시장"], "핵심 4코인": ["코인시장"], "시장": ["코인시장"], "기간별": ["코인시장"], "ETF": ["코인시장", "XRP"],
+               "파생·옵션": ["코인시장"], "비트코인 네트워크": ["코인시장"], "돈의 흐름": ["코인시장"], "보유처(비트코인)": ["코인시장"], "국내": ["코인시장"],
+               "갈래별 최근 기사": ["코인시장"]},
     "trade": {"월별(최근 25개월)": ["수출입"], "품목": ["수출입"], "지역": ["수출입"], "규칙으로 뽑은 해석": ["수출입"],
               "증권사 경제·시황 리포트": ["리포트"], "수출 관련 지표": ["지표"]},
 }
@@ -529,7 +534,7 @@ def check_advisor(folder, path, write=False):
         return 0
     n = notes[0]
     pool = []
-    for tab in ("insight", "industry", "money", "theme", "xrp", "trade"):
+    for tab in ("insight", "industry", "money", "theme", "xrp", "trade", "crypto"):
         pool += bundle_pool(folder, tab)[0]
     for f in ("hangyeol.json", "watch.json", "indicators.json", "briefing_history.json", "advisor.json"):
         d = load(f)

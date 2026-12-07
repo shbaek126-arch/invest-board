@@ -29,7 +29,7 @@ NOW = datetime.now(KST)
 TODAY = NOW.strftime("%Y-%m-%d")
 PERIODS = [("오늘", 1), ("1주", 7), ("1개월", 30), ("3개월", 90), ("6개월", 180), ("1년", 365)]
 TD = {"1주": 5, "1개월": 20, "3개월": 60, "6개월": 120, "1년": 250}  # 거래일
-TABS = {"insight": "인사이트", "industry": "산업 흐름", "money": "기관·수급", "theme": "국내 테마", "xrp": "XRP 추적", "trade": "수출입 동향"}
+TABS = {"insight": "인사이트", "industry": "산업 흐름", "money": "기관·수급", "theme": "국내 테마", "xrp": "XRP 추적", "trade": "수출입 동향", "crypto": "가상자산 동향"}
 MARKETS = ["국내주식", "미국주식", "가상자산"]  # 인사이트 탭의 시장 구분 (화면에서는 미국주식을 해외주식으로 보여 줌)
 MODEL = os.environ.get("BRIEF_MODEL", "claude-haiku-5-5")
 VOICE = os.environ.get("BRIEF_VOICE", "ko-KR-SunHiNeural")
@@ -362,7 +362,88 @@ def trade_bundle():
             "수출 관련 지표": ind_cards(ids={"export", "semi", "usdkrw", "sox"})}
 
 
-BUNDLES = {"insight": insight_bundle, "industry": industry_bundle, "money": money_bundle, "theme": theme_bundle, "xrp": xrp_bundle, "trade": trade_bundle}
+def crypto_bundle():
+    """🪙 가상자산 동향 탭: crypto.json 의 시장·ETF·파생·온체인·국내·기사 갈래를 기간별로"""
+    C = load("crypto.json", {}) or {}
+    Dd = C.get("days") or {}
+    ds = sorted(Dd)
+
+    def at(n, k):
+        f = day(n)
+        v = [Dd[d][k] for d in ds if d <= f and Dd[d].get(k) is not None]
+        return v[-1] if v else None
+
+    def last(k):
+        v = [Dd[d][k] for d in ds if Dd[d].get(k) is not None]
+        return v[-1] if v else None
+
+    def ser_ago(ser, n):
+        f = day(n)
+        v = [r[1] for r in ser or [] if r[0] <= f]
+        return v[-1] if v else None
+    N = C.get("news") or []
+    per = {}
+    for p, n in PERIODS[:3]:
+        f = (datetime.now(timezone.utc) - timedelta(days=n)).isoformat()
+        g = (datetime.now(timezone.utc) - timedelta(days=2 * n)).isoformat()
+        cur = [x for x in N if x["time"] >= f]
+        prv = [x for x in N if g <= x["time"] < f]
+        cnt = lambda L, fld: dict(Counter(t for x in L for t in x.get(fld, [])).most_common(8))  # noqa: E731
+        st = C.get("stable") or []
+        per[p] = {"시가총액 변화%(보드 기록)": r1((last("mcap") / at(n, "mcap") - 1) * 100) if at(n, "mcap") and last("mcap") else None,
+                  "비트코인 도미넌스 (그때→지금)": [at(n, "dom"), last("dom")],
+                  "김치 프리미엄% (그때→지금)": [at(n, "kimp"), last("kimp")],
+                  "스테이블코인 공급 변화(억 달러)": round((st[-1][1] - ser_ago(st, n)) * 10) if st and ser_ago(st, n) else None,
+                  "공포·탐욕 (그때→지금)": [ser_ago([[r[0], r[1]] for r in C.get("fng") or []], n), (C.get("fng") or [[0, None]])[-1][1]],
+                  "기사 수 (이번, 앞 기간)": [len(cur), len(prv)], "기사 갈래": cnt(cur, "k"), "앞 기간 기사 갈래": cnt(prv, "k"),
+                  "법안": cnt(cur, "law"), "규제 나라": cnt(cur, "nat"), "운영사": cnt(cur, "ops"), "코인별 기사": cnt(cur, "coin")}
+    E = {}
+    for k, e in (C.get("etf") or {}).items():
+        R = [r for r in e.get("rows") or [] if r[1] is not None]
+        if not R:
+            continue
+        fs = {}
+        for r in R[-20:]:
+            for f2, v in (r[2] or {}).items():
+                fs[f2] = round(fs.get(f2, 0) + v, 1)
+        E[k] = {"출처": e.get("src"), "단위": "백만 달러", "마지막 거래일": R[-1][0], "하루": R[-1][1],
+                "5거래일": round(sum(r[1] for r in R[-5:]), 1), "20거래일": round(sum(r[1] for r in R[-20:]), 1), "60거래일": round(sum(r[1] for r in R[-60:]), 1),
+                "펀드별 20거래일": fs, "펀드별 누적(출시부터)": e.get("cum"), "XRP 펀드 보유": e.get("hold")}
+    pick = lambda kind, n=12: [f"{x['time'][5:16].replace('T', ' ')} {x['title']} [{','.join(x.get('coin', []) + x.get('law', []) + x.get('nat', []) + x.get('ops', []))}]"  # noqa: E731
+                                for x in N if kind in x["k"]][:n]
+    net = C.get("net") or {}
+    hs = net.get("hash") or []
+    return {"설명": "단위: ETF 백만 달러, 스테이블코인·DEX 억 달러, 펀딩비 연 환산 %. 날마다 쌓은 기록(시가총액·도미넌스·김프·코인베이스 프리미엄)은 "
+                    + (ds[0] if ds else "최근") + "부터라 1개월 넘는 비교는 아직 못 함. 기사 갈래는 제목 낱말 규칙으로 나눈 것.",
+            "자동 요약·신호": {"요약": (C.get("summary") or {}).get("lines"), "신호": (C.get("summary") or {}).get("signals"),
+                          "종합": (C.get("summary") or {}).get("level")},
+            "핵심 4코인": core_coins(),
+            "시장": {"전체": C.get("global"), "분야별 24시간(강한·약한·큰 분야)": C.get("sectors"),
+                   "상위 코인": [{k: c.get(k) for k in ("s", "p", "h1", "d1", "d7", "d30", "ath", "mc")} for c in (C.get("coins") or [])[:15]],
+                   "많이 찾는 코인": C.get("trending")},
+            "기간별": per,
+            "ETF": E,
+            "파생·옵션": {"선물(OKX)": {k: {x: v.get(x) for x in ("fund", "fund_y", "oi")} | {"롱숏 최근": (v.get("ls") or [[None, None]])[-1]}
+                                      for k, v in (C.get("deriv") or {}).items()},
+                       "옵션 변동성 DVOL (최근, 30일 전)": {k: [v[-1][1] if v else None, ser_ago(v, 30)] for k, v in (C.get("dvol") or {}).items()},
+                       "코인베이스 프리미엄%": (C.get("cbp") or {}).get("pct")},
+            "비트코인 네트워크": {"해시레이트 EH/s (지금, 30일 전)": [hs[-1][1] if hs else None, ser_ago(hs, 30)], "난이도 조정": net.get("adj"),
+                           "수수료": net.get("fee"), "대기 거래": net.get("mempool")},
+            "돈의 흐름": {"스테이블코인 종류별(억 달러, 7일·30일 증감)": C.get("stables"), "DEX": {k: v for k, v in ((C.get("defi") or {}).get("dex") or {}).items() if k != "ser"},
+                      "체인별 예치금(억 달러)": (C.get("defi") or {}).get("chains")},
+            "보유처(비트코인)": {"갈래": (C.get("bitbo") or {}).get("cats"), "나라": (C.get("bitbo") or {}).get("govs"),
+                          "상장사(CoinGecko)": {k: {"합계": v.get("total"), "상위": [(c.get("n"), c.get("h")) for c in (v.get("top") or [])[:6]]}
+                                             for k, v in (C.get("treasury") or {}).items()}},
+            "국내": {"김치 프리미엄": C.get("kimchi"), "업비트 24시간 거래대금(억원)": (C.get("kr") or {}).get("total"),
+                   "빗썸 24시간 거래대금(억원)": (C.get("bithumb") or {}).get("total"),
+                   "업비트 거래대금 상위": (C.get("kr") or {}).get("top", [])[:8], "투자 유의 종목": (C.get("kr") or {}).get("warn"),
+                   "최근 유의 지정·해제": (C.get("kr") or {}).get("events", [])[:15]},
+            "갈래별 최근 기사": {k: pick(k) for k in ("법안·규제", "ETF", "운영사 동향", "기관·기업", "스테이블코인", "해킹·사고", "상장·상장폐지", "업그레이드·일정", "거시")},
+            "수집 실패": C.get("errors")}
+
+
+BUNDLES = {"insight": insight_bundle, "industry": industry_bundle, "money": money_bundle, "theme": theme_bundle, "xrp": xrp_bundle, "trade": trade_bundle,
+           "crypto": crypto_bundle}
 
 FOCUS = {
     "insight": "국내주식·미국주식·가상자산 시장 전체의 분위기와 흐름. 뉴스 분위기, 언급 종목 변화, 지수 흐름, 증권사 시황·전략 리포트를 엮어서 지금 시장이 어떤 국면인지.",
@@ -370,6 +451,7 @@ FOCUS = {
     "money": "돈의 흐름. 외국인·기관·연기금·개인 수급의 기간별 방향과 연속성, 증시 대기자금(예탁금)과 빚투(신용융자), 외국인·기관이 사고파는 종목, 세계 큰손(13F)의 포지션 변화.",
     "theme": "국내 테마 흐름. 기간별로 주도 테마가 어떻게 바뀌는지, 지수보다 강한 테마, 오른 종목 비율로 본 폭넓은 상승인지 일부 종목만인지, 새로 뜨는 테마와 식는 테마, 증권사 리포트가 받쳐주는지.",
     "trade": "수출입 흐름. 월별 수출·수입·무역수지의 방향과 속도, 한 품목(반도체 등)에 쏠린 정도와 그 품목을 뺀 나머지 수출, 뜨는·식는·살아나는 품목이 주식시장의 어느 업종과 이어지는지, 나라·지역별 변화, 다음 발표에서 확인할 점. 월 자료라 periods 의 오늘·1주는 '최근 발표 달' 기준으로 쓰고, 1주는 자료가 없다고 써도 돼.",
+    "crypto": "가상자산 시장 전체 흐름. 비트코인·이더리움·XRP·솔라나(핵심 4코인)를 빠짐없이 하나씩, 그리고 시장 전체 돈의 흐름(현물 ETF·스테이블코인·선물 펀딩비·코인베이스·김치 프리미엄), 분야별 흐름, 운영사(거래소·발행사·보유 기업) 동향, 법안·규제(한국·미국 등), 이벤트(상장·해킹·업그레이드). 가격과 실제 돈의 흐름이 같은 방향인지, 기사(관심)만 많은지 구분.",
     "xrp": "XRP 흐름. 온체인(거래소 보유량, 리플 지갑), 현물 ETF 자금, 가격·거래량 지표, 나라·금융권 도입 기사를 엮어 매집인지 분산인지, 실제 도입이 진행되는지 기대만 있는지.",
 }
 
@@ -507,6 +589,14 @@ def simple(tab, b):
     elif tab == "xrp":
         for p, v in b.get("기간별", {}).items():
             periods.append({"period": p, "text": f"가격 {pct(v['가격 변화%'])}, 거래소 보유량 {qty(v['거래소 보유 변화(XRP)'])} XRP, ETF 순유입 {qty(v['ETF 순유입(달러)'])} 달러, 기사 {v['기사 수']}건."})
+    elif tab == "crypto":
+        lines += [x for x in (b.get("자동 요약·신호") or {}).get("요약") or []][:8]
+        for p, v in (b.get("기간별") or {}).items():
+            mc, st = v.get('시가총액 변화%(보드 기록)'), v.get('스테이블코인 공급 변화(억 달러)')
+            bits = ([f"보드 기록 시가총액 {pct(mc)}"] if mc is not None else []) + \
+                   ([f"스테이블코인 공급 {st:+,.1f}억 달러" if abs(st) < 10 else f"스테이블코인 공급 {st:+,.0f}억 달러"] if isinstance(st, (int, float)) else []) + \
+                   [f"기사 {v['기사 수 (이번, 앞 기간)'][0]}건"]
+            periods.append({"period": p, "text": ", ".join(bits) + "."})
     elif tab == "insight":
         for k, v in (b.get("오늘(최근 6시간)") or {}).items():
             lines.append(f"{k} 뉴스 {v['최근6시간 기사']}건, 긍정 {v['긍정']} 부정 {v['부정']}. 많이 언급된 건 {', '.join(x.rsplit(' ', 1)[0] for x in v['많이 언급'][:3])}.")
@@ -573,6 +663,9 @@ EXTRA = """[탭별로 더 쓸 것]
   각각 point(한 줄 핵심), insight(많이 언급된 종목·헤드라인·지수 움직임을 엮어 왜 이런 흐름인지 2~4문장), watch(지켜볼 것 1~3개, 문자열), risks(조심할 점 0~2개, 문자열).
   화면에서 각 시장 카드의 '많이 언급된 종목' 바로 아래에 '보이토스 인사이트'으로 보여 줘.
 - insight 의 markets.가상자산 은 '가상자산 핵심 4코인' 자료로 비트코인·이더리움·XRP·솔라나를 빠짐없이 하나씩 짚어 줘(가격 흐름, ETF·선물·김프 중 눈에 띄는 것, 주요 기사).
+- crypto 탭(가상자산 동향, crypto.json)도 기본 schema.json 형식으로 써서 tabs.crypto 에 넣어. summary 와 periods 에서 비트코인·이더리움·XRP·솔라나를 빠짐없이 하나씩 짚고,
+  watch 는 돈의 흐름(ETF·스테이블코인·펀딩비 등)이 받쳐 주는 코인·분야, early 는 기사·관심만 앞선 곳, risks 에는 법안·해킹·선물 쏠림 같은 위험을 써.
+  기사 갈래 숫자는 제목 낱말로 센 것이라 '기사 수'로만 말하고, 기록이 짧은 3개월·6개월·1년 periods 는 쓰지 마.
 - trade 탭(수출입 동향, trade.json)도 기본 schema.json 형식으로 써서 tabs.trade 에 넣어. 월 자료라 periods 의 '오늘'은 최근 발표 달 이야기로 쓰고,
   watch 에는 수출 숫자가 받쳐 주는 업종, early 에는 수출이 막 늘기 시작해 아직 확인이 더 필요한 품목을 써."""
 
