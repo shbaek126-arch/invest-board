@@ -867,7 +867,7 @@ function failPop(keep){let el=$("failpop");if(!el){el=document.createElement("di
   const t=x=>x?new Date(x).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}):"기록 없음";
   const bad=SRC.filter(x=>!x.ok).sort((a,b)=>(b.fails||0)-(a.fails||0));
   el.innerHTML=`<div class="fph"><b>수집 상태</b> <small>전체 ${SRC.length}곳 · 정상 ${SRC.length-bad.length}곳</small><button type="button" data-failclose>✕</button></div>
-   ${bad.length?`<table><thead><tr><th>언론사·채널</th><th>연속 실패</th><th>마지막 성공</th></tr></thead><tbody>${bad.map(x=>`<tr class="${(x.fails||0)>=3?"long":""}"><td>${esc(x.source)}<small>${esc(failWhy(x.error))}</small></td><td>${x.fails||1}번</td><td>${t(x.okAt)}</td></tr>`).join("")}</tbody></table>
+   ${bad.length?`<table><thead><tr><th>언론사·채널</th><th>연속 실패</th><th>마지막 성공</th></tr></thead><tbody>${bad.map(x=>`<tr class="${(x.fails||0)>=3?"long":""}"><td>${esc(x.source)}<small>${esc(failWhy(x.error))}${x.retryAt&&new Date(x.retryAt)>new Date()?` · ${t(x.retryAt)}쯤 다시 받아요`:""}</small></td><td>${x.fails||1}번</td><td>${t(x.okAt)}</td></tr>`).join("")}</tbody></table>
    <p class="note">빨간 줄은 30분 넘게 못 받은 곳이에요. 나머지는 잠깐 막힌 거라 다음 수집 때 다시 받아요. 이미 받은 기사는 그대로 남아 있어요.</p>`:'<p class="note">지금 실패한 곳이 없어요.</p>'}`;
   const r=$("stat").getBoundingClientRect();el.style.top=(r.bottom+6)+"px";el.style.right=Math.max(8,innerWidth-r.right)+"px";el.hidden=false}
 const failWhy=e=>!e?"":/429/.test(e)?"너무 자주 불러 잠깐 막힘":/403/.test(e)?"사이트가 접속을 막음":/404/.test(e)?"주소가 바뀜":/timed?\s?out|Timeout/i.test(e)?"응답이 늦음":"연결 오류";

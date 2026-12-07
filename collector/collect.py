@@ -161,6 +161,20 @@ def classify(item, default):
     return default
 
 
+SLOW_HOSTS = ("coindesk.com",)   # 자주 부르면 막는 해외 사이트: 30분에 한 번만
+
+
+def cool_down(fails, resp):
+    """429로 막혔을 때 쉬는 시간: 30분 → 1시간 → 2시간 (최대 2시간). 사이트가 기다릴 시간을 알려 주면 그만큼."""
+    wait = 30 * 2 ** (min(fails, 3) - 1)
+    try:
+        ra = int(resp.headers.get("Retry-After", ""))
+        wait = max(wait, min(ra // 60 + 1, 120))
+    except (TypeError, ValueError):
+        pass
+    return timedelta(minutes=wait)
+
+
 def main():
     old = {}
     prev = {}  # 지난 실행의 언론사별 상태 (마지막 성공 시각·연속 실패 횟수)
@@ -192,8 +206,19 @@ def main():
         # 구글 뉴스는 짧은 시간에 많이 부르면 429(너무 많은 요청)로 막는다.
         # 그래서 구글 뉴스 경유 언론사는 30분에 한 번 정도만 받고, 사이사이 쉬었다가 부른다.
         # 언론사마다 세 묶음 중 하나에 넣어, 10분마다 한 묶음씩 돌아가며 받는다 (마지막 성공이 35분 넘으면 바로 받음)
+        # 해외 코인 매체(CoinDesk)도 GitHub 서버에서 자주 부르면 429로 막아서 같은 30분 간격으로 받는다.
+        slow = g or any(h in url for h in SLOW_HOSTS)
+        # 429(너무 자주 부름)로 막힌 곳은 막힘이 풀릴 때까지 쉬었다가 다시 부른다.
+        # 막혀 있는데 10분마다 또 부르면 막힘이 계속 연장돼서 아예 못 받게 된다.
+        if not p.get("ok", True) and p.get("retryAt"):
+            try:
+                if datetime.fromisoformat(p["retryAt"]) > now0:
+                    status.append({**p, "skip": True})
+                    continue
+            except Exception:
+                pass
         turn = (now0.hour * 6 + now0.minute // 10) % 3 == int(hashlib.md5(name.encode()).hexdigest(), 16) % 3
-        if g and p.get("okAt") and not turn:
+        if slow and p.get("okAt") and not turn:
             try:
                 if datetime.fromisoformat(p["okAt"]) > now0 - timedelta(minutes=35):
                     status.append({"source": name, "ok": True, "count": p.get("count", 0), "okAt": p["okAt"], "skip": True})
@@ -201,7 +226,7 @@ def main():
             except Exception:
                 pass
         try:
-            if g:
+            if slow:
                 time.sleep(1.5)
             try:
                 items = rss(url, name, market)
@@ -216,8 +241,12 @@ def main():
                 it["base"] = market
                 old[it["id"]] = it
         except Exception as e:
-            status.append({"source": name, "ok": False, "error": str(e)[:200], "okAt": p.get("okAt"),
-                           "fails": (p.get("fails", 0) if not p.get("ok", True) else 0) + 1})
+            fails = (p.get("fails", 0) if not p.get("ok", True) else 0) + 1
+            st = {"source": name, "ok": False, "error": str(e)[:200], "okAt": p.get("okAt"), "fails": fails}
+            resp = getattr(e, "response", None)
+            if resp is not None and resp.status_code == 429:
+                st["retryAt"] = (now0 + cool_down(fails, resp)).isoformat(timespec="seconds")
+            status.append(st)
 
     for it in old.values():  # 예전 기사도 같은 기준으로 다시 분류
         it["market"] = classify(it, it.get("base", it["market"]))
