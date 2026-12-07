@@ -329,6 +329,10 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
 .brpt{margin:0 0 10px;line-height:1.6;padding:8px 10px;background:rgba(127,127,127,.06)}
 .brgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}.brgrid h4{margin:4px 0;font-size:13px}.brgrid h4 small{font-weight:400;color:var(--mute);font-size:12px}
 .brl{margin:0;padding-left:18px;line-height:1.55}.brl li{margin:2px 0}
+.brbs{color:var(--mute);font-size:11.5px;white-space:nowrap}
+.brfact{margin:10px 0 2px;border-top:1px solid var(--rule);padding-top:6px;font-size:13px}.brfact summary{cursor:pointer;color:var(--gold);font-weight:700}.brfact summary small{color:var(--mute);font-weight:400;margin-left:6px}
+.brfact h5{margin:8px 0 3px;font-size:12.5px;color:var(--ink)}.brfact p{margin:6px 0;line-height:1.55}.brfact .dn{color:var(--up)}
+.brsrc{border-collapse:collapse;width:100%;font-size:12px}.brsrc th,.brsrc td{border-bottom:1px solid var(--rule);padding:3px 6px;text-align:left;vertical-align:top}.brsrc th{color:var(--mute);font-weight:500}
 .brhist summary{cursor:pointer;font-size:13px;margin-top:8px}.brhist ul{list-style:none;padding:0}.brhist li{margin:6px 0}.brhist p{margin:2px 0 0;font-size:13px;color:var(--mute)}
 @media (max-width:700px){.brgrid{grid-template-columns:1fr}}
 .brbtns{display:inline-flex;flex-direction:column;gap:4px;align-items:stretch}.perbar .brbtns,.brhd .brbtns{margin-left:auto}.perbar .brbtns .brfin,.brhd .brbtns .brfin{margin-left:0}
@@ -1001,7 +1005,7 @@ function mktSayP(P,A,B,s1,s0,avg,pavg,tops,pr,hasPrev){const o=[];
       if(jump.length)o.push(`${jump.map(x=>`${x[0]}(▲${x[1]})`).join(", ")}는 순위가 크게 올랐어요.`)}}
   return o}
 /* 근거 설명: 위 문장(규칙)과 보이토스 해석이 각각 무엇을 보고 쓴 것인지 */
-const AI_SRC="보이토스가 따로 취재하거나 다른 곳에서 사실을 다시 확인한 것은 아니에요. 인베스트 보드에 모인 자료, 곧 뉴스 제목과 건수·긍정·부정 수, 지수 기간 수익률, 증권사 리포트 제목만 읽고 흐름을 엮었어요. 자료에 없는 숫자는 쓰지 않게 했어요. 기사 속 내용(예: 금액·비율)은 기사 제목에서 온 것이라, 중요하면 기사 원문으로 한 번 더 확인하세요.";
+const AI_SRC="인베스트 보드에 모인 자료(뉴스 제목과 건수·긍정·부정 수, 지수·테마 수익률, 수급, 투자지표, 가상자산 동향, 증권사 리포트 제목)를 읽고 흐름을 엮었어요. 쓰기 전에 자료가 늦거나 빠진 곳을 점검하고, 쓴 뒤에는 문장 속 숫자를 자료와 하나씩 자동 대조해요. 보드에 없어 따로 확인한 사실은 출처를 남겨요. 결과는 위 흐름 브리핑의 '🧾 근거와 자료 점검'에서 볼 수 있어요. 기사 속 금액·비율은 기사의 주장이라, 중요하면 원문으로 한 번 더 확인하세요.";
 function minsBox(k,say,src){const b=BRF&&(BRF.tabs||{}).insight;const m=b&&b.ai&&b.markets&&b.markets[k];
   const ai=m?`<div class="ai"><b>🧭 보이토스 인사이트</b> ${m.point?`<b>${esc(m.point)}</b>`:""}<br>${esc(m.insight||"")}${m.watch&&m.watch.length?`<br>👀 ${m.watch.map(esc).join(" · ")}`:""}${m.risks&&m.risks.length?`<br>⚠ ${m.risks.map(esc).join(" · ")}`:""}<small>${esc(b.date||"")} ${esc(b.time||"")} 흐름 브리핑에서</small><p class="insrc"><b>📎 근거</b>${AI_SRC}</p></div>`:"";
   if(!say.length&&!ai)return"";
@@ -1072,7 +1076,7 @@ const VERD={"맞음":"up","빗나감":"down","엇갈림":"","진행 중":""};
 function renderAdvisor(){const box=$("adv");
   if(!ADV){box.innerHTML='<p class="note">보이토스 브리핑를 불러오는 중이에요.</p>';loadAdv();return}
   const ns=ADV.notes||[];if(!ns.length){box.innerHTML='<p class="note">아직 보이토스 브리핑가 없어요. 매일 장 마감 뒤에 써 둘게요.</p>';return}
-  const n=ns[advIdx]||ns[0];const ul=a=>a&&a.length?`<ul class="brl">${a.map(x=>typeof x==="string"?`<li>${esc(x)}</li>`:`<li><b>${esc(x.name||x.title||"")}</b> ${esc(x.why||"")}${x.check?`<br><small>확인 방법: ${esc(x.check)}</small>`:""}</li>`).join("")}</ul>`:'<p class="note">없음</p>';
+  const n=ns[advIdx]||ns[0];const ul=a=>a&&a.length?`<ul class="brl">${a.map(x=>typeof x==="string"?`<li>${esc(x)}</li>`:`<li><b>${esc(x.name||x.title||"")}</b> ${esc(x.why||"")}${x.check?`<br><small>확인 방법: ${esc(x.check)}</small>`:""}${brBasis(x)}</li>`).join("")}</ul>`:'<p class="note">없음</p>';
   const tally={};for(const x of ns)for(const f of x.followup||[])tally[f.verdict]=(tally[f.verdict]||0)+1;const tk=Object.keys(tally);
   box.innerHTML=`<div class="brcard advc"><p class="advorig">그리스어로 보이토스(Boethos)는 '돕는 자'라는 뜻</p><div class="brhd"><b class="advt">🧑‍💼 보이토스 비서 브리핑</b><span class="brmood ${MOOD[n.mood]||""}">${esc(n.mood||"")}</span><small>${esc(n.date||"")} ${esc((n.written||"").slice(11,16))} 작성</small>
       <span class="advnav">${advIdx<ns.length-1?`<button data-advi="${advIdx+1}">◂ 이전 노트</button>`:""}${advIdx>0?`<button data-advi="${advIdx-1}">다음 노트 ▸</button>`:""}</span></div>
@@ -1081,6 +1085,7 @@ function renderAdvisor(){const box=$("adv");
     <div><h4>⚠ 조심할 점</h4>${ul(n.caution)}</div><div><h4>🗺 긴 흐름 메모</h4>${n.long?`<p>${sents(n.long)}</p>`:'<p class="note">노트가 쌓이면 몇 주, 몇 달 흐름을 여기에 정리해요.</p>'}</div></div>
     <h4 class="advh">🔁 지난 조언 점검</h4>${n.followup&&n.followup.length?`<table class="advf"><tr><th>지난번에 말한 것</th><th>지금 보니</th><th>판정</th></tr>${n.followup.map(f=>`<tr><td>${esc(f.was||"")}</td><td>${esc(f.now||"")}</td><td><span class="brmood ${VERD[f.verdict]||""}">${esc(f.verdict||"")}</span></td></tr>`).join("")}</table>`:'<p class="note">첫 노트라 점검할 지난 조언이 아직 없어요. 다음 노트부터 지난번 말이 맞았는지 스스로 채점해요.</p>'}
     ${tk.length?`<p class="advscore">보이토스 성적표 (지금까지): ${tk.map(k=>`${esc(k)} ${tally[k]}`).join(" · ")}</p>`:""}
+    ${n.fact_check||n.gaps||n.checked?brFacts({fact_check:n.fact_check,gaps:n.gaps,checked:n.checked,calc:n.calc,confidence:n.confidence,sources:n.sources}):""}
     <details class="brhist"${ns.length>1?"":" hidden"}><summary>지난 노트 ${ns.length-1}개</summary><ul>${ns.map((x,i)=>i===advIdx?"":`<li><button class="advlink" data-advi="${i}"><small>${esc(x.date||"")}</small> <b>${esc(x.headline||"")}</b></button></li>`).join("")}</ul></details>
     <p class="note">${esc(ADV.disclaimer||"인베스트 보드에 쌓인 지표·뉴스·증권사 리포트를 읽고 보이토스가 정리한 의견이에요.")}</p></div>${hgHtml()}`}
 
@@ -1218,7 +1223,7 @@ function renderBrief(){const box=$("brief");if(box.hidden)return;
   const open=store.get("bropen",true);const ps=(b.periods||[]).map(x=>x.period);
   const tabP={insight:"ins",industry:"ind",money:"money",theme:"theme",xrp:"xrp"}[cat];const cp=perGet(tabP)==="d"?"오늘":perGet(tabP);
   const sel=ps.includes(brPer)?brPer:ps.includes(cp)?cp:ps[0];const pt=(b.periods||[]).find(x=>x.period===sel);
-  const li=(a,cls)=>a&&a.length?`<ul class="brl ${cls||""}">${a.map(x=>typeof x==="string"?`<li>${esc(x)}</li>`:`<li><b>${esc(x.name)}</b> ${esc(x.why)}</li>`).join("")}</ul>`:'<p class="note">없음</p>';
+  const li=(a,cls)=>a&&a.length?`<ul class="brl ${cls||""}">${a.map(x=>typeof x==="string"?`<li>${esc(x)}</li>`:`<li><b>${esc(x.name)}</b> ${esc(x.why)}${brBasis(x)}</li>`).join("")}</ul>`:'<p class="note">없음</p>';
   const hist=BRH?Object.keys(BRH.days).sort().reverse().filter(d=>BRH.days[d][cat]&&d!==b.date).slice(0,7):[];
   box.innerHTML=`<div class="brhd"><button class="brtog" data-brtog>${open?"▾":"▸"} 🧭 흐름 브리핑</button><span class="brmood ${MOOD[b.mood]||""}">${esc(b.mood||"")}</span>
     <small>${esc(b.date||"")} ${esc(b.time||"")} · ${b.ai?"AI 분석":"수치 요약"}</small></div>
@@ -1231,7 +1236,22 @@ function renderBrief(){const box=$("brief");if(box.hidden)return;
     ${cat==="insight"?`<div><h4 style="margin:6px 0 4px;font-size:13px">🔄 지난번과 달라진 점</h4>${b.changes?`<p>${sents(b.changes)}</p>`:'<p class="note">비교할 지난 브리핑이 쌓이면 나와요.</p>'}</div>`:""}
     ${hist.length?`<details class="brhist"><summary>지난 브리핑 ${hist.length}개</summary><ul>${hist.map(d=>{const h=BRH.days[d][cat];return `<li><small>${d.slice(5)}</small> <span class="brmood ${MOOD[h.mood]||""}">${esc(h.mood||"")}</span> <b>${esc(h.title||"")}</b><p>${esc(h.summary||"")}</p></li>`}).join("")}</ul></details>`:""}
     ${b.ai?"":'<p class="note">지금은 숫자만 정리한 요약이에요. AI 분석을 켜면 흐름 해석, 관심 분야, 아직 이른 분야가 채워져요.</p>'}
-    <p class="note">자료: 이 탭의 지표·뉴스와 증권사 리포트(네이버 증권 리서치). 참고용이에요.</p>`:""}`}
+    ${brFacts(b)}`:""}`}
+/* 브리핑 근거: 판단마다 쓴 자료(출처 이름), 탭 아래 '근거와 자료 점검' */
+function brBasis(x){const b=(x&&x.basis)||[];return b.length?` <small class="brbs">📎 ${b.map(esc).join(" · ")}</small>`:""}
+const CONF={"높음":"up","보통":"","낮음":"down"};
+function brFacts(b){const S=b.sources||{},fc=b.fact_check,cf=b.confidence,G=[...(b.gaps||[]),...(b.auto_gaps||[])],C=b.checked||[],K=b.calc||[];
+  const ks=Object.keys(S);if(!ks.length&&!fc&&!cf)return '<p class="note">자료: 이 탭의 지표·뉴스와 증권사 리포트(네이버 증권 리서치). 참고용이에요.</p>';
+  const ok=fc?fc.numbers-fc.unmatched.length:0;
+  const head=`${cf?`<span class="brmood ${CONF[cf.level]||""}">믿음 ${esc(cf.level)}</span> `:""}${fc?`숫자 ${fc.numbers}개 중 <b>${ok}개</b>가 보드 자료와 맞아요${fc.unmatched.length?` · <b class="dn">${fc.unmatched.length}개 확인 안 됨</b>`:""}`:"숫자 대조 전이에요"}${G.length?` · 빠지거나 약한 자료 ${G.length}곳`:""}`;
+  return `<details class="brfact"><summary>🧾 근거와 자료 점검 <small>${head}</small></summary>
+    ${cf&&cf.why?`<p>${esc(cf.why)}</p>`:""}
+    ${ks.length?`<h5>쓴 자료와 기준</h5><table class="brsrc"><tr><th>이름</th><th>자료</th><th>원래 출처</th><th>기준</th><th>상태</th></tr>${ks.map(k=>{const r=S[k];return `<tr><td>${esc(k)}</td><td>${esc(r["자료"]||"")}</td><td>${esc(r["원래 출처"]||"")}</td><td>${esc(r["기준"]||"")}</td><td class="${r["상태"]==="정상"?"":"dn"}">${esc(r["상태"]||"")}</td></tr>`}).join("")}</table>`:""}
+    ${G.length?`<h5>빠지거나 약한 자료 (그래서 판단을 아낀 곳)</h5><ul class="brl">${G.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+    ${C.length?`<h5>보드 밖에서 따로 확인한 사실</h5><ul class="brl">${C.map(x=>`<li>${esc(x.what)} <small>— ${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.source)}</a>`:esc(x.source)}${x.date?`, ${esc(x.date)} 기준`:""}</small></li>`).join("")}</ul>`:""}
+    ${K.length?`<h5>보이토스가 직접 계산한 숫자</h5><ul class="brl">${K.map(x=>`<li><b>${esc(x.value)}</b> ${esc(x.how)}</li>`).join("")}</ul>`:""}
+    ${fc&&fc.unmatched.length?`<h5>보드 자료에서 찾지 못한 숫자 <small>기사 제목 속 숫자이거나 쓴 뒤 자료가 바뀐 것일 수 있어요</small></h5><ul class="brl">${fc.unmatched.slice(0,12).map(m=>`<li><b>${esc(m.num)}</b> <small>${esc(m.text.slice(0,90))}…</small></li>`).join("")}</ul>`:""}
+    <p class="note">보이토스는 보드에 모인 자료로 쓰고, 다 쓴 뒤 문장 속 숫자를 자료와 하나씩 자동 대조해요(${esc((fc&&fc.at)||"")}). 참고용이에요.</p></details>`}
 /* 인사이트 브리핑을 시장(국내주식·해외주식·가상자산·시장 전체)별로 나눠 보여 주기 */
 const MKRX={"가상자산":/비트코인|코인|가상자산|가상화폐|이더리움|리플|XRP|암호화폐|스테이블|업비트|빗썸|메타플래닛|공포·탐욕|블록체인|솔라나|알트/gi,
   "미국주식":/미국|나스닥|S&P|다우|엔비디아|애플|테슬라|오라클|코어위브|네비우스|마이크로소프트|구글|아마존|연준|트럼프|달러|월가|뉴욕|오픈AI|빅테크/gi,
@@ -1242,7 +1262,7 @@ function brSplit(text){const g={"국내주식":[],"미국주식":[],"가상자�
 function brMarkets(b){const M=b.markets||null,sp=M?null:brSplit(b.summary);
   const bin=a=>{const g={"국내주식":[],"미국주식":[],"가상자산":[],all:[]};(a||[]).forEach(x=>g[mktOf(typeof x==="string"?x:x.name+" "+x.why)].push(x));return g};
   const W=bin(b.watch),E=bin(b.early),K=bin(b.risks);
-  const li=a=>`<ul class="brl">${a.map(x=>typeof x==="string"?`<li>${esc(x)}</li>`:`<li><b>${esc(x.name)}</b> ${esc(x.why)}</li>`).join("")}</ul>`;
+  const li=a=>`<ul class="brl">${a.map(x=>typeof x==="string"?`<li>${esc(x)}</li>`:`<li><b>${esc(x.name)}</b> ${esc(x.why)}${brBasis(x)}</li>`).join("")}</ul>`;
   const box=(k,label,cls)=>{const m=M&&M[k];const w=(W[k]||[]).concat(m&&m.watch||[]),e=E[k]||[],r=(K[k]||[]).concat(m&&m.risks||[]);
     const body=m?`${m.point?`<p class="pt">${esc(m.point)}</p>`:""}<p>${sents(m.insight)}</p>`:k==="all"?"":sp[k].length?`<p>${sents(sp[k].join(" "))}</p>`:"";
     if(!body&&!w.length&&!e.length&&!r.length)return"";
