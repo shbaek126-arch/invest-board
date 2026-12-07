@@ -1,0 +1,583 @@
+"""보이토스 기초 자료 점검과 숫자 대조 (무료, AI 없음)
+
+보이토스(매일 예약 작업)가 브리핑을 쓰기 전·후에 돌리는 도구예요.
+
+1) 자료 점검  --audit DIR
+   탭마다 어떤 자료(출처)를 쓰는지, 각 자료가 언제 기준인지, 늦거나 비었거나 오류가 난 곳,
+   기록이 짧아 긴 기간 판단이 어려운 곳, 같은 숫자를 두 곳에서 모을 때 서로 맞는지(교차 확인)를
+   DIR/audit.json 으로 적어요. briefing.py --dump 가 자동으로 불러요.
+2) 다시 모으기  --refill DIR
+   늦은 자료를 모으는 GitHub 작업(workflow)을 다시 돌리고, 끝나면 data 브랜치에서 새 자료를 받아
+   DIR 를 다시 만들어요. (클라우드 작업 환경에서는 네이버 등 원래 사이트에 바로 못 가서 GitHub 작업으로 모아요.)
+3) 숫자 대조  --check DIR [docs/briefing_ai.json] [--write]
+   보이토스가 쓴 브리핑의 숫자가 그 탭 자료 묶음(DIR/<탭>.json)에 실제로 있는지 하나씩 대조해요.
+   자료에 없는 숫자는 '확인 안 됨'으로 알려 주고, --write 를 주면 결과를 브리핑 파일의 tabs.<탭>.fact_check 에 적어요.
+   보이토스가 직접 계산한 숫자는 calc 에, 보드 밖(웹)에서 확인한 사실은 checked 에 적으면 통과로 봐요.
+4) 비서 노트 대조  --check-advisor DIR [docs/advisor.json] [--write]
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+from bisect import bisect_left
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+D = ROOT / "docs"
+KST = timezone(timedelta(hours=9))
+NOW = datetime.now(timezone.utc)
+REPO = os.environ.get("GITHUB_REPOSITORY", "shbaek126-arch/invest-board")
+
+
+def load(name, default=None):
+    try:
+        return json.loads((D / name).read_text(encoding="utf-8"))
+    except Exception:
+        return default
+
+
+def ts(v):
+    """여러 모양의 시각을 UTC datetime 으로."""
+    if v is None:
+        return None
+    try:
+        if isinstance(v, (int, float)):
+            return datetime.fromtimestamp(v, timezone.utc)
+        s = str(v)
+        if re.fullmatch(r"\d{8}", s):
+            return datetime.strptime(s, "%Y%m%d").replace(tzinfo=KST)
+        d = datetime.fromisoformat(s.replace("Z", "+00:00"))
+        return d if d.tzinfo else d.replace(tzinfo=KST)
+    except Exception:
+        return None
+
+
+def market_slack():
+    """주말·월요일 장 전에는 '장 마감 뒤 하루 한 번' 자료가 금요일 기준이어도 정상이에요."""
+    k = NOW.astimezone(KST)
+    return 72 if k.weekday() >= 5 or (k.weekday() == 0 and k.hour < 18) else 0
+
+
+# ---------------- 출처 목록 ----------------
+# key: 브리핑에서 근거(basis)로 쓰는 짧은 이름
+# every: 이 시간(시간 단위)보다 오래되면 '늦음'.  mkt: 장이 쉬는 날에는 여유를 줌.  wf: 다시 모으는 GitHub 작업
+
+def _asof_flows(d):
+    k = (d.get("investors") or {}).get("KOSPI") or []
+    dep = d.get("deposit") or []
+    return f"수급 {k[-1][0] if k else '?'} · 예탁금 {dep[-1][0] if dep else '?'}"
+
+
+def _asof_ind(d):
+    ds = sorted(c["date"] for c in d.get("cards", []) if c.get("date"))
+    return f"{ds[0]} ~ {ds[-1]}" if ds else None
+
+
+def _asof_xrp(d):
+    m = d.get("market") or []
+    ch = sorted(((d.get("chain") or {}).get("days") or {}))
+    et = (d.get("etf") or {}).get("totals") or []
+    return f"시세 {m[-1][0] if m else '?'} · 거래소 보유 {ch[-1] if ch else '?'} · ETF {et[-1][0] if et else '?'}"
+
+
+def _asof_trade(d):
+    ms = [m["ym"] for m in d.get("months") or [] if m.get("exp") is not None]
+    return f"{ms[-1]} 발표분" if ms else None
+
+
+def _asof_research(d):
+    ds = [x[5] for x in d.get("items", []) if x[5]]
+    return f"{max(ds)} 리포트까지" if ds else None
+
+
+def _asof_holdings(d):
+    ps = sorted({f.get("period") for f in d.get("filers", []) if f.get("period")})
+    return f"보고 기준 {ps[0]} ~ {ps[-1]}" if ps else None
+
+
+def _days(d):
+    ds = sorted((d.get("days") or {}).keys())
+    return f"{len(ds)}일 기록 ({ds[0]}부터)" if ds else None
+
+
+SOURCES = {
+    "뉴스": dict(file="news.json", name="투자·일반 뉴스", origin="국내외 언론 RSS·구글 뉴스", every=1, wf="collect.yml",
+               asof=lambda d: f"{len(d.get('items', []))}건, {min(x['time'] for x in d['items'])[:10]}부터" if d.get("items") else None),
+    "시세": dict(file="market/idx.json", name="지수·환율 지금 값", origin="네이버 증권", every=1, mkt=True, wf="collect.yml"),
+    "뉴스분석": dict(file="insights.json", name="뉴스 분위기·언급 종목·분야 비중", origin="보드 뉴스 집계", every=1, wf="collect.yml"),
+    "뉴스기록": dict(file="insight_history.json", name="시장별 뉴스 분위기 기록", origin="보드 뉴스 집계(하루 단위)", every=30, wf="collect.yml", asof=_days),
+    "분야기록": dict(file="sector_history.json", name="분야별 뉴스 비중 기록", origin="보드 뉴스 집계(하루 단위)", every=30, wf="collect.yml", asof=_days),
+    "기관기사": dict(file="institutions.json", name="세계 금융기관 기사", origin="블랙록·아크 등 기관 뉴스", every=1, wf="collect.yml"),
+    "리포트": dict(file="research.json", name="증권사 리포트 제목·건수", origin="네이버 증권 리서치", every=30, wf="briefing.yml", asof=_asof_research),
+    "테마": dict(file="themes.json", name="국내 테마 오늘 등락", origin="네이버 증권 테마", every=1, mkt=True, wf="collect.yml"),
+    "테마수익률": dict(file="theme_perf.json", name="테마·지수 기간 수익률", origin="네이버 증권 일별 시세", every=30, mkt=True, wf="perf.yml",
+                  asof=lambda d: f"{d.get('asof')} 종가"),
+    "수급": dict(file="flows.json", name="투자자별 순매수·증시 자금", origin="네이버 증권(KRX 집계)·금융투자협회", every=30, mkt=True, wf="collect.yml", asof=_asof_flows),
+    "종목수급": dict(file="whobuys.json", name="종목·분야별 외국인·기관 순매수, 국민연금", origin="네이버 증권·국민연금 공개자료", every=30, mkt=True, wf="whobuys.yml",
+                 asof=lambda d: f"{d.get('asof')} 장 마감"),
+    "13F": dict(file="holdings.json", name="세계 큰손 보유 종목(13F)", origin="미국 SEC EDGAR", every=30, wf="holdings.yml", asof=_asof_holdings),
+    "지표": dict(file="indicators.json", name="투자지표 26개(금리·환율·VIX 등)", origin="네이버 증권·FRED·CoinGecko 등", every=4, wf="indicators.yml", asof=_asof_ind),
+    "코인시장": dict(file="crypto.json", name="가상자산 시장·ETF·파생·스테이블코인", origin="CoinGecko·DefiLlama·Farside·OKX·업비트", every=1.5, wf="crypto.yml"),
+    "XRP": dict(file="xrp.json", name="XRP 시세·거래소 보유량·ETF·기사", origin="CoinGecko·XRPL 원장·XRP Insights", every=1.5, wf="xrp.yml", asof=_asof_xrp),
+    "수출입": dict(file="trade.json", name="월 수출입 동향", origin="산업통상부 보도자료(관세청 잠정치)", every=30, wf="trade.yml", asof=_asof_trade),
+    "종합분석": dict(file="hangyeol.json", name="보이토스 종합 분석(온도계·분야 국면)", origin="보드 자료 계산", every=2, wf="news_audio.yml"),
+    "보유감시": dict(file="watch.json", name="보유·감시 종목 시세·기사", origin="네이버 증권·야후·구글 뉴스", every=2, wf="watch.yml"),
+}
+
+# 탭마다 쓰는 출처
+TAB_SOURCES = {
+    "insight": ["시세", "뉴스", "뉴스분석", "뉴스기록", "테마수익률", "리포트", "지표", "코인시장"],
+    "industry": ["뉴스분석", "분야기록", "기관기사", "테마수익률", "리포트", "지표", "수출입"],
+    "money": ["수급", "종목수급", "13F", "지표", "리포트"],
+    "theme": ["테마", "테마수익률", "종목수급", "리포트"],
+    "xrp": ["XRP", "코인시장", "지표", "보유감시"],
+    "trade": ["수출입", "리포트", "지표"],
+    "advisor": ["종합분석", "보유감시", "지표", "수급", "코인시장"],
+}
+
+# 투자지표 중 탭마다 실제로 쓰는 지표(이 밖의 지표 문제는 그 탭 점검에 넣지 않음). 없으면 전부
+IND_OF = {"industry": {"export", "semi", "sox", "wti", "usdkrw"}, "trade": {"export", "semi", "usdkrw", "sox"},
+          "money": {"usdkrw", "foreign", "deposit", "credit", "kr10y", "us10y", "dollar", "vix"},
+          "xrp": {"btc", "kimp", "fng", "dom", "stable", "funding", "fedbs"}}
+
+# 탭 자료 묶음의 칸 이름 → 출처 (dump 할 때 '칸별 출처'로 같이 내보냄)
+SECTION_SOURCES = {
+    "insight": {"지수 기간 수익률(%)": ["테마수익률"], "지금 지수·환율(하루 등락)": ["시세"], "오늘(최근 6시간)": ["뉴스", "뉴스분석"], "기간별 뉴스 분위기": ["뉴스기록"],
+                "증권사 시황·전략·경제 리포트": ["리포트"], "많이 다뤄진 종목 리포트(최근 30일, [이번,앞 30일])": ["리포트"],
+                "시장 지표(투자지표 탭)": ["지표"], "가상자산 핵심 4코인(비트코인·이더리움·XRP·솔라나)": ["코인시장"]},
+    "industry": {"오늘(최근 24시간) 분야": ["뉴스분석"], "기간별 분야 비중": ["분야기록"], "국내 테마 분야 기간 수익률": ["테마수익률"],
+                 "지수 기간 수익률(%)": ["테마수익률"], "세계 금융기관 기사(7일)": ["기관기사"], "기관 기사 제목": ["기관기사"],
+                 "증권사 산업 리포트": ["리포트"], "분야별 외국인·기관 순매수(억원)": ["종목수급"], "산업 관련 지표": ["지표"]},
+    "money": {"투자자별 순매수": ["수급"], "증시 자금": ["수급"], "외국인·기관 순매수 상위 종목": ["수급"], "세계 기관 13F": ["13F"],
+              "여러 기관이 함께 담은 종목": ["13F"], "증권사 투자전략 리포트": ["리포트"], "분야별 외국인·기관 순매수(억원)": ["종목수급"],
+              "국민연금 보유 상위": ["종목수급"], "돈 흐름 관련 지표": ["지표"]},
+    "theme": {"지수": ["테마수익률"], "오늘 강한 테마": ["테마"], "오늘 약한 테마": ["테마"], "분야 기간 수익률": ["테마수익률"],
+              "증권사 종목 리포트 많이 나온 종목(30일, [이번,앞])": ["리포트"], "증권사 산업 리포트": ["리포트"],
+              "분야별 외국인·기관 순매수(억원)": ["종목수급"]},
+    "xrp": {"현재": ["XRP"], "기간별": ["XRP"], "최근 기사(시세 전망 제외)": ["XRP"], "가상자산 시장(가상자산 동향 탭)": ["코인시장"],
+            "코인 지표": ["지표"], "XRP 추세(종목 감시 탭)": ["보유감시"]},
+    "trade": {"월별(최근 25개월)": ["수출입"], "품목": ["수출입"], "지역": ["수출입"], "규칙으로 뽑은 해석": ["수출입"],
+              "증권사 경제·시황 리포트": ["리포트"], "수출 관련 지표": ["지표"]},
+}
+
+
+def source_info(key):
+    s = SOURCES[key]
+    d = load(s["file"])
+    row = {"출처": key, "자료": s["name"], "원래 출처": s["origin"], "파일": "docs/" + s["file"]}
+    if d is None:
+        row.update(상태="없음", 문제=["파일이 없거나 읽을 수 없어요"])
+        return row
+    u = ts(d.get("updated") or d.get("written")) if isinstance(d, dict) else None
+    if u is None and isinstance(d, dict) and d.get("days"):
+        u = ts(max(d["days"]) + "T23:59:00+09:00")
+    age = (NOW - u).total_seconds() / 3600 if u else None
+    allow = s["every"] + (market_slack() if s.get("mkt") else 0)
+    probs = []
+    if age is None:
+        probs.append("갱신 시각을 알 수 없어요")
+    elif age > allow * 1.5:
+        probs.append(f"{age:.0f}시간 전 자료예요(보통 {s['every']:g}시간마다 갱신)")
+    errs = d.get("errors") if isinstance(d, dict) else None
+    if errs:
+        probs += [f"수집 오류 · {k}: {v}" for k, v in (errs.items() if isinstance(errs, dict) else enumerate(errs))][:6]
+    if key == "지표":
+        nm = {c["id"]: c["name"] for c in d.get("cards", [])}
+        probs = [re.sub(r"수집 오류 · (\w+):", lambda m: f"수집 오류 · {nm.get(m.group(1), m.group(1))}[{m.group(1)}]:", x) for x in probs]
+    asof = None
+    try:
+        asof = s["asof"](d) if s.get("asof") else None
+    except Exception:
+        pass
+    row.update(갱신=u.astimezone(KST).strftime("%m-%d %H:%M") if u else None, 기준=asof,
+               상태="늦음" if any("시간 전 자료" in p for p in probs) else ("일부 오류" if probs else "정상"), 문제=probs)
+    return row
+
+
+def coverage_notes():
+    """기록 길이가 짧아 긴 기간 판단이 어려운 곳, 항목별로 오래된 곳."""
+    out = []
+    for f, nm in (("insight_history.json", "시장별 뉴스 분위기"), ("sector_history.json", "분야별 뉴스 비중")):
+        h = load(f, {}) or {}
+        n = len(h.get("days") or {})
+        if n < 30:
+            out.append({"출처": "뉴스기록" if f.startswith("insight") else "분야기록",
+                        "내용": f"{nm} 기록이 {n}일치뿐이에요. 1개월 이상 기간의 뉴스 흐름은 아직 판단 근거가 약해요(주가·리포트·수급은 1년치 있음)."})
+    I = load("indicators.json", {}) or {}
+    for c in I.get("cards", []):
+        if not c.get("value") and c.get("value") != 0:
+            out.append({"출처": "지표", "id": c["id"], "내용": f"{c['name']}: 이번에 값을 못 받았어요."})
+            continue
+        fq = str(c.get("freq") or "")
+        lim = 140 if "분기" in fq else 50 if "매월" in fq or "달" in fq else 12 if "매주" in fq else 5
+        dd = ts(c.get("date"))
+        if dd and (NOW - dd).days > lim:
+            out.append({"출처": "지표", "id": c["id"], "내용": f"{c['name']}: {c['date']} 기준이라 {(NOW - dd).days}일 지났어요({c.get('freq', '')} 발표)."})
+    H = load("holdings.json", {}) or {}
+    for f in H.get("filers", []):
+        p = ts(f.get("period"))
+        if p and (NOW - p).days > 200:
+            out.append({"출처": "13F", "내용": f"{f['name']} 13F 보유 내역이 {f['period']} 기준이라 오래됐어요(최근 공시를 못 찾았을 수 있음)."})
+    X = load("xrp.json", {}) or {}
+    ch = sorted(((X.get("chain") or {}).get("days") or {}))
+    if ch:
+        first = ts(ch[0] + "T00:00:00+09:00")
+        span = (NOW - first).days if first else 0
+        if span and len(ch) < span * 0.6:
+            out.append({"출처": "XRP", "내용": f"XRP 거래소 보유량 기록이 {span}일 동안 {len(ch)}번뿐이라 중간에 빈 날이 있어요. 기간 비교는 가장 가까운 기록끼리 한 거예요."})
+    T = load("trade.json", {}) or {}
+    ms = [m["ym"] for m in T.get("months") or [] if m.get("exp") is not None]
+    if ms:
+        k = NOW.astimezone(KST)
+        want = (k.replace(day=1) - timedelta(days=1)).strftime("%Y-%m") if k.day >= 3 else (k.replace(day=1) - timedelta(days=32)).strftime("%Y-%m")
+        if ms[-1] < want:
+            out.append({"출처": "수출입", "내용": f"수출입 동향이 {ms[-1]}까지예요. {want} 발표분이 아직 안 들어왔어요."})
+    return out
+
+
+def _num(v):
+    try:
+        return float(v)
+    except Exception:
+        return None
+
+
+def crosscheck():
+    """같은 숫자를 두 곳에서 모을 때 서로 맞는지. note 는 정의가 원래 달라서 생기는 차이 설명."""
+    I = {c["id"]: c for c in (load("indicators.json", {}) or {}).get("cards", [])}
+    C = load("crypto.json", {}) or {}
+    F = load("flows.json", {}) or {}
+    X = load("xrp.json", {}) or {}
+    W = load("watch.json", {}) or {}
+    coin = {x["s"]: x for x in C.get("coins", [])}
+    out = []
+
+    def add(what, a, b, tol, note=""):
+        if a[1] is None or b[1] is None:
+            return
+        diff = abs(a[1] - b[1]) / max(abs(a[1]), abs(b[1]), 1e-9) * 100
+        ok = diff <= tol
+        out.append({"항목": what, "값": [f"{a[0]} {a[1]:,.4g}", f"{b[0]} {b[1]:,.4g}"], "차이%": round(diff, 1),
+                    "판정": "맞음" if ok else ("정의가 다름" if note else "안 맞음"), **({"설명": note} if note and not ok else {})})
+
+    v = lambda k: _num((I.get(k) or {}).get("value"))
+    add("비트코인 가격(달러)", ("투자지표", v("btc")), ("가상자산 동향", _num((coin.get("BTC") or {}).get("p"))), 3)
+    fng = C.get("fng") or []
+    add("공포·탐욕 지수", ("투자지표", v("fng")), ("가상자산 동향", _num(fng[-1][1]) if fng else None), 10)
+    add("비트코인 도미넌스(%)", ("투자지표", v("dom")), ("가상자산 동향", _num((C.get("global") or {}).get("btc_dom"))), 2)
+    st = C.get("stable") or []
+    add("스테이블코인 시가총액(억 달러)", ("투자지표", v("stable") / 1e8 if v("stable") else None), ("가상자산 동향", _num(st[-1][1]) * 10 if st else None), 3)
+    add("김치 프리미엄(%)", ("투자지표(환율 기준)", v("kimp")), ("가상자산 동향(테더 기준)", _num((C.get("kimchi") or {}).get("kimp"))), 25,
+        "투자지표는 원/달러 환율로, 가상자산 동향은 업비트 테더(USDT) 값으로 계산해요. 테더 값에 이미 국내 웃돈이 붙어 있어 차이가 나요. 쓸 때 어느 기준인지 밝혀 주세요.")
+    add("비트코인 펀딩비(연 환산 %)", ("투자지표(하루 평균)", v("funding")), ("가상자산 동향(지금 8시간 값)", _num(((C.get("deriv") or {}).get("BTC") or {}).get("fund_y"))), 25,
+        "투자지표는 하루 평균, 가상자산 동향은 지금 이 순간 8시간 값이라 다를 수 있어요. 쓸 때 어느 값인지 밝혀 주세요.")
+    k = (F.get("investors") or {}).get("KOSPI") or []
+    add("외국인 코스피 20일 순매수(억원)", ("투자지표", v("foreign")), ("기관·수급", sum((r[2] or 0) for r in k[-20:]) if k else None), 2)
+    dep = F.get("deposit") or []
+    add("고객 예탁금(억원)", ("투자지표", v("deposit")), ("기관·수급", _num(dep[-1][1]) if dep else None), 1)
+    add("신용융자(억원)", ("투자지표", v("credit")), ("기관·수급", _num(dep[-1][3]) if dep else None), 1)
+    m = X.get("market") or []
+    wx = next((i for i in W.get("items", []) if i.get("id") == "XRP"), {})
+    add("XRP 가격(달러)", ("XRP 추적", _num(m[-1][1]) if m else None), ("가상자산 동향", _num((coin.get("XRP") or {}).get("p"))), 4)
+    add("XRP 가격(달러)", ("XRP 추적", _num(m[-1][1]) if m else None), ("종목 감시", _num(wx.get("last"))), 4)
+    return out
+
+
+def audit():
+    keys = sorted({k for v in TAB_SOURCES.values() for k in v})
+    src = {k: source_info(k) for k in keys}
+    cov = coverage_notes()
+    cross = crosscheck()
+    tabs = {}
+    for tab, ks in TAB_SOURCES.items():
+        ids = IND_OF.get(tab)
+        keep = lambda k, txt, cid=None: not (k == "지표" and ids and (cid or (re.search(r"\[(\w+)\]", txt) or [None, None])[1]) not in ids)
+        bad = [f"{k}: {p}" for k in ks for p in src[k]["문제"] if keep(k, p)]
+        bad += [f"{c['출처']}: {c['내용']}" for c in cov if c["출처"] in ks and keep(c["출처"], c["내용"], c.get("id"))]
+        tabs[tab] = {"출처": [k for k in ks], "점검": bad or ["모든 자료가 정상이에요."]}
+    stale = sorted({SOURCES[k]["wf"] for k, r in src.items() if r["상태"] in ("늦음", "없음")})
+    return {"점검 시각": NOW.astimezone(KST).isoformat(timespec="minutes"), "출처": src, "기록 길이·항목별 점검": cov,
+            "교차 확인": cross, "탭별": tabs, "다시 모을 작업": stale,
+            "읽는 법": "브리핑의 basis 에는 '출처' 칸의 짧은 이름(예: 수급, 지표)을 적어요. 상태가 '늦음'·'없음'인 자료와 '교차 확인'에서 '안 맞음'인 숫자는 "
+                    "근거로 쓰지 말고 gaps 에 적어요. '정의가 다름'은 어느 기준인지 밝히고 쓰면 돼요."}
+
+
+# ---------------- 다시 모으기 ----------------
+
+def gh(*args):
+    return subprocess.run(["gh", "api", *args], capture_output=True, text=True, timeout=60)
+
+
+def refill(folder, wait_min=12):
+    a = audit()
+    wfs = a["다시 모을 작업"]
+    if not wfs:
+        print("늦은 자료가 없어요. 다시 모을 것 없음.")
+        return a
+    print("다시 모을 작업:", ", ".join(wfs))
+    start = datetime.now(timezone.utc) - timedelta(seconds=30)
+    sent = []
+    for wf in wfs:
+        r = gh("-X", "POST", f"repos/{REPO}/actions/workflows/{wf}/dispatches", "-f", "ref=main")
+        if r.returncode == 0:
+            sent.append(wf)
+        else:
+            print("작업 요청 실패", wf, (r.stderr or r.stdout)[:200])
+    end = time.time() + wait_min * 60
+    left = set(sent)
+    while left and time.time() < end:
+        time.sleep(30)
+        for wf in list(left):
+            r = gh(f"repos/{REPO}/actions/workflows/{wf}/runs?per_page=5&event=workflow_dispatch")
+            try:
+                runs = [x for x in json.loads(r.stdout)["workflow_runs"] if ts(x["created_at"]) >= start]
+            except Exception:
+                runs = []
+            if runs and all(x["status"] == "completed" for x in runs):
+                print("끝남", wf, runs[0].get("conclusion"))
+                left.discard(wf)
+    if left:
+        print("아직 안 끝남(기다리기 그만):", ", ".join(sorted(left)))
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import datasync
+    datasync.pull()
+    subprocess.run([sys.executable, str(ROOT / "collector" / "briefing.py"), "--dump", str(folder), "--no-pull"], check=False)
+    a2 = audit()
+    print("다시 점검:", {k: r["상태"] for k, r in a2["출처"].items() if r["상태"] != "정상"} or "모두 정상")
+    return a2
+
+
+# ---------------- 숫자 대조 ----------------
+UNIT = {"조": 1e12, "억": 1e8, "만": 1e4, "천": 1e3}
+NUM_RX = re.compile(r"(?<![\w.])(-?\d[\d,]*(?:\.\d+)?)\s*(조|억|만|천)?")
+SKIP_AFTER = re.compile(r"^\s*(월|일|년|개월|주|시간|시|분|초|거래일|분기|번째|위|단계|부|차)")
+
+
+def numbers_in(obj):
+    """자료 묶음 안의 모든 숫자(문자열 속 숫자 포함)."""
+    out = []
+
+    def walk(x):
+        if isinstance(x, bool) or x is None:
+            return
+        if isinstance(x, (int, float)):
+            out.append(abs(float(x)))
+        elif isinstance(x, str):
+            for v, *_ in parse_amounts(x, keep_all=True):
+                out.append(v)
+        elif isinstance(x, dict):
+            for k, v in x.items():
+                walk(k); walk(v)
+        elif isinstance(x, (list, tuple)):
+            for v in x:
+                walk(v)
+    walk(obj)
+    return sorted(set(out))
+
+
+def parse_amounts(text, keep_all=False):
+    """'1조 272억', '3억 9488만', '52.4퍼센트', '1,313.6원' → (값, 마지막 자리 크기). 날짜·기간 숫자는 뺌."""
+    res = []
+    toks = list(NUM_RX.finditer(text))
+    i = 0
+    while i < len(toks):
+        m = toks[i]
+        raw, unit = m.group(1).replace(",", ""), m.group(2)
+        after = text[m.end():m.end() + 4]
+        val = abs(float(raw))
+        dec = len(raw.split(".")[1]) if "." in raw else 0
+        step = 10 ** -dec
+        if unit:
+            val *= UNIT[unit]; step *= UNIT[unit]
+            # '1조 272억', '3억 9488만' 처럼 이어지는 큰 단위 합치기
+            j = i + 1
+            while j < len(toks) and toks[j].start() - toks[j - 1].end() <= 1 and toks[j].group(2) and UNIT[toks[j].group(2)] < UNIT[toks[j - 1].group(2) or "천"]:
+                n2 = toks[j]
+                val += abs(float(n2.group(1).replace(",", ""))) * UNIT[n2.group(2)]
+                step = UNIT[n2.group(2)]
+                j += 1
+            i = j
+        else:
+            i += 1
+        if not keep_all:
+            if not unit and SKIP_AFTER.match(after):
+                continue
+            if not unit and dec == 0 and (val <= 10 or 1990 <= val <= 2100):
+                continue
+        res.append((val, step, bool(unit)))
+    return res
+
+
+def found(val, step, pool, unit=True):
+    """자료 숫자 p 를 원·억원·만 단위 등으로 바꿔 봤을 때 반올림 범위 안에 들면 있는 것으로 봐요.
+    '억·조·만'이 붙지 않은 숫자는 단위를 바꾸지 않고 그대로만 비교해요(엉뚱한 숫자가 우연히 맞지 않게)."""
+    tol = max(step, abs(val) * 0.002)
+    for sc in ((1, 1e4, 1e6, 1e8, 1e12) if unit else (1,)):
+        lo, hi = (val - tol) / sc, (val + tol) / sc
+        k = bisect_left(pool, lo)
+        if k < len(pool) and pool[k] <= hi:
+            return True
+    return False
+
+
+TEXT_KEYS = ("title", "summary", "changes", "headline", "long")
+
+
+def texts_of(x, tab=None):
+    """대조할 문장들(대본 script 는 이 문장들을 말로 바꾼 것이라 뺌)."""
+    out = []
+    for k in TEXT_KEYS:
+        if isinstance(x.get(k), str):
+            out.append((k, x[k]))
+    for p in x.get("periods") or []:
+        out.append((f"periods.{p.get('period')}", p.get("text") or ""))
+    for k in ("watch", "early", "focus"):
+        for it in x.get(k) or []:
+            if isinstance(it, dict):
+                out.append((f"{k}.{it.get('name', '')}", " ".join(str(it.get(f) or "") for f in ("why", "check"))))
+            else:
+                out.append((k, str(it)))
+    for k in ("risks", "caution", "todo"):
+        for it in x.get(k) or []:
+            out.append((k, str(it)))
+    for f in x.get("followup") or []:
+        out.append(("followup", str(f.get("now") or "")))
+    for mk, m in (x.get("markets") or {}).items():
+        out.append((f"markets.{mk}", " ".join([m.get("point") or "", m.get("insight") or ""] + list(m.get("watch") or []) + list(m.get("risks") or []))))
+    return out
+
+
+def check_one(x, pool, valid_sources):
+    extra = []
+    for c in x.get("calc") or []:
+        if c.get("how"):
+            extra += [v for v, *_ in parse_amounts(str(c.get("value", "")), keep_all=True)]
+    for c in x.get("checked") or []:
+        if c.get("source"):
+            extra += [v for v, *_ in parse_amounts(str(c.get("what", "")) + " " + str(c.get("value", "")), keep_all=True)]
+    pool = sorted(set(pool) | set(extra))
+    n, miss = 0, []
+    for where, t in texts_of(x):
+        for val, step, un in parse_amounts(t):
+            n += 1
+            if not found(val, step, pool, un):
+                # 문맥 몇 글자
+                s = f"{val:,.10g}"
+                miss.append({"where": where, "num": s, "text": t[:160]})
+    basis_bad = []
+    for k in ("watch", "early"):
+        for it in x.get(k) or []:
+            if not isinstance(it, dict):
+                continue
+            b = it.get("basis") or []
+            if not b:
+                basis_bad.append(f"{k}.{it.get('name')}: 근거(basis) 없음")
+            for s in b:
+                if valid_sources and s not in valid_sources and not str(s).startswith("웹:"):
+                    basis_bad.append(f"{k}.{it.get('name')}: '{s}'는 출처 목록에 없음")
+    # 같은 숫자 문장이 여러 칸에 나오면 한 번만
+    seen, uniq = set(), []
+    for m in miss:
+        if (m["num"], m["where"]) not in seen:
+            seen.add((m["num"], m["where"])); uniq.append(m)
+    return {"at": NOW.astimezone(KST).isoformat(timespec="minutes"), "numbers": n, "matched": n - len(miss),
+            "unmatched": uniq[:40], "basis_bad": basis_bad[:20],
+            "calc": len(x.get("calc") or []), "checked": len(x.get("checked") or []), "gaps": len(x.get("gaps") or [])}
+
+
+def bundle_pool(folder, tab):
+    p = Path(folder) / f"{tab}.json"
+    b = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    # 지난 브리핑의 숫자는 빼요(어제 숫자를 오늘 사실처럼 다시 쓰지 않게). 어제와 비교한 숫자는 calc 에 적으면 돼요.
+    return numbers_in({k: v for k, v in b.items() if k != "지난 브리핑"}), list(b.get("출처 목록", {}).keys())
+
+
+def check_briefing(folder, path, write=False):
+    path = Path(path)
+    A = json.loads(path.read_text(encoding="utf-8"))
+    bad = 0
+    for tab, x in (A.get("tabs") or {}).items():
+        pool, srcs = bundle_pool(folder, tab)
+        if not pool:
+            print(f"[{tab}] 자료 묶음이 없어 대조를 건너뛰어요")
+            continue
+        r = check_one(x, pool, srcs)
+        bad += len(r["unmatched"]) + len(r["basis_bad"])
+        print(f"[{tab}] 숫자 {r['numbers']}개 중 {r['matched']}개가 자료와 맞음 · 계산 {r['calc']} · 웹 확인 {r['checked']} · 빠진 자료 {r['gaps']}")
+        for m in r["unmatched"]:
+            print(f"   ✗ {m['num']}  ({m['where']}) {m['text']}")
+        for m in r["basis_bad"]:
+            print(f"   ✗ {m}")
+        if write:
+            x["fact_check"] = r
+    if write:
+        path.write_text(json.dumps(A, ensure_ascii=False, indent=1), encoding="utf-8")
+        print("결과를 적었어요:", path)
+    print("확인 안 된 것 합계", bad)
+    return bad
+
+
+def check_advisor(folder, path, write=False):
+    path = Path(path)
+    A = json.loads(path.read_text(encoding="utf-8"))
+    notes = A.get("notes") or []
+    if not notes:
+        print("노트 없음")
+        return 0
+    n = notes[0]
+    pool = []
+    for tab in ("insight", "industry", "money", "theme", "xrp", "trade"):
+        pool += bundle_pool(folder, tab)[0]
+    for f in ("hangyeol.json", "watch.json", "indicators.json", "briefing_history.json", "advisor.json"):
+        d = load(f)
+        if d:
+            if f == "advisor.json":
+                d = {"notes": (d.get("notes") or [])[1:8]}  # 지난 노트(followup 의 '그때 말한 숫자')
+            if f == "watch.json":
+                d = {"items": [{k: i.get(k) for k in ("last", "chg", "trend", "signals", "moves")} for i in d.get("items", [])]}
+            pool += numbers_in(d)
+    r = check_one(n, sorted(set(pool)), list(SOURCES))
+    print(f"[비서 노트 {n.get('date')}] 숫자 {r['numbers']}개 중 {r['matched']}개가 자료와 맞음")
+    for m in r["unmatched"]:
+        print(f"   ✗ {m['num']}  ({m['where']}) {m['text']}")
+    if write:
+        n["fact_check"] = r
+        path.write_text(json.dumps(A, ensure_ascii=False, indent=1), encoding="utf-8")
+    return len(r["unmatched"])
+
+
+def main():
+    a = sys.argv[1:]
+    write = "--write" in a
+    a = [x for x in a if x != "--write"]
+    if not a or a[0] in ("-h", "--help"):
+        print(__doc__)
+        return
+    cmd, folder = a[0], (a[1] if len(a) > 1 else "/tmp/bund")
+    if cmd == "--audit":
+        Path(folder).mkdir(parents=True, exist_ok=True)
+        r = audit()
+        (Path(folder) / "audit.json").write_text(json.dumps(r, ensure_ascii=False, indent=1), encoding="utf-8")
+        for k, s in r["출처"].items():
+            print(f"{s['상태']:6} {k:6} {s.get('기준') or s.get('갱신') or ''}  {' / '.join(s['문제'])}")
+        for c in r["기록 길이·항목별 점검"]:
+            print("  ·", c["출처"], c["내용"])
+        for c in r["교차 확인"]:
+            if c["판정"] != "맞음":
+                print("  ≠", c["항목"], c["값"], c["판정"])
+    elif cmd == "--refill":
+        r = refill(folder)
+        (Path(folder) / "audit.json").write_text(json.dumps(r, ensure_ascii=False, indent=1), encoding="utf-8")
+    elif cmd == "--check":
+        sys.exit(1 if check_briefing(folder, a[2] if len(a) > 2 else D / "briefing_ai.json", write) else 0)
+    elif cmd == "--check-advisor":
+        sys.exit(1 if check_advisor(folder, a[2] if len(a) > 2 else D / "advisor.json", write) else 0)
+    else:
+        print(__doc__)
+
+
+if __name__ == "__main__":
+    main()
