@@ -259,12 +259,33 @@ def curve():
     return sorted((d, round(ten[d] - v, 3)) for d, v in us2y() if d in ten)
 
 
+def nyfed_effr():
+    """뉴욕 연준 실효 연방기금금리(EFFR, 기준금리 범위 안에서 실제로 거래되는 금리). 키 없음."""
+    end = date.today()
+    js = get(f"https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json?startDate={(end - timedelta(days=500)).isoformat()}&endDate={end.isoformat()}").json()
+    out = [(r["effectiveDate"], float(r["percentRate"])) for r in js.get("refRates") or [] if r.get("percentRate") is not None]
+    if not out:
+        raise ValueError("뉴욕 연준 EFFR 빈 자료")
+    return sorted(out)
+
+
+def nyfed_soma():
+    """뉴욕 연준 보유 증권(SOMA) 합계, 백만 달러 단위로 (연준 총자산의 대부분이라 유동성 흐름을 대신 보여 줘요)."""
+    js = get("https://markets.newyorkfed.org/api/soma/summary.json").json()
+    rows = (js.get("soma") or {}).get("summary") or []
+    out = [(r["asOfDate"], float(r["total"]) / 1e6) for r in rows if fnum(r.get("total")) is not None]
+    if not out:
+        raise ValueError("뉴욕 연준 SOMA 빈 자료")
+    return sorted(out)[-120:]
+
+
 def policy_gap(hist):
     """2년 금리 - 연준 기준금리(상단). 기준금리는 FRED, 안 되면 쌓아 둔 값."""
     try:
-        ff = fred("DFEDTARU")
+        ff = nyfed_effr()
         hist["_fedtarget"] = [[d, v] for d, v in ff[-500:]]
-    except Exception:  # noqa: BLE001
+    except Exception as ex:  # noqa: BLE001
+        log("  뉴욕 연준 EFFR 실패", str(ex)[:80])
         ff = [tuple(x) for x in hist.get("_fedtarget") or []]
         if not ff:
             raise
@@ -394,7 +415,7 @@ SPECS = [
          src="네이버 증권 (10년-2년 계산)", freq="매일",
          zones=[(0, "역전 (경기 둔화 경고)", -1), (0.5, "정상화 초입 (조심)", 0), (99, "정상", 1)]),
     dict(id="policy", mkt="us", name="기준금리 대비 2년 금리", unit="pp", chg="diff", th=0.15, basis="m", good=-1,
-         src="네이버 증권 2년 금리 · FRED 기준금리", freq="매일",
+         src="네이버 증권 2년 금리 · 뉴욕 연준 실효 기준금리", freq="매일",
          zones=[(-0.75, "큰 폭 인하 기대", None), (-0.1, "인하 기대", None), (0.1, "동결 기대", None), (99, "인상 걱정", -1)]),
     dict(id="cpi", monthly=True, mkt="us", name="미국 소비자물가 상승률", unit="pct", chg="diff", th=0.2, basis="q", good=-1,
          src="미 노동부 (FRED·BLS)", freq="매월 중순",
@@ -434,8 +455,8 @@ SPECS = [
     dict(id="funding", mkt="coin", name="펀딩비 (비트코인 선물, 1년 환산)", unit="pct", chg="diff", th=5, basis="m", good=0,
          src="Hyperliquid (안 되면 OKX)", freq="매일",
          zones=[(0, "마이너스 (비관 과다)", 0), (15, "보통", 1), (30, "높음", 0), (999, "과열 (청산 위험)", -1)]),
-    dict(id="fedbs", mkt="coin", name="연준 총자산 (달러 유동성)", unit="tn", chg="pct", th=1, basis="m", good=1,
-         src="FRED WALCL (연준)", freq="매주 목요일", zones=[]),
+    dict(id="fedbs", mkt="coin", name="연준 보유 증권 (달러 유동성)", unit="tn", chg="pct", th=1, basis="m", good=1,
+         src="뉴욕 연준 SOMA", freq="매주", zones=[]),
 ]
 MKTS = [("kr", "국내주식"), ("us", "미국주식"), ("coin", "가상자산")]
 
@@ -486,7 +507,7 @@ def fetch_all(hist):
     run("dom", dominance)
     run("stable", stablecoins)
     run("funding", funding)
-    run("fedbs", lambda: fred("WALCL"))
+    run("fedbs", nyfed_soma)
     if FRED_DOWN:
         log("  FRED 응답 없음:", FRED_DOWN[0], "부터 이번 실행은 FRED 건너뜀")
     return got, err
