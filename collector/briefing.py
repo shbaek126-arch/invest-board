@@ -98,6 +98,68 @@ def news_heads(markets=None, n=40, hours=36, rx=None):
     return out
 
 
+# ---------------- 다른 탭의 기초 자료 (투자지표·가상자산 동향·종목 수급) ----------------
+WB_P = ["오늘", "1주", "1개월", "3개월", "6개월", "1년"]  # whobuys.json periods [1,5,20,60,120,250] 거래일
+
+
+def ind_cards(mkts=None, ids=None):
+    """📐 투자지표 탭의 지표: 값·기준일·기간 변화·지금 해석·출처."""
+    I = load("indicators.json", {}) or {}
+    out = []
+    for c in I.get("cards", []):
+        if (mkts and c.get("mkt") not in mkts) or (ids and c["id"] not in ids):
+            continue
+        out.append({"지표": c["name"], "값": c.get("vtxt"), "기준일": c.get("date"), "변화(주·달·분기·년)": c.get("chg"),
+                    "지금": c.get("now"), "출처": c.get("src")} if c.get("vtxt") else {"지표": c["name"], "값": None, "설명": "이번에 못 받음"})
+    return out
+
+
+def index_today():
+    """docs/market/idx.json: 지수·환율 등 지금 값과 하루 등락(10분마다)."""
+    R = (load("market/idx.json", {}) or {}).get("rows") or []
+    return [f"{r[0]} {r[3]:,} ({r[4]:+}%, {str(r[6])[:16].replace('T', ' ')})" for r in R if r[3] is not None][:24]
+
+
+def watch_item(iid):
+    """🔭 종목 감시의 종목 추세(이동평균·52주 위치·RSI·급등락 이유)."""
+    it = next((i for i in (load("watch.json", {}) or {}).get("items", []) if i.get("id") == iid), None)
+    if not it:
+        return None
+    t = it.get("trend") or {}
+    return {"가격": it.get("last"), "기준일": it.get("date"), "등락%(1일·5일·20일·60일·250일)": it.get("chg"),
+            "추세": t.get("label"), "추세 점수": t.get("score"), "RSI": t.get("rsi"), "52주 최고·최저": [t.get("hi52"), t.get("lo52")],
+            "52주 최고 대비%": t.get("from_hi"), "52주 최저 대비%": t.get("from_lo"),
+            "신호": [x[1] for x in it.get("signals") or []][:6],
+            "급등락": [f"{m['d']} {m['r']:+}% 거래량 {m.get('vr')}배 · " + " / ".join(m.get("why") or []) for m in (it.get("moves") or [])[:5]]}
+
+
+def ind_summary(mkts):
+    S = (load("indicators.json", {}) or {}).get("summary") or {}
+    return {S[m]["label"]: {"판정": S[m].get("level"), "점수": S[m].get("score"), "좋은 신호": S[m].get("pos"), "부담 신호": S[m].get("neg")}
+            for m in mkts if m in S}
+
+
+def crypto_lines():
+    C = load("crypto.json", {}) or {}
+    return {"요약(가상자산 동향 탭)": (C.get("summary") or {}).get("lines", [])[:16], "출처": C.get("sources")}
+
+
+def sector_flows(top=15):
+    W = load("whobuys.json", {}) or {}
+    if not W.get("sectors"):
+        return {"설명": "종목 수급 자료 없음"}
+    rows = {}
+    for s in sorted(W["sectors"], key=lambda x: -(x.get("cap") or 0))[:top]:
+        rows[s["sec"]] = {p: {"외국인": round(s["f"][i]), "기관": round(s["o"][i]), "개인": round(s["i"][i])} for i, p in enumerate(WB_P) if i in (1, 2, 3, 5)}
+    return {"기준일": W.get("asof"), "단위": "억원 순매수(+사들임, -팔아치움)", "분야": rows}
+
+
+def nps_top(n=12):
+    N = ((load("whobuys.json", {}) or {}).get("nps") or {})
+    return {"기준": N.get("asof"), "자료": N.get("title"),
+            "상위": [f"{h[0]} 평가액 {round(h[2])}억원 · 비중 {h[3]}% · 지분율 {h[4]}%" for h in (N.get("hold") or [])[:n]]}
+
+
 def insight_bundle():
     I = load("insights.json", {}) or {}
     H = load("insight_history.json", {"days": {}}) or {"days": {}}
@@ -128,9 +190,12 @@ def insight_bundle():
     return {
         "설명": "뉴스 분위기지수 = (긍정-부정)/(긍정+부정)×100. 뉴스 기록은 " + (ds[0] if ds else "최근") + "부터라 긴 기간은 아직 일부만 있음.",
         "지수 기간 수익률(%)": {"기간": P.get("periods"), **(P.get("bench") or {})},
+        "지금 지수·환율(하루 등락)": index_today(),
         "오늘(최근 6시간)": today, "기간별 뉴스 분위기": per,
         "증권사 시황·전략·경제 리포트": research_digest({"투자전략", "경제", "시황", "채권"}, per_sub=6, days_recent=10),
         "많이 다뤄진 종목 리포트(최근 30일, [이번,앞 30일])": company_reports(),
+        "시장 지표(투자지표 탭)": {"시장별 판정": ind_summary(["kr", "us", "coin"]), "지표": ind_cards()},
+        "가상자산 시장(가상자산 동향 탭)": crypto_lines(),
     }
 
 
@@ -160,6 +225,8 @@ def industry_bundle():
         "세계 금융기관 기사(7일)": [f"{x['name']} {x['count']}건 ({', '.join(x['sectors'][:3])})" for x in (I.get("inst") or [])[:12]],
         "기관 기사 제목": [f"{h['inst']}: {h['title']}" for h in (I.get("inst_heads") or [])[:15]],
         "증권사 산업 리포트": research_digest({"산업"}, per_sub=4, days_recent=21),
+        "분야별 외국인·기관 순매수(억원)": sector_flows(),
+        "산업 관련 지표": ind_cards(ids={"export", "semi", "sox", "wti", "usdkrw"}),
     }
 
 
@@ -207,7 +274,9 @@ def money_bundle():
     common = [f"{c.get('kr') or c['issuer']}({c.get('sector')}) 보유 {len(c['who'])}곳, 새로/늘림 {len(c['new'])}곳" for c in (Hd.get("common") or [])[:15]]
     return {"설명": "금액 단위 억원, 순매수 합계. 기간은 거래일 기준(1주=5일, 1개월=20일, 3개월=60일, 6개월=120일, 1년=250일). 13F는 1~3개월 늦은 미국 주식 보유 공시.",
             "투자자별 순매수": inv, "증시 자금": depo, "외국인·기관 순매수 상위 종목": top, "세계 기관 13F": filers, "여러 기관이 함께 담은 종목": common,
-            "증권사 투자전략 리포트": research_digest({"투자전략"}, per_sub=6, days_recent=10)}
+            "증권사 투자전략 리포트": research_digest({"투자전략"}, per_sub=6, days_recent=10),
+            "분야별 외국인·기관 순매수(억원)": sector_flows(), "국민연금 보유 상위": nps_top(),
+            "돈 흐름 관련 지표": ind_cards(ids={"usdkrw", "foreign", "deposit", "credit", "kr10y", "us10y", "dollar", "vix"})}
 
 
 def theme_bundle():
@@ -230,6 +299,7 @@ def theme_bundle():
         out[f"{p} 순위 급상승"] = [f"{n}({g}) +{d}계단" for d, n, g in up if d >= 15]
     out["증권사 종목 리포트 많이 나온 종목(30일, [이번,앞])"] = company_reports()
     out["증권사 산업 리포트"] = research_digest({"산업"}, per_sub=3, days_recent=14)
+    out["분야별 외국인·기관 순매수(억원)"] = sector_flows(10)
     return out
 
 
@@ -264,7 +334,9 @@ def xrp_bundle():
             "현재": {"가격$": M[-1][1] if M else None, "CMF20": M[-1][4] if M else None, "ETF 보유 XRP": E[-1][1] if E else None,
                    "에스크로": Dd[ds[-1]].get("escrow") if ds else None},
             "기간별": per,
-            "최근 기사(시세 전망 제외)": [f"{x['time'][5:10]} {x['title']} [{','.join(x.get('c', []) + x.get('i', []) + x.get('e', []))}]" for x in N if "시세·전망" not in x.get("t", [])][:35]}
+            "최근 기사(시세 전망 제외)": [f"{x['time'][5:10]} {x['title']} [{','.join(x.get('c', []) + x.get('i', []) + x.get('e', []))}]" for x in N if "시세·전망" not in x.get("t", [])][:35],
+            "가상자산 시장(가상자산 동향 탭)": crypto_lines(), "코인 지표": ind_cards(mkts={"coin"}),
+            "XRP 추세(종목 감시 탭)": watch_item("XRP")}
 
 
 def trade_bundle():
@@ -275,7 +347,8 @@ def trade_bundle():
             "품목": [{k: x.get(k) for k in ("name", "last", "last_ym", "yoy", "yoy3", "yoy3p", "streak", "s12", "trend", "tags", "share")} for x in T.get("items") or []],
             "지역": [{k: r.get(k) for k in ("name", "last", "yoy", "s12")} for r in T.get("regions") or []],
             "규칙으로 뽑은 해석": [f"{x['h']}: {x['t']}" for x in T.get("insight") or []],
-            "증권사 경제·시황 리포트": research_digest({"경제", "시황", "투자전략"}, per_sub=4, days_recent=14)}
+            "증권사 경제·시황 리포트": research_digest({"경제", "시황", "투자전략"}, per_sub=4, days_recent=14),
+            "수출 관련 지표": ind_cards(ids={"export", "semi", "usdkrw", "sox"})}
 
 
 BUNDLES = {"insight": insight_bundle, "industry": industry_bundle, "money": money_bundle, "theme": theme_bundle, "xrp": xrp_bundle, "trade": trade_bundle}
@@ -295,22 +368,38 @@ SYSTEM = """너는 개인 투자자의 대시보드에 들어가는 '흐름 브�
 script 필드는 소리 내어 읽을 대본이야. 아나운서 말투가 아니라 옆자리 동료가 커피 마시며 설명해 주듯 자연스러운 구어체(~요)로, 숫자는 꼭 필요한 것만 반올림해서 말해.
 기호(%, $, ·, 괄호, 화살표)는 대본에 쓰지 말고 말로 풀어 써(예: 3.2퍼센트, 2억 달러). 대본은 900~1500자."""
 
+BASIS = {"type": "array", "items": {"type": "string"},
+         "description": "근거로 삼은 자료의 출처 이름(자료 묶음 '출처 목록'의 키, 예: 수급, 지표, 리포트). 보드 밖에서 확인한 것은 '웹:매체 이름'"}
+BASE_REQ = ["title", "mood", "summary", "periods", "watch", "early", "risks", "changes", "script"]
+FACT_REQ = ["confidence", "gaps", "checked", "calc"]
 SCHEMA = {
     "type": "object", "additionalProperties": False,
-    "required": ["title", "mood", "summary", "periods", "watch", "early", "risks", "changes", "script"],
+    "required": BASE_REQ + FACT_REQ,
     "properties": {
         "title": {"type": "string", "description": "한 줄 핵심 (40자 안팎)"},
         "mood": {"type": "string", "enum": ["긍정", "다소 긍정", "혼조", "다소 부정", "부정"]},
         "summary": {"type": "string", "description": "전체 흐름 3~5문장"},
         "periods": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["period", "text"],
                     "properties": {"period": {"type": "string", "enum": [p for p, _ in PERIODS]}, "text": {"type": "string"}}}},
-        "watch": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["name", "why"],
-                  "properties": {"name": {"type": "string"}, "why": {"type": "string"}}}},
-        "early": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["name", "why"],
-                  "properties": {"name": {"type": "string"}, "why": {"type": "string"}}}},
+        "watch": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["name", "why", "basis"],
+                  "properties": {"name": {"type": "string"}, "why": {"type": "string"}, "basis": BASIS}}},
+        "early": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["name", "why", "basis"],
+                  "properties": {"name": {"type": "string"}, "why": {"type": "string"}, "basis": BASIS}}},
         "risks": {"type": "array", "items": {"type": "string"}},
         "changes": {"type": "string", "description": "지난 브리핑과 비교해 달라진 점. 지난 브리핑이 없으면 빈 문자열"},
         "script": {"type": "string"},
+        "confidence": {"type": "object", "additionalProperties": False, "required": ["level", "why"],
+                       "description": "이 브리핑을 얼마나 믿을 만한지. 자료가 늦거나 기록이 짧거나 자료끼리 안 맞으면 낮춰",
+                       "properties": {"level": {"type": "string", "enum": ["높음", "보통", "낮음"]}, "why": {"type": "string"}}},
+        "gaps": {"type": "array", "items": {"type": "string"},
+                 "description": "부족하거나 빠진 기초 자료와 그래서 판단을 아낀 부분(자료 상태·교차 확인을 보고). 없으면 빈 배열"},
+        "checked": {"type": "array", "description": "보드 자료에 없어서 보드 밖(웹 등)에서 따로 확인한 사실. 없으면 빈 배열",
+                    "items": {"type": "object", "additionalProperties": False, "required": ["what", "source", "url", "date"],
+                              "properties": {"what": {"type": "string", "description": "확인한 사실(숫자 포함)"}, "source": {"type": "string"},
+                                             "url": {"type": "string"}, "date": {"type": "string", "description": "그 사실의 기준일"}}}},
+        "calc": {"type": "array", "description": "자료 숫자로 직접 계산한 숫자(합계·차이·단위 바꾸기). 없으면 빈 배열",
+                 "items": {"type": "object", "additionalProperties": False, "required": ["value", "how"],
+                           "properties": {"value": {"type": "string"}, "how": {"type": "string", "description": "어느 자료의 어떤 숫자로 어떻게 계산했는지"}}}},
     },
 }
 
@@ -334,7 +423,12 @@ def schema_of(tab):
 def ask_claude(tab, bundle, prev):
     import anthropic
     client = anthropic.Anthropic()
-    msg = (f"오늘은 {TODAY} (한국 시간 {NOW.strftime('%H:%M')})이야. 탭: {TABS[tab]}\n이번 브리핑의 초점: {FOCUS[tab]}\n\n"
+    import factbase
+    au = factbase.audit()
+    ks = factbase.TAB_SOURCES.get(tab, [])
+    msg = (f"오늘은 {TODAY} (한국 시간 {NOW.strftime('%H:%M')})이야. 탭: {TABS[tab]}\n이번 브리핑의 초점: {FOCUS[tab]}\n\n{FACT_GUIDE.split('7.')[0]}\n"
+           f"[출처 목록]\n{json.dumps({k: au['출처'][k] for k in ks}, ensure_ascii=False)}\n[자료 상태]\n{json.dumps(au['탭별'][tab]['점검'], ensure_ascii=False)}\n"
+           f"[교차 확인]\n{json.dumps([c for c in au['교차 확인'] if c['판정'] != '맞음'], ensure_ascii=False)}\n\n"
            f"periods 에는 오늘·1주·1개월·3개월·6개월·1년 각각의 흐름을 1~3문장으로 써. 자료가 부족한 기간은 그렇다고 써.\n"
            f"watch 는 관심 가져볼 곳 3~5개, early 는 기대는 크지만 실적·생태계가 아직 더 필요한 곳 2~4개, risks 는 2~4개.\n\n"
            f"[지난 브리핑]\n{json.dumps(prev, ensure_ascii=False) if prev else '없음'}\n\n"
@@ -439,14 +533,29 @@ def from_file(tab):
         A = json.loads(AI_FILE.read_text(encoding="utf-8"))
         x = (A.get("tabs") or {}).get(tab)
         if x and NOW - datetime.fromisoformat(A["written"]) < timedelta(hours=30):
-            need = SCHEMA["required"]
+            need = BASE_REQ
             if all(k in x for k in need):
-                # markets(인사이트 탭의 시장별 해석)는 있으면 함께 쓴다
-                return {k: x[k] for k in need + ["markets"] if k in x}, A.get("by", "Claude")
+                # markets(인사이트 탭의 시장별 해석)와 근거·자료 점검 칸은 있으면 함께 쓴다
+                return {k: x[k] for k in need + FACT_REQ + ["markets", "fact_check"] if k in x}, A.get("by", "Claude")
     except Exception as e:
         print("예약 작업 브리핑 읽기 실패", e)
     return None, None
 
+
+FACT_GUIDE = """[사실 기반으로 쓰는 순서] — 보이토스가 꼭 지킬 것
+1. 먼저 '자료 상태'를 읽어. 출처마다 언제 기준인지, 늦거나 비었거나 오류가 난 곳, 기록이 짧은 곳이 적혀 있어.
+   상태가 '늦음'·'없음'인 자료와 '교차 확인'에서 '안 맞음'인 숫자는 근거로 쓰지 말고 gaps 에 적어.
+   '정의가 다름'인 숫자(예: 김치 프리미엄 환율 기준·테더 기준)는 어느 기준인지 밝히고 써.
+2. 숫자는 자료 묶음에 있는 것만, 자료에 적힌 값 그대로(반올림·단위 바꾸기만) 써. 같은 값이 여러 칸에 있으면 기준일이 가장 최근인 것을 써.
+   합계·차이·비율처럼 직접 계산한 숫자는 calc 에 {value, how}로 계산 방법을 남겨.
+3. 판단마다 근거를 붙여. watch·early 의 basis 에는 '출처 목록'의 짧은 이름(예: 수급, 지표, 리포트)을 적어. 한 가지 자료만 보고 결론 내지 말고
+   뉴스·리포트(관심)와 주가·수급·지표(실제 돈과 가격)가 같은 방향인지 서로 맞춰 봐. 엇갈리면 엇갈린다고 써.
+4. 자료가 모자라서 판단이 흔들리면: 가능한 건 보드 밖(공식 발표, 거래소·기관 자료, 믿을 만한 언론)에서 확인해 checked 에 {what, source, url, date}로 남기고,
+   basis 에는 '웹:매체 이름'으로 적어. 확인 못 한 건 지어내지 말고 gaps 에 '무엇이 없어서 무엇을 판단 못 했는지'로 적어.
+5. 기사 제목 속 숫자(예: '0.50달러 쇼크')는 사실이 아니라 기사의 주장이야. 쓸 때는 '~라는 기사'처럼 주장으로 써.
+6. confidence 는 자료 상태·기록 길이·자료끼리 맞는 정도로 정해(높음/보통/낮음)하고 why 에 한 문장으로 이유.
+7. 다 쓴 뒤 `python3 collector/factbase.py --check <자료 폴더> docs/briefing_ai.json` 으로 숫자를 대조해.
+   ✗ 로 나온 숫자는 고치거나(자료 값으로), 계산한 값이면 calc 에, 밖에서 확인한 값이면 checked 에 넣어. 그 다음 --write 를 붙여 결과를 남겨."""
 
 EXTRA = """[탭별로 더 쓸 것]
 - insight 탭은 schema_insight.json 형식이야: 기본 항목에 더해 markets 를 꼭 써. markets 는 {"국내주식": {...}, "미국주식": {...}, "가상자산": {...}} 이고
@@ -461,6 +570,9 @@ def dump(folder):
     f = Path(folder)
     f.mkdir(parents=True, exist_ok=True)
     old = load("briefing.json", {}) or {}
+    import factbase
+    au = factbase.audit()
+    (f / "audit.json").write_text(json.dumps(au, ensure_ascii=False, indent=1), encoding="utf-8")
     for tab, fn in BUNDLES.items():
         p = (old.get("tabs") or {}).get(tab) or {}
         prev = {k: p.get(k) for k in ("date", "title", "summary", "watch", "early", "risks")} if p.get("ai") else None
@@ -468,11 +580,16 @@ def dump(folder):
             prev = dict(prev or {}, markets=p["markets"])
         more = {"쓸 형식": "schema_insight.json (기본 항목 + markets: 국내주식·미국주식·가상자산별 point·insight·watch·risks)"} if tab == "insight" else \
             {"쓸 형식": "schema.json, docs/briefing_ai.json 의 tabs.trade 에 넣기"} if tab == "trade" else {}
-        (f / f"{tab}.json").write_text(json.dumps({"탭": TABS[tab], "초점": FOCUS[tab], **more, "지난 브리핑": prev, "자료": fn()},
+        ks = factbase.TAB_SOURCES.get(tab, [])
+        src = {k: {x: au["출처"][k].get(x) for x in ("자료", "원래 출처", "기준", "갱신", "상태")} for k in ks}
+        cross = [c for c in au["교차 확인"] if c["판정"] != "맞음"]
+        (f / f"{tab}.json").write_text(json.dumps({"탭": TABS[tab], "초점": FOCUS[tab], **more, "지난 브리핑": prev,
+                                                   "출처 목록": src, "자료 상태": au["탭별"][tab]["점검"], "교차 확인(안 맞거나 정의가 다른 숫자)": cross,
+                                                   "칸별 출처": factbase.SECTION_SOURCES.get(tab, {}), "자료": fn()},
                                                   ensure_ascii=False, indent=1), encoding="utf-8")
     (f / "schema.json").write_text(json.dumps(SCHEMA, ensure_ascii=False, indent=1), encoding="utf-8")
     (f / "schema_insight.json").write_text(json.dumps(SCHEMA_INSIGHT, ensure_ascii=False, indent=1), encoding="utf-8")
-    (f / "guide.txt").write_text(SYSTEM + "\n\n" + EXTRA, encoding="utf-8")
+    (f / "guide.txt").write_text(SYSTEM + "\n\n" + FACT_GUIDE + "\n\n" + EXTRA, encoding="utf-8")
     print("내보냄", f)
 
 
@@ -559,7 +676,8 @@ def pick_audio():
 def main():
     if "--dump" in sys.argv:
         import datasync
-        datasync.ensure_fresh()  # 최신 수집 자료는 data 브랜치에 있음
+        if "--no-pull" not in sys.argv:
+            datasync.ensure_fresh()  # 최신 수집 자료는 data 브랜치에 있음
         dump(sys.argv[sys.argv.index("--dump") + 1])
         return
     advisor_audio()
@@ -578,6 +696,7 @@ def main():
     tabs = dict(old.get("tabs") or {})
     AUD.mkdir(exist_ok=True)
     tokens = [0, 0]
+    au = None
     for tab in (only or TABS):
         try:
             b = BUNDLES[tab]()
@@ -604,6 +723,13 @@ def main():
             continue
         if res is None:
             res = simple(tab, b)
+        try:  # 이 탭이 기대는 자료의 출처·기준일·상태와 자동 점검 결과(화면 '근거와 자료 점검')
+            import factbase
+            au = au or factbase.audit()
+            res["sources"] = {k: {x: au["출처"][k].get(x) for x in ("자료", "원래 출처", "기준", "상태")} for k in factbase.TAB_SOURCES.get(tab, [])}
+            res["auto_gaps"] = [x for x in au["탭별"][tab]["점검"] if x != "모든 자료가 정상이에요."]
+        except Exception as e:
+            print("자료 점검 실패", e)
         res.update({"date": TODAY, "time": NOW.strftime("%H:%M"), "ai": ai, "model": (by if fres else MODEL) if ai else None, "bundle_chars": size})
         try:
             path = AUD / f"brief-{tab}.mp3"
