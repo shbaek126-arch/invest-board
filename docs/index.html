@@ -577,6 +577,9 @@ th.spkh,td.spkc{width:56px;text-align:center;white-space:nowrap}td.spkc .spk{mar
 .cyec span{font-size:17px;font-weight:700}.cyec small{font-size:12px;color:var(--mute)}.cyec.on{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 16%,transparent)}
 .cry .up{color:var(--up)}.cry .down{color:var(--down)}.cyart{list-style:none;margin:0;padding:0}.cyart li{padding:6px 0;border-bottom:1px solid var(--rule);font-size:13.5px}.cyart li small{display:block;color:var(--mute);font-size:12px}
 .cry .xsig li small{display:inline;margin-left:6px}
+.cyscr{overflow-x:auto}.cyct td,.cyct th{padding:3px 6px!important;font-size:12.5px!important;white-space:nowrap}.cyct td.nm b{display:inline!important}.cyct td.nm small{font-size:11px}
+.cysp{width:84px;height:20px;display:block}.cyct tbody tr:hover td{background:color-mix(in srgb,var(--teal) 8%,transparent)}
+.cytr{font-weight:700;font-size:12px;padding:1px 6px;border-radius:9px;border:1px solid currentColor;white-space:nowrap}.cytr.mid{color:var(--mute)}
 .gsp svg{width:100%;height:54px;display:block}.gsp small{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mute)}.gsp.na{font-size:11.5px;color:var(--mute);padding:8px 0}
 .gnow{margin:2px 0;font-size:13px;line-height:1.55}.gbtn{align-self:flex-start;font-size:12.5px;text-align:left}
 .gbody{border-top:1px dashed var(--rule2);margin-top:4px;padding-top:6px;font-size:13px;line-height:1.6}.gbody p{margin:0 0 6px}.gbody h5{margin:8px 0 4px;font-size:13px;color:var(--gold)}.gbody ul{margin:0;padding-left:18px}
@@ -631,7 +634,7 @@ const NEWSCAT={"국내주식":"kr","미국주식":"us","가상자산":"coin"};
 const NEWSCAT_REV={kr:"국내주식",us:"미국주식",coin:"가상자산"};
 const LEGACY={"국장":"국내주식","미장":"미국주식","코인":"가상자산"};
 /* 탭마다 '언제 업데이트되나' 한 줄 (시각은 한국 시간, 실제 일정은 .github/workflows 와 예약 작업 기준) */
-const NEWS_CYC="새 기사를 10분마다 모아요. 화면은 켜 둔 동안 1분마다 새 기사가 있는지 확인해요.";
+const NEWS_CYC="새 기사를 10분마다 모아요. 화면은 켜 둔 동안 3분마다 새 기사가 있는지 확인해요.";
 const CYC={advisor:"비서 노트는 매일 오후 5시 47분(한국 시간)에 새로 써요. 지금 브리핑·종합 분석은 1시간마다 바뀌어요.",
   insight:"통계는 10분마다 다시 세요. AI 흐름 브리핑과 음성은 매일 오후 5시 47분(한국 시간) 뒤에 새로 만들어요.",
   industry:"분야 통계·기관 기사는 10분마다 다시 세요. AI 흐름 브리핑과 음성은 매일 오후 5시 47분(한국 시간) 뒤에 새로 만들어요.",
@@ -643,6 +646,7 @@ const CYC={advisor:"비서 노트는 매일 오후 5시 47분(한국 시간)에 
   review:"새싹 후보는 매주 일요일 오전 6시 17분(한국 시간) 종목 발굴 뒤에 새로 찾고, 오전 9시 43분에 보이토스가 관찰 카드와 유망 분야 지도를 고쳐요.",
   discover:"매주 일요일 오전 6시 17분(한국 시간)에 새로 찾고, 오전 8시 43분에 회사별 정성 평가를 더해요.",
   xrp:"30분마다 업데이트돼요.",
+  crypto:"30분마다 새로 모아요. 화면은 켜 둔 동안 3분마다 새 자료가 있는지 확인해요. ETF는 미국 장 마감 뒤(한국 아침) 하루 늦게, 기업·국가 보유는 하루 몇 번 바뀌어요.",
   gauge:"2시간마다 다시 계산해요. 지표마다 발표 주기(매일·매주·매월)가 달라서 카드에 날짜와 주기를 적어 뒀어요."};
 function cycLine(){const c=CYC[cat],t=c==null?NEWS_CYC:typeof c==="string"?c:(c[msub]||"");return t?`<b>🔄 업데이트 주기</b>${t}`:""}
 const CATS=[["all","전체","투자"],["breaking","⚡ 속보","투자"],["국내주식","국내주식","투자"],["미국주식","미국주식","투자"],["가상자산","가상자산","투자"],["watch","★ 관심종목","투자"],
@@ -2184,6 +2188,7 @@ function cyKpis(){const g=CRY.global||{},C=CRY.coins||[],b=C.find(c=>c.s==="BTC"
     <div><span>공포·탐욕 지수</span><b class="mono">${f?f[1]:"-"}</b><small>${f?esc(CY_FNG[f[2]]||f[2]):""} · 0 공포 ↔ 100 탐욕</small></div>
     <div><span>스테이블코인 공급</span><b class="mono">${st.length?Math.round(st[st.length-1][1]*10).toLocaleString()+"억 달러":"-"}</b><small class="${sgn(s30)}">30일 ${s30==null?"-":(s30>0?"+":"")+Math.round(s30*10).toLocaleString()+"억 달러"}</small></div>
     <div><span>김치 프리미엄</span><b class="mono ${sgn(k.kimp)}">${cyP(k.kimp)}</b><small>업비트 ${k.btc_krw?Math.round(k.btc_krw).toLocaleString()+"원":"-"}</small></div>
+    <div><span>코인베이스 프리미엄</span><b class="mono ${sgn((CRY.cbp||{}).pct)}">${CRY.cbp?((CRY.cbp.pct>0?"+":"")+CRY.cbp.pct.toFixed(2)+"%"):"-"}</b><small>+ 미국 매수 우위 · − 약세</small></div>
     <div><span>펀딩비 (BTC 선물, 연 환산)</span><b class="mono">${d.fund_y!=null?(d.fund_y>0?"+":"")+d.fund_y+"%":"-"}</b><small>미결제약정 ${cyU(d.oi)}</small></div></div>`}
 function cySum(){const s=CRY.summary||{lines:[],signals:[]};const lvc={"우호적":"good","경계":"bad"}[s.level]||"mid";
   const N=cyNews(1),P=cyPrev(1),c=cyCnt(N,"k"),cp=cyCnt(P,"k");
@@ -2199,7 +2204,9 @@ function cySum(){const s=CRY.summary||{lines:[],signals:[]};const lvc={"우호�
     ${hot("law","⚖️ 법안 화제")}${hot("ops","🏢 많이 나온 운영사")}${hot("nat","🌍 규제 나라")}</div>
     ${cyKr(true)}`}
 function cyMkt(){const C=CRY.coins||[],S=CRY.sectors||{},g=CRY.global||{},D=CRY.deriv||{};
-  const coinT=`<table class="dt"><thead><tr><th class="hide-s">순위</th><th>코인</th><th class="r">가격</th><th class="r">24시간</th><th class="r">7일</th><th class="r">30일</th><th class="r hide-s">시가총액</th><th class="r hide-s">최고가 대비</th></tr></thead><tbody>${C.map(c=>`<tr><td class="mono hide-s">${c.r||""}</td><td class="nm"><b>${esc(c.s)}</b><small>${esc(c.n)}</small></td><td class="r mono">${cyPx(c.p)}</td><td class="r mono ${sgn(c.d1)}">${cyP(c.d1)}</td><td class="r mono ${sgn(c.d7)}">${cyP(c.d7)}</td><td class="r mono ${sgn(c.d30)}">${cyP(c.d30)}</td><td class="r mono hide-s">${cyU(c.mc)}</td><td class="r mono hide-s">${c.ath==null?"-":Math.round(c.ath)+"%"}</td></tr>`).join("")}</tbody></table>`;
+  const K=CRY.kr||{},KP=K.px||{},fx=(CRY.kimchi||{}).usdt_krw;const tmc=(CRY.global||{}).mcap;
+  const coinT=`<div class="cyscr"><table class="dt cyct"><thead><tr><th class="r">#</th><th>코인</th><th class="r">가격</th><th class="r hide-s">업비트</th><th class="r hide-s" title="업비트 원화 가격이 해외 달러 가격보다 비싼 정도">김프</th><th class="r hide-s">1시간</th><th class="r">24시간</th><th class="r">7일</th><th class="r hide-s">30일</th><th class="hide-s">7일 흐름</th><th class="r hide-s">시가총액</th><th class="r hide-s" title="전체 가상자산 시가총액 중 비중">비중</th><th class="r hide-s">거래대금</th><th class="r hide-s" title="하루 거래대금 ÷ 시가총액. 높을수록 손바뀜이 활발">회전율</th><th class="r hide-s">최고가 대비</th></tr></thead><tbody>${C.map(c=>{const u=KP[c.s];const kp=u&&fx&&c.p?(u[0]/(c.p*fx)-1)*100:null;
+    return `<tr><td class="r mono">${c.r||""}</td><td class="nm"><b>${esc(c.s)}</b> <small>${esc(c.n)}</small></td><td class="r mono">${cyPx(c.p)}</td><td class="r mono hide-s">${u?(u[0]>=100?Math.round(u[0]).toLocaleString():u[0].toLocaleString())+"원":'<small class="sm">-</small>'}</td><td class="r mono hide-s ${kp==null?"":kp>3?"up":kp<-1?"down":""}">${kp==null?"":cyP(kp)}</td><td class="r mono hide-s ${sgn(c.h1)}">${cyP(c.h1)}</td><td class="r mono ${sgn(c.d1)}">${cyP(c.d1)}</td><td class="r mono ${sgn(c.d7)}">${cyP(c.d7)}</td><td class="r mono hide-s ${sgn(c.d30)}">${cyP(c.d30)}</td><td class="hide-s">${cySp(c.sp,c.d7)}</td><td class="r mono hide-s">${cyU(c.mc)}</td><td class="r mono hide-s">${tmc?(c.mc/tmc*100).toFixed(c.mc/tmc>=.1?1:2)+"%":"-"}</td><td class="r mono hide-s">${cyU(c.v)}</td><td class="r mono hide-s">${c.mc?(c.v/c.mc*100).toFixed(1)+"%":"-"}</td><td class="r mono hide-s">${c.ath==null?"-":Math.round(c.ath)+"%"}</td></tr>`}).join("")}</tbody></table></div>`;
   const sec=(L,t)=>`<div><h4>${t}</h4><table class="dt"><tbody>${(L||[]).map(x=>`<tr><td>${esc(x.n)}</td><td class="r mono ${sgn(x.c)}">${cyP(x.c)}</td><td class="r mono hide-s"><small>${cyU(x.mc)}</small></td></tr>`).join("")}</tbody></table></div>`;
   const fg=(CRY.fng||[]).slice(-180).map(r=>[r[0],r[1]]),st=(CRY.stable||[]).slice(-180).map(r=>[r[0],Math.round(r[1]*10)]),tv=(CRY.tvl||[]).slice(-180).map(r=>[r[0],Math.round(r[1]*10)]);
   const days=Object.entries(CRY.days||{}),dom=days.filter(([,v])=>v.dom!=null).map(([d,v])=>[d,v.dom]),kp=days.filter(([,v])=>v.kimp!=null).map(([d,v])=>[d,v.kimp]);
@@ -2214,8 +2221,28 @@ function cyMkt(){const C=CRY.coins||[],S=CRY.sectors||{},g=CRY.global||{},D=CRY.
       <div><h4>👑 비트코인 도미넌스 (%)</h4>${gSpark(dom)}<p class="note">오르면 비트코인 쏠림, 내리면 알트코인으로 돈이 도는 중이에요. 이 보드가 날마다 쌓아요. 지금 ${g.btc_dom??"-"}%.</p></div>
       <div><h4>🇰🇷 김치 프리미엄 (%)</h4>${gSpark(kp)}<p class="note">업비트가 해외보다 비싼 정도. 5% 넘으면 국내 과열 신호예요.</p></div>
       <div><h4>⚖️ 비트코인 롱숏 비율 (OKX 계정)</h4>${gSpark(ls)}<p class="note">1보다 크면 상승 베팅 계정이 더 많아요. 한쪽으로 크게 쏠리면 반대로 청산이 터지기 쉬워요.</p></div></div>
+    ${cyMore()}
     <div class="wide"><h3>📊 선물 시장 (OKX 무기한)</h3><table class="dt"><thead><tr><th>코인</th><th class="r">펀딩비 (8시간)</th><th class="r">연 환산</th><th class="r">미결제약정</th><th class="r">롱숏 비율</th></tr></thead><tbody>${der}</tbody></table><p class="note">펀딩비가 높으면 빚내서 상승에 건 사람이 많다는 뜻(과열), 마이너스면 하락 베팅이 많다는 뜻이에요.</p></div>
     ${cyKr(false)}`}
+function cySp(v,d){if(!v||v.length<3)return"";const W=84,H=20,X=i=>i/(v.length-1)*W,Y=a=>H-1-a/99*(H-2);return `<svg class="cysp" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${v.map((a,i)=>`${i?"L":"M"}${X(i).toFixed(1)},${Y(a).toFixed(1)}`).join("")}" fill="none" stroke="${(d||0)>=0?"var(--up)":"var(--down)"}" stroke-width="1.4" vector-effect="non-scaling-stroke"/></svg>`}
+function cyBox(t,body,note){return `<div><h4>${t}</h4>${body}${note?`<p class="note">${note}</p>`:""}</div>`}
+function cyMore(){const n=CRY.net||{},dv=CRY.dvol||{},ST=CRY.stables||[],DF=CRY.defi||{},TR=CRY.trending||[],days=Object.entries(CRY.days||{});
+  const cbs=days.filter(([,v])=>v.cbp!=null).map(([d,v])=>[d,v.cbp]),upv=days.filter(([,v])=>v.upv!=null).map(([d,v])=>[d,v.upv]),bhv=days.filter(([,v])=>v.bhv!=null).map(([d,v])=>[d,v.bhv]);
+  const a=n.adj||{},f=n.fee||{},mp=n.mempool||{};
+  const net=`<div class="wide"><h3>⛓️ 비트코인 네트워크 <small class="sm">mempool.space</small></h3><div class="cy3">
+    ${cyBox("해시레이트 (채굴 힘, EH/s · 3달)",gSpark(n.hash),"채굴에 쓰는 계산력. 줄면 채굴자가 버티지 못하고 팔거나 장비를 끄는 중일 수 있어요.")}
+    ${cyBox("난이도 조정 예상",`<div class="kpis"><div><span>다음 조정</span><b class="mono ${sgn(a.chg)}">${a.chg!=null?cyP(a.chg):"-"}</b><small>${a.left!=null?a.left+"블록 남음 · 진행 "+a.prog+"%":""}</small></div><div><span>지난 조정</span><b class="mono ${sgn(a.prev)}">${a.prev!=null?cyP(a.prev):"-"}</b></div></div>`,"2주마다 블록 속도에 맞춰 채굴 난이도가 바뀌어요. 내려가면 채굴 힘이 빠졌다는 뜻이에요.")}
+    ${cyBox("수수료 · 대기 거래",`<div class="kpis"><div><span>빠른 전송 수수료</span><b class="mono">${f.fast??"-"} sat/vB</b><small>1시간 안 ${f.hour??"-"} · 최소 ${f.min??"-"}</small></div><div><span>대기 중인 거래</span><b class="mono">${mp.n!=null?mp.n.toLocaleString():"-"}건</b><small>${mp.vmb??"-"} MB</small></div></div>`,"수수료·대기 거래가 늘면 비트코인 네트워크 사용이 붐비는 것이에요.")}</div></div>`;
+  const vol=`<div class="wide"><h3>🎢 옵션·프리미엄 <small class="sm">Deribit · 코인베이스 · OKX</small></h3><div class="cy3">
+    ${cyBox(`비트코인 옵션 변동성 DVOL ${dv.BTC&&dv.BTC.length?dv.BTC[dv.BTC.length-1][1]:""}`,gSpark(dv.BTC),"옵션 시장이 예상하는 앞으로 30일 흔들림(연 %). 갑자기 오르면 큰 움직임을 대비하는 중이에요.")}
+    ${cyBox(`이더리움 옵션 변동성 DVOL ${dv.ETH&&dv.ETH.length?dv.ETH[dv.ETH.length-1][1]:""}`,gSpark(dv.ETH),"")}
+    ${cyBox("코인베이스 프리미엄 (%)",gSpark(cbs),"미국 코인베이스 가격 − 해외 거래소 가격. 플러스가 이어지면 미국 기관·개인 매수가 강한 것이에요. 이 보드가 쌓아요.")}</div></div>`;
+  const stT=ST.length?`<table class="dt cyct"><thead><tr><th>스테이블코인</th><th class="r">발행량</th><th class="r">7일</th><th class="r">30일</th></tr></thead><tbody>${ST.map(x=>`<tr><td class="nm"><b>${esc(x.s)}</b> <small>${esc(x.n)}</small></td><td class="r mono">${x.v.toLocaleString()}억$</td><td class="r mono ${sgn(x.w)}">${x.w==null?"-":(x.w>0?"+":"")+x.w.toLocaleString()+"억"}</td><td class="r mono ${sgn(x.m)}">${x.m==null?"-":(x.m>0?"+":"")+x.m.toLocaleString()+"억"}</td></tr>`).join("")}</tbody></table>`:'<p class="note">받는 중</p>';
+  const dx=DF.dex||{};const dexT=`<div class="kpis"><div><span>DEX 24시간 거래량</span><b class="mono">${cyU(dx.d1)}</b><small class="${sgn(dx.c1)}">하루 전보다 ${cyP(dx.c1)}</small></div><div><span>7일 거래량</span><b class="mono">${cyU(dx.d7)}</b><small class="${sgn(dx.c7)}">앞 7일보다 ${cyP(dx.c7)}</small></div></div>${gSpark(dx.ser)}<table class="dt cyct"><tbody>${(dx.top||[]).map(p=>`<tr><td>${esc(p.n)}</td><td class="r mono">${cyU(p.v)}</td><td class="r mono ${sgn(p.c)}">${cyP(p.c)}</td></tr>`).join("")}</tbody></table>`;
+  const chT=`<table class="dt cyct"><tbody>${(DF.chains||[]).map(c=>`<tr><td>${esc(c.n)}</td><td class="r mono">${c.v.toLocaleString()}억$</td></tr>`).join("")}</tbody></table>`;
+  const money=`<div class="wide"><h3>💵 돈의 흐름 <small class="sm">DefiLlama</small></h3><div class="cy3">${cyBox("스테이블코인 종류별 (억 달러)",stT,"테더(USDT)는 해외·아시아, USDC는 미국 기관 쪽 수요를 보여 줘요.")}${cyBox("탈중앙 거래소(DEX) 거래량 · DEX 일 거래량 추이(억 달러)",dexT,"")}${cyBox("체인별 예치금 (디파이에 맡긴 돈)",chT,"돈이 어느 블록체인으로 모이는지 봐요.")}</div></div>`;
+  const krv=`<div class="wide"><h3>🇰🇷 국내 거래대금 추이 <small class="sm">24시간 거래대금, 억 원 · 이 보드가 쌓아요</small></h3><div class="cy3">${cyBox(`업비트 ${(CRY.kr||{}).total!=null?Math.round(CRY.kr.total).toLocaleString()+"억 원":""}`,gSpark(upv),"")}${cyBox(`빗썸 ${(CRY.bithumb||{}).total!=null?Math.round(CRY.bithumb.total).toLocaleString()+"억 원":""}`,gSpark(bhv),"")}${cyBox("🔥 지금 많이 찾는 코인 (CoinGecko 검색)",TR.length?`<table class="dt cyct"><tbody>${TR.map((t,i)=>`<tr><td class="mono">${i+1}</td><td><b>${esc(t.s)}</b> <small>${esc(t.n)}</small></td><td class="r mono"><small>${t.r?"#"+t.r:""}</small></td><td class="r mono ${sgn(t.c)}">${cyP(t.c)}</td></tr>`).join("")}</tbody></table>`:"","사람들이 많이 검색하는 코인. 관심이 몰리는 곳을 빨리 볼 수 있어요.")}</div></div>`;
+  return net+vol+money+krv}
 function cyKr(short){const K=CRY.kr;if(!K)return"";const row=x=>`<tr><td class="nm"><b>${esc(x.n)}</b><small>${esc(x.m)}</small></td><td class="r mono ${sgn(x.c)}">${cyP(x.c)}</td><td class="r mono">${Math.round(x.v).toLocaleString()}억</td></tr>`;
   const t=(L,h)=>`<div><h4>${h}</h4><table class="dt"><thead><tr><th>코인</th><th class="r">24시간</th><th class="r">거래대금</th></tr></thead><tbody>${(L||[]).map(row).join("")}</tbody></table></div>`;
   const ev=(K.events||[]).slice(0,short?6:30);
@@ -2227,16 +2254,28 @@ function cyEtfV(){const E=CRY.etf||{};const ks=["BTC","ETH","SOL","XRP"].filter(
   const nm={BTC:"비트코인",ETH:"이더리움",SOL:"솔라나",XRP:"XRP"};
   const cards=ks.map(k=>{const t=cyEtfStat(E[k]);return t?`<button class="cyec${cyEtf===k?" on":""}" data-cyetf="${k}"><b>${nm[k]} 현물 ETF</b><span class="mono ${sgn(t.last[1])}">${cyM(t.last[1])}</span><small>${t.last[0].slice(5).replace("-","/")} · 5일 ${cyM(t.d5)} · 20일 ${cyM(t.d20)}</small>${E[k].stale?'<small class="down">이번에 새로 못 받음</small>':""}</button>`:""}).join("");
   const e=E[cyEtf],t=cyEtfStat(e);if(!t)return`<div class="wide cyecs">${cards}</div>`;
-  const R=t.R,L=R.slice(-20);const fs={};for(const r of L)for(const [f,v] of Object.entries(r[2]||{}))fs[f]=(fs[f]||0)+v;const lastF=t.last[2]||{};
-  const ft=Object.keys(fs).length?`<table class="dt"><thead><tr><th>ETF</th><th class="r">${t.last[0].slice(5).replace("-","/")} 하루</th><th class="r">최근 20거래일</th></tr></thead><tbody>${Object.entries(fs).sort((a,b)=>b[1]-a[1]).map(([f,v])=>`<tr><td><b>${esc(f)}</b></td><td class="r mono ${sgn(lastF[f])}">${cyM(lastF[f]||0)}</td><td class="r mono ${sgn(v)}">${cyM(v)}</td></tr>`).join("")}</tbody></table>`:'<p class="note">이 ETF는 펀드별 숫자 없이 합계만 받아요.</p>';
+  const R=t.R;const fds=new Set();for(const r of R.slice(-120))for(const f of Object.keys(r[2]||{}))fds.add(f);for(const f of Object.keys(e.cum||{}))fds.add(f);for(const f of Object.keys(e.hold||{}))fds.add(f);
+  const sumF=(f,n)=>R.slice(-n).reduce((a,r)=>a+((r[2]||{})[f]||0),0);const lastF=t.last[2]||{};
+  const BB={};for(const x of ((CRY.bitbo||{}).etfs||[]))if(x.s)BB[x.s.toUpperCase()]=x.btc;
+  const rowsF=[...fds].map(f=>{const d5=sumF(f,5),d20=sumF(f,20),d60=sumF(f,60);let st=0;for(let i=R.length-1;i>=0;i--){const v=(R[i][2]||{})[f];if(!v)continue;const g=Math.sign(v);if(!st||Math.sign(st)===g)st+=g;else break}
+    const h=cyEtf==="BTC"?(BB[f]!=null?[BB[f],"BTC"]:null):cyEtf==="XRP"&&e.hold&&e.hold[f]?[e.hold[f].x,"XRP",e.hold[f].usd]:null;
+    return {f,iss:(cyEtf==="XRP"&&e.hold&&e.hold[f]&&e.hold[f].iss)||CY_ISS[f]||"",d1:lastF[f]||0,d5,d20,d60,cum:(e.cum||{})[f],st,h,tr:cyTrend(d5,d20,d60)}}).sort((a,b)=>(b.h?b.h[0]:0)-(a.h?a.h[0]:0)||(b.cum||0)-(a.cum||0));
+  const hTot=rowsF.reduce((a,x)=>a+(x.h?x.h[0]:0),0);
+  const ft=rowsF.length?`<div class="cyscr"><table class="dt cyct"><thead><tr><th>ETF</th><th>운용사</th><th class="r">보유량</th><th class="r hide-s">보유 비중</th><th class="r">${t.last[0].slice(5).replace("-","/")} 하루</th><th class="r">5거래일</th><th class="r">20거래일</th><th class="r hide-s">60거래일</th><th class="r hide-s">누적 순유입</th><th class="r hide-s">연속</th><th>추세</th></tr></thead><tbody>${rowsF.map(x=>`<tr><td><b>${esc(x.f)}</b></td><td><small>${esc(x.iss)}</small></td><td class="r mono">${x.h?Math.round(x.h[0]).toLocaleString()+" "+x.h[1]:"-"}</td><td class="r mono hide-s">${x.h&&hTot?(x.h[0]/hTot*100).toFixed(1)+"%":"-"}</td><td class="r mono ${sgn(x.d1)}">${cyM(x.d1)}</td><td class="r mono ${sgn(x.d5)}">${cyM(x.d5)}</td><td class="r mono ${sgn(x.d20)}">${cyM(x.d20)}</td><td class="r mono hide-s ${sgn(x.d60)}">${cyM(x.d60)}</td><td class="r mono hide-s ${sgn(x.cum)}">${x.cum==null?"-":cyM(x.cum)}</td><td class="r mono hide-s ${x.st>0?"up":x.st<0?"down":""}">${x.st?Math.abs(x.st)+"일 "+(x.st>0?"유입":"유출"):"-"}</td><td><span class="cytr ${x.tr[1]}">${x.tr[0]}</span></td></tr>`).join("")}</tbody></table></div>
+    <p class="note">보유량: ${cyEtf==="BTC"?`bitbo.io 공시 기준${CRY.bitbo_at?" ("+new Date(CRY.bitbo_at).toLocaleDateString("ko-KR")+" 확인)":""}`:cyEtf==="XRP"?"XRP Insights":"무료 공개 자료가 없어 누적 순유입(출시부터 들어온 돈 − 빠진 돈)으로 크기를 봐요"}. 누적 순유입은 ${esc(e.since||"")}부터 Farside 기록 합계예요(그레이스케일 GBTC·ETHE는 원래 보유분이 빠져나가 마이너스). 추세: 5·20·60거래일 흐름이 모두 같은 쪽이면 '매수 추세'/'매도 추세', 최근 5일만 반대면 '매수로 전환'/'매도로 전환'.</p>`:'<p class="note">이 ETF는 펀드별 숫자 없이 합계만 받아요.</p>';
   const N=cyNews(cyPer).filter(x=>x.k.includes("ETF"));
   return `<div class="wide cyecs">${cards}</div>
     <div class="wide sigbox"><h3>${nm[cyEtf]} 현물 ETF 자금 흐름 <small class="sm">${esc(e.src)} · 단위 ${esc(e.unit)}</small></h3>
       <div class="kpis"><div><span>마지막 거래일</span><b class="mono ${sgn(t.last[1])}">${cyM(t.last[1])}</b><small>${t.last[0]}</small></div><div><span>최근 5거래일</span><b class="mono ${sgn(t.d5)}">${cyM(t.d5)}</b></div><div><span>최근 20거래일</span><b class="mono ${sgn(t.d20)}">${cyM(t.d20)}</b></div><div><span>최근 60거래일</span><b class="mono ${sgn(t.d60)}">${cyM(t.d60)}</b></div><div><span>연속</span><b class="mono ${t.st>0?"up":t.st<0?"down":""}">${Math.abs(t.st)}일</b><small>순${t.st>0?"유입":"유출"}</small></div><div><span>받은 기록 전체 합</span><b class="mono ${sgn(t.all)}">${cyM(t.all)}</b><small>${R[0][0]}부터</small></div></div>
       ${cyEtfBars(R,60)}
       <p class="note">순유입은 ETF가 실제 코인을 사서 담았다는 뜻(매수 압력), 순유출은 팔았다는 뜻이에요. 며칠 연속 같은 방향일 때 흐름으로 봐요. 미국 장 마감 뒤(한국 아침) 하루 늦게 발표돼요.</p></div>
-    <div class="wide"><h3>펀드별 흐름</h3>${ft}</div>
+    <div class="wide"><h3>🏛️ 운용사별 보유량과 매수·매도 추세 <small class="sm">단위 백만 달러</small></h3>${ft}</div>
     <div class="wide"><h3>📰 ETF 관련 기사 ${cyPerBar()}</h3>${cyArts(N,30)}</div>`}
+const CY_ISS={IBIT:"블랙록",FBTC:"피델리티",BITB:"비트와이즈",ARKB:"아크·21셰어즈",BTCO:"인베스코·갤럭시",EZBC:"프랭클린 템플턴",BRRR:"발킬리·코인셰어즈",HODL:"반에크",BTCW:"위즈덤트리",GBTC:"그레이스케일",BTC:"그레이스케일(미니)",DEFI:"해시덱스",MSBT:"모건스탠리",
+  ETHA:"블랙록",FETH:"피델리티",ETHW:"비트와이즈",TETH:"21셰어즈",ETHV:"반에크",QETH:"인베스코·갤럭시",EZET:"프랭클린 템플턴",ETHE:"그레이스케일",ETH:"그레이스케일(미니)",
+  BSOL:"비트와이즈",VSOL:"반에크",FSOL:"피델리티",TSOL:"21셰어즈",SOEZ:"프랭클린 템플턴",GSOL:"그레이스케일"};
+function cyTrend(d5,d20,d60){const g=v=>v>0.05?1:v<-0.05?-1:0;const a=g(d5),b=g(d20),c=g(d60);
+  if(a>0&&b>0&&c>=0)return["▲ 매수 추세","up"];if(a<0&&b<0&&c<=0)return["▼ 매도 추세","down"];if(a>0&&b<0)return["↗ 매수로 전환","up"];if(a<0&&b>0)return["↘ 매도로 전환","down"];if(!a&&!b)return["● 움직임 적음","mid"];return["● 엇갈림","mid"]}
 function cyOps(){const N=cyNews(cyPer),P=cyPrev(cyPer);const W=N.filter(x=>(x.ops||[]).length),c=cyCnt(W,"ops"),cp=cyCnt(P,"ops");
   const groups=[["국내 거래소"],["해외 거래소"],["발행사·재단"],["보유 기업"],["자산운용"]];
   const byG={};for(const k of Object.keys(c)){const g=cyOpKind(k);(byG[g]=byG[g]||[]).push(k)}
@@ -2279,8 +2318,15 @@ function cyCorp(){const T=CRY.treasury||{};const nm={bitcoin:"비트코인",ethe
   const t=k=>{const x=T[k];if(!x)return"";return `<div><h4>${nm[k]} 보유 상장사 <small class="sm">합계 ${x.total!=null?Math.round(x.total).toLocaleString():"-"}개 · ${cyU(x.value)}${x.pct!=null?` · 전체 공급의 ${(+x.pct).toFixed(2)}%`:""}</small></h4><table class="dt"><thead><tr><th>회사</th><th class="r">보유량</th><th class="r hide-s">평가액</th><th class="r hide-s">공급 비중</th></tr></thead><tbody>${(x.top||[]).map(c=>`<tr><td class="nm"><b>${esc(c.n)}</b><small>${esc(c.s||"")} ${esc(c.cty||"")}</small></td><td class="r mono">${c.h!=null?Math.round(c.h).toLocaleString():"-"}</td><td class="r mono hide-s">${cyU(c.v)}</td><td class="r mono hide-s">${c.pct!=null?(+c.pct).toFixed(3)+"%":"-"}</td></tr>`).join("")}</tbody></table></div>`};
   const N=cyNews(cyPer).filter(x=>x.k.includes("기관·기업"));
   return `<div class="wide perbar"><b>기간</b>${cyPerBar()}<small>${CRY.treasury_at?"보유 표 "+new Date(CRY.treasury_at).toLocaleDateString("ko-KR")+" 기준 (CoinGecko, 하루 몇 번)":""}</small></div>
+    ${cyBB()}
     ${T.bitcoin||T.ethereum?`<div class="wide cy2">${t("bitcoin")}${t("ethereum")}</div>`:'<p class="note wide">기업 보유 자료를 아직 받지 못했어요.</p>'}
     <div class="wide"><h3>🏦 기관·기업 기사 <small class="sm">매입·매도·보유 전략</small></h3>${cyArts(N,40)}</div>`}
+function cyBB(){const B=CRY.bitbo;if(!B)return"";const tot=(B.cats||[]).reduce((a,c)=>a+(c.btc||0),0);
+  const KO={"ETFs":"ETF","Countries":"나라(정부)","Public Companies":"상장 기업","Private Companies":"비상장 기업","DeFi / Other":"디파이·기타","BTC Mining Companies":"채굴 기업"};
+  return `<div class="wide"><h3>🧺 비트코인은 누가 갖고 있나 <small class="sm">bitbo.io 공시 기준${CRY.bitbo_at?" · "+new Date(CRY.bitbo_at).toLocaleDateString("ko-KR"):""}</small></h3><div class="cy3">
+    ${cyBox("갈래별 보유",`<table class="dt cyct"><tbody>${(B.cats||[]).map(c=>`<tr><td>${esc(KO[c.n]||c.n)}</td><td class="r mono">${c.btc!=null?Math.round(c.btc).toLocaleString():"-"} BTC</td><td class="r mono">${c.pct!=null?c.pct.toFixed(2)+"%":""}</td></tr>`).join("")}</tbody></table>`,"%는 비트코인 전체 2,100만 개 중 비중이에요.")}
+    ${cyBox("ETF별 보유",`<table class="dt cyct"><tbody>${(B.etfs||[]).slice(0,12).map(x=>`<tr><td><b>${esc(x.s)}</b> <small>${esc(CY_ISS[x.s]||x.n)}</small></td><td class="r mono">${Math.round(x.btc).toLocaleString()} BTC</td></tr>`).join("")}</tbody></table>`,"ETF 흐름 화면에서 운용사별 매수·매도 추세를 함께 볼 수 있어요.")}
+    ${cyBox("나라(정부) 보유",`<table class="dt cyct"><tbody>${(B.govs||[]).map(x=>`<tr><td>${esc(x.n)}</td><td class="r mono">${Math.round(x.btc).toLocaleString()} BTC</td></tr>`).join("")}</tbody></table>`,"압수·전략 비축 등. 정부가 팔면 큰 매도 물량이 될 수 있어요.")}</div></div>`}
 function cyAll(){const N=cyNews(cyPer);if(cyK&&!CY_KINDS.some(k=>k[0]===cyK))cyK=null;const c=cyCnt(N,"k");const L=cyK?N.filter(x=>x.k.includes(cyK)):N;
   return `<div class="wide perbar"><b>기간</b>${cyPerBar()}<small>보드가 모은 가상자산 뉴스 + 구글 뉴스 검색 · 단순 시세 기사는 4일만 보관</small></div>
     <div class="wide cykg">${CY_KINDS.map(([k,ic])=>`<button class="${cyK===k?"on":""}" data-cyk="${esc(k)}"><i>${ic}</i><b>${esc(k)}</b><span class="mono">${c[k]||0}</span></button>`).join("")}</div>
@@ -2647,7 +2693,7 @@ tick();sess();setInterval(tick,1000);setInterval(sess,20000);
   setInterval(()=>tickIdx().then(renderMkt),60000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden){tickRelay().then(renderMkt);tickIdx().then(renderMkt);loadNews()}});
   setInterval(()=>tickGecko().then(renderMkt),60000);
-  setInterval(()=>{if(!document.hidden)loadNews()},60000);setInterval(()=>{if(!ANA.includes(cat))loadNB()},600000);setInterval(()=>{if(!document.hidden)loadInsights()},120000);setInterval(()=>{if(cat==="advisor")loadAdv()},600000);setInterval(()=>{if(cat==="track"||cat==="xrp")loadWatch()},600000);setInterval(()=>{if(cat==="money")loadMoney()},300000);setInterval(()=>{if(cat==="theme")loadThemes()},300000);setInterval(()=>{if(cat==="xrp")loadXrp()},600000);setInterval(()=>{if(cat==="crypto"&&!document.hidden)loadCrypto()},600000);
+  setInterval(()=>{if(!document.hidden)loadNews()},180000);setInterval(()=>{if(!ANA.includes(cat))loadNB()},600000);setInterval(()=>{if(!document.hidden)loadInsights()},120000);setInterval(()=>{if(cat==="advisor")loadAdv()},600000);setInterval(()=>{if(cat==="track"||cat==="xrp")loadWatch()},600000);setInterval(()=>{if(cat==="money")loadMoney()},300000);setInterval(()=>{if(cat==="theme")loadThemes()},300000);setInterval(()=>{if(cat==="xrp")loadXrp()},600000);setInterval(()=>{if(cat==="crypto"&&!document.hidden)loadCrypto()},180000);
   setInterval(()=>{if(!RELAY)loadSnapshots().then(renderMkt)},120000);
 })();
 }

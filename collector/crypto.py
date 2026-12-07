@@ -86,8 +86,19 @@ def cg_global():
             "stable_dom": round(sum(p.get(k, 0) for k in ("usdt", "usdc")), 2)}
 
 
+def spark(v, n=42):
+    """7일 시간별 가격 → 높이 0~99 정수 n개 (화면 작은 그래프용)"""
+    v = [x for x in v if x is not None]
+    if len(v) < 4:
+        return []
+    step = len(v) / n
+    pts = [v[min(len(v) - 1, int(i * step))] for i in range(n)] + [v[-1]]
+    lo, hi = min(pts), max(pts)
+    return [round((x - lo) / ((hi - lo) or 1) * 99) for x in pts]
+
+
 def cg_coins():
-    url = f"{CG}/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=60&page=1&price_change_percentage=24h,7d,30d"
+    url = f"{CG}/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=60&page=1&sparkline=true&price_change_percentage=1h,24h,7d,30d"
     out = []
     for c in get(url).json():
         if c["symbol"].lower() in STABLE or c["id"] in ("tether", "usd-coin", "ethena-usde", "dai", "first-digital-usd") \
@@ -98,7 +109,9 @@ def cg_coins():
                     "v": c["total_volume"], "r": c.get("market_cap_rank"),
                     "d1": r("price_change_percentage_24h_in_currency"), "d7": r("price_change_percentage_7d_in_currency"),
                     "d30": r("price_change_percentage_30d_in_currency"),
-                    "ath": r("ath_change_percentage")})
+                    "h1": r("price_change_percentage_1h_in_currency"), "ath": r("ath_change_percentage"),
+                    "sup": round(c["circulating_supply"] / c["max_supply"] * 100, 1) if c.get("max_supply") and c.get("circulating_supply") else None,
+                    "sp": spark(((c.get("sparkline_in_7d") or {}).get("price")) or [])})
     out.sort(key=lambda c: c["mc"] or 0, reverse=True)
     return out[:30]
 
@@ -113,6 +126,18 @@ def cg_sectors():
     big = sorted(rows, key=lambda c: c["market_cap"], reverse=True)[:12]
     return {"up": [pick(c) for c in rows[:8]], "down": [pick(c) for c in rows[-8:][::-1]],
             "big": [pick(c) for c in sorted(big, key=lambda c: c["market_cap_change_24h"], reverse=True)]}
+
+
+def cg_trending():
+    j = get(f"{CG}/search/trending").json()
+    out = []
+    for c in (j.get("coins") or [])[:15]:
+        it = c.get("item") or {}
+        d = it.get("data") or {}
+        ch = (d.get("price_change_percentage_24h") or {}).get("usd")
+        out.append({"s": (it.get("symbol") or "").upper(), "n": it.get("name"), "r": it.get("market_cap_rank"),
+                    "c": round(ch, 2) if ch is not None else None})
+    return out
 
 
 def fear_greed():
@@ -164,6 +189,120 @@ def okx_deriv():
     return out
 
 
+def btc_network():
+    """비트코인 네트워크 (mempool.space): 해시레이트(채굴 힘) 3달, 난이도 조정 예상, 수수료"""
+    out = {}
+    h = get("https://mempool.space/api/v1/mining/hashrate/3m").json()
+    out["hash"] = [[datetime.fromtimestamp(x["timestamp"], timezone.utc).date().isoformat(), round(x["avgHashrate"] / 1e18, 1)]
+                   for x in h.get("hashrates", [])]  # EH/s
+    out["diff_now"] = h.get("currentDifficulty")
+    try:
+        d = get("https://mempool.space/api/v1/difficulty-adjustment").json()
+        out["adj"] = {"chg": round(d.get("difficultyChange", 0), 2), "prog": round(d.get("progressPercent", 0), 1),
+                      "left": d.get("remainingBlocks"), "eta": d.get("estimatedRetargetDate"), "prev": round(d.get("previousRetarget", 0), 2)}
+    except Exception as e:  # noqa: BLE001
+        log("  난이도", e)
+    try:
+        f = get("https://mempool.space/api/v1/fees/recommended").json()
+        out["fee"] = {"fast": f.get("fastestFee"), "hour": f.get("hourFee"), "min": f.get("minimumFee")}
+    except Exception as e:  # noqa: BLE001
+        log("  수수료", e)
+    try:
+        m = get("https://mempool.space/api/mempool").json()
+        out["mempool"] = {"n": m.get("count"), "vmb": round((m.get("vsize") or 0) / 1e6, 1)}
+    except Exception as e:  # noqa: BLE001
+        log("  대기 거래", e)
+    return out
+
+
+def dvol():
+    """옵션 시장이 예상하는 30일 변동성 (Deribit DVOL, 연 %) — 클수록 큰 흔들림을 예상"""
+    out = {}
+    end = int(time.time() * 1000)
+    start = end - 200 * 86400 * 1000
+    for c in ("BTC", "ETH"):
+        j = get(f"https://www.deribit.com/api/v2/public/get_volatility_index_data?currency={c}&start_timestamp={start}&end_timestamp={end}&resolution=1D").json()
+        rows = (j.get("result") or {}).get("data") or []
+        out[c] = [[datetime.fromtimestamp(r[0] / 1000, timezone.utc).date().isoformat(), round(r[4], 1)] for r in rows]
+        time.sleep(0.5)
+    return out
+
+
+def cb_premium():
+    """코인베이스 프리미엄: 미국 코인베이스(달러) 가격이 해외 거래소(OKX, 테더) 보다 비싼 정도 — 미국 쪽 매수 힘"""
+    cb = float(get("https://api.exchange.coinbase.com/products/BTC-USD/ticker").json()["price"])
+    ok = float(get("https://www.okx.com/api/v5/market/ticker?instId=BTC-USDT").json()["data"][0]["last"])
+    try:
+        usdt = float(get("https://www.okx.com/api/v5/market/ticker?instId=USDT-USD").json()["data"][0]["last"])
+    except Exception:  # noqa: BLE001
+        usdt = 1.0
+    return {"cb": cb, "okx": ok, "pct": round((cb / (ok * usdt) - 1) * 100, 3)}
+
+
+def stable_kinds():
+    j = get("https://stablecoins.llama.fi/stablecoins?includePrices=true").json()
+    out = []
+    for a in j.get("peggedAssets", []):
+        now = (a.get("circulating") or {}).get("peggedUSD")
+        if not now or now < 5e8:
+            continue
+        w = (a.get("circulatingPrevWeek") or {}).get("peggedUSD")
+        m = (a.get("circulatingPrevMonth") or {}).get("peggedUSD")
+        out.append({"s": a.get("symbol"), "n": a.get("name"), "v": round(now / 1e8), "w": round((now - w) / 1e8, 1) if w else None,
+                    "m": round((now - m) / 1e8, 1) if m else None, "peg": a.get("price")})
+    out.sort(key=lambda x: x["v"], reverse=True)
+    return out[:12]
+
+
+def defi_more():
+    """DefiLlama: 탈중앙 거래소(DEX) 거래량, 체인별 예치금"""
+    out = {}
+    d = get("https://api.llama.fi/overview/dexs?excludeTotalDataChart=false&excludeTotalDataChartBreakdown=true&dataType=dailyVolume").json()
+    out["dex"] = {"d1": d.get("total24h"), "d7": d.get("total7d"), "c1": d.get("change_1d"), "c7": d.get("change_7dover7d") or d.get("change_7d"),
+                  "ser": [[datetime.fromtimestamp(int(t), timezone.utc).date().isoformat(), round(v / 1e8)] for t, v in (d.get("totalDataChart") or [])][-180:],
+                  "top": [{"n": p.get("displayName") or p.get("name"), "v": p.get("total24h"), "c": p.get("change_1d")}
+                          for p in sorted(d.get("protocols") or [], key=lambda p: p.get("total24h") or 0, reverse=True)[:8]]}
+    ch = get("https://api.llama.fi/v2/chains").json()
+    out["chains"] = [{"n": c.get("name"), "v": round((c.get("tvl") or 0) / 1e8)} for c in sorted(ch, key=lambda c: c.get("tvl") or 0, reverse=True)[:10]]
+    return out
+
+
+def _f(x):
+    try:
+        return float(re.sub(r"[^0-9.\-]", "", x))
+    except ValueError:
+        return None
+
+
+def bitbo():
+    """bitbo.io 비트코인 보유처: 갈래별 합계, ETF별·나라별 보유량 (공시 기준)"""
+    soup = BeautifulSoup(get("https://bitbo.io/treasuries/", timeout=(10, 40)).text, "html.parser")
+    rows_of = lambda t: [[c.get_text(" ", strip=True) for c in tr.find_all(["td", "th"])] for tr in t.find_all("tr")]  # noqa: E731
+    cats, etfs, govs = [], [], []
+    for t in soup.find_all("table"):
+        R = rows_of(t)
+        if not R or len(R) < 2:
+            continue
+        head = " | ".join(R[0]).lower()
+        if head.startswith("category"):
+            cats = [{"n": r[0], "btc": _f(r[1]), "pct": _f(r[3]) if len(r) > 3 else None} for r in R[1:] if len(r) >= 2]
+        elif "symbol" in head and any(re.search(r"iShares|Trust|ETF|Fund", r[0]) for r in R[1:4]) and not etfs:
+            bi = next(i for i, h in enumerate(R[0]) if "# of BTC" in h)
+            etfs = [{"n": r[0], "s": r[2].split(":")[0] if len(r) > 2 else "", "btc": _f(r[bi])} for r in R[1:] if len(r) > bi]
+        elif "symbol" not in head and R[1] and R[1][0] in ("USA", "China", "United States") and not govs:
+            bi = next(i for i, h in enumerate(R[0]) if "# of BTC" in h)
+            govs = [{"n": r[0], "btc": _f(r[bi])} for r in R[1:] if len(r) > bi]
+    if not (cats or etfs):
+        raise RuntimeError("표를 못 찾음")
+    return {"cats": cats, "etfs": [e for e in etfs if e["btc"]][:30], "govs": [g for g in govs if g["btc"]][:12]}
+
+
+def bithumb():
+    j = get("https://api.bithumb.com/public/ticker/ALL_KRW").json()["data"]
+    tot = sum(float(v.get("acc_trade_value_24H") or 0) for k, v in j.items() if isinstance(v, dict))
+    return {"total": round(tot / 1e8)}
+
+
 # ---------------- 2) 국내 시장 (업비트) ----------------
 def upbit(old_kr):
     mk = get("https://api.upbit.com/v1/market/all?isDetails=true").json()
@@ -198,11 +337,14 @@ def upbit(old_kr):
         events.insert(0, [d, "유의 지정", s, nm.get(s, s)])
     for s in sorted(old_w - set(warn)):
         events.insert(0, [d, "유의 해제", s, nm.get(s, s)])
+    if len(old_set - set(nm)) > 10 or len(set(nm) - old_set) > 10:  # 한꺼번에 많이 바뀌면 자료 오류로 보고 비교하지 않음
+        old_set = set(nm)
     for s in sorted(set(nm) - old_set):
         events.insert(0, [d, "원화 마켓 신규", s, nm.get(s, s)])
     for s in sorted(old_set - set(nm)):
         events.insert(0, [d, "원화 마켓 종료", s, s])
-    return {"top": top, "up": mv(up), "down": mv(up[::-1]), "total": round(total / 1e8), "n": len(tick),
+    px = {t["market"][4:]: [t["trade_price"], round(t["signed_change_rate"] * 100, 2), round(t["acc_trade_price_24h"] / 1e8)] for t in tick}
+    return {"top": top, "up": mv(up), "down": mv(up[::-1]), "total": round(total / 1e8), "n": len(tick), "px": px,
             "warn": sorted(warn), "warn_n": {s: nm.get(s, s) for s in warn}, "caution": caut[:40],
             "events": events[:80], "all": sorted(nm)}
 
@@ -271,7 +413,11 @@ def farside(url):
         out.append([d, vals[-1], {k: v for k, v in funds.items() if v}])
     if not out:
         raise RuntimeError("날짜 줄 없음")
-    return {"rows": out[-KEEP_DAYS:], "funds": [x for x in tick[1:] if x and x != "Total"], "src": "Farside Investors", "unit": "백만 달러"}
+    cum = {}
+    for r in out:
+        for k, v in r[2].items():
+            cum[k] = round(cum.get(k, 0) + v, 1)
+    return {"rows": out[-KEEP_DAYS:], "cum": cum, "since": out[0][0], "funds": [x for x in tick[1:] if x and x != "Total"], "src": "Farside Investors", "unit": "백만 달러"}
 
 
 def etf_all(old):
@@ -291,7 +437,15 @@ def etf_all(old):
         x = json.loads((ROOT / "docs" / "xrp.json").read_text(encoding="utf-8")).get("etf") or {}
         rows = [[r[0], round(r[4] / 1e6, 1) if r[4] is not None else None, {}] for r in x.get("totals", []) if r[4] is not None]
         if rows:
-            out["XRP"] = {"rows": rows[-KEEP_DAYS:], "funds": sorted((x.get("funds") or {}).keys()), "src": "XRP Insights", "unit": "백만 달러"}
+            F = x.get("funds") or {}
+            byd = {}
+            for tk, L in F.items():
+                for r in L:
+                    if r[2] is not None:
+                        byd.setdefault(r[0], {})[tk] = round(r[2] / 1e6, 2)
+            rows = [[d, v, byd.get(d, {})] for d, v, _ in rows]
+            hold = {tk: {"x": L[-1][1], "usd": L[-1][4], "iss": L[-1][6], "d": L[-1][0]} for tk, L in F.items() if L}
+            out["XRP"] = {"rows": rows[-KEEP_DAYS:], "funds": sorted(F), "src": "XRP Insights", "unit": "백만 달러", "hold": hold}
     except Exception as e:  # noqa: BLE001
         log("  XRP ETF", e)
     if not out:
@@ -562,6 +716,20 @@ def summary(o):
     if k.get("kimp") is not None:
         L.append(f"김치 프리미엄 {k['kimp']:+.2f}% (업비트 비트코인 {k['btc_krw']:,.0f}원).")
         sig.append((-1 if k["kimp"] > 5 else 0, "김치 프리미엄", f"{k['kimp']:+.2f}%" + (" (국내 과열)" if k["kimp"] > 5 else "")))
+    cbp = o.get("cbp") or {}
+    if cbp.get("pct") is not None:
+        L.append(f"코인베이스 프리미엄 {cbp['pct']:+.2f}%" + (" — 미국 투자자 매수가 강해요." if cbp["pct"] > 0.05 else " — 미국 쪽 매수가 약해요." if cbp["pct"] < -0.05 else "."))
+        sig.append((1 if cbp["pct"] > 0.05 else -1 if cbp["pct"] < -0.05 else 0, "코인베이스 프리미엄", f"{cbp['pct']:+.2f}%"))
+    dv = (o.get("dvol") or {}).get("BTC") or []
+    if dv:
+        m = ago(dv, 30)
+        L.append(f"비트코인 옵션 변동성(DVOL) {dv[-1][1]:.0f}" + (f", 한 달 전 {m:.0f}." if m else ".") + (" 큰 흔들림을 예상하고 있어요." if dv[-1][1] >= 60 else ""))
+    hs = (o.get("net") or {}).get("hash") or []
+    if len(hs) > 30:
+        ch = pct(ago(hs, 30), hs[-1][1])
+        if ch is not None:
+            L.append(f"비트코인 해시레이트(채굴 힘) {hs[-1][1]:,.0f} EH/s, 30일 {ch:+.1f}%" + (" — 채굴자 이탈 신호예요." if ch < -5 else "."))
+            sig.append((-1 if ch < -5 else 1 if ch > 5 else 0, "해시레이트 30일", f"{ch:+.1f}%"))
     N = o.get("news") or []
     cut = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
     day = [x for x in N if x["time"] >= cut]
@@ -592,7 +760,7 @@ def main():
     o["sectors"] = run("sectors", cg_sectors, old.get("sectors"))
     time.sleep(3)
     hr = datetime.now(timezone.utc).hour
-    o["treasury"] = old.get("treasury")
+    o["treasury"] = old.get("treasury")  # 하루 몇 번
     if not o["treasury"] or hr % 6 == 0 or old.get("treasury_at", "")[:10] != o["updated"][:10]:
         t = run("treasury", treasury, None)
         if t:
@@ -601,7 +769,19 @@ def main():
             o["treasury_at"] = old.get("treasury_at", "")
     else:
         o["treasury_at"] = old.get("treasury_at", "")
+    o["trending"] = run("trending", cg_trending, old.get("trending"))
     o["fng"] = run("fng", fear_greed, old.get("fng"))
+    o["net"] = run("btc_network", btc_network, old.get("net"))
+    o["dvol"] = run("dvol", dvol, old.get("dvol"))
+    o["cbp"] = run("cb_premium", cb_premium, old.get("cbp"))
+    o["stables"] = run("stable_kinds", stable_kinds, old.get("stables"))
+    o["defi"] = run("defi_more", defi_more, old.get("defi"))
+    o["bithumb"] = run("bithumb", bithumb, old.get("bithumb"))
+    if not old.get("bitbo") or hr % 4 == 0 or (old.get("bitbo_at") or "")[:10] != o["updated"][:10]:
+        b = run("bitbo", bitbo, None)
+        o["bitbo"], o["bitbo_at"] = (b, o["updated"]) if b else (old.get("bitbo"), old.get("bitbo_at"))
+    else:
+        o["bitbo"], o["bitbo_at"] = old.get("bitbo"), old.get("bitbo_at")
     o["stable"] = run("stable", stablecoins, old.get("stable"))
     o["tvl"] = run("tvl", defi_tvl, old.get("tvl"))
     o["deriv"] = run("deriv", okx_deriv, old.get("deriv"))
@@ -621,7 +801,10 @@ def main():
                                    "btc": btc and btc["p"], "eth": eth and eth["p"],
                                    "kimp": (o.get("kimchi") or {}).get("kimp"),
                                    "fund": ((o.get("deriv") or {}).get("BTC") or {}).get("fund_y"),
-                                   "oi": ((o.get("deriv") or {}).get("BTC") or {}).get("oi")}.items() if v is not None})
+                                   "oi": ((o.get("deriv") or {}).get("BTC") or {}).get("oi"),
+                                   "cbp": (o.get("cbp") or {}).get("pct"),
+                                   "upv": (o.get("kr") or {}).get("total"), "bhv": (o.get("bithumb") or {}).get("total"),
+                                   "etfb": sum(e["btc"] or 0 for e in ((o.get("bitbo") or {}).get("etfs") or [])) or None}.items() if v is not None})
     kst_day = lambda t: datetime.fromisoformat(t).astimezone(KST).date().isoformat()  # noqa: E731
     for dd in {kst_day(x["time"]) for x in o["news"]}:
         cnt = Counter(k for x in o["news"] if kst_day(x["time"]) == dd for k in x["k"])
@@ -632,7 +815,7 @@ def main():
     o["days"] = {k: v for k, v in sorted(days.items()) if k >= keep}
     o["summary"] = summary(o)
     o["errors"] = ERR
-    o["sources"] = {"시장": "CoinGecko", "스테이블코인·디파이": "DefiLlama", "공포·탐욕": "alternative.me", "파생": "OKX",
+    o["sources"] = {"비트코인 네트워크": "mempool.space", "옵션 변동성": "Deribit DVOL", "보유처(ETF·나라)": "bitbo.io", "DEX·체인": "DefiLlama", "빗썸": "빗썸 공개 API", "시장": "CoinGecko", "스테이블코인·디파이": "DefiLlama", "공포·탐욕": "alternative.me", "파생": "OKX",
                     "국내": "업비트", "ETF": "Farside Investors · XRP Insights", "기업 보유": "CoinGecko", "뉴스": "보드 수집 뉴스 + 구글 뉴스"}
     OUT.write_text(json.dumps(o, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     log("저장", round(OUT.stat().st_size / 1024), "KB, 실패:", ERR or "없음")
