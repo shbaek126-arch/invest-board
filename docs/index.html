@@ -442,6 +442,18 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
 .brper button[aria-pressed="true"]{background:var(--teal);color:var(--sheet)!important;font-weight:700}
 .subt{position:relative}.subt::before{content:"👆 눌러서 보기";align-self:center;font-size:12px;font-weight:700;color:var(--teal);padding:0 8px 0 10px}
 @media(hover:none){.pick{animation:none}}
+/* ---------- 📌 읽어볼 것: 선정 기준 상자 (2026-12-07) ---------- */
+details.mustread{border:2px solid var(--gold);border-radius:8px;background:color-mix(in srgb,var(--gold) 9%,transparent);padding:0;margin:10px 0 12px}
+details.mustread>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px}
+details.mustread>summary::-webkit-details-marker{display:none}details.mustread>summary::before{content:none!important}
+.mrtag{flex:none;font-size:12px;font-weight:700;color:var(--sheet);background:var(--gold);border-radius:4px;padding:3px 8px;letter-spacing:.5px}
+.mrhead{flex:1;min-width:220px;display:flex;flex-direction:column;gap:2px}
+.mrhead b{font-size:17px;color:var(--gold)}.mrhead small{font-size:13px;color:var(--ink)}
+.mrgo{flex:none;font-size:13px;font-weight:700;color:var(--gold);border:1px solid var(--gold);border-radius:14px;padding:4px 12px}
+details.mustread>summary .mrgo::after{content:" ▾"}details.mustread[open]>summary .mrgo::after{content:" ▴"}
+details.mustread[open]>summary{border-bottom:1px solid color-mix(in srgb,var(--gold) 40%,transparent)}
+.mrbody{padding:4px 16px 12px}.mrbody h4{margin:10px 0 2px}.mrbody ul{margin:2px 0;padding-left:20px}.mrbody li{font-size:13.5px;line-height:1.65}
+@media(max-width:760px){.mrhead b{font-size:15.5px}.mrgo{margin-left:auto}}
 @media(max-width:760px){.subt::before{width:100%;padding:5px 10px 3px}.seg2 button{padding:6px 10px!important}}
 .sheet header .filters{flex:1 1 0;min-width:0}.sheet header>.brf{flex-direction:column;gap:5px;align-self:center;margin-left:auto;margin-right:-10px;flex:0 0 auto}.sheet header>.brf button{width:100%;text-align:center;padding:4px 12px}
 @media(max-width:700px){.sheet header .filters{flex-basis:100%}.sheet header>.brf{flex-direction:row;flex-wrap:wrap;width:100%;justify-content:flex-end}.sheet header>.brf button{width:auto}}
@@ -1828,6 +1840,7 @@ function wtCard(it){const t=it.trend||{};const b=it.bal&&it.bal.d7||[0,0,0];cons
 let wtTab=store.get("wttab","sig");
 const wCur=it=>`<br><span class="wcur">가격 기준: ${it.type==="coin"?"코인베이스 미국 달러(USD) 하루 종가 · 원화 시세는 왼쪽 시세판(업비트)에서":it.type==="us"?"미국 달러(USD) · 네이버 증권 종가":"원화(KRW) · 네이버 증권 종가"}</span>`;
 document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("sigbox"))store.set("sigopen",e.target.open)},true);
+document.addEventListener("toggle",e=>{const d=e.target;if(!d.dataset||!d.dataset.mr)return;store.set("mr_"+d.dataset.mr,d.open?1:0);const g=d.querySelector(".mrgo");if(g)g.textContent=d.open?"접기":"기준 펼쳐 보기"},true);
 function wtDetail(it,compact){
   const T=[["sig","🚨 신호",()=>wtSig(it)],
     ["mv","급등·급락",()=>`<p class="note">최근 6개월 동안 평소보다 크게 움직인 날이에요. 그날 앞뒤 공시·기사·시장·수급을 모아 이유를 추정했어요.</p>${wtMoves(it,compact?4:10)}`],
@@ -1962,13 +1975,15 @@ function dsDetail(c){const m=c.metrics,a=dsAI(c),f=c.fin;const yrs=f.years||[];
     <h3 style="margin-top:10px">조건 점검표 <small class="sm">✓ 통과 · ✕ 못 넘음 · △ 점검 표시 · ? 자료 없음</small></h3>${dsChecks(c)}
     ${risk.length?`<details class="sigbox"><summary><b>눈여겨볼 공시</b> <small class="sm">${risk.length}건</small></summary><ul>${risk.slice(0,12).map(e=>`<li>${esc(e.d)} ${e.u?`<a href="${esc(e.u)}" target="_blank" rel="noopener">${esc(e.t)}</a>`:esc(e.t)}</li>`).join("")}</ul></details>`:""}
     <p class="note">${(c.links||[]).map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(" · ")}</p></div>`}
+/* 📌 읽어볼 것 상자: 종목 발굴 '조건 한눈에 보기'·투자검토 '찾는 기준'이 같은 모양을 써요 */
+function mustRead(title,ask,body,key){const o=store.get("mr_"+key,0);return `<details class="mustread" data-mr="${key}"${o?" open":""}><summary><span class="mrtag">📌 읽어볼 것</span><span class="mrhead"><b>${title}</b><small>${ask}</small></span><span class="mrgo">${o?"접기":"기준 펼쳐 보기"}</span></summary><div class="mrbody">${body}</div></details>`}
 function renderDiscover(){const box=$("dsc");if(box.hidden)return;
   if(!DSC){box.innerHTML='<p class="empty">불러오는 중이에요.</p>';return}
   if(!DSC.funnel){box.innerHTML='<div class="wide"><h3>🔎 새 종목 발굴</h3><p class="empty">첫 스크리닝을 돌리는 중이에요. 한국·미국 상장사 전체를 살펴서 30분쯤 걸려요. 끝나면 여기에 나와요.</p></div>';return}
   const P=DSC.passed||[],N=DSC.near||[];const cnt=(L,mk)=>L.filter(c=>mk==="all"||c.mk===mk).length;
   const top=`<div class="wide"><h3>🔎 새 종목 발굴 <small class="sm">종목 발굴 마스터 스펙 v${esc(DSC.version||"")} · ${new Date(DSC.updated).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})} 기준</small></h3>
     <p class="note">한국(코스피·코스닥)과 미국(뉴욕증권거래소·나스닥) 상장사 전체에서 지뢰 제거 → 재무 질 → 시장별 숫자 → 수급·밸류에이션 조건을 모두 통과한 회사예요. 통과한 회사에는 사업보고서를 읽은 정성 평가와 인사이트를 붙여요. 매주 일요일 아침에 다시 찾아요.</p>
-    ${(DSC.rules||[]).length?`<details class="sigbox dsrule"><summary><b>📋 조건 한눈에 보기</b> <small class="sm">어떤 회사를 통과시키는지 쉬운 말로</small></summary>${DSC.rules.map(g=>`<h4 class="dsg">${esc(g.g)}</h4><ul>${g.t.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`).join("")}<p class="note">조건을 더하거나 숫자를 바꾸고 싶으시면 보이토스에게 말로 알려 주세요. 다음 일요일 실행부터 적용돼요. 신생·적자 회사는 이 조건에 안 맞아서 🌱 투자검토 탭에서 따로 찾아요.</p></details>`:""}
+    ${(DSC.rules||[]).length?mustRead("📋 조건 한눈에 보기","🤔 수천 개 상장사 중에 왜 이 회사들만 남았을까요? 통과 조건을 쉬운 말로 정리했어요.",`${DSC.rules.map(g=>`<h4 class="dsg">${esc(g.g)}</h4><ul>${g.t.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`).join("")}<p class="note">조건을 더하거나 숫자를 바꾸고 싶으시면 보이토스에게 말로 알려 주세요. 다음 일요일 실행부터 적용돼요. 신생·적자 회사는 이 조건에 안 맞아서 🌱 투자검토 탭에서 따로 찾아요.</p>`,"ds"):""}
     <div class="perbar"><span class="seg2">${[["pass",`통과 ${cnt(P,dsMk)}곳`],["near",`아깝게 빠진 곳 ${cnt(N,dsMk)}곳`],["funnel","단계별 통과 수"]].map(([k,l])=>`<button data-dsv="${k}" aria-pressed="${dsView===k}">${l}</button>`).join("")}</span>
     <span class="seg2">${[["all","전체"],["kr","국내주식"],["us","미국주식"]].map(([k,l])=>`<button data-dsm="${k}" aria-pressed="${dsMk===k}">${l}</button>`).join("")}</span></div></div>`;
   let body="";
@@ -1983,7 +1998,7 @@ function renderDiscover(){const box=$("dsc");if(box.hidden)return;
       <p class="note">정량 점수: 매출·영업이익 성장, 영업이익률, ROE, ROIC, FCF 마진, PEG가 기준을 얼마나 넉넉히 넘는지(100점 만점). 정성 점수: 4단계 기술력·해자·공급망·지배구조 채점(100점 만점).</p></div>`}
   box.innerHTML=top+body+`<p class="insnote wide">자료: 네이버 증권(종목·시세), FnGuide(국내 재무제표·재무비율), DART 전자공시(국내 공시·사업보고서), 나스닥(미국 종목·시가총액), SEC EDGAR(미국 재무제표·공시·10-K). 조건은 저장소의 collector/screen_spec.yaml 숫자로 바꿀 수 있어요.${DSC.n_errors?` · 이번에 자료를 못 받은 곳 ${DSC.n_errors}건`:""}</p>`}
 /* ---------- 🌱 투자검토: 유망 분야 지도·관찰 카드·새싹 후보 ---------- */
-let RVW=null,RAI=null,rvView=store.get("rvview","cards"),rvMk=store.get("rvmk","all"),rvSel=null;
+let RVW=null,RAI=null,rvView=(v=>["cards","map","sprout"].includes(v)?v:"cards")(store.get("rvview","cards")),rvMk=store.get("rvmk","all"),rvSel=null;
 async function loadReview(){try{RVW=await getJSON("review.json")}catch{RVW=RVW||{}}try{RAI=await getJSON("review_ai.json")}catch{RAI=RAI||{themes:[],cards:{}}}if(cat==="review")renderReview()}
 const RST=["투자 가능","검토","관찰","보류"],RSTC={"투자 가능":"up","검토":"gold","관찰":"","보류":"down"};
 const rvCards=()=>(RAI&&RAI.cards)||{};
@@ -2017,9 +2032,14 @@ function rvDetail(id){const c=rvCards()[id],d=rvData(id);const th=c?rvTheme(c.th
 function renderReview(){const box=$("rvw");if(box.hidden)return;
   if(!RAI&&!RVW){box.innerHTML='<p class="empty">불러오는 중이에요.</p>';return}
   const C=rvCards(),T=(RAI&&RAI.themes)||[],I=(RVW&&RVW.items)||[];const nC=Object.keys(C).length;
+  const R=(RVW&&RVW.rules)||[],F=(RVW&&RVW.funnel)||{};
+  const rulesBox=mustRead("📋 새싹 후보를 찾는 기준","🤔 적자여도, 상장한 지 얼마 안 됐어도 왜 후보가 됐을까요? 고르는 기준을 쉬운 말로 정리했어요.",`${R.length?`<ul class="rvrules">${R.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:'<p class="note">첫 실행 뒤에 여기 나와요.</p>'}
+      ${["kr","us"].filter(m=>F[m]).map(m=>`<h4 class="dsg">${m==="kr"?"국내주식":"미국주식"} 단계별 남은 수</h4><table class="dt"><tbody>${F[m].map(([l,n])=>`<tr><td>${esc(l)}</td><td class="r mono">${n.toLocaleString()}곳</td></tr>`).join("")}</tbody></table>`).join("")}
+      <p class="note">숫자는 저장소의 collector/screen_spec.yaml 맨 아래 review 칸에서 바꿀 수 있어요. 바꾸고 싶으시면 보이토스에게 말로 알려 주셔도 돼요.</p>`,"rv");
   const top=`<div class="wide"><h3>🌱 투자검토 <small class="sm">새 분야·신생 회사를 미리 찾아 보이토스와 함께 지켜봐요${RVW&&RVW.updated?" · 새싹 후보 "+new Date(RVW.updated).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})+" 기준":""}</small></h3>
     <p class="note">🔎 종목 발굴은 '이미 검증된 우량 회사'를 찾고, 여기는 '아직 작지만 가능성 있는 회사'를 찾아요. 그래서 적자여도, 상장한 지 얼마 안 됐어도 후보가 될 수 있어요. 대신 위험이 크니 회사마다 <b>투자를 검토할 조건</b>과 <b>포기할 조건</b>을 정해 두고, 보이토스가 매주 공시와 숫자를 보고 확인해요.</p>
-    <div class="perbar"><span class="seg2">${[["cards",`👀 관찰 카드 ${nC}곳`],["map",`🗺 유망 분야 ${T.length}개`],["sprout",`🌱 새싹 후보 ${I.length}곳`],["rules","📋 찾는 기준"]].map(([k,l])=>`<button data-rvv="${k}" aria-pressed="${rvView===k}">${l}</button>`).join("")}</span>
+    ${rulesBox}
+    <div class="perbar"><span class="seg2">${[["cards",`👀 관찰 카드 ${nC}곳`],["map",`🗺 유망 분야 ${T.length}개`],["sprout",`🌱 새싹 후보 ${I.length}곳`]].map(([k,l])=>`<button data-rvv="${k}" aria-pressed="${rvView===k}">${l}</button>`).join("")}</span>
     ${rvView==="sprout"?`<span class="seg2">${[["all","전체"],["kr","국내주식"],["us","미국주식"]].map(([k,l])=>`<button data-rvm="${k}" aria-pressed="${rvMk===k}">${l}</button>`).join("")}</span>`:""}</div></div>`;
   let body=rvSel?rvDetail(rvSel):"";
   if(rvView==="cards"){const ids=Object.keys(C);
@@ -2034,10 +2054,6 @@ function renderReview(){const box=$("rvw");if(box.hidden)return;
     if(!RVW||!RVW.updated)body+=`<div class="wide"><p class="empty">첫 새싹 찾기를 기다리는 중이에요. 매주 일요일 아침 종목 발굴 뒤에 돌아요.</p></div>`;
     else body+=`<div class="wide"><h3>이번 주 새싹 후보 <small class="sm">행을 누르면 자세히</small></h3>${L.length?`<table class="dt wst"><thead><tr><th>회사</th><th class="hide-s">표시</th><th class="r">매출</th><th class="r">1년 성장</th><th class="r hide-s">3년 성장</th><th class="r">영업이익률</th><th class="r hide-s">1년 주가</th><th class="r">점수</th></tr></thead><tbody>${L.map(x=>{const g=x.g||{};return `<tr class="wsr${rvSel===x.id?" on":""}" data-rvi="${esc(x.id)}"><td class="nm"><b>${rvNm(C[x.id],x.id)}${C[x.id]?" 👀":""}</b><small>${x.mk==="kr"?"국내":"미국"} · ${esc((x.sector||"").slice(0,22))}</small></td><td class="hide-s">${(x.badges||[]).map(b=>`<small class="trtag up">${esc(b)}</small>`).join(" ")}${(x.cautions||[]).length?` <small class="trtag down">⚠ 주의 ${x.cautions.length}</small>`:""}</td><td class="r mono">${dMoney(g.rev,x.mk)}</td><td class="r mono up">${dPct(g.rev_yoy)}</td><td class="r mono hide-s">${dPct(g.rev_cagr3)}</td><td class="r mono ${(g.opm||0)<0?"down":""}">${dPct(g.opm)}</td><td class="r mono hide-s">${x.ret1y==null?"-":(x.ret1y>0?"+":"")+x.ret1y+"%"}</td><td class="r mono">${x.score}</td></tr>`}).join("")}</tbody></table>`:'<p class="empty">이 시장에서는 이번 주 후보가 없어요.</p>'}
       <p class="note">새싹 점수: 매출 성장 속도, 흑자 전환, 최근 상장, 신사업 공시를 더하고 주의 표시만큼 빼요(100점 만점). 점수가 높다고 좋은 투자라는 뜻은 아니에요. 관심 가는 회사는 보이토스에게 말씀해 주시면 관찰 카드를 만들어요.</p></div>`}
-  else{const R=(RVW&&RVW.rules)||[];const F=(RVW&&RVW.funnel)||{};
-    body+=`<div class="wide"><h3>📋 새싹 후보를 찾는 기준</h3>${R.length?`<ul class="rvrules">${R.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:'<p class="note">첫 실행 뒤에 여기 나와요.</p>'}
-      ${["kr","us"].filter(m=>F[m]).map(m=>`<h4 class="dsg">${m==="kr"?"국내주식":"미국주식"} 단계별 남은 수</h4><table class="dt"><tbody>${F[m].map(([l,n])=>`<tr><td>${esc(l)}</td><td class="r mono">${n.toLocaleString()}곳</td></tr>`).join("")}</tbody></table>`).join("")}
-      <p class="note">숫자는 저장소의 collector/screen_spec.yaml 맨 아래 review 칸에서 바꿀 수 있어요. 바꾸고 싶으시면 보이토스에게 말로 알려 주셔도 돼요.</p></div>`}
   box.innerHTML=top+body+`<p class="insnote wide">자료: 네이버 증권·와이즈리포트(국내 재무·시세), DART 전자공시(국내 공시), 나스닥(미국 종목·상장 연도), SEC EDGAR(미국 재무·8-K). 관찰 카드와 분야 지도는 보이토스가 공개 자료로 정리한 것이라 틀릴 수 있어요.</p>`}
 /* ---------- 📐 투자지표 (2026-12-07) ----------
    collector/indicators.py 가 만든 indicators.json: 시장별 핵심 지표의 지금 값·변화·방향과,
