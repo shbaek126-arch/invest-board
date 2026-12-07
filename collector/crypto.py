@@ -607,7 +607,7 @@ def main():
     o["deriv"] = run("deriv", okx_deriv, old.get("deriv"))
     o["kimchi"] = run("kimchi", kimchi, old.get("kimchi"))
     o["kr"] = run("upbit", lambda: upbit(old.get("kr")), old.get("kr"))
-    o["notices"] = run("upbit_notice", lambda: upbit_notices(old.get("notices")), old.get("notices"))
+    # 업비트 공지 API 는 GitHub Actions 에서 403(차단)이라 쓰지 않는다. 유의 종목·원화 마켓 변화는 upbit() 가 30분마다 비교해 잡는다
     o["etf"] = run("etf", lambda: etf_all(old.get("etf")), old.get("etf"))
     o["news"] = run("news", lambda: collect_news(old.get("news") or []), old.get("news") or [])
     # 날마다 쌓기 (도미넌스·시가총액·김프처럼 과거값을 주지 않는 것 + 기사 수)
