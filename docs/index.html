@@ -35,7 +35,7 @@ a{color:inherit}
 .rf{border:1px solid var(--mastline);background:transparent;color:#c9d5e6;font-size:12px;padding:4px 10px;cursor:pointer;white-space:nowrap}
 .rf:hover{background:var(--mastfield)}
 .acct{font-size:12px;color:var(--mastmute);white-space:nowrap}.acct a{color:#c9d5e6;text-decoration:none;margin-left:8px}.acct a:hover{text-decoration:underline}.rf:disabled{opacity:.5;cursor:default}
-main{flex:1;display:grid;grid-template-columns:minmax(360px,36%) minmax(0,1fr);gap:14px;padding:14px max(20px,env(safe-area-inset-right,0px)) 14px max(20px,env(safe-area-inset-left,0px));overflow:hidden}
+main{flex:1;display:grid;grid-template-columns:minmax(380px,25%) minmax(0,1fr);gap:14px;padding:14px max(20px,env(safe-area-inset-right,0px)) 14px max(20px,env(safe-area-inset-left,0px));overflow:hidden}
 .sheet{background:var(--sheet);border:1px solid var(--rule2);display:flex;flex-direction:column;overflow:hidden}
 .sheet header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:12px 16px 10px;border-bottom:2px solid var(--gold)}
 .sheet h2{margin:0;font-size:16px;font-weight:700;color:var(--gold);letter-spacing:.02em}
@@ -498,6 +498,8 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
 .frow>div.fade{-webkit-mask-image:linear-gradient(90deg,#000 80%,transparent);mask-image:linear-gradient(90deg,#000 80%,transparent)}
 @media(max-width:760px){.frow.fana{flex-direction:column;gap:2px}.frow.fana>div{align-self:stretch;max-width:100%;min-width:0}.frow.fana>span{padding-top:0}}
 .dupb small{font-size:12px}
+/* 시세 칸을 좁힌 뒤(36%→25%, 2026-12-07) 종목 이름이 줄바꿈되지 않게 */
+@media(min-width:761px){.mk td.nm b{white-space:nowrap}.mk td.nm small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:100%}.mk td,.mk th{padding-left:6px;padding-right:6px}}
 /* 뉴스 머리 표: 왼쪽 큰 칸(분석 · NEWS) + 줄 이름 칸 + 버튼 (사용자 그림대로, 2026-12-07) */
 .news>header>h2.nwh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .news>header>.filters{gap:0}
