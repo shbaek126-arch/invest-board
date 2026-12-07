@@ -43,9 +43,15 @@ PART_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["na
                               "trend": {"type": "string", "enum": ["늘어남", "유지", "줄어듦", "확인 필요"],
                                         "description": "최근 2~3년 비중이 늘어나는지, 비슷한지, 줄어드는지"},
                               "note": {"type": "string", "description": "한 문장: 숫자 흐름(예: 2023년 42% → 2025년 47%)이나 무엇을 파는지"}}}
+CHANGE_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["what", "why", "basis", "source"],
+                 "properties": {"what": {"type": "string", "description": "무엇이 언제 얼마나 바뀌었나, 숫자로 (예: 영업이익 2021년 적자 → 2024년 265억 원 흑자)"},
+                                "why": {"type": "string", "description": "왜 바뀌었나 1~3문장. 발췌(경영진단·MD&A·사업의 내용·매출 및 수주)에 적힌 사실만: 어떤 제품·고객·가격·원가·환율·공장·인수·일회성 항목 때문인지"},
+                                "basis": {"type": "string", "enum": ["공시 확인", "일반 알려진 사실", "확인 필요"],
+                                          "description": "공시 확인 = 발췌에 그 이유가 적혀 있음, 일반 알려진 사실 = 발췌엔 없지만 널리 알려진 사실, 확인 필요 = 이유를 확인 못 함"},
+                                "source": {"type": "string", "description": "근거: 발췌에서 그대로 옮긴 짧은 문장(80자 이내)과 장 이름. 없으면 빈 문자열"}}}
 STORY_SCHEMA = {
     "type": "object", "additionalProperties": False,
-    "required": ["field", "money", "segments", "why", "demand", "outlook", "new_biz", "flow"],
+    "required": ["field", "money", "segments", "why", "demand", "outlook", "new_biz", "flow", "changes"],
     "properties": {
         "field": {"type": "string", "description": "이 회사가 하는 분야를 비전문가에게 설명 2~3문장 (어떤 산업, 제품이 어디에 쓰이는지)"},
         "money": {"type": "string", "description": "무엇 때문에 돈을 벌고 있는지 2~3문장 (누가 왜 돈을 내는지, 이익이 남는 이유)"},
@@ -58,7 +64,9 @@ STORY_SCHEMA = {
         "outlook": {"type": "string", "description": "이 사업의 앞으로 전망·회사가 밝힌 비전 2~3문장 (기회와 걸림돌을 함께, 매수 권유 없이)"},
         "new_biz": {"type": "array", "items": PART_SCHEMA,
                     "description": "새로 시작했거나 진행 중인 사업과 그 매출 비중·흐름 (없으면 빈 배열, 아직 매출 없으면 share '매출 전')"},
-        "flow": {"type": "string", "description": "최근 3~5년 회사 흐름 인사이트 3~4문장: 매출·이익이 어떻게 변했고 왜 그랬는지, 지금 어느 국면인지"},
+        "flow": {"type": "string", "description": "최근 3~5년 회사 흐름 인사이트 3~4문장: 매출·이익이 어떻게 변했고 왜 그랬는지(무엇이 팔려서·무엇이 줄어서), 지금 어느 국면인지"},
+        "changes": {"type": "array", "items": CHANGE_SCHEMA,
+                    "description": "숫자가 크게 바뀐 곳(매출·영업이익·이익률·적자↔흑자 전환·사업 비중·신규 사업 매출 등) 2~5개와 그 이유. 가장 큰 변화부터"},
     },
 }
 SCHEMA = {
@@ -82,7 +90,10 @@ SYSTEM = (
     "항목마다 100점 만점으로 채점한다. 근거(evidence)는 주어진 글에서 그대로 옮긴 문장만 쓰고, 글에 없으면 빈 배열로 둔다. "
     "글로 확인할 수 없는 항목(임직원 리뷰 등)은 일반적으로 알려진 사실을 조심스럽게 쓰되 '확인 필요'라고 밝히고 점수를 50 근처로 둔다. "
     "story 에는 회사가 하는 분야, 돈을 버는 이유, 사업별 매출 비중과 흐름, 시장이 관심을 갖는 이유, 수요가 넓은지 좁은지, 전망, "
-    "신규 사업의 매출 비중과 흐름, 최근 몇 년의 회사 흐름을 정리한다. 비중·흐름은 [최근 실적]과 발췌의 숫자로 쓰고, 없으면 '확인 필요'라고 쓴다. "
+    "신규 사업의 매출 비중과 흐름, 최근 몇 년의 회사 흐름을 정리한다. "
+    "숫자가 크게 바뀐 곳(매출·영업이익 급증·급감, 적자·흑자 전환, 이익률, 사업 비중 변화)마다 story.changes 에 '무엇이 얼마나'와 '왜'를 함께 쓴다. "
+    "이유는 경영진단 및 분석의견·MD&A·매출 및 수주 등 발췌에 적힌 사실(제품·고객·가격·원가·환율·증설·인수·일회성 비용 등)로 쓰고 근거 문장을 source 에 옮긴다. "
+    "발췌에 없으면 널리 알려진 사실만 basis '일반 알려진 사실'로, 그것도 없으면 지어내지 말고 basis '확인 필요'로 둔다. 비중·흐름은 [최근 실적]과 발췌의 숫자로 쓰고, 없으면 '확인 필요'라고 쓴다. "
     "매수·매도를 권하지 말고, 사실과 판단 근거만 쉬운 한국어(~요 말투)로 쓴다. 사용자는 비전문가다."
 )
 
@@ -97,8 +108,11 @@ def prompt(c, texts):
     body = "\n\n".join(f"### {k}\n{v}" for k, v in (texts or {}).items()) or "(사업보고서 글을 받지 못함 — 알려진 사실로만, 확인 필요 표시)"
     f = c.get("fin") or {}
     yrs = f.get("years") or []
-    hist = {y: {"매출": money((f.get("rev") or [None] * 9)[i], c["mk"]), "영업이익": money((f.get("op") or [None] * 9)[i], c["mk"])}
-            for i, y in enumerate(yrs)}
+    def opm(i):
+        r, o = (f.get("rev") or [None] * 9)[i], (f.get("op") or [None] * 9)[i]
+        return pct(o / r * 100) if r and o is not None else None
+    hist = {y: {"매출": money((f.get("rev") or [None] * 9)[i], c["mk"]), "영업이익": money((f.get("op") or [None] * 9)[i], c["mk"]),
+                "영업이익률": opm(i)} for i, y in enumerate(yrs)}
     return (f"[채점 항목]\n{items}\n\n[재무 숫자]\n{json.dumps(nums, ensure_ascii=False)}\n\n"
             f"[최근 실적]\n{json.dumps(hist, ensure_ascii=False)}\n\n[사업보고서·10-K 발췌]\n{body}")
 
