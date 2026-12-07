@@ -1,0 +1,33 @@
+name: 투자지표
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["collector/indicators.py", "collector/indicators_guide.py"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: indicators
+  cancel-in-progress: false
+
+jobs:
+  indicators:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: 지표 받고 계산해서 저장
+        run: |
+          git config user.name "news-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python collector/datasync.py pull
+          python collector/indicators.py
+          python collector/datasync.py push "투자지표 업데이트" docs/indicators.json data/indicators_hist.json
