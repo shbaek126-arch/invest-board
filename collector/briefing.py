@@ -434,11 +434,11 @@ AI_FILE = D / "briefing_ai.json"  # 예약 작업(Claude Pro)이 써 둔 브리�
 
 
 def from_file(tab):
-    """예약 작업이 20시간 안에 써 둔 브리핑이 있으면 쓴다."""
+    """예약 작업이 30시간(다음 날 예약 작업이 조금 늦어도 빈 시간이 없게) 안에 써 둔 브리핑이 있으면 쓴다."""
     try:
         A = json.loads(AI_FILE.read_text(encoding="utf-8"))
         x = (A.get("tabs") or {}).get(tab)
-        if x and NOW - datetime.fromisoformat(A["written"]) < timedelta(hours=20):
+        if x and NOW - datetime.fromisoformat(A["written"]) < timedelta(hours=30):
             need = SCHEMA["required"]
             if all(k in x for k in need):
                 # markets(인사이트 탭의 시장별 해석)는 있으면 함께 쓴다
