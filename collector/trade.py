@@ -457,6 +457,12 @@ def brief_script(months, items):
         return f"{v:,.0f}억 달러" if v is not None else ""
     def pc(v):
         return f"{abs(v):.1f}퍼센트 {'늘었' if v > 0 else '줄었'}" if v is not None else ""
+    def ieyo(w):  # 받침 있으면 '이에요'
+        c = w[-1]
+        return "이에요" if "가" <= c <= "힣" and (ord(c) - 0xAC00) % 28 else "예요"
+    def ga(w):
+        c = w[-1]
+        return "이" if "가" <= c <= "힣" and (ord(c) - 0xAC00) % 28 else "가"
     out = [f"{mo}월 수출입 동향이에요."]
     if L.get("exp") is not None:
         out.append(f"수출은 {amt(L['exp'])}로 1년 전보다 {pc(L.get('exp_yoy'))}고, 수입은 {amt(L.get('imp'))}로 {pc(L.get('imp_yoy'))}어요.")
@@ -464,12 +470,12 @@ def brief_script(months, items):
         out.append(f"무역수지는 {amt(abs(L['bal']))} {'흑자' if L['bal'] >= 0 else '적자'}예요.")
     top = sorted([x for x in items if x["last_ym"] == L["ym"] and x["last"] is not None], key=lambda x: -x["last"])[:3]
     if top:
-        out.append("수출이 가장 큰 품목은 " + ", ".join(f"{x['name']} {amt(x['last'])}" for x in top) + "예요.")
+        out.append("수출이 가장 큰 품목을 보면 " + ", ".join(f"{x['name']}{ga(x['name'])} {amt(x['last'])}" for x in top) + " 순이에요.")
     for tag, say in (("뜨는 품목", "요즘 빠르게 뜨는 품목은"), ("점점 증가", "꾸준히 늘고 있는 품목은"), ("점점 감소", "점점 줄고 있는 품목은"),
                      ("꺾이는 품목", "늘다가 줄기 시작한 품목은"), ("살아나는 품목", "줄다가 다시 늘기 시작한 품목은")):
         a = [x["name"] for x in items if tag in x["tags"]]
         if a:
-            out.append(f"{say} {', '.join(a[:4])}예요.")
+            out.append(f"{say} {', '.join(a[:4])}{ieyo(a[:4][-1])}.")
     return " ".join(out)
 
 

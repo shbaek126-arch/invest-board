@@ -38,6 +38,64 @@ STABLE = {"usdt", "usdc", "usde", "dai", "usds", "fdusd", "pyusd", "usd1", "rlus
 ERR = {}
 
 
+# ---------------- 말로 풀어 쓰기 (2026-12-07 사용자 요청) ----------------
+# 브리핑 문장은 '24시간 -1.1%·7일 -13.8%' 처럼 숫자만 늘어놓지 않고
+# '24시간 동안 1.1% 내렸고, 7일 동안 13.8% 내렸어요' 처럼 기간·방향을 말로 풀어 쓴다.
+# 부호가 의미인 값(김프·펀딩비)은 '+/-' 대신 '마이너스'로 써서 음성이 '하락'으로 잘못 읽지 않게 한다.
+
+def jo(word, a, b):
+    """받침 있으면 a, 없으면 b (숫자·영문 끝은 읽는 소리로)"""
+    w = re.sub(r"[\s%).]+$", "", str(word))
+    if not w:
+        return b
+    c = w[-1]
+    if "가" <= c <= "힣":
+        return a if (ord(c) - 0xAC00) % 28 else b
+    if c.isdigit():
+        return a if c in "013678" else b
+    return a if c.upper() in "LMNR" else b
+
+
+def num(v, d=1):
+    t = f"{abs(v):,.{d}f}"
+    if "." in t:
+        t = t.rstrip("0").rstrip(".")
+    return t
+
+
+def moved(v, d=1, end="고"):
+    """+2.6 -> '2.6% 올랐고' / -1.1 -> '1.1% 내렸고' / 0 -> '거의 그대로였고'. end='어요' 면 문장 끝"""
+    if v is None:
+        return None
+    if round(abs(v), d) == 0:
+        return "거의 그대로였" + ("고" if end == "고" else "어요")
+    return f"{num(v, d)}% {'올랐' if v > 0 else '내렸'}" + end
+
+
+def signed(v, d=1, unit="%"):
+    """부호가 뜻인 값: 0.8 -> '0.8%', -0.1 -> '마이너스 0.1%'"""
+    if round(abs(v), d) == 0:
+        return f"0{unit}"
+    return ("마이너스 " if v < 0 else "") + num(v, d) + unit
+
+
+def periods_say(pairs, d=1):
+    """[('24시간', 2.8), ('7일', -19.2)] -> '24시간 동안 2.8% 올랐고, 7일 동안 19.2% 내렸어요.'"""
+    P = [(n, v) for n, v in pairs if v is not None]
+    if not P:
+        return ""
+    return ", ".join(f"{n} 동안 {moved(v, d, '어요' if i == len(P) - 1 else '고')}" for i, (n, v) in enumerate(P)) + "."
+
+
+def flow_say(v, unit="백만 달러"):
+    """ETF·자금: -5 -> '5백만 달러 순유출', +2 -> '2백만 달러 순유입'"""
+    if round(v) == 0:
+        return "들고 난 돈이 거의 없어요"
+    if unit == "백만 달러" and abs(v) >= 100:  # 1,799백만 달러 -> 18억 달러 (듣기 쉽게)
+        return f"{num(v / 100, 1 if abs(v) < 1000 else 0)}억 달러 {'순유입' if v > 0 else '순유출'}"
+    return f"{abs(v):,.0f}{unit} {'순유입' if v > 0 else '순유출'}"
+
+
 def log(*a):
     print(*a, flush=True)
 
@@ -701,20 +759,22 @@ def core(o):
         x["kinds"] = dict(Counter(t for n in n7 for t in n["k"] if t != "시장 흐름").most_common(4))
         x["heads"] = [{"t": n["title"], "u": n.get("url", ""), "k": [t for t in n["k"] if t != "시장 흐름"][:2]}
                       for n in sorted(n1 or n7, key=lambda n: (n["k"] == ["시장 흐름"], -len(n["k"])))[:3]]
-        # 한 줄 정리
+        # 한 줄 정리 (말로 풀어 쓴 문장들)
         L = []
         if x["p"] is not None:
             pp = x["p"]
             ps = f"{pp:,.0f}" if pp >= 100 else f"{pp:,.2f}" if pp >= 1 else f"{pp:.4f}"
-            L.append(f"{nm} {ps}달러, 24시간 {x['d1']:+.1f}%·7일 {x['d7']:+.1f}%")
+            L.append(f"{nm}{jo(nm, '은', '는')} {ps}달러예요.")
+            L.append(periods_say([("24시간", x.get("d1")), ("7일", x.get("d7"))]))
         if x.get("kimp") is not None:
-            L.append(f"김프 {x['kimp']:+.1f}%")
+            L.append(f"김치 프리미엄은 {signed(x['kimp'])}예요.")
         if x.get("etf"):
-            L.append(f"ETF 5일 {x['etf']['d5']:+,.0f}백만 달러")
+            e5 = x["etf"]["d5"]
+            L.append(f"ETF는 5일 동안 {flow_say(e5)}" + ("." if round(e5) == 0 else "이에요."))
         if x.get("fund_y") is not None:
-            L.append(f"펀딩비 연 {x['fund_y']:+.0f}%")
-        L.append(f"기사 24시간 {x['news1']}건")
-        x["line"] = ", ".join(L) + "."
+            L.append(f"펀딩비는 연 {signed(x['fund_y'], 0)}예요.")
+        L.append(f"뉴스 기사는 24시간 동안 {x['news1']}건이 확인됐어요.")
+        x["line"] = " ".join(t for t in L if t)
         out.append(x)
     return out
 
@@ -725,10 +785,11 @@ def summary(o):
     btc = next((c for c in coins if c["s"] == "BTC"), None)
     eth = next((c for c in coins if c["s"] == "ETH"), None)
     if g:
-        L.append(f"전체 가상자산 시가총액은 {g['mcap'] / 1e12:.2f}조 달러로 24시간 {g['chg24']:+.1f}%예요. 비트코인 도미넌스 {g['btc_dom']:.1f}%.")
+        L.append(f"전체 가상자산 시가총액은 {g['mcap'] / 1e12:.2f}조 달러이고, 24시간 동안 {moved(g['chg24'], 1, '어요')}. "
+                 f"비트코인 도미넌스, 그러니까 전체에서 비트코인이 차지하는 비중은 {g['btc_dom']:.1f}%예요.")
     if btc:
-        L.append(f"비트코인 {btc['p']:,.0f}달러, 24시간 {btc['d1']:+.1f}% · 7일 {btc['d7']:+.1f}% · 30일 {btc['d30']:+.1f}%"
-                 + (f", 최고가보다 {btc['ath']:.0f}%." if btc.get("ath") is not None else "."))
+        L.append(f"비트코인은 {btc['p']:,.0f}달러예요. " + periods_say([("24시간", btc.get("d1")), ("7일", btc.get("d7")), ("30일", btc.get("d30"))])
+                 + (f" 지금 가격은 최고가보다 {abs(btc['ath']):.0f}% 낮아요." if btc.get("ath") is not None and btc["ath"] < -0.5 else ""))
         sig.append((1 if (btc["d7"] or 0) > 3 else -1 if (btc["d7"] or 0) < -3 else 0, "비트코인 7일 흐름", f"{btc['d7']:+.1f}%"))
     if btc and eth and btc.get("d7") is not None and eth.get("d7") is not None:
         alts = [c for c in coins[:20] if c["s"] not in ("BTC",) and c.get("d7") is not None]
@@ -742,13 +803,14 @@ def summary(o):
         v, lb = fg[-1][1], fg[-1][2]
         w = ago([[r[0], r[1]] for r in fg], 7)
         lbk = {"Extreme Fear": "극단적 공포", "Fear": "공포", "Neutral": "중립", "Greed": "탐욕", "Extreme Greed": "극단적 탐욕"}.get(lb, lb)
-        L.append(f"공포·탐욕 지수 {v} ({lbk})" + (f", 1주 전 {w}." if w is not None else "."))
+        L.append(f"공포·탐욕 지수는 {v}{jo(v, '으로', '로')} '{lbk}' 구간이에요." + (f" 1주 전에는 {w}{jo(w, '이었어요', '였어요')}." if w is not None else ""))
         sig.append((1 if v <= 25 else -1 if v >= 75 else 0, "공포·탐욕", f"{v} {lbk}" + (" (역발상: 공포가 클 때 바닥이 나온 적이 많음)" if v <= 25 else " (과열 주의)" if v >= 75 else "")))
     st = o.get("stable") or []
     if st:
         m30 = ago(st, 30)
         ch = round(st[-1][1] - m30, 1) if m30 else None
-        L.append(f"스테이블코인 공급 {st[-1][1] * 10:,.0f}억 달러" + (f", 30일 {ch * 10:+,.0f}억 달러." if ch is not None else "."))
+        L.append(f"스테이블코인 공급은 {st[-1][1] * 10:,.0f}억 달러예요."
+                 + ("" if ch is None else f" 30일 동안 {abs(ch * 10):,.0f}억 달러 {'늘었어요' if ch > 0 else '줄었어요'}." if round(ch * 10) else " 30일 동안 거의 그대로예요."))
         if ch is not None:
             sig.append((1 if ch > 1 else -1 if ch < -1 else 0, "스테이블코인 30일", f"{ch * 10:+,.0f}억 달러 ({'대기 자금 늘어남' if ch > 0 else '대기 자금 줄어듦'})"))
     E = o.get("etf") or {}
@@ -768,44 +830,46 @@ def summary(o):
                 else:
                     break
             nm = {"BTC": "비트코인", "ETH": "이더리움"}[k]
-            L.append(f"미국 {nm} 현물 ETF: {rows[-1][0][5:].replace('-', '/')} 하루 {rows[-1][1]:+,.0f}백만 달러, 최근 5거래일 {s5:+,.0f} · 20거래일 {s20:+,.0f}백만 달러"
-                     + (f", {abs(streak)}일 연속 순{'유입' if streak > 0 else '유출'}." if abs(streak) >= 2 else "."))
+            dd = rows[-1][0]
+            L.append(f"미국 {nm} 현물 ETF는 {int(dd[5:7])}월 {int(dd[8:10])}일 하루 동안 {flow_say(rows[-1][1])}이에요. "
+                     f"최근 5거래일 동안은 {flow_say(s5)}, 20거래일 동안은 {flow_say(s20)}이에요."
+                     + (f" {abs(streak)}일 연속 순{'유입' if streak > 0 else '유출'}이 이어지고 있어요." if abs(streak) >= 2 else ""))
             sig.append((1 if s5 > 0 else -1 if s5 < 0 else 0, f"{nm} ETF 5일", f"{s5:+,.0f}백만 달러"))
     D = o.get("deriv") or {}
     b = D.get("BTC") or {}
     if b.get("fund_y") is not None:
-        L.append(f"비트코인 선물 펀딩비 연 {b['fund_y']:+.1f}% 환산" + (" — 롱(상승 베팅)이 과열이에요." if b["fund_y"] > 25 else " — 숏(하락 베팅)이 더 많아요." if b["fund_y"] < 0 else "."))
+        L.append(f"비트코인 선물 펀딩비는 연으로 환산하면 {signed(b['fund_y'])}예요." + (" 롱, 그러니까 상승 베팅이 과열이에요." if b["fund_y"] > 25 else " 숏, 그러니까 하락 베팅이 더 많아요." if b["fund_y"] < 0 else ""))
         sig.append((-1 if b["fund_y"] > 25 else 1 if b["fund_y"] < 0 else 0, "펀딩비", f"연 {b['fund_y']:+.1f}%"))
     k = o.get("kimchi") or {}
     if k.get("kimp") is not None:
-        L.append(f"김치 프리미엄 {k['kimp']:+.2f}% (업비트 비트코인 {k['btc_krw']:,.0f}원).")
+        L.append(f"김치 프리미엄은 {signed(k['kimp'], 2)}예요. 업비트 비트코인 값은 {k['btc_krw']:,.0f}원이에요.")
         sig.append((-1 if k["kimp"] > 5 else 0, "김치 프리미엄", f"{k['kimp']:+.2f}%" + (" (국내 과열)" if k["kimp"] > 5 else "")))
     cbp = o.get("cbp") or {}
     if cbp.get("pct") is not None:
-        L.append(f"코인베이스 프리미엄 {cbp['pct']:+.2f}%" + (" — 미국 투자자 매수가 강해요." if cbp["pct"] > 0.05 else " — 미국 쪽 매수가 약해요." if cbp["pct"] < -0.05 else "."))
+        L.append(f"코인베이스 프리미엄은 {signed(cbp['pct'], 2)}예요." + (" 미국 투자자 매수가 강해요." if cbp["pct"] > 0.05 else " 미국 쪽 매수가 약해요." if cbp["pct"] < -0.05 else ""))
         sig.append((1 if cbp["pct"] > 0.05 else -1 if cbp["pct"] < -0.05 else 0, "코인베이스 프리미엄", f"{cbp['pct']:+.2f}%"))
     dv = (o.get("dvol") or {}).get("BTC") or []
     if dv:
         m = ago(dv, 30)
-        L.append(f"비트코인 옵션 변동성(DVOL) {dv[-1][1]:.0f}" + (f", 한 달 전 {m:.0f}." if m else ".") + (" 큰 흔들림을 예상하고 있어요." if dv[-1][1] >= 60 else ""))
+        L.append(f"비트코인 옵션 변동성(DVOL)은 {dv[-1][1]:.0f}{jo(f'{dv[-1][1]:.0f}', '이에요', '예요')}." + (f" 한 달 전에는 {m:.0f}{jo(f'{m:.0f}', '이었어요', '였어요')}." if m else "") + (" 큰 흔들림을 예상하고 있어요." if dv[-1][1] >= 60 else ""))
     hs = (o.get("net") or {}).get("hash") or []
     if len(hs) > 30:
         ch = pct(ago(hs, 30), hs[-1][1])
         if ch is not None:
-            L.append(f"비트코인 해시레이트(채굴 힘) {hs[-1][1]:,.0f} EH/s, 30일 {ch:+.1f}%" + (" — 채굴자 이탈 신호예요." if ch < -5 else "."))
+            L.append(f"비트코인 해시레이트(채굴 힘)는 {hs[-1][1]:,.0f} 엑사해시예요. 30일 동안 {moved(ch, 1, '어요')}." + (" 채굴자 이탈 신호예요." if ch < -5 else ""))
             sig.append((-1 if ch < -5 else 1 if ch > 5 else 0, "해시레이트 30일", f"{ch:+.1f}%"))
     N = o.get("news") or []
     cut = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
     day = [x for x in N if x["time"] >= cut]
     c = Counter(k for x in day for k in x["k"])
     if day:
-        L.append("최근 24시간 기사: " + ", ".join(f"{k} {v}건" for k, v in c.most_common(6)) + ".")
+        L.append("최근 24시간 동안 확인된 기사는 " + ", ".join(f"{k} {v}건" for k, v in c.most_common(6)) + " 순으로 많았어요.")
         laws = Counter(l for x in day for l in x["law"])
         if laws:
-            L.append("법안 쪽 화제: " + ", ".join(f"{k} {v}건" for k, v in laws.most_common(3)) + ".")
+            L.append("법안 쪽에서는 " + ", ".join(f"{k} {v}건" for k, v in laws.most_common(3)) + "이 화제였어요.")
         ops = Counter(l for x in day for l in x["ops"])
         if ops:
-            L.append("많이 나온 운영사: " + ", ".join(f"{k} {v}건" for k, v in ops.most_common(4)) + ".")
+            L.append("기사에 많이 나온 운영사는 " + ", ".join(f"{k} {v}건" for k, v in ops.most_common(4)) + "이에요.")
     sc = sum(s[0] for s in sig)
     level = "우호적" if sc >= 2 else "경계" if sc <= -2 else "중립"
     return {"lines": L, "signals": sig, "level": level, "score": sc}

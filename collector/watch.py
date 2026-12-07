@@ -878,6 +878,9 @@ def brief_script(items):
                 continue
             t2 = z[1].split(" (")[0] if "공시:" in z[1] else z[1]
             t2 = re.sub(r"\s*아래 [^.]*\.?$", "", t2).replace("공시:", "공시,").strip()
+            # '12/04 급락 -13.5%.' -> '12월 4일에 13.5% 급락했어요.' (숫자를 말로 풀어 쓰기, 2026-12-07)
+            t2 = re.sub(r"^(\d{1,2})/(\d{1,2}) (급등|급락) [+-]?([\d.]+)%\.?$", lambda m: f"{int(m[1])}월 {int(m[2])}일에 {m[4]}% {m[3]}했어요.", t2)
+            t2 = re.sub(r"^(\d{1,2})/(\d{1,2}) 공시, (.+?)\.?$", lambda m: f"{int(m[1])}월 {int(m[2])}일에 '{m[3]}' 공시가 나왔어요.", t2)
             sg.append(t2 if t2.endswith((".", "요", "다")) else t2 + ".")
         if sg:
             L.append(" ".join(sg[:2]))
