@@ -198,7 +198,7 @@ button.ghost{background:transparent;color:var(--ink);border-color:var(--rule);fo
 form>button{margin-top:12px;width:100%}.err{color:var(--up);font-size:13px;margin:10px 0 0}.ok{color:var(--ok);font-size:13px;margin:10px 0 0}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;border-bottom:1px solid var(--rule);text-align:left}th{font-size:12px;color:var(--mute);font-weight:500}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row input{flex:1;min-width:140px}a{color:inherit}.top{display:flex;justify-content:space-between;align-items:center}
-</style>${extraHead}</head><body class="${bodyClass}">${inner}</body></html>`;
+</style>${extraHead}<script>addEventListener("pageshow",e=>{if(e.persisted)location.reload()})</script></head><body class="${bodyClass}">${inner}</body></html>`;
   return new Response(html, { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer" } });
 }
 // 로그인 화면 배경용 공개 시장 데이터 (지수·분야 흐름·헤드라인) — 1~2분 캐시
@@ -342,7 +342,7 @@ function accountPage(me) {
 <label>지금 비밀번호</label><input id="o" type="password" autocomplete="current-password" required>
 <label>새 비밀번호 (8자 이상)</label><input id="n" type="password" autocomplete="new-password" minlength="8" required>
 <button>비밀번호 바꾸기</button><p id="m"></p><p><a href="/logout">로그아웃</a></p></form>
-<script>document.getElementById("f").onsubmit=async e=>{e.preventDefault();const m=document.getElementById("m");const r=await fetch("/api/password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({old:document.getElementById("o").value,pw:document.getElementById("n").value})});const j=await r.json().catch(()=>({}));m.className=r.ok?"ok":"err";m.textContent=r.ok?"바꿨어요. 다음부터 새 비밀번호로 로그인하세요.":(j.error||"실패")}</script>`);
+<script>document.getElementById("f").onsubmit=async e=>{e.preventDefault();const m=document.getElementById("m");const r=await fetch("/api/password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({old:document.getElementById("o").value,pw:document.getElementById("n").value})});const j=await r.json().catch(()=>({}));m.className=r.ok?"ok":"err";m.textContent=r.ok?"바꿨어요. 다른 기기에서는 새 비밀번호로 다시 로그인해야 해요.":(j.error||"실패")}</script>`);
 }
 
 // 로그인·계정·관심종목·관리 요청 처리. 해당 없으면 null
@@ -385,9 +385,11 @@ async function handleAuth(request, env, here) {
     if (!u || !(await checkPw(String(b.old || ""), u.pw))) { await new Promise((r) => setTimeout(r, 1000)); return json({ error: "지금 비밀번호가 맞지 않아요" }, 400); }
     if (String(b.pw || "").length < 8) return json({ error: "새 비밀번호는 8자 이상이어야 해요" }, 400);
     u.pw = await hashPw(String(b.pw));
+    u.ver = (u.ver || 0) + 1; // 다른 기기의 로그인은 끊기
     await env.USERS.put("user:" + me.id, JSON.stringify(u));
     userCache.delete(me.id);
-    return json({ ok: true });
+    // 지금 이 기기는 새 로그인 표식을 받아 계속 로그인된 채로 둠
+    return new Response(JSON.stringify({ ok: true }), { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Set-Cookie": await makeCookie(env, me.id, u.ver) } });
   }
   if (p === "/admin" || p.startsWith("/api/users")) {
     if (!me.admin) return p === "/admin" ? page("권한 없음", `<div class="box"><p>관리자만 볼 수 있어요. <a href="/">보드로</a></p></div>`, 403) : json({ error: "관리자만 할 수 있어요" }, 403);
