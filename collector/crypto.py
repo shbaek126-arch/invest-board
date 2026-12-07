@@ -163,7 +163,7 @@ def defi_tvl():
 
 def okx_deriv():
     out = {}
-    for c in ("BTC", "ETH"):
+    for c in ("BTC", "ETH", "XRP", "SOL"):
         inst = f"{c}-USDT-SWAP"
         d = {}
         try:
@@ -533,6 +533,11 @@ LAWS = [  # 법안 이름 (가나다 아님, 보이는 순서)
     ("거래소 대주주 지분 제한", r"대주주 지분|지분 제한|소유 분산"), ("세금 보고(CARF 등)", r"CARF|1099-DA|세금 보고|tax reporting"),
 ]
 LAW_RX = [(n, re.compile(r, re.I)) for n, r in LAWS]
+CORE = [("BTC", "비트코인", r"비트코인|\bBTC\b|bitcoin|IBIT\b|FBTC\b|GBTC\b|사토시|Satoshi"),
+        ("ETH", "이더리움", r"이더리움|\bETH\b|ethereum|\bether\b|ETHA\b|비탈릭|Vitalik"),
+        ("XRP", "XRP", r"\bXRP\b|리플|Ripple|RLUSD|XRPL"),
+        ("SOL", "솔라나", r"솔라나|\bSOL\b|solana")]
+CORE_RX = [(k, re.compile(r, re.I)) for k, _, r in CORE]
 
 Q_KO = ["가상자산 법안", "디지털자산기본법", "스테이블코인 법안", "가상자산 금융위", "가상자산 거래소 제재", "비트코인 ETF 순유입",
         "코인 상장폐지 유의종목", "가상자산 해킹", "업비트 빗썸", "비트코인 매입 기업", "가상자산 과세"]
@@ -631,6 +636,7 @@ def collect_news(old):
         # 제목으로 나눈다 (요약은 여러 소식을 묶은 글이 많아 엉뚱한 갈래가 붙음). 제목이 아주 짧을 때만 요약 앞부분을 더한다
         txt = it["title"] if len(it["title"]) >= 25 else it["title"] + " " + it.get("sum", "")[:80]
         it["k"], it["nat"], it["ops"], it["law"] = classify(txt)
+        it["coin"] = [k for k, rx in CORE_RX if rx.search(txt)]
         if not it["k"]:
             continue
         if it["k"] == ["시장 흐름"] and it["time"] < cut_mkt:  # 단순 시세 기사는 4일만
@@ -658,6 +664,61 @@ def etf_sum(e, n):
     return round(sum(r[1] for r in rows[-n:]), 1) if rows else None
 
 
+def core(o):
+    """핵심 4코인(비트코인·이더리움·XRP·솔라나): 수집한 모든 자료를 코인별로 모아 한눈에"""
+    coins = {c["s"]: c for c in o.get("coins") or []}
+    kr = (o.get("kr") or {}).get("px") or {}
+    fx = (o.get("kimchi") or {}).get("usdt_krw")
+    E, D, dv = o.get("etf") or {}, o.get("deriv") or {}, o.get("dvol") or {}
+    cut = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
+    cut7 = (datetime.now(timezone.utc) - timedelta(days=7)).isoformat()
+    N = o.get("news") or []
+    out = []
+    for k, nm, _ in CORE:
+        c = coins.get(k) or {}
+        u = kr.get(k)
+        x = {"s": k, "n": nm, "p": c.get("p"), "h1": c.get("h1"), "d1": c.get("d1"), "d7": c.get("d7"), "d30": c.get("d30"),
+             "mc": c.get("mc"), "r": c.get("r"), "ath": c.get("ath"), "sp": c.get("sp"), "v": c.get("v")}
+        if u:
+            x["krw"], x["krw_c"], x["krw_v"] = u[0], u[1], u[2]
+            if fx and c.get("p"):
+                x["kimp"] = round((u[0] / (c["p"] * fx) - 1) * 100, 2)
+        e = E.get(k)
+        if e:
+            rows = [r for r in e["rows"] if r[1] is not None]
+            if rows:
+                x["etf"] = {"d": rows[-1][0], "d1": rows[-1][1], "d5": round(sum(r[1] for r in rows[-5:]), 1),
+                            "d20": round(sum(r[1] for r in rows[-20:]), 1)}
+        d = D.get(k) or {}
+        x["fund_y"], x["oi"] = d.get("fund_y"), d.get("oi")
+        if d.get("ls"):
+            x["ls"] = d["ls"][-1][1]
+        if dv.get(k):
+            x["dvol"] = dv[k][-1][1]
+        n1 = [n for n in N if k in n.get("coin", []) and n["time"] >= cut]
+        n7 = [n for n in N if k in n.get("coin", []) and n["time"] >= cut7]
+        x["news1"], x["news7"] = len(n1), len(n7)
+        x["kinds"] = dict(Counter(t for n in n7 for t in n["k"] if t != "시장 흐름").most_common(4))
+        x["heads"] = [{"t": n["title"], "u": n.get("url", ""), "k": [t for t in n["k"] if t != "시장 흐름"][:2]}
+                      for n in sorted(n1 or n7, key=lambda n: (n["k"] == ["시장 흐름"], -len(n["k"])))[:3]]
+        # 한 줄 정리
+        L = []
+        if x["p"] is not None:
+            pp = x["p"]
+            ps = f"{pp:,.0f}" if pp >= 100 else f"{pp:,.2f}" if pp >= 1 else f"{pp:.4f}"
+            L.append(f"{nm} {ps}달러, 24시간 {x['d1']:+.1f}%·7일 {x['d7']:+.1f}%")
+        if x.get("kimp") is not None:
+            L.append(f"김프 {x['kimp']:+.1f}%")
+        if x.get("etf"):
+            L.append(f"ETF 5일 {x['etf']['d5']:+,.0f}백만 달러")
+        if x.get("fund_y") is not None:
+            L.append(f"펀딩비 연 {x['fund_y']:+.0f}%")
+        L.append(f"기사 24시간 {x['news1']}건")
+        x["line"] = ", ".join(L) + "."
+        out.append(x)
+    return out
+
+
 def summary(o):
     L, sig = [], []  # sig: (방향 +1/-1/0, 이름, 설명)
     g, coins = o.get("global") or {}, o.get("coins") or []
@@ -673,6 +734,9 @@ def summary(o):
         alts = [c for c in coins[:20] if c["s"] not in ("BTC",) and c.get("d7") is not None]
         beat = sum(1 for c in alts if c["d7"] > btc["d7"])
         L.append(f"상위 20개 코인 중 {beat}개가 7일 동안 비트코인보다 더 올랐어요(덜 내렸어요)." + (" 알트코인 쪽으로 돈이 도는 모습이에요." if beat >= len(alts) * 0.6 else " 비트코인 쪽이 더 강해요." if beat <= len(alts) * 0.4 else ""))
+    for x in o.get("core") or []:
+        if x["s"] != "BTC":
+            L.append(x["line"])
     fg = o.get("fng") or []
     if fg:
         v, lb = fg[-1][1], fg[-1][2]
@@ -813,6 +877,7 @@ def main():
     days[d] = {**days.get(d, {}), **rec}
     keep = (datetime.now(KST) - timedelta(days=KEEP_DAYS)).date().isoformat()
     o["days"] = {k: v for k, v in sorted(days.items()) if k >= keep}
+    o["core"] = run("core", lambda: core(o), [])
     o["summary"] = summary(o)
     o["errors"] = ERR
     o["sources"] = {"비트코인 네트워크": "mempool.space", "옵션 변동성": "Deribit DVOL", "보유처(ETF·나라)": "bitbo.io", "DEX·체인": "DefiLlama", "빗썸": "빗썸 공개 API", "시장": "CoinGecko", "스테이블코인·디파이": "DefiLlama", "공포·탐욕": "alternative.me", "파생": "OKX",
