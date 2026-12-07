@@ -495,6 +495,67 @@ def advisor_audio():
         print("비서 노트 음성 실패", e)
 
 
+def pick_scripts():
+    """🔎 종목 발굴·🌱 투자검토 탭의 읽어 줄 대본. 화면의 discoverLines()·reviewLines()와 같은 내용."""
+    out = {}
+    d = load("discover.json", {}) or {}
+    P = d.get("passed") or []
+    if P:
+        ai = (load("discover_ai.json", {}) or {}).get("items") or {}
+        L = [f"종목 발굴 조건을 모두 통과한 회사는 {len(P)}곳이에요."]
+        for c in P[:6]:
+            a = ai.get(c.get("id")) or {}
+            nm = c.get("name_kr") if c.get("mk") == "us" and c.get("name_kr") else c.get("name")
+            L.append(f"{nm}. {a.get('one_line') or (c.get('insight') or {}).get('line') or ''}".strip())
+        if d.get("near"):
+            L.append(f"조건 하나만 아깝게 못 넘은 회사도 {len(d['near'])}곳 있어요.")
+        out["discover"] = L
+    C = list(((load("review_ai.json", {}) or {}).get("cards") or {}).values())
+    if C:
+        L = [f"보이토스와 함께 지켜보는 회사는 {len(C)}곳이에요."]
+        for st in ["투자 가능", "검토", "관찰", "보류"]:
+            x = [c.get("name", "") for c in C if c.get("status") == st]
+            if x:
+                L.append(f"{st} 단계는 {', '.join(x)}.")
+        n = len((load("review.json", {}) or {}).get("items") or [])
+        if n:
+            L.append(f"이번 주 새싹 후보는 {n}곳이에요.")
+        out["review"] = L
+    return out
+
+
+def pick_audio():
+    """종목 발굴·투자검토도 다른 탭처럼 선희 mp3로 (2026-12-07). 대본이 바뀌었을 때만 새로 만든다.
+    briefing.json 의 "extra"[탭] = {audio, script, date, time} (흐름 브리핑 카드와 섞이지 않게 tabs 밖에 둠)."""
+    import hashlib
+    try:
+        S = pick_scripts()
+    except Exception as e:
+        print("발굴·검토 대본 실패", e)
+        return
+    cur = load("briefing.json", {}) or {}
+    ex = dict(cur.get("extra") or {})
+    changed = False
+    for tab, lines in S.items():
+        text = "\n\n".join(lines)
+        h = hashlib.sha1((VOICE + text).encode()).hexdigest()[:12]
+        path = AUD / f"brief-{tab}.mp3"
+        if (ex.get(tab) or {}).get("hash") == h and path.exists():
+            continue
+        try:
+            AUD.mkdir(exist_ok=True)
+            asyncio.run(tts(text, path))
+            ex[tab] = {"audio": f"audio/brief-{tab}.mp3", "script": text, "hash": h, "date": TODAY, "time": NOW.strftime("%H:%M")}
+            changed = True
+            print("음성 완료", tab, len(text), "자")
+        except Exception as e:
+            print("음성 실패", tab, e)
+    if changed:
+        cur = load("briefing.json", {}) or {}
+        cur["extra"] = ex
+        OUT.write_text(json.dumps(cur, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
 def main():
     if "--dump" in sys.argv:
         import datasync
@@ -502,6 +563,7 @@ def main():
         dump(sys.argv[sys.argv.index("--dump") + 1])
         return
     advisor_audio()
+    pick_audio()
     only = [a for a in sys.argv[1:] if a in TABS]
     force = "--force" in sys.argv
     old = load("briefing.json", {}) or {}
@@ -557,7 +619,7 @@ def main():
     cut = day(400)
     hist["days"] = {d: v for d, v in hist["days"].items() if d >= cut}
     old = load("briefing.json", {}) or {}
-    OUT.write_text(json.dumps({"updated": NOW.isoformat(timespec="seconds"), "voice": VOICE, "tabs": tabs, "advisor": old.get("advisor")},
+    OUT.write_text(json.dumps({"updated": NOW.isoformat(timespec="seconds"), "voice": VOICE, "tabs": tabs, "advisor": old.get("advisor"), "extra": old.get("extra")},
                               ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     HIST.write_text(json.dumps(hist, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     if tokens[0]:
