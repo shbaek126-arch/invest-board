@@ -38,7 +38,11 @@ def git(*args, env=None, check=True, inp=None):
 
 def fetch_tip():
     """data 브랜치 최신 커밋 (없으면 None)."""
-    r = git("fetch", "-q", "--depth=1", "origin", f"+{REF}:refs/remotes/origin/{BRANCH}", check=False)
+    for i in range(4):  # GitHub 연결이 잠깐 끊기는 경우(HTTP2 framing 등) 몇 번 다시 시도
+        r = git("fetch", "-q", "--depth=1", "origin", f"+{REF}:refs/remotes/origin/{BRANCH}", check=False)
+        if r.returncode == 0 or "couldn't find remote ref" in r.stderr or "not found" in r.stderr.lower():
+            break
+        time.sleep(5 * (i + 1))
     if r.returncode != 0:
         if "couldn't find remote ref" in r.stderr or "not found" in r.stderr.lower():
             return None
