@@ -2,7 +2,9 @@ name: tts-test (임시)
 on:
   push:
     branches: [claude/project-thread-24uoab]
-    paths: [".github/workflows/tts-test.yml", "relay/worker.js"]
+    paths: [".github/workflows/tts-test.yml", ".github/tts-sample.json"]
+permissions:
+  contents: write
 jobs:
   t:
     runs-on: ubuntu-latest
@@ -17,24 +19,28 @@ jobs:
       - run: python collector/ttstoken.py
       - name: 워커 시험
         run: |
-          mkdir t && cp relay/worker.js t/worker.js && cp docs/tts_token.json t/
+          mkdir t && cp relay/worker.js t/worker.js && cp docs/tts_token.json t/ && cp .github/tts-sample.json t/sample.json
           echo 'export const __t = { set: (x) => { ttsTok = x; ttsTokAt = Date.now(); }, make: (p) => ttsMake(p) };' >> t/worker.js
           cat > t/test.js <<'J'
           import { __t } from "./worker.js";
           import tok from "./tts_token.json";
+          import S from "./sample.json";
           export default { async fetch(req) {
             __t.set(tok);
-            const pieces = [["알테오젠 브리핑이에요.", 0.38], ["오늘은 1.4퍼센트 내렸고,", 0.22], ["한 달로 보면 8.2퍼센트 올랐어요.", 0.38], ["흐름은 하락 쪽 기울기예요.", 0]];
-            try { const mp3 = await __t.make(pieces); return new Response(mp3, { headers: { "content-type": "audio/mpeg" } }); }
+            const k = new URL(req.url).searchParams.get("k");
+            try { const mp3 = await __t.make(S[k]); return new Response(mp3, { headers: { "content-type": "audio/mpeg" } }); }
             catch (e) { return new Response("ERR " + e.message + "\n" + e.stack, { status: 500 }); }
           } };
           J
           printf 'name="t"\nmain="test.js"\ncompatibility_date="2025-09-01"\n' > t/wrangler.toml
-          cd t && (npx -y wrangler@4 dev --port 8787 > dev.log 2>&1 &) 
+          cd t && (npx -y wrangler@4 dev --port 8787 > dev.log 2>&1 &)
           for i in $(seq 1 60); do curl -s -o /dev/null localhost:8787 && break; sleep 2; done
-          curl -s -o out.mp3 -w "status %{http_code} bytes %{size_download} time %{time_total}\n" localhost:8787
-          head -c 400 out.mp3 | strings | head -5 || true
-          ffprobe -v error -show_entries format=duration:stream=codec_name,sample_rate,bit_rate -of default=nw=1 out.mp3 || true
-          ffmpeg -v error -i out.mp3 -f null - && echo DECODE_OK
-          curl -s -o out2.mp3 -w "second call status %{http_code} time %{time_total}\n" localhost:8787
-          tail -30 dev.log
+          mkdir -p ../samples
+          curl -s -o ../samples/stock-alteogen.mp3 -w "alteogen %{http_code} %{size_download} %{time_total}\n" "localhost:8787/?k=kr:196170"
+          curl -s -o ../samples/stock-samsung.mp3 -w "samsung %{http_code} %{size_download} %{time_total}\n" "localhost:8787/?k=kr:005930"
+          for f in ../samples/*.mp3; do ffprobe -v error -show_entries format=duration -of csv=p=0 $f; done
+      - name: 견본을 이 브랜치에 올리기 (임시)
+        run: |
+          git config user.name "news-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add samples && git commit -qm "종목 브리핑 견본 음성 (임시)" && git push -q
