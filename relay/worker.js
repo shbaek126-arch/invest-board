@@ -124,6 +124,112 @@ async function serveSite(url, request) {
   return new Response(r.body, { headers });
 }
 
+// ---------- 🔊 종목 개별 브리핑: 누르는 순간 선희 음성 만들기 (2026-12-07) ----------
+// 화면이 대본 조각 [[글, 뒤 쉼(초)], ...] 을 POST /api/tts 로 보내면, 조각마다 마이크로소프트 음성 서버(edge-tts 와 같은 곳)에서
+// 선희 목소리를 받아 사이에 조용한 구간을 넣어 이은 mp3 하나를 돌려줍니다. 같은 대본은 KV 에 이틀 보관해 다시 만들지 않아요.
+// 음성 서버 입장권은 GitHub Actions 가 최신 edge-tts 로 48시간치를 미리 계산해 둔 docs/tts_token.json 을 씁니다(1시간마다 갱신).
+const TTS_VOICE = "ko-KR-SunHiNeural";
+const TTS_BASE_RATE = 6; // 다른 브리핑과 같은 +6%
+// 24kHz·48kbps·모노 mp3 의 조용한 프레임 하나(0.024초)
+const SIL_FRAME = Uint8Array.from(atob("//NkxHwAAANIAAAAAFVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV"), (c) => c.charCodeAt(0));
+let ttsTok = null, ttsTokAt = 0;
+async function ttsToken() {
+  if (!ttsTok || Date.now() - ttsTokAt > 30 * 60e3) {
+    const r = await rawFetch("/tts_token.json", 600);
+    if (r.ok) { ttsTok = await r.json(); ttsTokAt = Date.now(); }
+  }
+  if (!ttsTok) throw new Error("입장권 파일 없음");
+  const now = Date.now() / 1000, slot = String(Math.floor(now - (now % 300)));
+  const gec = ttsTok.slots && ttsTok.slots[slot];
+  if (!gec) { ttsTokAt = 0; throw new Error("입장권 기간 지남"); }
+  return { ...ttsTok, gec };
+}
+const xmlEsc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+const hex32 = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
+// 음성 엔진은 긴 문장일수록 빨리 읽어요. 긴 조각은 조금 늦춰 빠르기를 고르게 (collector/ttsnorm.py rate_for 와 같은 규칙)
+function ttsRate(t) {
+  const n = t.replace(/\s/g, "").length;
+  const r = Math.round(TTS_BASE_RATE - Math.max(0, n - 18) * 0.35);
+  const v = Math.max(r, TTS_BASE_RATE - 10);
+  return (v >= 0 ? "+" : "") + v + "%";
+}
+async function ttsOne(text, tok) {
+  const url = `https://${tok.base}/edge/v1?TrustedClientToken=${tok.client_token}&ConnectionId=${hex32()}&Sec-MS-GEC=${tok.gec}&Sec-MS-GEC-Version=${tok.gec_version}`;
+  const headers = { ...(tok.headers || {}), Upgrade: "websocket", Cookie: `muid=${hex32().toUpperCase()};` };
+  delete headers["Accept-Encoding"];
+  const resp = await fetch(url, { headers });
+  const ws = resp.webSocket;
+  if (!ws) throw new Error("음성 서버 연결 실패 " + resp.status);
+  ws.accept();
+  const parts = [];
+  const done = new Promise((ok, bad) => {
+    const timer = setTimeout(() => { try { ws.close(); } catch {} bad(new Error("음성 서버 응답 없음")); }, 25e3);
+    ws.addEventListener("message", (ev) => {
+      if (typeof ev.data === "string") {
+        if (ev.data.includes("Path:turn.end")) { clearTimeout(timer); try { ws.close(1000); } catch {} ok(); }
+        return;
+      }
+      const b = new Uint8Array(ev.data);
+      if (b.length < 2) return;
+      const hl = (b[0] << 8) | b[1];
+      const head = new TextDecoder().decode(b.subarray(2, 2 + hl));
+      if (head.includes("Path:audio") && b.length > hl + 2) parts.push(b.slice(hl + 2));
+    });
+    ws.addEventListener("close", () => { clearTimeout(timer); parts.length ? ok() : bad(new Error("음성 없이 끊김")); });
+    ws.addEventListener("error", () => { clearTimeout(timer); bad(new Error("음성 서버 오류")); });
+  });
+  const ts = new Date().toUTCString().replace("GMT", "GMT+0000 (Coordinated Universal Time)");
+  ws.send(`X-Timestamp:${ts}\r\nContent-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n` +
+    `{"context":{"synthesis":{"audio":{"metadataoptions":{"sentenceBoundaryEnabled":"false","wordBoundaryEnabled":"false"},"outputFormat":"audio-24khz-48kbitrate-mono-mp3"}}}}\r\n`);
+  ws.send(`X-RequestId:${hex32()}\r\nContent-Type:application/ssml+xml\r\nX-Timestamp:${ts}Z\r\nPath:ssml\r\n\r\n` +
+    `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-US'><voice name='${TTS_VOICE}'><prosody pitch='+0Hz' rate='${ttsRate(text)}' volume='+0%'>${xmlEsc(text)}</prosody></voice></speak>`);
+  await done;
+  if (!parts.length) throw new Error("음성 없음");
+  return parts;
+}
+async function ttsMake(pieces) {
+  const tok = await ttsToken();
+  const out = new Array(pieces.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < pieces.length) {
+      const i = next++;
+      let err;
+      for (let k = 0; k < 2; k++) {
+        try { out[i] = await ttsOne(pieces[i][0], tok); err = null; break; } catch (e) { err = e; }
+      }
+      if (err) throw err;
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(5, pieces.length) }, worker));
+  const chunks = [];
+  pieces.forEach(([, gap], i) => {
+    chunks.push(...out[i]);
+    const n = Math.round((gap || 0) / 0.024);
+    for (let k = 0; k < n; k++) chunks.push(SIL_FRAME);
+  });
+  const total = chunks.reduce((a, c) => a + c.length, 0);
+  const mp3 = new Uint8Array(total);
+  let o = 0;
+  for (const c of chunks) { mp3.set(c, o); o += c.length; }
+  return mp3;
+}
+async function handleTts(request, env) {
+  const b = await request.json().catch(() => null);
+  const raw = b && Array.isArray(b.pieces) ? b.pieces : null;
+  if (!raw || !raw.length || raw.length > 40) return json({ error: "대본이 없거나 너무 길어요" }, 400);
+  const pieces = raw.map((p) => [String((p && p[0]) || "").replace(/[\u0000-\u001f<>]/g, " ").trim().slice(0, 240), Math.min(1.5, Math.max(0, +(p && p[1]) || 0))]).filter((p) => p[0]);
+  if (!pieces.length || pieces.reduce((a, p) => a + p[0].length, 0) > 3000) return json({ error: "대본이 너무 길어요" }, 400);
+  const key = "tts:" + [...new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(TTS_VOICE + JSON.stringify(pieces))))].map((x) => x.toString(16).padStart(2, "0")).join("");
+  const hit = env.USERS ? await env.USERS.get(key, "arrayBuffer") : null;
+  const send = (buf, cached) => new Response(buf, { headers: { "Content-Type": "audio/mpeg", "Cache-Control": "private, max-age=86400", "X-TTS-Cache": cached ? "hit" : "miss" } });
+  if (hit) return send(hit, true);
+  let mp3;
+  try { mp3 = await ttsMake(pieces); } catch (e) { return json({ error: "선희 음성을 만들지 못했어요: " + (e && e.message) }, 502); }
+  if (env.USERS) { try { await env.USERS.put(key, mp3, { expirationTtl: 2 * 86400 }); } catch {} } // 무료 KV 쓰기 한도(하루 1,000번)를 넘으면 보관만 건너뜀
+  return send(mp3, false);
+}
+
 // ---------- 아이디·비밀번호 로그인 ----------
 const COOKIE = "ib_sess";
 const DAYS = 90;
@@ -360,6 +466,7 @@ async function handleAuth(request, env, here) {
     if (o && o !== here.origin) return json({ error: "forbidden" }, 403);
   }
   if (p === "/api/me") return json({ id: me.id, admin: me.admin });
+  if (p === "/api/tts" && m === "POST") return handleTts(request, env);
   if (p === "/api/watch") {
     if (m === "GET") return json((await env.USERS.get("watch:" + me.id, "json")) || { list: null });
     if (m === "PUT") {
@@ -450,6 +557,10 @@ export default {
     if (authOn(env)) {
       const r = await handleAuth(request, env, here);
       if (r) return r;
+    } else if (here.pathname === "/api/tts" && request.method === "POST") {
+      const o = request.headers.get("Origin");
+      if (o && o !== here.origin) return new Response("forbidden", { status: 403 });
+      return handleTts(request, env);
     }
     const allowed = [...ALLOWED_ORIGINS, here.origin];
     const origin = request.headers.get("Origin") || "";
