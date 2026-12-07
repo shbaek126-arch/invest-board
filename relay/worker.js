@@ -187,7 +187,61 @@ async function ttsOne(text, tok) {
   if (!parts.length) throw new Error("음성 없음");
   return parts;
 }
-async function ttsMake(pieces) {
+// (가) 기본 길: 마이크로소프트 번역 앱이 쓰는 음성 통로(HTTPS). 클라우드플레어에서도 막히지 않아요. 선희 목소리 그대로.
+let azTok = null;
+async function azEndpoint() {
+  const now = Date.now() / 1000;
+  if (azTok && now < azTok.exp - 180) return azTok;
+  const url = "https://dev.microsofttranslator.com/apps/endpoint?api-version=1.0";
+  const id = crypto.randomUUID().replace(/-/g, "");
+  const date = new Date().toUTCString().replace(/GMT/, "").trim().toLowerCase() + " gmt";
+  const msg = `MSTranslatorAndroidApp${encodeURIComponent(url.split("://")[1])}${date}${id}`.toLowerCase();
+  const key = await crypto.subtle.importKey("raw", Uint8Array.from(atob("oik6PdDdMnOXemTbwvMn9de/h9lFnfBaCWbGMMZqqoSaQaqUOqjVGm5NqsmjcBI1x+sS9ugjB55HEJWRiFXYFw=="), (c) => c.charCodeAt(0)), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(msg)))));
+  const r = await fetch(url, { method: "POST", headers: {
+    "Accept-Language": "ko-KR", "X-ClientVersion": "4.0.530a 5fe1dc6c", "X-UserId": "0f04d16a175c411e", "X-HomeGeographicRegion": "ko-KR",
+    "X-ClientTraceId": id, "X-MT-Signature": `MSTranslatorAndroidApp::${sig}::${date}::${id}`,
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36 Edg/127.0.0.0",
+    "Content-Type": "application/json; charset=utf-8", "Content-Length": "0" } });
+  if (!r.ok) throw new Error("번역 앱 통로 입장 실패 " + r.status);
+  const d = await r.json();
+  const exp = JSON.parse(atob(d.t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).exp;
+  azTok = { r: d.r, t: d.t, exp };
+  return azTok;
+}
+async function azSpeak(group) {
+  const ep = await azEndpoint();
+  const body = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="ko-KR"><voice name="${TTS_VOICE}">` +
+    group.map(([t, gap]) => `<prosody rate="${ttsRate(t)}">${xmlEsc(t)}</prosody>${gap ? `<break time="${Math.round(gap * 1000)}ms"/>` : ""}`).join("") + "</voice></speak>";
+  const r = await fetch(`https://${ep.r}.tts.speech.microsoft.com/cognitiveservices/v1`, { method: "POST", headers: {
+    "Authorization": ep.t, "Content-Type": "application/ssml+xml", "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36 Edg/127.0.0.0" }, body });
+  if (!r.ok) { if (r.status === 401) azTok = null; throw new Error("번역 앱 통로 음성 실패 " + r.status + " " + (await r.text()).slice(0, 80)); }
+  const b = new Uint8Array(await r.arrayBuffer());
+  if (b.length < 500) throw new Error("번역 앱 통로 음성 비어 있음");
+  return b;
+}
+async function ttsMakeAz(pieces) {
+  // 조각을 8개씩 묶어 한 번에 (쉼은 <break>로), 묶음은 동시에 만들어 순서대로 잇기
+  const groups = [];
+  for (let i = 0; i < pieces.length; i += 8) groups.push(pieces.slice(i, i + 8));
+  const out = await Promise.all(groups.map(async (g, gi) => {
+    let err;
+    for (let k = 0; k < 2; k++) { try { return await azSpeak(g); } catch (e) { err = e; } }
+    throw err;
+  }));
+  // 묶음 사이 쉼: 앞 묶음 마지막 조각의 쉼은 <break>에 이미 들어 있어요
+  return joinBytes(out);
+}
+function joinBytes(chunks) {
+  const total = chunks.reduce((a, c) => a + c.length, 0);
+  const mp3 = new Uint8Array(total);
+  let o = 0;
+  for (const c of chunks) { mp3.set(c, o); o += c.length; }
+  return mp3;
+}
+// (나) 예비 길: edge-tts 와 같은 웹소켓 통로 (GitHub 에서는 되지만 클라우드플레어에서는 음성이 비어 올 때가 있어요)
+async function ttsMakeWs(pieces) {
   const tok = await ttsToken();
   const out = new Array(pieces.length);
   let next = 0;
@@ -208,11 +262,14 @@ async function ttsMake(pieces) {
     const n = Math.round((gap || 0) / 0.024);
     for (let k = 0; k < n; k++) chunks.push(SIL_FRAME);
   });
-  const total = chunks.reduce((a, c) => a + c.length, 0);
-  const mp3 = new Uint8Array(total);
-  let o = 0;
-  for (const c of chunks) { mp3.set(c, o); o += c.length; }
-  return mp3;
+  return joinBytes(chunks);
+}
+async function ttsMake(pieces) {
+  const errs = [];
+  for (const [name, fn] of [["az", ttsMakeAz], ["ws", ttsMakeWs]]) {
+    try { return { mp3: await fn(pieces), via: name }; } catch (e) { errs.push(name + ": " + (e && e.message)); }
+  }
+  throw new Error(errs.join(" / "));
 }
 async function handleTts(request, env) {
   const b = await request.json().catch(() => null);
@@ -222,12 +279,12 @@ async function handleTts(request, env) {
   if (!pieces.length || pieces.reduce((a, p) => a + p[0].length, 0) > 3000) return json({ error: "대본이 너무 길어요" }, 400);
   const key = "tts:" + [...new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(TTS_VOICE + JSON.stringify(pieces))))].map((x) => x.toString(16).padStart(2, "0")).join("");
   const hit = env.USERS ? await env.USERS.get(key, "arrayBuffer") : null;
-  const send = (buf, cached) => new Response(buf, { headers: { "Content-Type": "audio/mpeg", "Cache-Control": "private, max-age=86400", "X-TTS-Cache": cached ? "hit" : "miss" } });
+  const send = (buf, cached, via) => new Response(buf, { headers: { "Content-Type": "audio/mpeg", "Cache-Control": "private, max-age=86400", "X-TTS-Cache": cached ? "hit" : "miss", "X-TTS-Via": via || "" } });
   if (hit) return send(hit, true);
-  let mp3;
-  try { mp3 = await ttsMake(pieces); } catch (e) { return json({ error: "선희 음성을 만들지 못했어요: " + (e && e.message) }, 502); }
+  let mp3, via;
+  try { ({ mp3, via } = await ttsMake(pieces)); } catch (e) { return json({ error: "선희 음성을 만들지 못했어요: " + (e && e.message) }, 502); }
   if (env.USERS) { try { await env.USERS.put(key, mp3, { expirationTtl: 2 * 86400 }); } catch {} } // 무료 KV 쓰기 한도(하루 1,000번)를 넘으면 보관만 건너뜀
-  return send(mp3, false);
+  return send(mp3, false, via);
 }
 
 // ---------- 아이디·비밀번호 로그인 ----------
