@@ -503,15 +503,15 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
 .news>header>.filters{gap:0}
 .fgrp{display:flex;align-items:stretch;min-width:0}
 .fgrp.fga{border-bottom:1px solid var(--rule2);padding-bottom:8px;margin-bottom:8px}
-.fgl{flex:0 0 64px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:var(--gold);letter-spacing:.02em;border-right:1px solid var(--rule2);margin-right:10px}
+.fgl{flex:0 0 62px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:16px;font-weight:700;color:var(--gold);letter-spacing:.02em;border-right:1px solid var(--rule2);margin-right:12px;padding-right:4px}
 .fgr{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:6px}
 .filters .frow,.filters .frow.fana{flex-direction:row;padding-bottom:0;margin-bottom:0;border-bottom:0;gap:8px}
-.filters .frow>span,.filters .frow.fana>span{flex:0 0 48px;width:48px!important;min-width:48px;padding:3px 0 0;text-align:center;font-size:12px;line-height:1.3;white-space:nowrap;color:var(--mute);font-weight:700}
+.filters .frow>span,.filters .frow.fana>span{flex:0 0 58px;width:58px!important;min-width:58px;padding:0;align-self:center;text-align:center;font-size:12px;line-height:1.3;white-space:nowrap;color:var(--mute);font-weight:700}
 .filters .frow.fana>span,.filters .frow.ftopic>span{color:var(--gold)}
 .news>header>.filters{grid-column:1/3!important}
 @media(max-width:760px){
  .fgl{flex-basis:38px;font-size:13px;margin-right:6px}.fgn .fgl{font-size:11px;letter-spacing:0}
- .filters .frow>span,.filters .frow.fana>span{flex-basis:40px;width:40px!important;min-width:40px;font-size:11px;padding-top:2px}
+ .filters .frow>span,.filters .frow.fana>span{flex-basis:48px;width:48px!important;min-width:48px;font-size:11px;padding:0;letter-spacing:-.3px}
  .filters .frow.fana>div{align-self:auto}
 }
 /* 2. 관심종목 편집 */
@@ -725,7 +725,7 @@ const hhmm=d=>d.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",hour
 function hl(s,q){s=esc(s);return q?s.replace(new RegExp(reEsc(esc(q)),"gi"),m=>`<mark>${m}</mark>`):s}
 function topicRow(){if(ANA.includes(cat))return"";
   const q=$("q").value.trim().toLowerCase();const base=catItems().map(it=>it.title+" "+(it.summary||"")).filter((t,i,a)=>!q||(t+" ").toLowerCase().includes(q));const n=k=>{const r=topicRx(k);let c=0;for(const t of base)if(r.test(t))c++;return c};
-  return `<div class="frow ftopic"><span>뉴스<br>분야</span><div><button class="tpset" data-tpset aria-pressed="false" aria-expanded="${!$("tpbox").hidden}" title="보고 싶은 분야 고르기(최대 ${TOPIC_MAX}개)">✎ 분야 편집</button>${myTopics.map(k=>`<button aria-pressed="${tsel.includes(k)}" data-topic="${esc(k)}" title="${tsel.includes(k)?"다시 누르면 빠져요":"누르면 이 분야를 더해요(여러 개 함께 고를 수 있어요)"}">${esc(k)}<i>${n(k)}</i></button>`).join("")}</div></div>`}
+  return `<div class="frow ftopic"><span>뉴스분야</span><div><button class="tpset" data-tpset aria-pressed="false" aria-expanded="${!$("tpbox").hidden}" title="보고 싶은 분야 고르기(최대 ${TOPIC_MAX}개)">✎ 분야 편집</button>${myTopics.map(k=>`<button aria-pressed="${tsel.includes(k)}" data-topic="${esc(k)}" title="${tsel.includes(k)?"다시 누르면 빠져요":"누르면 이 분야를 더해요(여러 개 함께 고를 수 있어요)"}">${esc(k)}<i>${n(k)}</i></button>`).join("")}</div></div>`}
 function renderTopicBox(){const b=$("tpbox");
   b.innerHTML=`<div class="tph"><b>보고 싶은 분야를 고르세요 <small>(최대 ${TOPIC_MAX}개 · ${myTopics.length}개 골랐어요)</small></b><button data-tpclose type="button" aria-label="닫기">✕</button></div><div class="tpg">${TOPICS.map(([k])=>{const on=myTopics.includes(k);return `<label${!on&&myTopics.length>=TOPIC_MAX?' class="off"':""}><input type="checkbox" data-tpk="${esc(k)}"${on?" checked":""}${!on&&myTopics.length>=TOPIC_MAX?" disabled":""}>${esc(k)}</label>`}).join("")}</div><p>고른 분야만 버튼으로 나와요. 기사 제목·요약에 그 분야 낱말이 있으면 골라 보여 줘요.${acct?" 로그인 계정에 저장돼서 다른 기기에서도 똑같이 보여요.":""}</p>`}
 function setTopics(L){myTopics=TOPICS.map(t=>t[0]).filter(n=>L.includes(n));topicSet=true;store.set("mytopics",myTopics);store.set("mytopicsset",true);tsel=tsel.filter(n=>myTopics.includes(n));saveSel();pushWatch();renderTopicBox();renderNews()}
@@ -734,7 +734,7 @@ function renderNews(){
   const counts={all:0,gen:0,every:items.length,watch:0};const hitsById=new Map();const tRx=!ANA.includes(cat)&&tsel.length?selRx():null;if(ANA.includes(cat))$("tpbox").hidden=true;
   for(const it of items){const m=mkt(it);counts[m]=(counts[m]||0)+1;counts[INVEST.includes(m)?"all":"gen"]++;if(it.breaking)counts.breaking=(counts.breaking||0)+1;const h=watchHits(it);if(h.length){hitsById.set(it.id,h);counts.watch++}}
   const fRow=(g,lb)=>`<div class="frow${g==="분석"?" fana":""}"><span>${lb}</span><div>${CATS.filter(c=>c[2]===g).map(([k,l])=>`<button aria-pressed="${k===cat}" data-c="${k}">${l}${g==="분석"?"":`<i>${counts[k]||0}</i>`}</button>`).join("")}</div></div>`;
-  $("filters").innerHTML=`<div class="fgrp fga"><b class="fgl">분석</b><div class="fgr">${fRow("분석","분석<br>항목")}</div></div><div class="fgrp fgn"><b class="fgl">NEWS</b><div class="fgr">${fRow("투자","뉴스<br>(투자)")}${fRow("일반","뉴스<br>(일반)")}${topicRow()}</div></div>`;
+  $("filters").innerHTML=`<div class="fgrp fga"><b class="fgl">분석</b><div class="fgr">${fRow("분석","분석 항목")}</div></div><div class="fgrp fgn"><b class="fgl">NEWS</b><div class="fgr">${fRow("투자","투자뉴스")}${fRow("일반","일반뉴스")}${topicRow()}</div></div>`;
   $("cyc").innerHTML=cycLine();const isIns=cat==="insight",isInd=cat==="industry",isM=cat==="money",isT=cat==="theme",isX=cat==="xrp",isA=cat==="advisor",isK=cat==="track",isR=cat==="trade",isD=cat==="discover",isV=cat==="review";$("rvw").hidden=!isV;$("trk").hidden=!isK;$("trd").hidden=!isR;$("dsc").hidden=!isD;$("adv").hidden=!isA;$("xrpv").hidden=!isX;$("ins").hidden=!isIns;$("ind").hidden=!isInd;$("mny").hidden=!isM;$("thm").hidden=!isT;$("newsgrid").querySelector("table").hidden=isIns||isInd||isM||isT||isX||isA||isK||isR||isD||isV;
   BRFN.hidden=false;fadeF();if(BRFN.previousElementSibling!==$("filters"))$("filters").after(BRFN);if(!(isIns||isInd||isM||isT||isX||isA||isK||isR||isD||isV)&&!NB)loadNB();$("brief").hidden=!(isIns||isInd||isM||isT||isX||isR);if(!$("brief").hidden)renderBrief();brBtns();
   if(isIns){renderInsights();return}if(isInd){renderIndustry();return}if(isM){renderMoney();if(!flows)loadMoney();return}if(isT){renderThemes();if(!themes)loadThemes();return}if(isX){renderXrp();return}if(isA){renderAdvisor();return}if(isK){renderTrack();return}if(isR){renderTrade();if(!TRD)loadTrade();return}if(isD){renderDiscover();if(!DSC)loadDiscover();return}if(isV){renderReview();if(!RVW)loadReview();return}
