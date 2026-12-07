@@ -166,6 +166,7 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .heads small{color:var(--mute);margin-left:4px}
 .card .up{color:var(--up)}.card .down{color:var(--down)}
 .insnote{grid-column:1/-1;font-size:12px;color:var(--mute);margin:0}
+.nfil{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px;margin:0 0 8px;padding:6px 10px;border:1px solid var(--teal);border-radius:5px;color:var(--ink)}.nfil[hidden]{display:none}.nfil b{color:var(--teal)}.nfil button,.empty button{border:1px solid var(--rule2);border-radius:4px;background:transparent;color:var(--ink);font:inherit;font-size:12px;padding:3px 9px;cursor:pointer}.nfil button:hover,.empty button:hover{border-color:var(--teal)}.empty button{margin:10px 4px 0}
 .cyc{font-size:12px;color:var(--mute);margin:0 0 8px;padding:4px 8px;border-left:2px solid var(--gold,#d9b25a)}.cyc b{color:var(--ink);font-weight:600;margin-right:6px}.cyc:empty{display:none}
 @media(max-width:1300px){.ins{grid-template-columns:minmax(0,1fr)}}
 .ind{padding:14px;display:flex;flex-direction:column;gap:16px}
@@ -591,7 +592,7 @@ th.spkh,td.spkc{width:56px;text-align:center;white-space:nowrap}td.spkc .spk{mar
   <section class="sheet news">
     <header><h2 class="nwh">뉴스 · 분석</h2><div class="filters" id="filters"></div><small id="cnt"></small><span class="brf" id="brf" hidden><button id="brfgo" type="button">🔊 브리핑 듣기</button><button class="brtxt" data-brtxt type="button">📄 브리핑 내용</button><button id="brfrate" type="button" title="읽는 속도" aria-label="읽는 속도 바꾸기">속도 1.0배</button></span></header>
     <div class="tpbox" id="tpbox" hidden></div>
-    <div class="scroll" id="newsgrid"><p class="cyc" id="cyc"></p><table>
+    <div class="scroll" id="newsgrid"><p class="cyc" id="cyc"></p><div class="nfil" id="nfil" hidden></div><table>
       <thead><tr><th>기사 시각<small>한국 시간</small></th><th>분류</th><th>헤드라인 · 요약</th><th class="s">출처</th></tr></thead>
       <tbody id="news"></tbody>
     </table><div class="brcard" id="brief" hidden></div><div class="ins" id="ins" hidden></div><div class="ind" id="ind" hidden></div><div class="mny" id="mny" hidden></div><div class="mny thm" id="thm" hidden></div><div class="mny xrpv" id="xrpv" hidden></div><div class="mny trk" id="trk" hidden></div><div class="mny trd" id="trd" hidden></div><div class="mny gau" id="gau" hidden></div><div class="mny trd dsc" id="dsc" hidden></div><div class="mny trd dsc rvw" id="rvw" hidden></div><div class="adv" id="adv" hidden></div></div>
@@ -737,10 +738,11 @@ function renderMkt(){
 }
 
 /* ---------- 관심종목 뉴스 ---------- */
+function engName(e){e=String(e||"").trim();for(let i=0;i<3;i++)e=e.replace(/[,.]?\s+(Inc|Corp|Corporation|Co|Company|Ltd|Limited|Holdings?|plc|Group|N\.?V|S\.?A|AG|SE|Class\s+[A-Z]|ADR|Common Stock|Ordinary Shares)\.?$/i,"").trim();return (/\s/.test(e)||e.length>=7)&&/^[\x00-\x7f]+$/.test(e)?e:""}
 function termRx(words){const ps=[];for(const w of words){if(!w||w.length<2)continue;
   if(/^[A-Z0-9]+$/.test(w)){if(w.length>=3)ps.push("(?<![A-Za-z0-9])"+reEsc(w)+"(?![A-Za-z0-9])")}
   else if(/^[\x00-\x7f]+$/.test(w)){if(w.length>=4)ps.push("(?i:)"+"(?<![A-Za-z])"+reEsc(w)+"(?![A-Za-z])")}
-  else ps.push(reEsc(w))}
+  else ps.push(reEsc(w).replace(/\s+/g,"\\s*"))}
   const cs=ps.filter(p=>!p.startsWith("(?i:)")),ci=ps.filter(p=>p.startsWith("(?i:)")).map(p=>p.slice(5));
   return [cs.length?new RegExp(cs.join("|")):null,ci.length?new RegExp(ci.join("|"),"i"):null];
 }
@@ -766,18 +768,21 @@ function renderNews(){
   for(const it of items){const m=mkt(it);counts[m]=(counts[m]||0)+1;counts[INVEST.includes(m)?"all":"gen"]++;if(it.breaking)counts.breaking=(counts.breaking||0)+1;const h=watchHits(it);if(h.length){hitsById.set(it.id,h);counts.watch++}}
   const fRow=(g,lb)=>`<div class="frow${g==="분석"?" fana":""}"><span>${lb}</span><div>${CATS.filter(c=>c[2]===g).map(([k,l])=>`<button aria-pressed="${k===cat}" data-c="${k}">${l}${g==="분석"?"":`<i>${counts[k]||0}</i>`}</button>`).join("")}</div></div>`;
   $("filters").innerHTML=`<div class="fgrp fga"><b class="fgl">분석</b><div class="fgr">${fRow("분석","분석 항목")}</div></div><div class="fgrp fgn"><b class="fgl">NEWS</b><div class="fgr">${fRow("투자","투자뉴스")}${fRow("일반","일반뉴스")}${topicRow()}</div></div>`;
-  $("cyc").innerHTML=cycLine();const isIns=cat==="insight",isInd=cat==="industry",isM=cat==="money",isT=cat==="theme",isX=cat==="xrp",isA=cat==="advisor",isK=cat==="track",isR=cat==="trade",isD=cat==="discover",isV=cat==="review",isG=cat==="gauge";$("gau").hidden=!isG;$("rvw").hidden=!isV;$("trk").hidden=!isK;$("trd").hidden=!isR;$("dsc").hidden=!isD;$("adv").hidden=!isA;$("xrpv").hidden=!isX;$("ins").hidden=!isIns;$("ind").hidden=!isInd;$("mny").hidden=!isM;$("thm").hidden=!isT;$("newsgrid").querySelector("table").hidden=isIns||isInd||isM||isT||isX||isA||isK||isR||isD||isV||isG;
+  $("cyc").innerHTML=cycLine();$("nfil").hidden=true;const isIns=cat==="insight",isInd=cat==="industry",isM=cat==="money",isT=cat==="theme",isX=cat==="xrp",isA=cat==="advisor",isK=cat==="track",isR=cat==="trade",isD=cat==="discover",isV=cat==="review",isG=cat==="gauge";$("gau").hidden=!isG;$("rvw").hidden=!isV;$("trk").hidden=!isK;$("trd").hidden=!isR;$("dsc").hidden=!isD;$("adv").hidden=!isA;$("xrpv").hidden=!isX;$("ins").hidden=!isIns;$("ind").hidden=!isInd;$("mny").hidden=!isM;$("thm").hidden=!isT;$("newsgrid").querySelector("table").hidden=isIns||isInd||isM||isT||isX||isA||isK||isR||isD||isV||isG;
   BRFN.hidden=false;fadeF();if(BRFN.previousElementSibling!==$("filters"))$("filters").after(BRFN);if(!(isIns||isInd||isM||isT||isX||isA||isK||isR||isD||isV||isG)&&!NB)loadNB();$("brief").hidden=!(isIns||isInd||isM||isT||isX||isR);if(!$("brief").hidden)renderBrief();brBtns();
   if(isIns){renderInsights();return}if(isInd){renderIndustry();return}if(isM){renderMoney();if(!flows)loadMoney();return}if(isT){renderThemes();if(!themes)loadThemes();return}if(isX){renderXrp();return}if(isA){renderAdvisor();return}if(isK){renderTrack();return}if(isR){renderTrade();if(!TRD)loadTrade();return}if(isD){renderDiscover();if(!DSC)loadDiscover();return}if(isV){renderReview();if(!RVW)loadReview();return}if(isG){renderGauge();if(!GAU)loadGauge();return}
-  const list=items.filter(it=>{const text=it.title+" "+(it.summary||"");
+  const full=items.filter(it=>{const text=it.title+" "+(it.summary||"");
     if(cat==="watch"){if(!hitsById.has(it.id))return false}else if(cat==="breaking"){if(!it.breaking)return false}else if(cat==="all"){if(!INVEST.includes(mkt(it)))return false}else if(cat==="gen"){if(INVEST.includes(mkt(it)))return false}else if(cat!=="every"&&mkt(it)!==cat)return false;
     if(tRx&&!tRx.test(text))return false;
     if(pickW&&!((pickW[0]&&pickW[0].test(text))||(pickW[1]&&pickW[1].test(text))))return false;
-    if(q&&!(text+" "+it.source).toLowerCase().includes(q))return false;return true}).slice(0,400);
+    if(q&&!(text+" "+it.source).toLowerCase().includes(q))return false;return true}),list=full.slice(0,400);
   const nk=cat+"|"+q+"|"+pick+"|"+tsel.join(",");if(window._nk!==nk){window._nk=nk;newsLimit=60}
   const G=dedupe(list);
-  $("cnt").textContent=(pick&&all.get(pick)?all.get(pick).name+" 관련 ":"")+(tRx?tsel.join("·")+" 분야 ":"")+G.length+"건"+(list.length>G.length?` (같은 소식 ${list.length-G.length}건 묶음)`:"");
-  if(!list.length){$("news").innerHTML=`<tr><td colspan="4" class="empty">${items.length?"조건에 맞는 뉴스가 없어요.":"뉴스를 불러오는 중이에요."}</td></tr>`;return}
+  $("cnt").textContent=(pick&&all.get(pick)?all.get(pick).name+" 관련 ":"")+(tRx?tsel.join("·")+" 분야 ":"")+(full.length>list.length?`${full.length}건 중 최근 ${list.length}건`:G.length+"건")+(list.length>G.length?` (같은 소식 ${list.length-G.length}건 묶음)`:"");
+  const pn=pick&&all.get(pick)?all.get(pick).name:"",cn=((CATS.find(c=>c[0]===cat)||[])[1]||"").replace(/^[^\w가-힣]+\s*/,"");
+  const fb=[pn?`<span>📌 <b>${esc(pn)}</b> 관련 뉴스만 보는 중</span><button data-nunpick type="button">✕ 종목 선택 풀기</button>`:"",q?`<span>🔎 검색어 <b>${esc(q)}</b> 들어간 기사만 보는 중</span><button data-nunq type="button">✕ 검색어 지우기</button>`:""].join("");
+  $("nfil").innerHTML=fb;$("nfil").hidden=!fb;
+  if(!list.length){$("news").innerHTML=`<tr><td colspan="4" class="empty">${!items.length?"뉴스를 불러오는 중이에요.":pn||q||tRx?`${cn?`'${esc(cn)}'에서 `:""}${[pn?`<b>${esc(pn)}</b> 관련`:"",q?`검색어 <b>${esc(q)}</b>`:"",tRx?`<b>${esc(tsel.join("·"))}</b> 분야`:""].filter(Boolean).join(" · ")} 기사가 없어요.<br>${pn?'<button data-nunpick type="button">✕ 종목 선택 풀고 모든 기사 보기</button>':""}${q?'<button data-nunq type="button">✕ 검색어 지우기</button>':""}${tRx?'<button data-nunt type="button">✕ 분야 선택 풀기</button>':""}`:"조건에 맞는 뉴스가 없어요."}</td></tr>`;return}
   const today=new Date().toDateString();
   const rowOf=(it,gi,dup,nd)=>{const d=new Date(it.time);const m=mkt(it);const h=hitsById.get(it.id);
     const day=`<small>${kstDate(d)}</small>`;const url=/^https?:/.test(it.url)?it.url:"#";
@@ -819,7 +824,7 @@ async function loadSnapshots(){
   try{const j=K.value;if(!j)throw 0;snapAt=j.updated;
     lists.kr=j.rows.map(([id,name,mk,price,ratio,val])=>put({t:"kr",id,code:id,name,sub:id+" · "+(mk==="P"?"코스피":"코스닥"),price,ratio,value:val?krw(val*1e6):"-",vmil:val||0,terms:[name.replace(/우$|\(.*\)$/,"")]}))}catch{}
   try{const j=U.value;if(!j)throw 0;
-    lists.us=j.rows.map(([id,sym,name,eng,ex,price,ratio,val])=>put({t:"us",id,code:sym,name,alt:eng,sub:sym+" · "+ex,price,ratio,value:String(val).replace(/(\d)\s*원$/,"$1원"),terms:[name.replace(/\s*(ADR|클래스\s*\w|보통주)$/,""),sym]}))}catch{}
+    lists.us=j.rows.map(([id,sym,name,eng,ex,price,ratio,val])=>put({t:"us",id,code:sym,name,alt:eng,sub:sym+" · "+ex,price,ratio,value:String(val).replace(/(\d)\s*원$/,"$1원"),terms:[name.replace(/\s*(ADR|클래스\s*\w|보통주)$/,""),sym,engName(eng)].filter(Boolean)}))}catch{}
   try{const j=I.value;if(!j)throw 0;
     lists.idx=j.rows.map(([name,group,url,price,ratio,dif])=>{const u=/^원\//.test(name)?"원":/금리/.test(name)?"%p":/지수$/.test(group)||name==="달러 인덱스"?"p":/금속|에너지/.test(group)?"달러":"";return put({t:"idx",id:name,name,group,url,sub:group,price,ratio,value:dif==null?"":(dif>0?"+":dif<0?"−":"")+Math.abs(dif).toLocaleString("ko-KR",{maximumFractionDigits:2})+u,unit:/^원\//.test(name)?"원":/금리/.test(name)?"%":"",terms:[name]})})}catch{}
 }
@@ -2428,10 +2433,13 @@ document.addEventListener("click",e=>{
   const sr=e.target.closest("[data-sec]");if(sr){openSec=openSec===sr.dataset.sec?null:sr.dataset.sec;renderIndustry();return}
   const ib=e.target.closest("[data-inst]");if(ib){pickInst=pickInst===ib.dataset.inst?null:ib.dataset.inst;renderIndustry();return}
   const iw=e.target.closest("[data-iw]");if(iw){pick=null;renderMkt();$("q").value=iw.dataset.iw;cat="all";store.set("cat",cat);renderNews();$("newsgrid").scrollTop=0;return}
+  if(e.target.closest("[data-nunpick]")){pick=null;renderMkt();renderNews();return}
+  if(e.target.closest("[data-nunq]")){$("q").value="";renderNews();return}
+  if(e.target.closest("[data-nunt]")){tsel=[];saveSel();renderNews();return}
   const tpb=e.target.closest("[data-topic]");if(tpb){const k=tpb.dataset.topic;tsel=tsel.includes(k)?tsel.filter(x=>x!==k):myTopics.filter(x=>x===k||tsel.includes(x));saveSel();if(tsel.length&&pick){pick=null;renderMkt()}renderNews();$("newsgrid").scrollTop=0;return}
   if(e.target.closest("[data-tpset]")){const b=$("tpbox");b.hidden=!b.hidden;if(!b.hidden)renderTopicBox();renderNews();return}
   if(e.target.closest("[data-tpclose]")){$("tpbox").hidden=true;renderNews();return}
-  const f=e.target.closest("[data-c]");if(f){cat=f.dataset.c;if(["all","gen","every"].includes(cat)&&tsel.length){tsel=[];saveSel()}store.set("cat",cat);renderNews();$("newsgrid").scrollTop=0;return}
+  const f=e.target.closest("[data-c]");if(f){cat=f.dataset.c;if(["all","gen","every"].includes(cat)){if(tsel.length){tsel=[];saveSel()}if(pick){pick=null;renderMkt()}}store.set("cat",cat);renderNews();$("newsgrid").scrollTop=0;return}
   const r=e.target.closest("tr.row");if(r){pick=pick===r.dataset.k?null:r.dataset.k;renderMkt();renderNews()}
 });
 $("findf").addEventListener("submit",e=>e.preventDefault());
