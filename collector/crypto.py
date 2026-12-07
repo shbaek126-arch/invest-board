@@ -1,0 +1,642 @@
+"""🪙 가상자산 동향 -> docs/crypto.json
+
+주식 탭처럼 가상자산 시장 전체 흐름을 한곳에서 본다. 모두 무료 공개 자료다.
+1) 시장 흐름: CoinGecko(전체 시가총액·도미넌스·상위 코인 1일/7일/30일·분야별 흐름),
+   DefiLlama(스테이블코인 공급·디파이 예치금), alternative.me(공포·탐욕),
+   OKX(비트코인·이더리움 선물 펀딩비·미결제약정·롱숏 비율)
+2) 국내 시장: 업비트(거래대금 상위, 김치 프리미엄, 유의 종목 지정·해제, 공지)
+3) ETF 흐름: Farside Investors(미국 비트코인·이더리움·솔라나 현물 ETF 하루 순유입, 백만 달러),
+   XRP 는 이미 모으는 docs/xrp.json(XRP Insights) 을 함께 보여 준다
+4) 기업 보유: CoinGecko 상장사 비트코인·이더리움 보유
+5) 뉴스 분류: 보드가 모으는 가상자산 뉴스(docs/news.json) + 구글 뉴스 검색을
+   법안·규제 / ETF / 운영사 동향 / 이벤트 / 기관·기업 / 스테이블코인 / 거시 / 시장 흐름으로 나눈다
+날마다 숫자·기사 수를 쌓아(400일) 앞 기간과 비교한다.
+"""
+import calendar
+import hashlib
+import html
+import json
+import re
+import time
+from collections import Counter
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import feedparser
+import requests
+from bs4 import BeautifulSoup
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "docs" / "crypto.json"
+KST = timezone(timedelta(hours=9))
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+      "Accept-Language": "en-US,en;q=0.9,ko;q=0.8"}
+KEEP_DAYS = 400
+NEWS_DAYS = 30
+NEWS_MAX = 2500
+STABLE = {"usdt", "usdc", "usde", "dai", "usds", "fdusd", "pyusd", "usd1", "rlusd", "tusd", "usdtb", "bsc-usd", "susds", "usdf", "buidl", "usyc", "gho", "frax"}
+ERR = {}
+
+
+def log(*a):
+    print(*a, flush=True)
+
+
+def get(url, tries=3, **kw):
+    last = None
+    for i in range(tries):
+        try:
+            r = requests.get(url, headers=kw.pop("headers", UA), timeout=kw.pop("timeout", (8, 25)), **kw)
+            if r.status_code == 429:
+                time.sleep(15 * (i + 1))
+                continue
+            r.raise_for_status()
+            return r
+        except Exception as e:  # noqa: BLE001
+            last = e
+            time.sleep(3 * (i + 1))
+    raise last or RuntimeError("응답 없음 " + url)
+
+
+def run(name, fn, default=None):
+    try:
+        v = fn()
+        log("✓", name)
+        return v
+    except Exception as e:  # noqa: BLE001
+        ERR[name] = str(e)[:160]
+        log("✗", name, e)
+        return default
+
+
+def today():
+    return datetime.now(KST).date().isoformat()
+
+
+# ---------------- 1) 시장 흐름 ----------------
+CG = "https://api.coingecko.com/api/v3"
+
+
+def cg_global():
+    g = get(f"{CG}/global").json()["data"]
+    p = g.get("market_cap_percentage") or {}
+    return {"mcap": g["total_market_cap"]["usd"], "vol": g["total_volume"]["usd"],
+            "chg24": round(g.get("market_cap_change_percentage_24h_usd") or 0, 2),
+            "btc_dom": round(p.get("btc", 0), 2), "eth_dom": round(p.get("eth", 0), 2),
+            "stable_dom": round(sum(p.get(k, 0) for k in ("usdt", "usdc")), 2)}
+
+
+def cg_coins():
+    url = f"{CG}/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=60&page=1&price_change_percentage=24h,7d,30d"
+    out = []
+    for c in get(url).json():
+        if c["symbol"].lower() in STABLE or c["id"] in ("tether", "usd-coin", "ethena-usde", "dai", "first-digital-usd") \
+                or c["id"].startswith(("wrapped-", "staked-", "lido-", "weth", "coinbase-wrapped")) or "bridged" in c["id"]:
+            continue
+        r = lambda k: None if c.get(k) is None else round(c[k], 2)  # noqa: E731
+        out.append({"id": c["id"], "s": c["symbol"].upper(), "n": c["name"], "p": c["current_price"], "mc": c["market_cap"],
+                    "v": c["total_volume"], "r": c.get("market_cap_rank"),
+                    "d1": r("price_change_percentage_24h_in_currency"), "d7": r("price_change_percentage_7d_in_currency"),
+                    "d30": r("price_change_percentage_30d_in_currency"),
+                    "ath": r("ath_change_percentage")})
+    out.sort(key=lambda c: c["mc"] or 0, reverse=True)
+    return out[:30]
+
+
+def cg_sectors():
+    rows = [c for c in get(f"{CG}/coins/categories").json() if c.get("market_cap") and c["market_cap"] > 3e8
+            and c.get("market_cap_change_24h") is not None]
+    skip = re.compile(r"Portfolio|Ecosystem|Holdings|Launchpad|Binance|Coinbase|Made in|Alleged|FTX|Proof of|Stablecoin|USD|EUR|Bridged|Wrapped|Index|Tokenized|Mineable|Exchange-based|Centralized|Decentralized Exchange Token", re.I)
+    rows = [c for c in rows if not skip.search(c["name"])]
+    rows.sort(key=lambda c: c["market_cap_change_24h"], reverse=True)
+    pick = lambda c: {"n": c["name"], "c": round(c["market_cap_change_24h"], 2), "mc": c["market_cap"]}  # noqa: E731
+    big = sorted(rows, key=lambda c: c["market_cap"], reverse=True)[:12]
+    return {"up": [pick(c) for c in rows[:8]], "down": [pick(c) for c in rows[-8:][::-1]],
+            "big": [pick(c) for c in sorted(big, key=lambda c: c["market_cap_change_24h"], reverse=True)]}
+
+
+def fear_greed():
+    data = get("https://api.alternative.me/fng/?limit=400&format=json").json()["data"]
+    return sorted([datetime.fromtimestamp(int(x["timestamp"]), timezone.utc).date().isoformat(), int(x["value"]),
+                   x.get("value_classification", "")] for x in data)
+
+
+def stablecoins():
+    out = []
+    for r in get("https://stablecoins.llama.fi/stablecoincharts/all").json():
+        v = (r.get("totalCirculatingUSD") or {}).get("peggedUSD")
+        if v:
+            out.append([datetime.fromtimestamp(int(r["date"]), timezone.utc).date().isoformat(), round(v / 1e9, 2)])
+    return out[-KEEP_DAYS:]
+
+
+def defi_tvl():
+    out = [[datetime.fromtimestamp(int(r["date"]), timezone.utc).date().isoformat(), round(r["tvl"] / 1e9, 2)]
+           for r in get("https://api.llama.fi/v2/historicalChainTvl").json()]
+    return out[-KEEP_DAYS:]
+
+
+def okx_deriv():
+    out = {}
+    for c in ("BTC", "ETH"):
+        inst = f"{c}-USDT-SWAP"
+        d = {}
+        try:
+            f = get(f"https://www.okx.com/api/v5/public/funding-rate?instId={inst}").json()["data"][0]
+            d["fund"] = round(float(f["fundingRate"]) * 100, 4)  # 8시간 %
+            d["fund_y"] = round(float(f["fundingRate"]) * 3 * 365 * 100, 1)
+        except Exception as e:  # noqa: BLE001
+            log("  펀딩비", c, e)
+        try:
+            o = get(f"https://www.okx.com/api/v5/public/open-interest?instType=SWAP&instId={inst}").json()["data"][0]
+            d["oi"] = float(o.get("oiUsd") or 0) or None
+        except Exception as e:  # noqa: BLE001
+            log("  미결제약정", c, e)
+        try:
+            rows = get(f"https://www.okx.com/api/v5/rubik/stat/contracts/long-short-account-ratio?ccy={c}&period=1D").json()["data"]
+            d["ls"] = [[datetime.fromtimestamp(int(t) / 1000, timezone.utc).date().isoformat(), round(float(v), 2)] for t, v in rows[:60]][::-1]
+        except Exception as e:  # noqa: BLE001
+            log("  롱숏", c, e)
+        out[c] = d
+        time.sleep(0.5)
+    if not any(out.values()):
+        raise RuntimeError("OKX 응답 없음")
+    return out
+
+
+# ---------------- 2) 국내 시장 (업비트) ----------------
+def upbit(old_kr):
+    mk = get("https://api.upbit.com/v1/market/all?isDetails=true").json()
+    krw = {m["market"]: m for m in mk if m["market"].startswith("KRW-")}
+    tick = []
+    names = list(krw)
+    for i in range(0, len(names), 100):
+        tick += get("https://api.upbit.com/v1/ticker?markets=" + ",".join(names[i:i + 100])).json()
+        time.sleep(0.3)
+    tick.sort(key=lambda t: t["acc_trade_price_24h"], reverse=True)
+    total = sum(t["acc_trade_price_24h"] for t in tick)
+    top = [{"m": t["market"][4:], "n": krw[t["market"]]["korean_name"], "p": t["trade_price"],
+            "c": round(t["signed_change_rate"] * 100, 2), "v": round(t["acc_trade_price_24h"] / 1e8)} for t in tick[:15]]
+    up = sorted(tick, key=lambda t: t["signed_change_rate"], reverse=True)
+    mv = lambda L: [{"m": t["market"][4:], "n": krw[t["market"]]["korean_name"], "c": round(t["signed_change_rate"] * 100, 2),  # noqa: E731
+                     "v": round(t["acc_trade_price_24h"] / 1e8)} for t in L if t["acc_trade_price_24h"] > 3e8][:6]
+    # 유의 종목(투자 유의) · 주의(가격 급변 등)
+    warn, caut = [], []
+    for m in krw.values():
+        ev = m.get("market_event") or {}
+        if ev.get("warning") or m.get("market_warning") == "CAUTION":
+            warn.append(m["market"][4:])
+        c = ev.get("caution") or {}
+        if any(c.values()):
+            caut.append([m["market"][4:], [k for k, v in c.items() if v]])
+    nm = {m["market"][4:]: m["korean_name"] for m in krw.values()}
+    events = list((old_kr or {}).get("events", []))
+    old_w = set((old_kr or {}).get("warn", [])) if old_kr else set(warn)
+    old_set = set((old_kr or {}).get("all", [])) if old_kr and old_kr.get("all") else set(nm)
+    d = datetime.now(KST).strftime("%Y-%m-%d %H:%M")
+    for s in sorted(set(warn) - old_w):
+        events.insert(0, [d, "유의 지정", s, nm.get(s, s)])
+    for s in sorted(old_w - set(warn)):
+        events.insert(0, [d, "유의 해제", s, nm.get(s, s)])
+    for s in sorted(set(nm) - old_set):
+        events.insert(0, [d, "원화 마켓 신규", s, nm.get(s, s)])
+    for s in sorted(old_set - set(nm)):
+        events.insert(0, [d, "원화 마켓 종료", s, s])
+    return {"top": top, "up": mv(up), "down": mv(up[::-1]), "total": round(total / 1e8), "n": len(tick),
+            "warn": sorted(warn), "warn_n": {s: nm.get(s, s) for s in warn}, "caution": caut[:40],
+            "events": events[:80], "all": sorted(nm)}
+
+
+def kimchi():
+    up = get("https://api.upbit.com/v1/ticker?markets=KRW-BTC,KRW-USDT,KRW-ETH").json()
+    p = {t["market"]: t["trade_price"] for t in up}
+    cb = float(get("https://api.exchange.coinbase.com/products/BTC-USD/ticker").json()["price"])
+    return {"btc_krw": p["KRW-BTC"], "usdt_krw": p["KRW-USDT"], "btc_usd": cb,
+            "kimp": round((p["KRW-BTC"] / (cb * p["KRW-USDT"]) - 1) * 100, 2)}
+
+
+def upbit_notices(old):
+    j = get("https://api-manager.upbit.com/api/v1/announcements?os=web&page=1&per_page=30&category=all").json()
+    rows = (j.get("data") or {}).get("notices") or (j.get("data") or {}).get("list") or []
+    seen = {n["id"]: n for n in old or []}
+    for n in rows:
+        nid = n.get("id")
+        if not nid:
+            continue
+        seen[nid] = {"id": nid, "t": n.get("title", ""), "c": n.get("category", ""),
+                     "d": (n.get("first_listed_at") or n.get("listed_at") or n.get("created_at") or "")[:16].replace("T", " ")}
+    return sorted(seen.values(), key=lambda n: n["d"], reverse=True)[:60]
+
+
+# ---------------- 3) ETF 흐름 (Farside) ----------------
+FARSIDE = {"BTC": "https://farside.co.uk/bitcoin-etf-flow-all-data/",
+           "ETH": "https://farside.co.uk/ethereum-etf-flow-all-data/",
+           "SOL": "https://farside.co.uk/sol/"}
+
+
+def _num(s):
+    s = s.strip().replace(",", "")
+    if s in ("", "-"):
+        return None
+    neg = s.startswith("(") and s.endswith(")")
+    try:
+        v = float(s.strip("()"))
+    except ValueError:
+        return None
+    return -v if neg else v
+
+
+def farside(url):
+    soup = BeautifulSoup(get(url, timeout=(10, 40)).text, "html.parser")
+    t = soup.select_one("table.etf") or soup.find("table")
+    if not t:
+        raise RuntimeError("표 없음")
+    rows = [[c.get_text(" ", strip=True) for c in tr.find_all(["td", "th"])] for tr in t.find_all("tr")]
+    tick = None
+    for r in rows:
+        if len(r) > 2 and sum(bool(re.fullmatch(r"[A-Z]{2,6}", x)) for x in r[1:]) >= 2:
+            tick = r
+            break
+    if not tick:
+        raise RuntimeError("종목 줄 없음")
+    out = []
+    for r in rows:
+        if not r or not re.fullmatch(r"\d{1,2} \w{3} \d{4}", r[0]):
+            continue
+        vals = [_num(x) for x in r[1:]]
+        funds = {tick[i + 1]: v for i, v in enumerate(vals[:-1]) if i + 1 < len(tick) and tick[i + 1] and v is not None}
+        if not funds:  # 아직 발표 전 (모두 '-')
+            continue
+        d = datetime.strptime(r[0], "%d %b %Y").date().isoformat()
+        out.append([d, vals[-1], {k: v for k, v in funds.items() if v}])
+    if not out:
+        raise RuntimeError("날짜 줄 없음")
+    return {"rows": out[-KEEP_DAYS:], "funds": [x for x in tick[1:] if x and x != "Total"], "src": "Farside Investors", "unit": "백만 달러"}
+
+
+def etf_all(old):
+    out = {}
+    for k, u in FARSIDE.items():
+        try:
+            out[k] = farside(u)
+            log("  ETF", k, len(out[k]["rows"]), out[k]["rows"][-1][:2])
+        except Exception as e:  # noqa: BLE001
+            ERR["etf_" + k] = str(e)[:160]
+            log("  ETF 실패", k, e)
+            if (old or {}).get(k):
+                out[k] = old[k]
+                out[k]["stale"] = True
+        time.sleep(2)
+    try:  # XRP: 이미 모으는 xrp.json (XRP Insights)
+        x = json.loads((ROOT / "docs" / "xrp.json").read_text(encoding="utf-8")).get("etf") or {}
+        rows = [[r[0], round(r[4] / 1e6, 1) if r[4] is not None else None, {}] for r in x.get("totals", []) if r[4] is not None]
+        if rows:
+            out["XRP"] = {"rows": rows[-KEEP_DAYS:], "funds": sorted((x.get("funds") or {}).keys()), "src": "XRP Insights", "unit": "백만 달러"}
+    except Exception as e:  # noqa: BLE001
+        log("  XRP ETF", e)
+    if not out:
+        raise RuntimeError("ETF 자료 없음")
+    return out
+
+
+# ---------------- 4) 기업 보유 ----------------
+def treasury():
+    out = {}
+    for coin in ("bitcoin", "ethereum"):
+        j = get(f"{CG}/companies/public_treasury/{coin}").json()
+        cs = j.get("companies") or []
+        out[coin] = {"total": j.get("total_holdings"), "value": j.get("total_value_usd"),
+                     "pct": j.get("market_cap_dominance"),
+                     "top": [{"n": c.get("name"), "s": c.get("symbol"), "cty": c.get("country"), "h": c.get("total_holdings"),
+                              "v": c.get("total_current_value_usd"), "pct": c.get("percentage_of_total_supply")} for c in cs[:15]]}
+        time.sleep(3)
+    return out
+
+
+# ---------------- 5) 뉴스 분류 ----------------
+KINDS = [  # (이름, 정규식) — 기사 하나가 여러 갈래에 들 수 있다
+    ("법안·규제", r"법안|법률|입법|국회|의회|상원|하원|규제|감독|금융위|금감원|금융당국|당국|정무위|기재부|과세|세금|가이드라인|인가|라이선스|면허|제재|소송|판결|법원|검찰|수사|"
+                 r"\bSEC\b|\bCFTC\b|\bOCC\b|\bFinCEN\b|\bIRS\b|\bMiCA\b|\bESMA\b|\bFSA\b|\bFCA\b|\bMAS\b|\bSFC\b|\bVARA\b|증권거래위원회|"
+                 r"GENIUS|CLARITY|디지털자산기본법|가상자산이용자보호법|이용자보호법|특금법|\bbill\b|legislat|regulat|senate|congress|lawmaker|"
+                 r"lawsuit|court|ruling|\bban(s|ned)?\b|licen[cs]e|tax(es|ation)?\b|sanction|enforcement|compliance|policy|framework|Atkins|앳킨스|"
+                 r"executive order|행정명령|white house|백악관"),
+    ("ETF", r"\bETFs?\b|\bETPs?\b|상장지수|현물 ?ETF|ETF 신청|ETF 승인|S-1|19b-4"),
+    ("스테이블코인", r"스테이블 ?코인|stablecoin|\bUSDT\b|\bUSDC\b|테더|Tether|서클|Circle|RLUSD|원화 ?코인|원화 스테이블|PYUSD|USD1\b"),
+    ("기관·기업", r"스트래티지|Strategy|MicroStrategy|세일러|Saylor|메타플래닛|Metaplanet|비트마인|BitMine|트레저리|treasury|DAT\b|기업 보유|"
+                r"블랙록|BlackRock|피델리티|Fidelity|JP ?모건|JPMorgan|골드만|Goldman|모건스탠리|Morgan Stanley|뱅크오브아메리카|Bank of America|"
+                r"Citi|씨티|Visa|비자|Mastercard|마스터카드|PayPal|페이팔|Stripe|스트라이프|테슬라|Tesla|국부펀드|연기금|pension|sovereign|institutional|기관 투자"),
+    ("해킹·사고", r"해킹|해커|hack|exploit|탈취|도난|stolen|drain|사고|오류|장애|outage|중단|halt|러그|rug ?pull|사기|scam|fraud|보안 경고|취약점|vulnerab|피싱|phishing|자금 세탁|launder"),
+    ("상장·상장폐지", r"신규 상장|상장 ?(예정|확정|공지)|상장폐지|상폐|거래지원|거래 지원|유의 ?종목|투자유의|원화 마켓|마켓 추가|lists?\b|listing|delist|에어드랍|airdrop"),
+    ("업그레이드·일정", r"업그레이드|하드포크|메인넷|테스트넷|upgrade|hard ?fork|mainnet|testnet|언락|unlock|토큰 소각|burn|반감기|halving|"
+                    r"예정|앞두고|다음 주|일정|발표 예정|scheduled|next week|week ahead|deadline|마감|\d{1,2}/\d{1,2} ?(전|까지|부터|재개|시행|종료)"),
+    ("거시", r"연준|\bFed\b|FOMC|파월|Powell|금리|rate (cut|hike)|CPI|물가|인플레|inflation|관세|tariff|달러 ?인덱스|DXY|국채|treasury yield|고용|jobs report|payroll|"
+            r"엔 ?캐리|BOJ|일본은행|경기 ?침체|recession|유동성|liquidity"),
+    ("고래·온체인", r"고래|whale|온체인|on-?chain|거래소 (유입|유출|순유입|순유출)|exchange (in|out)flow|지갑|wallet|채굴|miner|해시레이트|hashrate|"
+                 r"장기 보유자|long-term holder|realized|MVRV|SOPR|미결제약정|open interest|펀딩비|funding rate|청산|liquidat"),
+]
+KIND_RX = [(n, re.compile(r, re.I)) for n, r in KINDS]
+MKT_RX = re.compile(r"비트코인|이더리움|리플|솔라나|도지|코인|가상자산|암호화폐|BTC|ETH|XRP|SOL|bitcoin|ether|crypto|altcoin|알트|가격|시세|급등|급락|반등|"
+                    r"하락|상승|신고가|저점|돌파|붕괴|rally|surge|plunge|drop|slump|price|soar|tumble", re.I)
+
+NATIONS = [
+    ("한국", r"한국|국내|금융위|금감원|국회|정무위|기재부|국세청|디지털자산기본법|이용자보호법|특금법|원화|업비트|빗썸|코인원|코빗|고팍스|두나무|\bKorea|Seoul|서울"),
+    ("미국", r"미국|美|(^|\s)미 |\bSEC\b|\bCFTC\b|\bOCC\b|\bIRS\b|FinCEN|GENIUS|CLARITY|상원|하원|의회|백악관|트럼프|Trump|\bU\.?S\.?\b|United States|America|Senate|Congress|White House|Washington|뉴욕|New York|Texas|텍사스|앳킨스|Atkins"),
+    ("EU·유럽", r"유럽|\bEU\b|MiCA|ESMA|ECB|Europe|독일|프랑스|Germany|France"),
+    ("영국", r"영국|英|\bUK\b|Britain|British|\bFCA\b|London|런던"),
+    ("일본", r"일본|日|Japan|\bFSA\b|도쿄|Tokyo"),
+    ("홍콩·중국", r"홍콩|중국|中|Hong Kong|China|Chinese|\bSFC\b|\bPBOC\b|인민은행"),
+    ("싱가포르", r"싱가포르|Singapore|\bMAS\b"),
+    ("중동", r"두바이|아랍에미리트|UAE|Dubai|Abu Dhabi|\bVARA\b|사우디|Saudi|바레인|Bahrain|카타르|Qatar"),
+]
+NAT_RX = [(n, re.compile(r, re.I)) for n, r in NATIONS]
+
+# 운영사(거래소·발행사·재단·기업) — (이름, 종류, 정규식)
+OPS = [
+    ("업비트·두나무", "국내 거래소", r"업비트|Upbit|두나무|Dunamu"), ("빗썸", "국내 거래소", r"빗썸|Bithumb"), ("코인원", "국내 거래소", r"코인원|Coinone"),
+    ("코빗", "국내 거래소", r"코빗|Korbit"), ("고팍스", "국내 거래소", r"고팍스|GOPAX"),
+    ("바이낸스", "해외 거래소", r"바이낸스|Binance"), ("코인베이스", "해외 거래소", r"코인베이스|Coinbase"), ("OKX", "해외 거래소", r"\bOKX\b|오케이엑스"),
+    ("바이비트", "해외 거래소", r"바이비트|Bybit"), ("크라켄", "해외 거래소", r"크라켄|Kraken"), ("로빈후드", "해외 거래소", r"로빈후드|Robinhood"),
+    ("제미니", "해외 거래소", r"제미니|Gemini"), ("비트겟", "해외 거래소", r"비트겟|Bitget"), ("하이퍼리퀴드", "해외 거래소", r"하이퍼리퀴드|Hyperliquid"),
+    ("크립토닷컴", "해외 거래소", r"크립토닷컴|Crypto\.com"), ("불리시", "해외 거래소", r"불리시|Bullish"), ("HTX", "해외 거래소", r"\bHTX\b|후오비|Huobi"),
+    ("CME", "해외 거래소", r"\bCME\b"), ("폴리마켓", "해외 거래소", r"폴리마켓|Polymarket|칼시|Kalshi"),
+    ("테더", "발행사·재단", r"테더|Tether"), ("서클", "발행사·재단", r"서클|Circle\b"), ("리플", "발행사·재단", r"리플|Ripple"),
+    ("이더리움 재단", "발행사·재단", r"이더리움 재단|Ethereum Foundation|비탈릭|Vitalik"), ("솔라나 재단", "발행사·재단", r"솔라나 재단|Solana Foundation"),
+    ("월드리버티(WLFI)", "발행사·재단", r"월드 ?리버티|World Liberty|WLFI"), ("팍소스", "발행사·재단", r"팍소스|Paxos"), ("에테나", "발행사·재단", r"에테나|Ethena"),
+    ("스트래티지", "보유 기업", r"스트래티지|\bStrategy\b|MicroStrategy|세일러|Saylor"), ("메타플래닛", "보유 기업", r"메타플래닛|Metaplanet"),
+    ("비트마인", "보유 기업", r"비트마인|BitMine"), ("테슬라", "보유 기업", r"테슬라|Tesla"), ("트럼프 미디어", "보유 기업", r"트럼프 미디어|Trump Media"),
+    ("블랙록", "자산운용", r"블랙록|BlackRock|IBIT\b|ETHA\b"), ("피델리티", "자산운용", r"피델리티|Fidelity|FBTC\b"), ("그레이스케일", "자산운용", r"그레이스케일|Grayscale|GBTC\b"),
+    ("비트와이즈", "자산운용", r"비트와이즈|Bitwise"), ("반에크", "자산운용", r"반에크|VanEck"), ("아크인베스트", "자산운용", r"아크 ?인베스트|ARK Invest|캐시 ?우드|Cathie Wood"),
+]
+OPS_RX = [(n, k, re.compile(r, re.I)) for n, k, r in OPS]
+LAWS = [  # 법안 이름 (가나다 아님, 보이는 순서)
+    ("디지털자산기본법", r"디지털자산 ?기본법|디지털자산법"), ("가상자산이용자보호법", r"가상자산 ?이용자 ?보호법|이용자보호법|2단계 입법"),
+    ("원화 스테이블코인", r"원화 ?스테이블|원화 ?코인|원화 기반 스테이블"), ("가상자산 과세", r"(가상자산|코인|암호화폐) ?(과세|세금)|과세 유예"),
+    ("법인 계좌·현물 ETF(한국)", r"법인 ?계좌|법인 투자|국내 (현물 )?ETF|비트코인 ETF 국내|현물 ETF 도입"),
+    ("CLARITY 법(시장구조)", r"CLARITY|클래리티|market structure|시장 ?구조 ?법"), ("GENIUS 법(스테이블코인)", r"GENIUS|지니어스"),
+    ("반CBDC 법", r"Anti-?CBDC|반 ?CBDC"), ("비트코인 전략 비축", r"전략 ?비축|strategic (bitcoin )?reserve|BITCOIN Act|비트코인 비축"),
+    ("미 SEC 규칙", r"\bSEC\b.{0,30}(rule|exemption|guidance|규칙|면제|지침)|innovation exemption|혁신 면제"),
+    ("MiCA(유럽)", r"MiCA"), ("토큰증권(STO)", r"토큰 ?증권|\bSTO\b|tokeni[sz]ed securities"),
+    ("거래소 대주주 지분 제한", r"대주주 지분|지분 제한|소유 분산"), ("세금 보고(CARF 등)", r"CARF|1099-DA|세금 보고|tax reporting"),
+]
+LAW_RX = [(n, re.compile(r, re.I)) for n, r in LAWS]
+
+Q_KO = ["가상자산 법안", "디지털자산기본법", "스테이블코인 법안", "가상자산 금융위", "가상자산 거래소 제재", "비트코인 ETF 순유입",
+        "코인 상장폐지 유의종목", "가상자산 해킹", "업비트 빗썸", "비트코인 매입 기업", "가상자산 과세"]
+Q_EN = ["crypto bill Senate", "CLARITY Act crypto", "SEC crypto rule", "stablecoin regulation", "bitcoin ETF flows",
+        "ethereum ETF flows", "crypto exchange news", "crypto hack exploit", "bitcoin treasury company buys", "crypto regulation Europe Asia"]
+CRYPTO_RX = re.compile(r"비트코인|이더리움|가상자산|암호화폐|코인|디지털자산|스테이블|블록체인|토큰|리플|솔라나|bitcoin|crypto|ether|stablecoin|"
+                       r"blockchain|token|BTC|ETH|XRP|\bSOL\b|DeFi|디파이|NFT|web3|웹3|거래소|ETF", re.I)
+
+
+def google(q, lang):
+    hl = "hl=ko&gl=KR&ceid=KR:ko" if lang == "ko" else "hl=en-US&gl=US&ceid=US:en"
+    url = "https://news.google.com/rss/search?q=" + requests.utils.quote(q + " when:3d") + "&" + hl
+    r = get(url, tries=2)
+    out = []
+    for e in feedparser.parse(r.content).entries[:40]:
+        t = e.get("published_parsed")
+        if not t:
+            continue
+        title = html.unescape(e.get("title", ""))
+        src = ""
+        m = re.search(r"\s+-\s+([^-]{2,40})$", title)
+        if m:
+            src, title = m.group(1).strip(), title[:m.start()].strip()
+        out.append({"title": title, "url": e.get("link", ""), "source": src or "구글 뉴스",
+                    "time": datetime.fromtimestamp(calendar.timegm(t), timezone.utc).isoformat()})
+    return out
+
+
+def norm_key(title):
+    t = re.sub(r"^\s*[\[【(]|[\]】)]\s*$", "", title)
+    return re.sub(r"[^0-9a-z가-힣]", "", t.lower())[:50]
+
+
+def classify(text):
+    k = [n for n, rx in KIND_RX if rx.search(text)]
+    if not k and MKT_RX.search(text):
+        k = ["시장 흐름"]
+    elif MKT_RX.search(text) and re.search(r"급등|급락|반등|폭락|폭등|신고가|저점|돌파|붕괴|\d+% ?(상승|하락|급등|급락)|rally|surge|plunge|slump|soar|tumble|rebound|record high|lowest", text, re.I):
+        k.append("시장 흐름")
+    nat = [n for n, rx in NAT_RX if rx.search(text)] if "법안·규제" in k else []
+    ops = [n for n, _, rx in OPS_RX if rx.search(text)]
+    laws = [n for n, rx in LAW_RX if rx.search(text)]
+    if laws and "법안·규제" not in k:
+        k.insert(0, "법안·규제")
+        nat = [n for n, rx in NAT_RX if rx.search(text)]
+    if ops:
+        k.append("운영사 동향")
+    return k, nat, ops, laws
+
+
+def collect_news(old):
+    items = {i["id"]: i for i in old}
+    keys = {norm_key(i["title"]) for i in old}
+    got = fails = 0
+
+    def add(r):
+        nonlocal got
+        title = re.sub(r"\s+", " ", r["title"]).strip()
+        title = re.sub(r"^\[(.+)\]$", r"\1", title)
+        if not title or not CRYPTO_RX.search(title + " " + r.get("summary", "")[:200]):
+            return
+        key = norm_key(title)
+        if not key or key in keys:
+            return
+        keys.add(key)
+        iid = hashlib.md5(key.encode()).hexdigest()[:12]
+        items[iid] = {"id": iid, "title": title, "url": r.get("url", ""), "source": r.get("source", ""), "time": r["time"],
+                      "sum": re.sub(r"\s+", " ", r.get("summary") or "")[:220]}
+        got += 1
+
+    try:
+        news = json.loads((ROOT / "docs" / "news.json").read_text(encoding="utf-8")).get("items", [])
+        for n in news:
+            if n.get("market") == "가상자산":
+                add({"title": n["title"], "url": n.get("url") or n.get("link", ""), "source": n.get("source", ""),
+                     "time": n["time"], "summary": n.get("summary", "")})
+    except Exception as e:  # noqa: BLE001
+        log("  news.json", e)
+    for q in Q_KO + Q_EN:
+        try:
+            for r in google(q, "ko" if re.search("[가-힣]", q) else "en"):
+                add(r)
+        except Exception:  # noqa: BLE001
+            fails += 1
+        time.sleep(1.2)
+    log("  뉴스 새로", got, "검색 실패", fails)
+    if fails > len(Q_KO + Q_EN) // 2:
+        ERR["news_google"] = f"구글 뉴스 검색 {fails}개 실패"
+    now = datetime.now(timezone.utc)
+    cut = (now - timedelta(days=NEWS_DAYS)).isoformat()
+    cut_mkt = (now - timedelta(days=4)).isoformat()
+    L = []
+    for it in sorted(items.values(), key=lambda i: i["time"], reverse=True):
+        if it["time"] < cut or it["time"] > (now + timedelta(hours=1)).isoformat():
+            continue
+        # 제목으로 나눈다 (요약은 여러 소식을 묶은 글이 많아 엉뚱한 갈래가 붙음). 제목이 아주 짧을 때만 요약 앞부분을 더한다
+        txt = it["title"] if len(it["title"]) >= 25 else it["title"] + " " + it.get("sum", "")[:80]
+        it["k"], it["nat"], it["ops"], it["law"] = classify(txt)
+        if not it["k"]:
+            continue
+        if it["k"] == ["시장 흐름"] and it["time"] < cut_mkt:  # 단순 시세 기사는 4일만
+            continue
+        L.append(it)
+    return L[:NEWS_MAX]
+
+
+# ---------------- 요약 ----------------
+def pct(a, b):
+    return None if not a or not b else round((b / a - 1) * 100, 2)
+
+
+def ago(series, days):
+    """[[날짜, 값], ...] 에서 days 일 전(또는 그 전 가장 가까운) 값"""
+    if not series:
+        return None
+    d = (datetime.fromisoformat(series[-1][0]) - timedelta(days=days)).date().isoformat()
+    prev = [r for r in series if r[0] <= d]
+    return prev[-1][1] if prev else None
+
+
+def etf_sum(e, n):
+    rows = [r for r in e["rows"] if r[1] is not None]
+    return round(sum(r[1] for r in rows[-n:]), 1) if rows else None
+
+
+def summary(o):
+    L, sig = [], []  # sig: (방향 +1/-1/0, 이름, 설명)
+    g, coins = o.get("global") or {}, o.get("coins") or []
+    btc = next((c for c in coins if c["s"] == "BTC"), None)
+    eth = next((c for c in coins if c["s"] == "ETH"), None)
+    if g:
+        L.append(f"전체 가상자산 시가총액은 {g['mcap'] / 1e12:.2f}조 달러로 24시간 {g['chg24']:+.1f}%예요. 비트코인 도미넌스 {g['btc_dom']:.1f}%.")
+    if btc:
+        L.append(f"비트코인 {btc['p']:,.0f}달러, 24시간 {btc['d1']:+.1f}% · 7일 {btc['d7']:+.1f}% · 30일 {btc['d30']:+.1f}%"
+                 + (f", 최고가보다 {btc['ath']:.0f}%." if btc.get("ath") is not None else "."))
+        sig.append((1 if (btc["d7"] or 0) > 3 else -1 if (btc["d7"] or 0) < -3 else 0, "비트코인 7일 흐름", f"{btc['d7']:+.1f}%"))
+    if btc and eth and btc.get("d7") is not None and eth.get("d7") is not None:
+        alts = [c for c in coins[:20] if c["s"] not in ("BTC",) and c.get("d7") is not None]
+        beat = sum(1 for c in alts if c["d7"] > btc["d7"])
+        L.append(f"상위 20개 코인 중 {beat}개가 7일 동안 비트코인보다 더 올랐어요(덜 내렸어요)." + (" 알트코인 쪽으로 돈이 도는 모습이에요." if beat >= len(alts) * 0.6 else " 비트코인 쪽이 더 강해요." if beat <= len(alts) * 0.4 else ""))
+    fg = o.get("fng") or []
+    if fg:
+        v, lb = fg[-1][1], fg[-1][2]
+        w = ago([[r[0], r[1]] for r in fg], 7)
+        lbk = {"Extreme Fear": "극단적 공포", "Fear": "공포", "Neutral": "중립", "Greed": "탐욕", "Extreme Greed": "극단적 탐욕"}.get(lb, lb)
+        L.append(f"공포·탐욕 지수 {v} ({lbk})" + (f", 1주 전 {w}." if w is not None else "."))
+        sig.append((1 if v <= 25 else -1 if v >= 75 else 0, "공포·탐욕", f"{v} {lbk}" + (" (역발상: 공포가 클 때 바닥이 나온 적이 많음)" if v <= 25 else " (과열 주의)" if v >= 75 else "")))
+    st = o.get("stable") or []
+    if st:
+        m30 = ago(st, 30)
+        ch = round(st[-1][1] - m30, 1) if m30 else None
+        L.append(f"스테이블코인 공급 {st[-1][1] * 10:,.0f}억 달러" + (f", 30일 {ch * 10:+,.0f}억 달러." if ch is not None else "."))
+        if ch is not None:
+            sig.append((1 if ch > 1 else -1 if ch < -1 else 0, "스테이블코인 30일", f"{ch * 10:+,.0f}억 달러 ({'대기 자금 늘어남' if ch > 0 else '대기 자금 줄어듦'})"))
+    E = o.get("etf") or {}
+    for k in ("BTC", "ETH"):
+        if E.get(k):
+            rows = [r for r in E[k]["rows"] if r[1] is not None]
+            if not rows:
+                continue
+            s5, s20 = etf_sum(E[k], 5), etf_sum(E[k], 20)
+            streak = 0
+            for r in reversed(rows):
+                if not r[1]:
+                    continue
+                sg = 1 if r[1] > 0 else -1
+                if streak == 0 or (streak > 0) == (sg > 0):
+                    streak += sg
+                else:
+                    break
+            nm = {"BTC": "비트코인", "ETH": "이더리움"}[k]
+            L.append(f"미국 {nm} 현물 ETF: {rows[-1][0][5:].replace('-', '/')} 하루 {rows[-1][1]:+,.0f}백만 달러, 최근 5거래일 {s5:+,.0f} · 20거래일 {s20:+,.0f}백만 달러"
+                     + (f", {abs(streak)}일 연속 순{'유입' if streak > 0 else '유출'}." if abs(streak) >= 2 else "."))
+            sig.append((1 if s5 > 0 else -1 if s5 < 0 else 0, f"{nm} ETF 5일", f"{s5:+,.0f}백만 달러"))
+    D = o.get("deriv") or {}
+    b = D.get("BTC") or {}
+    if b.get("fund_y") is not None:
+        L.append(f"비트코인 선물 펀딩비 연 {b['fund_y']:+.1f}% 환산" + (" — 롱(상승 베팅)이 과열이에요." if b["fund_y"] > 25 else " — 숏(하락 베팅)이 더 많아요." if b["fund_y"] < 0 else "."))
+        sig.append((-1 if b["fund_y"] > 25 else 1 if b["fund_y"] < 0 else 0, "펀딩비", f"연 {b['fund_y']:+.1f}%"))
+    k = o.get("kimchi") or {}
+    if k.get("kimp") is not None:
+        L.append(f"김치 프리미엄 {k['kimp']:+.2f}% (업비트 비트코인 {k['btc_krw']:,.0f}원).")
+        sig.append((-1 if k["kimp"] > 5 else 0, "김치 프리미엄", f"{k['kimp']:+.2f}%" + (" (국내 과열)" if k["kimp"] > 5 else "")))
+    N = o.get("news") or []
+    cut = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
+    day = [x for x in N if x["time"] >= cut]
+    c = Counter(k for x in day for k in x["k"])
+    if day:
+        L.append("최근 24시간 기사: " + ", ".join(f"{k} {v}건" for k, v in c.most_common(6)) + ".")
+        laws = Counter(l for x in day for l in x["law"])
+        if laws:
+            L.append("법안 쪽 화제: " + ", ".join(f"{k} {v}건" for k, v in laws.most_common(3)) + ".")
+        ops = Counter(l for x in day for l in x["ops"])
+        if ops:
+            L.append("많이 나온 운영사: " + ", ".join(f"{k} {v}건" for k, v in ops.most_common(4)) + ".")
+    sc = sum(s[0] for s in sig)
+    level = "우호적" if sc >= 2 else "경계" if sc <= -2 else "중립"
+    return {"lines": L, "signals": sig, "level": level, "score": sc}
+
+
+def main():
+    try:
+        old = json.loads(OUT.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        old = {}
+    o = {"updated": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    o["global"] = run("global", cg_global, old.get("global"))
+    time.sleep(3)
+    o["coins"] = run("coins", cg_coins, old.get("coins"))
+    time.sleep(3)
+    o["sectors"] = run("sectors", cg_sectors, old.get("sectors"))
+    time.sleep(3)
+    hr = datetime.now(timezone.utc).hour
+    o["treasury"] = old.get("treasury")
+    if not o["treasury"] or hr % 6 == 0 or old.get("treasury_at", "")[:10] != o["updated"][:10]:
+        t = run("treasury", treasury, None)
+        if t:
+            o["treasury"], o["treasury_at"] = t, o["updated"]
+        else:
+            o["treasury_at"] = old.get("treasury_at", "")
+    else:
+        o["treasury_at"] = old.get("treasury_at", "")
+    o["fng"] = run("fng", fear_greed, old.get("fng"))
+    o["stable"] = run("stable", stablecoins, old.get("stable"))
+    o["tvl"] = run("tvl", defi_tvl, old.get("tvl"))
+    o["deriv"] = run("deriv", okx_deriv, old.get("deriv"))
+    o["kimchi"] = run("kimchi", kimchi, old.get("kimchi"))
+    o["kr"] = run("upbit", lambda: upbit(old.get("kr")), old.get("kr"))
+    o["notices"] = run("upbit_notice", lambda: upbit_notices(old.get("notices")), old.get("notices"))
+    o["etf"] = run("etf", lambda: etf_all(old.get("etf")), old.get("etf"))
+    o["news"] = run("news", lambda: collect_news(old.get("news") or []), old.get("news") or [])
+    # 날마다 쌓기 (도미넌스·시가총액·김프처럼 과거값을 주지 않는 것 + 기사 수)
+    days = old.get("days") or {}
+    d = today()
+    rec = days.get(d, {})
+    g = o.get("global") or {}
+    btc = next((c for c in o.get("coins") or [] if c["s"] == "BTC"), None)
+    eth = next((c for c in o.get("coins") or [] if c["s"] == "ETH"), None)
+    rec.update({k: v for k, v in {"mcap": round(g["mcap"] / 1e9, 1) if g else None, "dom": g.get("btc_dom"),
+                                   "btc": btc and btc["p"], "eth": eth and eth["p"],
+                                   "kimp": (o.get("kimchi") or {}).get("kimp"),
+                                   "fund": ((o.get("deriv") or {}).get("BTC") or {}).get("fund_y"),
+                                   "oi": ((o.get("deriv") or {}).get("BTC") or {}).get("oi")}.items() if v is not None})
+    kst_day = lambda t: datetime.fromisoformat(t).astimezone(KST).date().isoformat()  # noqa: E731
+    for dd in {kst_day(x["time"]) for x in o["news"]}:
+        cnt = Counter(k for x in o["news"] if kst_day(x["time"]) == dd for k in x["k"])
+        if cnt and (dd >= (datetime.now(KST) - timedelta(days=3)).date().isoformat() or "news" not in days.get(dd, {})):
+            days.setdefault(dd, {})["news"] = dict(cnt)
+    days[d] = {**days.get(d, {}), **rec}
+    keep = (datetime.now(KST) - timedelta(days=KEEP_DAYS)).date().isoformat()
+    o["days"] = {k: v for k, v in sorted(days.items()) if k >= keep}
+    o["summary"] = summary(o)
+    o["errors"] = ERR
+    o["sources"] = {"시장": "CoinGecko", "스테이블코인·디파이": "DefiLlama", "공포·탐욕": "alternative.me", "파생": "OKX",
+                    "국내": "업비트", "ETF": "Farside Investors · XRP Insights", "기업 보유": "CoinGecko", "뉴스": "보드 수집 뉴스 + 구글 뉴스"}
+    OUT.write_text(json.dumps(o, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    log("저장", round(OUT.stat().st_size / 1024), "KB, 실패:", ERR or "없음")
+
+
+if __name__ == "__main__":
+    main()
