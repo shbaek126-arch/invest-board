@@ -252,6 +252,10 @@ def business_texts(cls):
         return rest[: (e.start() + 200) if e else n][:n]
 
     out["Item 1. Business (사업의 내용)"] = grab(r"item\s*1\.?\s*business", r"item\s*1a\.?\s*risk\s*factors", 14000)
+    md = grab(r"item\s*7\.?\s*management.?s\s+discussion", r"item\s*7a\.?\s*quantitative", 60000)
+    ro = re.search(r"results\s+of\s+operations", md[300:], re.I)
+    if md:
+        out["Item 7. MD&A (실적 변화와 이유)"] = md[ro.start() + 300:][:12000] if ro else md[:12000]
     hc = re.search(r"human\s+capital|employees", out["Item 1. Business (사업의 내용)"], re.I)
     if hc:
         out["Human Capital (직원)"] = out["Item 1. Business (사업의 내용)"][hc.start(): hc.start() + 3000]
