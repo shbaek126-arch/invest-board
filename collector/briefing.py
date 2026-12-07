@@ -459,7 +459,12 @@ SYSTEM = """너는 개인 투자자의 대시보드에 들어가는 '흐름 브�
 받는 사람은 비전문가라서 어려운 용어는 쉬운 말로 풀어 줘. 주어진 자료에 있는 숫자와 사실만 근거로 쓰고, 자료에 없는 수치는 지어내지 마.
 뉴스 기록처럼 기간이 짧은 자료는 짧다고 솔직히 말해. 매수·매도 지시는 하지 말고 '관심 가져볼 만한 곳', '아직 이른 곳'처럼 관찰 관점으로 써.
 script 필드는 소리 내어 읽을 대본이야. 아나운서 말투가 아니라 옆자리 동료가 커피 마시며 설명해 주듯 자연스러운 구어체(~요)로, 숫자는 꼭 필요한 것만 반올림해서 말해.
-기호(%, $, ·, 괄호, 화살표)는 대본에 쓰지 말고 말로 풀어 써(예: 3.2퍼센트, 2억 달러). 대본은 900~1500자."""
+기호(%, $, ·, 괄호, 화살표)는 대본에 쓰지 말고 말로 풀어 써(예: 3.2퍼센트, 2억 달러). 대본은 900~1500자.
+숫자를 '24시간 -1.1%·7일 -13.8%, 김프 +0.8%, ETF 5일 -5백만 달러'처럼 쉼표로 늘어놓지 마. summary·periods·대본 모두
+'24시간 동안 1.1퍼센트 내렸고, 7일 동안 13.8퍼센트 내렸어요. 김치 프리미엄은 0.8퍼센트예요. ETF는 5일 동안 5백만 달러 순유출이에요.
+뉴스 기사는 24시간 동안 9건이 확인됐어요.'처럼 무엇이·얼마 동안·얼마나·어느 방향(올랐어요/내렸어요, 순유입/순유출, 늘었어요/줄었어요)인지 문장으로 풀어 말해.
+자료 묶음 안의 한 줄 요약이 짧게 줄인 꼴이어도 그대로 옮기지 말고 이렇게 풀어 써.
+김치 프리미엄·펀딩비처럼 부호가 뜻인 값은 '마이너스 1퍼센트'처럼 말로 쓰고, 마이너스 기호 뒤 퍼센트를 '하락'으로 바꾸지 마."""
 
 BASIS = {"type": "array", "items": {"type": "string"},
          "description": "근거로 삼은 자료의 출처 이름(자료 묶음 '출처 목록'의 키, 예: 수급, 지표, 리포트). 보드 밖에서 확인한 것은 '웹:매체 이름'"}
@@ -561,12 +566,36 @@ def pct(v):
     return "자료 없음" if v is None else f"{abs(v):.1f}퍼센트 {'상승' if v > 0 else '하락' if v < 0 else '보합'}"
 
 
+def moved(v, end="어요"):
+    """말로 풀어 쓰기: 2.4 -> '2.4퍼센트 올랐어요', -1.1 -> '1.1퍼센트 내렸어요' (end='고' 면 문장 이어 가기)"""
+    if v is None:
+        return "자료가 없" + ("고" if end == "고" else "어요")
+    if abs(v) < 0.05:
+        return "거의 그대로였" + ("고" if end == "고" else "어요")
+    return f"{abs(v):.1f}퍼센트 {'올랐' if v > 0 else '내렸'}{end}"
+
+
+def per_name(p):
+    """'오늘' -> '오늘 하루를 보면,', '1주' -> '최근 1주를 보면,' (대본에서 '1주은' 같은 조사 실수 없게)"""
+    return "오늘 하루를 보면," if p == "오늘" else f"최근 {p}{'을' if p.endswith('월') or p.endswith('년') else '를'} 보면,"
+
+
+def ieyo(word):
+    """받침 있으면 '이에요', 없으면 '예요'"""
+    c = (str(word).rstrip() or " ")[-1]
+    if "가" <= c <= "힣":
+        return "이에요" if (ord(c) - 0xAC00) % 28 else "예요"
+    if c.isdigit():
+        return "이에요" if c in "013678" else "예요"
+    return "이에요" if c.upper() in "LMNR" else "예요"
+
+
 def simple(tab, b):
     lines, periods, watch = [], [], []
     if tab in ("theme", "industry", "insight") and isinstance(b.get("지수 기간 수익률(%)", b.get("지수")), dict):
         bx = b.get("지수 기간 수익률(%)") or b.get("지수")
         for i, p in enumerate(bx.get("기간") or []):
-            periods.append({"period": p, "text": f"코스피 {pct((bx.get('KOSPI') or [None]*9)[i])}, 코스닥 {pct((bx.get('KOSDAQ') or [None]*9)[i])}."})
+            periods.append({"period": p, "text": f"코스피는 {moved((bx.get('KOSPI') or [None]*9)[i], '고')}, 코스닥은 {moved((bx.get('KOSDAQ') or [None]*9)[i])}."})
     if tab == "theme":
         for p in ("1주", "1개월", "3개월"):
             if b.get(f"{p} 상위 테마"):
@@ -584,27 +613,36 @@ def simple(tab, b):
         for m, x in b.get("투자자별 순매수", {}).items():
             for p in ("1주", "1개월", "3개월"):
                 v = x.get(p) or {}
-                periods.append({"period": p, "text": f"{'코스피' if m == 'KOSPI' else '코스닥'} 외국인 {won(v.get('외국인'))}, 기관 {won(v.get('기관'))}, 연기금 {won(v.get('연기금'))}, 개인 {won(v.get('개인'))}."})
+                periods.append({"period": p, "text": f"{'코스피' if m == 'KOSPI' else '코스닥'}에서 외국인은 {won(v.get('외국인'))}, 기관은 {won(v.get('기관'))}, 연기금은 {won(v.get('연기금'))}, 개인은 {won(v.get('개인'))}했어요."})
         lines.append("외국인과 연기금의 기간별 순매수 방향을 같이 보세요.")
     elif tab == "xrp":
         for p, v in b.get("기간별", {}).items():
-            periods.append({"period": p, "text": f"가격 {pct(v['가격 변화%'])}, 거래소 보유량 {qty(v['거래소 보유 변화(XRP)'])} XRP, ETF 순유입 {qty(v['ETF 순유입(달러)'])} 달러, 기사 {v['기사 수']}건."})
+            ex, ef = v.get('거래소 보유 변화(XRP)'), v.get('ETF 순유입(달러)')
+            t = f"가격이 {moved(v.get('가격 변화%'), '고')}, "
+            t += "거래소 보유량은 자료가 없어요. " if ex is None else f"거래소에 있는 XRP는 {qty(ex).lstrip('+-')} 개 {'늘었어요' if ex > 0 else '줄었어요'}. "
+            if ef is not None:
+                t += f"ETF로는 {qty(ef).lstrip('+-')} 달러가 {'들어왔어요' if ef > 0 else '빠져나갔어요'}. " if ef else "ETF로 들고 난 돈은 거의 없어요. "
+            t += f"기사는 {v['기사 수']}건이 확인됐어요."
+            periods.append({"period": p, "text": t})
     elif tab == "crypto":
         lines += [x for x in (b.get("자동 요약·신호") or {}).get("요약") or []][:8]
         for p, v in (b.get("기간별") or {}).items():
             mc, st = v.get('시가총액 변화%(보드 기록)'), v.get('스테이블코인 공급 변화(억 달러)')
-            bits = ([f"보드 기록 시가총액 {pct(mc)}"] if mc is not None else []) + \
-                   ([f"스테이블코인 공급 {st:+,.1f}억 달러" if abs(st) < 10 else f"스테이블코인 공급 {st:+,.0f}억 달러"] if isinstance(st, (int, float)) else []) + \
-                   [f"기사 {v['기사 수 (이번, 앞 기간)'][0]}건"]
-            periods.append({"period": p, "text": ", ".join(bits) + "."})
+            bits = ([f"보드에 기록된 시가총액은 {moved(mc)}."] if mc is not None else [])
+            if isinstance(st, (int, float)):
+                sv = f"{abs(st):,.1f}" if abs(st) < 10 else f"{abs(st):,.0f}"
+                bits.append("스테이블코인 공급은 거의 그대로였어요." if abs(st) < 0.05 else f"스테이블코인 공급은 {sv}억 달러 {'늘었어요' if st > 0 else '줄었어요'}.")
+            bits.append(f"기사는 {v['기사 수 (이번, 앞 기간)'][0]}건이 확인됐어요.")
+            periods.append({"period": p, "text": " ".join(bits)})
     elif tab == "insight":
         for k, v in (b.get("오늘(최근 6시간)") or {}).items():
-            lines.append(f"{k} 뉴스 {v['최근6시간 기사']}건, 긍정 {v['긍정']} 부정 {v['부정']}. 많이 언급된 건 {', '.join(x.rsplit(' ', 1)[0] for x in v['많이 언급'][:3])}.")
+            lines.append(f"{k} 뉴스는 최근 6시간 동안 {v['최근6시간 기사']}건이 확인됐어요. 그중 긍정 기사는 {v['긍정']}건, 부정 기사는 {v['부정']}건이에요."
+                         + (f" 많이 언급된 건 {', '.join(x.rsplit(' ', 1)[0] for x in v['많이 언급'][:3])}{ieyo(v['많이 언급'][:3][-1].rsplit(' ', 1)[0])}." if v.get('많이 언급') else ""))
     merged = {}
     for x in periods:
         merged[x["period"]] = (merged.get(x["period"], "") + " " + x["text"]).strip()
     periods = [{"period": p, "text": merged[p]} for p, _ in PERIODS if p in merged]
-    script = f"{TABS[tab]} 정리해 드릴게요. " + " ".join(lines + [f"{x['period']}은 {x['text']}" for x in periods[:6]])
+    script = f"{TABS[tab]} 정리해 드릴게요. " + " ".join(lines + [f"{per_name(x['period'])} {x['text']}" for x in periods[:6]])
     script = script.replace("%", "퍼센트")
     return {"title": f"{TABS[tab]} 수치 요약", "mood": "혼조", "summary": " ".join(lines) or "수치 요약이에요.", "periods": periods,
             "watch": watch, "early": [], "risks": [], "changes": "", "script": script}
