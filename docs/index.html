@@ -539,6 +539,17 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
 th.spkh,td.spkc{width:56px;text-align:center;white-space:nowrap}td.spkc .spk{margin:0 auto}
 @media(max-width:760px){th.spkh,td.spkc{width:46px;padding-left:2px!important;padding-right:2px!important}td.spkc .spk,td.spkc .spk svg{width:44px}th.spkh{font-size:11px}.dt td.nm{min-width:5.5em}}
 .tops li:has(.pxl){flex-wrap:wrap;row-gap:2px}.tops li .pxl{flex:1 0 100%;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding-left:20px;font-size:12px}.tops li .pxl .px{color:var(--ink);white-space:nowrap}.tops li .pxl .r{width:auto}
+.gau .ggrid{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px}.gcard{border:1px solid var(--rule2);border-top:3px solid var(--mute);border-radius:6px;padding:10px 12px;background:var(--sheet);display:flex;flex-direction:column;gap:4px;min-width:0}.gcard.good{border-top-color:var(--teal)}.gcard.bad{border-top-color:#ff6f61}.gcard.miss{opacity:.75}
+.gh{display:flex;align-items:flex-start;gap:8px}.gh h4{margin:0;font-size:14px;flex:1}.gt{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:10px;border:1px solid var(--rule2);color:var(--mute);white-space:nowrap}.gt.good{color:var(--teal);border-color:var(--teal)}.gt.bad{color:#ff6f61;border-color:#ff6f61}
+.gv{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.gv b{font-size:22px}.gd{font-size:12.5px;color:var(--mute)}.gd.up{color:var(--up)}.gd.down{color:var(--down)}
+.gchg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mute)}.gex{margin:0;font-size:12px;color:var(--gold)}
+.gsp svg{width:100%;height:54px;display:block}.gsp small{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mute)}.gsp.na{font-size:11.5px;color:var(--mute);padding:8px 0}
+.gnow{margin:2px 0;font-size:13px;line-height:1.55}.gbtn{align-self:flex-start;font-size:12.5px;text-align:left}
+.gbody{border-top:1px dashed var(--rule2);margin-top:4px;padding-top:6px;font-size:13px;line-height:1.6}.gbody p{margin:0 0 6px}.gbody h5{margin:8px 0 4px;font-size:13px;color:var(--gold)}.gbody ul{margin:0;padding-left:18px}
+.gch{display:grid;grid-template-columns:62px 1fr 14px 1fr;gap:6px;align-items:start;padding:6px;border:1px solid var(--rule);border-radius:5px;margin-bottom:4px;font-size:12.5px;position:relative}.gch i{color:var(--gold);font-style:normal;padding-top:1px}.gch.on{border-color:var(--gold);background:var(--hi)}.gch em{position:absolute;right:6px;top:-9px;font-size:10.5px;font-style:normal;background:var(--gold);color:#10182a;padding:0 6px;border-radius:8px}
+.gnx{display:grid;grid-template-columns:1fr 1fr;gap:6px}.gnx div{border:1px solid var(--rule);border-radius:5px;padding:6px}.gnx b{font-size:12.5px;color:var(--teal)}.gnx p{margin:2px 0 0;font-size:12.5px}
+.gsl{display:flex;flex-direction:column;gap:6px;font-size:13px}.gsl .gt{margin-right:6px}.grt{margin:6px 0 0;padding-left:20px;font-size:13px;line-height:1.6}
+@media(max-width:640px){.gch{grid-template-columns:1fr}.gch i{display:none}.gnx{grid-template-columns:1fr}.gau .ggrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -566,7 +577,7 @@ th.spkh,td.spkc{width:56px;text-align:center;white-space:nowrap}td.spkc .spk{mar
     <div class="scroll" id="newsgrid"><p class="cyc" id="cyc"></p><table>
       <thead><tr><th>기사 시각<small>한국 시간</small></th><th>분류</th><th>헤드라인 · 요약</th><th class="s">출처</th></tr></thead>
       <tbody id="news"></tbody>
-    </table><div class="brcard" id="brief" hidden></div><div class="ins" id="ins" hidden></div><div class="ind" id="ind" hidden></div><div class="mny" id="mny" hidden></div><div class="mny thm" id="thm" hidden></div><div class="mny xrpv" id="xrpv" hidden></div><div class="mny trk" id="trk" hidden></div><div class="mny trd" id="trd" hidden></div><div class="mny trd dsc" id="dsc" hidden></div><div class="mny trd dsc rvw" id="rvw" hidden></div><div class="adv" id="adv" hidden></div></div>
+    </table><div class="brcard" id="brief" hidden></div><div class="ins" id="ins" hidden></div><div class="ind" id="ind" hidden></div><div class="mny" id="mny" hidden></div><div class="mny thm" id="thm" hidden></div><div class="mny xrpv" id="xrpv" hidden></div><div class="mny trk" id="trk" hidden></div><div class="mny trd" id="trd" hidden></div><div class="mny gau" id="gau" hidden></div><div class="mny trd dsc" id="dsc" hidden></div><div class="mny trd dsc rvw" id="rvw" hidden></div><div class="adv" id="adv" hidden></div></div>
   </section>
 </main>
 <script>
@@ -597,11 +608,12 @@ const CYC={advisor:"비서 노트는 매일 오후 5시 47분(한국 시간)에 
   track:"1시간마다 업데이트돼요. 종목을 추가·삭제하면 2~3분 뒤 바로 다시 모아요.",
   review:"새싹 후보는 매주 일요일 오전 6시 17분(한국 시간) 종목 발굴 뒤에 새로 찾고, 오전 9시 43분에 보이토스가 관찰 카드와 유망 분야 지도를 고쳐요.",
   discover:"매주 일요일 오전 6시 17분(한국 시간)에 새로 찾고, 오전 8시 43분에 회사별 정성 평가를 더해요.",
-  xrp:"30분마다 업데이트돼요."};
+  xrp:"30분마다 업데이트돼요.",
+  gauge:"2시간마다 다시 계산해요. 지표마다 발표 주기(매일·매주·매월)가 달라서 카드에 날짜와 주기를 적어 뒀어요."};
 function cycLine(){const c=CYC[cat],t=c==null?NEWS_CYC:typeof c==="string"?c:(c[msub]||"");return t?`<b>🔄 업데이트 주기</b>${t}`:""}
 const CATS=[["all","전체","투자"],["breaking","⚡ 속보","투자"],["국내주식","국내주식","투자"],["미국주식","미국주식","투자"],["가상자산","가상자산","투자"],["watch","★ 관심종목","투자"],
   ["gen","일반 전체","일반"],["경제","경제","일반"],["부동산","부동산","일반"],["정치","정치","일반"],["사회","사회","일반"],["국제","국제","일반"],["IT·과학","IT·과학","일반"],["문화·생활","문화·생활","일반"],["every","투자+일반 모두","일반"],
-  ["advisor","🧑‍💼 보이토스 비서 브리핑","분석"],["insight","📊 인사이트","분석"],["industry","🏭 산업 흐름","분석"],["trade","🚢 수출입 동향","분석"],["money","🏦 기관·수급","분석"],["theme","🧩 국내 테마","분석"],["track","🔭 종목 감시","분석"],["discover","🔎 종목 발굴","분석"],["review","🌱 투자검토","분석"],["xrp","💠 XRP 추적","분석"]];
+  ["advisor","🧑‍💼 보이토스 비서 브리핑","분석"],["insight","📊 인사이트","분석"],["gauge","📐 투자지표","분석"],["industry","🏭 산업 흐름","분석"],["trade","🚢 수출입 동향","분석"],["money","🏦 기관·수급","분석"],["theme","🧩 국내 테마","분석"],["track","🔭 종목 감시","분석"],["discover","🔎 종목 발굴","분석"],["review","🌱 투자검토","분석"],["xrp","💠 XRP 추적","분석"]];
 /* 내 분야: 기사 제목·요약의 낱말로 분야를 나눠요. 보이는 분야는 사용자가 ✎ 분야 편집에서 최대 10개 골라요. */
 const TOPICS=[["반도체","반도체|HBM|D램|DRAM|낸드|NAND|파운드리|하이닉스|삼성전자|엔비디아|TSMC|마이크론|웨이퍼|칩 "],
   ["AI","\\bAI\\b|인공지능|챗GPT|ChatGPT|오픈AI|OpenAI|생성형|데이터센터|LLM"],
@@ -737,9 +749,9 @@ function renderNews(){
   for(const it of items){const m=mkt(it);counts[m]=(counts[m]||0)+1;counts[INVEST.includes(m)?"all":"gen"]++;if(it.breaking)counts.breaking=(counts.breaking||0)+1;const h=watchHits(it);if(h.length){hitsById.set(it.id,h);counts.watch++}}
   const fRow=(g,lb)=>`<div class="frow${g==="분석"?" fana":""}"><span>${lb}</span><div>${CATS.filter(c=>c[2]===g).map(([k,l])=>`<button aria-pressed="${k===cat}" data-c="${k}">${l}${g==="분석"?"":`<i>${counts[k]||0}</i>`}</button>`).join("")}</div></div>`;
   $("filters").innerHTML=`<div class="fgrp fga"><b class="fgl">분석</b><div class="fgr">${fRow("분석","분석 항목")}</div></div><div class="fgrp fgn"><b class="fgl">NEWS</b><div class="fgr">${fRow("투자","투자뉴스")}${fRow("일반","일반뉴스")}${topicRow()}</div></div>`;
-  $("cyc").innerHTML=cycLine();const isIns=cat==="insight",isInd=cat==="industry",isM=cat==="money",isT=cat==="theme",isX=cat==="xrp",isA=cat==="advisor",isK=cat==="track",isR=cat==="trade",isD=cat==="discover",isV=cat==="review";$("rvw").hidden=!isV;$("trk").hidden=!isK;$("trd").hidden=!isR;$("dsc").hidden=!isD;$("adv").hidden=!isA;$("xrpv").hidden=!isX;$("ins").hidden=!isIns;$("ind").hidden=!isInd;$("mny").hidden=!isM;$("thm").hidden=!isT;$("newsgrid").querySelector("table").hidden=isIns||isInd||isM||isT||isX||isA||isK||isR||isD||isV;
-  BRFN.hidden=false;fadeF();if(BRFN.previousElementSibling!==$("filters"))$("filters").after(BRFN);if(!(isIns||isInd||isM||isT||isX||isA||isK||isR||isD||isV)&&!NB)loadNB();$("brief").hidden=!(isIns||isInd||isM||isT||isX||isR);if(!$("brief").hidden)renderBrief();brBtns();
-  if(isIns){renderInsights();return}if(isInd){renderIndustry();return}if(isM){renderMoney();if(!flows)loadMoney();return}if(isT){renderThemes();if(!themes)loadThemes();return}if(isX){renderXrp();return}if(isA){renderAdvisor();return}if(isK){renderTrack();return}if(isR){renderTrade();if(!TRD)loadTrade();return}if(isD){renderDiscover();if(!DSC)loadDiscover();return}if(isV){renderReview();if(!RVW)loadReview();return}
+  $("cyc").innerHTML=cycLine();const isIns=cat==="insight",isInd=cat==="industry",isM=cat==="money",isT=cat==="theme",isX=cat==="xrp",isA=cat==="advisor",isK=cat==="track",isR=cat==="trade",isD=cat==="discover",isV=cat==="review",isG=cat==="gauge";$("gau").hidden=!isG;$("rvw").hidden=!isV;$("trk").hidden=!isK;$("trd").hidden=!isR;$("dsc").hidden=!isD;$("adv").hidden=!isA;$("xrpv").hidden=!isX;$("ins").hidden=!isIns;$("ind").hidden=!isInd;$("mny").hidden=!isM;$("thm").hidden=!isT;$("newsgrid").querySelector("table").hidden=isIns||isInd||isM||isT||isX||isA||isK||isR||isD||isV||isG;
+  BRFN.hidden=false;fadeF();if(BRFN.previousElementSibling!==$("filters"))$("filters").after(BRFN);if(!(isIns||isInd||isM||isT||isX||isA||isK||isR||isD||isV||isG)&&!NB)loadNB();$("brief").hidden=!(isIns||isInd||isM||isT||isX||isR);if(!$("brief").hidden)renderBrief();brBtns();
+  if(isIns){renderInsights();return}if(isInd){renderIndustry();return}if(isM){renderMoney();if(!flows)loadMoney();return}if(isT){renderThemes();if(!themes)loadThemes();return}if(isX){renderXrp();return}if(isA){renderAdvisor();return}if(isK){renderTrack();return}if(isR){renderTrade();if(!TRD)loadTrade();return}if(isD){renderDiscover();if(!DSC)loadDiscover();return}if(isV){renderReview();if(!RVW)loadReview();return}if(isG){renderGauge();if(!GAU)loadGauge();return}
   const list=items.filter(it=>{const text=it.title+" "+(it.summary||"");
     if(cat==="watch"){if(!hitsById.has(it.id))return false}else if(cat==="breaking"){if(!it.breaking)return false}else if(cat==="all"){if(!INVEST.includes(mkt(it)))return false}else if(cat==="gen"){if(INVEST.includes(mkt(it)))return false}else if(cat!=="every"&&mkt(it)!==cat)return false;
     if(tRx&&!tRx.test(text))return false;
@@ -1183,7 +1195,7 @@ function brMarkets(b){const M=b.markets||null,sp=M?null:brSplit(b.summary);
     if(!body&&!w.length&&!e.length&&!r.length)return"";
     return `<div class="${cls}"><h4>${label}</h4>${body}${w.length?`<h5>👀 관심 가져볼 곳</h5>${li(w)}`:""}${e.length?`<h5>🌱 아직 이른 곳</h5>${li(e)}`:""}${r.length?`<h5>⚠ 조심할 점</h5>${li(r)}`:""}</div>`};
   return `<div class="brmk">${box("국내주식","국내주식","k-kr")}${box("미국주식","해외주식 (미국)","k-us")}${box("가상자산","가상자산 (코인)","k-coin")}${box("all","시장 전체","k-all")}</div>`}
-const BRFN=document.getElementById("brf");const ANA=["advisor","insight","industry","money","theme","track","xrp","trade","discover","review"];let NB=null;
+const BRFN=document.getElementById("brf");const ANA=["advisor","insight","gauge","industry","money","theme","track","xrp","trade","discover","review"];let NB=null;
 async function loadNB(){try{NB=await getJSON("news_brief.json")}catch{}}
 const nbOf=()=>{if(ANA.includes(cat)||!NB)return null;
   /* 분야를 골랐으면 고른 분야 브리핑을 차례로 이어 붙여요 */
@@ -1324,6 +1336,7 @@ function briefLines(){
   else if(cat==="xrp")return XBR;
   else if(cat==="track")return trackLines();
   else if(cat==="trade")return tradeLines();
+  else if(cat==="gauge")return gaugeLines();
   else if(cat==="discover")return discoverLines();
   else if(cat==="review")return reviewLines();
   else if(cat==="advisor"&&brMode==="now"&&nowOk())return NOW.sections.map(x=>x.text);
@@ -2026,6 +2039,54 @@ function renderReview(){const box=$("rvw");if(box.hidden)return;
       ${["kr","us"].filter(m=>F[m]).map(m=>`<h4 class="dsg">${m==="kr"?"국내주식":"미국주식"} 단계별 남은 수</h4><table class="dt"><tbody>${F[m].map(([l,n])=>`<tr><td>${esc(l)}</td><td class="r mono">${n.toLocaleString()}곳</td></tr>`).join("")}</tbody></table>`).join("")}
       <p class="note">숫자는 저장소의 collector/screen_spec.yaml 맨 아래 review 칸에서 바꿀 수 있어요. 바꾸고 싶으시면 보이토스에게 말로 알려 주셔도 돼요.</p></div>`}
   box.innerHTML=top+body+`<p class="insnote wide">자료: 네이버 증권·와이즈리포트(국내 재무·시세), DART 전자공시(국내 공시), 나스닥(미국 종목·상장 연도), SEC EDGAR(미국 재무·8-K). 관찰 카드와 분야 지도는 보이토스가 공개 자료로 정리한 것이라 틀릴 수 있어요.</p>`}
+/* ---------- 📐 투자지표 (2026-12-07) ----------
+   collector/indicators.py 가 만든 indicators.json: 시장별 핵심 지표의 지금 값·변화·방향과,
+   '오르면 → 현상 → 결과', '계속 가면 / 꺾이면 대응' 해석(collector/indicators_guide.py)을 보여 줘요. */
+let GAU=null,gMkt=store.get("gmkt","kr");const gOpen=new Set(store.get("gopen",[]));
+async function loadGauge(){try{GAU=await getJSON("indicators.json")}catch{GAU=GAU||{}}if(cat==="gauge")renderGauge()}
+const G_TONE={1:["good","우호"],"-1":["bad","부담"],0:["mid","중립"]};
+const G_DIR={up:"▲ 오르는 중",down:"▼ 내리는 중",flat:"● 큰 변화 없음"};
+function gSpark(ser){if(!ser||ser.length<2)return'<div class="gsp na">그래프는 기록이 쌓이면 보여요</div>';const v=ser.map(x=>x[1]);const mn=Math.min(...v),mx=Math.max(...v),W=300,H=54;
+  const X=i=>i/(v.length-1)*W,Y=a=>H-4-(a-mn)/((mx-mn)||1)*(H-8);const d=v.map((a,i)=>`${i?"L":"M"}${X(i).toFixed(1)},${Y(a).toFixed(1)}`).join("");
+  return `<div class="gsp"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="var(--teal)" stroke-width="1.8" vector-effect="non-scaling-stroke"/><circle cx="${X(v.length-1)}" cy="${Y(v[v.length-1])}" r="3" fill="var(--gold)"/></svg><small><span>${esc(ser[0][0].slice(2).replace(/-/g,"."))}</span><span>최고 ${mx.toLocaleString("ko-KR",{maximumFractionDigits:2})} · 최저 ${mn.toLocaleString("ko-KR",{maximumFractionDigits:2})}</span><span>${esc(ser[ser.length-1][0].slice(2).replace(/-/g,"."))}</span></small></div>`}
+function gChain(g,c){const cur=c.dir;const row=(k,ic,lb)=>{const [a,b]=g[k];return `<div class="gch${cur===k?" on":""}"><b>${ic} ${lb}</b><span>${esc(a)}</span><i>→</i><span>${esc(b)}</span>${cur===k?'<em>지금 이쪽</em>':""}</div>`};
+  return row("up","▲","오르면")+row("down","▼","내리면")}
+function gNext(c){const n=c.next||{};const L=c.dir==="up"?[["more","계속 오르면"],["turn","꺾여 내리면"]]:c.dir==="down"?[["more","계속 내리면"],["turn","반등해 오르면"]]:[["up","오르기 시작하면"],["down","내리기 시작하면"]];
+  return `<div class="gnx">${L.map(([k,lb])=>n[k]?`<div><b>${lb}</b><p>${esc(n[k].replace(/^[^:]{1,30}:\s*/,""))}</p></div>`:"").join("")}</div>`}
+function gCard(c){const g=c.guide||{};const open=gOpen.has(c.id);
+  if(c.missing)return `<div class="gcard miss"><div class="gh"><h4>${esc(c.name)}</h4><span class="gt mid">준비 중</span></div><p class="note">아직 자료를 받지 못했어요. 다음 수집 때 다시 시도해요. (${esc(c.src)})</p><p class="gwhat">${esc(g.what||"")}</p></div>`;
+  const [tc,tl]=G_TONE[c.tone]||G_TONE[0];const ch=c.chg||{},cv=c.chgv||{};
+  const chg=[["w","1주"],["m","1달"],["q","3달"],["y","1년"]].filter(([k])=>ch[k]!=null).map(([k,l])=>`<span>${l} <b class="mono ${sgn(cv[k])}">${esc(ch[k])}</b></span>`).join("");
+  return `<div class="gcard ${tc}" id="g-${c.id}"><div class="gh"><h4>${esc(c.name)}</h4><span class="gt ${tc}" title="이 시장에 ${tl==="우호"?"좋은":tl==="부담"?"부담되는":"뚜렷하지 않은"} 신호">${tl}</span></div>
+    <div class="gv"><b class="mono">${esc(c.vtxt)}</b><span class="gd ${c.dir}">${G_DIR[c.dir]||""}${c.fast?" (빠름)":""}</span></div>
+    <small class="sm">${esc(c.date)} 기준 · ${esc(c.freq)}${c.zone?` · 구간 <b>${esc(c.zone)}</b>`:""}</small>
+    <div class="gchg">${chg}</div>${(c.extra||[]).map(x=>`<p class="gex">${esc(x)}</p>`).join("")}${gSpark(c.ser)}
+    <p class="gnow">💡 ${esc(c.now)}</p>
+    <button class="lnk gbtn" data-gopen="${c.id}" aria-expanded="${open}">${open?"▾ 해석 접기":"▸ 어떻게 읽나 · 무엇을 보나 · 어떻게 대응하나"}</button>
+    ${open?`<div class="gbody"><p class="gwhat"><b>무엇?</b> ${esc(g.what)}</p><p><b>왜 중요?</b> ${esc(g.why)}</p>
+      <h5>🔍 확인할 항목</h5><ul>${(g.watch||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+      <h5>🔗 움직이면 → 현상 → 결과</h5>${gChain(g,c)}
+      <h5>🧭 지금 방향에서 다음 대응</h5>${gNext(c)}
+      ${(g.pair||[]).length?`<p class="sm">같이 볼 지표: ${g.pair.map(esc).join(" · ")}</p>`:""}
+      <p class="sm">자료: ${esc(c.src)} · 기록 ${c.n}개 (${esc(c.since)}부터)</p></div>`:""}</div>`}
+function gaugeLines(){if(!GAU||!GAU.cards)return[];const s=(GAU.summary||{})[gMkt];const L=[];if(s)L.push(`${s.label} 투자지표 종합은 ${s.level}이에요. 좋은 신호 ${s.pos.length}개, 부담 신호 ${s.neg.length}개예요.`,s.text);
+  for(const c of GAU.cards.filter(c=>c.mkt===gMkt&&!c.missing))L.push(`${c.name.replace(/\s*\(.*\)/,"")}. ${c.vtxt}. ${c.now.replace(/→/g,",")}`);L.push("참고용 정보예요.");return L}
+function renderGauge(){const box=$("gau");if(box.hidden)return;
+  if(!GAU){box.innerHTML='<p class="empty">불러오는 중이에요.</p>';return}
+  if(!GAU.cards){box.innerHTML='<p class="empty">투자지표를 처음 모으고 있어요. 10~20분 뒤 다시 열어 주세요.</p>';return}
+  const M=GAU.mkt_label||{kr:"국내주식",us:"미국주식",coin:"가상자산"};if(!M[gMkt])gMkt="kr";
+  const sel=`<div class="perbar"><b class="pick">👆 시장 고르기</b><span class="seg2">${Object.entries(M).map(([k,l])=>`<button data-gm="${k}" aria-pressed="${gMkt===k}">${l}</button>`).join("")}</span><small>${GAU.updated?new Date(GAU.updated).toLocaleString("ko-KR",{timeZone:"Asia/Seoul",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})+" 업데이트":""}</small></div>`;
+  const s=(GAU.summary||{})[gMkt]||{pos:[],neg:[]};const cs=GAU.cards.filter(c=>c.mkt===gMkt);const lvc={"우호적":"good","경계":"bad"}[s.level]||"mid";
+  const jump=n=>{const c=cs.find(x=>x.name===n);return c?`<button class="lnk" data-gjump="${c.id}">${esc(n)}</button>`:esc(n)};
+  const sum=`<div class="wide sigbox gsum"><h3>${esc(s.label||M[gMkt])} 지표 종합 <span class="gt ${lvc}">${esc(s.level||"")}</span></h3><p class="wsay">${esc(s.text||"")}</p>
+    <div class="gsl"><div><b class="gt good">좋은 신호 ${s.pos.length}</b> ${s.pos.map(jump).join(" · ")||'<small class="sm">없음</small>'}</div><div><b class="gt bad">부담 신호 ${s.neg.length}</b> ${s.neg.map(jump).join(" · ")||'<small class="sm">없음</small>'}</div></div>
+    <p class="note">지표마다 '지금 방향'과 '구간'으로 이 시장에 좋은지·부담인지 자동으로 판단해 세었어요. 한 지표만 보지 말고 여러 지표가 같은 쪽을 가리킬 때 믿을 만해요.</p></div>`;
+  const rt=(GAU.routine||{})[gMkt]||[];
+  const rout=rt.length?`<details class="wide sigbox"><summary><b>🗓️ ${esc(M[gMkt])} 지표 확인 순서</b> <small class="sm">매일·매주·매월 무엇부터 보나</small></summary><ol class="grt">${rt.map(([a,b])=>`<li><b>${esc(a)}</b> ${esc(b)}</li>`).join("")}</ol></details>`:"";
+  const base=`<details class="wide sigbox"><summary><b>📦 기초 자료</b> <small class="sm">어디서 무엇을 모으나</small></summary><table class="dt"><thead><tr><th>지표</th><th>출처</th><th class="hide-s">발표 주기</th><th class="r">기록</th></tr></thead><tbody>${cs.map(c=>`<tr><td>${esc(c.name)}</td><td><small>${esc(c.src)}</small></td><td class="hide-s"><small>${esc(c.freq)}</small></td><td class="r"><small>${c.missing?"받는 중":`${c.n}개 · ${esc(c.since)}~${esc(c.date)}`}</small></td></tr>`).join("")}</tbody></table>
+    <p class="note">모든 자료는 무료 공개 자료예요. 과거값을 주지 않는 자료(도미넌스 등)는 이 보드가 날마다 쌓아서 변화를 계산해요. 1주·1달·3달 변화와 1년 범위 위치로 방향을 정해요.</p></details>`;
+  box.innerHTML=`<div class="wide">${sel}</div>${sum}${rout}<div class="wide ggrid">${cs.map(gCard).join("")}</div>${base}
+    <p class="insnote wide">투자 판단을 돕는 참고 정보예요. 지표는 서로 엇갈릴 때가 많아서 한 지표만으로 사고팔지 마세요.</p>`}
 /* ---------- 수출입 동향 ---------- */
 let TRD=null,trView=store.get("trview","m"),trSel=null,trSort="amt";
 async function loadTrade(){try{TRD=await getJSON("trade.json")}catch{TRD=TRD||{}}if(cat==="trade")renderTrade()}
@@ -2294,6 +2355,9 @@ document.addEventListener("click",e=>{
   const dsm=e.target.closest("[data-dsm]");if(dsm){dsMk=dsm.dataset.dsm;store.set("dsmk",dsMk);renderDiscover();return}
   const dss=e.target.closest("[data-dss]");if(dss){dsSort=dss.dataset.dss;renderDiscover();return}
   const dsi=e.target.closest("[data-dsi]");if(dsi&&!e.target.closest("a")){dsSel=dsi.dataset.dsi===dsSel?null:dsi.dataset.dsi||null;renderDiscover();if(dsSel)setTimeout(()=>{const d=document.querySelector(".dsdet");if(d)d.scrollIntoView({behavior:"smooth",block:"start"})},30);return}
+  const gm=e.target.closest("[data-gm]");if(gm){gMkt=gm.dataset.gm;store.set("gmkt",gMkt);renderGauge();if(brOn)brBtns();return}
+  const gop=e.target.closest("[data-gopen]");if(gop){const k=gop.dataset.gopen;gOpen.has(k)?gOpen.delete(k):gOpen.add(k);store.set("gopen",[...gOpen]);renderGauge();return}
+  const gj=e.target.closest("[data-gjump]");if(gj){const k=gj.dataset.gjump;gOpen.add(k);store.set("gopen",[...gOpen]);renderGauge();setTimeout(()=>{const d=document.getElementById("g-"+k);if(d)d.scrollIntoView({behavior:"smooth",block:"start"})},50);return}
   const trv=e.target.closest("[data-trv]");if(trv){trView=trv.dataset.trv;store.set("trview",trView);renderTrade();return}
   const trs=e.target.closest("[data-trs]");if(trs){trSort=trs.dataset.trs;renderTrade();return}
   const tri=e.target.closest("[data-tri]");if(tri){trSel=tri.dataset.tri&&trSel!==tri.dataset.tri?tri.dataset.tri:null;renderTrade();if(trSel)setTimeout(()=>{const d=document.querySelector(".trdet");if(d)d.scrollIntoView({behavior:"smooth",block:"start"})},50);return}
