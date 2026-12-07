@@ -479,7 +479,8 @@ def ai_dump(path):
                 "{d: 오늘 날짜, note: 한 문장} 을 넣는다(최대 12개 유지). 상태는 조건이 실제로 확인될 때만 바꾼다. by='scheduled', t=지금. "
                 "(2) candidates(이번 주 새싹 후보) 중 분야 지도와 맞고 근거가 뚜렷한 회사를 많아야 3곳 골라 새 카드(status '관찰')를 만든다. 카드는 모두 25곳을 넘기지 않는다. "
                 "(3) themes_due 가 true 면 themes(유망 분야 지도)를 다시 살펴 고치고 themes_t 를 지금으로 바꾼다. updated 도 고친다. "
-                "숫자는 data 에 있는 것만 쓰고, 모르는 것은 '확인 필요'라고 쓴다. 매수·매도 지시는 하지 않는다."),
+                "숫자는 data 에 있는 것만 쓰고, 모르는 것은 '확인 필요'라고 쓴다. "
+                "매출·영업이익·주가가 크게 바뀌었으면 now 에 '무엇이 얼마나'와 '왜'(공시·실적 발표에 적힌 사실: 어떤 제품·고객·원가·일회성 요인)를 함께 쓰고, 이유를 확인 못 하면 '이유는 확인 필요'라고 밝힌다. 매수·매도 지시는 하지 않는다."),
         "schema": {"card": CARD_SCHEMA, "theme": THEME_SCHEMA},
         "themes_due": themes_old, "themes": ai.get("themes") or [],
         "cards": carded, "candidates": fresh,

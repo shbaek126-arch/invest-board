@@ -452,8 +452,15 @@ def business_texts(rows):
     rep = next((r for r in rows if re.match(r"^\s*사업보고서", r["t"])), None)
     if not rep:
         return None, {}
-    want = r"사업의\s*개요|주요\s*제품|매출\s*및\s*수주|주요\s*계약\s*및\s*연구개발|연구개발\s*활동|임원\s*및\s*직원|직원\s*등의\s*현황|최대주주|주요\s*고객|원재료"
-    return rep, dart_text(rep["rcp"], want=want, limit=9000)
+    want = r"경영진단|분석의견|영업실적|사업의\s*개요|주요\s*제품|매출\s*및\s*수주|주요\s*계약\s*및\s*연구개발|연구개발\s*활동|임원\s*및\s*직원|직원\s*등의\s*현황|최대주주|주요\s*고객|원재료"
+    tx = dart_text(rep["rcp"], want=want, limit=16000)
+    for k, v in list(tx.items()):
+        if re.search(r"경영진단|분석의견|영업실적", k):  # 앞쪽 '예측정보 주의사항'은 건너뛰고 실적 설명부터
+            m = re.search(r"(개요|영업실적|재무상태)", v[300:])
+            tx[k] = (v[m.start() + 300:] if m else v)[:9000]
+        else:
+            tx[k] = v[:9000]
+    return rep, tx
 
 
 def split_kind(rcp):
