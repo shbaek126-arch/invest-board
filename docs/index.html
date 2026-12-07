@@ -2160,7 +2160,19 @@ function gCard(c){const g=c.guide||{};const open=gOpen.has(c.id);
       ${(g.pair||[]).length?`<p class="sm">같이 볼 지표: ${g.pair.map(esc).join(" · ")}</p>`:""}
       <p class="sm">자료: ${esc(c.src)} · 기록 ${c.n}개 (${esc(c.since)}부터)</p></div>`:""}</div>`}
 function gaugeLines(){if(!GAU||!GAU.cards)return[];const s=(GAU.summary||{})[gMkt];const L=[];if(s)L.push(`${s.label} 투자지표 종합은 ${s.level}이에요. 좋은 신호 ${s.pos.length}개, 부담 신호 ${s.neg.length}개예요.`,s.text);
-  for(const c of GAU.cards.filter(c=>c.mkt===gMkt&&!c.missing))L.push(`${c.name.replace(/\s*\(.*\)/,"")}. ${c.vtxt}. ${c.now.replace(/→/g,",")}`);L.push("참고용 정보예요.");return L}
+  for(const c of GAU.cards.filter(c=>c.mkt===gMkt&&!c.missing))L.push(gaugeSay(c));L.push("참고용 정보예요.");return L}
+/* 투자지표 한 장을 말로 풀어 쓰기 (2026-12-07): '1달 새 -3.6% → 빠르게 내리는 중' 대신 '1달 동안 3.6% 내렸고, 빠르게 내리는 중이에요' */
+function gaugeSay(c){const nm=c.name.replace(/\s*\(.*\)/,"").trim(),v=String(c.vtxt||"").trim();
+  const m=String(c.now||"").match(/^(\d+)(달|주|일) 새 ([+-−]?)([\d.,]+)([^→]*?)\s*→ ([^.]+)\.\s*1년 범위에서 (\S+)\((\d+)%\) 위치\.(?:\s*지금 구간: (.+?)\.?)?\s*$/);
+  if(!m)return `${jo(nm,"은","는")} ${v}${hasB(v.replace(/%$/,"트"))?"이에요":"예요"}. ${String(c.now||"").replace(/→/g,",")}`;
+  const [,n,u,sg,num,unit,how,pos,pp,zone]=m;const dn=sg==="-"||sg==="−";const money=/원|달러/.test(unit);
+  const amt=num+unit;const zero=+num.replace(/,/g,"")===0;
+  let s=`${jo(nm,"은","는")} ${v}${hasB(v.replace(/%$/,"트").replace(/%p$/,"트"))?"이에요":"예요"}. ${n==="1"&&u==="달"?"한 달":n+u} 동안 `;
+  s+=zero?"거의 그대로였고, ":`${amt} ${money?(dn?"줄었고":"늘었고"):(dn?"내렸고":"올랐고")}, `;
+  s+=/없음$/.test(how)?"큰 변화는 없는 편이에요.":`${how}이에요.`;
+  s+=` 1년 범위에서 보면 ${pos}, ${pp}% 자리에 있어요.`;
+  if(zone)s+=` 지금 구간은 ${zone}${hasB(zone.replace(/\)$/,"").replace(/.*\(/,"")||zone)?"이에요":"예요"}.`;
+  return s}
 function renderGauge(){const box=$("gau");if(box.hidden)return;
   if(!GAU){box.innerHTML='<p class="empty">불러오는 중이에요.</p>';return}
   if(!GAU.cards){box.innerHTML='<p class="empty">투자지표를 처음 모으고 있어요. 10~20분 뒤 다시 열어 주세요.</p>';return}
