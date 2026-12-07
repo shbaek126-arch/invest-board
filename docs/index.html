@@ -111,7 +111,7 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .tph button{border:0;background:transparent;color:var(--mute);cursor:pointer;font-size:14px;padding:2px 6px}
 .tpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px 12px}.tpg label{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;padding:3px 0}.tpg label.off{opacity:.45;cursor:default}
 .tpbox p{margin:8px 0 0;font-size:12px;color:var(--mute)}
-.news td.t{width:84px;white-space:nowrap;font-size:13px;padding-top:10px}
+.news td.t{width:104px;white-space:nowrap;font-size:13px;padding-top:10px}
 .news td.t small{display:block;color:var(--mute);font-size:12px}.news thead th small{display:block;font-weight:400;font-size:11px;opacity:.7}
 .news td.c{width:84px;padding-top:10px}
 .tag{display:inline-block;font-size:12px;font-weight:500;padding:1px 7px;border:1px solid var(--c);color:var(--c);white-space:nowrap}
@@ -501,7 +501,7 @@ details.mustread[open]>summary{border-bottom:1px solid color-mix(in srgb,var(--g
  .mast{flex-wrap:wrap!important;row-gap:6px;column-gap:8px}
  .mast h1{flex:0 1 auto;min-width:0;order:1}.mast h1 .brand{overflow:hidden;text-overflow:ellipsis}
  .mast .qbtn{order:2;margin-left:auto;flex:0 0 auto}.mast .rf{order:3;flex:0 0 auto}
- .mast .stat{order:4;flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+ .mast .stat{order:4;flex:1 1 0;min-width:0;overflow:hidden;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3;font-size:11px}
  .mast .acct{order:5;flex:0 0 auto;font-size:12px}.mast .acct a{margin-left:6px}
  .mast.qopen .search{order:6;flex:1 1 100%}
 }
@@ -785,8 +785,12 @@ function watchHits(it){const s=it.title+" "+(it.summary||"");return watchRx.filt
 const mkt=it=>LEGACY[it.market]||it.market;
 const KSTF=new Intl.DateTimeFormat("ko-KR",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false});
 const kstParts=d=>Object.fromEntries(KSTF.formatToParts(d).map(p=>[p.type,p.value]));
-const kstDate=d=>{const p=kstParts(d);return `${p.year}.${p.month}.${p.day}`},kstTime=d=>{const p=kstParts(d);return `${p.hour==="24"?"00":p.hour}:${p.minute}`};
-const hhmm=d=>d.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",hour12:false});
+const kstDate=d=>{const p=kstParts(d);return `${p.year}년 ${+p.month}월 ${+p.day}일`},kstTime=d=>{const p=kstParts(d);return `${p.hour==="24"?"00":p.hour}:${p.minute}`};
+/* 시각은 어디서나 '2026년 12월 7일 22:25'(한국 시간)처럼 년·월·일·시·분으로 보여요 (2026-12-07 요청) */
+const ymdhm=x=>{if(!x)return"";const d=x instanceof Date?x:new Date(x);return isNaN(d)?String(x):kstDate(d)+" "+kstTime(d)};
+const hhmm=ymdhm;
+const ymdOnly=x=>{if(!x)return"";const d=new Date(/^\d{4}-\d{2}-\d{2}$/.test(x)?x+"T12:00:00+09:00":x);return isNaN(d)?String(x):kstDate(d)};
+const dtW=(date,time)=>date?(time?ymdhm(`${date}T${time}:00+09:00`):ymdOnly(date)):"";
 function hl(s,q){s=esc(s);return q?s.replace(new RegExp(reEsc(esc(q)),"gi"),m=>`<mark>${m}</mark>`):s}
 function topicRow(){if(ANA.includes(cat))return"";
   const q=$("q").value.trim().toLowerCase();const base=catItems().map(it=>it.title+" "+(it.summary||"")).filter((t,i,a)=>!q||(t+" ").toLowerCase().includes(q));const n=k=>{const r=topicRx(k);let c=0;for(const t of base)if(r.test(t))c++;return c};
@@ -906,7 +910,7 @@ async function tickIdx(){
 let SRC=[];
 function failPop(keep){let el=$("failpop");if(!el){el=document.createElement("div");el.id="failpop";el.className="failpop";el.hidden=true;document.body.appendChild(el)}
   if(!keep&&!el.hidden){el.hidden=true;return}
-  const t=x=>x?new Date(x).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}):"기록 없음";
+  const t=x=>x?ymdhm(x):"기록 없음";
   const bad=SRC.filter(x=>!x.ok).sort((a,b)=>(b.fails||0)-(a.fails||0));
   el.innerHTML=`<div class="fph"><b>수집 상태</b> <small>전체 ${SRC.length}곳 · 정상 ${SRC.length-bad.length}곳</small><button type="button" data-failclose>✕</button></div>
    ${bad.length?`<table><thead><tr><th>언론사·채널</th><th>연속 실패</th><th>마지막 성공</th></tr></thead><tbody>${bad.map(x=>`<tr class="${(x.fails||0)>=3?"long":""}"><td>${esc(x.source)}<small>${esc(failWhy(x.error))}${x.retryAt&&new Date(x.retryAt)>new Date()?` · ${t(x.retryAt)}쯤 다시 받아요`:""}</small></td><td>${x.fails||1}번</td><td>${t(x.okAt)}</td></tr>`).join("")}</tbody></table>
@@ -1062,7 +1066,7 @@ function renderIndustry(){
     const det=open?`<tr class="det"><td colspan="6"><ul>${x.headlines.map(h=>`<li><a href="${linkOf(h.url)}" target="_blank" rel="noopener">${esc(h.title)}</a><small>${esc(h.source)} · ${hhmm(new Date(h.time))}</small></li>`).join("")||"<li>최근 기사가 없어요</li>"}</ul>${x.insts.length?`<p class="legend" style="margin:6px 0 0">이 분야를 다룬 금융기관 기사: ${x.insts.map(esc).join(", ")}</p>`:""}</td></tr>`:"";
     return `<tr class="sr${open?" open":""}" data-sec="${esc(x.name)}"><td class="nm">${esc(x.name)}</td><td class="r mono">${x.n24}건<small class="legend" style="display:block">전체의 ${x.share}%</small></td><td class="hide-s">${sp}</td><td><span class="trend ${tc}">${tl}</span></td><td class="who hide-s">언론사 ${x.press}곳 · 텔레그램 ${x.tele}곳</td><td class="r mono who hide-s">${x.inst?x.inst+"건":"-"}</td></tr>`+det}).join("");
   const insts=d.inst.map(i=>`<button data-inst="${esc(i.name)}" aria-pressed="${pickInst===i.name}">${esc(i.name)} ${i.count}<small>${i.sectors.map(esc).join(" · ")||"분야 미분류"}</small></button>`).join("");
-  const heads=d.inst_heads.filter(h=>!pickInst||h.inst===pickInst).slice(0,20).map(h=>`<li><span class="itag">${esc(h.inst)}</span><a href="${linkOf(h.url)}" target="_blank" rel="noopener">${esc(h.title)}</a>${h.sectors.map(x=>`<span class="stag">${esc(x)}</span>`).join("")}<small>${new Date(h.time).getMonth()+1}/${new Date(h.time).getDate()}</small></li>`).join("");
+  const heads=d.inst_heads.filter(h=>!pickInst||h.inst===pickInst).slice(0,20).map(h=>`<li><span class="itag">${esc(h.inst)}</span><a href="${linkOf(h.url)}" target="_blank" rel="noopener">${esc(h.title)}</a>${h.sectors.map(x=>`<span class="stag">${esc(x)}</span>`).join("")}<small>${ymdhm(h.time)}</small></li>`).join("");
   box.innerHTML=perBar("ind",PERS_N,"오늘 = 최근 24시간 · 기간을 누르면 누적 순위")+`<div><h3>산업 분야별 언급 흐름</h3><p>뉴스에서 각 분야가 차지하는 비중이 평소보다 늘었는지 보여줘요. 줄을 누르면 관련 기사가 펼쳐져요. 막대는 하루별 비중이고 기록은 날마다 쌓여요.</p>
     <table class="secs"><thead><tr><th>분야</th><th class="r">최근 24시간</th><th class="hide-s">날짜별 비중</th><th>평소 대비</th><th class="hide-s">다룬 곳</th><th class="r hide-s">기관 기사(7일)</th></tr></thead><tbody>${rows}</tbody></table></div>
     <div><h3>세계 금융기관·큰손 투자 동향</h3><p>블랙록·버크셔 해서웨이·스탠다드차타드 등 기관의 투자·지분·전망 기사와 13F(미국 분기 보유종목 공시) 기사를 최근 7일간 모았어요. 기관을 누르면 그 기관 기사만 보여요.</p>
@@ -1086,7 +1090,7 @@ function renderAdvisor(){const box=$("adv");
   const ns=ADV.notes||[];if(!ns.length){box.innerHTML='<p class="note">아직 보이토스 브리핑가 없어요. 매일 장 마감 뒤에 써 둘게요.</p>';return}
   const n=ns[advIdx]||ns[0];const ul=a=>a&&a.length?`<ul class="brl">${a.map(x=>typeof x==="string"?`<li>${esc(x)}</li>`:`<li><b>${esc(x.name||x.title||"")}</b> ${esc(x.why||"")}${x.check?`<br><small>확인 방법: ${esc(x.check)}</small>`:""}${brBasis(x)}</li>`).join("")}</ul>`:'<p class="note">없음</p>';
   const tally={};for(const x of ns)for(const f of x.followup||[])tally[f.verdict]=(tally[f.verdict]||0)+1;const tk=Object.keys(tally);
-  box.innerHTML=`<div class="brcard advc"><p class="advorig">그리스어로 보이토스(Boethos)는 '돕는 자'라는 뜻</p><div class="brhd"><b class="advt">🧑‍💼 보이토스 비서 브리핑</b><span class="brmood ${MOOD[n.mood]||""}">${esc(n.mood||"")}</span><small>${esc(n.date||"")} ${esc((n.written||"").slice(11,16))} 작성</small>
+  box.innerHTML=`<div class="brcard advc"><p class="advorig">그리스어로 보이토스(Boethos)는 '돕는 자'라는 뜻</p><div class="brhd"><b class="advt">🧑‍💼 보이토스 비서 브리핑</b><span class="brmood ${MOOD[n.mood]||""}">${esc(n.mood||"")}</span><small>${esc(n.written?ymdhm(n.written):ymdOnly(n.date))} 작성</small>
       <span class="advnav">${advIdx<ns.length-1?`<button data-advi="${advIdx+1}">◂ 이전 노트</button>`:""}${advIdx>0?`<button data-advi="${advIdx-1}">다음 노트 ▸</button>`:""}</span></div>
     <h3 class="brti">${esc(n.headline||"")}</h3><p class="brsum">${sents(n.summary)}</p>
     <div class="brgrid"><div><h4>📌 이번에 지켜볼 것</h4>${ul(n.focus)}</div><div><h4>✅ 해 볼 일</h4>${ul(n.todo)}</div>
@@ -1094,7 +1098,7 @@ function renderAdvisor(){const box=$("adv");
     <h4 class="advh">🔁 지난 조언 점검</h4>${n.followup&&n.followup.length?`<table class="advf"><tr><th>지난번에 말한 것</th><th>지금 보니</th><th>판정</th></tr>${n.followup.map(f=>`<tr><td>${esc(f.was||"")}</td><td>${esc(f.now||"")}</td><td><span class="brmood ${VERD[f.verdict]||""}">${esc(f.verdict||"")}</span></td></tr>`).join("")}</table>`:'<p class="note">첫 노트라 점검할 지난 조언이 아직 없어요. 다음 노트부터 지난번 말이 맞았는지 스스로 채점해요.</p>'}
     ${tk.length?`<p class="advscore">보이토스 성적표 (지금까지): ${tk.map(k=>`${esc(k)} ${tally[k]}`).join(" · ")}</p>`:""}
     ${n.fact_check||n.gaps||n.checked?brFacts({fact_check:n.fact_check,gaps:n.gaps,checked:n.checked,calc:n.calc,confidence:n.confidence,sources:n.sources}):""}
-    <details class="brhist"${ns.length>1?"":" hidden"}><summary>지난 노트 ${ns.length-1}개</summary><ul>${ns.map((x,i)=>i===advIdx?"":`<li><button class="advlink" data-advi="${i}"><small>${esc(x.date||"")}</small> <b>${esc(x.headline||"")}</b></button></li>`).join("")}</ul></details>
+    <details class="brhist"${ns.length>1?"":" hidden"}><summary>지난 노트 ${ns.length-1}개</summary><ul>${ns.map((x,i)=>i===advIdx?"":`<li><button class="advlink" data-advi="${i}"><small>${esc(x.written?ymdhm(x.written):ymdOnly(x.date))}</small> <b>${esc(x.headline||"")}</b></button></li>`).join("")}</ul></details>
     <p class="note">${esc(ADV.disclaimer||"인베스트 보드에 쌓인 지표·뉴스·증권사 리포트를 읽고 보이토스가 정리한 의견이에요.")}</p></div>${hgHtml()}`}
 
 
@@ -1234,7 +1238,7 @@ function renderBrief(){const box=$("brief");if(box.hidden)return;
   const li=(a,cls)=>a&&a.length?`<ul class="brl ${cls||""}">${a.map(x=>typeof x==="string"?`<li>${esc(x)}</li>`:`<li><b>${esc(x.name)}</b> ${esc(x.why)}${brBasis(x)}</li>`).join("")}</ul>`:'<p class="note">없음</p>';
   const hist=BRH?Object.keys(BRH.days).sort().reverse().filter(d=>BRH.days[d][cat]&&d!==b.date).slice(0,7):[];
   box.innerHTML=`<div class="brhd"><button class="brtog" data-brtog>${open?"▾":"▸"} 🧭 흐름 브리핑</button><span class="brmood ${MOOD[b.mood]||""}">${esc(b.mood||"")}</span>
-    <small>${esc(b.date||"")} ${esc(b.time||"")} · ${b.ai?"AI 분석":"수치 요약"}</small></div>
+    <small>${esc(dtW(b.date,b.time))} · ${b.ai?"AI 분석":"수치 요약"}</small></div>
     <h3 class="brti">${esc(b.title||"")}</h3>
     ${open?`<p class="brsum">${sents(cat==="insight"&&!(b.markets)?brSplit(b.summary).all:b.summary)}</p>
     ${ps.length?`<div class="brper"><b class="pick">👆 기간 선택</b>${ps.map(x=>`<button data-brper="${esc(x)}" aria-pressed="${x===sel}">${esc(x)}</button>`).join("")}</div><p class="brpt">${sents(pt?pt.text:"")}</p>`:""}
@@ -1287,7 +1291,7 @@ const nbOf=()=>{if(ANA.includes(cat)||!NB)return null;
   return (NB.cats||{})[cat]};
 function catItems(){return items.filter(it=>cat==="watch"?watchHits(it).length>0:cat==="breaking"?it.breaking:cat==="all"?INVEST.includes(mkt(it)):cat==="gen"?!INVEST.includes(mkt(it)):cat==="every"||mkt(it)===cat)}
 async function briefText(){if(cat==="advisor"){if(!nowOk())await loadNow();if(nowOk())return nowText()}const nb=nbOf();if(nb)return newsText(nb);const b=cat==="advisor"?advB():ANA.includes(cat)&&BRF&&(BRF.tabs||{})[cat];const lines=speakLines();const sp=ttsSpans(lines);
-  const title=b?b.title:ANA.includes(cat)?"브리핑":"뉴스 브리핑";const sub=b?`${b.date||""} ${b.time||""} · ${b.ai?"AI 분석":"수치 요약"}`:ANA.includes(cat)?"지금 화면 수치로 만든 브리핑":"지금 목록의 최신 기사 제목";
+  const title=b?b.title:ANA.includes(cat)?"브리핑":"뉴스 브리핑";const sub=b?`${dtW(b.date,b.time)} · ${b.ai?"AI 분석":"수치 요약"}`:ANA.includes(cat)?"지금 화면 수치로 만든 브리핑":"지금 목록의 최신 기사 제목";
   let m=$("brmodal");if(!m){m=document.createElement("div");m.id="brmodal";m.className="brmodal";document.body.appendChild(m)}
   m.innerHTML=`<div class="brbox" role="dialog" aria-modal="true" aria-label="브리핑 내용"><div class="brmh"><div><small>🧭 ${esc({advisor:"보이토스 브리핑",insight:"보이토스 인사이트",industry:"산업 흐름",money:"기관·수급",theme:"국내 테마",xrp:"XRP 추적",trade:"수출입 동향"}[cat]||"")} 브리핑 · ${esc(sub)}</small><h3>${esc(title)}</h3></div><button class="brx" data-brclose type="button" aria-label="닫기">✕</button></div>
     <div class="brmb">${sp.reduce((g,l,i)=>(i%3?g[g.length-1].push(l):g.push([l]),g),[]).map(g=>`<p>${g.join(" ")}</p>`).join("")}</div>
@@ -1646,7 +1650,7 @@ function renderXrp(){
     return `<table class="dt"><thead><tr><th>${label}</th><th class="r">${P} 기사</th><th class="r hide-s">앞 ${P}</th><th>주요 사건</th></tr></thead><tbody>${ks.map(k=>{const sub=cur.filter(x=>(x[f]||[]).includes(k));const e=cnt(sub,"e");const ch=cp[k]?c[k]/cp[k]:null;
       return `<tr class="xr${xsel===f+":"+k?" on":""}" data-xsel="${f}:${esc(k)}"><td class="nm"><b>${esc(k)}</b></td><td class="r mono">${c[k]}${ch!=null?` <small class="${ch>=1.3?"up":ch<=0.77?"down":""}">${ch>=1?"+":""}${Math.round((ch-1)*100)}%</small>`:cp[k]===undefined&&prev.length?' <small class="new">새로</small>':""}</td><td class="r mono hide-s">${cp[k]||0}</td><td>${Object.entries(e).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([t,v])=>`<span class="stag">${esc(t)} ${v}</span>`).join("")}</td></tr>`}).join("")||'<tr><td colspan="4" class="legend">이 기간 기사가 아직 없어요</td></tr>'}</tbody></table>`};
   const [sf,sk]=(xsel||":").split(":");const list=(sf==="t"?curAll:cur).filter(x=>!xsel||(x[sf]||[]).includes(sk)).slice(0,30);
-  const arts=list.map(x=>`<li><a href="${esc(/^https?:/.test(x.url)?x.url:"#")}" target="_blank" rel="noopener">${esc(x.title)}</a><small>${esc(x.source)} · ${new Date(x.time).toLocaleDateString("ko-KR",{month:"numeric",day:"numeric"})}</small><div>${[...x.c,...x.i,...x.e].slice(0,6).map(t=>`<span class="stag">${esc(t)}</span>`).join("")}${(x.t||[]).map(t=>`<span class="stag tt">${esc(t)}</span>`).join("")}</div></li>`).join("");
+  const arts=list.map(x=>`<li><a href="${esc(/^https?:/.test(x.url)?x.url:"#")}" target="_blank" rel="noopener">${esc(x.title)}</a><small>${esc(x.source)} · ${ymdhm(x.time)}</small><div>${[...x.c,...x.i,...x.e].slice(0,6).map(t=>`<span class="stag">${esc(t)}</span>`).join("")}${(x.t||[]).map(t=>`<span class="stag tt">${esc(t)}</span>`).join("")}</div></li>`).join("");
   const evRow=["도입·제휴","시범·테스트","인가·규제","ETF·상품","매집·매수","매도·물량"].map(k=>{const v=ev[k]||0,p=evp[k]||0;return `<div><span>${k}</span><b class="mono">${v}건</b><small class="${prev.length?(v>p?"up":v<p?"down":""):""}">${prev.length?`앞 ${P} ${p}건`:"비교 기록 쌓는 중"}</small></div>`}).join("");
   let etfHtml="";
   if(ET.length){const cum=[];let a=0;for(const r of etC)cum.push(a+=(r[4]||0));
@@ -1673,7 +1677,7 @@ function renderXrp(){
     etZ?`현물 ETF는 XRP ${xN(etZ[1])}개를 보유하고 있고, ${P} 동안 ${etUsd>=0?"순유입":"순유출"} ${xN(Math.abs(etUsd||0))}달러${Math.abs(etStreak)>=2?`, 최근 ${Math.abs(etStreak)}일 연속 ${etStreak>0?"유입":"유출"}`:""}.`:"",
     `기사로는 도입·제휴 ${ev["도입·제휴"]||0}건, 인가·규제 ${ev["인가·규제"]||0}건, ETF·상품 ${ev["ETF·상품"]||0}건이 나왔어요.`,
     (()=>{const c=cnt(cur,"c");const k=Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,3);return k.length?`나라별로는 ${k.map(x=>x+" "+c[x]+"건").join(", ")} 순으로 많았어요.`:""})()].filter(Boolean);
-  box.innerHTML=`<div class="tq"><h3 style="margin:0">💠 XRP 추적</h3><small style="color:var(--mute)">${new Date(xrp.updated).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false})} 갱신 · 3시간마다</small></div>
+  box.innerHTML=`<div class="tq"><h3 style="margin:0">💠 XRP 추적</h3><small style="color:var(--mute)">${ymdhm(xrp.updated)} 갱신 · 3시간마다</small></div>
     ${wtXrp()}${perBar("xrp",PERS_X,`${from.slice(2)} ~ 오늘`)}${sigHtml}${kp}${etfHtml}
     <div><h3>거래소 보유량 흐름 <small class="sm">온체인 · 이름이 공개된 거래소 지갑 중 큰 지갑 기준, 기간 처음 대비 늘고 준 양</small></h3>
       <p>선이 내려가면 거래소에서 XRP가 빠져나가는 중(장기 보유·매집 쪽), 올라가면 거래소로 들어오는 중(매도 대기 쪽)이에요.</p>${exChart}
@@ -1732,7 +1736,7 @@ function renderThemes(){
   const box=$("thm");$("cnt").textContent="";
   if(!box.querySelector("#tbody"))box.innerHTML=`<div class="tq"><h3 style="margin:0">국내주식 테마</h3><input id="tqi" type="search" placeholder="테마나 종목 이름으로 찾기 (예: HBM, 한화에어로스페이스)" autocomplete="off"><small id="tupd" style="color:var(--mute)"></small></div><div id="tbody" style="display:flex;flex-direction:column;gap:14px"></div>`;
   const b=$("tbody");if(!themes){b.innerHTML='<p class="empty">테마를 불러오는 중이에요.</p>';return}
-  const u=new Date(themes.updated);$("tupd").textContent=`${u.toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false})} 기준 · ${themes.open?"장중 10분마다 갱신":"장 마감 후 마지막 시세"}`;
+  const u=new Date(themes.updated);$("tupd").textContent=`${ymdhm(u)} 기준 · ${themes.open?"장중 10분마다 갱신":"장 마감 후 마지막 시세"}`;
   const G=themes.groups,q=tqv.trim().toLowerCase();
   if(q){b.innerHTML=themeSearch(q);return}
   const P=perGet("theme"),pi=perf?perf.periods.indexOf(P):-1,useP=P!=="d"&&pi>=0;
@@ -1890,7 +1894,7 @@ function wtNewsList(it,n){const N=(it.news||[]).filter(x=>wtNews==="all"||(wtNew
   const bar=(b)=>{const t=Math.max(1,b[2]);return `<div class="udbar" style="height:7px"><b style="width:${b[0]/t*100}%"></b><s style="width:${b[1]/t*100}%"></s></div>`};
   return `<div class="two"><div><small class="sm">최근 7일 · 기사 ${b7[2]}건 · <span class="up">호재 ${b7[0]}</span> · <span class="down">악재 ${b7[1]}</span></small>${bar(b7)}</div><div><small class="sm">최근 30일 · 기사 ${b30[2]}건 · <span class="up">호재 ${b30[0]}</span> · <span class="down">악재 ${b30[1]}</span></small>${bar(b30)}</div></div>
     <div class="wctl" style="margin-top:6px"><span class="seg2">${[["all","전체"],["g","호재만"],["b","악재만"]].map(([k,l])=>`<button data-wtn="${k}" aria-pressed="${wtNews===k}">${l}</button>`).join("")}</span><small class="sm" style="margin-left:8px">같은 소식은 한 건으로 묶고, 종목 이름이 제목에 없는 '간접' 기사는 호재·악재 개수에서 빼요. 금색 '보이토스' 설명은 매일 저녁 보이토스가 주요 기사를 읽고 쓴 거예요. 나머지는 제목 낱말로 나눈 거라 틀릴 수 있어요.</small></div>
-    <ul class="wnews">${N.map(x=>`<li${x.subj===0?' class="ind"':""}><i class="${wSent(x)>0?"up":wSent(x)<0?"down":""}" ${x.subj===0?'title="제목에 이 종목 이름이 없는 간접 기사예요. 호재·악재 개수에는 넣지 않아요."':""}>${x.subj===0&&!NWT.get(x.t)?"간접":wSent(x)>0?"호재":wSent(x)<0?"악재":"중립"}</i><div><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a><small>${esc(x.s)} · ${tAgo(x.time)}</small>${wtWhy(x)}${x.reln?`<details class="wrel"><summary>같은 소식 다른 기사 ${x.reln}건</summary><ul>${(x.rel||[]).map(r=>`<li><a href="${esc(r.u)}" target="_blank" rel="noopener">${esc(r.t)}</a> <small>${esc(r.s)}</small></li>`).join("")}${x.reln>(x.rel||[]).length?`<li><small>외 ${x.reln-(x.rel||[]).length}건</small></li>`:""}</ul></details>`:""}</div></li>`).join("")||'<li class="note">해당하는 기사가 없어요.</li>'}</ul>`}
+    <ul class="wnews">${N.map(x=>`<li${x.subj===0?' class="ind"':""}><i class="${wSent(x)>0?"up":wSent(x)<0?"down":""}" ${x.subj===0?'title="제목에 이 종목 이름이 없는 간접 기사예요. 호재·악재 개수에는 넣지 않아요."':""}>${x.subj===0&&!NWT.get(x.t)?"간접":wSent(x)>0?"호재":wSent(x)<0?"악재":"중립"}</i><div><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a><small title="${tAgo(x.time)}">${esc(x.s)} · ${ymdhm(x.time)}</small>${wtWhy(x)}${x.reln?`<details class="wrel"><summary>같은 소식 다른 기사 ${x.reln}건</summary><ul>${(x.rel||[]).map(r=>`<li><a href="${esc(r.u)}" target="_blank" rel="noopener">${esc(r.t)}</a> <small>${esc(r.s)}</small></li>`).join("")}${x.reln>(x.rel||[]).length?`<li><small>외 ${x.reln-(x.rel||[]).length}건</small></li>`:""}</ul></details>`:""}</div></li>`).join("")||'<li class="note">해당하는 기사가 없어요.</li>'}</ul>`}
 function wtDisc(it){const X=(it.disc||[]).slice(0,15);if(!X.length)return"";
   return `<div class="wide"><h3>${it.type==="us"?"SEC 공시":"공시 (DART)"} <small class="sm">빨강 = 좋은 쪽 · 파랑 = 주의 · 회색 = 참고</small></h3><ul class="wnews">${X.map(x=>`<li><i class="${x.lv>0?"up":x.lv<0?"down":""}">${x.lv>0?"좋음":x.lv<0?"주의":x.key?"중요":"참고"}</i><div><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a><small>${esc(x.d)}${x.who&&x.who!==it.name&&x.who!=="SEC"?" · "+esc(x.who):""}</small></div></li>`).join("")}</ul></div>`}
 function wtFlows(it){const F=it.flows||[];if(!F.length)return"";const sum=(k,n)=>F.slice(-n).reduce((a,x)=>a+(x[k]||0),0);
@@ -1963,7 +1967,7 @@ function renderTrack(){const box=$("trk");$("cnt").textContent="";
   const LL=trkList();const cur=LL.current.map(wtFind).filter(Boolean),past=LL.past.map(wtFind).filter(Boolean);
   if(!wtSel||!WT.items.find(x=>x.id===wtSel)||!LL.current.concat(LL.past).find(c=>c.id===wtSel))wtSel=(cur[0]||{}).id;const it=WT.items.find(x=>x.id===wtSel);
   const alerts=cur.flatMap(x=>(x.signals||[]).filter(s=>s[0]).map(s=>[x,s]));
-  let h=`<div class="tq wide"><h3 style="margin:0">🔭 종목 감시</h3><small class="sm">${new Date(WT.updated).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false})} 갱신 · 1시간마다</small></div>
+  let h=`<div class="tq wide"><h3 style="margin:0">🔭 종목 감시</h3><small class="sm">${ymdhm(WT.updated)} 갱신 · 1시간마다</small></div>
     ${wtBar(LL)}<div class="wide"><div class="wgrid">${LL.current.map(c=>wtWrap(c)).join("")}</div></div>
     ${alerts.length?`<details class="wide sigbox"${store.get("sigopen",false)?" open":""}><summary><b>지금 걸린 신호 모아 보기</b> <span class="up">좋음 ${alerts.filter(a=>a[1][0]>0).length}</span> · <span class="down">주의 ${alerts.filter(a=>a[1][0]<0).length}</span> <small class="sm">눌러서 펼치기</small></summary><ul class="wsig">${alerts.slice(0,12).map(([x,[lv,t]])=>`<li class="${lv>0?"g":"b"}"><i>${lv>0?"좋음":"주의"}</i><span><b data-wt="${esc(x.id)}" class="wlink">${esc(x.name)}</b> ${esc(t)}</span></li>`).join("")}</ul></details>`:""}`;
   if(it){if(it.type==="coin")h+=`<p class="note wide">XRP는 💠 XRP 추적 탭에서 ETF·거래소 지갑·도입 소식까지 더 자세히 볼 수 있어요. <button class="lnk" data-c="xrp">XRP 추적 열기</button></p>`;
@@ -2051,7 +2055,7 @@ function renderDiscover(){const box=$("dsc");if(box.hidden)return;
   if(!DSC){box.innerHTML='<p class="empty">불러오는 중이에요.</p>';return}
   if(!DSC.funnel){box.innerHTML='<div class="wide"><h3>🔎 새 종목 발굴</h3><p class="empty">첫 스크리닝을 돌리는 중이에요. 한국·미국 상장사 전체를 살펴서 30분쯤 걸려요. 끝나면 여기에 나와요.</p></div>';return}
   const P=DSC.passed||[],N=DSC.near||[];const cnt=(L,mk)=>L.filter(c=>mk==="all"||c.mk===mk).length;
-  const top=`<div class="wide"><h3>🔎 새 종목 발굴 <small class="sm">종목 발굴 마스터 스펙 v${esc(DSC.version||"")} · ${new Date(DSC.updated).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})} 기준</small></h3>
+  const top=`<div class="wide"><h3>🔎 새 종목 발굴 <small class="sm">종목 발굴 마스터 스펙 v${esc(DSC.version||"")} · ${ymdhm(DSC.updated)} 기준</small></h3>
     <p class="note">한국(코스피·코스닥)과 미국(뉴욕증권거래소·나스닥) 상장사 전체에서 지뢰 제거 → 재무 질 → 시장별 숫자 → 수급·밸류에이션 조건을 모두 통과한 회사예요. 통과한 회사에는 사업보고서를 읽은 정성 평가와 인사이트를 붙여요. 매주 일요일 아침에 다시 찾아요.</p>
     ${(DSC.rules||[]).length?mustRead("📋 조건 한눈에 보기","🤔 수천 개 상장사 중에 왜 이 회사들만 남았을까요? 통과 조건을 쉬운 말로 정리했어요.",`${DSC.rules.map(g=>`<h4 class="dsg">${esc(g.g)}</h4><ul>${g.t.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`).join("")}<p class="note">조건을 더하거나 숫자를 바꾸고 싶으시면 보이토스에게 말로 알려 주세요. 다음 일요일 실행부터 적용돼요. 신생·적자 회사는 이 조건에 안 맞아서 🌱 투자검토 탭에서 따로 찾아요.</p>`,"ds"):""}
     <div class="perbar"><span class="seg2">${[["pass",`통과 ${cnt(P,dsMk)}곳`],["near",`아깝게 빠진 곳 ${cnt(N,dsMk)}곳`],["funnel","단계별 통과 수"]].map(([k,l])=>`<button data-dsv="${k}" aria-pressed="${dsView===k}">${l}</button>`).join("")}</span>
@@ -2106,7 +2110,7 @@ function renderReview(){const box=$("rvw");if(box.hidden)return;
   const rulesBox=mustRead("📋 새싹 후보를 찾는 기준","🤔 적자여도, 상장한 지 얼마 안 됐어도 왜 후보가 됐을까요? 고르는 기준을 쉬운 말로 정리했어요.",`${R.length?`<ul class="rvrules">${R.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:'<p class="note">첫 실행 뒤에 여기 나와요.</p>'}
       ${["kr","us"].filter(m=>F[m]).map(m=>`<h4 class="dsg">${m==="kr"?"국내주식":"미국주식"} 단계별 남은 수</h4><table class="dt"><tbody>${F[m].map(([l,n])=>`<tr><td>${esc(l)}</td><td class="r mono">${n.toLocaleString()}곳</td></tr>`).join("")}</tbody></table>`).join("")}
       <p class="note">숫자는 저장소의 collector/screen_spec.yaml 맨 아래 review 칸에서 바꿀 수 있어요. 바꾸고 싶으시면 보이토스에게 말로 알려 주셔도 돼요.</p>`,"rv");
-  const top=`<div class="wide"><h3>🌱 투자검토 <small class="sm">새 분야·신생 회사를 미리 찾아 보이토스와 함께 지켜봐요${RVW&&RVW.updated?" · 새싹 후보 "+new Date(RVW.updated).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})+" 기준":""}</small></h3>
+  const top=`<div class="wide"><h3>🌱 투자검토 <small class="sm">새 분야·신생 회사를 미리 찾아 보이토스와 함께 지켜봐요${RVW&&RVW.updated?" · 새싹 후보 "+ymdhm(RVW.updated)+" 기준":""}</small></h3>
     <p class="note">🔎 종목 발굴은 '이미 검증된 우량 회사'를 찾고, 여기는 '아직 작지만 가능성 있는 회사'를 찾아요. 그래서 적자여도, 상장한 지 얼마 안 됐어도 후보가 될 수 있어요. 대신 위험이 크니 회사마다 <b>투자를 검토할 조건</b>과 <b>포기할 조건</b>을 정해 두고, 보이토스가 매주 공시와 숫자를 보고 확인해요.</p>
     ${rulesBox}
     <div class="perbar"><span class="seg2">${[["cards",`👀 관찰 카드 ${nC}곳`],["map",`🗺 유망 분야 ${T.length}개`],["sprout",`🌱 새싹 후보 ${I.length}곳`]].map(([k,l])=>`<button data-rvv="${k}" aria-pressed="${rvView===k}">${l}</button>`).join("")}</span>
@@ -2161,7 +2165,7 @@ function renderGauge(){const box=$("gau");if(box.hidden)return;
   if(!GAU){box.innerHTML='<p class="empty">불러오는 중이에요.</p>';return}
   if(!GAU.cards){box.innerHTML='<p class="empty">투자지표를 처음 모으고 있어요. 10~20분 뒤 다시 열어 주세요.</p>';return}
   const M=GAU.mkt_label||{kr:"국내주식",us:"미국주식",coin:"가상자산"};if(!M[gMkt])gMkt="kr";
-  const sel=`<div class="perbar"><b class="pick">👆 시장 고르기</b><span class="seg2">${Object.entries(M).map(([k,l])=>`<button data-gm="${k}" aria-pressed="${gMkt===k}">${l}</button>`).join("")}</span><small>${GAU.updated?new Date(GAU.updated).toLocaleString("ko-KR",{timeZone:"Asia/Seoul",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})+" 업데이트":""}</small></div>`;
+  const sel=`<div class="perbar"><b class="pick">👆 시장 고르기</b><span class="seg2">${Object.entries(M).map(([k,l])=>`<button data-gm="${k}" aria-pressed="${gMkt===k}">${l}</button>`).join("")}</span><small>${GAU.updated?ymdhm(GAU.updated)+" 업데이트":""}</small></div>`;
   const s=(GAU.summary||{})[gMkt]||{pos:[],neg:[]};const cs=GAU.cards.filter(c=>c.mkt===gMkt);const lvc={"우호적":"good","경계":"bad"}[s.level]||"mid";
   const jump=n=>{const c=cs.find(x=>x.name===n);return c?`<button class="lnk" data-gjump="${c.id}">${esc(n)}</button>`:esc(n)};
   const sum=`<div class="wide sigbox gsum"><h3>${esc(s.label||M[gMkt])} 지표 종합 <span class="gt ${lvc}">${esc(s.level||"")}</span></h3><p class="wsay">${esc(s.text||"")}</p>
@@ -2189,7 +2193,7 @@ function cyPrev(days,all){const N=(CRY&&CRY.news)||[];const f=new Date(Date.now(
 function cyCnt(arr,f){const c={};for(const x of arr)for(const t of x[f]||[])c[t]=(c[t]||0)+1;return c}
 function cyChg(a,b){if(!b)return"";const r=a/b;return `<small class="${r>=1.3?"up":r<=0.77?"down":""}">${r>=1?"+":""}${Math.round((r-1)*100)}%</small>`}
 function cyArts(L,n=40){if(!L.length)return'<p class="note">이 기간에 해당하는 기사가 아직 없어요.</p>';
-  return `<ul class="xart cyart">${L.slice(0,n).map(x=>`<li><a href="${esc(/^https?:/.test(x.url)?x.url:"#")}" target="_blank" rel="noopener">${esc(x.title)}</a><small>${esc(x.source)} · ${new Date(x.time).toLocaleString("ko-KR",{timeZone:"Asia/Seoul",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})}</small><div>${(x.coin||[]).map(c=>`<span class="stag cyct2">${esc((CY_CORE.find(z=>z[0]===c)||[c,c])[1])}</span>`).join("")}${x.k.filter(k=>k!=="운영사 동향").map(k=>`<span class="stag">${esc(k)}</span>`).join("")}${(x.nat||[]).map(t=>`<span class="stag tt">${esc(t)}</span>`).join("")}${(x.law||[]).map(t=>`<span class="stag tt">${esc(t)}</span>`).join("")}${(x.ops||[]).map(t=>`<span class="stag">${esc(t)}</span>`).join("")}</div></li>`).join("")}</ul>${L.length>n?`<p class="note">${L.length}건 중 최근 ${n}건</p>`:""}`}
+  return `<ul class="xart cyart">${L.slice(0,n).map(x=>`<li><a href="${esc(/^https?:/.test(x.url)?x.url:"#")}" target="_blank" rel="noopener">${esc(x.title)}</a><small>${esc(x.source)} · ${ymdhm(x.time)}</small><div>${(x.coin||[]).map(c=>`<span class="stag cyct2">${esc((CY_CORE.find(z=>z[0]===c)||[c,c])[1])}</span>`).join("")}${x.k.filter(k=>k!=="운영사 동향").map(k=>`<span class="stag">${esc(k)}</span>`).join("")}${(x.nat||[]).map(t=>`<span class="stag tt">${esc(t)}</span>`).join("")}${(x.law||[]).map(t=>`<span class="stag tt">${esc(t)}</span>`).join("")}${(x.ops||[]).map(t=>`<span class="stag">${esc(t)}</span>`).join("")}</div></li>`).join("")}</ul>${L.length>n?`<p class="note">${L.length}건 중 최근 ${n}건</p>`:""}`}
 function cyPerBar(){return `<span class="seg2">${[[1,"24시간"],[7,"7일"],[30,"30일"]].map(([d,l])=>`<button data-cyper="${d}" aria-pressed="${cyPer===d}">${l}</button>`).join("")}</span><span class="seg2 cycoin">${[[null,"모든 코인"],...CY_CORE].map(([k,l])=>`<button data-cycoin="${k||""}" aria-pressed="${cyCoin===k}">${l}</button>`).join("")}</span>`}
 function cyDayBars(kind,n=30){const D=(CRY&&CRY.days)||{};const ds=[];for(let i=n-1;i>=0;i--)ds.push(kstDay(i));const v=ds.map(d=>((D[d]||{}).news||{})[kind]||0);const mx=Math.max(1,...v);
   return `<div class="cyday" title="날마다 기사 수 (한국 날짜)">${v.map((a,i)=>`<i style="height:${a/mx*100}%" title="${ds[i].slice(5).replace("-","/")} ${a}건"></i>`).join("")}</div><div class="cydl"><span>${ds[0].slice(5).replace("-","/")}</span><span>날마다 기사 수 (최대 ${mx}건)</span><span>오늘</span></div>`}
@@ -2202,7 +2206,7 @@ function renderCrypto(){const box=$("cry");if(box.hidden)return;$("cnt").textCon
   if(!CRY){box.innerHTML='<p class="empty">불러오는 중이에요.</p>';return}
   if(!CRY.updated){box.innerHTML='<p class="empty">가상자산 자료를 처음 모으고 있어요. 10~20분 뒤 다시 열어 주세요.</p>';return}
   if(!CY_VIEWS.some(v=>v[0]===cyView))cyView="sum";
-  const upd=new Date(CRY.updated).toLocaleString("ko-KR",{timeZone:"Asia/Seoul",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
+  const upd=ymdhm(CRY.updated);
   const nav=`<div class="wide perbar cynav"><span class="seg2">${CY_VIEWS.map(([k,l])=>`<button data-cyv="${k}" aria-pressed="${cyView===k}">${l}</button>`).join("")}</span><small>${upd} 업데이트 (30분마다)</small></div>`;
   const body={sum:cySum,mkt:cyMkt,etf:cyEtfV,ops:cyOps,law:cyLaw,evt:cyEvt,corp:cyCorp,news:cyAll}[cyView]();
   const err=Object.keys(CRY.errors||{});
@@ -2308,7 +2312,7 @@ function cyEtfV(){const E=CRY.etf||{};const ks=["BTC","ETH","SOL","XRP"].filter(
     return {f,iss:(cyEtf==="XRP"&&e.hold&&e.hold[f]&&e.hold[f].iss)||CY_ISS[f]||"",d1:lastF[f]||0,d5,d20,d60,cum:(e.cum||{})[f],st,h,tr:cyTrend(d5,d20,d60)}}).sort((a,b)=>(b.h?b.h[0]:0)-(a.h?a.h[0]:0)||(b.cum||0)-(a.cum||0));
   const hTot=rowsF.reduce((a,x)=>a+(x.h?x.h[0]:0),0);
   const ft=rowsF.length?`<div class="cyscr"><table class="dt cyct"><thead><tr><th>ETF</th><th>운용사</th><th class="r">보유량</th><th class="r hide-s">보유 비중</th><th class="r">${t.last[0].slice(5).replace("-","/")} 하루</th><th class="r">5거래일</th><th class="r">20거래일</th><th class="r hide-s">60거래일</th><th class="r hide-s">누적 순유입</th><th class="r hide-s">연속</th><th>추세</th></tr></thead><tbody>${rowsF.map(x=>`<tr><td><b>${esc(x.f)}</b></td><td><small>${esc(x.iss)}</small></td><td class="r mono">${x.h?Math.round(x.h[0]).toLocaleString()+" "+x.h[1]:"-"}</td><td class="r mono hide-s">${x.h&&hTot?(x.h[0]/hTot*100).toFixed(1)+"%":"-"}</td><td class="r mono ${sgn(x.d1)}">${cyM(x.d1)}</td><td class="r mono ${sgn(x.d5)}">${cyM(x.d5)}</td><td class="r mono ${sgn(x.d20)}">${cyM(x.d20)}</td><td class="r mono hide-s ${sgn(x.d60)}">${cyM(x.d60)}</td><td class="r mono hide-s ${sgn(x.cum)}">${x.cum==null?"-":cyM(x.cum)}</td><td class="r mono hide-s ${x.st>0?"up":x.st<0?"down":""}">${x.st?Math.abs(x.st)+"일 "+(x.st>0?"유입":"유출"):"-"}</td><td><span class="cytr ${x.tr[1]}">${x.tr[0]}</span></td></tr>`).join("")}</tbody></table></div>
-    <p class="note">보유량: ${cyEtf==="BTC"?`bitbo.io 공시 기준${CRY.bitbo_at?" ("+new Date(CRY.bitbo_at).toLocaleDateString("ko-KR")+" 확인)":""}`:cyEtf==="XRP"?"XRP Insights":"무료 공개 자료가 없어 누적 순유입(출시부터 들어온 돈 − 빠진 돈)으로 크기를 봐요"}. 누적 순유입은 ${esc(e.since||"")}부터 Farside 기록 합계예요(그레이스케일 GBTC·ETHE는 원래 보유분이 빠져나가 마이너스). 추세: 5·20·60거래일 흐름이 모두 같은 쪽이면 '매수 추세'/'매도 추세', 최근 5일만 반대면 '매수로 전환'/'매도로 전환'.</p>`:'<p class="note">이 ETF는 펀드별 숫자 없이 합계만 받아요.</p>';
+    <p class="note">보유량: ${cyEtf==="BTC"?`bitbo.io 공시 기준${CRY.bitbo_at?" ("+ymdhm(CRY.bitbo_at)+" 확인)":""}`:cyEtf==="XRP"?"XRP Insights":"무료 공개 자료가 없어 누적 순유입(출시부터 들어온 돈 − 빠진 돈)으로 크기를 봐요"}. 누적 순유입은 ${esc(e.since||"")}부터 Farside 기록 합계예요(그레이스케일 GBTC·ETHE는 원래 보유분이 빠져나가 마이너스). 추세: 5·20·60거래일 흐름이 모두 같은 쪽이면 '매수 추세'/'매도 추세', 최근 5일만 반대면 '매수로 전환'/'매도로 전환'.</p>`:'<p class="note">이 ETF는 펀드별 숫자 없이 합계만 받아요.</p>';
   const N=cyNews(cyPer).filter(x=>x.k.includes("ETF"));
   return `<div class="wide cyecs">${cards}</div>
     <div class="wide sigbox"><h3>${nm[cyEtf]} 현물 ETF 자금 흐름 <small class="sm">${esc(e.src)} · 단위 ${esc(e.unit)}</small></h3>
@@ -2363,13 +2367,13 @@ function cyEvt(){const N=cyNews(cyPer),P=cyPrev(cyPer);const EK=[["상장·상�
 function cyCorp(){const T=CRY.treasury||{};const nm={bitcoin:"비트코인",ethereum:"이더리움"};
   const t=k=>{const x=T[k];if(!x)return"";return `<div><h4>${nm[k]} 보유 상장사 <small class="sm">합계 ${x.total!=null?Math.round(x.total).toLocaleString():"-"}개 · ${cyU(x.value)}${x.pct!=null?` · 전체 공급의 ${(+x.pct).toFixed(2)}%`:""}</small></h4><table class="dt"><thead><tr><th>회사</th><th class="r">보유량</th><th class="r hide-s">평가액</th><th class="r hide-s">공급 비중</th></tr></thead><tbody>${(x.top||[]).map(c=>`<tr><td class="nm"><b>${esc(c.n)}</b><small>${esc(c.s||"")} ${esc(c.cty||"")}</small></td><td class="r mono">${c.h!=null?Math.round(c.h).toLocaleString():"-"}</td><td class="r mono hide-s">${cyU(c.v)}</td><td class="r mono hide-s">${c.pct!=null?(+c.pct).toFixed(3)+"%":"-"}</td></tr>`).join("")}</tbody></table></div>`};
   const N=cyNews(cyPer).filter(x=>x.k.includes("기관·기업"));
-  return `<div class="wide perbar"><b>기간</b>${cyPerBar()}<small>${CRY.treasury_at?"보유 표 "+new Date(CRY.treasury_at).toLocaleDateString("ko-KR")+" 기준 (CoinGecko, 하루 몇 번)":""}</small></div>
+  return `<div class="wide perbar"><b>기간</b>${cyPerBar()}<small>${CRY.treasury_at?"보유 표 "+ymdhm(CRY.treasury_at)+" 기준 (CoinGecko, 하루 몇 번)":""}</small></div>
     ${cyBB()}
     ${T.bitcoin||T.ethereum?`<div class="wide cy2">${t("bitcoin")}${t("ethereum")}</div>`:'<p class="note wide">기업 보유 자료를 아직 받지 못했어요.</p>'}
     <div class="wide"><h3>🏦 기관·기업 기사 <small class="sm">매입·매도·보유 전략</small></h3>${cyArts(N,40)}</div>`}
 function cyBB(){const B=CRY.bitbo;if(!B)return"";const tot=(B.cats||[]).reduce((a,c)=>a+(c.btc||0),0);
   const KO={"ETFs":"ETF","Countries":"나라(정부)","Public Companies":"상장 기업","Private Companies":"비상장 기업","DeFi / Other":"디파이·기타","Defi":"디파이","BTC Mining Companies":"채굴 기업"};
-  return `<div class="wide"><h3>🧺 비트코인은 누가 갖고 있나 <small class="sm">bitbo.io 공시 기준${CRY.bitbo_at?" · "+new Date(CRY.bitbo_at).toLocaleDateString("ko-KR"):""}</small></h3><div class="cy3">
+  return `<div class="wide"><h3>🧺 비트코인은 누가 갖고 있나 <small class="sm">bitbo.io 공시 기준${CRY.bitbo_at?" · "+ymdhm(CRY.bitbo_at):""}</small></h3><div class="cy3">
     ${cyBox("갈래별 보유",`<table class="dt cyct"><tbody>${(B.cats||[]).map(c=>`<tr><td>${esc(KO[c.n]||c.n)}</td><td class="r mono">${c.btc!=null?Math.round(c.btc).toLocaleString():"-"} BTC</td><td class="r mono">${c.pct!=null?c.pct.toFixed(2)+"%":""}</td></tr>`).join("")}</tbody></table>`,"%는 비트코인 전체 2,100만 개 중 비중이에요.")}
     ${cyBox("ETF별 보유",`<table class="dt cyct"><tbody>${(B.etfs||[]).slice(0,12).map(x=>`<tr><td><b>${esc(x.s)}</b> <small>${esc(CY_ISS[x.s]||x.n)}</small></td><td class="r mono">${Math.round(x.btc).toLocaleString()} BTC</td></tr>`).join("")}</tbody></table>`,"ETF 흐름 화면에서 운용사별 매수·매도 추세를 함께 볼 수 있어요.")}
     ${cyBox("나라(정부) 보유",`<table class="dt cyct"><tbody>${(B.govs||[]).map(x=>`<tr><td>${esc(x.n)}</td><td class="r mono">${Math.round(x.btc).toLocaleString()} BTC</td></tr>`).join("")}</tbody></table>`,"압수·전략 비축 등. 정부가 팔면 큰 매도 물량이 될 수 있어요.")}</div></div>`}
@@ -2712,7 +2716,7 @@ $("q").addEventListener("input",renderNews);
 document.addEventListener("input",e=>{if(e.target.id==="tqi"){tqv=e.target.value;renderThemes()}});
 $("rf").addEventListener("click",async()=>{const b=$("rf");b.disabled=true;b.textContent="↻ 받는 중";
   await Promise.allSettled([loadNews(),loadInsights(),loadSnapshots(),tickCoins(),tickGecko(),tickRelay(),tickIdx()]);renderMkt();b.disabled=false;b.textContent="↻ 새로고침"});
-function tick(){const d=new Date();$("clock").innerHTML=`<small>${d.toLocaleDateString("ko-KR",{month:"long",day:"numeric",weekday:"short"})}</small><b>${d.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false})}</b>`}
+function tick(){const d=new Date();$("clock").innerHTML=`<small>${d.toLocaleDateString("ko-KR",{year:"numeric",month:"long",day:"numeric",weekday:"short"})}</small><b>${d.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false})}</b>`}
 function zt(d,tz){const o={};for(const x of new Intl.DateTimeFormat("en-US",{timeZone:tz,hour12:false,weekday:"short",hour:"2-digit",minute:"2-digit"}).formatToParts(d))o[x.type]=x.value;const h=+o.hour%24,m=+o.minute;return {wd:o.weekday,h,m,min:h*60+m,txt:String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")}}
 function durT(n){if(n>=1440){const d=Math.floor(n/1440),h=Math.floor(n%1440/60);return `${d}일${h?" "+h+"시간":""}`}const h=Math.floor(n/60),m=n%60;return h?`${h}시간${m?" "+m+"분":""}`:`${m}분`}
 function mSess(z,open,close,pre,post){const we=z.wd==="Sat"||z.wd==="Sun";
