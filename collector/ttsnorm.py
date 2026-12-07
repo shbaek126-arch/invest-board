@@ -19,6 +19,44 @@ WORDS = {
 }
 DIG = "영일이삼사오육칠팔구"
 
+# 긴 회사 이름 띄어 읽기 (2026-12-07): '이수스페셜티케미컬'처럼 붙은 긴 이름은 음성 엔진이 한 낱말로 몰아 빨리 읽는다.
+# 회사 이름 끝에 자주 붙는 말 앞에서 띄어 주면 또박또박 읽는다. 긴 것부터 맞춘다.
+SUFFIX = sorted("""스페셜티 케미컬 케미칼 솔루션즈 솔루션 에너빌리티 에너지 홀딩스 지주 시스템즈 시스템 테라퓨틱스 헬스케어 로보틱스
+네트웍스 네트워크 바이오로직스 바이오사이언스 바이오 로직스 사이언스 에어로스페이스 파워텍 파워 마린 엔진 오션 네오룩스 리서치
+제조 화장품 전자 전기 중공업 머티리얼즈 머티리얼 제약 반도체 엔터테인먼트 인터내셔널 디스플레이 이노텍 하이닉스 텔레콤 증권
+금융지주 금융 노믹스 리소스 테크놀로지 테크 메디칼 메디컬 메드 크래프트 모빌리티 퓨처엠 인베스트먼트 캐피탈 건설 조선 해양
+푸드 엔지니어링 인더스트리 산업 화학 생명과학 플랫폼 게임즈 소프트 랩스 파마 팜 머티""".split(), key=len, reverse=True)
+JOSA = ("에서는", "으로는", "에서", "으로", "까지", "부터", "보다", "처럼", "은", "는", "이", "가", "을", "를", "의", "도",
+        "와", "과", "로", "에", "만", "엔")
+
+
+def split_name(word):
+    """붙은 긴 한글 낱말을 회사 이름 끝말 앞에서 띄운다. '이수스페셜티케미컬은' -> '이수 스페셜티 케미컬은'"""
+    core, josa = word, ""
+    for j in JOSA:
+        if word.endswith(j) and len(word) - len(j) >= 5:
+            core, josa = word[: -len(j)], j
+            break
+    if len(core) < 5:
+        return word
+    out, rest = [], core
+    while len(rest) >= 4:
+        for suf in SUFFIX:
+            if rest.endswith(suf) and len(rest) - len(suf) >= 2:
+                out.insert(0, suf)
+                rest = rest[: -len(suf)]
+                break
+        else:
+            break
+    return " ".join([rest] + out) + josa
+
+
+def long_words(t):
+    """띄어 읽어도 아직 긴(다섯 글자 넘는) 한글 낱말·영어 이름 수 -> 그 조각은 조금 더 천천히 읽는다."""
+    n = sum(1 for w in re.findall(r"[가-힣]+", t) if len(w) >= 6)
+    n += len(re.findall(r"[A-Za-z]{2,}(?:\s+[A-Z][A-Za-z]+){1,}", t))
+    return n
+
 
 def _sino(n):
     """정수를 한자어 수 읽기로 (1234 -> 천이백삼십사). 큰 수는 만·억·조 단위."""
@@ -85,6 +123,14 @@ def speak(t: str) -> str:
     t = re.sub(r"₩\s?(\d[\d.,]*)", lambda m: _num(m.group(1)) + " 원", t)
     # 날짜 12/03 -> 12월 3일
     t = re.sub(r"\b(\d{1,2})/(\d{1,2})\b", lambda m: f"{int(m.group(1))}월 {int(m.group(2))}일", t)
+    # 미국 회사 이름 꼬리 (Inc. 의 마침표가 문장 끝으로 읽히지 않게)
+    t = re.sub(r",?\s*\b(Inc|Corp|Ltd|Co|Corporation|Holdings? Ltd|plc|N\.V|S\.A\. de C\.V|S\.A)\.?(?=[\s,)은는이가을를의와과도]|$)", "", t)
+    t = re.sub(r"\s*\b(Class [A-C] )?(Common [Ss]tock|Ordinary Shares?|common stock)\b", "", t)
+    t = re.sub(r"(?<=[A-Za-z.])\s+(?=(은|는|이|가|을|를|의|와|과|도|로|에)(?![가-힣]))", "", t)
+    # 영어와 한글이 붙은 이름 띄우기: 'HD현대마린솔루션' -> 'HD 현대마린솔루션'
+    t = re.sub(r"(?<=[A-Za-z])(?=[가-힣]{2})(?!(은|는|이|가|을|를|의|와|과|도|로|에)(?![가-힣]))", " ", t)
+    # 긴 한글 회사 이름 띄우기
+    t = re.sub(r"[가-힣]{5,}", lambda m: split_name(m.group(0)), t)
     # 영문 약어
     for k in sorted(WORDS, key=len, reverse=True):
         t = re.sub(r"(?<![A-Za-z])" + re.escape(k) + r"(?![A-Za-z])", WORDS[k], t)
@@ -109,8 +155,8 @@ if __name__ == "__main__":
 # 고른 속도로 읽기 (2026-12-06)
 # 긴 글을 한 번에 음성 엔진에 넣으면 문장이 길어질수록 말이 빨라지고, 쉼표에서 거의 쉬지 않는다.
 # 그래서 문장마다(긴 문장은 쉼표마다) 따로 읽고, 사이에 정해 둔 길이의 쉼을 넣어 잇는다.
-PAUSE_COMMA, PAUSE_SENT, PAUSE_PARA = 0.22, 0.38, 0.7
-LONG = 40  # 이보다 긴 문장은 쉼표에서 나눠 읽는다
+PAUSE_COMMA, PAUSE_SENT, PAUSE_PARA = 0.3, 0.42, 0.75
+LONG = 14  # 이보다 긴 문장은 쉼표마다 나눠 읽는다 (엔진이 쉼표에서 거의 쉬지 않아서, 2026-12-07)
 
 
 def pieces(text):
@@ -124,7 +170,7 @@ def pieces(text):
             # 너무 짧은 조각은 앞 조각에 붙인다 ('먼저,' 같은 것)
             merged = []
             for p in parts:
-                if merged and (len(p) < 10 or len(merged[-1]) < 10):
+                if merged and (len(p) < 6 or len(merged[-1]) < 6):
                     merged[-1] = merged[-1] + ", " + p
                 else:
                     merged.append(p)
@@ -158,8 +204,8 @@ async def paced(paras, path, voice, rate="+6%", para_gaps=None, sem=None, prep=N
     def rate_for(t):
         """음성 엔진은 문장이 길수록 빨리 읽는다. 긴 조각은 조금 늦춰 전체 빠르기를 고르게 맞춘다."""
         n = len(t.replace(" ", ""))
-        r = round(base - max(0, n - 18) * 0.35)
-        return f"{max(r, base - 10):+d}%"
+        r = round(base - max(0, n - 18) * 0.35 - long_words(t) * 4 - (3 if re.search(r"[가-힣]+ [가-힣]+ [가-힣]+", t) and len(t) < 25 else 0))
+        return f"{max(r, base - 12):+d}%"
 
     async def say(t, p, whole=False):
         async with sem:
