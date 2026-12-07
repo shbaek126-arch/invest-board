@@ -144,6 +144,8 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .vol{font-size:13px}
 .minsg{border:1px solid var(--rule);border-left:3px solid var(--gold);padding:8px 10px;background:color-mix(in srgb,var(--gold) 4%,transparent)}.minsg h4{color:var(--gold);font-weight:700}
 .minsg ul{margin:0;padding-left:16px;font-size:13px;line-height:1.6}.minsg li{margin:2px 0}.minsg .ai{margin:8px 0 0;padding-top:8px;border-top:1px dashed var(--rule2);font-size:13px;line-height:1.6}.minsg .ai b{color:var(--gold)}.minsg .ai small{display:block;color:var(--mute);font-size:12px}
+.minsg .sub{margin:2px 0 4px;font-size:12px;color:var(--mute);font-weight:700}
+.minsg .insrc{margin:6px 0 0;font-size:12px;line-height:1.55;color:var(--mute)}.minsg .insrc b{color:var(--ink);font-weight:700;margin-right:4px}.minsg .ai .insrc b{color:var(--mute)}
 .brmk{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:10px 0}.brmk>div{border:1px solid var(--rule);border-left:3px solid var(--c,var(--gold));padding:8px 10px}.brmk h4{margin:0 0 6px;font-size:14px;color:var(--c,var(--gold))}.brmk h5{margin:8px 0 3px;font-size:12px;font-weight:500;color:var(--mute)}.brmk p{margin:0;line-height:1.6;font-size:13.5px}.brmk .pt{font-weight:700;margin-bottom:4px}.brmk .brl{font-size:13px}
 .brmk .k-all{--c:var(--gold)}@media (max-width:700px){.brmk{grid-template-columns:1fr}}
 .brcard:empty{display:none}.brgrid[hidden]{display:none}
@@ -164,7 +166,7 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .heads small{color:var(--mute);margin-left:4px}
 .card .up{color:var(--up)}.card .down{color:var(--down)}
 .insnote{grid-column:1/-1;font-size:12px;color:var(--mute);margin:0}
-.cyc{font-size:12px;color:var(--mute);margin:0 0 8px;padding:4px 8px;border-left:2px solid var(--gold,#d9b25a)}.cyc b{color:var(--ink,inherit);font-weight:600;margin-right:6px}.cyc:empty{display:none}
+.cyc{font-size:12px;color:var(--mute);margin:0 0 8px;padding:4px 8px;border-left:2px solid var(--gold,#d9b25a)}.cyc b{color:var(--ink);font-weight:600;margin-right:6px}.cyc:empty{display:none}
 @media(max-width:1300px){.ins{grid-template-columns:minmax(0,1fr)}}
 .ind{padding:14px;display:flex;flex-direction:column;gap:16px}
 .ind[hidden]{display:none}
@@ -934,7 +936,7 @@ function insightPeriod(P){
         <div class="bars" style="height:40px">${daily.map((v,i)=>`<i class="${v>=0?"p":"m"}" style="--h:${Math.min(50,Math.abs(v)/2)}%" title="${cur[i].slice(5)} ${Math.round(v)}"></i>`).join("")}</div></div>
       <div><h4>관심도 (하루 평균 기사 수)</h4><div class="vol"><b class="mono">${avg}건</b> ${pavg?`· 앞 ${P} ${pavg}건 <b class="${avg>pavg*1.2?"up":avg<pavg*0.8?"down":""}">${avg>=pavg?"+":""}${Math.round((avg/pavg-1)*100)}%</b>`:""}</div></div>
       <div><h4>${P} 많이 언급된 종목 (누르면 검색)</h4><ul class="tops">${tops.map((t,i)=>`<li data-iw="${esc(t)}"><em>${i+1}</em><b>${esc(t)}</b><span class="gauge"><i style="width:${A.m[t]/mx*100}%"></i></span><small>${A.m[t]}건</small><span class="r" style="font-size:12px">${!prev.length?"":pr[t]?(pr[t]>i+1?`<span class="up">▲${pr[t]-i-1}</span>`:pr[t]<i+1?`<span class="down">▼${i+1-pr[t]}</span>`:"-"):'<span class="new">새로</span>'}</span></li>`).join("")}</ul></div>
-      ${minsBox(k,mktSayP(P,A,B,s1,s0,avg,pavg,tops,pr,prev.length>0))}</div>`}).join("")}
+      ${minsBox(k,mktSayP(P,A,B,s1,s0,avg,pavg,tops,pr,prev.length>0),`${P} 동안 하루씩 쌓은 뉴스 기록(${A.days}일치, 기사 ${A.n.toLocaleString()}건)의 긍정·부정 단어 수와 종목 이름 언급 수를 바로 앞 ${P}와 비교한 숫자예요.`)}</div>`}).join("")}
 /* 시장별 인사이트: 숫자를 '무슨 뜻인지'로 풀어 쓴 규칙 해석 + 보이토스(AI) 해석 */
 const MKN={"국내주식":"국내주식","미국주식":"해외주식","가상자산":"가상자산"};
 function mktSay(c,keys){const o=[];if(!c)return o;const P=c.pos,N=c.neg;
@@ -961,10 +963,12 @@ function mktSayP(P,A,B,s1,s0,avg,pavg,tops,pr,hasPrev){const o=[];
       if(nw.length)o.push(`${nw.join(", ")}는 앞 ${P}엔 순위에 없다가 새로 들어왔어요. 새로 관심이 몰린 곳이에요.`);
       if(jump.length)o.push(`${jump.map(x=>`${x[0]}(▲${x[1]})`).join(", ")}는 순위가 크게 올랐어요.`)}}
   return o}
-function minsBox(k,say){const b=BRF&&(BRF.tabs||{}).insight;const m=b&&b.ai&&b.markets&&b.markets[k];
-  const ai=m?`<div class="ai"><b>🧭 보이토스 해석</b> ${m.point?`<b>${esc(m.point)}</b>`:""}<br>${esc(m.insight||"")}${m.watch&&m.watch.length?`<br>👀 ${m.watch.map(esc).join(" · ")}`:""}${m.risks&&m.risks.length?`<br>⚠ ${m.risks.map(esc).join(" · ")}`:""}<small>${esc(b.date||"")} ${esc(b.time||"")} 흐름 브리핑에서</small></div>`:"";
+/* 근거 설명: 위 문장(규칙)과 보이토스 해석이 각각 무엇을 보고 쓴 것인지 */
+const AI_SRC="보이토스가 따로 취재하거나 다른 곳에서 사실을 다시 확인한 것은 아니에요. 인베스트 보드에 모인 자료, 곧 뉴스 제목과 건수·긍정·부정 수, 지수 기간 수익률, 증권사 리포트 제목만 읽고 흐름을 엮었어요. 자료에 없는 숫자는 쓰지 않게 했어요. 기사 속 내용(예: 금액·비율)은 기사 제목에서 온 것이라, 중요하면 기사 원문으로 한 번 더 확인하세요.";
+function minsBox(k,say,src){const b=BRF&&(BRF.tabs||{}).insight;const m=b&&b.ai&&b.markets&&b.markets[k];
+  const ai=m?`<div class="ai"><b>🧭 보이토스 인사이트</b> ${m.point?`<b>${esc(m.point)}</b>`:""}<br>${esc(m.insight||"")}${m.watch&&m.watch.length?`<br>👀 ${m.watch.map(esc).join(" · ")}`:""}${m.risks&&m.risks.length?`<br>⚠ ${m.risks.map(esc).join(" · ")}`:""}<small>${esc(b.date||"")} ${esc(b.time||"")} 흐름 브리핑에서</small><p class="insrc"><b>📎 근거</b>${AI_SRC}</p></div>`:"";
   if(!say.length&&!ai)return"";
-  return `<div class="minsg"><h4>💡 인사이트 · ${MKN[k]||k}</h4>${say.length?`<ul>${say.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}${ai}</div>`}
+  return `<div class="minsg"><h4>💡 인사이트 · ${MKN[k]||k}</h4>${say.length?`<p class="sub">📏 숫자로 본 자동 해석</p><ul>${say.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${src?`<p class="insrc"><b>📎 근거</b>${esc(src)} 정해 둔 규칙으로 자동으로 쓴 문장이라 AI 판단은 들어가지 않았어요.</p>`:""}`:""}${ai}</div>`}
 function renderInsights(){
   const box=$("ins");
   if(!insights){box.innerHTML='<p class="empty insnote">인사이트를 불러오는 중이에요.</p>';$("cnt").textContent="";return}
@@ -988,7 +992,7 @@ function renderInsights(){
         <div class="legend"><span>긍정 ${c.pos}건</span><span>중립 ${c.neutral}건</span><span>부정 ${c.neg}건</span></div></div>
       <div><h4>뉴스 양</h4><div class="vol">${volTxt}</div></div>
       <div><h4>많이 언급된 종목 (누르면 관련 뉴스)</h4><ul class="tops">${tops}</ul></div>
-      ${minsBox(k,mktSay(c,keys))}
+      ${minsBox(k,mktSay(c,keys),`최근 6시간 ${MKN[k]||k} 뉴스 ${c.count6}건의 제목·요약에서 긍정·부정 단어와 종목 이름을 센 숫자, 그리고 지금 ${keys.map(x=>(all.get(x)||{}).name).filter(Boolean).join("·")||"지수"}와 종목 시세예요.`)}
       <div><h4>요즘 갑자기 늘어난 단어 (누르면 검색)</h4><div class="words">${words}</div></div>
       <div><h4>주요 헤드라인</h4><ul class="heads">${heads}</ul></div></div>`}).join("")+
     '<p class="insnote">뉴스 제목·요약에 나온 단어를 세어 만든 통계예요. 긍정·부정은 "상승·급등·호재" 같은 단어와 "하락·급락·악재" 같은 단어로 판단해요. 투자 판단의 참고용으로만 보세요. (10분마다 갱신)</p>';
