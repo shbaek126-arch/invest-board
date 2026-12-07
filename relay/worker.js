@@ -209,10 +209,12 @@ async function azEndpoint() {
   azTok = { r: d.r, t: d.t, exp };
   return azTok;
 }
+// 이 통로는 문장 끝마다 스스로 1초 가까이 쉬어요. 그래서 넣는 쉼은 짧게: 문단 0.2초, 문장 0, 쉼표 0.08초
+const azBreak = (gap) => (gap >= 0.6 ? '<break time="200ms"/>' : gap >= 0.3 ? "" : gap > 0 ? '<break time="80ms"/>' : "");
 async function azSpeak(group) {
   const ep = await azEndpoint();
   const body = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="ko-KR"><voice name="${TTS_VOICE}">` +
-    group.map(([t, gap]) => `<prosody rate="${ttsRate(t)}">${xmlEsc(t)}</prosody>${gap ? `<break time="${Math.round(gap * 1000)}ms"/>` : ""}`).join("") + "</voice></speak>";
+    group.map(([t, gap]) => `<prosody rate="${ttsRate(t)}">${xmlEsc(t)}</prosody>${azBreak(gap)}`).join("") + "</voice></speak>";
   const r = await fetch(`https://${ep.r}.tts.speech.microsoft.com/cognitiveservices/v1`, { method: "POST", headers: {
     "Authorization": ep.t, "Content-Type": "application/ssml+xml", "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3",
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36 Edg/127.0.0.0" }, body });
