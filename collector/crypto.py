@@ -406,7 +406,7 @@ def farside(url):
         if not r or not re.fullmatch(r"\d{1,2} \w{3} \d{4}", r[0]):
             continue
         vals = [_num(x) for x in r[1:]]
-        funds = {tick[i + 1]: v for i, v in enumerate(vals[:-1]) if i + 1 < len(tick) and tick[i + 1] and v is not None}
+        funds = {tick[i + 1]: v for i, v in enumerate(vals[:-1]) if i + 1 < len(tick) and tick[i + 1] and tick[i + 1] != "Total" and v is not None}
         if not funds:  # 아직 발표 전 (모두 '-')
             continue
         d = datetime.strptime(r[0], "%d %b %Y").date().isoformat()
