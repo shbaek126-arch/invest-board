@@ -210,14 +210,17 @@ async function azEndpoint() {
   return azTok;
 }
 // 이 통로는 문장 끝마다 스스로 1초 가까이 쉬어요. 그래서 넣는 쉼은 짧게: 문단 0.2초, 문장 0, 쉼표 0.08초
-const azBreak = (gap) => (gap >= 0.6 ? '<break time="200ms"/>' : gap >= 0.3 ? "" : gap > 0 ? '<break time="80ms"/>' : "");
+const azBreak = (gap) => (gap >= 0.6 ? '<break time="300ms"/>' : gap >= 0.3 ? "" : gap > 0 ? '<break time="60ms"/>' : "");
+let azSil = true; // 문장 사이 쉼을 0.4초로 고정 (안 받아 주면 끄고 다시)
 async function azSpeak(group) {
   const ep = await azEndpoint();
-  const body = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="ko-KR"><voice name="${TTS_VOICE}">` +
+  const body = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="http://www.w3.org/2001/mstts" xml:lang="ko-KR"><voice name="${TTS_VOICE}">` +
+    (azSil ? '<mstts:silence type="Sentenceboundary-exact" value="400ms"/><mstts:silence type="Leading-exact" value="100ms"/><mstts:silence type="Tailing-exact" value="100ms"/>' : "") +
     group.map(([t, gap]) => `<prosody rate="${ttsRate(t)}">${xmlEsc(t)}</prosody>${azBreak(gap)}`).join("") + "</voice></speak>";
   const r = await fetch(`https://${ep.r}.tts.speech.microsoft.com/cognitiveservices/v1`, { method: "POST", headers: {
     "Authorization": ep.t, "Content-Type": "application/ssml+xml", "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3",
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36 Edg/127.0.0.0" }, body });
+  if (r.status === 400 && azSil) { azSil = false; return azSpeak(group); }
   if (!r.ok) { if (r.status === 401) azTok = null; throw new Error("번역 앱 통로 음성 실패 " + r.status + " " + (await r.text()).slice(0, 80)); }
   const b = new Uint8Array(await r.arrayBuffer());
   if (b.length < 500) throw new Error("번역 앱 통로 음성 비어 있음");
