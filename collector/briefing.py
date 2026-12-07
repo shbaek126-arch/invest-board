@@ -195,8 +195,19 @@ def insight_bundle():
         "증권사 시황·전략·경제 리포트": research_digest({"투자전략", "경제", "시황", "채권"}, per_sub=6, days_recent=10),
         "많이 다뤄진 종목 리포트(최근 30일, [이번,앞 30일])": company_reports(),
         "시장 지표(투자지표 탭)": {"시장별 판정": ind_summary(["kr", "us", "coin"]), "지표": ind_cards()},
-        "가상자산 시장(가상자산 동향 탭)": crypto_lines(),
+        "가상자산 핵심 4코인(비트코인·이더리움·XRP·솔라나)": core_coins(),
     }
+
+
+def core_coins():
+    """crypto.json 의 핵심 4코인 묶음 (가격·김프·ETF·선물·기사). 가상자산 분석 때 늘 함께 본다"""
+    C = load("crypto.json", {}) or {}
+    out = {"전체": (C.get("summary") or {}).get("lines", [])[:6]}
+    for x in C.get("core") or []:
+        out[x["n"]] = {"한줄": x.get("line"), "24시간%": x.get("d1"), "7일%": x.get("d7"), "30일%": x.get("d30"), "김프%": x.get("kimp"),
+                      "ETF(백만달러)": x.get("etf"), "펀딩비 연%": x.get("fund_y"), "롱숏": x.get("ls"), "옵션 변동성": x.get("dvol"),
+                      "기사 7일 갈래": x.get("kinds"), "주요 기사": [h["t"] for h in x.get("heads") or []]}
+    return out
 
 
 def industry_bundle():
@@ -561,6 +572,7 @@ EXTRA = """[탭별로 더 쓸 것]
 - insight 탭은 schema_insight.json 형식이야: 기본 항목에 더해 markets 를 꼭 써. markets 는 {"국내주식": {...}, "미국주식": {...}, "가상자산": {...}} 이고
   각각 point(한 줄 핵심), insight(많이 언급된 종목·헤드라인·지수 움직임을 엮어 왜 이런 흐름인지 2~4문장), watch(지켜볼 것 1~3개, 문자열), risks(조심할 점 0~2개, 문자열).
   화면에서 각 시장 카드의 '많이 언급된 종목' 바로 아래에 '보이토스 인사이트'으로 보여 줘.
+- insight 의 markets.가상자산 은 '가상자산 핵심 4코인' 자료로 비트코인·이더리움·XRP·솔라나를 빠짐없이 하나씩 짚어 줘(가격 흐름, ETF·선물·김프 중 눈에 띄는 것, 주요 기사).
 - trade 탭(수출입 동향, trade.json)도 기본 schema.json 형식으로 써서 tabs.trade 에 넣어. 월 자료라 periods 의 '오늘'은 최근 발표 달 이야기로 쓰고,
   watch 에는 수출 숫자가 받쳐 주는 업종, early 에는 수출이 막 늘기 시작해 아직 확인이 더 필요한 품목을 써."""
 
