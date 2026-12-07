@@ -26,7 +26,7 @@ UA = {"User-Agent": "InvestBoard research bot admin@investboard-bot.org", "Accep
 FILERS = [  # (표시 이름, 설명, CIK)
     ("버크셔 해서웨이", "워런 버핏", 1067983),
     ("블랙록", "세계 최대 자산운용사", 2012383),
-    ("뱅가드", "인덱스 펀드 운용사", 102909),
+    ("뱅가드", "인덱스 펀드 운용사 (2026년부터 Vanguard Portfolio Management 이름으로 공시)", 2100121),
     ("스테이트 스트리트", "SPDR ETF 운용사", 93751),
     ("JP모건", "미국 최대 은행", 19617),
     ("골드만삭스", "투자은행", 886982),
