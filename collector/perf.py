@@ -4,6 +4,8 @@ docs/themes.json 의 종목마다 네이버 증권 일봉(최근 1년+)을 받�
 1주·1개월·3개월·6개월·1년 수익률과, 바로 앞 같은 기간 수익률(순위 변화용)을 구한다.
 테마·분야는 속한 종목의 단순 평균(동일 비중)과, 기간 동안 오른 종목 비율을 낸다.
 장 마감 뒤 하루 한 번 돈다 (collect.yml이 perf.yml을 부른다).
+같은 일봉으로 종목마다 최근 한 달(거래일 22개) 흐름을 docs/spark.json 에 짧은 글자열로 남긴다
+(화면의 '한 달 흐름' 작은 그래프용. 가장 낮은 값 A ~ 가장 높은 값 9, 62단계).
 """
 import json
 import statistics
@@ -16,6 +18,9 @@ import requests
 
 DOCS = Path(__file__).resolve().parent.parent / "docs"
 OUT = DOCS / "theme_perf.json"
+SPARK = DOCS / "spark.json"
+SPARK_N = 22
+SPARK_A = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
 H = {"User-Agent": "Mozilla/5.0", "Referer": "https://m.stock.naver.com/"}
 KST = timezone(timedelta(hours=9))
 PERIODS = [("1주", 5), ("1개월", 21), ("3개월", 63), ("6개월", 126), ("1년", 248)]
@@ -46,6 +51,16 @@ def rets(cl):
         cur.append(round((now / px[-1 - k] - 1) * 100, 1) if len(px) > k and px[-1 - k] else None)
         prev.append(round((px[-1 - k] / px[-1 - 2 * k] - 1) * 100, 1) if len(px) > 2 * k and px[-1 - 2 * k] else None)
     return cur, prev
+
+
+def spark(cl):
+    """최근 한 달 종가 -> 글자열 (높이만 남기고 날짜·값은 버림)"""
+    px = [c for _, c in (cl or [])[-SPARK_N:]]
+    if len(px) < 2:
+        return None
+    lo, hi = min(px), max(px)
+    top = len(SPARK_A) - 1
+    return "".join(SPARK_A[round((p - lo) / (hi - lo) * top) if hi > lo else top // 2] for p in px)
 
 
 def avg(vals):
@@ -103,6 +118,15 @@ def main():
            "periods": [p for p, _ in PERIODS], "bench": bench, "stocks": S, "prev": P, "themes": themes, "groups": groups}
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("저장", round(OUT.stat().st_size / 1024), "KB")
+    sp = {c: spark(cl) for c, cl in res.items()}
+    try:
+        old_sp = json.loads(SPARK.read_text(encoding="utf-8")).get("kr", {})
+    except Exception:
+        old_sp = {}
+    kr = {c: v or old_sp.get(c) for c, v in sp.items() if v or old_sp.get(c)}
+    SPARK.write_text(json.dumps({"updated": out["updated"], "asof": asof, "days": SPARK_N, "kr": kr},
+                                ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print("한 달 흐름", len(kr), "종목", round(SPARK.stat().st_size / 1024), "KB")
 
 
 if __name__ == "__main__":
