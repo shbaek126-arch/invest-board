@@ -1,0 +1,33 @@
+name: 가상자산 동향
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["collector/crypto.py"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: crypto
+  cancel-in-progress: false
+
+jobs:
+  crypto:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: 시장·ETF·운영사·법안 소식 받고 저장
+        run: |
+          git config user.name "news-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python collector/datasync.py pull
+          python collector/crypto.py
+          python collector/datasync.py push "가상자산 동향 업데이트" docs/crypto.json
