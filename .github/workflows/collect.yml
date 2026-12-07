@@ -163,6 +163,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # 이미 기다리거나 도는 실행이 있으면 부르지 않음 (새로 부르면 기다리던 실행이 취소돼서 영영 시작을 못 함)
+          busy=$(( $(gh api "repos/${{ github.repository }}/actions/workflows/indicators.yml/runs?status=queued&per_page=1" --jq .total_count || echo 0) + $(gh api "repos/${{ github.repository }}/actions/workflows/indicators.yml/runs?status=in_progress&per_page=1" --jq .total_count || echo 0) + $(gh api "repos/${{ github.repository }}/actions/workflows/indicators.yml/runs?status=pending&per_page=1" --jq .total_count || echo 0) ))
+          [ "$busy" -gt 0 ] && { echo "투자지표 실행 중/대기 중 — 건너뜀"; exit 0; }
           python - <<'PY' && gh api -X POST repos/${{ github.repository }}/actions/workflows/indicators.yml/dispatches -f ref=main || true
           import json, sys
           from datetime import datetime, timedelta, timezone
