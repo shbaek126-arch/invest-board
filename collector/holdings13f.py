@@ -202,7 +202,12 @@ def enrich(cusips, meta, tickers, krnames):
 def main():
     force = "--force" in sys.argv
     old = load(OUT, {})
-    if not force and old.get("updated") and datetime.fromisoformat(old["updated"]) > datetime.now(timezone.utc) - timedelta(hours=20):
+    # 목록에 새로 넣거나 바꾼 기관(CIK)이 있으면 오늘 이미 받았어도 다시 받아요
+    have = {f.get("cik") for f in old.get("filers", [])}
+    new = [n for n, _, c in FILERS if c not in have]
+    if new:
+        print("13F: 새 기관", ", ".join(new), "- 다시 받음")
+    if not force and not new and old.get("updated") and datetime.fromisoformat(old["updated"]) > datetime.now(timezone.utc) - timedelta(hours=20):
         print("13F: 오늘 이미 받음, 건너뜀")
         return
     cache = load(CACHE, {})
