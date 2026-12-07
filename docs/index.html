@@ -2322,7 +2322,7 @@ function cyCorp(){const T=CRY.treasury||{};const nm={bitcoin:"비트코인",ethe
     ${T.bitcoin||T.ethereum?`<div class="wide cy2">${t("bitcoin")}${t("ethereum")}</div>`:'<p class="note wide">기업 보유 자료를 아직 받지 못했어요.</p>'}
     <div class="wide"><h3>🏦 기관·기업 기사 <small class="sm">매입·매도·보유 전략</small></h3>${cyArts(N,40)}</div>`}
 function cyBB(){const B=CRY.bitbo;if(!B)return"";const tot=(B.cats||[]).reduce((a,c)=>a+(c.btc||0),0);
-  const KO={"ETFs":"ETF","Countries":"나라(정부)","Public Companies":"상장 기업","Private Companies":"비상장 기업","DeFi / Other":"디파이·기타","BTC Mining Companies":"채굴 기업"};
+  const KO={"ETFs":"ETF","Countries":"나라(정부)","Public Companies":"상장 기업","Private Companies":"비상장 기업","DeFi / Other":"디파이·기타","Defi":"디파이","BTC Mining Companies":"채굴 기업"};
   return `<div class="wide"><h3>🧺 비트코인은 누가 갖고 있나 <small class="sm">bitbo.io 공시 기준${CRY.bitbo_at?" · "+new Date(CRY.bitbo_at).toLocaleDateString("ko-KR"):""}</small></h3><div class="cy3">
     ${cyBox("갈래별 보유",`<table class="dt cyct"><tbody>${(B.cats||[]).map(c=>`<tr><td>${esc(KO[c.n]||c.n)}</td><td class="r mono">${c.btc!=null?Math.round(c.btc).toLocaleString():"-"} BTC</td><td class="r mono">${c.pct!=null?c.pct.toFixed(2)+"%":""}</td></tr>`).join("")}</tbody></table>`,"%는 비트코인 전체 2,100만 개 중 비중이에요.")}
     ${cyBox("ETF별 보유",`<table class="dt cyct"><tbody>${(B.etfs||[]).slice(0,12).map(x=>`<tr><td><b>${esc(x.s)}</b> <small>${esc(CY_ISS[x.s]||x.n)}</small></td><td class="r mono">${Math.round(x.btc).toLocaleString()} BTC</td></tr>`).join("")}</tbody></table>`,"ETF 흐름 화면에서 운용사별 매수·매도 추세를 함께 볼 수 있어요.")}
