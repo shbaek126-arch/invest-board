@@ -741,9 +741,11 @@ async function getJSON(u){const r=await fetch(u,{cache:"no-cache"});if(r.status=
 // 바뀌었을 때만 새로 읽기: 서버가 같은 표식(ETag)을 주면 브라우저 캐시를 쓰고 null 을 돌려줌 (데이터·배터리 절약)
 const ETAG={};async function getNew(u){const r=await fetch(u,{cache:"no-cache"});if(r.status===401&&acct)location.reload();if(!r.ok)throw new Error(r.status);const e=r.headers.get("etag")||r.headers.get("last-modified");if(e&&ETAG[u]===e)return null;const j=await r.json();ETAG[u]=e;return j}
 function pushWatch(){if(!acct)return;clearTimeout(syncT);syncT=setTimeout(()=>fetch("api/watch",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({list:watch.concat(topicSet||store.get("mytopicsset",false)?["topic:!",...myTopics.map(n=>"topic:"+n)]:[])})}).catch(()=>{}),1200)}
+// 로그아웃 뒤 '뒤로 가기'로 저장된 화면이 다시 보이지 않게: 로그인이 풀렸으면 바로 로그인 화면으로
+addEventListener("pageshow",e=>{if(!e.persisted||!acct)return;const d=document.documentElement.style;d.visibility="hidden";fetch("api/me",{cache:"no-store"}).then(r=>{if(r.ok)d.visibility="";else location.reload()}).catch(()=>{d.visibility=""})});
 async function initAccount(){
   try{const r=await fetch("api/me",{cache:"no-store"});if(!r.ok)return;const ct=r.headers.get("content-type")||"";if(!ct.includes("json"))return;acct=await r.json()}catch{return}
-  $("acct").hidden=false;$("acct").innerHTML=`👤 ${esc(acct.id)}${acct.admin?'<a href="admin">사용자 관리</a>':'<a href="account">내 계정</a>'}<a href="logout">로그아웃</a>`;
+  $("acct").hidden=false;$("acct").innerHTML=`👤 ${esc(acct.id)}${acct.admin?'<a href="admin">사용자 관리</a>':'<a href="account">내 계정</a>'}<a href="logout" onclick="location.replace('logout');return false">로그아웃</a>`;
   try{const j=await getJSON("api/watch");
     if(Array.isArray(j.list)){const tp=j.list.filter(x=>x.startsWith("topic:")).map(x=>x.slice(6));watch=j.list.filter(x=>!x.startsWith("topic:"));store.set("watch2",watch);if(j.list.includes("topic:!")||tp.length){myTopics=tp.filter(n=>TOPICS.some(t=>t[0]===n));store.set("mytopics",myTopics);tsel=tsel.filter(n=>myTopics.includes(n));saveSel();renderNews()}}
     else{pushWatch()}  // 처음 로그인: 이 기기에 있던 관심종목을 계정으로 옮김
