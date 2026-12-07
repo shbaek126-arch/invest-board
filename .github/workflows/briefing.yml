@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["collector/briefing.py", "collector/research.py", "docs/briefing_ai.json", "docs/advisor.json"]
+    paths: ["collector/briefing.py", "collector/research.py", "docs/briefing_ai.json", "docs/advisor.json", "docs/discover_ai.json", "docs/review_ai.json"]
 
 permissions:
   contents: write
