@@ -40,15 +40,18 @@ def log(*a):
 
 
 def get(url, **kw):
+    """두 번까지 시도. 응답이 없는 출처 하나 때문에 전체가 오래 멈추지 않게 짧게 기다려요."""
     last = None
-    for i in range(3):
+    for i in range(2):
         try:
-            r = requests.get(url, headers=H, timeout=30, **kw)
+            r = requests.get(url, headers=H, timeout=(6, 15), **kw)
             r.raise_for_status()
             return r
         except Exception as e:  # noqa: BLE001
             last = e
-            time.sleep(1.5 * (i + 1))
+            if getattr(getattr(e, "response", None), "status_code", 0) in (400, 401, 403, 404, 451):
+                break
+            time.sleep(1.5)
     raise last
 
 
@@ -61,9 +64,20 @@ def fnum(x):
 
 
 # ───────────────────────── 출처별로 받기 ─────────────────────────
+FRED_DOWN = []
+
+
 def fred(sid, years=3):
+    """FRED 는 GitHub Actions 에서 응답이 안 오는 때가 있어요. 한 번 안 되면 이번 실행에선 건너뛰고 쌓아 둔 값을 써요."""
+    if FRED_DOWN:
+        raise RuntimeError("FRED 응답 없음 (이번 실행은 건너뜀)")
     start = (date.today() - timedelta(days=365 * years)).isoformat()
-    r = get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd={start}")
+    try:
+        r = requests.get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd={start}", headers=H, timeout=(6, 20))
+        r.raise_for_status()
+    except Exception:
+        FRED_DOWN.append(sid)
+        raise
     rows = list(csv.reader(io.StringIO(r.text)))
     out = []
     for row in rows[1:]:
@@ -183,8 +197,41 @@ def semi_yoy():
     return []
 
 
-def cpi_yoy():
-    s = fred("CPIAUCSL", years=4)
+def bls(sid):
+    """미 노동부 공개 API(키 없음, 하루 25번 제한). 월별 값 [(YYYY-MM-01, 값)]"""
+    y = date.today().year
+    r = requests.post("https://api.bls.gov/publicAPI/v1/timeseries/data/",
+                      json={"seriesid": [sid], "startyear": str(y - 3), "endyear": str(y)},
+                      headers={"Content-Type": "application/json", "User-Agent": H["User-Agent"]}, timeout=(6, 20))
+    r.raise_for_status()
+    js = r.json()
+    rows = ((js.get("Results") or {}).get("series") or [{}])[0].get("data") or []
+    out = [(f"{x['year']}-{x['period'][1:]}-01", float(x["value"])) for x in rows
+           if str(x.get("period", "")).startswith("M") and x["period"] != "M13" and fnum(x.get("value")) is not None]
+    if not out:
+        raise ValueError(f"BLS {sid} 빈 자료: {js.get('message')}")
+    return sorted(out)
+
+
+def monthly_src(fred_id, bls_id, key, hist):
+    """월별 지표: 12시간 안에 받았으면 쌓아 둔 값, 아니면 FRED → 안 되면 미 노동부(BLS)."""
+    meta = hist.get("_fetched") or {}
+    last = meta.get(key)
+    if last and hist.get("_raw_" + key) and datetime.fromisoformat(last) > datetime.now(timezone.utc) - timedelta(hours=12):
+        return [tuple(x) for x in hist["_raw_" + key]]
+    try:
+        s = fred(fred_id, years=4)
+    except Exception as ex:  # noqa: BLE001
+        log("  FRED 대신 미 노동부", bls_id, str(ex)[:80])
+        s = bls(bls_id)
+    hist["_raw_" + key] = [[d, v] for d, v in s]
+    meta[key] = datetime.now(timezone.utc).isoformat()
+    hist["_fetched"] = meta
+    return s
+
+
+def cpi_yoy(hist):
+    s = monthly_src("CPIAUCSL", "CUUR0000SA0", "cpi", hist)
     by = dict(s)
     out = []
     for d, v in s:
@@ -199,8 +246,29 @@ def claims_4w():
     return [(s[i][0], sum(v for _, v in s[i - 3:i + 1]) / 4) for i in range(3, len(s))]
 
 
-def policy_gap():
-    two, ff = fred("DGS2"), dict(fred("DFEDTARU"))
+def us2y():
+    return naver_prices("bond", "US2YT=RR") + idx_now("미국 국채 2년 금리")
+
+
+def us10y():
+    return naver_prices("bond", "US10YT=RR") + idx_now("미국 국채 10년 금리")
+
+
+def curve():
+    ten = dict(us10y())
+    return sorted((d, round(ten[d] - v, 3)) for d, v in us2y() if d in ten)
+
+
+def policy_gap(hist):
+    """2년 금리 - 연준 기준금리(상단). 기준금리는 FRED, 안 되면 쌓아 둔 값."""
+    try:
+        ff = fred("DFEDTARU")
+        hist["_fedtarget"] = [[d, v] for d, v in ff[-500:]]
+    except Exception:  # noqa: BLE001
+        ff = [tuple(x) for x in hist.get("_fedtarget") or []]
+        if not ff:
+            raise
+    two, ff = sorted(us2y()), dict(ff)
     out, last = [], None
     for d, v in two:
         last = ff.get(d, last)
@@ -268,7 +336,7 @@ def funding():
         start = int((time.time() - 60 * 86400) * 1000)
         for _ in range(4):
             r = requests.post("https://api.hyperliquid.xyz/info", json={"type": "fundingHistory", "coin": "BTC", "startTime": start},
-                              headers={"Content-Type": "application/json"}, timeout=30)
+                              headers={"Content-Type": "application/json"}, timeout=(6, 15))
             r.raise_for_status()
             got = r.json()
             if not got:
@@ -320,34 +388,34 @@ SPECS = [
          zones=[(-15, "평균선 크게 아래(과매도)", -1), (0, "평균선 아래", -1), (15, "평균선 위", 1), (1e9, "평균선보다 크게 위(과열)", 0)]),
 
     dict(id="us10y", mkt="us", name="미국 10년 국채 금리", unit="pct", chg="diff", th=0.2, basis="m", good=-1,
-         src="FRED DGS10", freq="매일",
+         src="네이버 증권", freq="매일",
          zones=[(3.5, "낮음", None), (4.5, "보통", None), (5, "부담", -1), (99, "큰 부담", -1)]),
     dict(id="curve", mkt="us", name="장단기 금리차 (10년-2년)", unit="pp", chg="diff", th=0.15, basis="m", good=0,
-         src="FRED T10Y2Y", freq="매일",
+         src="네이버 증권 (10년-2년 계산)", freq="매일",
          zones=[(0, "역전 (경기 둔화 경고)", -1), (0.5, "정상화 초입 (조심)", 0), (99, "정상", 1)]),
     dict(id="policy", mkt="us", name="기준금리 대비 2년 금리", unit="pp", chg="diff", th=0.15, basis="m", good=-1,
-         src="FRED DGS2 · DFEDTARU", freq="매일",
+         src="네이버 증권 2년 금리 · FRED 기준금리", freq="매일",
          zones=[(-0.75, "큰 폭 인하 기대", None), (-0.1, "인하 기대", None), (0.1, "동결 기대", None), (99, "인상 걱정", -1)]),
     dict(id="cpi", monthly=True, mkt="us", name="미국 소비자물가 상승률", unit="pct", chg="diff", th=0.2, basis="q", good=-1,
-         src="FRED CPIAUCSL (미 노동부)", freq="매월 중순",
+         src="미 노동부 (FRED·BLS)", freq="매월 중순",
          zones=[(2.5, "안정", 1), (3.5, "다소 높음", 0), (99, "높음", -1)]),
     dict(id="unrate", monthly=True, mkt="us", name="미국 실업률", unit="pct", chg="diff", th=0.2, basis="q", good=-1, sahm=True,
-         src="FRED UNRATE (미 노동부)", freq="매월 첫 금요일", zones=[]),
+         src="미 노동부 (FRED·BLS)", freq="매월 첫 금요일", zones=[]),
     dict(id="claims", mkt="us", name="신규 실업수당 청구 (4주 평균)", unit="people", chg="pct", th=8, basis="m", good=-1,
          src="FRED ICSA (미 노동부)", freq="매주 목요일",
          zones=[(250000, "낮음 (고용 탄탄)", None), (300000, "보통", None), (1e12, "높음 (해고 증가)", -1)]),
     dict(id="vix", mkt="us", name="VIX 공포지수", unit="idx", chg="diff", th=3, basis="m", good=-1,
-         src="FRED VIXCLS (CBOE)", freq="매일",
+         src="네이버 증권 (CBOE)", freq="매일",
          zones=[(15, "안심 (방심 주의)", 1), (20, "보통", None), (30, "불안", -1), (999, "공포 (역발상 관심)", -1)]),
     dict(id="hy", mkt="us", name="하이일드 스프레드 (부도 걱정)", unit="pp0", chg="diff", th=0.3, basis="m", good=-1,
          src="FRED BAMLH0A0HYM2 (ICE BofA)", freq="매일",
          zones=[(3.5, "안정", 1), (5, "주의", None), (99, "위험", -1)]),
-    dict(id="dollar", mkt="us", name="달러 가치 (광의 달러지수)", unit="idx", chg="pct", th=1.5, basis="m", good=-1,
-         src="FRED DTWEXBGS (연준)", freq="매일 (주 1회 공표)", zones=[]),
+    dict(id="dollar", mkt="us", name="달러 인덱스", unit="idx", chg="pct", th=1.5, basis="m", good=-1,
+         src="네이버 증권", freq="매일", zones=[]),
     dict(id="wti", mkt="us", name="WTI 유가", unit="usd", chg="pct", th=10, basis="m", good=-1,
-         src="FRED DCOILWTICO (미 에너지정보청)", freq="매일", zones=[]),
+         src="네이버 증권 (뉴욕 선물)", freq="매일", zones=[]),
     dict(id="sp500", mkt="us", name="S&P 500 추세 (200일 평균선)", unit="pt", chg="pct", th=3, basis="m", good=1, ma=True,
-         src="FRED SP500", freq="매일",
+         src="네이버 증권", freq="매일",
          zones=[(-10, "평균선 크게 아래", -1), (0, "평균선 아래", -1), (10, "평균선 위", 1), (1e9, "평균선보다 크게 위(과열)", 0)]),
 
     dict(id="btc", mkt="coin", name="비트코인 추세 (200일 평균선)", unit="usd", chg="pct", th=10, basis="m", good=1, ma=True,
@@ -378,7 +446,7 @@ def fetch_all(hist):
 
     def run(i, *fns):
         """출처 여러 개를 따로따로 받아 합쳐요 (하나가 실패해도 나머지는 씀)."""
-        s, bad = [], []
+        s, bad, t0 = [], [], time.time()
         for fn in fns:
             try:
                 s += fn() or []
@@ -388,7 +456,7 @@ def fetch_all(hist):
             got[i] = s
         if bad and not s:
             err[i] = " / ".join(bad)
-        log(f"  {i}: {len(s)}개" + (f" (실패 {len(bad)}: {bad[0]})" if bad else ""))
+        log(f"  {i}: {len(s)}개 {time.time() - t0:.0f}초" + (f" (실패 {len(bad)}: {bad[0]})" if bad else ""))
 
     run("usdkrw", lambda: fred("DEXKOUS"), lambda: naver_prices("exchange", "FX_USDKRW"), lambda: idx_now("원/달러 환율"))
     run("foreign", foreign_20d)
@@ -399,17 +467,18 @@ def fetch_all(hist):
     run("semi", semi_yoy)
     run("sox", lambda: naver_chart(["foreign/index/.SOX", "foreign/index/SOX"]), lambda: idx_now("필라델피아 반도체"))
     run("kospi", lambda: naver_chart(["domestic/index/KOSPI"]), lambda: idx_now("코스피"))
-    run("us10y", lambda: fred("DGS10"))
-    run("curve", lambda: fred("T10Y2Y"))
-    run("policy", policy_gap)
-    run("cpi", cpi_yoy)
-    run("unrate", lambda: fred("UNRATE", years=4))
+    run("us10y", us10y)
+    run("curve", curve)
+    run("policy", lambda: policy_gap(hist))
+    run("cpi", lambda: cpi_yoy(hist))
+    run("unrate", lambda: monthly_src("UNRATE", "LNS14000000", "unrate", hist))
+    run("vix", lambda: naver_chart(["foreign/index/.VIX"]), lambda: idx_now("VIX 공포지수"))
+    run("dollar", lambda: naver_prices("exchange", ".DXY"), lambda: idx_now("달러 인덱스"))
+    run("wti", lambda: naver_prices("energy", "CLcv1"), lambda: idx_now("WTI 유가"))
+    run("sp500", lambda: naver_chart(["foreign/index/.INX"]), lambda: idx_now("S&P 500"))
+    # 아래는 FRED 에만 있어요 (안 되면 쌓아 둔 값으로 보여 줘요)
     run("claims", claims_4w)
-    run("vix", lambda: fred("VIXCLS"))
     run("hy", lambda: fred("BAMLH0A0HYM2"))
-    run("dollar", lambda: fred("DTWEXBGS"))
-    run("wti", lambda: fred("DCOILWTICO"))
-    run("sp500", lambda: fred("SP500", years=2))
     run("btc", lambda: coinbase_daily())
     fx_all = merge(hist.get("usdkrw"), got.get("usdkrw"))
     run("kimp", lambda: kimchi(fx_all))
@@ -418,6 +487,8 @@ def fetch_all(hist):
     run("stable", stablecoins)
     run("funding", funding)
     run("fedbs", lambda: fred("WALCL"))
+    if FRED_DOWN:
+        log("  FRED 응답 없음:", FRED_DOWN[0], "부터 이번 실행은 FRED 건너뜀")
     return got, err
 
 
