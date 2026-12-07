@@ -551,6 +551,9 @@ details.mustread[open]>summary{border-bottom:1px solid color-mix(in srgb,var(--g
 .spk{display:inline-block;width:52px;height:18px;vertical-align:middle;line-height:18px}.spk svg{display:block;width:52px;height:18px}.spk0{color:var(--mute);font-style:normal}
 .wcardb .wspk{width:100%;max-width:180px;height:20px}.wcardb .wspk svg{width:100%;height:20px}
 th.spkh,td.spkc{width:56px;text-align:center;white-space:nowrap}td.spkc .spk{margin:0 auto}
+.rgsh{white-space:nowrap}.dt td.nowr{white-space:nowrap}.rgbar{display:inline-block;width:60px;height:8px;background:var(--rule);border-radius:2px;vertical-align:middle;margin-right:6px;overflow:hidden}.rgbar i{display:block;height:100%;background:var(--teal)}
+.rgsp .trsp{width:140px}.secs .spark.w{width:150px}.secs td.mono:first-child{white-space:nowrap}
+@media(max-width:760px){.secs .rgbar{display:none}}
 @media(max-width:760px){th.spkh,td.spkc{width:46px;padding-left:2px!important;padding-right:2px!important}td.spkc .spk,td.spkc .spk svg{width:44px}th.spkh{font-size:11px}.dt td.nm{min-width:5.5em}}
 .tops li:has(.pxl){flex-wrap:wrap;row-gap:2px}.tops li .pxl{flex:1 0 100%;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding-left:20px;font-size:12px}.tops li .pxl .px{color:var(--ink);white-space:nowrap}.tops li .pxl .r{width:auto}
 .gau .ggrid{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px}.gcard{border:1px solid var(--rule2);border-top:3px solid var(--mute);border-radius:6px;padding:10px 12px;background:var(--sheet);display:flex;flex-direction:column;gap:4px;min-width:0}.gcard.good{border-top-color:var(--teal)}.gcard.bad{border-top-color:#ff6f61}.gcard.miss{opacity:.75}
@@ -910,14 +913,23 @@ function industryPeriod(P){
   const agg=ds=>{const t={tot:0,s:{}};for(const d of ds){const x=secHist.days[d];t.tot+=x.total;for(const [k,v] of Object.entries(x.s))t.s[k]=(t.s[k]||0)+v}return t};
   const A=agg(cur),B=agg(prev);const names=Object.keys(A.s).sort((a,b)=>A.s[b]-A.s[a]);
   const pr={};Object.keys(B.s).sort((a,b)=>B.s[b]-B.s[a]).forEach((k,i)=>pr[k]=i+1);
+  const hasP=prev.length>0,topSh=names.length?A.s[names[0]]/(A.tot||1)*100:1;
+  /* 최근 며칠: 기간 안의 마지막 7일(기록이 짧으면 3일) 비중을 기간 전체 비중과 비교 → 앞 기간 기록이 없어도 '요즘 뜨는 분야'를 볼 수 있어요 */
+  const rn=cur.length>=14?7:Math.min(3,Math.max(1,cur.length-1)),R=agg(cur.slice(-rn)),rLab=rn===7?"최근 1주":`최근 ${rn}일`;
+  const rr={};Object.keys(R.s).sort((a,b)=>R.s[b]-R.s[a]).forEach((k,i)=>rr[k]=i+1);
   const rows=names.map((k,i)=>{const sh=A.s[k]/(A.tot||1)*100,psh=B.tot?(B.s[k]||0)/B.tot*100:null;const ch=psh?sh/psh:null;
+    const rsh=R.tot?(R.s[k]||0)/R.tot*100:null,rc=rsh!=null&&sh?rsh/sh:null;
     const sp=cur.map(d=>{const x=secHist.days[d];return x.total?(x.s[k]||0)/x.total*100:0});const mx=Math.max(0.01,...sp);
     const tr=ch==null?["비교 기록 없음",""]:ch>=1.3?["관심 커짐 ↑","up"]:ch<=0.77?["관심 줄어듦 ↓","down"]:["비슷함",""];
-    return `<tr><td class="mono">${prev.length?rkTxt(i+1,pr[k]):(i+1)+"위"}</td><td class="nm">${esc(k)}</td><td class="r mono">${A.s[k].toLocaleString()}건</td><td class="r mono">${sh.toFixed(1)}%</td><td class="r mono hide-s">${psh==null?"-":psh.toFixed(1)+"%"}</td><td><span class="${tr[1]}">${tr[0]}</span>${ch?`<small class="legend" style="display:block">${ch>=1?"+":""}${Math.round((ch-1)*100)}%</small>`:""}</td><td class="hide-s"><span class="spark">${sp.map(v=>`<i style="height:${Math.max(4,v/mx*100)}%"></i>`).join("")}</span></td></tr>`}).join("");
+    const rt=rc==null?["",""]:rc>=1.2?["↑ 늘어남","up"]:rc<=0.83?["↓ 줄어듦","down"]:["비슷함",""];
+    return `<tr><td class="mono">${hasP?rkTxt(i+1,pr[k]):(i+1)+"위"}</td><td class="nm">${esc(k)}</td><td class="r mono hide-s">${A.s[k].toLocaleString()}건</td><td class="mono rgsh"><span class="rgbar"><i style="width:${Math.max(2,sh/topSh*100).toFixed(0)}%"></i></span>${sh.toFixed(1)}%</td>
+    ${hasP?`<td class="r mono hide-s">${psh==null?"-":psh.toFixed(1)+"%"}</td><td><span class="${tr[1]}">${tr[0]}</span>${ch?`<small class="legend" style="display:block">${ch>=1?"+":""}${Math.round((ch-1)*100)}%</small>`:""}</td>`:""}
+    <td class="r mono">${rsh==null?"-":rsh.toFixed(1)+"%"}<small class="${rt[1]}" style="display:block">${rt[0]}</small></td><td class="r mono hide-s">${rr[k]?rr[k]+"위":"-"}</td>
+    <td class="hide-s"><span class="spark w">${sp.map(v=>`<i style="height:${Math.max(4,v/mx*100)}%"></i>`).join("")}</span></td></tr>`}).join("");
   const short=cur.length<n*0.8?` · 기록이 ${first.slice(5).replace("-","/")}부터라 ${cur.length}일치만 있어요`:"";
   return `<div><h3>${P} 누적 산업 언급 순위</h3><p>기간 동안 투자 뉴스에서 각 분야가 차지한 비중이에요. 바로 앞 ${P}와 비교해 비중이 커진 분야는 시장의 관심이 몰리는 곳, 줄어든 분야는 관심이 식는 곳으로 볼 수 있어요.${short}</p>
-    <table class="secs dt"><thead><tr><th>순위</th><th>분야</th><th class="r">언급</th><th class="r">비중</th><th class="r hide-s">앞 ${P} 비중</th><th>변화</th><th class="hide-s">하루별 비중</th></tr></thead><tbody>${rows}</tbody></table>
-    <p class="note">순위 옆 ▲▼는 바로 앞 ${P}의 순위와 비교한 거예요. 전체 기사 ${A.tot.toLocaleString()}건 기준.</p></div>`}
+    <table class="secs dt"><thead><tr><th>순위</th><th>분야</th><th class="r hide-s">언급</th><th>비중</th>${hasP?`<th class="r hide-s">앞 ${P} 비중</th><th>변화</th>`:""}<th class="r">${rLab} 비중<small class="sm hide-s"> 기간 평균과 비교</small></th><th class="r hide-s">${rLab} 순위</th><th class="hide-s">하루별 비중</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="note">${hasP?`순위 옆 ▲▼는 바로 앞 ${P}의 순위와 비교한 거예요. `:`바로 앞 ${P} 기록이 아직 없어서 '앞 기간 비중·변화' 칸은 숨겼어요(기록이 쌓이면 저절로 나와요). `}${rLab} 비중이 기간 평균보다 1.2배 넘게 크면 ↑, 0.83배보다 작으면 ↓예요. 전체 기사 ${A.tot.toLocaleString()}건 기준.</p></div>`}
 function insightPeriod(P){
   if(!insHist){loadHist();return '<p class="empty wide">기록을 불러오는 중이에요.</p>'}
   const n=PD[P],{cur,prev,first}=windowDays(insHist,n);if(!cur.length)return '<p class="empty wide">아직 이 기간의 기록이 없어요.</p>';
@@ -2166,7 +2178,19 @@ function renderTrade(){const box=$("trd");if(box.hidden)return;
       <p class="wsay">최근 ${ymL(sel.last_ym)} ${tusd(sel.last)} (${pctS(sel.yoy)}) · 최근 3개월 평균 증감률 ${pctS(sel.yoy3)} (그 앞 3개월 ${pctS(sel.yoy3p)}) · ${sel.streak>0?`${sel.streak}개월 연속 증가`:sel.streak<0?`${-sel.streak}개월 연속 감소`:"방향 바뀜"} · 12개월 기울기 ${sel.s12!=null?pctS(sel.s12)+"/월":"-"}</p>
       ${trBars(ser,"exp",110)}${lineChart([{name:"1년 전 대비 증감률",c:"var(--gold,#d9b25a)",v:ser.map(x=>x.yoy),last:pctS(sel.yoy)}],[ymL(ser[0].ym),ymL(sel.last_ym)],90,v=>(+v.toFixed(1))+"%")}
       <table class="dt" style="margin-top:8px"><thead><tr><th>연도</th><th class="r">수출 합계</th><th class="r">한 달 평균</th><th class="r">모은 달</th></tr></thead><tbody>${Y.map(y=>`<tr><td><b>${y.y}년</b></td><td class="r mono">${tusd(y.s)}</td><td class="r mono">${tusd(y.s/y.n)}</td><td class="r"><small class="sm">${y.n}개월</small></td></tr>`).join("")}</tbody></table>${trCoBox(sel.name)}</div>`}
-  const reg=G.slice().sort((a,b)=>(b.last||0)-(a.last||0)).map(x=>`<tr><td><b>${esc(x.name)}</b></td><td class="r mono">${tusd(x.last)}</td><td class="r mono ${sgn(x.yoy)}">${pctS(x.yoy)}</td><td class="hide-s">${trSpark(x.ser.map(r=>[r[0],r[1]]))}</td><td class="r mono hide-s ${sgn(x.s12)}">${x.s12!=null?pctS(x.s12)+"/월":"-"}</td></tr>`).join("");
+  /* 지역별: 수출 비중, 최근 3개월 평균 증감률, 연속 증가·감소, 올해 누적(작년 같은 기간 대비)도 계산 */
+  const regX=x=>{const S=x.ser.filter(r=>r[1]!=null),m={};for(const r of S)m[r[0]]=r;const lst=S.length?S[S.length-1]:null;
+    const y3=S.slice(-3).map(r=>r[2]).filter(v=>v!=null),yoy3=y3.length===3?y3.reduce((a,b)=>a+b,0)/3:null;
+    let st=0;for(let i=S.length-1;i>=0;i--){const v=S[i][2];if(v==null||v===0)break;const s=v>0?1:-1;if(st&&Math.sign(st)!==s)break;st+=s}
+    let ytd=null,ytdp=null;if(lst){const yy=+lst[0].slice(0,4),mm=+lst[0].slice(5);let a=0,b=0,ok=true;for(let k=1;k<=mm;k++){const p=String(k).padStart(2,"0"),c=m[`${yy}-${p}`],q=m[`${yy-1}-${p}`];if(!c||!q){ok=false;break}a+=c[1];b+=q[1]}if(ok){ytd=a;ytdp=b?(a/b-1)*100:null}}
+    return {share:L.exp?x.last/L.exp*100:null,yoy3,st,ytd,ytdp}};
+  const regMax=Math.max(1,...G.map(x=>L.exp?x.last/L.exp*100:0));
+  const reg=G.slice().sort((a,b)=>(b.last||0)-(a.last||0)).map(x=>{const e=regX(x);return `<tr><td><b>${esc(x.name)}</b></td><td class="r mono">${tusd(x.last)}</td>
+    <td class="hide-s rgsh">${e.share==null?"-":`<span class="rgbar"><i style="width:${(e.share/regMax*100).toFixed(0)}%"></i></span><span class="mono">${e.share.toFixed(1)}%</span>`}</td>
+    <td class="r mono ${sgn(x.yoy)}">${pctS(x.yoy)}</td><td class="r mono hide-s ${sgn(e.yoy3)}">${e.yoy3==null?"-":pctS(e.yoy3)}</td>
+    <td class="r hide-s nowr ${e.st>=2?"up":e.st<=-2?"down":""}">${Math.abs(e.st)>=2?`${Math.abs(e.st)}개월 ${e.st>0?"증가":"감소"}`:e.st?"방향 바뀜":"-"}</td>
+    <td class="r mono hide-s">${e.ytd==null?"-":tusd(+e.ytd.toFixed(1))}<small class="${sgn(e.ytdp)}">${e.ytdp==null?"":"작년보다 "+pctS(e.ytdp)}</small></td>
+    <td class="hide-s rgsp">${trSpark(x.ser.map(r=>[r[0],r[1]]))}</td><td class="r mono hide-s ${sgn(x.s12)}">${x.s12!=null?pctS(x.s12)+"/월":"-"}</td></tr>`}).join("");
   box.innerHTML=`<div class="wide">${view}<h3 style="margin-top:8px">${yr}년 ${mo}월 수출입 동향</h3>${kp}<div style="margin-top:12px">${chart}</div></div>
     ${(TRD.insight||[]).length?`<div class="wide sigbox trins"><h3>🔎 수출입 인사이트 <small class="sm">숫자가 무슨 뜻인지 풀어 봤어요</small></h3><div class="trinsg">${TRD.insight.map(x=>`<div><h4><i class="${x.tone||""}">${x.tone==="up"?"▲":x.tone==="down"?"▼":"●"}</i>${esc(x.h)}</h4><p>${esc(x.t)}</p></div>`).join("")}</div><p class="note">발표 숫자로 만든 해석이에요(매달 새 보도자료가 나오면 다시 써요).</p></div>`:""}
     <div class="wide sigbox"><h3>품목 신호 한눈에 <small class="sm">눌러서 품목 흐름 보기</small></h3><div class="trgs">${grp}</div>
@@ -2175,7 +2199,8 @@ function renderTrade(){const box=$("trd");if(box.hidden)return;
     <div class="wide"><h3>품목별 수출 추세 <small class="sm">${ymL(L.ym)} 기준 · 행을 누르면 자세히</small></h3>
       <div class="wctl"><span class="seg2">${[["amt","수출액 순"],["yoy","증가율 순"],["trend","추세 순"]].map(([k,l])=>`<button data-trs="${k}" aria-pressed="${trSort===k}">${l}</button>`).join("")}</span></div>
       <table class="dt wst"><thead><tr><th>품목</th><th class="r">수출액</th><th class="r">1년 전 대비</th><th class="r hide-s">최근 3개월 평균</th><th class="hide-s">12개월 흐름</th><th>추세 · 신호</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <div class="wide"><h3>지역별 수출 <small class="sm">${ymL(L.ym)} 기준</small></h3><table class="dt"><thead><tr><th>지역</th><th class="r">수출액</th><th class="r">1년 전 대비</th><th class="hide-s">12개월 흐름</th><th class="r hide-s">12개월 기울기</th></tr></thead><tbody>${reg}</tbody></table></div>
+    <div class="wide"><h3>지역별 수출 <small class="sm">${ymL(L.ym)} 기준</small></h3><table class="dt"><thead><tr><th>지역</th><th class="r">수출액</th><th class="hide-s">전체 수출 중 비중</th><th class="r">1년 전 대비</th><th class="r hide-s">최근 3개월 평균</th><th class="r hide-s">연속</th><th class="r hide-s">${yr}년 누적<small class="sm"> 1~${mo}월</small></th><th class="hide-s">12개월 흐름</th><th class="r hide-s">12개월 기울기</th></tr></thead><tbody>${reg}</tbody></table>
+      <p class="note">비중 = 이번 달 전체 수출 중 그 지역 몫 · 최근 3개월 평균 = 1년 전 대비 증감률의 3개월 평균 · 연속 = 1년 전보다 늘거나 준 달이 몇 달째 이어지는지 · 누적 칸은 올해 모든 달 자료가 있을 때만 보여요.</p></div>
     <p class="insnote wide">자료: 산업통상부 보도자료 '월 수출입 동향' (관세청 통관 잠정치, 연간 확정 때 바뀔 수 있어요) · <a href="${esc(L.url||"#")}" target="_blank" rel="noopener">최근 보도자료 원문</a> · 모은 달 ${M.length}개월 (${ymL(M[0].ym)} ~ ${ymL(L.ym)})</p>`}
 /* ---------- 누가 사고 파나 ---------- */
 const WP=[[1,"하루"],[5,"1주"],[20,"1개월"],[60,"3개월"],[120,"6개월"],[250,"1년"]],WHO=[["f","외국인"],["o","기관"],["i","개인"]];
@@ -2199,14 +2224,26 @@ function whoView(){
   if(!wb||!wb.stocks||!wb.stocks.length)return h+'<p class="empty">종목·분야별 자료는 오늘 장 마감 뒤에 처음 채워져요.</p>';
   const pi=wpi();if(pi>=(wb.periods||[]).length)return h+'<p class="empty">분야별·종목별 6개월·1년 자료는 다음 수집(장 마감 뒤)에 처음 채워져요. 지금은 위의 시장 전체 방향만 볼 수 있어요.</p>';
   const secs=wb.sectors.filter(g=>g.n>=2);const mx=Math.max(1,...secs.flatMap(g=>WHO.map(([k])=>Math.abs(g[k][pi]))));
-  const srow=g=>`<tr data-wsec="${esc(g.sec)}" class="wsr${wsec===g.sec?" on":""}"><td class="nm"><b>${esc(g.sec)}</b><small>${g.n}종목</small></td>${WHO.map(([k])=>{const v=g[k][pi];return `<td class="r mono ${sgn(v)}" style="${cellBg(v,mx)}">${plus(v)}</td>`}).join("")}</tr>`;
+  /* 분야마다 종목 자료로 더 계산: 시총 대비 강도, 1개월 주가, 외국인 보유율 변화, 가장 많이 산 종목, 최근 20일 흐름 */
+  const sx={};for(const s of wb.stocks){const t=sx[s.sec]||(sx[s.sec]={w:0,ch:0,cw:0,fr:0,fw:0,top:null,d:[]});const c=s.cap||0,fo=(s.f[pi]||0)+(s.o[pi]||0);
+    if(s.ch20!=null){t.ch+=s.ch20*c;t.cw+=c}if(s.fr&&s.fr[0]!=null&&s.fr[2]!=null){t.fr+=(s.fr[0]-s.fr[2])*c;t.fw+=c}
+    if(!t.top||fo>t.top[1])t.top=[s.n,fo];(s.spark||[]).slice(-20).forEach((x,i,a)=>{const j=20-a.length+i;t.d[j]=(t.d[j]||0)+(x[0]||0)+(x[1]||0)})}
+  const fobars=d=>{const v=Array.from({length:20},(_,i)=>d[i]||0),m=Math.max(1,...v.map(Math.abs)),W=100,H=26,bw=W/20;
+    return `<svg class="trsp" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><line x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" stroke="var(--rule2)" stroke-width="1" vector-effect="non-scaling-stroke"/>${v.map((a,i)=>{const h=Math.abs(a)/m*(H/2-1);return `<rect x="${(i*bw+0.4).toFixed(1)}" width="${(bw-0.8).toFixed(1)}" y="${(a>=0?H/2-h:H/2).toFixed(1)}" height="${Math.max(0.5,h).toFixed(1)}" fill="var(${a>=0?"--up":"--down"})"/>`}).join("")}</svg>`};
+  const srow=g=>{const t=sx[g.sec]||{},fo=g.f[pi]+g.o[pi],it=g.cap?fo/g.cap*100:null,ch=t.cw?t.ch/t.cw:null,fr=t.fw?t.fr/t.fw:null;
+    return `<tr data-wsec="${esc(g.sec)}" class="wsr${wsec===g.sec?" on":""}"><td class="nm"><b>${esc(g.sec)}</b><small>${g.n}종목${g.cap?`<span class="hide-s"> · 시총 ${eok(g.cap)}</span>`:""}</small></td>${WHO.map(([k])=>{const v=g[k][pi];return `<td class="r mono ${sgn(v)}" style="${cellBg(v,mx)}">${plus(v)}</td>`}).join("")}
+    <td class="r mono hide-s ${sgn(it)}">${it==null?"-":(it>0?"+":"")+it.toFixed(2)+"%"}</td>
+    <td class="r mono hide-s ${sgn(ch)}">${ch==null?"-":(ch>0?"+":"")+ch.toFixed(1)+"%"}</td>
+    <td class="r mono hide-s ${Math.abs(fr||0)>=0.05?sgn(fr):""}">${fr==null?"-":(fr>0?"+":"")+fr.toFixed(1)+"%p"}</td>
+    <td class="nm hide-s">${t.top&&t.top[1]>0?`<b>${esc(t.top[0])}</b><small class="up">${plus(t.top[1])}</small>`:'<small>산 종목 없음</small>'}</td>
+    <td class="hide-s">${t.d&&t.d.length?fobars(t.d):""}</td></tr>`};
   const sorted=secs.slice().sort((a,b)=>(b.f[pi]+b.o[pi])-(a.f[pi]+a.o[pi]));
   const fo=sorted.filter(g=>g.f[pi]>0&&g.o[pi]>0).map(g=>g.sec),fx=sorted.filter(g=>g.f[pi]<0&&g.o[pi]<0).reverse().map(g=>g.sec);
   const wbLag=wb&&wb.asof&&wb.asof<r[r.length-1][0]?` <small class="sm">${fd(wb.asof)}까지 자료</small>`:"";
   h+=`<div class="wide"><h3>분야별 방향 · ${P}${wbLag}</h3>
     <p class="wsay">${fo.length?`외국인과 기관이 <b class="up">함께 사는 분야</b>: ${fo.slice(0,4).map(esc).join(", ")}`:"외국인과 기관이 함께 사는 분야가 없어요"}.<br>${fx.length?`<b class="down">함께 파는 분야</b>: ${fx.slice(0,4).map(esc).join(", ")}`:"함께 파는 분야는 없어요"}.</p>
-    <table class="dt wsec"><thead><tr><th>분야 <small class="sm">눌러서 종목 보기</small></th>${WHO.map(([,l])=>`<th class="r">${l}</th>`).join("")}</tr></thead><tbody>${sorted.map(srow).join("")}</tbody></table>
-    <p class="note">색이 진할수록 금액이 커요. 빨강 = 산 쪽, 파랑 = 판 쪽. 코스피 시총 상위 200 · 코스닥 상위 100 · 국민연금 주요 보유 종목 기준이에요.</p></div>`;
+    <table class="dt wsec"><thead><tr><th>분야 <small class="sm">눌러서 종목 보기</small></th>${WHO.map(([,l])=>`<th class="r">${l}</th>`).join("")}<th class="r hide-s">외국인+기관<small class="sm"> 시총 대비</small></th><th class="r hide-s">1개월 주가</th><th class="r hide-s">외국인 보유율<small class="sm"> 3개월 변화</small></th><th class="hide-s">외국인+기관이<br>가장 많이 산 종목</th><th class="hide-s">외국인+기관<small class="sm"> 최근 20일</small></th></tr></thead><tbody>${sorted.map(srow).join("")}</tbody></table>
+    <p class="note">색이 진할수록 금액이 커요. 빨강 = 산 쪽, 파랑 = 판 쪽. 시총 대비 = (외국인+기관 순매수) ÷ 분야 시가총액이라, 분야 크기와 상관없이 얼마나 세게 샀는지 비교할 수 있어요. 1개월 주가·보유율 변화는 회사 크기(시총)만큼 무게를 둔 평균이에요. 코스피 시총 상위 200 · 코스닥 상위 100 · 국민연금 주요 보유 종목 기준이에요.</p></div>`;
   const wk=new Set(watch.filter(k=>k.startsWith("kr:")).map(k=>k.slice(3)));
   let st=wb.stocks.filter(s=>(!wsec||s.sec===wsec)&&(!wstar||wk.has(s.c)));
   st=st.slice().sort((a,b)=>wside==="buy"?b[wwho][pi]-a[wwho][pi]:a[wwho][pi]-b[wwho][pi]).slice(0,wstar||wsec?80:30);
