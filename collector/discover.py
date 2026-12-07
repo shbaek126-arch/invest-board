@@ -32,6 +32,7 @@ D = ROOT / "docs"
 OUT = D / "discover.json"
 AI = D / "discover_ai.json"
 TEXTS = ROOT / "data" / "discover_texts.json"
+TEXTS_V = 2  # 2: 경영진단·MD&A(실적이 바뀐 이유) 장을 함께 받음
 CACHE = ROOT / "data" / "discover_cache.json"
 SPEC = Path(__file__).resolve().parent / "screen_spec.yaml"
 
@@ -322,7 +323,7 @@ def company_out(c, spec, status):
 def collect_texts(c, old):
     """4단계 정성 평가에 쓸 사업보고서·10-K 글 (일주일 안에 받은 것은 다시 받지 않음)"""
     o = old.get(c["id"])
-    if o and o.get("t", "") > (datetime.now(timezone.utc) - timedelta(days=7)).isoformat():
+    if o and o.get("v", 1) >= TEXTS_V and o.get("t", "") > (datetime.now(timezone.utc) - timedelta(days=7)).isoformat():
         return o
     if c["mk"] == "kr":
         rep, tx = kr.business_texts(c.get("dart_rows") or [])
@@ -333,7 +334,7 @@ def collect_texts(c, old):
         src, tx = us.business_texts(c["sec"])
         if not c.get("summary"):
             c["summary"] = us.profile(c["code"])
-    return {"t": datetime.now(timezone.utc).isoformat(), "src": src, "texts": tx}
+    return {"t": datetime.now(timezone.utc).isoformat(), "v": TEXTS_V, "src": src, "texts": tx}
 
 
 def rule_lines(spec):
@@ -375,12 +376,12 @@ def ai_dump(path):
     todo = []
     for c in (d.get("passed") or []) + (d.get("near") or [])[:10]:
         cur = (ai.get("items") or {}).get(c["id"])
-        if cur and cur.get("t", "") > old and cur.get("story"):
+        if cur and cur.get("t", "") > old and (cur.get("story") or {}).get("changes"):
             continue
         todo.append({"id": c["id"], "name": c["name"], "name_kr": c.get("name_kr", ""), "status": c["status"],
                      "prompt": insight.prompt(c, (tx.get(c["id"]) or {}).get("texts")), "source": (tx.get(c["id"]) or {}).get("src")})
     out = {"how": "각 회사의 prompt 를 system 지시대로 읽고 schema 모양 JSON 으로 채점해 docs/discover_ai.json 의 items[id] 에 넣는다 "
-                  "(t = 채점 시각 ISO, by = 'scheduled'). story(회사 이야기)도 꼭 채운다. updated 도 고친다. 다른 회사의 기존 채점은 그대로 둔다.",
+                  "(t = 채점 시각 ISO, by = 'scheduled'). story(회사 이야기)도 꼭 채우고, story.changes 에는 숫자가 크게 바뀐 곳마다 왜 바뀌었는지 발췌에 있는 사실로 적는다. updated 도 고친다. 다른 회사의 기존 채점은 그대로 둔다.",
            "system": insight.SYSTEM, "schema": insight.SCHEMA, "todo": todo}
     Path(path).write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"정성 평가할 회사 {len(todo)}곳 -> {path}")
