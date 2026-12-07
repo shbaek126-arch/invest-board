@@ -25,6 +25,10 @@ import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from indicators_guide import GUIDE, ROUTINE  # noqa: E402
+from indicators_guide_more import GUIDE_MORE, ROUTINE_MORE  # noqa: E402
+
+GUIDE = {**GUIDE, **GUIDE_MORE}
+ROUTINE = {k: v + ([ROUTINE_MORE[k]] if k in ROUTINE_MORE else []) for k, v in ROUTINE.items()}
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
@@ -165,9 +169,10 @@ def ymd(s):
     return f"{s[:4]}-{s[4:6]}-{s[6:8]}"
 
 
-def foreign_20d():
+def foreign_20d(col=2):
+    """투자자별 순매수 20일 누적 (col 1 개인, 2 외국인, 3 기관, 4 연기금)"""
     inv = (read_doc("flows.json").get("investors") or {}).get("KOSPI") or []
-    rows = sorted((ymd(r[0]), r[2]) for r in inv if len(r) > 2 and r[2] is not None)
+    rows = sorted((ymd(r[0]), r[col]) for r in inv if len(r) > col and r[col] is not None)
     out = []
     for i in range(19, len(rows)):
         out.append((rows[i][0], float(sum(v for _, v in rows[i - 19:i + 1]))))
@@ -228,6 +233,51 @@ def monthly_src(fred_id, bls_id, key, hist):
     meta[key] = datetime.now(timezone.utc).isoformat()
     hist["_fetched"] = meta
     return s
+
+
+def trade_bal():
+    ms = read_doc("trade.json").get("months") or []
+    return [(month_end(m["ym"]), float(m["bal"])) for m in ms if m.get("bal") is not None]
+
+
+def region_yoy(name):
+    for r in read_doc("trade.json").get("regions") or []:
+        if r.get("name") == name:
+            return [(month_end(x[0]), float(x[2])) for x in r.get("ser") or [] if len(x) > 2 and x[2] is not None]
+    return []
+
+
+def ratio(a, b, mul=1.0):
+    """같은 날짜끼리 a/b"""
+    bb = dict(b)
+    return sorted((d, round(v / bb[d] * mul, 6)) for d, v in a if bb.get(d))
+
+
+def usdjpy(usdkrw):
+    jpy = naver_prices("exchange", "FX_JPYKRW") + idx_now("원/엔(100엔) 환율")
+    return ratio(usdkrw, [(d, v / 100) for d, v in jpy])
+
+
+_CG = {}
+
+
+def cg_global():
+    if "g" not in _CG:
+        _CG["g"] = get("https://api.coingecko.com/api/v3/global").json()["data"]
+    return _CG["g"]
+
+
+def total_cap():
+    return [(datetime.now(timezone.utc).date().isoformat(), float(cg_global()["total_market_cap"]["usd"]))]
+
+
+def upbit_volume():
+    mk = [m["market"] for m in get("https://api.upbit.com/v1/market/all").json() if m["market"].startswith("KRW-")]
+    tot = 0.0
+    for i in range(0, len(mk), 100):
+        for t in get("https://api.upbit.com/v1/ticker?markets=" + ",".join(mk[i:i + 100])).json():
+            tot += float(t.get("acc_trade_price_24h") or 0)
+    return [(datetime.now(KST).date().isoformat(), tot)] if tot else []
 
 
 def cpi_yoy(hist):
@@ -336,7 +386,7 @@ def fear_greed():
 
 
 def dominance():
-    g = get("https://api.coingecko.com/api/v3/global").json()["data"]
+    g = cg_global()
     return [(datetime.now(timezone.utc).date().isoformat(), round(float(g["market_cap_percentage"]["btc"]), 2))]
 
 
@@ -408,6 +458,21 @@ SPECS = [
          src="네이버 증권 일봉", freq="매일",
          zones=[(-15, "평균선 크게 아래(과매도)", -1), (0, "평균선 아래", -1), (15, "평균선 위", 1), (1e9, "평균선보다 크게 위(과열)", 0)]),
 
+    dict(id="kosdaq", mkt="kr", name="코스닥 추세 (200일 평균선)", unit="pt", chg="pct", th=4, basis="m", good=1, ma=True,
+         src="네이버 증권 일봉", freq="매일",
+         zones=[(-20, "평균선 크게 아래(과매도)", -1), (0, "평균선 아래", -1), (20, "평균선 위", 1), (1e9, "평균선보다 크게 위(과열)", 0)]),
+    dict(id="pension", mkt="kr", name="연기금 순매수 (코스피, 20일 누적)", unit="eok", chg="eok", th=5000, basis="m", good=1,
+         src="다음 금융 투자자별 매매", freq="매일 (장 마감 뒤)",
+         zones=[(0, "순매도 (오른 만큼 비중 조절)", 0), (1e12, "순매수 (하락 받침)", 1)]),
+    dict(id="kr3y", mkt="kr", name="한국 국채 3년 금리", unit="pct", chg="diff", th=0.15, basis="m", good=-1,
+         src="네이버 증권", freq="매일", zones=[]),
+    dict(id="bal", monthly=True, mkt="kr", name="무역수지 (한 달)", unit="eokusd", chg="diff", th=30, basis="q", good=1,
+         src="산업통상부 수출입 동향", freq="매월 1일",
+         zones=[(0, "적자", -1), (1e12, "흑자", 1)]),
+    dict(id="china", monthly=True, mkt="kr", name="중국 수출 증가율", unit="pct1", chg="diff", th=8, basis="q", good=1,
+         src="산업통상부 수출입 동향", freq="매월 1일",
+         zones=[(-5, "뚜렷한 감소", -1), (0, "소폭 감소", -1), (10, "증가", 1), (1e9, "강한 증가", 1)]),
+
     dict(id="us10y", mkt="us", name="미국 10년 국채 금리", unit="pct", chg="diff", th=0.2, basis="m", good=-1,
          src="네이버 증권", freq="매일",
          zones=[(3.5, "낮음", None), (4.5, "보통", None), (5, "부담", -1), (99, "큰 부담", -1)]),
@@ -439,9 +504,25 @@ SPECS = [
          src="네이버 증권", freq="매일",
          zones=[(-10, "평균선 크게 아래", -1), (0, "평균선 아래", -1), (10, "평균선 위", 1), (1e9, "평균선보다 크게 위(과열)", 0)]),
 
+    dict(id="ndx", mkt="us", name="나스닥 100 추세 (200일 평균선)", unit="pt", chg="pct", th=4, basis="m", good=1, ma=True,
+         src="네이버 증권", freq="매일",
+         zones=[(-10, "평균선 크게 아래", -1), (0, "평균선 아래", -1), (15, "평균선 위", 1), (1e9, "평균선보다 크게 위(과열)", 0)]),
+    dict(id="gold", mkt="us", name="국제 금 가격", unit="usd", chg="pct", th=5, basis="m", good=0,
+         src="네이버 증권 (뉴욕 선물)", freq="매일", zones=[]),
+    dict(id="cugold", mkt="us", name="구리/금 비율 (경기 기대)", unit="idx4", chg="pct", th=5, basis="m", good=1,
+         src="네이버 증권 구리·금 (계산)", freq="매일", zones=[]),
+    dict(id="usdjpy", mkt="us", name="달러/엔 (엔 캐리)", unit="yen", chg="pct", th=2.5, basis="m", good=1,
+         src="네이버 증권 원/달러·원/엔 (계산)", freq="매일", zones=[]),
+
     dict(id="btc", mkt="coin", name="비트코인 추세 (200일 평균선)", unit="usd", chg="pct", th=10, basis="m", good=1, ma=True,
          src="코인베이스 일봉", freq="매일",
          zones=[(-30, "평균선 크게 아래(과매도)", -1), (0, "평균선 아래", -1), (50, "평균선 위", 1), (1e9, "평균선보다 크게 위(과열)", 0)]),
+    dict(id="ethbtc", mkt="coin", name="이더리움/비트코인 비율 (알트 강도)", unit="idx4", chg="pct", th=8, basis="m", good=0,
+         src="코인베이스 일봉 (계산)", freq="매일", zones=[]),
+    dict(id="tcap", mkt="coin", name="코인 전체 시가총액", unit="usdtn", chg="pct", th=10, basis="m", good=1,
+         src="CoinGecko", freq="매일 (이 보드가 쌓는 기록)", zones=[]),
+    dict(id="upvol", mkt="coin", name="업비트 거래대금 (24시간)", unit="krw", chg="pct", th=30, basis="m", good=0,
+         src="업비트 (원화 시장 전체)", freq="매일 (이 보드가 쌓는 기록)", zones=[]),
     dict(id="kimp", mkt="coin", name="김치 프리미엄 (비트코인)", unit="pct", chg="diff", th=1.5, basis="m", good=0,
          src="업비트 · 코인베이스 · 원/달러", freq="매일",
          zones=[(-0.5, "역프리미엄 (국내 공포)", 0), (3, "보통", 1), (5, "다소 높음", 0), (99, "과열", -1)]),
@@ -488,6 +569,11 @@ def fetch_all(hist):
     run("semi", semi_yoy)
     run("sox", lambda: naver_chart(["foreign/index/.SOX", "foreign/index/SOX"]), lambda: idx_now("필라델피아 반도체"))
     run("kospi", lambda: naver_chart(["domestic/index/KOSPI"]), lambda: idx_now("코스피"))
+    run("kosdaq", lambda: naver_chart(["domestic/index/KOSDAQ"]), lambda: idx_now("코스닥"))
+    run("pension", lambda: foreign_20d(4))
+    run("kr3y", lambda: naver_prices("bond", "KR3YT=RR"))
+    run("bal", trade_bal)
+    run("china", lambda: region_yoy("중국"))
     run("us10y", us10y)
     run("curve", curve)
     run("policy", lambda: policy_gap(hist))
@@ -497,14 +583,23 @@ def fetch_all(hist):
     run("dollar", lambda: naver_prices("exchange", ".DXY"), lambda: idx_now("달러 인덱스"))
     run("wti", lambda: naver_prices("energy", "CLcv1"), lambda: idx_now("WTI 유가"))
     run("sp500", lambda: naver_chart(["foreign/index/.INX"]), lambda: idx_now("S&P 500"))
+    run("ndx", lambda: naver_chart(["foreign/index/.NDX"]), lambda: idx_now("나스닥 100"))
+    gold = merge(hist.get("gold"), naver_prices("metals", "GCcv1") + idx_now("국제 금"))
+    run("gold", lambda: gold)
+    run("cugold", lambda: ratio(naver_prices("metals", "HGcv1") + idx_now("구리"), gold, 1000))
+    run("usdjpy", lambda: usdjpy(merge(hist.get("usdkrw"), got.get("usdkrw"))))
     # 아래는 FRED 에만 있어요 (안 되면 쌓아 둔 값으로 보여 줘요)
     run("claims", claims_4w)
     run("hy", lambda: fred("BAMLH0A0HYM2"))
-    run("btc", lambda: coinbase_daily())
+    btc = []
+    run("btc", lambda: btc.extend(coinbase_daily()) or btc)
+    run("ethbtc", lambda: ratio(coinbase_daily("ETH-USD"), btc))
     fx_all = merge(hist.get("usdkrw"), got.get("usdkrw"))
     run("kimp", lambda: kimchi(fx_all))
     run("fng", fear_greed)
     run("dom", dominance)
+    run("tcap", total_cap)
+    run("upvol", upbit_volume)
     run("stable", stablecoins)
     run("funding", funding)
     run("fedbs", nyfed_soma)
@@ -593,6 +688,16 @@ def fmt(unit, v, sign=False):
         return f"{sg}{v:,.0f}"
     if unit == "bn":
         return f"{sg}{v / 1e8:,.0f}억 달러"
+    if unit == "eokusd":
+        return f"{sg}{v:,.1f}억 달러"
+    if unit == "idx4":
+        return f"{sg}{v:,.4f}"
+    if unit == "yen":
+        return f"{sg}{v:,.2f}엔"
+    if unit == "usdtn":
+        return f"{sg}{v / 1e12:,.2f}조 달러"
+    if unit == "krw":
+        return f"{sg}{v / 1e12:,.2f}조원"
     if unit == "tn":  # 백만 달러 단위
         return f"{sg}{v / 1e6:,.2f}조 달러"
     return f"{sg}{v}"
