@@ -1,0 +1,646 @@
+"""📐 투자지표: 시장별 핵심 지표를 모아 '지금 어느 방향인지'와 해석을 docs/indicators.json 에 저장합니다.
+
+  python collector/indicators.py
+
+기초 자료 (모두 무료·키 없음)
+  - 미국 연준 경제자료 FRED (금리·물가·고용·달러·유가·VIX·하이일드·연준 자산·원/달러 과거값)
+  - 네이버 증권 (코스피 일봉, 원/달러·한국 10년 금리·필라델피아 반도체 현재가 = docs/market/idx.json)
+  - 이 보드가 이미 모으는 자료: docs/flows.json(외국인 매매·예탁금·신용융자), docs/trade.json(수출)
+  - 코인베이스·업비트(비트코인 일봉, 김치 프리미엄), alternative.me(공포·탐욕), CoinGecko(도미넌스),
+    DefiLlama(스테이블코인 발행액), Hyperliquid·OKX(펀딩비)
+
+출처마다 실패해도 나머지는 계속 만들고, 날마다 값을 data/indicators_hist.json 에 쌓아서
+과거값을 주지 않는 출처(도미넌스 등)도 시간이 지나면 1달·3달 변화를 계산할 수 있어요.
+해석 글은 indicators_guide.py 에 있어요.
+"""
+import csv
+import io
+import json
+import sys
+import time
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+
+import requests
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from indicators_guide import GUIDE, ROUTINE  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+DOCS = ROOT / "docs"
+OUT = DOCS / "indicators.json"
+HIST = ROOT / "data" / "indicators_hist.json"
+KST = timezone(timedelta(hours=9))
+H = {"User-Agent": "Mozilla/5.0 (invest-board indicators)", "Referer": "https://m.stock.naver.com/"}
+KEEP_DAYS = 800
+
+
+def log(*a):
+    print(*a, flush=True)
+
+
+def get(url, **kw):
+    last = None
+    for i in range(3):
+        try:
+            r = requests.get(url, headers=H, timeout=30, **kw)
+            r.raise_for_status()
+            return r
+        except Exception as e:  # noqa: BLE001
+            last = e
+            time.sleep(1.5 * (i + 1))
+    raise last
+
+
+def fnum(x):
+    try:
+        v = float(str(x).replace(",", ""))
+        return v if v == v else None
+    except (TypeError, ValueError):
+        return None
+
+
+# ───────────────────────── 출처별로 받기 ─────────────────────────
+def fred(sid, years=3):
+    start = (date.today() - timedelta(days=365 * years)).isoformat()
+    r = get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd={start}")
+    rows = list(csv.reader(io.StringIO(r.text)))
+    out = []
+    for row in rows[1:]:
+        if len(row) >= 2 and fnum(row[1]) is not None:
+            out.append((row[0], fnum(row[1])))
+    if not out:
+        raise ValueError(f"FRED {sid} 빈 자료")
+    return out
+
+
+def naver_rows(rows):
+    """네이버 차트·가격 응답에서 (날짜, 종가)를 찾아요 (응답 모양이 주소마다 달라서 넓게 읽음)."""
+    if isinstance(rows, dict):
+        for k in ("priceInfos", "result", "prices", "items", "datas"):
+            if isinstance(rows.get(k), list):
+                rows = rows[k]
+                break
+    out = []
+    for r in rows if isinstance(rows, list) else []:
+        if not isinstance(r, dict):
+            continue
+        d = r.get("localDate") or r.get("localTradedAt") or r.get("tradeDate") or r.get("bizdate") or r.get("date")
+        v = fnum(r.get("closePrice") or r.get("tradePrice") or r.get("close"))
+        if d and v is not None:
+            d = str(d).replace("-", "")[:8]
+            out.append((f"{d[:4]}-{d[4:6]}-{d[6:8]}", v))
+    return sorted(out)
+
+
+def naver_chart(paths, days=760):
+    end = datetime.now(KST)
+    s, e = (end - timedelta(days=days)).strftime("%Y%m%d"), end.strftime("%Y%m%d")
+    for p in paths:
+        url = f"https://api.stock.naver.com/chart/{p}/day?startDateTime={s}0000&endDateTime={e}2359"
+        try:
+            got = naver_rows(get(url).json())
+            if len(got) > 20:
+                return got
+        except Exception as ex:  # noqa: BLE001
+            log("  네이버 차트 실패", p, ex)
+    return []
+
+
+def naver_prices(category, code, pages=6):
+    """네이버 시장지표(환율·금리) 날짜별 가격. 실패하면 빈 목록 (그때는 쌓아 둔 값과 FRED 로 대신)."""
+    out = {}
+    for base in ("https://api.stock.naver.com/marketindex/{c}/{k}/prices?page={p}&pageSize=60",
+                 "https://m.stock.naver.com/front-api/marketIndex/prices?category={c}&reutersCode={k}&page={p}&pageSize=60"):
+        try:
+            for p in range(1, pages + 1):
+                got = naver_rows(get(base.format(c=category, k=code, p=p)).json())
+                if not got:
+                    break
+                out.update(dict(got))
+            if len(out) > 20:
+                return sorted(out.items())
+        except Exception as ex:  # noqa: BLE001
+            log("  네이버 가격 실패", category, code, ex)
+    return sorted(out.items())
+
+
+def idx_now(name):
+    """docs/market/idx.json (10분마다 갱신)의 현재값 → [(한국 날짜, 값)]"""
+    try:
+        rows = json.loads((DOCS / "market" / "idx.json").read_text(encoding="utf-8"))["rows"]
+        for r in rows:
+            if r[0] == name and r[3] is not None:
+                t = r[6] if len(r) > 6 and r[6] else datetime.now(KST).isoformat()
+                d = datetime.fromisoformat(t).date().isoformat()
+                return [(d, float(r[3]))]
+    except Exception as ex:  # noqa: BLE001
+        log("  idx.json 읽기 실패", name, ex)
+    return []
+
+
+def read_doc(name):
+    try:
+        return json.loads((DOCS / name).read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def ymd(s):
+    s = str(s)
+    return f"{s[:4]}-{s[4:6]}-{s[6:8]}"
+
+
+def foreign_20d():
+    inv = (read_doc("flows.json").get("investors") or {}).get("KOSPI") or []
+    rows = sorted((ymd(r[0]), r[2]) for r in inv if len(r) > 2 and r[2] is not None)
+    out = []
+    for i in range(19, len(rows)):
+        out.append((rows[i][0], float(sum(v for _, v in rows[i - 19:i + 1]))))
+    return out
+
+
+def deposit_col(col):
+    dep = read_doc("flows.json").get("deposit") or []
+    return [(ymd(r[0]), float(r[col])) for r in dep if len(r) > col and r[col] is not None]
+
+
+def month_end(ym):
+    y, m = int(ym[:4]), int(ym[5:7])
+    nxt = date(y + (m == 12), m % 12 + 1, 1)
+    return (nxt - timedelta(days=1)).isoformat()
+
+
+def export_yoy():
+    ms = read_doc("trade.json").get("months") or []
+    return [(month_end(m["ym"]), float(m["exp_yoy"])) for m in ms if m.get("exp_yoy") is not None]
+
+
+def semi_yoy():
+    for it in read_doc("trade.json").get("items") or []:
+        if it.get("name") == "반도체":
+            return [(month_end(s[0]), float(s[2])) for s in it.get("ser") or [] if len(s) > 2 and s[2] is not None]
+    return []
+
+
+def cpi_yoy():
+    s = fred("CPIAUCSL", years=4)
+    by = dict(s)
+    out = []
+    for d, v in s:
+        prev = by.get(f"{int(d[:4]) - 1}{d[4:]}")
+        if prev:
+            out.append((d, round((v / prev - 1) * 100, 2)))
+    return out
+
+
+def claims_4w():
+    s = fred("ICSA")
+    return [(s[i][0], sum(v for _, v in s[i - 3:i + 1]) / 4) for i in range(3, len(s))]
+
+
+def policy_gap():
+    two, ff = fred("DGS2"), dict(fred("DFEDTARU"))
+    out, last = [], None
+    for d, v in two:
+        last = ff.get(d, last)
+        if last is not None:
+            out.append((d, round(v - last, 3)))
+    return out
+
+
+def coinbase_daily(product="BTC-USD", days=420):
+    out = {}
+    end = datetime.now(timezone.utc)
+    while days > 0:
+        n = min(days, 300)
+        start = end - timedelta(days=n)
+        url = (f"https://api.exchange.coinbase.com/products/{product}/candles?granularity=86400"
+               f"&start={start.strftime('%Y-%m-%dT%H:%M:%SZ')}&end={end.strftime('%Y-%m-%dT%H:%M:%SZ')}")
+        for r in get(url).json():
+            out[datetime.fromtimestamp(r[0], timezone.utc).date().isoformat()] = float(r[4])
+        end, days = start, days - n
+    return sorted(out.items())
+
+
+def upbit_daily(market="KRW-BTC", count=200):
+    rows = get(f"https://api.upbit.com/v1/candles/days?market={market}&count={count}").json()
+    return sorted((r["candle_date_time_kst"][:10], float(r["trade_price"])) for r in rows)
+
+
+def kimchi(fx_series):
+    up, cb = dict(upbit_daily()), dict(coinbase_daily(days=220))
+    fx = sorted(fx_series)
+    out, j, last = [], 0, None
+    for d in sorted(up):
+        while j < len(fx) and fx[j][0] <= d:
+            last = fx[j][1]
+            j += 1
+        if d in cb and last:
+            out.append((d, round((up[d] / (cb[d] * last) - 1) * 100, 2)))
+    return out
+
+
+def fear_greed():
+    data = get("https://api.alternative.me/fng/?limit=500&format=json").json()["data"]
+    return sorted((datetime.fromtimestamp(int(x["timestamp"]), timezone.utc).date().isoformat(), float(x["value"])) for x in data)
+
+
+def dominance():
+    g = get("https://api.coingecko.com/api/v3/global").json()["data"]
+    return [(datetime.now(timezone.utc).date().isoformat(), round(float(g["market_cap_percentage"]["btc"]), 2))]
+
+
+def stablecoins():
+    rows = get("https://stablecoins.llama.fi/stablecoincharts/all").json()
+    out = []
+    for r in rows:
+        v = ((r.get("totalCirculatingUSD") or {}).get("peggedUSD"))
+        if v:
+            out.append((datetime.fromtimestamp(int(r["date"]), timezone.utc).date().isoformat(), float(v)))
+    return out[-800:]
+
+
+def funding():
+    """BTC 무기한 선물 펀딩비 → 하루 평균을 1년 환산(%)."""
+    day = {}
+    try:
+        start = int((time.time() - 60 * 86400) * 1000)
+        for _ in range(4):
+            r = requests.post("https://api.hyperliquid.xyz/info", json={"type": "fundingHistory", "coin": "BTC", "startTime": start},
+                              headers={"Content-Type": "application/json"}, timeout=30)
+            r.raise_for_status()
+            got = r.json()
+            if not got:
+                break
+            for x in got:  # 1시간마다
+                d = datetime.fromtimestamp(x["time"] / 1000, timezone.utc).date().isoformat()
+                day.setdefault(d, []).append(float(x["fundingRate"]) * 24 * 365 * 100)
+            start = got[-1]["time"] + 1
+            if len(got) < 400:
+                break
+    except Exception as ex:  # noqa: BLE001
+        log("  Hyperliquid 펀딩비 실패, OKX 로", ex)
+    if not day:
+        rows = get("https://www.okx.com/api/v5/public/funding-rate-history?instId=BTC-USDT-SWAP&limit=100").json()["data"]
+        for x in rows:  # 8시간마다
+            d = datetime.fromtimestamp(int(x["fundingTime"]) / 1000, timezone.utc).date().isoformat()
+            day.setdefault(d, []).append(float(x["realizedRate"] or x["fundingRate"]) * 3 * 365 * 100)
+    return sorted((d, round(sum(v) / len(v), 2)) for d, v in day.items())
+
+
+# ───────────────────────── 지표 정의 ─────────────────────────
+# chg: diff(값 차이) | pct(% 변화) / th: '의미 있는 움직임'으로 보는 크기(basis 기간 기준)
+# good: 지표가 오를 때 그 시장에 +1 좋음, -1 부담, 0 방향만으로 판단 안 함
+# zones: [(이 값 미만이면, 이름, 판단)] 판단 None 이면 방향으로 판단 / ma: 200일 평균선과의 거리로 구간 판단
+SPECS = [
+    dict(id="usdkrw", mkt="kr", name="원/달러 환율", unit="won", chg="pct", th=1.5, basis="m", good=-1,
+         src="네이버 증권(현재) · FRED DEXKOUS(과거)", freq="매일",
+         zones=[]),
+    dict(id="foreign", mkt="kr", name="외국인 순매수 (코스피, 20일 누적)", unit="eok", chg="eok", th=15000, basis="m", good=1,
+         src="다음 금융 투자자별 매매", freq="매일 (장 마감 뒤)",
+         zones=[(-20000, "대규모 순매도", -1), (0, "순매도 우위", -1), (20000, "순매수 우위", 1), (1e12, "대규모 순매수", 1)]),
+    dict(id="kr10y", mkt="kr", name="한국 국채 10년 금리", unit="pct", chg="diff", th=0.15, basis="m", good=-1,
+         src="네이버 증권(현재) · FRED/OECD(월 과거)", freq="매일", zones=[]),
+    dict(id="deposit", mkt="kr", name="고객 예탁금 (대기 자금)", unit="eok", chg="pct", th=5, basis="m", good=1,
+         src="네이버 증권 증시자금 동향", freq="매일 (하루 늦게)", zones=[]),
+    dict(id="credit", mkt="kr", name="신용융자 잔고 (빚투)", unit="eok", chg="pct", th=5, basis="m", good=-1,
+         src="네이버 증권 증시자금 동향", freq="매일 (하루 늦게)", zones=[]),
+    dict(id="export", monthly=True, mkt="kr", name="한국 수출 증가율 (1년 전 대비)", unit="pct1", chg="diff", th=4, basis="q", good=1,
+         src="산업통상부 수출입 동향", freq="매월 1일",
+         zones=[(-5, "뚜렷한 감소", -1), (0, "소폭 감소", -1), (10, "증가", 1), (1e9, "강한 증가", 1)]),
+    dict(id="semi", monthly=True, mkt="kr", name="반도체 수출 증가율", unit="pct1", chg="diff", th=8, basis="q", good=1,
+         src="산업통상부 수출입 동향", freq="매월 1일",
+         zones=[(-10, "뚜렷한 감소", -1), (0, "소폭 감소", -1), (20, "증가", 1), (1e9, "강한 증가", 1)]),
+    dict(id="sox", mkt="kr", name="필라델피아 반도체 지수", unit="pt", chg="pct", th=5, basis="m", good=1, ma=True,
+         src="네이버 증권", freq="매일 (미국 장 마감 뒤)",
+         zones=[(-10, "평균선 크게 아래", -1), (0, "평균선 아래", -1), (25, "평균선 위", 1), (1e9, "평균선보다 크게 위(과열)", 0)]),
+    dict(id="kospi", mkt="kr", name="코스피 추세 (200일 평균선)", unit="pt", chg="pct", th=3, basis="m", good=1, ma=True,
+         src="네이버 증권 일봉", freq="매일",
+         zones=[(-15, "평균선 크게 아래(과매도)", -1), (0, "평균선 아래", -1), (15, "평균선 위", 1), (1e9, "평균선보다 크게 위(과열)", 0)]),
+
+    dict(id="us10y", mkt="us", name="미국 10년 국채 금리", unit="pct", chg="diff", th=0.2, basis="m", good=-1,
+         src="FRED DGS10", freq="매일",
+         zones=[(3.5, "낮음", None), (4.5, "보통", None), (5, "부담", -1), (99, "큰 부담", -1)]),
+    dict(id="curve", mkt="us", name="장단기 금리차 (10년-2년)", unit="pp", chg="diff", th=0.15, basis="m", good=0,
+         src="FRED T10Y2Y", freq="매일",
+         zones=[(0, "역전 (경기 둔화 경고)", -1), (0.5, "정상화 초입 (조심)", 0), (99, "정상", 1)]),
+    dict(id="policy", mkt="us", name="기준금리 대비 2년 금리", unit="pp", chg="diff", th=0.15, basis="m", good=-1,
+         src="FRED DGS2 · DFEDTARU", freq="매일",
+         zones=[(-0.75, "큰 폭 인하 기대", None), (-0.1, "인하 기대", None), (0.1, "동결 기대", None), (99, "인상 걱정", -1)]),
+    dict(id="cpi", monthly=True, mkt="us", name="미국 소비자물가 상승률", unit="pct", chg="diff", th=0.2, basis="q", good=-1,
+         src="FRED CPIAUCSL (미 노동부)", freq="매월 중순",
+         zones=[(2.5, "안정", 1), (3.5, "다소 높음", 0), (99, "높음", -1)]),
+    dict(id="unrate", monthly=True, mkt="us", name="미국 실업률", unit="pct", chg="diff", th=0.2, basis="q", good=-1, sahm=True,
+         src="FRED UNRATE (미 노동부)", freq="매월 첫 금요일", zones=[]),
+    dict(id="claims", mkt="us", name="신규 실업수당 청구 (4주 평균)", unit="people", chg="pct", th=8, basis="m", good=-1,
+         src="FRED ICSA (미 노동부)", freq="매주 목요일",
+         zones=[(250000, "낮음 (고용 탄탄)", None), (300000, "보통", None), (1e12, "높음 (해고 증가)", -1)]),
+    dict(id="vix", mkt="us", name="VIX 공포지수", unit="idx", chg="diff", th=3, basis="m", good=-1,
+         src="FRED VIXCLS (CBOE)", freq="매일",
+         zones=[(15, "안심 (방심 주의)", 1), (20, "보통", None), (30, "불안", -1), (999, "공포 (역발상 관심)", -1)]),
+    dict(id="hy", mkt="us", name="하이일드 스프레드 (부도 걱정)", unit="pp0", chg="diff", th=0.3, basis="m", good=-1,
+         src="FRED BAMLH0A0HYM2 (ICE BofA)", freq="매일",
+         zones=[(3.5, "안정", 1), (5, "주의", None), (99, "위험", -1)]),
+    dict(id="dollar", mkt="us", name="달러 가치 (광의 달러지수)", unit="idx", chg="pct", th=1.5, basis="m", good=-1,
+         src="FRED DTWEXBGS (연준)", freq="매일 (주 1회 공표)", zones=[]),
+    dict(id="wti", mkt="us", name="WTI 유가", unit="usd", chg="pct", th=10, basis="m", good=-1,
+         src="FRED DCOILWTICO (미 에너지정보청)", freq="매일", zones=[]),
+    dict(id="sp500", mkt="us", name="S&P 500 추세 (200일 평균선)", unit="pt", chg="pct", th=3, basis="m", good=1, ma=True,
+         src="FRED SP500", freq="매일",
+         zones=[(-10, "평균선 크게 아래", -1), (0, "평균선 아래", -1), (10, "평균선 위", 1), (1e9, "평균선보다 크게 위(과열)", 0)]),
+
+    dict(id="btc", mkt="coin", name="비트코인 추세 (200일 평균선)", unit="usd", chg="pct", th=10, basis="m", good=1, ma=True,
+         src="코인베이스 일봉", freq="매일",
+         zones=[(-30, "평균선 크게 아래(과매도)", -1), (0, "평균선 아래", -1), (50, "평균선 위", 1), (1e9, "평균선보다 크게 위(과열)", 0)]),
+    dict(id="kimp", mkt="coin", name="김치 프리미엄 (비트코인)", unit="pct", chg="diff", th=1.5, basis="m", good=0,
+         src="업비트 · 코인베이스 · 원/달러", freq="매일",
+         zones=[(-0.5, "역프리미엄 (국내 공포)", 0), (3, "보통", 1), (5, "다소 높음", 0), (99, "과열", -1)]),
+    dict(id="fng", mkt="coin", name="공포·탐욕 지수", unit="idx0", chg="diff", th=15, basis="m", good=0,
+         src="alternative.me", freq="매일",
+         zones=[(25, "극단적 공포 (역발상 관심)", 0), (45, "공포", 0), (55, "중립", 0), (75, "탐욕", 1), (101, "극단적 탐욕 (과열)", -1)]),
+    dict(id="dom", mkt="coin", name="비트코인 도미넌스", unit="pct", chg="diff", th=2, basis="m", good=0,
+         src="CoinGecko", freq="매일 (이 보드가 쌓는 기록)", zones=[]),
+    dict(id="stable", mkt="coin", name="스테이블코인 시가총액", unit="bn", chg="pct", th=3, basis="m", good=1,
+         src="DefiLlama", freq="매일", zones=[]),
+    dict(id="funding", mkt="coin", name="펀딩비 (비트코인 선물, 1년 환산)", unit="pct", chg="diff", th=5, basis="m", good=0,
+         src="Hyperliquid (안 되면 OKX)", freq="매일",
+         zones=[(0, "마이너스 (비관 과다)", 0), (15, "보통", 1), (30, "높음", 0), (999, "과열 (청산 위험)", -1)]),
+    dict(id="fedbs", mkt="coin", name="연준 총자산 (달러 유동성)", unit="tn", chg="pct", th=1, basis="m", good=1,
+         src="FRED WALCL (연준)", freq="매주 목요일", zones=[]),
+]
+MKTS = [("kr", "국내주식"), ("us", "미국주식"), ("coin", "가상자산")]
+
+
+def fetch_all(hist):
+    """지표 id → [(날짜, 값)] (새로 받은 값 + 쌓아 둔 값)"""
+    got, err = {}, {}
+
+    def run(i, *fns):
+        """출처 여러 개를 따로따로 받아 합쳐요 (하나가 실패해도 나머지는 씀)."""
+        s, bad = [], []
+        for fn in fns:
+            try:
+                s += fn() or []
+            except Exception as ex:  # noqa: BLE001
+                bad.append(str(ex)[:120])
+        if s:
+            got[i] = s
+        if bad and not s:
+            err[i] = " / ".join(bad)
+        log(f"  {i}: {len(s)}개" + (f" (실패 {len(bad)}: {bad[0]})" if bad else ""))
+
+    run("usdkrw", lambda: fred("DEXKOUS"), lambda: naver_prices("exchange", "FX_USDKRW"), lambda: idx_now("원/달러 환율"))
+    run("foreign", foreign_20d)
+    run("kr10y", lambda: fred("IRLTLT01KRM156N", years=3), lambda: naver_prices("bond", "KR10YT=RR"), lambda: idx_now("한국 국채 10년 금리"))
+    run("deposit", lambda: deposit_col(1))
+    run("credit", lambda: deposit_col(3))
+    run("export", export_yoy)
+    run("semi", semi_yoy)
+    run("sox", lambda: naver_chart(["foreign/index/.SOX", "foreign/index/SOX"]), lambda: idx_now("필라델피아 반도체"))
+    run("kospi", lambda: naver_chart(["domestic/index/KOSPI"]), lambda: idx_now("코스피"))
+    run("us10y", lambda: fred("DGS10"))
+    run("curve", lambda: fred("T10Y2Y"))
+    run("policy", policy_gap)
+    run("cpi", cpi_yoy)
+    run("unrate", lambda: fred("UNRATE", years=4))
+    run("claims", claims_4w)
+    run("vix", lambda: fred("VIXCLS"))
+    run("hy", lambda: fred("BAMLH0A0HYM2"))
+    run("dollar", lambda: fred("DTWEXBGS"))
+    run("wti", lambda: fred("DCOILWTICO"))
+    run("sp500", lambda: fred("SP500", years=2))
+    run("btc", lambda: coinbase_daily())
+    fx_all = merge(hist.get("usdkrw"), got.get("usdkrw"))
+    run("kimp", lambda: kimchi(fx_all))
+    run("fng", fear_greed)
+    run("dom", dominance)
+    run("stable", stablecoins)
+    run("funding", funding)
+    run("fedbs", lambda: fred("WALCL"))
+    return got, err
+
+
+def merge(old, new):
+    m = {d: v for d, v in (old or [])}
+    for d, v in new or []:
+        m[d] = v
+    cut = (date.today() - timedelta(days=KEEP_DAYS)).isoformat()
+    return sorted((d, v) for d, v in m.items() if d >= cut and v is not None)
+
+
+# ───────────────────────── 계산 ─────────────────────────
+def at(ser, d):
+    """d 날짜(포함) 이전의 마지막 값"""
+    best = None
+    for x, v in ser:
+        if x <= d:
+            best = (x, v)
+        else:
+            break
+    return best
+
+
+def change(sp, ser, days):
+    last_d, last_v = ser[-1]
+    target = (date.fromisoformat(last_d) - timedelta(days=days)).isoformat()
+    p = at(ser, target)
+    if not p or p[0] == last_d or p[0] < (date.fromisoformat(target) - timedelta(days=max(10, days // 2))).isoformat():
+        return None
+    if sp["chg"] == "pct":
+        return round((last_v / p[1] - 1) * 100, 2) if p[1] else None
+    return round(last_v - p[1], 4)
+
+
+def change_obs(sp, ser, k):
+    if len(ser) <= k:
+        return None
+    a, b = ser[-1][1], ser[-1 - k][1]
+    if sp["chg"] == "pct":
+        return round((a / b - 1) * 100, 2) if b else None
+    return round(a - b, 4)
+
+
+def ma200(ser):
+    px = [v for _, v in ser][-200:]
+    return sum(px) / len(px) if len(px) >= 150 else None
+
+
+def sahm(ser):
+    """실업률 3개월 평균 - 지난 12개월 중 3개월 평균의 최저"""
+    v = [x for _, x in ser]
+    if len(v) < 15:
+        return None
+    avg = [sum(v[i - 2:i + 1]) / 3 for i in range(2, len(v))]
+    return round(avg[-1] - min(avg[-13:-1]), 2)
+
+
+def fmt(unit, v, sign=False):
+    if v is None:
+        return "-"
+    sg = "+" if sign and v > 0 else ""
+    if unit == "won":
+        return f"{sg}{v:,.1f}원"
+    if unit == "pct":
+        return f"{sg}{v:.2f}%"
+    if unit == "pct1":
+        return f"{sg}{v:.1f}%"
+    if unit in ("pp", "pp0"):
+        return f"{sg}{v:.2f}%p"
+    if unit == "eok":
+        return f"{sg}{v / 10000:,.2f}조원" if abs(v) >= 10000 else f"{sg}{v:,.0f}억원"
+    if unit == "pt":
+        return f"{sg}{v:,.2f}"
+    if unit == "usd":
+        return f"{sg}${v:,.2f}" if abs(v) < 1000 else f"{sg}${v:,.0f}"
+    if unit == "people":
+        return f"{sg}{v / 10000:,.1f}만 명"
+    if unit == "idx":
+        return f"{sg}{v:,.2f}"
+    if unit == "idx0":
+        return f"{sg}{v:,.0f}"
+    if unit == "bn":
+        return f"{sg}{v / 1e8:,.0f}억 달러"
+    if unit == "tn":  # 백만 달러 단위
+        return f"{sg}{v / 1e6:,.2f}조 달러"
+    return f"{sg}{v}"
+
+
+def fmt_chg(sp, c):
+    if c is None:
+        return None
+    if sp["chg"] == "pct":
+        return f"{'+' if c > 0 else ''}{c:.1f}%"
+    u = sp["unit"]
+    if u == "pct1":
+        return f"{'+' if c > 0 else ''}{c:.1f}%p"
+    if u in ("pct", "pp", "pp0"):
+        return f"{'+' if c > 0 else ''}{c:.2f}%p"
+    return fmt(u, c, sign=True)
+
+
+def sample(ser, days=400, n=160):
+    cut = (date.fromisoformat(ser[-1][0]) - timedelta(days=days)).isoformat()
+    s = [x for x in ser if x[0] >= cut]
+    if len(s) > n:
+        step = len(s) / n
+        s = [s[int(i * step)] for i in range(n - 1)] + [s[-1]]
+    return [[d, round(v, 4)] for d, v in s]
+
+
+def build(sp, ser):
+    g = GUIDE[sp["id"]]
+    last_d, last_v = ser[-1]
+    if sp.get("monthly"):  # 달마다 나오는 지표는 1·3·12번째 앞 발표와 비교
+        ch = {"w": None, **{k: change_obs(sp, ser, n) for k, n in (("m", 1), ("q", 3), ("y", 12))}}
+    else:
+        ch = {k: change(sp, ser, n) for k, n in (("w", 7), ("m", 31), ("q", 92), ("y", 366))}
+    basis = ch.get(sp["basis"])
+    th = sp["th"]
+    if basis is None:
+        dirn, fast = "flat", False
+    else:
+        dirn = "up" if basis >= th else "down" if basis <= -th else "flat"
+        fast = abs(basis) >= th * 2
+    yr = [v for d, v in ser if d >= (date.fromisoformat(last_d) - timedelta(days=365)).isoformat()]
+    pos = round((last_v - min(yr)) / (max(yr) - min(yr)) * 100) if len(yr) > 5 and max(yr) > min(yr) else None
+    extra, zval = [], last_v
+    if sp.get("ma"):
+        m = ma200(ser)
+        if m:
+            gap = (last_v / m - 1) * 100
+            zval = gap
+            extra.append(f"200일 평균 {fmt(sp['unit'], m)} · 평균선 대비 {gap:+.1f}%")
+        else:
+            zval = None
+    if sp.get("sahm"):
+        s = sahm(ser)
+        if s is not None:
+            extra.append(f"삼의 법칙 값 {s:+.2f}%p (0.5%p 넘으면 침체 신호)")
+            if s >= 0.5:
+                zval = "sahm"
+    zone, ztone = None, None
+    if zval == "sahm":
+        zone, ztone = "침체 신호 (삼의 법칙)", -1
+    elif zval is not None:
+        for up, lb, t in sp["zones"]:
+            if zval < up:
+                zone, ztone = lb, t
+                break
+    dtone = sp["good"] * (1 if dirn == "up" else -1 if dirn == "down" else 0)
+    tone = ztone if ztone is not None else dtone
+    word = {"up": "빠르게 오르는 중" if fast else "오르는 중", "down": "빠르게 내리는 중" if fast else "내리는 중", "flat": "큰 변화 없음"}[dirn]
+    per = "1달" if sp["basis"] == "m" else "3달"
+    if basis is None:
+        now = f"아직 비교할 기록이 부족해요(모으는 중). 지금 값 {fmt(sp['unit'], last_v)}."
+    else:
+        now = f"{per} 새 {fmt_chg(sp, basis)} → {word}."
+        if pos is not None:
+            now += f" 1년 범위에서 {'아래쪽' if pos < 25 else '위쪽' if pos > 75 else '가운데'}({pos}%) 위치."
+        if zone:
+            now += f" 지금 구간: {zone}."
+    if dirn == "up":
+        nxt = {"more": g["up_more"], "turn": g["up_turn"]}
+    elif dirn == "down":
+        nxt = {"more": g["down_more"], "turn": g["down_turn"]}
+    else:
+        nxt = {"up": g["down_turn"] if (ch.get("q") or 0) < 0 else g["up_more"],
+               "down": g["up_turn"] if (ch.get("q") or 0) > 0 else g["down_more"]}
+    return {
+        "id": sp["id"], "mkt": sp["mkt"], "name": sp["name"], "unit": sp["unit"],
+        "value": last_v, "vtxt": fmt(sp["unit"], last_v), "date": last_d,
+        "chg": {k: fmt_chg(sp, v) for k, v in ch.items()}, "chgv": ch,
+        "dir": dirn, "fast": fast, "pos": pos, "zone": zone, "tone": tone, "now": now, "extra": extra,
+        "next": nxt, "src": sp["src"], "freq": sp["freq"], "n": len(ser), "since": ser[0][0],
+        "ser": sample(ser), "guide": g,
+    }
+
+
+def summary(cards):
+    out = {}
+    for m, label in MKTS:
+        cs = [c for c in cards if c["mkt"] == m]
+        pos = [c["name"] for c in cs if c["tone"] == 1]
+        neg = [c["name"] for c in cs if c["tone"] == -1]
+        sc = len(pos) - len(neg)
+        if not cs:
+            lv, txt = "준비 중", "지표를 처음 모으고 있어요."
+        elif sc >= 3:
+            lv, txt = "우호적", "좋은 신호가 더 많아요. 추세를 따라가되 과열 신호(구간 '과열')가 생기는지 살펴보세요."
+        elif sc <= -3:
+            lv, txt = "경계", "부담 신호가 더 많아요. 새로 사는 돈은 나눠서 넣고 현금 비중을 지키세요."
+        else:
+            lv, txt = "엇갈림", "좋은 신호와 부담 신호가 섞여 있어요. 한쪽으로 크게 베팅하기보다 나눠서 대응하세요."
+        out[m] = {"label": label, "level": lv, "score": sc, "pos": pos, "neg": neg, "n": len(cs), "text": txt}
+    return out
+
+
+def main():
+    try:
+        hist = json.loads(HIST.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        hist = {}
+    got, err = fetch_all(hist)
+    cards = []
+    for sp in SPECS:
+        ser = merge(hist.get(sp["id"]), got.get(sp["id"]))
+        if ser:
+            hist[sp["id"]] = [[d, v] for d, v in ser]
+            try:
+                cards.append(build(sp, ser))
+            except Exception as ex:  # noqa: BLE001
+                log("계산 실패", sp["id"], ex)
+                err[sp["id"]] = f"계산 실패: {ex}"[:120]
+        else:
+            cards.append({"id": sp["id"], "mkt": sp["mkt"], "name": sp["name"], "missing": True,
+                          "src": sp["src"], "freq": sp["freq"], "guide": GUIDE[sp["id"]], "err": err.get(sp["id"])})
+    HIST.parent.mkdir(exist_ok=True)
+    HIST.write_text(json.dumps(hist, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    out = {"updated": datetime.now(timezone.utc).isoformat(), "markets": [m for m, _ in MKTS], "mkt_label": dict(MKTS),
+           "summary": summary([c for c in cards if not c.get("missing")]), "routine": ROUTINE, "cards": cards, "errors": err}
+    OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    log(f"투자지표 {sum(1 for c in cards if not c.get('missing'))}/{len(cards)}개 저장, 실패 {len(err)}")
+
+
+if __name__ == "__main__":
+    main()
