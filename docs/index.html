@@ -496,7 +496,7 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
 .frow.fana>div button,.frow.fana>div button:last-child{border:1px solid color-mix(in srgb,var(--gold) 45%,var(--rule2))!important;border-radius:3px;background:transparent;padding:5px 10px}
 .frow.fana>div button[aria-pressed=true]{border-color:var(--teal)!important;background:var(--teal);color:var(--sheet);font-weight:700}
 .frow>div.fade{-webkit-mask-image:linear-gradient(90deg,#000 80%,transparent);mask-image:linear-gradient(90deg,#000 80%,transparent)}
-@media(max-width:760px){.frow.fana{flex-direction:column;gap:2px}.frow.fana>span{padding-top:0}}
+@media(max-width:760px){.frow.fana{flex-direction:column;gap:2px}.frow.fana>div{align-self:stretch;max-width:100%;min-width:0}.frow.fana>span{padding-top:0}}
 .dupb small{font-size:12px}
 /* 2. 관심종목 편집 */
 .wedb{display:none;margin-left:auto;font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--teal);border-radius:4px;background:transparent;color:var(--teal);cursor:pointer}
