@@ -625,6 +625,15 @@ th.spkh,td.spkc{width:56px;text-align:center;white-space:nowrap}td.spkc .spk{mar
 @media(max-width:760px){.own .seg2{display:flex;flex-wrap:wrap}.own .only-s{display:inline}.own .oq{width:100%}.own .otw{max-height:360px}}
 .gsl{display:flex;flex-direction:column;gap:6px;font-size:13px}.gsl .gt{margin-right:6px}.grt{margin:6px 0 0;padding-left:20px;font-size:13px;line-height:1.6}
 @media(max-width:640px){.gch{grid-template-columns:1fr}.gch i{display:none}.gnx{grid-template-columns:1fr}.gau .ggrid{grid-template-columns:1fr}}
+/* 시세 표가 칸 너비 안에 다 들어가게 (2026-12-08): 이름 칸이 남는 폭만 쓰고, 좁으면 거래대금을 접어요 */
+.mkp{container-type:inline-size}
+.mk{width:100%}
+.mk td.nm{width:100%;max-width:0}
+.mk td.nm b{display:flex;align-items:center;white-space:nowrap;min-width:0}
+.mk td.nm b .nmt{overflow:hidden;text-overflow:ellipsis;min-width:0}.mk td.nm b .delb{flex:none}
+.mk td.nm small{white-space:normal;overflow:visible;text-overflow:clip;display:block;word-break:keep-all}
+.mk td.px,.mk td.r{white-space:nowrap}
+@container (max-width:440px){.mk td.vol,.mk th.vol{display:none}.mk td,.mk th{padding-left:5px;padding-right:5px}.chg{min-width:58px;padding:2px 4px}}
 </style>
 </head>
 <body>
@@ -759,7 +768,7 @@ function row(it,showKind,addBtn,order){
   const key=it.key,on=watch.includes(key);const r=it.ratio;const cls=r>0?"up":r<0?"down":"";
   const mv=order?`<span class="mv"><button data-mv="-1" data-key="${esc(key)}" aria-label="위로" ${order==="first"||order==="only"?"disabled":""}>▲</button><button data-mv="1" data-key="${esc(key)}" aria-label="아래로" ${order==="last"||order==="only"?"disabled":""}>▼</button></span>`:"";
   return `<tr class="row${pick===key?" on":""}" data-k="${esc(key)}"${order?' draggable="true"':""}><td class="st">${order?'<span class="grip" title="끌어서 순서 바꾸기">⋮⋮</span>':""}<button class="star${on?" on":""}" data-star="${esc(key)}" aria-label="관심종목 ${on?"해제":"추가"}">${on?"★":"☆"}</button>${mv}</td>
-  <td class="nm k-${it.t}"><b>${esc(it.name)}${order?`<button class="delb" data-del="${esc(key)}" aria-label="${esc(it.name)} 관심종목에서 삭제" title="관심종목에서 삭제">✕</button>`:""}</b><small>${showKind?`<span style="color:var(--c)">${KLABEL[it.t]}</span> · `:""}${esc(it.sub||"")}<a href="${esc(link(it))}" target="_blank" rel="noopener">${linkLabel(it)}</a></small>${addBtn?`<button class="addb${on?" on":""}" data-star="${esc(key)}">${on?"✓ 관심종목에 있음":"+ 관심종목 추가"}</button>`:""}</td>
+  <td class="nm k-${it.t}"><b><span class="nmt" title="${esc(it.name)}">${esc(it.name)}</span>${order?`<button class="delb" data-del="${esc(key)}" aria-label="${esc(it.name)} 관심종목에서 삭제" title="관심종목에서 삭제">✕</button>`:""}</b><small>${showKind&&seg!=="wkr"?`<span style="color:var(--c)">${KLABEL[it.t]}</span> · `:""}${esc(it.sub||"")}<a href="${esc(link(it))}" target="_blank" rel="noopener">${linkLabel(it)}</a></small>${addBtn?`<button class="addb${on?" on":""}" data-star="${esc(key)}">${on?"✓ 관심종목에 있음":"+ 관심종목 추가"}</button>`:""}</td>
   <td class="r px mono">${fmtPrice(it)}</td><td class="r"><span class="chg mono ${cls}">${r==null?"-":(r>0?"▲ ":r<0?"▼ ":"")+Math.abs(r).toFixed(2)+"%"}</span></td><td class="r vol mono">${esc(it.value||"-")}</td></tr>`;
 }
 function currentRows(){
