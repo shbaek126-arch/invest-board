@@ -43,7 +43,7 @@ WF_NAME = {
     "indicators.yml": "투자지표(2시간마다)", "watch.yml": "보유 종목 감시(1시간마다)", "news_audio.yml": "뉴스 음성 브리핑·종합 분석",
     "perf.yml": "테마 기간 수익률(장 마감 뒤 하루 1번)", "whobuys.yml": "누가 사고 파나·국민연금(하루 1번)",
     "holdings.yml": "세계 기관 보유종목 13F(하루 1번)", "trade.yml": "수출입 동향(하루 1번 확인)",
-    "briefing.yml": "흐름 브리핑 카드·음성", "discover.yml": "새 종목 발굴(매주 일요일)", "health.yml": "보이토스 점검(매시간)",
+    "briefing.yml": "흐름 브리핑 카드·음성", "ownership.yml": "지분 구조(하루 1번, 남으면 1시간마다)", "discover.yml": "새 종목 발굴(매주 일요일)", "health.yml": "보이토스 점검(매시간)",
 }
 # 로그에서 찾는 '실패해도 계속' 메시지 (collect.yml 등에서 echo 로 남김)
 SOFT_FAIL = re.compile(r"(저장 실패|수집 실패|집계 실패|찾기 실패|만들기 실패|평가 저장 실패)")
