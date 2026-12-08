@@ -20,6 +20,7 @@ DART 는 빨리 많이 읽으면 연결을 끊어서 천천히 읽고, 시간이
 """
 import html
 import json
+import os
 import re
 import sys
 import time
@@ -472,6 +473,165 @@ def collect_kr(code, name, c, force=False):
     return True
 
 
+
+# ---------------------------------------------------------------- OpenDART (DART_API_KEY 가 있을 때, 2026-12-08)
+# GitHub 러너에서 DART 웹 화면은 연결이 자주 끊겨요. 공식 API 는 표를 바로 주고 하루 2만 번까지 무료라
+# 키가 있으면 목록·최대주주 표·소액주주·주식 총수·5% 보고·임원 보고를 API 로 받고,
+# 임원 보고의 '왜 샀나/팔았나(장내매수·스톡옵션 등)'만 최신 몇 건을 웹 화면에서 읽어요.
+DKEY = os.environ.get("DART_API_KEY", "").strip()
+OD = "https://opendart.fss.or.kr/api/"
+RCODE = {"03": "11013", "06": "11012", "09": "11014", "12": "11011"}
+
+
+def od(path, **params):
+    for i in range(3):
+        try:
+            r = requests.get(OD + path, params=dict(params, crtfc_key=DKEY), headers=B, timeout=(10, 60))
+            r.raise_for_status()
+            STATS["api"] = STATS.get("api", 0) + 1
+            if path.endswith(".json"):
+                j = r.json()
+                st = j.get("status")
+                if st == "013":  # 자료 없음
+                    return []
+                if st == "020":  # 하루 한도 넘음
+                    raise RuntimeError("OpenDART 하루 한도")
+                if st != "000":
+                    raise RuntimeError(f"OpenDART {st} {j.get('message')}")
+                return j.get("list") or []
+            return r.content
+        except RuntimeError:
+            raise
+        except Exception as e:  # noqa: BLE001
+            if i == 2:
+                raise
+            print("  OpenDART 재시도", str(e)[:60], flush=True)
+            time.sleep(5 * (i + 1))
+
+
+def corp_codes(cache):
+    """종목코드 -> DART 고유번호 (일주일에 한 번 새로 받음)"""
+    cc = cache.get("corp") or {}
+    if cc.get("d") and (TODAY - datetime.fromisoformat(cc["d"]).replace(tzinfo=KST)).days < 7 and cc.get("map"):
+        return cc["map"]
+    import io  # noqa: PLC0415
+    import zipfile  # noqa: PLC0415
+    z = zipfile.ZipFile(io.BytesIO(od("corpCode.xml")))
+    x = z.read(z.namelist()[0]).decode("utf-8", "ignore")
+    mp = {}
+    for m in re.finditer(r"<corp_code>(\d+)</corp_code>.*?<stock_code>\s*(\d{6})\s*</stock_code>", x, re.S):
+        mp[m.group(2)] = m.group(1)
+    cache["corp"] = {"d": TODAY.strftime("%Y-%m-%d"), "map": mp}
+    return mp
+
+
+def od_list(cc, start, ty, pages=3):
+    out = []
+    for p in range(1, pages + 1):
+        L = od("list.json", corp_code=cc, bgn_de=start, end_de=TODAY.strftime("%Y%m%d"), pblntf_ty=ty, page_no=p, page_count=100)
+        out += [{"rcp": r["rcept_no"], "t": re.sub(r"\s+", " ", r.get("report_nm", "")).strip(), "who": r.get("flr_nm", ""),
+                 "d": f"{r['rcept_dt'][:4]}-{r['rcept_dt'][4:6]}-{r['rcept_dt'][6:]}"} for r in L]
+        if len(L) < 100:
+            break
+    return out
+
+
+def od_periodic(cc, rep):
+    m = re.search(r"\((\d{4})\.(\d{2})\)", rep["t"])
+    if not m or m.group(2) not in RCODE:
+        return None
+    y, rc = m.group(1), RCODE[m.group(2)]
+    out = {"rcp": rep["rcp"], "t": rep["t"], "d": rep["d"], "major": [], "changes": [], "five": [], "api": 1}
+    for r in od("hyslrSttus.json", corp_code=cc, bsns_year=y, reprt_code=rc):
+        nm = (r.get("nm") or "").strip()
+        out["asof"] = out.get("asof") or (r.get("stlm_dt") or "")[:10] or None
+        row = [nm, r.get("relate") or "", r.get("stock_knd") or "", num(r.get("bsis_posesn_stock_co")), num(r.get("bsis_posesn_stock_qota_rt")),
+               num(r.get("trmend_posesn_stock_co")), num(r.get("trmend_posesn_stock_qota_rt")), (r.get("rm") or "")[:40]]
+        if nm.replace(" ", "") in ("계", "합계", "총계"):
+            if "보통" in row[2] or row[2] in ("", "-") or "tot" not in out:
+                out["tot"] = row[3:7]
+        elif row[5] is not None:
+            out["major"].append(row)
+    for r in od("hyslrChgSttus.json", corp_code=cc, bsns_year=y, reprt_code=rc):
+        out["changes"].append([ymd(r.get("change_on")) or r.get("change_on"), r.get("mxmm_shrholdr_nm"), num(r.get("posesn_stock_co")), num(r.get("qota_rt")), (r.get("change_cause") or "")[:60]])
+    for r in od("mrhlSttus.json", corp_code=cc, bsns_year=y, reprt_code=rc):
+        if "소액" in (r.get("se") or ""):
+            out["minor"] = {"holders": num(r.get("shrholdr_co")), "all_holders": num(r.get("shrholdr_tot_co")), "hp": num(r.get("shrholdr_rate")),
+                            "shares": num(r.get("hold_stock_co")), "total": num(r.get("stock_tot_co")), "sp": num(r.get("hold_stock_rate"))}
+    if rc in ("11011", "11012"):
+        for r in od("stockTotqySttus.json", corp_code=cc, bsns_year=y, reprt_code=rc):
+            if "보통" in (r.get("se") or ""):
+                out["shares"] = {"issued": num(r.get("istc_totqy")), "treasury": num(r.get("tesstk_co")), "float": num(r.get("distb_stock_co"))}
+                if out["shares"]["issued"] and out["shares"]["treasury"] is not None:
+                    out["shares"]["tp"] = round(out["shares"]["treasury"] / out["shares"]["issued"] * 100, 2)
+    if not out.get("asof"):
+        out["asof"] = f"{y}-{m.group(2)}-{'31' if m.group(2) in ('03', '12') else '30'}"
+    return out
+
+
+def collect_kr_api(code, name, c, cmap, force=False):
+    cc = cmap.get(code)
+    if not cc:
+        return collect_kr(code, name, c, force)
+    c["cc"] = cc
+    today = TODAY.strftime("%Y-%m-%d")
+    if force or c.get("listed") != today and (not c.get("listed") or (TODAY - datetime.fromisoformat(c["listed"]).replace(tzinfo=KST)).days >= REFRESH_DAYS):
+        start2 = (TODAY - timedelta(days=730)).strftime("%Y%m%d")
+        per = od_list(cc, (TODAY - timedelta(days=560)).strftime("%Y%m%d"), "A", 1)
+        dd = od_list(cc, start2, "D", 5)
+        other = od_list(cc, start2, "B", 1) + od_list(cc, start2, "I", 3) + od_list(cc, start2, "E", 1) + od_list(cc, start2, "C", 1)
+        c["per_list"] = [r for r in per if re.search(r"(사업|반기|분기)보고서", r["t"]) and not r["t"].startswith("[")][:KEEP_REPORTS]
+        c["ins_list"] = [r for r in dd if "특정증권" in r["t"]]
+        c["big_list"] = [r for r in dd if "대량보유" in r["t"]]
+        c["events"] = events_of(other + [r for r in dd if "거래계획" in r["t"]])
+        c["n_ins_1y"] = sum(1 for r in c["ins_list"] if r["d"] >= (TODAY - timedelta(days=365)).strftime("%Y-%m-%d"))
+        # 5% 보고·임원 보고 숫자는 API 가 한 번에 줌
+        c["big_api"] = [{"rcp": r["rcept_no"], "d": ymd(r.get("rcept_dt")) or r.get("rcept_dt"), "who": r.get("repror"), "kind": r.get("report_tp"),
+                         "n": num(r.get("stkqy")), "dn": num(r.get("stkqy_irds")), "pct": num(r.get("stkrt")), "dp": num(r.get("stkrt_irds")),
+                         "ctr": num(r.get("ctr_stkrt")), "why": (r.get("report_resn") or "")[:120]} for r in od("majorstock.json", corp_code=cc)]
+        c["ins_api"] = [{"rcp": r["rcept_no"], "d": ymd(r.get("rcept_dt")) or r.get("rcept_dt"), "who": r.get("repror"), "pos": r.get("isu_exctv_ofcps") or "",
+                         "major": r.get("isu_main_shrholdr") or "", "n": num(r.get("sp_stock_lmp_cnt")), "dn": num(r.get("sp_stock_lmp_irds_cnt")),
+                         "pct": num(r.get("sp_stock_lmp_rate"))} for r in od("elestock.json", corp_code=cc)
+                        if (ymd(r.get("rcept_dt")) or "") >= (TODAY - timedelta(days=730)).strftime("%Y-%m-%d")]
+        c["listed"] = today
+    c.setdefault("rep", {})
+    c.setdefault("ins", {})
+    for r in c.get("per_list", []):
+        if r["rcp"] not in c["rep"] or c["rep"][r["rcp"]].get("fail"):
+            try:
+                c["rep"][r["rcp"]] = od_periodic(cc, r) or {"rcp": r["rcp"], "fail": 1}
+            except Exception as e:  # noqa: BLE001
+                print("  API 실패", name, r["t"][:20], str(e)[:80], flush=True)
+                if "한도" in str(e):
+                    raise
+    keep_r = {r["rcp"] for r in c.get("per_list", [])}
+    c["rep"] = {k: v for k, v in c["rep"].items() if k in keep_r}
+    # 대량보유 -> 기존 형식(big)으로
+    c["big"] = {b["rcp"]: {"rcp": b["rcp"], "d": b["d"], "event": b["d"], "who": b["who"], "name": b["who"], "kind": b["kind"],
+                           "hold": [None, round(b["pct"] - (b["dp"] or 0), 2) if b["pct"] is not None else None, b["n"], b["pct"]],
+                           "pledge": [None, None, None, b["ctr"]] if b["ctr"] else None, "why": b["why"], "rel": "", "aim": "", "api": 1}
+                for b in c.get("big_api", [])}
+    # 임원 보고: 최신 몇 건은 웹 화면에서 사고판 이유까지, 나머지는 API 증감만
+    y1 = (TODAY - timedelta(days=365)).strftime("%Y-%m-%d")
+    for r in [x for x in c.get("ins_list", []) if x["d"] >= y1][:8]:
+        if r["rcp"] in c["ins"] and not c["ins"][r["rcp"]].get("fail"):
+            continue
+        if time.time() - T0 > BUDGET or _fails[0] >= 6:
+            break
+        try:
+            c["ins"][r["rcp"]] = read_insider(r) or {"rcp": r["rcp"], "fail": 1}
+        except Exception as e:  # noqa: BLE001
+            print("  웹 읽기 실패(API 값으로 대신)", name, str(e)[:60], flush=True)
+    for a in c.get("ins_api", []):
+        if a["rcp"] not in c["ins"] or c["ins"][a["rcp"]].get("fail"):
+            c["ins"][a["rcp"]] = {"rcp": a["rcp"], "d": a["d"], "who": a["who"], "pos": a["pos"], "major": a["major"], "api": 1,
+                                  "pct": [None, a["pct"]], "after": a["n"],
+                                  "tx": [[a["d"], "보유 증감(사유는 공시 원문)", "", a["dn"], a["n"], None, "net"]] if a["dn"] else []}
+    keep_i = {a["rcp"] for a in c.get("ins_api", [])} | {r["rcp"] for r in c.get("ins_list", [])}
+    c["ins"] = {k: v for k, v in c["ins"].items() if k in keep_i}
+    c["done"] = today
+    return True
+
 # ---------------------------------------------------------------- 계산
 def month(d):
     return d[:7]
@@ -493,6 +653,10 @@ def flow_label(pos, neg, n=12, need=6):
         return "매수 쪽"
     if neg >= 3 and pos == 0:
         return "매도 쪽"
+    if pos and not neg:
+        return "가끔 매수"
+    if neg and not pos:
+        return "가끔 매도"
     if pos or neg:
         return "엇갈림"
     return "거래 없음"
@@ -553,6 +717,11 @@ def build_kr(code, name, c, flows, nps):
     share_rep = next((r for r in reps if (r.get("shares") or {}).get("issued")), None)
     five_rep = next((r for r in reps if r.get("five") or r.get("minor")), None)
     bigs = sorted([b for b in c.get("big", {}).values() if not b.get("fail")], key=lambda b: b.get("event") or b["d"])
+    # API 로 받은 5% 보고는 '발행회사와의 관계'가 없어서, 최대주주 표에 있는 이름이면 최대주주 쪽으로 봐요
+    mj_names = {norm_name(m[0]) for m in (latest or {}).get("major", [])}
+    for b in bigs:
+        if b.get("api") and not b.get("rel"):
+            b["rel"] = "최대주주 측" if norm_name(b.get("who")) in mj_names else ""
     # 대량보유 보고서 중 최대주주 쪽 보고 -> 지분 흐름 사이사이 점
     # 정기보고서 뒤에 나온 최대주주 쪽 5% 보고만 덧붙여요(보고서마다 잠재주식 포함 여부가 달라 중간 점은 섞지 않음).
     # 주식만 센 '의결권' 비율이 있으면 그것을, 없으면 '주식등' 비율을 써요.
@@ -596,6 +765,13 @@ def build_kr(code, name, c, flows, nps):
         o["esop"] = five_rep.get("esop")
         o["minor"] = five_rep.get("minor")
         o["five_asof"] = five_rep.get("asof")
+    if not o.get("five") and bigs:  # API 만 쓸 때: 5% 보고 기준 보고자별 최신 비율
+        last = {}
+        for bb in bigs:
+            last[norm_name(bb.get("who"))] = bb
+        o["five"] = [[bb.get("who"), (bb.get("hold") or [None] * 4)[2], (bb.get("hold") or [None] * 4)[3]] for bb in last.values()
+                     if ((bb.get("hold") or [None] * 4)[3] or 0) >= 5]
+        o["five_src"] = "5% 보고"
     if share_rep:
         s = share_rep["shares"]
         o["shares"] = s
@@ -639,7 +815,8 @@ def build_kr(code, name, c, flows, nps):
         for t in i.get("tx", []):
             tx.append({"d": t[0], "who": i.get("who"), "pos": i.get("pos") or i.get("major") or "", "why": t[1], "n": t[3], "after": t[4], "px": t[5], "k": t[6], "rcp": i["rcp"]})
     tx.sort(key=lambda t: t["d"], reverse=True)
-    mk = [t for t in tx if t["k"] in ("buy", "sell", "otc_buy", "otc_sell")]
+    # 사유까지 읽은 보고는 시장 매매만, 사유를 못 읽은 보고(API 증감만)는 증감 전체를 세요(스톡옵션 등 포함될 수 있음)
+    mk = [t for t in tx if t["k"] in ("buy", "sell", "otc_buy", "otc_sell", "net")]
     by_m = defaultdict(float)
     sumb = defaultdict(float)
     for t in mk:
@@ -655,7 +832,7 @@ def build_kr(code, name, c, flows, nps):
     sellers = len({t["who"] for t in mk if t["n"] < 0 and t["d"] >= (TODAY - timedelta(days=365)).strftime("%Y-%m-%d")})
     o["insider"] = {"lab": flow_label(p, n, need=4), "pn": [p, n], "months": ms, "m": [round(by_m.get(m, 0)) for m in ms],
                     "sum": {k: round(v, 1) for k, v in sumb.items()}, "buyers": buyers, "sellers": sellers,
-                    "read": len(ins), "filed_1y": c.get("n_ins_1y", 0), "tx": tx[:40]}
+                    "read": sum(1 for i in ins if not i.get("api")), "net_n": sum(1 for t in mk if t["k"] == "net"), "filed_1y": c.get("n_ins_1y", 0), "tx": tx[:40]}
     # 이벤트(자사주·증자·전환사채 등)
     ev = c.get("events", [])
     o["events"] = ev[:40]
@@ -883,6 +1060,13 @@ def main():
         c = cache["kr"].get(code) or {}
         t = tags[code]
         return (0 if "감시" in t else 1 if t & {"발굴", "검토"} else 2, 0 if not c.get("done") else 1, c.get("done") or "")
+    cmap = {}
+    if DKEY:
+        try:
+            cmap = corp_codes(cache)
+            print("OpenDART 사용: 회사", len(cmap), flush=True)
+        except Exception as e:  # noqa: BLE001
+            print("OpenDART 못 씀(웹 화면으로)", str(e)[:120], flush=True)
     pending = []
     done_n = 0
     for code in sorted(kr, key=prio):
@@ -895,7 +1079,7 @@ def main():
             continue
         print("국내", code, kr[code], flush=True)
         try:
-            ok = collect_kr(code, kr[code], c, force="감시" in tags[code])
+            ok = collect_kr_api(code, kr[code], c, cmap, force="감시" in tags[code]) if cmap else collect_kr(code, kr[code], c, force="감시" in tags[code])
         except Exception as e:  # noqa: BLE001
             print("  실패", code, str(e)[:120], flush=True)
             ok = False
