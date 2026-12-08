@@ -519,8 +519,11 @@ def corp_codes(cache):
     z = zipfile.ZipFile(io.BytesIO(od("corpCode.xml")))
     x = z.read(z.namelist()[0]).decode("utf-8", "ignore")
     mp = {}
-    for m in re.finditer(r"<corp_code>(\d+)</corp_code>.*?<stock_code>\s*(\d{6})\s*</stock_code>", x, re.S):
-        mp[m.group(2)] = m.group(1)
+    for blk in re.findall(r"<list>(.*?)</list>", x, re.S):
+        cc = re.search(r"<corp_code>\s*(\d+)\s*</corp_code>", blk)
+        sc = re.search(r"<stock_code>\s*(\d{6})\s*</stock_code>", blk)
+        if cc and sc:
+            mp[sc.group(1)] = cc.group(1)
     cache["corp"] = {"d": TODAY.strftime("%Y-%m-%d"), "map": mp}
     return mp
 
