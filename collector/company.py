@@ -979,11 +979,22 @@ def main():
     cap = caps()
     cmap = {}
     if DKEY:
-        try:
-            cmap = corp_codes(cache)
-            print("OpenDART 사용, 고유번호", len(cmap), flush=True)
-        except Exception as e:  # noqa: BLE001
-            print("OpenDART 고유번호 실패, 웹 화면으로", str(e)[:100], flush=True)
+        # 고유번호 목록(corpCode.xml, 큰 zip)은 러너에 따라 받기가 끊겨요 -> 지분 구조가 받아 둔 목록을 먼저 씀
+        oc = (load("data/ownership_cache.json", {}) or {}).get("corp") or {}
+        if oc.get("map") and oc.get("d") and (TODAY - datetime.fromisoformat(oc["d"]).replace(tzinfo=KST)).days < 30:
+            cache["corp"] = oc
+        for i in range(3):
+            try:
+                cmap = corp_codes(cache)
+                print("OpenDART 사용, 고유번호", len(cmap), flush=True)
+                break
+            except Exception as e:  # noqa: BLE001
+                print("OpenDART 고유번호 실패", i + 1, str(e)[:100], flush=True)
+                time.sleep(20)
+        if not cmap:
+            old = (cache.get("corp") or {}).get("map") or {}
+            cmap = old
+            print("고유번호 옛 목록", len(old), "개로" if old else "없음, 웹 화면으로", flush=True)
     print("대상 국내", len(kr), "미국", len(us), flush=True)
 
     def prio(code):
