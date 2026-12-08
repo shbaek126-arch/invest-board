@@ -413,6 +413,7 @@ EVENTS = [
     ("pledge", "주식 담보·질권", r"담보|질권"),
     ("rights", "유상증자", r"유상증자"),
     ("bonus", "무상증자", r"무상증자"),
+    ("cb_buyback", "전환사채 되사기", r"만기\s*전\s*(사채\s*)?취득|만기전취득"),
     ("cb", "전환사채·신주인수권", r"전환사채|신주인수권부사채|교환사채|전환청구권|신주인수권행사|전환가액"),
     ("option", "주식매수선택권", r"주식매수선택권"),
     ("lockup", "의무보유·보호예수", r"보호예수|의무보유|매각제한"),
@@ -632,8 +633,187 @@ def collect_kr_api(code, name, c, cmap, force=False):
                                   "tx": [[a["d"], "보유 증감(사유는 공시 원문)", "", a["dn"], a["n"], None, "net"]] if a["dn"] else []}
     keep_i = {a["rcp"] for a in c.get("ins_api", [])} | {r["rcp"] for r in c.get("ins_list", [])}
     c["ins"] = {k: v for k, v in c["ins"].items() if k in keep_i}
+    try:
+        collect_dec(c, cc)
+    except RuntimeError as e:
+        if "한도" in str(e):
+            raise
     c["done"] = today
     return True
+
+# ---------------------------------------------------------------- 증자·사채·자사주 결정 공시 (OpenDART 주요사항보고서)
+# 공시 제목으로 어떤 결정이 있었는지 보고, 있는 종류만 API 로 숫자(목적·규모·가격)를 받아요.
+DEC_API = [
+    ("rights", "piicDecsn.json", r"유상증자\s*결정|유상증자결정"),
+    ("bonus", "fricDecsn.json", r"무상증자\s*결정|무상증자결정"),
+    ("both", "pifricDecsn.json", r"유무상증자\s*결정|유무상증자결정"),
+    ("cb", "cvbdIsDecsn.json", r"전환사채권?\s*발행\s*결정|전환사채권발행결정"),
+    ("bw", "bdwtIsDecsn.json", r"신주인수권부사채권?\s*발행\s*결정|신주인수권부사채권발행결정"),
+    ("eb", "exbdIsDecsn.json", r"교환사채권?\s*발행\s*결정|교환사채권발행결정"),
+    ("tbuy", "tsstkAqDecsn.json", r"자기주식\s*취득\s*결정|자기주식취득결정"),
+    ("tsell", "tsstkDpDecsn.json", r"자기주식\s*처분\s*결정|자기주식처분결정"),
+    ("tbuy_tr", "tsstkAqTrctrCnsDecsn.json", r"자기주식취득\s*신탁계약\s*체결|신탁계약체결\s*결정"),
+    ("cut", "crDecsn.json", r"감자\s*결정|감자결정"),
+]
+FDPP = {"fdpp_fclt": "시설", "fdpp_bsninh": "영업 양수", "fdpp_op": "운영", "fdpp_dtrp": "빚 갚기", "fdpp_ocsa": "다른 회사 주식 사기", "fdpp_etc": "기타"}
+
+
+def _n(r, *keys):
+    for k in keys:
+        v = num(r.get(k))
+        if v is not None:
+            return v
+    return None
+
+
+def _pick(r, rx):
+    """이름이 rx 에 맞는 첫 숫자 칸(필드 이름이 조금씩 달라도 읽게)"""
+    for k, v in r.items():
+        if re.search(rx, k):
+            x = num(v)
+            if x is not None:
+                return x
+    return None
+
+
+def dec_row(kind, r):
+    d = r.get("rcept_no", "")[:8]
+    o = {"k": kind, "rcp": r.get("rcept_no"), "d": f"{d[:4]}-{d[4:6]}-{d[6:8]}" if len(d) == 8 else ""}
+    use = [[lb, round(num(r.get(k)) / 1e8, 1)] for k, lb in FDPP.items() if (num(r.get(k)) or 0) > 0]
+    if use:
+        o["use"] = use
+    if kind in ("rights", "bonus", "both"):
+        o["n"] = (_n(r, "nstk_ostk_cnt") or 0) + (_n(r, "nstk_estk_cnt") or 0) or None
+        o["base"] = _n(r, "bfic_tisstk_ostk")
+        if o["n"] and o["base"]:
+            o["dil"] = round(o["n"] / o["base"] * 100, 2)
+        o["how"] = clean(r.get("ic_mthn") or "")[:30]
+        o["per"] = _n(r, "nstk_ascnt_ps_ostk")  # 무상: 1주당 새 주식
+        o["amt"] = round(sum(u[1] for u in use), 1) if use else None
+        o["px"] = _pick(r, r"^(nstk_)?is(s)?prc|ispr")
+    elif kind in ("cb", "bw", "eb"):
+        o["amt"] = round((_n(r, "bd_fta") or 0) / 1e8, 1) or None
+        o["px"] = _n(r, "cv_prc", "ex_prc", "nstk_isstk_prc") or _pick(r, r"(cv|ex)_?prc$")
+        o["n"] = _n(r, "cvisstk_cnt", "nstk_isstk_cnt", "extg_stkcnt")
+        o["dil"] = _n(r, "cvisstk_tisstk_vs", "nstk_isstk_tisstk_vs", "extg_tisstk_vs") or _pick(r, r"tisstk_vs$")
+        o["how"] = clean(r.get("bdis_mthn") or "")[:20]
+        o["rate"] = _n(r, "bd_intr_ex")
+        o["ytm"] = _n(r, "bd_intr_sf")
+        o["floor"] = _n(r, "act_mktprcfl_cvprc_lwtrsprc", "act_mktprcfl_isprc_lwtrsprc") or _pick(r, r"lwtrsprc$")
+        o["from"] = ymd(r.get("cvrqpd_bgd") or r.get("expd_bgd") or r.get("exrqpd_bgd") or "") or ""
+        o["mat"] = ymd(r.get("bd_mtd") or "") or ""
+        o["what"] = clean(r.get("extg") or "")[:30]
+    elif kind in ("tbuy", "tsell", "tbuy_tr"):
+        o["n"] = _pick(r, r"^(aq|dp)pln_stk_ostk$")
+        o["amt"] = round((_pick(r, r"^(aq|dp)pln_prc_ostk$") or _n(r, "ctr_prc") or 0) / 1e8, 1) or None
+        o["why"] = clean(r.get("aq_pp") or r.get("dp_pp") or r.get("ctr_pp") or "")[:80]
+        o["how"] = clean(r.get("aq_mth") or r.get("dp_mth") or "")[:30]
+    elif kind == "cut":
+        o["dil"] = _n(r, "cr_rt_ostk")
+        o["why"] = clean(r.get("cr_rs") or "")[:80]
+        o["how"] = clean(r.get("cr_mth") or "")[:30]
+    return {k: v for k, v in o.items() if v not in (None, "", [])}
+
+
+def collect_dec(c, cc):
+    """이 종목의 결정 공시 숫자. 목록을 새로 본 날에만 다시 받음."""
+    if not cc or c.get("dec_d") and c.get("dec_d") == c.get("listed"):
+        return
+    titles = " / ".join(e.get("t", "") for e in c.get("events", []))
+    start = (TODAY - timedelta(days=730)).strftime("%Y%m%d")
+    out = []
+    for kind, path, rx in DEC_API:
+        if not re.search(rx, titles):
+            continue
+        try:
+            rows = od(path, corp_code=cc, bgn_de=start, end_de=TODAY.strftime("%Y%m%d"))
+        except RuntimeError as e:
+            if "한도" in str(e):
+                raise
+            print("  결정 공시 API 실패", path, str(e)[:60], flush=True)
+            continue
+        if rows and not DEC_KEYS.get(path):
+            DEC_KEYS[path] = sorted(rows[0].keys())
+            print("  필드", path, ",".join(DEC_KEYS[path]), flush=True)
+        out += [dec_row(kind, r) for r in rows]
+    c["dec"] = sorted(out, key=lambda x: x.get("d", ""), reverse=True)
+    c["dec_d"] = c.get("listed")
+
+
+DEC_KEYS = {}
+
+
+def dec_insight(x, px_now, issued):
+    """결정 하나 -> 왜 했나(목적)·규모·가격 차이·주가에 줄 수 있는 영향(일반적인 경향, 참고용)"""
+    k = x["k"]
+    why, lv, pts = [], 0, []
+    use = x.get("use") or []
+    tot = sum(u[1] for u in use) or 0
+    main = max(use, key=lambda u: u[1])[0] if use else ""
+    if use:
+        why.append("자금 쓰임: " + ", ".join(f"{u[0]} {u[1]:,.0f}억({u[1] / tot * 100:.0f}%)" for u in sorted(use, key=lambda u: -u[1])))
+    dil = x.get("dil")
+    if dil is None and x.get("n") and issued:
+        dil = round(x["n"] / issued * 100, 2)
+    if k in ("rights", "both"):
+        how = x.get("how", "")
+        if "제3자" in how:
+            pts.append(["±", "제3자배정: 정해진 투자자가 새 주식을 사요. 전략적 투자자(대기업·관련 회사)면 좋은 신호로 보기도 하지만, 보통 1년 보호예수 뒤 팔 수 있는 물량이 돼요."])
+        elif "주주배정" in how:
+            pts.append(["-", "주주배정: 기존 주주에게 싸게(보통 10~25% 할인) 살 권리를 줘요. 참여하지 않으면 지분이 줄고, 할인 발행가와 권리락 때문에 주가가 눌리기 쉬워요."])
+        elif "공모" in how:
+            pts.append(["-", "일반공모: 누구나 청약해요. 할인 발행이라 발표 직후 하락 압력이 큰 편이에요."])
+        if main in ("빚 갚기", "운영"):
+            pts.append(["-", f"주된 목적이 '{main} 자금'이에요. 돈이 모자라 메우는 것으로 읽히면 시장 반응이 나쁜 편이에요."])
+        elif main in ("시설", "다른 회사 주식 사기", "영업 양수"):
+            pts.append(["+", f"주된 목적이 '{main} 자금'이에요. 성장 투자로 보면 시장이 덜 부정적이고, 투자 성과가 나오면 길게는 도움이 돼요."])
+    elif k == "bonus":
+        pts.append(["±", "무상증자는 회사 돈(잉여금)을 주식으로 바꿔 나눠 주는 것이라 회사 가치는 그대로예요. 주식 수만큼 값이 나뉘어(권리락) 내 재산도 그대로예요."])
+        pts.append(["+", "주식 수가 늘어 거래가 쉬워지고, '돈이 넉넉하다'는 신호로 받아들여 발표 뒤 단기간 오르는 일이 많아요. 다만 권리락 뒤 새 주식이 상장되는 날 전후로 다시 빠지는 경우도 흔해요."])
+        if x.get("per"):
+            why.append(f"1주당 새 주식 {x['per']:g}주")
+    elif k in ("cb", "bw", "eb"):
+        nm = {"cb": "전환사채(CB)", "bw": "신주인수권부사채(BW)", "eb": "교환사채(EB)"}[k]
+        if k == "eb":
+            pts.append(["±", f"{nm}는 회사가 이미 가진 주식(자사주 등)으로 바꿔 주는 채권이라 새 주식은 안 생기지만, 바뀐 주식이 시장에 나올 수 있어요."])
+        else:
+            pts.append(["-", f"{nm}는 나중에 주식으로 바뀔 수 있는 채권이에요. 주가가 바꾸는 가격보다 높아지면 주식으로 바꿔 팔 물량(오버행)이 돼서 오름폭을 누르곤 해요."])
+        if "사모" in x.get("how", ""):
+            pts.append(["-", "사모 발행: 정해진 몇몇 투자자에게 발행해요. 코스닥 중소형사에서 자금 사정이 넉넉지 않을 때 많이 써요."])
+        if x.get("floor") and x.get("px"):
+            pts.append(["-", f"주가가 내리면 바꾸는 가격을 최저 {x['floor']:,.0f}원(지금 정한 값의 {x['floor'] / x['px'] * 100:.0f}%)까지 낮출 수 있어요(리픽싱). 낮아지면 바뀌는 주식 수가 늘어요."])
+        if x.get("rate") is not None and x.get("ytm") is not None and x["rate"] <= 1 and x["ytm"] <= 3:
+            pts.append(["", f"이자가 거의 없어요(표면 {x['rate']:g}%, 만기 {x['ytm']:g}%). 투자자는 이자보다 주가가 올라 주식으로 바꾸는 이익을 노린다는 뜻이에요."])
+        if x.get("from"):
+            pts.append(["", f"{x['from']}부터 주식으로 바꿀 수 있어요. 이 날짜 전후로 물량 부담이 생길 수 있어요."])
+    elif k in ("tbuy", "tbuy_tr"):
+        pts.append(["+", "자사주를 사면 시장의 주식이 줄고, 회사가 '지금 주가가 싸다'고 보는 신호로 읽혀 대체로 좋게 받아들여요. 사서 소각까지 하면 효과가 더 커요."])
+        if x.get("why"):
+            why.append(f"목적: {x['why']}")
+    elif k == "tsell":
+        pts.append(["-", "자사주를 팔면 시장에 주식이 다시 나와요. 임직원 보상용이면 영향이 작고, 대량으로 팔거나 교환사채에 쓰면 부담이 돼요."])
+        if x.get("why"):
+            why.append(f"목적: {x['why']}")
+    elif k == "cut":
+        pts.append(["-", "감자는 주식 수를 줄여요. 손실을 털어 내는 무상감자는 보통 큰 악재로 받아들여요(대개 재무가 어렵다는 뜻)."])
+        if x.get("why"):
+            why.append(f"이유: {x['why']}")
+    # 크기(새로 늘어날 수 있는 주식이 지금 주식의 몇 %인가)
+    if dil is not None and k in ("rights", "both", "cb", "bw"):
+        lv = 1 if dil < 3 else 2 if dil < 10 else 3 if dil < 20 else 4
+        pts.insert(0, ["-" if lv >= 2 else "", f"늘어날 수 있는 주식이 지금 주식의 {dil:.1f}%예요({['', '작은 편', '보통', '큰 편', '아주 큰 편'][lv]})."])
+    if x.get("px") and px_now and k in ("rights", "both", "cb", "bw", "eb"):
+        gap = (px_now / x["px"] - 1) * 100
+        tag = "지금 주가가 더 높아 바꾸거나 판 쪽이 이익을 보는 자리" if gap > 0 else "지금 주가가 더 낮아 당장은 주식으로 바꿀 이유가 적은 자리"
+        why.append(f"발행·전환 가격 {x['px']:,.0f}원, 지금 주가 {px_now:,.0f}원({gap:+.0f}%): {tag}")
+        if gap > 0 and k in ("cb", "bw", "eb"):
+            pts.append(["-", "지금 주가가 바꾸는 가격보다 높아서 언제든 주식으로 바꿔 팔 수 있는 물량이에요."])
+    impact = {"rights": "하락 압력", "both": "엇갈림", "bonus": "단기 관심↑", "cb": "하락 압력", "bw": "하락 압력", "eb": "물량 부담",
+              "tbuy": "주가 받침", "tbuy_tr": "주가 받침", "tsell": "물량 부담", "cut": "큰 악재"}[k]
+    if k in ("rights", "cb", "bw") and lv == 1:
+        impact = "영향 작음"
+    return {"why": why, "pts": pts, "impact": impact, "lv": lv, "dil": dil}
+
 
 # ---------------------------------------------------------------- 계산
 def month(d):
@@ -703,7 +883,7 @@ def investor_flows(code, hist):
     return out
 
 
-def build_kr(code, name, c, flows, nps):
+def build_kr(code, name, c, flows, nps, px_now=None):
     reps = sorted([r for r in c.get("rep", {}).values() if not r.get("fail")], key=lambda r: r.get("asof") or r["d"], reverse=True)
     for r in reps:  # '계' 줄이 비어 있으면(OpenDART 일부 회사) 보통주 줄을 더해서
         if r.get("major") and (not r.get("tot") or r["tot"][3] is None):
@@ -851,6 +1031,21 @@ def build_kr(code, name, c, flows, nps):
         if e["d"] >= (TODAY - timedelta(days=365)).strftime("%Y-%m-%d"):
             cnt[e["k"]] += 1
     o["ev_1y"] = dict(cnt)
+    # 결정 공시 숫자 + 해석(왜 했나·규모·주가 영향)
+    issued = ((share_rep or {}).get("shares") or {}).get("issued")
+    deals = []
+    for x in c.get("dec", [])[:24]:
+        try:
+            deals.append(dict(x, **dec_insight(x, px_now, issued)))
+        except Exception as e:  # noqa: BLE001
+            print("  해석 실패", name, x.get("k"), str(e)[:60], flush=True)
+    if deals:
+        o["deals"] = deals
+        y2 = [d for d in deals if d["k"] in ("rights", "both", "cb", "bw") and d.get("dil")]
+        o["dil_2y"] = round(sum(d["dil"] for d in y2), 1) if y2 else None
+        o["overhang"] = [d["rcp"] for d in deals if d["k"] in ("cb", "bw") and d.get("px") and px_now and px_now > d["px"]]
+    if px_now:
+        o["px"] = px_now
     # 외국인·기관·국민연금
     if flows:
         o["flows"] = flows
@@ -904,6 +1099,10 @@ def notes_kr(o):
         L.append(f"최근 1년 자사주 취득 {e.get('treasury_buy', 0)}건·소각 {e.get('burn', 0)}건 공시가 있어요(주주환원).")
     if e.get("cb") or e.get("rights"):
         L.append(f"최근 1년 유상증자 {e.get('rights', 0)}건·전환사채 등 {e.get('cb', 0)}건 공시가 있어요(주식 수가 늘어 지분이 묽어질 수 있음).")
+    if o.get("overhang"):
+        L.append(f"지금 주가가 주식으로 바꾸는 가격보다 높은 전환사채·BW가 {len(o['overhang'])}건 있어요(언제든 주식으로 바뀌어 시장에 나올 수 있는 물량).")
+    if o.get("dil_2y") and o["dil_2y"] >= 5:
+        L.append(f"최근 2년 유상증자·전환사채·BW 결정으로 늘어날 수 있는 주식이 지금 주식의 약 {o['dil_2y']}%예요(이미 전환·상환된 몫이 섞여 있을 수 있음).")
     if e.get("major_change"):
         L.append("최근 1년 안에 최대주주가 바뀌었다는 공시가 있어요.")
     if o.get("free_pct") is not None and o["free_pct"] < 25:
@@ -1086,6 +1285,11 @@ def main():
         c = cache["kr"].setdefault(code, {})
         fresh = c.get("done") == TODAY.strftime("%Y-%m-%d") and "감시" not in tags[code]
         if fresh:
+            if cmap and "dec_d" not in c and c.get("cc"):
+                try:
+                    collect_dec(c, c["cc"])
+                except Exception as e:  # noqa: BLE001
+                    print("  결정 공시 실패", code, str(e)[:80], flush=True)
             continue
         print("국내", code, kr[code], flush=True)
         try:
@@ -1127,7 +1331,9 @@ def main():
         c = cache["kr"].get(code)
         if not c:
             continue
-        o = build_kr(code, name, c, investor_flows(code, hist.get(code)), nps.get(code))
+        hh = hist.get(code) or []
+        px_now = next((r[5] for r in reversed(hh) if len(r) > 5 and r[5]), None)
+        o = build_kr(code, name, c, investor_flows(code, hh), nps.get(code), px_now)
         if o:
             o["tags"] = sorted(tags[code])
             items.append(o)
