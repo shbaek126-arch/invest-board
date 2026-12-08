@@ -120,6 +120,23 @@ jobs:
           except Exception:
               sys.exit(0)
           PY
+      - name: 회사 프로필 (못 읽은 종목이 남으면 1시간마다 이어서, 아니면 하루 한 번 밤에. 지분 구조가 DART 를 읽는 중이면 다음 차례에)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          busy=$(gh api "repos/${{ github.repository }}/actions/workflows/ownership.yml/runs?status=in_progress&per_page=1" --jq '.total_count' 2>/dev/null || echo 0)
+          [ "$busy" = "0" ] || exit 0
+          python - <<'PY' && gh api -X POST repos/${{ github.repository }}/actions/workflows/profile.yml/dispatches -f ref=main || true
+          import json, sys
+          from datetime import datetime, timedelta, timezone
+          kst = datetime.now(timezone(timedelta(hours=9)))
+          try:
+              w = json.load(open("docs/profile.json"))
+              age = datetime.now(timezone.utc) - datetime.fromisoformat(w["updated"])
+              sys.exit(0 if (w.get("pending") and age > timedelta(minutes=55)) or (kst.hour >= 21 and age > timedelta(hours=12)) else 1)
+          except Exception:
+              sys.exit(0)
+          PY
       - name: 장 마감 뒤 하루 한 번 흐름 브리핑
         env:
           GH_TOKEN: ${{ github.token }}
