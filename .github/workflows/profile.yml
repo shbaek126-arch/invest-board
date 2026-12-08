@@ -1,0 +1,40 @@
+name: 회사 프로필 (제품·매출 비중·직원·연구개발·공장·공시)
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "이 종목만 (쉼표로, 예: 196170,PLUG). 비우면 전체"
+        required: false
+        default: ""
+  push:
+    branches: [main]
+    paths: ["collector/company.py"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: company-profile
+  cancel-in-progress: false
+
+jobs:
+  profile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: 받고 저장
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          git config user.name "news-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python collector/datasync.py pull
+          if [ -n "$ONLY" ]; then python -u collector/company.py --only "$ONLY"; else python -u collector/company.py; fi
+          python collector/datasync.py push "회사 프로필 업데이트" docs/profile.json data/profile_cache.json data/profile_texts.json
