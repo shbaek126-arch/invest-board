@@ -102,6 +102,10 @@ def filings(cik):
             continue
         seen.add(rd)
         out.append({"period": rd, "filed": fd, "acc": a})
+    # 13F-NT: '보유 내역은 다른 회사가 대신 보고한다'는 알림만 낸 분기 (예: 퍼싱스퀘어 2026년 2분기부터)
+    nt = sorted(rd for fm, rd in zip(f["form"], f["reportDate"]) if fm.startswith("13F-NT"))
+    if out:
+        out[0]["nt_after"] = [p for p in nt if p > out[0]["period"]]
     return j.get("name", ""), out
 
 
@@ -299,7 +303,8 @@ def main():
                 if cu not in sets[0]:
                     sold.append({"cusip": cu, "issuer": iname, "value": val})
         result.append({"name": name, "desc": desc, "cik": cik, "sec_name": fname, "period": periods[0], "filed": cur["filed"],
-                       "total": cur["total"], "n": cur["n"], "quarters": len(periods), "holds": holds, "sold": sold[:8]})
+                       "total": cur["total"], "n": cur["n"], "quarters": len(periods), "holds": holds, "sold": sold[:8],
+                       **({"nt_after": fl[0]["nt_after"]} if fl[0].get("nt_after") else {})})
     allc = sorted({h["cusip"] for r in result for h in r["holds"]} | {s["cusip"] for r in result for s in r["sold"]})
     enrich(allc, meta, tickers, krnames)
     for r in result:
