@@ -32,6 +32,7 @@ jobs:
       - name: 받고 저장
         env:
           ONLY: ${{ inputs.only }}
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}   # 있으면 OpenDART 공식 API 로 빠르고 안정적으로
         run: |
           git config user.name "news-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
