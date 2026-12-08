@@ -1,0 +1,38 @@
+name: 보이토스 점검
+
+# 매시간 수집·분석이 제대로 되는지 점검하고, 늦은 자료는 다시 모으고,
+# 자동으로 안 풀리는 문제는 화면('수집 상태' 창)과 GitHub 알림(이슈)으로 알려요.
+on:
+  schedule:
+    - cron: "41 * * * *"   # 매시간 41분 (GitHub 사정으로 늦거나 빠질 수 있어서 뉴스 수집 작업도 1시간마다 불러요)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+  issues: write
+
+concurrency:
+  group: health
+  cancel-in-progress: false
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: 점검하고 조치하고 저장
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "news-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python collector/datasync.py pull
+          python collector/health.py
+          python collector/datasync.py push "보이토스 점검" docs/health.json
