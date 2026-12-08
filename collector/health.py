@@ -1,0 +1,417 @@
+"""보이토스 수집·분석 자동 점검 (매시간, 무료·AI 없음)
+
+사용자가 직접 들여다보지 않아도 모르고 넘어가는 일이 없도록, 매시간 아래를 점검하고
+고칠 수 있는 건 바로 조치한 뒤 결과를 docs/health.json(화면 '수집 상태' 창)과
+GitHub 알림(이슈 하나를 열고 고치고 닫음)으로 남겨요.
+
+  1) 수집: 자료 18곳이 제때 갱신되는지·오류가 났는지 (factbase.audit),
+           뉴스 언론사·채널별 연속 실패, 투자지표 중 값이 빈 칸
+  2) 수집 작업(GitHub Actions): 실패한 실행과 실패한 단계, 오래 걸린 유령 실행,
+           '실패해도 계속'으로 넘어가 겉으로는 성공처럼 보이는 단계(로그에서 찾음)
+  3) 분석: 보이토스 매일 예약 작업(흐름 브리핑·비서 노트·기사 이유)이 제때 올라왔는지,
+           숫자 대조(fact_check) 결과, 브리핑 음성·카드가 만들어졌는지, 주간 작업(발굴·투자검토)
+  4) 조치: 늦은 자료를 모으는 작업 다시 돌리기(같은 작업은 6시간에 3번까지),
+           유령 실행 강제 취소, 브리핑 카드·음성 다시 만들기.
+           조치로 안 풀리는 문제(출처 사이트가 막음, 코드 오류 등)는 '사람 확인 필요'로 올려요.
+
+  python collector/health.py            점검·조치하고 docs/health.json 저장 (Actions 에서)
+  python collector/health.py --dry      조치·알림 없이 점검만 출력 (--write 를 더하면 docs/health.json 도 저장)
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import factbase  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+D = ROOT / "docs"
+KST = timezone(timedelta(hours=9))
+NOW = datetime.now(timezone.utc)
+REPO = os.environ.get("GITHUB_REPOSITORY", "shbaek126-arch/invest-board")
+OUT = D / "health.json"
+DRY = "--dry" in sys.argv
+ISSUE_TITLE = "🩺 보이토스 점검: 확인이 필요한 문제"
+
+# 작업 이름 (화면에 쓰는 말)
+WF_NAME = {
+    "collect.yml": "뉴스·시세·수급 수집(10분마다)", "crypto.yml": "가상자산 동향(30분마다)", "xrp.yml": "XRP 추적(30분마다)",
+    "indicators.yml": "투자지표(2시간마다)", "watch.yml": "보유 종목 감시(1시간마다)", "news_audio.yml": "뉴스 음성 브리핑·종합 분석",
+    "perf.yml": "테마 기간 수익률(장 마감 뒤 하루 1번)", "whobuys.yml": "누가 사고 파나·국민연금(하루 1번)",
+    "holdings.yml": "세계 기관 보유종목 13F(하루 1번)", "trade.yml": "수출입 동향(하루 1번 확인)",
+    "briefing.yml": "흐름 브리핑 카드·음성", "discover.yml": "새 종목 발굴(매주 일요일)", "health.yml": "보이토스 점검(매시간)",
+}
+# 로그에서 찾는 '실패해도 계속' 메시지 (collect.yml 등에서 echo 로 남김)
+SOFT_FAIL = re.compile(r"(저장 실패|수집 실패|집계 실패|찾기 실패|만들기 실패|평가 저장 실패)")
+
+
+def gh(*args, inp=None):
+    try:
+        return subprocess.run(["gh", "api", *args], capture_output=True, text=True, timeout=90, input=inp)
+    except Exception as e:  # noqa: BLE001
+        return subprocess.CompletedProcess(args, 1, "", str(e))
+
+
+def gh_json(*args):
+    r = gh(*args)
+    if r.returncode != 0:
+        return None
+    try:
+        return json.loads(r.stdout)
+    except Exception:
+        return None
+
+
+def ts(v):
+    return factbase.ts(v)
+
+
+def hours_since(v):
+    t = ts(v)
+    return (NOW - t).total_seconds() / 3600 if t else None
+
+
+def kst(t):
+    t = ts(t)
+    return t.astimezone(KST).strftime("%m-%d %H:%M") if t else "?"
+
+
+PROBS = []      # {key, level(bad/warn/info), area(수집/작업/분석), what, why, action, fix(자동 조치 가능 여부)}
+ACTIONS = []    # 이번에 한 조치
+
+
+def prob(key, level, area, what, why="", action="", auto=False):
+    PROBS.append(dict(key=key, level=level, area=area, what=what, why=why, action=action, auto=auto))
+
+
+# ───────────────────────── 1) 수집 자료 ─────────────────────────
+
+def check_sources(runs_by_wf):
+    a = factbase.audit()
+    stale_wfs = set()
+    for k, r in a["출처"].items():
+        wf = factbase.SOURCES[k]["wf"]
+        if r["상태"] in ("늦음", "없음"):
+            last = (runs_by_wf.get(wf) or [None])[0]
+            why = r["문제"][0] if r["문제"] else "갱신이 늦어요"
+            if last and last.get("conclusion") == "failure":
+                why += f" · 마지막 수집 작업이 실패했어요({kst(last['created_at'])})"
+            prob(f"src:{k}", "bad", "수집", f"{k}({r['자료']}) 자료가 늦어요", why,
+                 f"'{WF_NAME.get(wf, wf)}' 작업을 다시 돌려요", auto=True)
+            stale_wfs.add(wf)
+        elif r["상태"] == "일부 오류":
+            missing = {c["id"] for c in (factbase.load("indicators.json") or {}).get("cards") or [] if c.get("missing")}
+            for p in r["문제"]:
+                m = re.search(r"\[(\w+)\]", p)
+                if k == "지표" and m and m.group(1) in missing:
+                    continue
+                prob(f"src:{k}:{m.group(1) if m else p[:30]}", "warn", "수집", f"{k}: {p.replace('수집 오류 · ', '')}",
+                     "출처 사이트가 응답하지 않았어요. 쌓아 둔 값이 있으면 그 값을 보여 줘요.", "다음 수집 때 다시 받아요")
+    for c in a["교차 확인"]:
+        if c.get("판정") == "안 맞음":
+            prob(f"cross:{c.get('항목')}", "warn", "수집", f"교차 확인이 안 맞아요: {c.get('항목')} {c.get('값')}",
+                 c.get("설명") or "같은 숫자를 두 곳에서 모았는데 차이가 커요", "보이토스 브리핑은 이 숫자를 근거로 쓰지 않아요")
+    return a, stale_wfs
+
+
+def check_news_feeds():
+    d = factbase.load("news.json") or {}
+    why = lambda e: ("너무 자주 불러 사이트가 잠깐 막음(429)" if "429" in e else "사이트가 접속을 막음(403)" if "403" in e
+                     else "주소가 바뀌었거나 없어짐(404)" if "404" in e else "응답이 늦음" if re.search(r"time.?out", e, re.I) else "연결 오류")
+    for s in d.get("sources") or []:
+        if not s.get("ok") and (s.get("fails") or 0) >= 6:
+            lvl = "bad" if (s.get("fails") or 0) >= 36 else "warn"   # 6번=약 1시간, 36번=약 6시간
+            prob(f"feed:{s['source']}", lvl, "수집", f"뉴스 '{s['source']}'를 {s['fails']}번 연속 못 받았어요",
+                 f"{why(s.get('error') or '')} · 마지막 성공 {kst(s.get('okAt'))}",
+                 "수집기가 쉬었다가 다시 시도해요" + (" — 6시간 넘게 안 되면 주소·방법을 바꿔야 해요" if lvl == "bad" else ""))
+
+
+def check_indicator_cards():
+    d = factbase.load("indicators.json") or {}
+    miss = [c for c in d.get("cards") or [] if c.get("missing")]
+    for c in miss:
+        prob(f"ind:{c['id']}", "warn", "수집", f"투자지표 '{c['name']}' 값이 비어 있어요",
+             f"출처: {c.get('src', '?')} · " + ((d.get("errors") or {}).get(c["id"]) or "값을 못 받았어요"),
+             "다음 투자지표 수집 때 다시 받아요(한 번 받으면 보관해 두고, 출처가 안 될 때 그 값을 보여 줘요)")
+
+
+# ───────────────────────── 2) 수집 작업(GitHub Actions) ─────────────────────────
+
+def load_runs():
+    out = {}
+    for wf in WF_NAME:
+        j = gh_json(f"repos/{REPO}/actions/workflows/{wf}/runs?per_page=15")
+        if j is not None:
+            out[wf] = j.get("workflow_runs") or []
+    # 오래전에 대기열에 걸린 실행은 최근 15개 밖에 있을 수 있어서 따로 찾아요
+    for st in ("queued", "in_progress", "waiting"):
+        for r in (gh_json(f"repos/{REPO}/actions/runs?status={st}&per_page=50") or {}).get("workflow_runs") or []:
+            wf = (r.get("path") or "").split("/")[-1].split("@")[0]
+            if wf in out and all(x["id"] != r["id"] for x in out[wf]):
+                out[wf].append(r)
+    return out
+
+
+def failed_step(run):
+    j = gh_json(f"repos/{REPO}/actions/runs/{run['id']}/jobs")
+    for job in (j or {}).get("jobs") or []:
+        for st in job.get("steps") or []:
+            if st.get("conclusion") == "failure":
+                return job["id"], st.get("name")
+    return None, None
+
+
+def log_lines(job_id):
+    r = gh(f"repos/{REPO}/actions/jobs/{job_id}/logs")
+    if r.returncode != 0:
+        return []
+    return [re.sub(r"^\S+Z\s", "", x) for x in r.stdout.splitlines()]
+
+
+def last_error(lines):
+    for x in reversed(lines):
+        if re.search(r"(Error|Exception|실패|error:)", x) and "##[error]Process completed" not in x:
+            return x.strip()[:200]
+    return ""
+
+
+def check_workflows(runs_by_wf):
+    for wf, runs in runs_by_wf.items():
+        if wf == "health.yml":
+            continue
+        done = [r for r in runs if r["status"] == "completed" and r.get("conclusion") not in ("skipped", "cancelled")]
+        # 유령 실행: 2시간 넘게 대기·실행 중인 것 → 강제 취소 시도
+        for r in runs:
+            if r["status"] != "completed" and (hours_since(r["created_at"]) or 0) > 2:
+                ok = False
+                if not DRY:
+                    for how in ("force-cancel", "cancel"):
+                        if gh("-X", "POST", f"repos/{REPO}/actions/runs/{r['id']}/{how}").returncode == 0:
+                            ok = True
+                            break
+                res = "(시험)" if DRY else ("요청함" if ok else "GitHub가 거절함")
+                if ok or DRY:   # GitHub 가 거절한 건 매시간 같은 말이 되풀이되니 '한 일'에 적지 않아요
+                    ACTIONS.append(f"{WF_NAME.get(wf, wf)}: {kst(r['created_at'])}부터 멈춘 실행 취소 {res}")
+                prob(f"ghost:{wf}", "info", "작업", f"{WF_NAME.get(wf, wf)}: {kst(r['created_at'])}부터 멈춘 실행이 있어요",
+                     "GitHub 쪽 문제로 대기열에 걸린 실행이에요. 새 실행은 이것을 세지 않고 돌아가요.",
+                     "취소를 요청했어요" if ok else "GitHub가 취소를 받지 않아요. 수집에는 영향이 없어요")
+        if not done:
+            continue
+        last = done[0]
+        if last.get("conclusion") == "failure":
+            fails = 0
+            for r in done:
+                if r.get("conclusion") != "failure":
+                    break
+                fails += 1
+            job, step = failed_step(last)
+            err = last_error(log_lines(job)) if job else ""
+            prob(f"wf:{wf}", "bad" if fails >= 2 else "warn", "작업",
+                 f"{WF_NAME.get(wf, wf)} 작업이 {fails}번 연속 실패했어요",
+                 f"실패한 단계: {step or '?'}" + (f" · {err}" if err else "") + f" · 마지막 {kst(last['created_at'])}",
+                 "다시 돌려요" if fails < 3 else "다시 돌려도 계속 실패해서 코드를 고쳐야 해요", auto=fails < 3)
+        # '실패해도 계속' 단계: 최근 성공 실행 로그에서 찾기 (뉴스 수집·음성·브리핑만, 비용 줄이려고 마지막 1번)
+        if wf in ("collect.yml", "news_audio.yml", "briefing.yml", "discover.yml") and last.get("conclusion") == "success":
+            j = gh_json(f"repos/{REPO}/actions/runs/{last['id']}/jobs")
+            for job in (j or {}).get("jobs") or []:
+                lines = log_lines(job["id"])
+                soft = sorted({m.group(0) and x.strip()[:120] for x in lines for m in [SOFT_FAIL.search(x)] if m and "echo" not in x})
+                tb = [i for i, x in enumerate(lines) if "Traceback (most recent call last)" in x]
+                for s in soft:
+                    prob(f"soft:{wf}:{s[:40]}", "warn", "작업", f"{WF_NAME.get(wf, wf)}: '{s}'",
+                         "이 단계는 실패해도 나머지를 계속하게 되어 있어서 작업은 '성공'으로 보여요.", "다음 실행 때 다시 해요")
+                for i in tb[:2]:
+                    msg = next((x.strip() for x in lines[i + 1:i + 40] if re.match(r"\s*\w+(Error|Exception)\b", x)), "")
+                    prob(f"tb:{wf}:{msg[:40]}", "warn", "작업", f"{WF_NAME.get(wf, wf)}: 중간에 프로그램 오류가 났어요",
+                         msg[:200] or "로그에 오류 기록이 있어요", "다음 실행 때 다시 해요. 계속되면 코드를 고쳐야 해요")
+
+
+# ───────────────────────── 3) 분석(보이토스) ─────────────────────────
+
+def check_analysis():
+    k = NOW.astimezone(KST)
+    after_daily = k.hour * 60 + k.minute >= 18 * 60 + 40      # 매일 17:47 예약 작업 + 여유 50분
+    today = k.date().isoformat()
+
+    b = factbase.load("briefing_ai.json") or {}
+    w = ts(b.get("written"))
+    if not w or (after_daily and w.astimezone(KST).date().isoformat() != today) or (hours_since(b.get("written")) or 99) > 26:
+        prob("ai:briefing", "bad", "분석", "보이토스 흐름 브리핑이 오늘 올라오지 않았어요",
+             f"마지막 작성 {kst(b.get('written'))} · 매일 17:47(한국 시간) 예약 작업이 쓰고 올려요",
+             "예약 작업이 돌았는지 확인해야 해요(Claude 예약 작업은 이 점검이 다시 돌릴 수 없어요)")
+    tabs = b.get("tabs") or {}
+    for t, v in tabs.items():
+        fc = v.get("fact_check")
+        if fc is None:
+            continue
+        tot = fc.get("numbers") or 0
+        ok = fc.get("matched") or 0
+        bad = (fc.get("unmatched") or []) + (fc.get("basis_bad") or [])
+        if tot and ok / tot < 0.85:
+            prob(f"fc:{t}", "warn", "분석", f"흐름 브리핑 '{t}' 탭 숫자 {tot}개 중 {ok}개만 자료와 맞아요",
+                 "자료에 없는 숫자가 들어갔을 수 있어요", "화면 '🧾 근거와 자료 점검'에 표시돼요. 다음 예약 작업이 고쳐요")
+        elif bad and isinstance(bad, list) and len(bad) > 5:
+            prob(f"fc:{t}", "info", "분석", f"흐름 브리핑 '{t}' 탭에 확인 안 된 숫자가 {len(bad)}개 있어요", "", "")
+    if tabs and all(v.get("fact_check") is None for v in tabs.values()) and w and w > datetime(2026, 12, 8, 8, 0, tzinfo=timezone.utc):
+        prob("fc:none", "warn", "분석", "흐름 브리핑에 숫자 대조 결과가 없어요",
+             "예약 작업이 마지막 단계(factbase --check --write)를 건너뛰었어요", "다음 예약 작업에서 다시 해요")
+
+    a = factbase.load("advisor.json") or {}
+    notes = a.get("notes") or []
+    last = notes[0].get("date") if notes else None
+    if not last or (after_daily and last != today) or (k.date() - datetime.fromisoformat(last).date()).days > 1:
+        prob("ai:advisor", "bad", "분석", "보이토스 비서 노트가 오늘 올라오지 않았어요", f"마지막 노트 {last or '없음'}",
+             "예약 작업이 돌았는지 확인해야 해요")
+
+    nw = factbase.load("news_why.json") or {}
+    if (hours_since(nw.get("written")) or 99) > 30:
+        prob("ai:news_why", "warn", "분석", "종목 감시 기사 이유(보이토스 판단)가 하루 넘게 안 바뀌었어요", f"마지막 {kst(nw.get('written'))}", "")
+
+    # 브리핑 카드·음성: briefing_ai 가 올라오면 briefing.yml 이 briefing.json·mp3 를 만들어요
+    bj = factbase.load("briefing.json") or {}
+    if w and ts(bj.get("updated")) and w > ts(bj["updated"]) + timedelta(minutes=5) and (NOW - w) > timedelta(minutes=40):
+        prob("ai:briefing_audio", "bad", "분석", "새 흐름 브리핑의 화면 카드·음성이 아직 안 만들어졌어요",
+             f"브리핑 작성 {kst(w)} · 카드·음성 {kst(bj.get('updated'))}", "'흐름 브리핑 카드·음성' 작업을 다시 돌려요", auto=True)
+
+    nb = factbase.load("news_brief.json") or {}
+    if (hours_since(nb.get("updated")) or 99) > 4:
+        prob("ai:news_brief", "warn", "분석", "뉴스 음성 브리핑이 4시간 넘게 안 바뀌었어요", f"마지막 {kst(nb.get('updated'))}",
+             "'뉴스 음성 브리핑·종합 분석' 작업을 다시 돌려요", auto=True)
+
+    for f, name, days in (("discover.json", "새 종목 발굴 스크리닝", 8), ("discover_ai.json", "종목 발굴 4단계 정성 평가", 8),
+                          ("review.json", "투자검토 후보", 8), ("review_ai.json", "투자검토 관찰 카드", 8)):
+        d = factbase.load(f) or {}
+        h = hours_since(d.get("updated"))
+        if h is None or h > days * 24:
+            prob(f"weekly:{f}", "warn", "분석", f"{name}이(가) {days}일 넘게 안 바뀌었어요", f"마지막 {kst(d.get('updated'))} · 매주 일요일 아침에 바뀌어요", "")
+
+
+# ───────────────────────── 4) 조치 ─────────────────────────
+
+def recent_dispatches(prev, wf):
+    cut = NOW - timedelta(hours=6)
+    return [x for x in (prev.get("dispatch_log") or []) if x.get("wf") == wf and (ts(x.get("t")) or NOW) > cut]
+
+
+def dispatch(wf, runs_by_wf, prev, log):
+    runs = runs_by_wf.get(wf) or []
+    if any(r["status"] != "completed" and (hours_since(r["created_at"]) or 0) < 1 for r in runs):
+        ACTIONS.append(f"{WF_NAME.get(wf, wf)}: 이미 실행 중이라 기다려요")
+        return
+    if len(recent_dispatches(prev, wf)) >= 3:
+        ACTIONS.append(f"{WF_NAME.get(wf, wf)}: 6시간 동안 3번 다시 돌려도 안 풀려서 더 돌리지 않아요(사람 확인 필요)")
+        for p in PROBS:
+            if p["action"].startswith(f"'{WF_NAME.get(wf, wf)}'") or p["key"] == f"wf:{wf}":
+                p["level"], p["auto"] = "bad", False
+                p["action"] = "다시 돌려도 안 풀려요. 원인을 고쳐야 해요"
+        return
+    if DRY:
+        ACTIONS.append(f"(시험) {WF_NAME.get(wf, wf)} 다시 돌리기")
+        return
+    r = gh("-X", "POST", f"repos/{REPO}/actions/workflows/{wf}/dispatches", "-f", "ref=main")
+    ok = r.returncode == 0
+    ACTIONS.append(f"{WF_NAME.get(wf, wf)}: 다시 돌림" if ok else f"{WF_NAME.get(wf, wf)}: 다시 돌리기 실패 ({(r.stderr or '')[:80]})")
+    if ok:
+        log.append({"wf": wf, "t": NOW.isoformat(timespec="seconds")})
+
+
+def act(stale_wfs, runs_by_wf, prev):
+    log = [x for x in (prev.get("dispatch_log") or []) if (ts(x.get("t")) or NOW) > NOW - timedelta(hours=24)]
+    want = set(stale_wfs)
+    want |= {p["key"][3:] for p in PROBS if p["key"].startswith("wf:") and p["auto"]}
+    if any(p["key"] == "ai:briefing_audio" for p in PROBS):
+        want.add("briefing.yml")
+    if any(p["key"] == "ai:news_brief" for p in PROBS):
+        want.add("news_audio.yml")
+    for wf in sorted(want):
+        dispatch(wf, runs_by_wf, {"dispatch_log": log}, log)
+    return log
+
+
+# ───────────────────────── 알림 (GitHub 이슈 하나) ─────────────────────────
+
+def notify(items, resolved):
+    """사람 확인이 필요한 문제가 있으면 이슈 하나를 열고(또는 고치고), 다 풀리면 닫아요. GitHub 가 저장소 주인에게 메일로 알려 줘요."""
+    if DRY:
+        return None
+    found = gh_json(f"repos/{REPO}/issues?state=open&labels=health&per_page=5") or []
+    issue = next((i for i in found if i.get("title") == ISSUE_TITLE), None)
+    if not items:
+        if issue:
+            body = "모든 문제가 풀렸어요. 보이토스가 계속 매시간 점검해요.\n\n" + "\n".join(f"- ✅ {x}" for x in resolved)
+            gh("-X", "POST", f"repos/{REPO}/issues/{issue['number']}/comments", "-f", f"body={body}")
+            gh("-X", "PATCH", f"repos/{REPO}/issues/{issue['number']}", "-f", "state=closed")
+        return None
+    lines = [f"보이토스가 {NOW.astimezone(KST):%m-%d %H:%M}(한국 시간)에 점검했어요. 자동 조치로 안 풀린 문제예요.\n"]
+    for p in items:
+        lines.append(f"- **{p['what']}**\n  - 원인: {p['why'] or '확인 중'}\n  - 조치: {p['action'] or '-'}")
+    lines.append("\n화면 위쪽 '뉴스 … 갱신' 글자를 누르면 같은 내용을 볼 수 있어요. 문제가 풀리면 이 알림은 저절로 닫혀요.")
+    body = "\n".join(lines)
+    if issue:
+        old = issue.get("body") or ""
+        gh("-X", "PATCH", f"repos/{REPO}/issues/{issue['number']}", "-f", f"body={body}")
+        new = [p for p in items if p["what"] not in old]
+        if new:   # 새 문제가 생겼을 때만 댓글(메일 알림)
+            gh("-X", "POST", f"repos/{REPO}/issues/{issue['number']}/comments", "-f",
+               "body=새로 생긴 문제:\n" + "\n".join(f"- {p['what']} ({p['why']})" for p in new))
+        return issue["number"]
+    gh("-X", "POST", f"repos/{REPO}/labels", "-f", "name=health", "-f", "color=d93f0b", "-f", "description=보이토스 자동 점검")
+    j = gh_json("-X", "POST", f"repos/{REPO}/issues", "-f", f"title={ISSUE_TITLE}", "-f", f"body={body}", "-f", "labels[]=health")
+    return (j or {}).get("number")
+
+
+# ───────────────────────── 실행 ─────────────────────────
+
+def main():
+    prev = factbase.load("health.json") or {}
+    runs = load_runs()
+    a, stale = check_sources(runs)
+    check_news_feeds()
+    check_indicator_cards()
+    check_workflows(runs)
+    check_analysis()
+    log = act(stale, runs, prev)
+
+    # 연속 횟수: 같은 문제가 몇 번 연속 점검에서 나왔는지
+    old = {p["key"]: p for p in prev.get("problems") or []}
+    for p in PROBS:
+        o = old.get(p["key"])
+        p["streak"] = (o.get("streak", 1) + 1) if o else 1
+        p["since"] = (o or {}).get("since") or NOW.isoformat(timespec="minutes")
+    resolved = [o["what"] for k, o in old.items() if k not in {p["key"] for p in PROBS} and o.get("level") != "info"]
+    # 사람에게 알릴 것: 자동 조치로 2번 연속 안 풀린 '심각', 하루(24번) 넘게 이어진 '주의'
+    escalate = [p for p in PROBS if p["level"] != "info" and ((p["level"] == "bad" and p["streak"] >= 2) or p["streak"] >= 24)]
+    order = {"bad": 0, "warn": 1, "info": 2}
+    PROBS.sort(key=lambda p: (order[p["level"]], p["area"], p["key"]))
+    nbad = sum(p["level"] == "bad" for p in PROBS)
+    nwarn = sum(p["level"] == "warn" for p in PROBS)
+    summary = "모두 정상이에요" if not nbad and not nwarn else \
+        "·".join(x for x in [f"심각 {nbad}건" if nbad else "", f"주의 {nwarn}건" if nwarn else ""] if x)
+    issue = notify(escalate, resolved)
+    out = {
+        "updated": NOW.isoformat(timespec="seconds"),
+        "summary": summary, "bad": nbad, "warn": nwarn,
+        "sources": {k: {"상태": r["상태"], "갱신": r.get("갱신"), "기준": r.get("기준")} for k, r in a["출처"].items()},
+        "problems": PROBS, "actions": ACTIONS, "resolved": resolved[:20],
+        "escalated": [p["key"] for p in escalate], "issue": issue,
+        "dispatch_log": log,
+    }
+    if not DRY or "--write" in sys.argv:
+        OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"점검 {NOW.astimezone(KST):%m-%d %H:%M} — {summary}")
+    for p in PROBS:
+        print(f"  [{p['level']}] {p['area']} · {p['what']} — {p['why']} → {p['action']} (연속 {p['streak']})")
+    for x in ACTIONS:
+        print("  조치:", x)
+    if resolved:
+        print("  풀림:", ", ".join(resolved))
+    if escalate:
+        print("  알림:", f"이슈 #{issue}" if issue else "(시험)", len(escalate), "건")
+
+
+if __name__ == "__main__":
+    main()
