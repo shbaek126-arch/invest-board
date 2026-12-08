@@ -50,6 +50,9 @@ REFRESH_DAYS = 3    # 공시 목록을 다시 확인하는 간격(감시 종목�
 TRAIL = 120         # 외국인 지분율 등 하루 기록 보관(거래일)
 
 _last = [0.0]
+_fails = [0]
+SESS = requests.Session()
+SESS.headers.update(DART)
 
 
 def num(v):
@@ -79,23 +82,32 @@ def norm_name(s):
     return s.upper()
 
 
+STATS = {"retry": 0, "fail": 0}
+
+
 def dart_req(method, url, **k):
     """DART 는 빨리 읽으면 끊으니 간격을 두고, 끊기면 쉬었다가 다시"""
+    # 연결을 하나로 이어 쓰고(keep-alive), 끊기면 점점 길게 쉬어요. 여러 번 이어서 끊기면 DART 가 잠시 막은 것이라 더 오래 쉬어요.
     for i in range(4):
-        wait = GAP - (time.time() - _last[0])
+        wait = GAP + min(_fails[0], 6) * 2 - (time.time() - _last[0])
         if wait > 0:
             time.sleep(wait)
         try:
-            r = requests.request(method, url, headers=DART, timeout=45, **k)
+            r = SESS.request(method, url, timeout=(10, 40), **k)
             _last[0] = time.time()
             r.raise_for_status()
+            _fails[0] = max(0, _fails[0] - 1)
             return r
         except Exception as e:  # noqa: BLE001
             _last[0] = time.time()
+            _fails[0] += 1
+            STATS["retry"] += 1
             if i == 3:
+                STATS["fail"] += 1
                 raise
-            print("  DART 재시도", str(e)[:80], flush=True)
-            time.sleep(6 * (i + 1))
+            print("  DART 재시도", str(e)[:60], flush=True)
+            SESS.close()
+            time.sleep(min(120, 15 * (2 ** i) + 10 * min(_fails[0], 6)))
 
 
 # ---------------------------------------------------------------- DART 목록·문서
@@ -372,7 +384,9 @@ def read_big(rep):
                 label = "hold"
             elif c0.startswith("주요계약체결주식등"):
                 label = "pledge"
-            elif c0.startswith("의결권의수") or c0.startswith("주요계약체결의결권"):
+            elif c0.startswith("주요계약체결의결권"):
+                label = "pvote"
+            elif c0.startswith("의결권의수"):
                 label = "vote"
             elif c0 in ("직전보고서", "이번보고서") and label and len(c) >= 3:
                 d.setdefault(label, [None, None, None, None])
@@ -384,7 +398,7 @@ def read_big(rep):
                 d["aim"] = c[1][:20]
     if not d.get("aim"):
         d["aim"] = "단순투자" if d["brief"] else "경영권 영향"
-    d.pop("vote", None)
+    d.pop("pvote", None)
     return d
 
 
@@ -540,9 +554,17 @@ def build_kr(code, name, c, flows, nps):
     five_rep = next((r for r in reps if r.get("five") or r.get("minor")), None)
     bigs = sorted([b for b in c.get("big", {}).values() if not b.get("fail")], key=lambda b: b.get("event") or b["d"])
     # 대량보유 보고서 중 최대주주 쪽 보고 -> 지분 흐름 사이사이 점
+    # 정기보고서 뒤에 나온 최대주주 쪽 5% 보고만 덧붙여요(보고서마다 잠재주식 포함 여부가 달라 중간 점은 섞지 않음).
+    # 주식만 센 '의결권' 비율이 있으면 그것을, 없으면 '주식등' 비율을 써요.
+    # 5% 보고는 잠재주식(전환사채 등)까지 세는 등 기준이 달라 값을 그대로 쓰지 않고, 보고서의 '직전 → 이번' 변화만 정기보고서 값에 더해요.
+    last_asof = max([d for d in trend] or [""])
+    run = trend[last_asof][0] if last_asof else None
     for b in bigs:
-        if re.search(r"최대주주|본인|계열", b.get("rel") or "") and (b.get("hold") or [None] * 4)[3] is not None and latest:
-            trend.setdefault(b.get("event") or b["d"], [b["hold"][3], b["rcp"], "대량보유 보고"])
+        r = b.get("vote") if (b.get("vote") or [None] * 4)[3] is not None and (b.get("vote") or [None] * 4)[1] is not None else b.get("hold") or [None] * 4
+        when = b.get("event") or b["d"]
+        if re.search(r"최대주주|본인", b.get("rel") or "") and run is not None and when > last_asof and r[1] is not None and r[3] is not None:
+            run = round(run + r[3] - r[1], 2)
+            trend[when] = [run, b["rcp"], f"5% 보고 변화 반영({r[1]}→{r[3]}%)"]
     tr = sorted([[d, v[0], v[1], v[2]] for d, v in trend.items()])
     o["trend"] = tr
     if latest:
@@ -599,7 +621,10 @@ def build_kr(code, name, c, flows, nps):
         ups = sum(1 for b in L if (b.get("hold") or [None] * 4)[3] is not None and (b["hold"][1] or 0) < b["hold"][3])
         downs = sum(1 for b in L if (b.get("hold") or [None] * 4)[3] is not None and b["hold"][1] is not None and b["hold"][1] > b["hold"][3])
         first = L[0].get("hold") or [None] * 4
-        holders.append({"who": lastb.get("name") or lastb["who"], "rel": lastb.get("rel"), "aim": lastb.get("aim"), "pct": h[3], "prev": h[1],
+        who = lastb.get("name") or lastb["who"]
+        if re.fullmatch(r"([가-힣] )+[가-힣]", who):
+            who = who.replace(" ", "")
+        holders.append({"who": who, "rel": lastb.get("rel"), "aim": lastb.get("aim"), "pct": h[3], "prev": h[1],
                         "first": first[1] if first[1] is not None else first[3], "d": lastb.get("event") or lastb["d"], "n": len(L), "up": ups, "down": downs,
                         "why": lastb.get("why"), "pledge": (lastb.get("pledge") or [None] * 4)[3], "rcp": lastb["rcp"],
                         "trend": "꾸준히 늘림" if ups >= 2 and downs == 0 else "꾸준히 줄임" if downs >= 2 and ups == 0 else "늘림" if ups > downs else "줄임" if downs > ups else "유지"})
@@ -661,7 +686,11 @@ def notes_kr(o):
         lvl = "높아 경영권이 안정적인 편" if mp >= 40 else "보통 수준" if mp >= 20 else "낮은 편이라 경영권 다툼·지분 변화에 민감할 수 있음"
         L.append(f"최대주주와 특수관계인이 {mp:.1f}%를 가지고 있어요({lvl}).")
     if o.get("dir"):
-        L.append(f"최대주주 쪽 지분은 {o['chg_from']} 대비 {o['chg_1y']:+.2f}%p로 {o['dir']}했어요.")
+        how = {"증가": "늘었어요", "감소": "줄었어요"}.get(o["dir"], "거의 그대로예요")
+        L.append(f"최대주주 쪽 지분은 {o['chg_from']} 대비 {o['chg_1y']:+.2f}%p로 {how}.")
+    tr = o.get("trend") or []
+    if tr and tr[-1][3].startswith("5% 보고") and mp is not None and abs(tr[-1][1] - mp) >= 0.5:
+        L.append(f"정기보고서 뒤 {tr[-1][0]} 5% 보고를 반영하면 최대주주 쪽 지분은 약 {tr[-1][1]:.1f}%예요.")
     ins = o.get("insider") or {}
     if ins.get("lab") in ("꾸준히 매수", "매수 쪽"):
         L.append(f"임원·주요주주가 최근 1년 {ins['pn'][0]}개월에 걸쳐 장내에서 샀어요({ins.get('buyers', 0)}명).")
@@ -749,9 +778,11 @@ def build_us(tk, name):
         if t["d"] and t["n"] and re.search(r"^(Buy|Sell)$|Automatic Sell", t["why"] or ""):
             mo[t["d"][:7]] += 1 if t["n"] > 0 else -1
     p, n = steady([mo.get(m, 0) for m in months_back(12)])
-    lab = flow_label(p, n, need=4)
-    if lab in ("엇갈림", "거래 없음") and (bs[1] or 0) + (se[1] or 0):
-        lab = "매수 쪽" if (bs[1] or 0) > 2 * (se[1] or 0) else "매도 쪽" if (se[1] or 0) > 2 * (bs[1] or 0) else lab
+    # 나스닥이 센 장내 매수·매도 건수(3개월·12개월)로 판단. 두 기간 모두 같은 쪽이 2배 넘으면 '꾸준히'
+    b3, b12, s3, s12 = bs[0] or 0, bs[1] or 0, se[0] or 0, se[1] or 0
+    side = lambda b, s: 1 if b >= 2 and b > 2 * s else -1 if s >= 2 and s > 2 * b else 0  # noqa: E731
+    a12, a3 = side(b12, s12), side(b3, s3)
+    lab = ("꾸준히 매수" if a3 == 1 else "매수 쪽") if a12 == 1 else ("꾸준히 매도" if a3 == -1 else "매도 쪽") if a12 == -1 else "엇갈림" if b12 + s12 else "거래 없음"
     o["insider"]["lab"] = lab
     o["insider"]["pn"] = [p, n]
     o["notes"] = notes_us(o)
@@ -835,6 +866,10 @@ def main():
     cache = load("data/ownership_cache.json", {}) or {}
     cache.setdefault("kr", {})
     cache.setdefault("us", {})
+    if cache.get("v") != 2:  # 2: 대량보유 보고에서 '의결권' 비율도 읽음 -> 예전에 읽은 대량보유 보고는 다시 읽기
+        for c in cache["kr"].values():
+            c["big"] = {}
+        cache["v"] = 2
     kr, us, tags = universe()
     if ONLY:
         kr = {k: v for k, v in kr.items() if k in ONLY}
@@ -912,12 +947,12 @@ def main():
     if ONLY:  # 일부만 돌렸으면 나머지는 그대로 둔다
         keep = {(x["mk"], x["code"]) for x in items}
         items += [x for x in old.get("items", []) if (x["mk"], x["code"]) not in keep]
-    out = {"updated": NOW.isoformat(timespec="seconds"), "items": items, "pending": len(pending),
+    out = {"updated": NOW.isoformat(timespec="seconds"), "items": items, "pending": len(pending), "dart": STATS,
            "n_kr": len(kr), "n_us": len(us), "read_kr": sum(1 for k in kr if (cache["kr"].get(k) or {}).get("done")),
            "src": ["DART 전자공시(정기보고서 주주 현황·임원 소유보고·5% 대량보유·지분 관련 공시)", "네이버·다음 금융(외국인 지분율·투자자별 매매)",
                    "국민연금공단 공개자료", "나스닥(미국 기관 보유·내부자 거래)"]}
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print("저장", OUT, len(items), "남은 종목", len(pending), round(time.time() - T0), "초", flush=True)
+    print("저장", OUT, len(items), "남은 종목", len(pending), round(time.time() - T0), "초", "DART 재시도", STATS, flush=True)
 
 
 if __name__ == "__main__":
