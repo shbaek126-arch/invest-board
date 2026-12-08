@@ -705,6 +705,11 @@ def investor_flows(code, hist):
 
 def build_kr(code, name, c, flows, nps):
     reps = sorted([r for r in c.get("rep", {}).values() if not r.get("fail")], key=lambda r: r.get("asof") or r["d"], reverse=True)
+    for r in reps:  # '계' 줄이 비어 있으면(OpenDART 일부 회사) 보통주 줄을 더해서
+        if r.get("major") and (not r.get("tot") or r["tot"][3] is None):
+            rows = [m for m in r["major"] if not re.search(r"우선|종류", m[2] or "")]
+            sm = lambda k: round(sum(m[k] or 0 for m in rows), 2) if any(m[k] is not None for m in rows) else None  # noqa: E731
+            r["tot"] = [sm(3), sm(4), sm(5), sm(6)]
     o = {"code": code, "name": name, "mk": "kr"}
     if not reps and not c.get("big") and not c.get("ins"):
         return None
@@ -722,9 +727,11 @@ def build_kr(code, name, c, flows, nps):
     bigs = sorted([b for b in c.get("big", {}).values() if not b.get("fail")], key=lambda b: b.get("event") or b["d"])
     # API 로 받은 5% 보고는 '발행회사와의 관계'가 없어서, 최대주주 표에 있는 이름이면 최대주주 쪽으로 봐요
     mj_names = {norm_name(m[0]) for m in (latest or {}).get("major", [])}
+    boss_nm = next((norm_name(m[0]) for m in (latest or {}).get("major", []) if re.search(r"본인", m[1] or "")), None)
     for b in bigs:
-        if b.get("api") and not b.get("rel"):
-            b["rel"] = "최대주주 측" if norm_name(b.get("who")) in mj_names else ""
+        if b.get("api"):
+            # 최대주주 본인 보고만 '최대주주'(특수관계인 각자 보고까지 더하면 같은 변화를 두 번 셈)
+            b["rel"] = "최대주주" if boss_nm and norm_name(b.get("who")) == boss_nm else "최대주주 측" if norm_name(b.get("who")) in mj_names else ""
     # 대량보유 보고서 중 최대주주 쪽 보고 -> 지분 흐름 사이사이 점
     # 정기보고서 뒤에 나온 최대주주 쪽 5% 보고만 덧붙여요(보고서마다 잠재주식 포함 여부가 달라 중간 점은 섞지 않음).
     # 주식만 센 '의결권' 비율이 있으면 그것을, 없으면 '주식등' 비율을 써요.
@@ -734,7 +741,7 @@ def build_kr(code, name, c, flows, nps):
     for b in bigs:
         r = b.get("vote") if (b.get("vote") or [None] * 4)[3] is not None and (b.get("vote") or [None] * 4)[1] is not None else b.get("hold") or [None] * 4
         when = b.get("event") or b["d"]
-        if re.search(r"최대주주|본인", b.get("rel") or "") and run is not None and when > last_asof and r[1] is not None and r[3] is not None:
+        if re.fullmatch(r"최대주주|최대주주 본인|본인", (b.get("rel") or "").strip()) and run is not None and when > last_asof and r[1] is not None and r[3] is not None:
             run = round(run + r[3] - r[1], 2)
             trend[when] = [run, b["rcp"], f"5% 보고 변화 반영({r[1]}→{r[3]}%)"]
     tr = sorted([[d, v[0], v[1], v[2]] for d, v in trend.items()])
