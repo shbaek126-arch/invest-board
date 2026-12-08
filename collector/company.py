@@ -21,7 +21,8 @@
 `python collector/company.py --ai-dump FILE` 로 자료를 받아 docs/profile_ai.json(main)에 써요.
 
 공시는 한 번 읽으면 캐시(data/profile_cache.json)에 남겨서 다음부터는 새 보고서·새 공시만 읽어요.
-DART 는 빨리 많이 읽으면 연결을 끊어서 천천히 읽고, 시간이 모자라면 남은 종목은 다음 실행에서 이어서 읽어요(pending).
+DART_API_KEY 가 있으면 공시 목록·보고서 원문(document.xml)·직원 현황(empSttus)은 OpenDART 공식 API 로 받아요.
+DART 웹 화면은 빨리 많이 읽으면 연결을 끊어서 천천히 읽고, 시간이 모자라면 남은 종목은 다음 실행에서 이어서 읽어요(pending).
 """
 import json
 import re
@@ -34,7 +35,7 @@ import requests
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "collector"))
-from ownership import clean, doc_nodes, load, num, search, universe, viewer  # noqa: E402
+from ownership import DKEY, RCODE, clean, corp_codes, doc_nodes, load, num, od, od_list, search, universe, viewer  # noqa: E402
 
 OUT = ROOT / "docs" / "profile.json"
 AI = ROOT / "docs" / "profile_ai.json"
@@ -54,6 +55,7 @@ REFRESH_DAYS = 7     # 공시 목록을 다시 확인하는 간격(감시 종목
 YEARS_BACK = 3       # 회사 소식을 찾는 기간(년)
 MAX_BODY = 10        # 종목마다 본문을 읽는 계약·투자·IR 공시 수(최신순)
 MAX_ROWS, MAX_COLS, MAX_CELL = 36, 12, 90
+WEB_FAILS = [0]
 
 
 # ---------------------------------------------------------------- 표 읽기 (칸 합치기 풀어서 격자로)
@@ -62,7 +64,7 @@ def grid(tbl):
     rows, carry = [], {}
     for tr in re.findall(r"<tr\b[^>]*>(.*?)</tr>", tbl, re.S | re.I):
         row, col = [], 0
-        cells = re.findall(r"<t([dh])\b([^>]*)>(.*?)</t[dh]>", tr, re.S | re.I)
+        cells = re.findall(r"<t([dheu])\b([^>]*)>(.*?)</t[dheu]>", tr, re.S | re.I)
 
         def fill():
             nonlocal col
@@ -299,35 +301,137 @@ def read_report(rep, full=True):
         except Exception as e:  # noqa: BLE001
             print("  본문 실패", rep["t"][:20], key, str(e)[:60], flush=True)
             continue
-        bl = blocks(h)
-        text = " ".join(v if k == "p" else " / ".join(" ".join(r) for r in v[:40]) for k, v in bl)
-        if key == "staff":
-            s = parse_staff(bl)
-            if s:
-                out["staff"] = s
-            continue
-        if key == "products":
-            out["products"] = tables_after(bl, skip=r"원재료|매입", n=3)
-        elif key == "facility":
-            out["facility"] = tables_after(bl, want=r"생산\s*능력|생산\s*실적|가동|신설|증설|투자|생산\s*실적", skip=r"원재료|매입|가격\s*변동|장부\s*가액|생산설비의\s*현황", n=5)
-            out["util"] = parse_util(text)
-        elif key == "sales":
-            out["sales"] = tables_after(bl, want=r"매출\s*실적|매출\s*현황|수주|매출액|판매\s*실적|제품별|품목", skip=r"판매\s*경로|판매\s*방법|판매\s*조건|판매\s*전략|환율", n=4)
-        elif key == "rnd":
-            tb = tables_after(bl, want=r"연구\s*개발\s*비|연구개발비용", n=2)
-            out["rnd"] = parse_rnd(tb)
-            out["rnd_t"] = tb[:1]
-        if key in ("overview", "products", "facility", "sales", "rnd", "mgmt", "other"):
-            lim = {"overview": 6000, "products": 3500, "facility": 4500, "sales": 4500, "rnd": 3000, "mgmt": 9000, "other": 3000}[key]
-            if key == "mgmt":  # 앞쪽 '예측정보 주의사항'은 건너뛰고 실적 설명부터
-                m = re.search(r"(개요|영업실적|재무상태)", text[300:])
-                text = text[m.start() + 300:] if m else text
-            if key == "rnd":
-                m = re.search(r"연구\s*개발\s*활동", text)
-                text = text[m.start():] if m else text
-            texts[key] = text[:lim]
+        parse_section(key, blocks(h), out, texts)
     if full:
-        out["plant_lines"] = pick_lines(" ".join(texts.get(k, "") for k in ("overview", "facility", "other", "mgmt")), PLANT_RX, n=6)
+        finish_report(out, texts)
+    return out, texts
+
+
+def parse_section(key, bl, out, texts):
+    text = " ".join(v if k == "p" else " / ".join(" ".join(r) for r in v[:40]) for k, v in bl)
+    if key == "staff":
+        s = parse_staff(bl)
+        if s:
+            out["staff"] = s
+        return
+    if key == "products":
+        out["products"] = tables_after(bl, skip=r"원재료|매입", n=3)
+    elif key == "facility":
+        out["facility"] = tables_after(bl, want=r"생산\s*능력|생산\s*실적|가동|신설|증설|투자|생산\s*실적", skip=r"원재료|매입|가격\s*변동|장부\s*가액|생산설비의\s*현황", n=5)
+        out["util"] = parse_util(text)
+    elif key == "sales":
+        out["sales"] = tables_after(bl, want=r"매출\s*실적|매출\s*현황|수주|매출액|판매\s*실적|제품별|품목", skip=r"판매\s*경로|판매\s*방법|판매\s*조건|판매\s*전략|환율", n=4)
+    elif key == "rnd":
+        tb = tables_after(bl, want=r"연구\s*개발\s*비|연구개발비용", n=2)
+        out["rnd"] = parse_rnd(tb)
+        out["rnd_t"] = tb[:1]
+    if key in ("overview", "products", "facility", "sales", "rnd", "mgmt", "other"):
+        lim = {"overview": 6000, "products": 3500, "facility": 4500, "sales": 4500, "rnd": 3000, "mgmt": 9000, "other": 3000}[key]
+        if key == "mgmt":  # 앞쪽 '예측정보 주의사항'은 건너뛰고 실적 설명부터
+            m = re.search(r"(개요|영업실적|재무상태)", text[300:])
+            text = text[m.start() + 300:] if m else text
+        if key == "rnd":
+            m = re.search(r"연구\s*개발\s*활동", text)
+            text = text[m.start():] if m else text
+        texts[key] = text[:lim]
+
+
+def finish_report(out, texts):
+    out["plant_lines"] = pick_lines(" ".join(texts.get(k, "") for k in ("overview", "facility", "other", "mgmt")), PLANT_RX, n=6)
+
+
+# ---------------------------------------------------------------- OpenDART (DART_API_KEY 가 있을 때)
+# GitHub 러너에서 DART 웹 화면은 연결이 자주 끊겨요. 공식 API 는 보고서 원문을 zip 한 번으로 주고(document.xml),
+# 직원 현황은 표로 바로 줘요(empSttus). 하루 2만 번까지 무료.
+def od_doc(rcp):
+    """보고서 원문 XML (zip 안의 가장 큰 파일)"""
+    import io  # noqa: PLC0415
+    import zipfile  # noqa: PLC0415
+    raw = od("document.xml", rcept_no=rcp)
+    if not raw or raw[:2] != b"PK":
+        raise RuntimeError("원문 zip 아님: " + raw[:120].decode("utf-8", "ignore") if raw else "빈 응답")
+    z = zipfile.ZipFile(io.BytesIO(raw))
+    name = max(z.namelist(), key=lambda n: z.getinfo(n).file_size)
+    b = z.read(name)
+    for enc in ("utf-8", "euc-kr", "cp949"):
+        try:
+            return b.decode(enc)
+        except UnicodeDecodeError:
+            continue
+    return b.decode("utf-8", "ignore")
+
+
+def xml_sections(x):
+    """<TITLE> 마다 그 장(SECTION-n)이 끝날 때까지의 글 -> [(제목, 내용)]"""
+    out = []
+    for m in re.finditer(r"<TITLE\b[^>]*>(.*?)</TITLE>", x, re.S | re.I):
+        t = clean(m.group(1))
+        sec = None
+        for sm in re.finditer(r"<SECTION-(\d)\b", x[max(0, m.start() - 400):m.start()], re.I):
+            sec = sm.group(1)
+        end = x.find(f"</SECTION-{sec}>", m.end()) if sec else -1
+        if end < 0:
+            nx = re.search(r"<TITLE\b", x[m.end():], re.I)
+            end = m.end() + nx.start() if nx else len(x)
+        out.append((t, x[m.end():end]))
+    return out
+
+
+def od_staff(cc, rep):
+    """직원 현황 API -> {"n", "tenure", "pay"}"""
+    m = re.search(r"\((\d{4})\.(\d{2})\)", rep["t"])
+    if not m or m.group(2) not in RCODE:
+        return None
+    rows = od("empSttus.json", corp_code=cc, bsns_year=m.group(1), reprt_code=RCODE[m.group(2)])
+    if not rows:
+        return None
+    tot = [r for r in rows if re.search(r"합\s*계|총\s*계|^\s*계\s*$", (r.get("fo_bbm") or "") + " " + (r.get("sexdstn") or ""))]
+    body = [r for r in rows if r not in tot]
+    n = None
+    if tot:
+        n = max((num(r.get("sm")) or 0) for r in tot)
+        base = max(tot, key=lambda r: num(r.get("sm")) or 0)
+    if not n:
+        n = sum(num(r.get("sm")) or 0 for r in body)
+        base = max(body, key=lambda r: num(r.get("sm")) or 0) if body else None
+    if not n:
+        return None
+    w = [(tenure_of(r.get("avrg_cnwk_sdytrn")), num(r.get("sm")) or 0) for r in body]
+    w = [(t, k) for t, k in w if t is not None and k]
+    ten = tenure_of((base or {}).get("avrg_cnwk_sdytrn")) if tot else (round(sum(t * k for t, k in w) / sum(k for _, k in w), 1) if w else None)
+    pay = (base or {}).get("jan_salary_am") if tot else None
+    if not pay and body:
+        tp = sum(num(r.get("fyer_salary_totamt")) or 0 for r in body)
+        pay = f"{tp / n:,.0f}" if tp else None
+    return {"n": int(n), "tenure": ten, "pay": pay, "unit": "원", "api": 1}
+
+
+def read_report_api(cc, rep, full=True):
+    out = {"rcp": rep["rcp"], "t": rep["t"], "d": rep["d"], "per": period_of(rep["t"]), "api": 1}
+    try:
+        st = od_staff(cc, rep)
+        if st:
+            out["staff"] = st
+    except Exception as e:  # noqa: BLE001
+        print("  직원 API 실패", rep["t"][:20], str(e)[:60], flush=True)
+        if "한도" in str(e):
+            raise
+    if not full:
+        return out, {}
+    secs = xml_sections(od_doc(rep["rcp"]))
+    used = set()
+    texts = {}
+    for key, *rxs in SECS:
+        if key == "staff" and out.get("staff"):
+            continue
+        hit = None
+        for rx in rxs:
+            hit = hit or next(((t, h) for t, h in secs if re.search(rx, t) and t not in used and not re.search(r"^\s*II\.\s*사업의\s*내용\s*$", t)), None)
+        if not hit:
+            continue
+        used.add(hit[0])
+        parse_section(key, blocks(hit[1]), out, texts)
+    finish_report(out, texts)
     return out, texts
 
 
@@ -336,9 +440,13 @@ def period_of(t):
     return f"{m.group(1)}.{m.group(2)}" if m else ""
 
 
-def latest_reports(name):
+def latest_reports(name, cc=None):
     """사업보고서 3개 + 그보다 새 분기·반기 보고서 1개 (같은 기간이면 정정본)"""
-    rows = search(name, (TODAY - timedelta(days=365 * 3 + 150)).strftime("%Y%m%d"), ("A001", "A002", "A003"))
+    start = (TODAY - timedelta(days=365 * 3 + 150)).strftime("%Y%m%d")
+    if cc:
+        rows = [r for r in od_list(cc, start, "A", 2) if re.search(r"(사업|반기|분기)보고서", r["t"])]
+    else:
+        rows = search(name, start, ("A001", "A002", "A003"))
     seen, out = set(), []
     for r in rows:  # 최신순
         p = period_of(r["t"])
@@ -401,9 +509,13 @@ def read_short(rcp):
     return out
 
 
-def events_kr(name, c):
+def events_kr(name, c, cc=None):
     start = (TODAY - timedelta(days=365 * YEARS_BACK)).strftime("%Y%m%d")
-    rows = search(name, start, ("B001", "I001", "I002", "I003", "I005"), pages=3)
+    if cc:
+        rows = od_list(cc, start, "B", 2) + od_list(cc, start, "I", 5)
+        rows.sort(key=lambda r: r["d"], reverse=True)
+    else:
+        rows = search(name, start, ("B001", "I001", "I002", "I003", "I005"), pages=3)
     out = []
     for r in rows:
         base = re.sub(r"^\s*\[[^\]]*\]\s*", "", r["t"])
@@ -449,13 +561,13 @@ def naver_fin(code, kind):
             "ni": g("당기순이익", "지배주주순이익"), "opm": g("영업이익률")}
 
 
-def collect_kr(code, name, c, watch=False):
-    """c: 이 종목 캐시. 새 보고서·새 공시만 읽어 넣는다. 다 읽었으면 True"""
+def collect_kr(code, name, c, watch=False, cc=None):
+    """c: 이 종목 캐시. 새 보고서·새 공시만 읽어 넣는다. 다 읽었으면 True. cc(DART 고유번호)가 있으면 OpenDART"""
     every = 3 if watch else REFRESH_DAYS
     if not c.get("listed") or (TODAY - datetime.fromisoformat(c["listed"]).replace(tzinfo=KST)).days >= every:
-        annual, q = latest_reports(name)
+        annual, q = latest_reports(name, cc)
         c["annual"], c["q"] = annual, q
-        c["events"] = events_kr(name, c)
+        c["events"] = events_kr(name, c, cc)
         c["listed"] = TODAY.strftime("%Y-%m-%d")
         c["fin"] = {"y": naver_fin(code, "annual"), "q": naver_fin(code, "quarter")}
     c.setdefault("rep", {})
@@ -474,7 +586,16 @@ def collect_kr(code, name, c, watch=False):
         if time.time() - T0 > BUDGET:
             return False
         try:
-            rep, tx = read_report(r, full=full)
+            if cc:
+                try:
+                    rep, tx = read_report_api(cc, r, full=full)
+                except Exception as e:  # noqa: BLE001
+                    if "한도" in str(e):
+                        raise
+                    print("  API 원문 실패, 웹으로", name, r["t"][:20], str(e)[:80], flush=True)
+                    rep, tx = read_report(r, full=full)
+            else:
+                rep, tx = read_report(r, full=full)
             rep["full"] = full
             c["rep"][r["rcp"]] = rep
             if full and tx:
@@ -488,11 +609,14 @@ def collect_kr(code, name, c, watch=False):
             continue
         if time.time() - T0 > BUDGET:
             return False
+        if WEB_FAILS[0] >= 6:  # 웹 화면이 계속 끊기면 이번 실행에서는 공시 본문을 건너뜀(다음에 다시)
+            break
         try:
             c["body"][e["rcp"]] = read_short(e["rcp"])
+            WEB_FAILS[0] = 0
         except Exception as ex:  # noqa: BLE001
             print("  공시 본문 실패", name, e["t"][:30], str(ex)[:60], flush=True)
-            c["body"][e["rcp"]] = {}
+            WEB_FAILS[0] += 1
     keep = {r["rcp"] for r in c.get("annual", []) + c.get("q", [])}
     c["rep"] = {k: v for k, v in c["rep"].items() if k in keep}
     c["texts"] = {k: v for k, v in (c.get("texts") or {}).items() if k in keep}
@@ -853,6 +977,13 @@ def main():
         kr = {k: v for k, v in kr.items() if k in ONLY}
         us = {k: v for k, v in us.items() if k in ONLY}
     cap = caps()
+    cmap = {}
+    if DKEY:
+        try:
+            cmap = corp_codes(cache)
+            print("OpenDART 사용, 고유번호", len(cmap), flush=True)
+        except Exception as e:  # noqa: BLE001
+            print("OpenDART 고유번호 실패, 웹 화면으로", str(e)[:100], flush=True)
     print("대상 국내", len(kr), "미국", len(us), flush=True)
 
     def prio(code):
@@ -869,7 +1000,7 @@ def main():
             continue
         print("국내", code, kr[code], flush=True)
         try:
-            ok = collect_kr(code, kr[code], c, watch="감시" in tags[code])
+            ok = collect_kr(code, kr[code], c, watch="감시" in tags[code], cc=cmap.get(code))
         except Exception as e:  # noqa: BLE001
             print("  실패", code, str(e)[:120], flush=True)
             ok = False
