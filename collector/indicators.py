@@ -72,16 +72,26 @@ FRED_DOWN = []
 
 
 def fred(sid, years=3):
-    """FRED 는 GitHub Actions 에서 응답이 안 오는 때가 있어요. 한 번 안 되면 이번 실행에선 건너뛰고 쌓아 둔 값을 써요."""
-    if FRED_DOWN:
+    """FRED 는 GitHub 서버(실행마다 IP 가 다름)에서 가끔 응답이 안 와요. 시리즈마다 짧게 세 번까지 시도하고,
+    서로 다른 시리즈가 두 번 연달아 안 되면 이번 실행에선 FRED 를 건너뛰고 쌓아 둔 값을 써요.
+    (예전에는 첫 실패 한 번에 전부 건너뛰어서 실업수당 청구·하이일드 스프레드가 한 번도 안 채워졌어요.)"""
+    if len(FRED_DOWN) >= 2:
         raise RuntimeError("FRED 응답 없음 (이번 실행은 건너뜀)")
     start = (date.today() - timedelta(days=365 * years)).isoformat()
-    try:
-        r = requests.get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd={start}", headers=H, timeout=(6, 20))
-        r.raise_for_status()
-    except Exception:
+    last = None
+    for i in range(3):
+        try:
+            r = requests.get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd={start}",
+                             headers={"User-Agent": H["User-Agent"]}, timeout=(5, 12))
+            r.raise_for_status()
+            break
+        except Exception as e:  # noqa: BLE001
+            last = e
+            time.sleep(2 + 3 * i)
+    else:
         FRED_DOWN.append(sid)
-        raise
+        raise last
+    FRED_DOWN.clear()
     rows = list(csv.reader(io.StringIO(r.text)))
     out = []
     for row in rows[1:]:
@@ -603,8 +613,8 @@ def fetch_all(hist):
     run("stable", stablecoins)
     run("funding", funding)
     run("fedbs", nyfed_soma)
-    if FRED_DOWN:
-        log("  FRED 응답 없음:", FRED_DOWN[0], "부터 이번 실행은 FRED 건너뜀")
+    if len(FRED_DOWN) >= 2:
+        log("  FRED 응답 없음:", ", ".join(FRED_DOWN), " — 이번 실행은 FRED 건너뜀")
     return got, err
 
 

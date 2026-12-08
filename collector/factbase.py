@@ -202,6 +202,22 @@ def source_info(key):
     return row
 
 
+def _cpi_gap(last):
+    """미국 소비자물가: 다음 달 물가 지수는 나왔는데 1년 전 같은 달 지수가 없어 상승률을 못 구한 경우 그 이유."""
+    try:
+        h = json.loads((ROOT / "data" / "indicators_hist.json").read_text(encoding="utf-8"))
+        raw = {d[:7]: v for d, v in h.get("_raw_cpi") or []}
+    except Exception:
+        return None
+    later = sorted(m for m in raw if m > last[:7])
+    for m in later:
+        prev = f"{int(m[:4]) - 1}{m[4:]}"
+        if prev not in raw:
+            return (f"미국 소비자물가 상승률: {last[:7]}까지예요. {m} 물가 지수는 나왔지만 1년 전 {prev} 지수가 "
+                    + ("(2025년 미국 정부 업무 중단으로) " if prev == "2025-10" else "") + f"자료에 없어 {m} 상승률은 계산할 수 없어요. 다음 달 발표분부터 다시 이어져요.")
+    return None
+
+
 def coverage_notes():
     """기록 길이가 짧아 긴 기간 판단이 어려운 곳, 항목별로 오래된 곳."""
     out = []
@@ -219,13 +235,21 @@ def coverage_notes():
         fq = str(c.get("freq") or "")
         lim = 140 if "분기" in fq else 50 if "매월" in fq or "달" in fq else 12 if "매주" in fq else 5
         dd = ts(c.get("date"))
-        if dd and (NOW - dd).days > lim:
+        if dd and (NOW - dd).days > lim and c["id"] == "cpi" and _cpi_gap(c["date"]):
+            out.append({"출처": "지표", "id": c["id"], "내용": _cpi_gap(c["date"])})
+        elif dd and (NOW - dd).days > lim:
             out.append({"출처": "지표", "id": c["id"], "내용": f"{c['name']}: {c['date']} 기준이라 {(NOW - dd).days}일 지났어요({c.get('freq', '')} 발표)."})
     H = load("holdings.json", {}) or {}
     for f in H.get("filers", []):
         p = ts(f.get("period"))
         if p and (NOW - p).days > 200:
-            out.append({"출처": "13F", "내용": f"{f['name']} 13F 보유 내역이 {f['period']} 기준이라 오래됐어요(최근 공시를 못 찾았을 수 있음)."})
+            if f.get("nt_after"):
+                why = f"그 뒤 분기({', '.join(f['nt_after'])})는 보유 내역 대신 '다른 회사가 대신 보고한다'는 알림(13F-NT)만 냈어요"
+            elif (NOW - p).days > 320:
+                why = "그 뒤로 SEC에 새 13F를 내지 않았어요. 운용을 접었거나 보고 의무가 없어졌을 수 있어요"
+            else:
+                why = "최근 공시를 못 찾았을 수 있어요"
+            out.append({"출처": "13F", "내용": f"{f['name']} 13F 보유 내역이 {f['period']} 기준이라 오래됐어요. {why}."})
     X = load("xrp.json", {}) or {}
     ch = sorted(((X.get("chain") or {}).get("days") or {}))
     if ch:
@@ -266,7 +290,7 @@ def crosscheck():
         diff = abs(a[1] - b[1]) / max(abs(a[1]), abs(b[1]), 1e-9) * 100
         ok = diff <= tol
         out.append({"항목": what, "값": [f"{a[0]} {a[1]:,.4g}", f"{b[0]} {b[1]:,.4g}"], "차이%": round(diff, 1),
-                    "판정": "맞음" if ok else ("정의가 다름" if note else "안 맞음"), **({"설명": note} if note and not ok else {})})
+                    "판정": "맞음" if ok else (("시각 차이" if note.startswith("오늘 장중") else "정의가 다름") if note else "안 맞음"), **({"설명": note} if note and not ok else {})})
 
     v = lambda k: _num((I.get(k) or {}).get("value"))
     add("비트코인 가격(달러)", ("투자지표", v("btc")), ("가상자산 동향", _num((coin.get("BTC") or {}).get("p"))), 3)
@@ -280,7 +304,13 @@ def crosscheck():
     add("비트코인 펀딩비(연 환산 %)", ("투자지표(하루 평균)", v("funding")), ("가상자산 동향(지금 8시간 값)", _num(((C.get("deriv") or {}).get("BTC") or {}).get("fund_y"))), 25,
         "투자지표는 하루 평균, 가상자산 동향은 지금 이 순간 8시간 값이라 다를 수 있어요. 쓸 때 어느 값인지 밝혀 주세요.")
     k = (F.get("investors") or {}).get("KOSPI") or []
-    add("외국인 코스피 20일 순매수(억원)", ("투자지표", v("foreign")), ("기관·수급", sum((r[2] or 0) for r in k[-20:]) if k else None), 2)
+    # 오늘 줄은 장중에 계속 바뀌어요. 두 자료를 모은 시각이 다르면 '안 맞음'이 아니라 시각 차이로 봐요.
+    fnote = ""
+    ti, tf = ts(I and (load("indicators.json", {}) or {}).get("updated")), ts(F.get("updated"))
+    if k and str(k[-1][0]) == NOW.astimezone(KST).strftime("%Y%m%d") and ti and tf and abs((tf - ti).total_seconds()) > 1800:
+        fnote = (f"오늘 장중 값이라 모은 시각에 따라 달라요(투자지표 {ti.astimezone(KST):%H:%M}, 기관·수급 {tf.astimezone(KST):%H:%M}). "
+                 "쓸 때는 기관·수급 쪽(더 최근) 값을 쓰세요.")
+    add("외국인 코스피 20일 순매수(억원)", ("투자지표", v("foreign")), ("기관·수급", sum((r[2] or 0) for r in k[-20:]) if k else None), 2, fnote)
     dep = F.get("deposit") or []
     add("고객 예탁금(억원)", ("투자지표", v("deposit")), ("기관·수급", _num(dep[-1][1]) if dep else None), 1)
     add("신용융자(억원)", ("투자지표", v("credit")), ("기관·수급", _num(dep[-1][3]) if dep else None), 1)
@@ -307,7 +337,7 @@ def audit():
     return {"점검 시각": NOW.astimezone(KST).isoformat(timespec="minutes"), "출처": src, "기록 길이·항목별 점검": cov,
             "교차 확인": cross, "탭별": tabs, "다시 모을 작업": stale,
             "읽는 법": "브리핑의 basis 에는 '출처' 칸의 짧은 이름(예: 수급, 지표)을 적어요. 상태가 '늦음'·'없음'인 자료와 '교차 확인'에서 '안 맞음'인 숫자는 "
-                    "근거로 쓰지 말고 gaps 에 적어요. '정의가 다름'은 어느 기준인지 밝히고 쓰면 돼요."}
+                    "근거로 쓰지 말고 gaps 에 적어요. '정의가 다름'은 어느 기준인지 밝히고 쓰면 돼요. '시각 차이'는 설명에 적힌 더 최근 값을 쓰세요."}
 
 
 # ---------------- 다시 모으기 ----------------
