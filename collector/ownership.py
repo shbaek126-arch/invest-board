@@ -1,0 +1,924 @@
+"""지분 구조: 종목마다 누가 얼마나 가졌고, 늘리는지·줄이는지 -> docs/ownership.json
+
+국내 (키 없이 DART 전자공시 웹 화면을 읽어요)
+- 정기보고서(사업·반기·분기) 'VII. 주주에 관한 사항'
+    최대주주와 특수관계인 표(기초·기말 지분율), 5% 이상 주주, 우리사주조합, 소액주주 비율, 최대주주 변동 내역
+- 정기보고서 'I-4. 주식의 총수 등' : 발행주식·자기주식·유통주식 (분기보고서엔 없어서 반기·사업보고서에서)
+- 임원ㆍ주요주주특정증권등소유상황보고서 : 임원·10% 주주가 장내에서 사고판 주식 수와 값
+- 주식등의대량보유상황보고서 : 5% 이상 주주의 지분 변화, 보유 목적(경영권/단순투자/일반투자), 주식담보 등 계약
+- 그 밖에 제목으로 찾는 지분 관련 공시: 자기주식 취득·처분·소각, 최대주주 변경, 유상·무상증자, 전환사채·전환청구 등
+- 외국인 지분율·외국인/기관 순매수 흐름: whobuys 캐시(네이버·다음 금융), 없으면 그 자리에서 받음
+- 국민연금 지분율: docs/whobuys.json 의 국민연금 자료
+
+미국 (나스닥 공개 API)
+- 기관 보유 비율, 늘린·줄인·새로 산·모두 판 기관 수, 큰 기관 보유 변화
+- 내부자(임원·이사·10% 주주) 3개월·12개월 매수·매도 건수와 주식 수, 최근 거래
+
+대상: 종목 감시 + 종목 발굴(통과·아깝게 탈락) + 투자검토 + 누가 사고 파나(시총 상위) 종목.
+공시는 한 번 읽으면 캐시(data/ownership_cache.json)에 남겨서 다음부터는 새 공시만 읽어요.
+DART 는 빨리 많이 읽으면 연결을 끊어서 천천히 읽고, 시간이 모자라면 남은 종목은 다음 실행에서 이어서 읽어요(pending).
+"""
+import html
+import json
+import re
+import sys
+import time
+from collections import defaultdict
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import requests
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "collector"))
+OUT = ROOT / "docs" / "ownership.json"
+CACHE = ROOT / "data" / "ownership_cache.json"
+KST = timezone(timedelta(hours=9))
+NOW = datetime.now(timezone.utc)
+TODAY = datetime.now(KST)
+T0 = time.time()
+BUDGET = float(sys.argv[sys.argv.index("--budget") + 1]) * 60 if "--budget" in sys.argv else 32 * 60
+ONLY = sys.argv[sys.argv.index("--only") + 1].split(",") if "--only" in sys.argv else None
+B = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"}
+DART = dict(B, Referer="https://dart.fss.or.kr/dsab007/main.do")
+NQ = dict(B, Accept="application/json, text/plain, */*", Origin="https://www.nasdaq.com", Referer="https://www.nasdaq.com/")
+GAP = 1.2           # DART 요청 사이 쉬는 시간(초)
+KEEP_REPORTS = 5    # 종목마다 읽는 정기보고서 수(약 1년 반)
+MAX_INSIDER = 20    # 종목마다 읽는 임원·주요주주 보고서 수(최근 1년 중 최신순)
+MAX_BIG = 15        # 종목마다 읽는 대량보유 보고서 수(최근 2년)
+REFRESH_DAYS = 3    # 공시 목록을 다시 확인하는 간격(감시 종목은 매번)
+TRAIL = 120         # 외국인 지분율 등 하루 기록 보관(거래일)
+
+_last = [0.0]
+
+
+def num(v):
+    if v is None:
+        return None
+    s = str(v).replace(",", "").replace("%", "").replace("+", "").strip()
+    s = s.replace("△", "-").replace("(", "-").replace(")", "") if re.fullmatch(r"[△(]?[\d.]+\)?", s) else s
+    try:
+        return float(s)
+    except ValueError:
+        return None
+
+
+def first_num(s):
+    m = re.search(r"-?[\d,]+(?:\.\d+)?", str(s or ""))
+    return num(m.group(0)) if m else None
+
+
+def clean(s):
+    s = re.sub(r"<br\s*/?>", " ", s, flags=re.I)
+    s = re.sub(r"<[^>]+>", " ", s)
+    return re.sub(r"\s+", " ", html.unescape(s).replace("\xa0", " ")).strip()
+
+
+def norm_name(s):
+    s = re.sub(r"\(주\)|㈜|주식회사|\s|\.|,", "", str(s or ""))
+    return s.upper()
+
+
+def dart_req(method, url, **k):
+    """DART 는 빨리 읽으면 끊으니 간격을 두고, 끊기면 쉬었다가 다시"""
+    for i in range(4):
+        wait = GAP - (time.time() - _last[0])
+        if wait > 0:
+            time.sleep(wait)
+        try:
+            r = requests.request(method, url, headers=DART, timeout=45, **k)
+            _last[0] = time.time()
+            r.raise_for_status()
+            return r
+        except Exception as e:  # noqa: BLE001
+            _last[0] = time.time()
+            if i == 3:
+                raise
+            print("  DART 재시도", str(e)[:80], flush=True)
+            time.sleep(6 * (i + 1))
+
+
+# ---------------------------------------------------------------- DART 목록·문서
+def search(name, start, types=(), pages=1, end=None):
+    """회사 이름으로 공시 목록. 이름이 정확히 같은 회사만"""
+    out = []
+    for page in range(1, pages + 1):
+        data = [("currentPage", str(page)), ("maxResults", "100"), ("maxLinks", "10"), ("sort", "date"), ("series", "desc"),
+                ("textCrpNm", name), ("startDate", start), ("endDate", end or TODAY.strftime("%Y%m%d"))]
+        data += [("publicType", t) for t in types]
+        t = dart_req("POST", "https://dart.fss.or.kr/dsab007/detailSearch.ax", data=data).text
+        got = 0
+        for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", t, re.S):
+            m = re.search(r"rcpNo=(\d{14})", tr)
+            if not m:
+                continue
+            cells = [clean(c) for c in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)]
+            if len(cells) < 5:
+                continue
+            got += 1
+            corp = re.sub(r"^(유|코|넥|기)\s+", "", cells[1])
+            if norm_name(corp) != norm_name(name):
+                continue
+            out.append({"rcp": m.group(1), "t": re.sub(r"\s+", " ", cells[2]), "who": cells[3], "d": cells[4].replace(".", "-")})
+        if got < 100:
+            break
+    return out
+
+
+def doc_nodes(rcp):
+    t = dart_req("GET", f"https://dart.fss.or.kr/dsaf001/main.do?rcpNo={rcp}").text
+    out = []
+    for m in re.finditer(r"node\d+\['text'\]\s*=\s*\"([^\"]*)\";.*?node\d+\['dcmNo'\]\s*=\s*\"(\d+)\";.*?node\d+\['eleId'\]\s*=\s*\"(\d+)\";"
+                         r".*?node\d+\['offset'\]\s*=\s*\"(\d+)\";.*?node\d+\['length'\]\s*=\s*\"(\d+)\";", t, re.S):
+        out.append({"t": clean(m.group(1)), "dcm": m.group(2), "ele": m.group(3), "off": m.group(4), "len": m.group(5)})
+    if not out:  # 목차가 없는 짧은 문서
+        dcm = re.search(r"node1\['dcmNo'\]\s*=\s*\"(\d+)\"", t) or re.search(r"dcmNo=(\d+)", t)
+        if dcm:
+            out.append({"t": "", "dcm": dcm.group(1), "ele": "0", "off": "0", "len": "0"})
+    return out
+
+
+def viewer(rcp, n, whole=False):
+    off, ln = ("0", "0") if whole else (n["off"], n["len"])
+    return dart_req("GET", f"https://dart.fss.or.kr/report/viewer.do?rcpNo={rcp}&dcmNo={n['dcm']}&eleId={n['ele']}"
+                           f"&offset={off}&length={ln}&dtd=dart4.xsd").text
+
+
+def blocks(h):
+    """문서를 차례대로 ('p', 글) / ('t', [[칸..], ..]) 로"""
+    out = []
+    for m in re.finditer(r"<table\b.*?</table>|<p\b[^>]*>.*?</p>|<h\d\b[^>]*>.*?</h\d>", h, re.S | re.I):
+        s = m.group(0)
+        if s[:6].lower() == "<table":
+            rows = []
+            for tr in re.findall(r"<tr\b[^>]*>(.*?)</tr>", s, re.S | re.I):
+                cells = [clean(c) for c in re.findall(r"<t[dh]\b[^>]*>(.*?)</t[dh]>", tr, re.S | re.I)]
+                if cells:
+                    rows.append(cells)
+            if rows:
+                out.append(("t", rows))
+        else:
+            tx = clean(s)
+            if tx:
+                out.append(("p", tx))
+    return out
+
+
+def ymd(s):
+    m = re.search(r"(\d{4})\s*[년.\-]\s*(\d{1,2})\s*[월.\-]\s*(\d{1,2})", str(s or ""))
+    return f"{m.group(1)}-{int(m.group(2)):02d}-{int(m.group(3)):02d}" if m else None
+
+
+KINDS = re.compile(r"^(보통주|우선주|종류주|의결권|.*우선주|기타)")
+
+
+# ---------------------------------------------------------------- 정기보고서 읽기
+def parse_holders(bl):
+    """'VII. 주주에 관한 사항' -> 최대주주 표·5% 주주·소액주주·최대주주 변동"""
+    d = {"major": [], "five": [], "changes": []}
+    sec = ""
+    for kind, v in bl:
+        if kind == "p":
+            if re.search(r"최대주주\s*및.*특수관계인.*(주식|소유)", v):
+                sec = "major"
+            elif re.search(r"최대주주\s*변동", v):
+                sec = "chg"
+            elif re.search(r"주식\s*소유\s*현황|주식의\s*분포", v):
+                sec = "five"
+            elif re.search(r"소액주주", v):
+                sec = "minor"
+            elif re.search(r"최대주주의\s*(주요경력|개요)|최대주주\s*관련|주가\s*및\s*주식거래", v):
+                sec = ""
+            continue
+        rows = v
+        flat = " ".join(" ".join(r) for r in rows)
+        if not d.get("asof"):
+            m = re.search(r"기준일\s*:?\s*\|?\s*(\d{4}년\s*\d{1,2}월\s*\d{1,2}일)", " | ".join(" | ".join(r) for r in rows))
+            if m:
+                d["asof"] = ymd(m.group(1))
+        if (sec == "major" or re.search(r"관\s*계", flat) and re.search(r"기\s*말", flat)) and not d["major"]:
+            last = None
+            for r in rows:
+                r0 = r[0].replace(" ", "")
+                if r0 in ("계", "합계") and len(r) >= 6:
+                    k = r[1]
+                    if "보통" in k or k in ("-", ""):
+                        d["tot"] = [num(r[2]), num(r[3]), num(r[4]), num(r[5])]
+                    continue
+                if r0 == "우선주" and d.get("tot") and len(r) >= 5:
+                    continue
+                if len(r) >= 7 and KINDS.match(r[2]) and num(r[5]) is not None:
+                    last = (r[0], r[1])
+                    d["major"].append([r[0], r[1], r[2], num(r[3]), num(r[4]), num(r[5]), num(r[6]), (r[7] if len(r) > 7 else "")[:40]])
+                elif len(r) >= 5 and KINDS.match(r[0]) and last and num(r[3]) is not None:  # 이름 칸이 합쳐진 줄
+                    d["major"].append([last[0], last[1], r[0], num(r[1]), num(r[2]), num(r[3]), num(r[4]), (r[5] if len(r) > 5 else "")[:40]])
+                elif len(r) == 5 and KINDS.match(r[2]) and num(r[4]) is not None:  # 기말만 있는 양식
+                    d["major"].append([r[0], r[1], r[2], None, None, num(r[3]), num(r[4]), ""])
+            if d["major"]:
+                sec = ""
+            continue
+        if sec == "chg" and re.search(r"변동일|변동\s*일자", flat) and not d["changes"]:
+            for r in rows:
+                dt = ymd(r[0]) if r else None
+                if dt and len(r) >= 3:
+                    d["changes"].append([dt, r[1], num(r[2]) if len(r) > 2 else None, num(r[3]) if len(r) > 3 else None, (r[4] if len(r) > 4 else "")[:60]])
+            continue
+        if re.search(r"5\s*%\s*이상\s*주주|우리사주", flat) and not d["five"]:
+            for r in rows:
+                c = [x for x in r if x != ""]
+                if c and re.search(r"5\s*%\s*이상", c[0]):
+                    c = c[1:]
+                if not c:
+                    continue
+                if "우리사주" in c[0]:
+                    if len(c) >= 3 and num(c[1]) is not None:
+                        d["esop"] = [num(c[1]), num(c[2])]
+                    elif len(c) >= 4 and num(c[2]) is not None:
+                        d["esop"] = [num(c[2]), num(c[3])]
+                    continue
+                if len(c) >= 3 and num(c[1]) is not None and num(c[2]) is not None and num(c[2]) <= 100 and not re.search(r"주주명|구\s*분", c[0]):
+                    d["five"].append([c[0], num(c[1]), num(c[2])])
+            continue
+        if re.search(r"소액주주", flat) and "minor" not in d:
+            for r in rows:
+                if r and r[0].replace(" ", "").startswith("소액주주") and len(r) >= 7 and num(r[1]) is not None:
+                    d["minor"] = {"holders": num(r[1]), "all_holders": num(r[2]), "hp": num(r[3]), "shares": num(r[4]), "total": num(r[5]), "sp": num(r[6])}
+    return d
+
+
+def parse_shares(bl):
+    """'주식의 총수 등' -> 발행·자기·유통 주식 (보통주)"""
+    d = {}
+    for kind, v in bl:
+        if kind != "t":
+            continue
+        for r in v:
+            if not r:
+                continue
+            k = re.sub(r"[\sⅠ-Ⅹ.]", "", r[0])
+            val = num(r[1]) if len(r) > 1 else None
+            if val is None:
+                continue
+            if k.startswith("발행주식의총수"):
+                d["issued"] = val
+            elif k.startswith("자기주식수"):
+                d["treasury"] = val
+            elif k.startswith("유통주식수"):
+                d["float"] = val
+            elif k.startswith("자기주식보유비율"):
+                d["tp"] = val
+        if d.get("issued") and "treasury" in d:
+            break
+    return d
+
+
+def read_periodic(rep):
+    nodes = doc_nodes(rep["rcp"])
+    out = {"rcp": rep["rcp"], "t": rep["t"], "d": rep["d"]}
+    n7 = next((n for n in nodes if re.search(r"주주에\s*관한\s*사항", n["t"])), None)
+    if n7:
+        out.update(parse_holders(blocks(viewer(rep["rcp"], n7))))
+    n4 = next((n for n in nodes if re.search(r"주식의\s*총수", n["t"])), None)
+    if n4 and "분기보고서" not in rep["t"]:
+        out["shares"] = parse_shares(blocks(viewer(rep["rcp"], n4)))
+    return out
+
+
+# ---------------------------------------------------------------- 임원·주요주주 / 대량보유 보고서
+def cat_reason(r, delta):
+    if re.search(r"장내\s*매수", r):
+        return "buy"
+    if re.search(r"장내\s*매도", r):
+        return "sell"
+    if re.search(r"주식매수선택권|스톡옵션", r):
+        return "option"
+    if re.search(r"신규|선임|취임", r):
+        return "new"
+    if re.search(r"증여|상속", r):
+        return "gift"
+    if re.search(r"퇴임|해소|사임", r):
+        return "leave"
+    if re.search(r"상여|성과|보상|우리사주|배정", r):
+        return "pay"
+    if re.search(r"유상|무상|전환|신주|주식배당|분할|합병|감자|병합", r):
+        return "corp"
+    if re.search(r"시간외|장외|블록|매매|매수|매도", r):
+        return "otc_buy" if (delta or 0) > 0 else "otc_sell"
+    return "etc"
+
+
+def read_insider(rep):
+    nodes = doc_nodes(rep["rcp"])
+    if not nodes:
+        return None
+    bl = blocks(viewer(rep["rcp"], nodes[0], whole=True))
+    d = {"rcp": rep["rcp"], "d": rep["d"], "who": rep["who"], "tx": []}
+    detail = False
+    for kind, v in bl:
+        if kind == "p":
+            if re.search(r"세부\s*변동\s*내역", v) and not re.search(r"의결권", v):
+                detail = True
+            elif re.search(r"의결권의\s*세부", v):
+                detail = False
+            continue
+        for r in v:
+            r0 = r[0].replace(" ", "") if r else ""
+            if r0 == "발행회사와의관계" and len(r) >= 5:
+                d["reg"], d["pos"] = r[2], r[4]
+            elif r0 == "주요주주" and len(r) >= 2 and r[1] not in ("-", ""):
+                d["major"] = r[1]
+            elif r0 in ("직전보고서", "이번보고서") and len(r) >= 4 and "pct" not in d.get(r0, {}):
+                d[r0] = {"n": num(r[2]), "pct": num(r[3])}
+            elif detail and len(r) >= 6 and ymd(r[1]) and not r0.startswith("합"):
+                delta = num(r[4])
+                if delta is None:
+                    continue
+                d["tx"].append([ymd(r[1]), r[0][:30], r[2][:12], delta, num(r[5]), first_num(r[6]) if len(r) > 6 else None, cat_reason(r[0], delta)])
+        if d["tx"] and detail:
+            detail = False
+    pr, nw = d.pop("직전보고서", {}), d.pop("이번보고서", {})
+    d["pct"] = [pr.get("pct"), nw.get("pct")]
+    d["after"] = nw.get("n")
+    return d
+
+
+def read_big(rep):
+    nodes = doc_nodes(rep["rcp"])
+    if not nodes:
+        return None
+    bl = blocks(viewer(rep["rcp"], nodes[0]))
+    d = {"rcp": rep["rcp"], "d": rep["d"], "who": rep["who"], "brief": "약식" in rep["t"]}
+    label = ""
+    for kind, v in bl:
+        if kind == "p":
+            if "약식" in v:
+                d["brief"] = True
+            continue
+        for r in v:
+            c = [x for x in r if x != ""]
+            if not c:
+                continue
+            c0 = c[0].replace(" ", "")
+            if c0 == "보고자:" and len(c) > 1 and not d.get("name"):
+                d["name"] = re.sub(r"\s*위\s*대리인.*$", "", c[1])[:40]
+            for i, x in enumerate(c):
+                if x.replace(" ", "") == "발행회사와의관계" and i + 1 < len(c):
+                    d["rel"] = c[i + 1][:20]
+                if x.replace(" ", "") == "보고의무발생일:" and i + 1 < len(c):
+                    d["event"] = ymd(c[i + 1])
+            if c0 == "보고구분" and len(c) > 1:
+                d["kind"] = c[1][:20]
+            elif c0.startswith("보유주식등의수"):
+                label = "hold"
+            elif c0.startswith("주요계약체결주식등"):
+                label = "pledge"
+            elif c0.startswith("의결권의수") or c0.startswith("주요계약체결의결권"):
+                label = "vote"
+            elif c0 in ("직전보고서", "이번보고서") and label and len(c) >= 3:
+                d.setdefault(label, [None, None, None, None])
+                j = 0 if c0 == "직전보고서" else 2
+                d[label][j], d[label][j + 1] = num(c[1]), num(c[2])
+            elif c0 == "보고사유" and len(c) > 1:
+                d["why"] = c[1][:120]
+            elif c0 == "보유목적" and len(c) > 1:
+                d["aim"] = c[1][:20]
+    if not d.get("aim"):
+        d["aim"] = "단순투자" if d["brief"] else "경영권 영향"
+    d.pop("vote", None)
+    return d
+
+
+# ---------------------------------------------------------------- 지분 관련 공시 제목
+EVENTS = [
+    ("treasury_buy", "자사주 취득", r"자기주식\s*취득\s*(결정|신탁)|자기주식취득결과|자기주식\s*취득"),
+    ("treasury_sell", "자사주 처분", r"자기주식\s*처분|자기주식처분"),
+    ("burn", "자사주 소각", r"소각"),
+    ("major_change", "최대주주 변경", r"최대주주\s*(의\s*)?변경|최대주주변경"),
+    ("major_move", "최대주주 등 주식 변동", r"최대주주등\s*소유주식\s*변동|최대주주등소유주식변동"),
+    ("pledge", "주식 담보·질권", r"담보|질권"),
+    ("rights", "유상증자", r"유상증자"),
+    ("bonus", "무상증자", r"무상증자"),
+    ("cb", "전환사채·신주인수권", r"전환사채|신주인수권부사채|교환사채|전환청구권|신주인수권행사|전환가액"),
+    ("option", "주식매수선택권", r"주식매수선택권"),
+    ("lockup", "의무보유·보호예수", r"보호예수|의무보유|매각제한"),
+    ("tender", "공개매수", r"공개매수"),
+    ("plan", "임원·주요주주 거래계획", r"거래계획보고"),
+]
+
+
+def events_of(rows):
+    out = []
+    for r in rows:
+        if re.search(r"대량보유|특정증권등소유상황|사업보고서|반기보고서|분기보고서", r["t"]):
+            continue
+        for k, lb, rx in EVENTS:
+            if re.search(rx, r["t"]):
+                out.append({"d": r["d"], "k": k, "lb": lb, "t": r["t"][:80], "who": r["who"][:30], "rcp": r["rcp"]})
+                break
+    return out
+
+
+# ---------------------------------------------------------------- 한 종목 모으기 (국내)
+def collect_kr(code, name, c, force=False):
+    """c: 이 종목 캐시. 새 공시만 읽어 넣는다. 다 읽었으면 True"""
+    today = TODAY.strftime("%Y%m%d")
+    if force or c.get("listed") != today and (not c.get("listed") or (TODAY - datetime.fromisoformat(c["listed"]).replace(tzinfo=KST)).days >= REFRESH_DAYS):
+        per = search(name, (TODAY - timedelta(days=560)).strftime("%Y%m%d"), ("A001", "A002", "A003"))
+        dd = search(name, (TODAY - timedelta(days=730)).strftime("%Y%m%d"), ("D001", "D002"), pages=3)
+        other = search(name, (TODAY - timedelta(days=730)).strftime("%Y%m%d"), ("B001", "C001", "C002", "E001", "E002", "E003", "E004", "E005",
+                                                                                  "E006", "E009", "I001", "I002", "I003", "I004", "I005", "I006"), pages=2)
+        c["per_list"] = [r for r in per if not r["t"].startswith("[")][:KEEP_REPORTS] or per[:KEEP_REPORTS]
+        c["ins_list"] = [r for r in dd if "특정증권" in r["t"]]
+        c["big_list"] = [r for r in dd if "대량보유" in r["t"]]
+        c["events"] = events_of(other + [r for r in dd if "거래계획" in r["t"]])
+        c["listed"] = TODAY.strftime("%Y-%m-%d")
+        c["n_ins_1y"] = sum(1 for r in c["ins_list"] if r["d"] >= (TODAY - timedelta(days=365)).strftime("%Y-%m-%d"))
+    c.setdefault("rep", {})
+    c.setdefault("ins", {})
+    c.setdefault("big", {})
+    jobs = [("rep", r, read_periodic) for r in c.get("per_list", []) if r["rcp"] not in c["rep"]]
+    y1 = (TODAY - timedelta(days=365)).strftime("%Y-%m-%d")
+    jobs += [("big", r, read_big) for r in c.get("big_list", [])[:MAX_BIG] if r["rcp"] not in c["big"]]
+    jobs += [("ins", r, read_insider) for r in [x for x in c.get("ins_list", []) if x["d"] >= y1][:MAX_INSIDER] if r["rcp"] not in c["ins"]]
+    for key, r, fn in jobs:
+        if time.time() - T0 > BUDGET:
+            return False
+        try:
+            c[key][r["rcp"]] = fn(r) or {"rcp": r["rcp"], "fail": 1}
+        except Exception as e:  # noqa: BLE001
+            print("  읽기 실패", name, r["t"][:30], str(e)[:80], flush=True)
+            c[key][r["rcp"]] = {"rcp": r["rcp"], "d": r["d"], "fail": 1}
+    keep_r = {r["rcp"] for r in c.get("per_list", [])}
+    c["rep"] = {k: v for k, v in c["rep"].items() if k in keep_r}
+    keep_b = {r["rcp"] for r in c.get("big_list", [])}
+    c["big"] = {k: v for k, v in c["big"].items() if k in keep_b}
+    keep_i = {r["rcp"] for r in c.get("ins_list", [])}
+    c["ins"] = {k: v for k, v in c["ins"].items() if k in keep_i}
+    c["done"] = TODAY.strftime("%Y-%m-%d")
+    return True
+
+
+# ---------------------------------------------------------------- 계산
+def month(d):
+    return d[:7]
+
+
+def steady(months, total=12):
+    """달마다 +1/-1/0 -> 꾸준한 흐름 판단. 최근 total달 중 같은 쪽 달 수"""
+    pos = sum(1 for v in months if v > 0)
+    neg = sum(1 for v in months if v < 0)
+    return pos, neg
+
+
+def flow_label(pos, neg, n=12, need=6):
+    if pos >= need and pos >= neg * 2:
+        return "꾸준히 매수"
+    if neg >= need and neg >= pos * 2:
+        return "꾸준히 매도"
+    if pos >= 3 and neg == 0:
+        return "매수 쪽"
+    if neg >= 3 and pos == 0:
+        return "매도 쪽"
+    if pos or neg:
+        return "엇갈림"
+    return "거래 없음"
+
+
+def months_back(n):
+    y, m = TODAY.year, TODAY.month
+    out = []
+    for _ in range(n):
+        out.append(f"{y}-{m:02d}")
+        m -= 1
+        if m == 0:
+            y, m = y - 1, 12
+    return list(reversed(out))
+
+
+def investor_flows(code, hist):
+    """whobuys 하루 기록 [날짜, 외국인억, 기관억, 개인억, 외국인지분율, 종가, (추정)] -> 달별 순매수·지분율 흐름"""
+    if not hist:
+        return None
+    by = defaultdict(lambda: [0.0, 0.0, 0.0])
+    for r in hist:
+        mo = f"{r[0][:4]}-{r[0][4:6]}"
+        for k in range(3):
+            by[mo][k] += r[k + 1] or 0
+    ms = [m for m in months_back(12) if m in by]
+    out = {"months": ms, "f": [round(by[m][0], 1) for m in ms], "o": [round(by[m][1], 1) for m in ms], "i": [round(by[m][2], 1) for m in ms]}
+    for k, nm in ((0, "f"), (1, "o")):
+        p, n = steady([by[m][k] for m in ms])
+        out[nm + "_lab"] = flow_label(p, n, len(ms), need=max(4, len(ms) // 2 + 1))
+        out[nm + "_pn"] = [p, n]
+    fr = [(r[0], r[4]) for r in hist if r[4] is not None]
+    if fr:
+        out["fr_now"] = fr[-1][1]
+        out["fr_trail"] = [[f"{d[:4]}-{d[4:6]}-{d[6:8]}", v] for d, v in fr[-TRAIL:]][::-3][::-1]
+        for lb, n in (("1m", 21), ("3m", 63), ("6m", 126), ("1y", 250)):
+            if len(fr) > n:
+                out["fr_" + lb] = round(fr[-1][1] - fr[-1 - n][1], 2)
+    out["days"] = len(hist)
+    out["since"] = f"{hist[0][0][:4]}-{hist[0][0][4:6]}-{hist[0][0][6:8]}"
+    return out
+
+
+def build_kr(code, name, c, flows, nps):
+    reps = sorted([r for r in c.get("rep", {}).values() if not r.get("fail")], key=lambda r: r.get("asof") or r["d"], reverse=True)
+    o = {"code": code, "name": name, "mk": "kr"}
+    if not reps and not c.get("big") and not c.get("ins"):
+        return None
+    # 최대주주 지분 흐름: 보고서마다 기말(지금) + 가장 오래된 보고서의 기초
+    trend = {}
+    for r in reps:
+        if r.get("tot") and r.get("asof") and r["tot"][3] is not None:
+            trend[r["asof"]] = [r["tot"][3], r["rcp"], "정기보고서"]
+            if r["tot"][1] is not None:
+                y0 = f"{int(r['asof'][:4]) - 1}-12-31"
+                trend.setdefault(y0, [r["tot"][1], r["rcp"], "정기보고서(기초)"])
+    latest = next((r for r in reps if r.get("major")), None)
+    share_rep = next((r for r in reps if (r.get("shares") or {}).get("issued")), None)
+    five_rep = next((r for r in reps if r.get("five") or r.get("minor")), None)
+    bigs = sorted([b for b in c.get("big", {}).values() if not b.get("fail")], key=lambda b: b.get("event") or b["d"])
+    # 대량보유 보고서 중 최대주주 쪽 보고 -> 지분 흐름 사이사이 점
+    for b in bigs:
+        if re.search(r"최대주주|본인|계열", b.get("rel") or "") and (b.get("hold") or [None] * 4)[3] is not None and latest:
+            trend.setdefault(b.get("event") or b["d"], [b["hold"][3], b["rcp"], "대량보유 보고"])
+    tr = sorted([[d, v[0], v[1], v[2]] for d, v in trend.items()])
+    o["trend"] = tr
+    if latest:
+        o["asof"] = latest.get("asof")
+        o["src"] = {"t": latest["t"], "rcp": latest["rcp"]}
+        rows = [m for m in latest["major"] if "보통" in m[2] or not re.search(r"우선|종류", m[2])]
+        agg = defaultdict(lambda: [None, 0.0, 0.0, 0.0, 0.0, ""])
+        for m in rows:
+            a = agg[m[0]]
+            a[0] = a[0] or m[1]
+            a[1] += m[3] or 0
+            a[2] += m[4] or 0
+            a[3] += m[5] or 0
+            a[4] += m[6] or 0
+            a[5] = a[5] or m[7]
+        o["major"] = sorted([[k, v[0], round(v[3]), round(v[4], 2), round(v[4] - v[2], 2) if v[1] or v[2] else None, v[5]] for k, v in agg.items()],
+                            key=lambda x: -x[3])
+        boss = next((m for m in latest["major"] if re.search(r"본인", m[1])), latest["major"][0] if latest["major"] else None)
+        o["boss"] = boss[0] if boss else None
+        tot = latest.get("tot")
+        if tot:
+            o["major_pct"] = tot[3]
+            o["major_ytd"] = round(tot[3] - tot[1], 2) if tot[1] is not None else None
+        elif o["major"]:
+            o["major_pct"] = round(sum(m[3] for m in o["major"]), 2)
+        o["changes"] = latest.get("changes") or (five_rep or {}).get("changes") or []
+    if five_rep:
+        o["five"] = five_rep.get("five") or []
+        o["esop"] = five_rep.get("esop")
+        o["minor"] = five_rep.get("minor")
+        o["five_asof"] = five_rep.get("asof")
+    if share_rep:
+        s = share_rep["shares"]
+        o["shares"] = s
+        o["shares_asof"] = share_rep.get("asof")
+        if s.get("issued") and s.get("treasury") is not None:
+            o["treasury_pct"] = round(s["treasury"] / s["issued"] * 100, 2)
+    # 1년 변화
+    if len(tr) >= 2:
+        last = tr[-1]
+        base = next((t for t in tr if t[0] >= (datetime.fromisoformat(last[0]) - timedelta(days=380)).strftime("%Y-%m-%d")), tr[0])
+        o["chg_1y"] = round(last[1] - base[1], 2)
+        o["chg_from"] = base[0]
+        o["dir"] = "증가" if o["chg_1y"] >= 0.3 else "감소" if o["chg_1y"] <= -0.3 else "유지"
+    # 5% 이상 주주 변화(대량보유 보고)
+    by_who = defaultdict(list)
+    for b in bigs:
+        by_who[norm_name(b.get("name") or b["who"])].append(b)
+    holders = []
+    for k, L in by_who.items():
+        L.sort(key=lambda b: b.get("event") or b["d"])
+        lastb = L[-1]
+        h = lastb.get("hold") or [None] * 4
+        ups = sum(1 for b in L if (b.get("hold") or [None] * 4)[3] is not None and (b["hold"][1] or 0) < b["hold"][3])
+        downs = sum(1 for b in L if (b.get("hold") or [None] * 4)[3] is not None and b["hold"][1] is not None and b["hold"][1] > b["hold"][3])
+        first = L[0].get("hold") or [None] * 4
+        holders.append({"who": lastb.get("name") or lastb["who"], "rel": lastb.get("rel"), "aim": lastb.get("aim"), "pct": h[3], "prev": h[1],
+                        "first": first[1] if first[1] is not None else first[3], "d": lastb.get("event") or lastb["d"], "n": len(L), "up": ups, "down": downs,
+                        "why": lastb.get("why"), "pledge": (lastb.get("pledge") or [None] * 4)[3], "rcp": lastb["rcp"],
+                        "trend": "꾸준히 늘림" if ups >= 2 and downs == 0 else "꾸준히 줄임" if downs >= 2 and ups == 0 else "늘림" if ups > downs else "줄임" if downs > ups else "유지"})
+    o["big"] = sorted(holders, key=lambda h: (h["d"] or ""), reverse=True)
+    pl = [h for h in holders if h.get("pledge")]
+    if pl:
+        o["pledge"] = [{"who": h["who"], "pct": h["pledge"], "d": h["d"], "rcp": h["rcp"]} for h in pl]
+    # 임원·주요주주 장내 매매
+    ins = [i for i in c.get("ins", {}).values() if not i.get("fail")]
+    tx = []
+    for i in ins:
+        for t in i.get("tx", []):
+            tx.append({"d": t[0], "who": i.get("who"), "pos": i.get("pos") or i.get("major") or "", "why": t[1], "n": t[3], "after": t[4], "px": t[5], "k": t[6], "rcp": i["rcp"]})
+    tx.sort(key=lambda t: t["d"], reverse=True)
+    mk = [t for t in tx if t["k"] in ("buy", "sell", "otc_buy", "otc_sell")]
+    by_m = defaultdict(float)
+    sumb = defaultdict(float)
+    for t in mk:
+        by_m[month(t["d"])] += t["n"]
+        for lb, n in (("3m", 92), ("1y", 365)):
+            if t["d"] >= (TODAY - timedelta(days=n)).strftime("%Y-%m-%d"):
+                sumb[lb + ("b" if t["n"] > 0 else "s")] += abs(t["n"])
+                if t["px"]:
+                    sumb[lb + ("bv" if t["n"] > 0 else "sv")] += abs(t["n"]) * t["px"] / 1e8
+    ms = months_back(12)
+    p, n = steady([by_m.get(m, 0) for m in ms])
+    buyers = len({t["who"] for t in mk if t["n"] > 0 and t["d"] >= (TODAY - timedelta(days=365)).strftime("%Y-%m-%d")})
+    sellers = len({t["who"] for t in mk if t["n"] < 0 and t["d"] >= (TODAY - timedelta(days=365)).strftime("%Y-%m-%d")})
+    o["insider"] = {"lab": flow_label(p, n, need=4), "pn": [p, n], "months": ms, "m": [round(by_m.get(m, 0)) for m in ms],
+                    "sum": {k: round(v, 1) for k, v in sumb.items()}, "buyers": buyers, "sellers": sellers,
+                    "read": len(ins), "filed_1y": c.get("n_ins_1y", 0), "tx": tx[:40]}
+    # 이벤트(자사주·증자·전환사채 등)
+    ev = c.get("events", [])
+    o["events"] = ev[:40]
+    cnt = defaultdict(int)
+    for e in ev:
+        if e["d"] >= (TODAY - timedelta(days=365)).strftime("%Y-%m-%d"):
+            cnt[e["k"]] += 1
+    o["ev_1y"] = dict(cnt)
+    # 외국인·기관·국민연금
+    if flows:
+        o["flows"] = flows
+    if nps:
+        o["nps"] = nps
+    # 유통 가능 비율(대략): 100 - 최대주주등 - 자사주 - (최대주주 쪽이 아닌 5% 주주)
+    if o.get("major_pct") is not None:
+        others = sum(f[2] for f in o.get("five", []) if not any(norm_name(f[0]) == norm_name(m[0]) for m in o.get("major", [])))
+        o["free_pct"] = round(max(0.0, 100 - o["major_pct"] - (o.get("treasury_pct") or 0) - others), 1)
+    o["notes"] = notes_kr(o)
+    o["dart"] = f"https://dart.fss.or.kr/dsab007/main.do?option=corp&textCrpNm={requests.utils.quote(name)}"
+    return o
+
+
+def notes_kr(o):
+    """보이토스 한 줄 해석 (사실에서 바로 나오는 것만)"""
+    L = []
+    mp = o.get("major_pct")
+    if mp is not None:
+        lvl = "높아 경영권이 안정적인 편" if mp >= 40 else "보통 수준" if mp >= 20 else "낮은 편이라 경영권 다툼·지분 변화에 민감할 수 있음"
+        L.append(f"최대주주와 특수관계인이 {mp:.1f}%를 가지고 있어요({lvl}).")
+    if o.get("dir"):
+        L.append(f"최대주주 쪽 지분은 {o['chg_from']} 대비 {o['chg_1y']:+.2f}%p로 {o['dir']}했어요.")
+    ins = o.get("insider") or {}
+    if ins.get("lab") in ("꾸준히 매수", "매수 쪽"):
+        L.append(f"임원·주요주주가 최근 1년 {ins['pn'][0]}개월에 걸쳐 장내에서 샀어요({ins.get('buyers', 0)}명).")
+    elif ins.get("lab") in ("꾸준히 매도", "매도 쪽"):
+        L.append(f"임원·주요주주가 최근 1년 {ins['pn'][1]}개월에 걸쳐 장내에서 팔았어요({ins.get('sellers', 0)}명).")
+    for h in (o.get("big") or [])[:6]:
+        if h["trend"] in ("꾸준히 늘림", "꾸준히 줄임") and h.get("pct") is not None:
+            L.append(f"{h['who']}: 5% 보고 {h['n']}번, {h['trend']} (지금 {h['pct']}%).")
+    f = o.get("flows") or {}
+    if f.get("f_lab") in ("꾸준히 매수", "꾸준히 매도"):
+        L.append(f"외국인은 최근 {len(f.get('months', []))}개월 중 {f['f_pn'][0] if f['f_lab'] == '꾸준히 매수' else f['f_pn'][1]}개월 {f['f_lab'][-2:]} 우위예요.")
+    if f.get("o_lab") in ("꾸준히 매수", "꾸준히 매도"):
+        L.append(f"기관은 최근 {len(f.get('months', []))}개월 중 {f['o_pn'][0] if f['o_lab'] == '꾸준히 매수' else f['o_pn'][1]}개월 {f['o_lab'][-2:]} 우위예요.")
+    n = o.get("nps") or {}
+    if n.get("reports"):
+        r = n["reports"][-1]
+        L.append(f"국민연금은 5% 보고 기준 {r[2]}%({r[0]}), 흐름은 {n.get('trend')}이에요.")
+    elif n.get("pct"):
+        L.append(f"국민연금이 {n['asof'][:4]}년 말 기준 {n['pct']}%를 가지고 있어요.")
+    if o.get("pledge"):
+        L.append("주요 주주 지분에 담보·대차 같은 계약이 걸려 있어요(주가가 크게 내리면 반대매매 위험).")
+    e = o.get("ev_1y") or {}
+    if e.get("treasury_buy") or e.get("burn"):
+        L.append(f"최근 1년 자사주 취득 {e.get('treasury_buy', 0)}건·소각 {e.get('burn', 0)}건 공시가 있어요(주주환원).")
+    if e.get("cb") or e.get("rights"):
+        L.append(f"최근 1년 유상증자 {e.get('rights', 0)}건·전환사채 등 {e.get('cb', 0)}건 공시가 있어요(주식 수가 늘어 지분이 묽어질 수 있음).")
+    if e.get("major_change"):
+        L.append("최근 1년 안에 최대주주가 바뀌었다는 공시가 있어요.")
+    if o.get("free_pct") is not None and o["free_pct"] < 25:
+        L.append(f"시장에서 실제로 사고팔 수 있는 주식이 대략 {o['free_pct']}%로 적어 값이 크게 출렁일 수 있어요.")
+    return L
+
+
+# ---------------------------------------------------------------- 미국 (나스닥)
+def nq(url):
+    for i in range(3):
+        try:
+            r = requests.get(url, headers=NQ, timeout=25)
+            r.raise_for_status()
+            return r.json().get("data") or {}
+        except Exception as e:  # noqa: BLE001
+            if i == 2:
+                print("  나스닥 실패", url[-60:], str(e)[:80], flush=True)
+                return {}
+            time.sleep(2)
+
+
+def rows_of(x):
+    return ((x or {}).get("rows") or ((x or {}).get("table") or {}).get("rows") or [])
+
+
+def build_us(tk, name):
+    a = nq(f"https://api.nasdaq.com/api/company/{tk}/institutional-holdings?limit=15&type=TOTAL&sortColumn=marketValue&sortOrder=DESC")
+    b = nq(f"https://api.nasdaq.com/api/company/{tk}/insider-trades?limit=30&type=ALL&sortColumn=lastDate&sortOrder=DESC")
+    if not a and not b:
+        return None
+    o = {"code": tk, "name": name, "mk": "us"}
+    s = (a or {}).get("ownershipSummary") or {}
+    o["inst_pct"] = num((s.get("SharesOutstandingPCT") or {}).get("value"))
+    o["shares_m"] = num((s.get("ShareoutstandingTotal") or {}).get("value"))
+    pos = {r.get("positions"): [num(r.get("holders")), num(r.get("shares"))] for r in rows_of((a or {}).get("activePositions")) + rows_of((a or {}).get("newSoldOutPositions"))}
+    o["inst_pos"] = {"inc": pos.get("Increased Positions"), "dec": pos.get("Decreased Positions"), "held": pos.get("Held Positions"),
+                     "total": pos.get("Total Institutional Shares"), "new": pos.get("New Positions"), "out": pos.get("Sold Out Positions")}
+    tot = (pos.get("Total Institutional Shares") or [None, None])[1]
+    o["inst_top"] = [[r.get("ownerName"), r.get("date"), num(r.get("sharesHeld")), num(r.get("sharesChange")), num(r.get("sharesChangePCT")),
+                      round(num(r.get("sharesHeld")) / (o["shares_m"] * 1e6) * 100, 2) if o["shares_m"] and num(r.get("sharesHeld")) else None]
+                     for r in rows_of((a or {}).get("holdingsTransactions"))][:15]
+    inc, dec = o["inst_pos"]["inc"] or [0, 0], o["inst_pos"]["dec"] or [0, 0]
+    if inc[1] or dec[1]:
+        net = (inc[1] or 0) - (dec[1] or 0) + ((o["inst_pos"]["new"] or [0, 0])[1] or 0) - ((o["inst_pos"]["out"] or [0, 0])[1] or 0)
+        o["inst_net"] = net
+        o["inst_lab"] = "기관이 늘리는 쪽" if net > 0 else "기관이 줄이는 쪽" if net < 0 else "비슷"
+    nt = {r.get("insiderTrade"): [num(r.get("months3")), num(r.get("months12"))] for r in rows_of((b or {}).get("numberOfTrades"))}
+    ns = {r.get("insiderTrade"): [num(str(r.get("months3")).replace("(", "-")), num(str(r.get("months12")).replace("(", "-"))] for r in rows_of((b or {}).get("numberOfSharesTraded"))}
+    o["insider"] = {"buys": nt.get("Number of Open Market Buys"), "sells": nt.get("Number of Sells"), "sb": ns.get("Number of Shares Bought"),
+                    "ss": ns.get("Number of Shares Sold"), "net": ns.get("Net Activity"),
+                    "tx": [{"d": ymd_us(r.get("lastDate")), "who": r.get("insider"), "pos": r.get("relation"), "why": r.get("transactionType"),
+                            "n": num(r.get("sharesTraded")) * (-1 if re.search(r"Sell|Disposition", r.get("transactionType") or "", re.I) else 1) if num(r.get("sharesTraded")) else None,
+                            "px": num(str(r.get("lastPrice") or "").replace("$", "")), "after": num(r.get("sharesHeld"))}
+                           for r in rows_of((b or {}).get("transactionTable"))][:30]}
+    bs = o["insider"]["buys"] or [0, 0]
+    se = o["insider"]["sells"] or [0, 0]
+    mo = defaultdict(int)
+    for t in o["insider"]["tx"]:
+        if t["d"] and t["n"] and re.search(r"^(Buy|Sell)$|Automatic Sell", t["why"] or ""):
+            mo[t["d"][:7]] += 1 if t["n"] > 0 else -1
+    p, n = steady([mo.get(m, 0) for m in months_back(12)])
+    lab = flow_label(p, n, need=4)
+    if lab in ("엇갈림", "거래 없음") and (bs[1] or 0) + (se[1] or 0):
+        lab = "매수 쪽" if (bs[1] or 0) > 2 * (se[1] or 0) else "매도 쪽" if (se[1] or 0) > 2 * (bs[1] or 0) else lab
+    o["insider"]["lab"] = lab
+    o["insider"]["pn"] = [p, n]
+    o["notes"] = notes_us(o)
+    o["link"] = f"https://www.nasdaq.com/market-activity/stocks/{tk.lower()}/institutional-holdings"
+    return o
+
+
+def ymd_us(s):
+    m = re.match(r"(\d{1,2})/(\d{1,2})/(\d{4})", str(s or ""))
+    return f"{m.group(3)}-{int(m.group(1)):02d}-{int(m.group(2)):02d}" if m else None
+
+
+def notes_us(o):
+    L = []
+    if o.get("inst_pct") is not None:
+        L.append(f"기관 투자자가 발행 주식의 {o['inst_pct']:.1f}%를 가지고 있어요.")
+    p = o.get("inst_pos") or {}
+    if p.get("inc") and p.get("dec"):
+        L.append(f"지난 분기에 늘린 기관 {int(p['inc'][0] or 0)}곳·줄인 기관 {int(p['dec'][0] or 0)}곳, 새로 산 곳 {int((p.get('new') or [0])[0] or 0)}·모두 판 곳 {int((p.get('out') or [0])[0] or 0)}이에요. {o.get('inst_lab', '')}.")
+    i = o.get("insider") or {}
+    if i.get("buys") or i.get("sells"):
+        L.append(f"내부자(임원·이사·10% 주주)는 12개월 동안 장내 매수 {int((i.get('buys') or [0, 0])[1] or 0)}건·매도 {int((i.get('sells') or [0, 0])[1] or 0)}건이에요({i.get('lab')}).")
+    return L
+
+
+# ---------------------------------------------------------------- 대상 종목
+def load(p, default=None):
+    try:
+        return json.loads((ROOT / p).read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return default
+
+
+def universe():
+    kr, us = {}, {}
+    tags = defaultdict(set)
+    w = load("docs/watch_list.json", {}) or {}
+    for x in w.get("current", []):
+        if x.get("type") == "kr":
+            kr.setdefault(x["id"], x["name"]); tags[x["id"]].add("감시")
+        elif x.get("type") == "us":
+            tk = x.get("ticker") or re.sub(r"\.[A-Z]$", "", x["id"])
+            us.setdefault(tk, x["name"]); tags[tk].add("감시")
+    for f, tg in (("docs/discover.json", "발굴"), ("docs/review.json", "검토")):
+        d = load(f, {}) or {}
+        L = (d.get("passed") or []) + (d.get("near") or []) + (d.get("items") or []) + (d.get("watch") or [])
+        for x in L:
+            if not isinstance(x, dict):
+                continue
+            if x.get("mk") == "kr" and x.get("code"):
+                kr.setdefault(x["code"], x.get("name_kr") or x["name"]); tags[x["code"]].add(tg)
+            elif x.get("mk") == "us" and x.get("code"):
+                us.setdefault(x["code"], x.get("name")); tags[x["code"]].add(tg)
+    wb = load("docs/whobuys.json", {}) or {}
+    for s in sorted(wb.get("stocks", []), key=lambda s: -(s.get("cap") or 0)):
+        kr.setdefault(s["c"], s["n"]); tags[s["c"]].add("수급")
+    return kr, us, tags
+
+
+def nps_map():
+    wb = load("docs/whobuys.json", {}) or {}
+    n = wb.get("nps") or {}
+    out = {}
+    for h in n.get("hold", []):
+        # [이름, 코드, 평가액(억), 비중, 지분율(연말), 분야, 최근 5% 보고 지분율, 보고일, ...]
+        out[h[1]] = {"pct": h[4], "asof": n.get("asof"), "now": h[6], "now_d": h[7]}
+    for r in n.get("reports", []) or []:
+        # [기준일, 제출일, 이름, 코드, 직전 지분율, 이번 지분율, 사유, 분야]
+        if isinstance(r, list) and len(r) >= 6:
+            out.setdefault(r[3], {"pct": None, "asof": n.get("asof")}).setdefault("reports", []).append([r[0], r[4], r[5], r[6] if len(r) > 6 else ""])
+    for v in out.values():
+        if v.get("reports"):
+            v["reports"].sort()
+            ch = [x for x in v["reports"] if x[1] is not None and x[2] is not None]
+            up, dn = sum(1 for x in ch if x[2] > x[1]), sum(1 for x in ch if x[2] < x[1])
+            v["trend"] = "꾸준히 늘림" if up >= 2 and not dn else "꾸준히 줄임" if dn >= 2 and not up else "늘림" if up > dn else "줄임" if dn > up else "유지"
+    return out
+
+
+def main():
+    cache = load("data/ownership_cache.json", {}) or {}
+    cache.setdefault("kr", {})
+    cache.setdefault("us", {})
+    kr, us, tags = universe()
+    if ONLY:
+        kr = {k: v for k, v in kr.items() if k in ONLY}
+        us = {k: v for k, v in us.items() if k in ONLY}
+    wbc = load("data/whobuys_cache.json", {}) or {}
+    hist = wbc.get("hist") or {}
+    nps = nps_map()
+    print("대상 국내", len(kr), "미국", len(us), flush=True)
+    # 읽는 순서: 감시 -> 발굴·검토 -> 아직 한 번도 안 읽은 종목 -> 오래된 종목
+    def prio(code):
+        c = cache["kr"].get(code) or {}
+        t = tags[code]
+        return (0 if "감시" in t else 1 if t & {"발굴", "검토"} else 2, 0 if not c.get("done") else 1, c.get("done") or "")
+    pending = []
+    done_n = 0
+    for code in sorted(kr, key=prio):
+        if time.time() - T0 > BUDGET:
+            pending.append(code)
+            continue
+        c = cache["kr"].setdefault(code, {})
+        fresh = c.get("done") == TODAY.strftime("%Y-%m-%d") and "감시" not in tags[code]
+        if fresh:
+            continue
+        print("국내", code, kr[code], flush=True)
+        try:
+            ok = collect_kr(code, kr[code], c, force="감시" in tags[code])
+        except Exception as e:  # noqa: BLE001
+            print("  실패", code, str(e)[:120], flush=True)
+            ok = False
+        if not ok:
+            pending.append(code)
+        done_n += 1
+        if done_n % 10 == 0:
+            CACHE.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
+    # 감시 종목인데 whobuys 기록이 없으면 그 자리에서 받음
+    try:
+        from whobuys import deep, trend  # noqa: PLC0415
+        for code in [k for k in kr if "감시" in tags[k] or "발굴" in tags[k]]:
+            if code not in hist:
+                rows = {r[0]: r for r in (deep(code) or [])}
+                rows.update({r[0]: r for r in (trend(code) or [])})
+                if rows:
+                    hist[code] = [rows[k] for k in sorted(rows)]
+    except Exception as e:  # noqa: BLE001
+        print("수급 기록 받기 실패", str(e)[:100], flush=True)
+    for tk in us:
+        c = cache["us"].get(tk) or {}
+        if c.get("d") == TODAY.strftime("%Y-%m-%d") and c.get("o"):
+            continue
+        if time.time() - T0 > BUDGET + 4 * 60:
+            break
+        o = build_us(tk, us[tk])
+        if o:
+            cache["us"][tk] = {"d": TODAY.strftime("%Y-%m-%d"), "o": o}
+        time.sleep(0.6)
+    cache["kr"] = {k: v for k, v in cache["kr"].items() if k in kr or ONLY}
+    CACHE.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
+
+    items = []
+    for code, name in kr.items():
+        c = cache["kr"].get(code)
+        if not c:
+            continue
+        o = build_kr(code, name, c, investor_flows(code, hist.get(code)), nps.get(code))
+        if o:
+            o["tags"] = sorted(tags[code])
+            items.append(o)
+    for tk, name in us.items():
+        c = cache["us"].get(tk)
+        if c and c.get("o"):
+            o = dict(c["o"], tags=sorted(tags[tk]))
+            o["notes"] = notes_us(o)
+            items.append(o)
+    old = load("docs/ownership.json", {}) or {}
+    if ONLY:  # 일부만 돌렸으면 나머지는 그대로 둔다
+        keep = {(x["mk"], x["code"]) for x in items}
+        items += [x for x in old.get("items", []) if (x["mk"], x["code"]) not in keep]
+    out = {"updated": NOW.isoformat(timespec="seconds"), "items": items, "pending": len(pending),
+           "n_kr": len(kr), "n_us": len(us), "read_kr": sum(1 for k in kr if (cache["kr"].get(k) or {}).get("done")),
+           "src": ["DART 전자공시(정기보고서 주주 현황·임원 소유보고·5% 대량보유·지분 관련 공시)", "네이버·다음 금융(외국인 지분율·투자자별 매매)",
+                   "국민연금공단 공개자료", "나스닥(미국 기관 보유·내부자 거래)"]}
+    OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print("저장", OUT, len(items), "남은 종목", len(pending), round(time.time() - T0), "초", flush=True)
+
+
+if __name__ == "__main__":
+    main()
