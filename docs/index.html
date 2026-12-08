@@ -2330,7 +2330,7 @@ const O_EVT={cb_buyback:["▲","회사가 전환사채를 만기 전에 되사�
   major_change:["●","최대주주가 바뀌면 경영 방향이 바뀔 수 있어요. 누가 왜 샀는지가 중요해요"],major_move:["●","최대주주 쪽 주식 수가 바뀐 공시예요"],pledge:["▼","주식을 담보로 돈을 빌렸어요. 주가가 크게 내리면 강제로 팔릴 수 있어요"],
   lockup:["●","일정 기간 못 팔게 묶어요. 풀리는 날 전후로 물량 부담이 생길 수 있어요"],tender:["▲","정해진 값에 주식을 사겠다는 공시. 보통 시장값보다 비싸게 사요"],plan:["●","임원·주요주주가 앞으로 사고팔 계획을 미리 알린 공시예요"]};
 const O_DK={rights:"유상증자",both:"유·무상증자",bonus:"무상증자",cb:"전환사채(CB)",bw:"신주인수권부사채(BW)",eb:"교환사채(EB)",tbuy:"자사주 취득",tbuy_tr:"자사주 신탁 계약",tsell:"자사주 처분",cut:"감자"};
-const O_IMP={"하락 압력":"bad","물량 부담":"bad","큰 악재":"bad","주가 받침":"good","단기 관심↑":"mid","영향 작음":"mid","엇갈림":"mid"};
+const O_IMP={"하락 압력":"bad","물량 부담":"bad","큰 악재":"bad","주가 받침":"good","단기 관심↑":"mid","영향 작음":"mid","엇갈림":"mid","상황 따라":"mid"};
 /* 증자·사채·자사주: 왜 했고 얼마나 크고 주가에 어떻게 */
 function oDeals(o){const D=o.deals||[],e1=o.ev_1y||{};
   const card=d=>`<div class="odeal ${O_IMP[d.impact]||"mid"}"><div class="odh"><b class="mono">${esc((d.d||"").slice(2))}</b> <b>${esc(O_DK[d.k]||d.k)}</b>${d.how?` <small class="sm">${esc(d.how)}</small>`:""} <span class="gt ${O_IMP[d.impact]||"mid"}">${esc(d.impact)}</span><a class="lnk" href="${oDart(d.rcp)}" target="_blank" rel="noopener">공시 ↗</a></div>
