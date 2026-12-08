@@ -483,7 +483,8 @@ def texts_of(x, tab=None):
                 out.append((k, str(it)))
     for k in ("risks", "caution", "todo"):
         for it in x.get(k) or []:
-            out.append((k, str(it)))
+            # todo 는 2026-12-08부터 {what, how, due} (보이토스가 직접 확인할 일)
+            out.append((k, " ".join(str(it.get(f) or "") for f in ("what", "how")) if isinstance(it, dict) else str(it)))
     for f in x.get("followup") or []:
         out.append(("followup", str(f.get("now") or "")))
     for mk, m in (x.get("markets") or {}).items():
@@ -572,7 +573,7 @@ def check_advisor(folder, path, write=False):
     pool = []
     for tab in ("insight", "industry", "money", "theme", "xrp", "trade", "crypto"):
         pool += bundle_pool(folder, tab)[0]
-    for f in ("hangyeol.json", "watch.json", "indicators.json", "briefing_history.json", "advisor.json"):
+    for f in ("hangyeol.json", "watch.json", "indicators.json", "briefing_history.json", "advisor.json", "checks_ai.json"):
         d = load(f)
         if d:
             if f == "advisor.json":
