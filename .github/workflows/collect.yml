@@ -163,7 +163,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          busy=$(( $(gh api "repos/${{ github.repository }}/actions/workflows/crypto.yml/runs?status=queued&per_page=1" --jq .total_count || echo 0) + $(gh api "repos/${{ github.repository }}/actions/workflows/crypto.yml/runs?status=in_progress&per_page=1" --jq .total_count || echo 0) ))
+          # 1시간 넘게 대기열에 걸린 실행(GitHub 쪽에서 취소도 안 되는 유령 실행)은 세지 않음
+          busy=$(gh api "repos/${{ github.repository }}/actions/workflows/crypto.yml/runs?per_page=30" --jq '[.workflow_runs[] | select(.status != "completed" and ((.created_at | fromdateiso8601) > (now - 3600)))] | length' || echo 0)
           [ "$busy" -gt 0 ] && { echo "가상자산 동향 실행 중/대기 중 — 건너뜀"; exit 0; }
           python - <<'PY' && gh api -X POST repos/${{ github.repository }}/actions/workflows/crypto.yml/dispatches -f ref=main || true
           import json, sys
@@ -179,7 +180,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           # 이미 기다리거나 도는 실행이 있으면 부르지 않음 (새로 부르면 기다리던 실행이 취소돼서 영영 시작을 못 함)
-          busy=$(( $(gh api "repos/${{ github.repository }}/actions/workflows/indicators.yml/runs?status=queued&per_page=1" --jq .total_count || echo 0) + $(gh api "repos/${{ github.repository }}/actions/workflows/indicators.yml/runs?status=in_progress&per_page=1" --jq .total_count || echo 0) + $(gh api "repos/${{ github.repository }}/actions/workflows/indicators.yml/runs?status=pending&per_page=1" --jq .total_count || echo 0) ))
+          # 1시간 넘게 대기열에 걸린 실행(GitHub 쪽에서 취소도 안 되는 유령 실행)은 세지 않음
+          busy=$(gh api "repos/${{ github.repository }}/actions/workflows/indicators.yml/runs?per_page=30" --jq '[.workflow_runs[] | select(.status != "completed" and ((.created_at | fromdateiso8601) > (now - 3600)))] | length' || echo 0)
           [ "$busy" -gt 0 ] && { echo "투자지표 실행 중/대기 중 — 건너뜀"; exit 0; }
           python - <<'PY' && gh api -X POST repos/${{ github.repository }}/actions/workflows/indicators.yml/dispatches -f ref=main || true
           import json, sys
