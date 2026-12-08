@@ -358,6 +358,8 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
 .advlink{border:0;padding:2px 0;text-align:left}.advh{margin:14px 0 6px;font-size:13px}
 .advf{width:100%;border-collapse:collapse;font-size:13px}.advf th,.advf td{border-bottom:1px solid var(--rule2);padding:6px;text-align:left;vertical-align:top}.advf th{color:var(--mute);font-weight:400}.advf td:last-child{white-space:nowrap}
 .advscore{font-size:13px;margin:8px 0}.brl small{color:var(--mute)}
+.chk{margin:4px 0 2px;padding:4px 8px;border-left:2px solid var(--teal);background:rgba(95,192,207,.06);font-size:13px;line-height:1.55}.chk.wait{border-left-color:var(--rule2);background:none}.chk .gt{margin-right:4px}.gt.cm{color:var(--gold);border-color:var(--gold)}
+.chkrep{border:1px solid var(--rule);border-left:3px solid var(--teal);padding:8px 12px;margin:10px 0}.chkrep h4{margin:0 0 6px;font-size:14px;color:var(--teal)}.chkrep h4 small{font-weight:400;color:var(--mute);font-size:12px}.chkrep ul{margin:0;padding-left:18px;line-height:1.55;font-size:13.5px}.chkrep li{margin:0 0 7px}.chkrep .note{margin:4px 0 0}.chkrep summary{cursor:pointer;margin:2px 0 6px}
 .hgwrap{margin-top:14px}.hghd{font-weight:700;color:var(--gold);font-size:15px;margin:0 0 8px}.hghd small{font-weight:400;color:var(--mute);font-size:12px;margin-left:6px}
 .hgsec{border:1px solid var(--rule2);padding:12px 14px;margin:0 0 12px}.hgsec h3{margin:0 0 10px;font-size:15px}.hgsec h3 small{font-weight:400;color:var(--mute);font-size:12px;margin-left:6px}.hgsec h4{margin:4px 0 8px;font-size:13px}
 .hgsay{margin:10px 0 0;padding:8px 10px;background:color-mix(in srgb,var(--teal) 8%,transparent);line-height:1.6;font-size:13.5px}
@@ -1113,6 +1115,27 @@ function renderIndustry(){
 
 
 
+/* ---------- 보이토스 확인 보고 (checks_ai.json) ----------
+   비서 노트의 확인할 일·지켜볼 것, 종목 발굴 '더 확인해 볼 것', 회사 프로필 '지켜볼 점'을
+   보이토스가 매일 아침·오후에 직접 확인하고(collector/checks.py + 예약 작업) 결과를 원래 문장 아래에 적어요. */
+let CHK=null,CHKI=null;
+const CHK_ST={"확인함":"good","계속 지켜봄":"cm","아직 때가 아님":"","확인 못 함":"bad"};
+const CHK_SRC={"advisor-todo":"확인할 일","advisor-focus":"지켜볼 것","discover":"종목 발굴","profile":"회사 프로필"};
+const chkGet=(src,ref,ask)=>CHKI&&CHKI.get(src+"|"+ref+"|"+ask)||null;
+function chkBox(c,pend){if(!c)return pend&&CHK?`<div class="chk wait"><span class="gt">⏳ 확인 전</span> <small class="sm">보이토스가 확인해서 여기에 결과를 적어요</small></div>`:"";
+  const W=(c.checked||[]).filter(x=>x&&x.url).map(x=>`<a href="${linkOf(x.url)}" target="_blank" rel="noopener">${esc(x.source||"출처")}</a>`).join(" · ");
+  return `<div class="chk"><span class="gt ${CHK_ST[c.state]||""}">🔍 ${esc(c.state)}</span> ${esc(c.result)} <small class="sm">${esc(ymdhm(c.t))} 확인${c.next&&c.state!=="확인함"?` · 다음 확인 ${esc(ymdOnly(c.next))}`:""}${W?" · "+W:""}</small>${brBasis(c)}</div>`}
+const chkLi=v=>`<li><span class="gt ${CHK_ST[v.state]||""}">${esc(v.state)}</span> <small class="sm">${esc(CHK_SRC[v.src]||"")}${v.name?" · "+esc(v.name):""} — ${esc(v.ask.length>70?v.ask.slice(0,70)+"…":v.ask)}</small><br>${esc(v.result)}</li>`;
+function chkReport(){if(!CHK)return"";const V=Object.values(CHK.items||{});const up=new Date(CHK.updated||0).getTime();
+  const R=V.filter(v=>up-new Date(v.t).getTime()<36*3600e3).sort((a,b)=>(b.t||"").localeCompare(a.t||""));
+  const ord=["확인함","계속 지켜봄","확인 못 함","아직 때가 아님"];R.sort((a,b)=>ord.indexOf(a.state)-ord.indexOf(b.state));
+  const cnt=ord.map(k=>[k,R.filter(v=>v.state===k).length]).filter(x=>x[1]);
+  return `<div class="chkrep"><h4>📋 보이토스 확인 보고 <small>${CHK.updated?esc(ymdhm(CHK.updated))+" · ":""}${cnt.map(([k,v])=>esc(k)+" "+v).join(" · ")||"아직 확인한 일이 없어요"}</small></h4>
+    ${R.length?`<ul>${R.slice(0,5).map(chkLi).join("")}</ul>${R.length>5?`<details><summary class="sm">나머지 ${R.length-5}개 보기</summary><ul>${R.slice(5,30).map(chkLi).join("")}</ul></details>`:""}`:""}
+    <p class="note">'확인해 보세요'라고 했던 일은 보이토스가 매일 아침 7시 40분과 오후 4시 40분(한국 시간)에 보드 자료와 공식 발표로 직접 확인해 여기에 보고해요. 종목 발굴·회사 프로필의 확인할 점도 일주일마다 다시 봐요.</p></div>`}
+getJSON("checks_ai.json").then(j=>{CHK=j||{items:{}};CHKI=new Map(Object.values(CHK.items||{}).map(v=>[v.src+"|"+v.ref+"|"+v.ask,v]));
+  try{if(cat==="advisor")renderAdvisor();else if(cat==="discover")renderDiscover();else if(cat==="profile")renderPrf()}catch{}}).catch(()=>{CHK={items:{}};CHKI=new Map()});
+
 /* ---------- 비서 노트 ---------- */
 let ADV=null,advIdx=0;
 let HG=null;
@@ -1124,12 +1147,14 @@ const VERD={"맞음":"up","빗나감":"down","엇갈림":"","진행 중":""};
 function renderAdvisor(){const box=$("adv");
   if(!ADV){box.innerHTML='<p class="note">보이토스 브리핑를 불러오는 중이에요.</p>';loadAdv();return}
   const ns=ADV.notes||[];if(!ns.length){box.innerHTML='<p class="note">아직 보이토스 브리핑가 없어요. 매일 장 마감 뒤에 써 둘게요.</p>';return}
-  const n=ns[advIdx]||ns[0];const ul=a=>a&&a.length?`<ul class="brl">${a.map(x=>typeof x==="string"?`<li>${esc(x)}</li>`:`<li><b>${esc(x.name||x.title||"")}</b> ${esc(x.why||"")}${x.check?`<br><small>확인 방법: ${esc(x.check)}</small>`:""}${brBasis(x)}</li>`).join("")}</ul>`:'<p class="note">없음</p>';
+  const n=ns[advIdx]||ns[0];const ul=(a,ck)=>a&&a.length?`<ul class="brl">${a.map(x=>typeof x==="string"?`<li>${esc(x)}${ck?ck(x):""}</li>`:`<li><b>${esc(x.name||x.title||"")}</b> ${esc(x.why||"")}${x.check?`<br><small>확인 방법: ${esc(x.check)}</small>`:""}${brBasis(x)}${ck?ck(x):""}</li>`).join("")}</ul>`:'<p class="note">없음</p>';
+  const fck=x=>x.check||x.name?chkBox(chkGet("advisor-focus",n.date,x.check||x.name),advIdx===0):"";
+  const tdo=a=>a&&a.length?`<ul class="brl">${a.map(x=>{const t=typeof x==="string"?x:(x.what||x.name||"");return `<li>${esc(t)}${typeof x==="object"&&(x.how||x.due)?`<br><small>${x.due?`확인할 날: ${esc(ymdOnly(x.due))}`:""}${x.how&&x.due?" · ":""}${x.how?`볼 자료: ${esc(x.how)}`:""}</small>`:""}${chkBox(chkGet("advisor-todo",n.date,t),advIdx===0)}</li>`}).join("")}</ul>`:'<p class="note">없음</p>';
   const tally={};for(const x of ns)for(const f of x.followup||[])tally[f.verdict]=(tally[f.verdict]||0)+1;const tk=Object.keys(tally);
   box.innerHTML=`<div class="brcard advc"><p class="advorig">그리스어로 보이토스(Boethos)는 '돕는 자'라는 뜻</p><div class="brhd"><b class="advt">🧑‍💼 보이토스 비서 브리핑</b><span class="brmood ${MOOD[n.mood]||""}">${esc(n.mood||"")}</span><small>${esc(n.written?ymdhm(n.written):ymdOnly(n.date))} 작성</small>
       <span class="advnav">${advIdx<ns.length-1?`<button data-advi="${advIdx+1}">◂ 이전 노트</button>`:""}${advIdx>0?`<button data-advi="${advIdx-1}">다음 노트 ▸</button>`:""}</span></div>
     <h3 class="brti">${esc(n.headline||"")}</h3><p class="brsum">${sents(n.summary)}</p>
-    <div class="brgrid"><div><h4>📌 이번에 지켜볼 것</h4>${ul(n.focus)}</div><div><h4>✅ 해 볼 일</h4>${ul(n.todo)}</div>
+    ${advIdx===0?chkReport():""}<div class="brgrid"><div><h4>📌 이번에 지켜볼 것</h4>${ul(n.focus,fck)}</div><div><h4>🔍 보이토스가 확인할 일 <small>직접 확인해서 결과를 적어 드려요</small></h4>${tdo(n.todo)}</div>
     <div><h4>⚠ 조심할 점</h4>${ul(n.caution)}</div><div><h4>🗺 긴 흐름 메모</h4>${n.long?`<p>${sents(n.long)}</p>`:'<p class="note">노트가 쌓이면 몇 주, 몇 달 흐름을 여기에 정리해요.</p>'}</div></div>
     <h4 class="advh">🔁 지난 조언 점검</h4>${n.followup&&n.followup.length?`<table class="advf"><tr><th>지난번에 말한 것</th><th>지금 보니</th><th>판정</th></tr>${n.followup.map(f=>`<tr><td>${esc(f.was||"")}</td><td>${esc(f.now||"")}</td><td><span class="brmood ${VERD[f.verdict]||""}">${esc(f.verdict||"")}</span></td></tr>`).join("")}</table>`:'<p class="note">첫 노트라 점검할 지난 조언이 아직 없어요. 다음 노트부터 지난번 말이 맞았는지 스스로 채점해요.</p>'}
     ${tk.length?`<p class="advscore">보이토스 성적표 (지금까지): ${tk.map(k=>`${esc(k)} ${tally[k]}`).join(" · ")}</p>`:""}
@@ -2078,7 +2103,7 @@ function dsDetail(c){const m=c.metrics,a=dsAI(c),f=c.fin;const yrs=f.years||[];
       ${(ins.good||[]).length?`<h4 class="dsg up">강점 (숫자로 확인)</h4><ul>${ins.good.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
       ${a&&(a.strengths||[]).length?`<h4 class="dsg up">강점 (사업 내용)</h4><ul>${a.strengths.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
       ${(ins.watch||[]).length||(a&&(a.risks||[]).length)?`<h4 class="dsg down">살펴볼 점</h4><ul>${(ins.watch||[]).concat(a?a.risks||[]:[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
-      ${a&&(a.verify||[]).length?`<h4 class="dsg">더 확인해 볼 것</h4><ul>${a.verify.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+      ${a&&(a.verify||[]).length?`<h4 class="dsg">더 확인해 볼 것 <small class="sm">보이토스가 확인해서 결과를 적어요</small></h4><ul>${a.verify.map(x=>`<li>${esc(x)}${chkBox(chkGet("discover",c.id,x),true)}</li>`).join("")}</ul>`:""}
     </div></div>
     <h3 style="margin-top:10px">최근 실적 <small class="sm">${c.mk==="kr"?"연결 기준":"10-K 기준"}</small></h3>
     <div style="overflow-x:auto"><table class="dt"><thead><tr><th>항목</th>${yrs.map(y=>`<th class="r">${esc(y)}</th>`).join("")}</tr></thead><tbody>
@@ -2310,7 +2335,7 @@ function pAIBox(o){const a=pAI(o);
       ${p.sales?`<p>💰 ${esc(p.sales)}</p>`:""}${p.volume?`<p>📦 ${esc(p.volume)}</p>`:""}${p.profit?`<p>📈 ${esc(p.profit)}</p>`:""}${p.why?`<p class="sm">왜: ${esc(p.why)}</p>`:""}${p.basis?`<small class="sm">근거: ${esc(p.basis)}</small>`:""}</div>`).join("")}</div>`:""}
     ${N.length?`<h4>🆕 새로 더해진 품목·사업</h4><ul class="olist">${N.map(n=>`<li><b>${esc(n.name)}</b>${n.when?` <small class="sm">${esc(n.when)}</small>`:""} — ${esc(n.status||"")}${n.basis?` <small class="sm">(${esc(n.basis)})</small>`:""}</li>`).join("")}</ul>`:""}
     <div class="pgrid">${sec("📦 판매량·가동",a.volume)}${sec("👷 직원",a.people)}${sec("🧪 연구개발",a.rnd)}${sec("🏭 공장·설비",a.plants)}${sec("🤝 고객·판매처",a.customers)}${sec("📑 굵직한 계약·인수",a.deals)}${sec("🎤 IR",a.ir)}</div>
-    ${(a.good||[]).length||(a.watch||[]).length?`<div class="pgrid"><div><h4 class="up">👍 좋아지는 점</h4><ul class="olist">${(a.good||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div><div><h4 class="down">👀 지켜볼 점</h4><ul class="olist">${(a.watch||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>`:""}
+    ${(a.good||[]).length||(a.watch||[]).length?`<div class="pgrid"><div><h4 class="up">👍 좋아지는 점</h4><ul class="olist">${(a.good||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div><div><h4 class="down">👀 지켜볼 점</h4><ul class="olist">${(a.watch||[]).map(x=>`<li>${esc(x)}${chkBox(chkGet("profile",pKey(o),x),true)}</li>`).join("")}</ul></div></div>`:""}
     ${(a.gaps||[]).length?`<p class="note">확인 못 한 것: ${a.gaps.map(esc).join(" · ")}</p>`:""}
     <p class="note">${a.t?ymdhm(a.t)+" 정리 · ":""}아래 보고서·공시의 숫자로만 썼어요.</p></div>`}
 function pEvents(o){const E=o.events||[];if(!E.length)return'<p class="sm">최근 3년 해당 공시가 없어요.</p>';const c={};E.forEach(e=>c[e.k]=(c[e.k]||0)+1);const L=pEv?E.filter(e=>e.k===pEv):E;

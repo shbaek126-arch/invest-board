@@ -267,6 +267,11 @@ def check_analysis():
         prob("ai:advisor", "bad", "분석", "보이토스 비서 노트가 오늘 올라오지 않았어요", f"마지막 노트 {last or '없음'}",
              "예약 작업이 돌았는지 확인해야 해요")
 
+    ck = factbase.load("checks_ai.json") or {}
+    if ck and (hours_since(ck.get("updated")) or 99) > 20:
+        prob("ai:checks", "warn", "분석", "보이토스 확인 보고(확인할 일 점검)가 20시간 넘게 안 바뀌었어요", f"마지막 {kst(ck.get('updated'))}",
+             "매일 아침·오후 예약 작업이 돌았는지 확인해야 해요")
+
     nw = factbase.load("news_why.json") or {}
     if (hours_since(nw.get("written")) or 99) > 30:
         prob("ai:news_why", "warn", "분석", "종목 감시 기사 이유(보이토스 판단)가 하루 넘게 안 바뀌었어요", f"마지막 {kst(nw.get('written'))}", "")
