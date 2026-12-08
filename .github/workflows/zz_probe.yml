@@ -1,0 +1,19 @@
+name: zz probe
+on:
+  push:
+    branches: [claude/project-thread-bt6m5i]
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+          t(){ echo "== $1"; curl -sS -m 60 -A "$UA" -o /tmp/o -w "code=%{http_code} time=%{time_total} size=%{size_download}\n" "$1"; head -c 200 /tmp/o | tr '\n' '|'; echo; tail -c 120 /tmp/o | tr '\n' '|'; echo; }
+          t "https://fred.stlouisfed.org/graph/fredgraph.csv?id=ICSA&cosd=2025-01-01"
+          t "https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2&cosd=2025-01-01"
+          t "https://fred.stlouisfed.org/data/BAMLH0A0HYM2.txt"
+          t "https://fred.stlouisfed.org/series/BAMLH0A0HYM2"
+          t "https://oui.doleta.gov/unemploy/csv/ar539.csv"
+          t "https://api.stlouisfed.org/fred/series/observations?series_id=ICSA&file_type=json"
+          echo "== default UA"; curl -sS -m 40 -o /dev/null -w "code=%{http_code} time=%{time_total}\n" "https://fred.stlouisfed.org/graph/fredgraph.csv?id=ICSA&cosd=2025-01-01"
+          echo "== ipv4"; curl -4 -sS -m 40 -A "$UA" -o /dev/null -w "code=%{http_code} time=%{time_total}\n" "https://fred.stlouisfed.org/graph/fredgraph.csv?id=ICSA&cosd=2025-01-01"
