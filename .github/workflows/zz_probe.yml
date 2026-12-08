@@ -10,16 +10,13 @@ jobs:
         run: |
           set +e
           cat > /tmp/p.py <<'PY'
-          import requests,time
-          H1={"User-Agent":"Mozilla/5.0 (invest-board indicators)","Referer":"https://m.stock.naver.com/"}
-          H2={"User-Agent":"Mozilla/5.0 (invest-board indicators)"}
-          H3={"User-Agent":"curl/8.5.0"}
-          for sid in ["DEXKOUS","ICSA","BAMLH0A0HYM2","CPIAUCSL"]:
-            for nm,h in [("H1",H1),("H2",H2),("H3",H3)]:
-              t=time.time()
-              try:
-                r=requests.get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd=2023-12-01",headers=h,timeout=(6,25)); print(sid,nm,r.status_code,len(r.text),round(time.time()-t,1),r.text[-40:].replace(chr(10),"|"))
-              except Exception as e: print(sid,nm,"ERR",str(e)[:90],round(time.time()-t,1))
+          import requests
+          for cik in ["0001336528","0001649339"]:
+            j=requests.get(f"https://data.sec.gov/submissions/CIK{cik}.json",headers={"User-Agent":"invest-board research bot@example.com"},timeout=30).json()
+            f=j["filings"]["recent"]; print(cik,j.get("name"),"files:",[x.get("name") for x in j["filings"].get("files",[])])
+            rows=[(fm,rd,fd) for fm,rd,fd in zip(f["form"],f["reportDate"],f["filingDate"]) if "13F" in fm][:8]
+            print(rows)
+            print("latest any:",list(zip(f["form"],f["filingDate"]))[:6])
           PY
           sed -i 's/^          //' /tmp/p.py
           python3 /tmp/p.py
