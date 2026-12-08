@@ -616,6 +616,7 @@ th.spkh,td.spkc{width:56px;text-align:center;white-space:nowrap}td.spkc .spk{mar
 .prf .pai{border-left-color:var(--gold)}.prf .pai h3{margin:0 0 4px}.prf .pai h4{margin:10px 0 4px;font-size:13.5px;color:var(--gold)}.prf .pai h4.up{color:var(--up)}.prf .pai h4.down{color:var(--down)}.prf .pai p{margin:3px 0;font-size:13.5px;line-height:1.6}.prf .pone{font-size:15px!important;font-weight:700}
 .prf .pprod{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px}.prf .pprod>div{border:1px solid var(--rule2);border-left:3px solid var(--rule2);padding:7px 10px}.prf .pprod>div.good{border-left-color:var(--teal)}.prf .pprod>div.bad{border-left-color:#ff6f61}
 .prf .pph{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.prf .pph b{flex:1}.prf .pprod p{font-size:13px!important}
+.prf .pchip{display:inline-block;font-size:12.5px;padding:1px 7px;margin:1px 4px 1px 0;border:1px solid var(--rule2);border-radius:9px;white-space:nowrap}.prf .pchip b{color:var(--gold);font-weight:700}
 .prf .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:4px 18px}
 .prf .pevc button{border:1px solid var(--rule2);padding:2px 8px;font-size:12.5px;color:var(--ink)}.prf .pevc button[aria-pressed=true]{border-color:var(--teal);color:var(--teal)}.prf .pev li{margin:3px 0}
 @media(max-width:900px){.own .ogrid{grid-template-columns:1fr}}
@@ -2296,10 +2297,10 @@ function pFin(L,mk,unit){if(!L||!L.length)return'<p class="sm">실적 자료가 
 function pTable(L){const sorters={rev:o=>-((o.sum||{}).rev_g??-999),q:o=>-((o.sum||{}).q_g??-999),opm:o=>-((o.sum||{}).opm??-999),st:o=>-((o.sum||{}).staff_g??-999),rnd:o=>-((o.sum||{}).rnd??-1),ev:o=>-(((o.sum||{}).plant||0)+((o.sum||{}).contract||0))};
   const L2=sorters[pSort]?[...L].sort((a,b)=>sorters[pSort](a)-sorters[pSort](b)):L;
   const th=(k,l,cl)=>`<th class="${cl||""}"><button class="lnk osrt" data-psort="${k}" aria-pressed="${pSort===k}">${l}${pSort===k?" ▾":""}</button></th>`;
-  return `<table class="dt otab"><thead><tr><th>종목</th><th class="r hide-s">최근 연 매출</th>${th("rev","1년 매출","r")}${th("q","분기 매출","r hide-s")}${th("opm","이익률","r hide-s")}${th("st","직원")}${th("rnd","연구개발 비중","hide-s")}${th("ev","공장·계약 1년","hide-s")}<th>보이토스</th></tr></thead><tbody>${L2.map(o=>{const s=o.sum||{},a=pAI(o);
+  return `<table class="dt otab"><thead><tr><th>종목</th><th class="r hide-s">최근 연 매출</th>${th("rev","1년 매출","r")}${th("q","분기 매출","r hide-s")}${th("opm","이익률","r hide-s")}${th("st","직원")}${th("rnd","연구개발 비중","hide-s")}${th("ev","최근 1년 공시","hide-s")}<th>보이토스</th></tr></thead><tbody>${L2.map(o=>{const s=o.sum||{},a=pAI(o);
     return `<tr class="orow${pKey(o)===pSel?" on":""}" data-psel="${esc(pKey(o))}"><td class="nm"><b>${esc(o.name)}</b><small>${esc(o.code)}${o.mk==="us"?" · 미국":""}</small></td><td class="r mono hide-s">${pMoney(s.rev,o.mk)}</td><td class="r">${pG(s.rev_g)}</td><td class="r hide-s" title="${esc(s.q_per||"")} 분기, 1년 전 같은 분기 대비">${pG(s.q_g)}</td><td class="r mono hide-s">${s.opm==null?"-":s.opm+"%"}</td>
       <td>${s.staff?`<span class="mono">${s.staff.toLocaleString()}명</span> ${pTag2(s.staff_tr)}`:'<span class="sm">-</span>'}</td><td class="hide-s">${s.rnd!=null?`<span class="mono">${s.rnd}%</span> ${pTag2(s.rnd_tr)}`:'<span class="sm">-</span>'}</td>
-      <td class="hide-s"><small>${s.plant?`🏭${s.plant} `:""}${s.contract?`📦${s.contract} `:""}${s.ir?`🎤${s.ir}`:""}${!s.plant&&!s.contract&&!s.ir?"-":""}</small></td><td>${a?'<span class="gt good">정리됨</span>':'<small class="sm">정리 전</small>'}</td></tr>`}).join("")}</tbody></table>`}
+      <td class="hide-s">${[["공장·설비",s.plant],["공급 계약",s.contract],["IR",s.ir]].filter(x=>x[1]).map(([l,v])=>`<span class="pchip">${l} <b>${v}건</b></span>`).join("")||'<span class="sm">-</span>'}</td><td>${a?'<span class="gt good">정리됨</span>':'<small class="sm">정리 전</small>'}</td></tr>`}).join("")}</tbody></table>`}
 const pKey=o=>o.mk+":"+o.code;
 function pAIBox(o){const a=pAI(o);
   if(!a)return `<div class="wide sigbox onote"><b>🧑‍💼 보이토스 정리</b><p class="note">아직 정리 전이에요. 매일 감시 종목부터 몇 곳씩 보고서를 읽고 '품목별로 잘 팔리는지, 새 품목, 직원·연구개발·공장 흐름'을 정리해요(지금 ${((PRF||{}).items||[]).filter(pAI).length}/${((PRF||{}).items||[]).length}곳). 아래는 공시에서 바로 뽑은 숫자와 표예요.</p></div>`;
@@ -2357,7 +2358,7 @@ function renderPrf(){const box=$("prf");if(!box||box.hidden)return;
     <small>${PRF.updated?ymdhm(PRF.updated)+" 업데이트":""}${PRF.pending?` · 아직 못 읽은 종목 ${PRF.pending}개(1시간마다 이어서 읽어요)`:""} · 보이토스 정리 ${nAI}/${all.length}곳</small></div>`;
   const o=all.find(x=>pKey(x)===pSel);
   box.innerHTML=`<div class="wide">${sel}</div>
-    <div class="wide sigbox"><h3>🏢 회사 프로필 한눈에</h3><p class="note">최근 연 매출과 1년 변화, 최근 분기 매출(1년 전 같은 분기 대비), 직원 수 흐름, 연구개발 비중, 최근 1년 공장·설비(🏭)·공급 계약(📦)·IR(🎤) 공시 수예요. 제목을 누르면 그 순서로 정렬, 종목을 누르면 아래에 자세히 보여요.</p>
+    <div class="wide sigbox"><h3>🏢 회사 프로필 한눈에</h3><p class="note">최근 연 매출과 1년 변화, 최근 분기 매출(1년 전 같은 분기 대비), 직원 수 흐름, 연구개발 비중, 최근 1년 동안 나온 공장·설비, 공급 계약, IR(기업설명회) 공시 건수예요. 제목을 누르면 그 순서로 정렬, 종목을 누르면 아래에 자세히 보여요.</p>
       <div class="otw">${pTable(L)}</div></div>
     <div class="wide odet" id="pdet">${o?(o.mk==="us"?pDetailUs(o):pDetailKr(o)):""}</div>
     <details class="wide sigbox"><summary><b>📦 기초 자료</b> <small class="sm">어디서 무엇을 모으나</small></summary><ul class="olist">${(PRF.src||[]).map(s=>`<li>${esc(s)}</li>`).join("")}</ul>
