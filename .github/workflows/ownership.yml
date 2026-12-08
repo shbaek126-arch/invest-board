@@ -1,0 +1,40 @@
+name: 지분 구조 (대주주·5% 주주·임원 매매·외국인·국민연금)
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "이 종목만 (쉼표로, 예: 196170,PLUG). 비우면 전체"
+        required: false
+        default: ""
+  push:
+    branches: [main]
+    paths: ["collector/ownership.py"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ownership
+  cancel-in-progress: false
+
+jobs:
+  ownership:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: 받고 저장
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          git config user.name "news-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python collector/datasync.py pull
+          if [ -n "$ONLY" ]; then python -u collector/ownership.py --only "$ONLY"; else python -u collector/ownership.py; fi
+          python collector/datasync.py push "지분 구조 업데이트" docs/ownership.json data/ownership_cache.json
