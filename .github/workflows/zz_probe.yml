@@ -9,18 +9,17 @@ jobs:
       - shell: bash
         run: |
           set +e
-          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
-          t(){ echo "== $1"; curl --http1.1 -sS -m 60 -A "$UA" -o /tmp/o -w "code=%{http_code} time=%{time_total} size=%{size_download}\n" "$1"; head -c 200 /tmp/o | tr '\n' '|'; echo; tail -c 120 /tmp/o | tr '\n' '|'; echo; }
-          t "https://fred.stlouisfed.org/graph/fredgraph.csv?id=ICSA&cosd=2025-01-01"
-          t "https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2&cosd=2025-01-01"
-          t "https://fred.stlouisfed.org/data/BAMLH0A0HYM2.txt"
-          t "https://fred.stlouisfed.org/series/BAMLH0A0HYM2"
-          t "https://www.coindesk.com/arc/outboundfeeds/rss/"
-          t "https://www.coindesk.com/arc/outboundfeeds/rss/?outputType=xml"
-          t "https://oui.doleta.gov/unemploy/csv/ar539.csv"
-          t "https://api.stlouisfed.org/fred/series/observations?series_id=ICSA&file_type=json"
-          echo "== default UA"; curl -sS -m 40 -o /dev/null -w "code=%{http_code} time=%{time_total}\n" "https://fred.stlouisfed.org/graph/fredgraph.csv?id=ICSA&cosd=2025-01-01"
-          echo "== ipv4"; curl -4 -sS -m 40 -A "$UA" -o /dev/null -w "code=%{http_code} time=%{time_total}\n" "https://fred.stlouisfed.org/graph/fredgraph.csv?id=ICSA&cosd=2025-01-01"
-          echo "== py requests"
-          printf '%s\n' 'import requests,time' 'for ua in ["Mozilla/5.0 (invest-board indicators)","Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36","curl/8.5.0"]:' '  t=time.time()' '  try:' '    r=requests.get("https://fred.stlouisfed.org/graph/fredgraph.csv?id=ICSA&cosd=2025-01-01",headers={"User-Agent":ua},timeout=(6,40)); print(ua[:30],r.status_code,len(r.text),round(time.time()-t,1))' '  except Exception as e: print(ua[:30],"ERR",str(e)[:120],round(time.time()-t,1))' > /tmp/p.py
+          cat > /tmp/p.py <<'PY'
+          import requests,time
+          H1={"User-Agent":"Mozilla/5.0 (invest-board indicators)","Referer":"https://m.stock.naver.com/"}
+          H2={"User-Agent":"Mozilla/5.0 (invest-board indicators)"}
+          H3={"User-Agent":"curl/8.5.0"}
+          for sid in ["DEXKOUS","ICSA","BAMLH0A0HYM2","CPIAUCSL"]:
+            for nm,h in [("H1",H1),("H2",H2),("H3",H3)]:
+              t=time.time()
+              try:
+                r=requests.get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd=2023-12-01",headers=h,timeout=(6,25)); print(sid,nm,r.status_code,len(r.text),round(time.time()-t,1),r.text[-40:].replace(chr(10),"|"))
+              except Exception as e: print(sid,nm,"ERR",str(e)[:90],round(time.time()-t,1))
+          PY
+          sed -i 's/^          //' /tmp/p.py
           python3 /tmp/p.py
