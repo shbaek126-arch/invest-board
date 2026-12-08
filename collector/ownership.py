@@ -682,6 +682,11 @@ def dec_row(kind, r):
     use = [[lb, round(num(r.get(k)) / 1e8, 1)] for k, lb in FDPP.items() if (num(r.get(k)) or 0) > 0]
     if use:
         o["use"] = use
+    if kind == "both":  # 유무상증자: 유상 몫(piic_*)을 기본 칸으로, 무상 1주당 배정(fric_*)은 per 로
+        r = dict(r, **{k[5:]: v for k, v in r.items() if k.startswith("piic_")}, nstk_ascnt_ps_ostk=r.get("fric_nstk_ascnt_ps_ostk"))
+        use = [[lb, round(num(r.get(k)) / 1e8, 1)] for k, lb in FDPP.items() if (num(r.get(k)) or 0) > 0]
+        if use:
+            o["use"] = use
     if kind in ("rights", "bonus", "both"):
         o["n"] = (_n(r, "nstk_ostk_cnt") or 0) + (_n(r, "nstk_estk_cnt") or 0) or None
         o["base"] = _n(r, "bfic_tisstk_ostk")
@@ -808,7 +813,7 @@ def dec_insight(x, px_now, issued):
         why.append(f"발행·전환 가격 {x['px']:,.0f}원, 지금 주가 {px_now:,.0f}원({gap:+.0f}%): {tag}")
         if gap > 0 and k in ("cb", "bw", "eb"):
             pts.append(["-", "지금 주가가 바꾸는 가격보다 높아서 언제든 주식으로 바꿔 팔 수 있는 물량이에요."])
-    impact = {"rights": "하락 압력", "both": "엇갈림", "bonus": "단기 관심↑", "cb": "하락 압력", "bw": "하락 압력", "eb": "물량 부담",
+    impact = {"rights": "하락 압력", "both": "상황 따라", "bonus": "단기 관심↑", "cb": "하락 압력", "bw": "하락 압력", "eb": "물량 부담",
               "tbuy": "주가 받침", "tbuy_tr": "주가 받침", "tsell": "물량 부담", "cut": "큰 악재"}[k]
     if k in ("rights", "cb", "bw") and lv == 1:
         impact = "영향 작음"
