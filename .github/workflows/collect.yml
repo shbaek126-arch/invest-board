@@ -37,8 +37,9 @@ jobs:
           python collector/themes.py || echo "테마 수집 실패 (뉴스는 계속)"
           python collector/institutions.py || echo "기관 동향 수집 실패 (뉴스는 계속)"
           python collector/insights.py || echo "인사이트 집계 실패 (뉴스는 계속)"
+          python collector/fredcache.py || true   # 미국 지표(FRED) 틈틈이 받아 두기 — 막힌 서버면 바로 그만둠
           # 자료는 기록이 쌓이지 않는 data 브랜치에 (main 에 쌓으면 저장소가 하루 수십 MB 씩 커짐)
-          python collector/datasync.py push "뉴스 업데이트" docs/news.json docs/market docs/flows.json docs/themes.json docs/institutions.json docs/insights.json docs/insight_history.json docs/sector_history.json
+          python collector/datasync.py push "뉴스 업데이트" docs/news.json docs/market docs/flows.json docs/themes.json docs/institutions.json docs/insights.json docs/insight_history.json docs/sector_history.json data/fred_cache.json
       - name: 기관 보유종목(13F)이 하루 지났으면 따로 갱신
         env:
           GH_TOKEN: ${{ github.token }}

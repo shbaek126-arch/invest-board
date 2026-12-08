@@ -71,11 +71,26 @@ def fnum(x):
 FRED_DOWN = []
 
 
+def fred_cached(sid, days=10):
+    """뉴스 수집 작업이 틈틈이 받아 둔 FRED 값(data/fred_cache.json, collector/fredcache.py). 10일 넘으면 안 씀."""
+    try:
+        c = json.loads((ROOT / "data" / "fred_cache.json").read_text(encoding="utf-8")).get(sid) or {}
+        if datetime.fromisoformat(c["t"]) > datetime.now(timezone.utc) - timedelta(days=days) and c.get("rows"):
+            log(f"  {sid}: FRED 대신 받아 둔 값 ({c['t'][:16]} 받음)")
+            return [tuple(x) for x in c["rows"]]
+    except Exception:
+        pass
+    return None
+
+
 def fred(sid, years=3):
     """FRED 는 GitHub 서버(실행마다 IP 가 다름)에서 가끔 응답이 안 와요. 시리즈마다 짧게 세 번까지 시도하고,
     서로 다른 시리즈가 두 번 연달아 안 되면 이번 실행에선 FRED 를 건너뛰고 쌓아 둔 값을 써요.
     (예전에는 첫 실패 한 번에 전부 건너뛰어서 실업수당 청구·하이일드 스프레드가 한 번도 안 채워졌어요.)"""
     if len(FRED_DOWN) >= 2:
+        cached = fred_cached(sid)
+        if cached:
+            return cached
         raise RuntimeError("FRED 응답 없음 (이번 실행은 건너뜀)")
     start = (date.today() - timedelta(days=365 * years)).isoformat()
     last = None
@@ -90,6 +105,9 @@ def fred(sid, years=3):
             time.sleep(2 + 3 * i)
     else:
         FRED_DOWN.append(sid)
+        cached = fred_cached(sid)
+        if cached:
+            return cached
         raise last
     FRED_DOWN.clear()
     rows = list(csv.reader(io.StringIO(r.text)))
