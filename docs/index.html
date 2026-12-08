@@ -2997,7 +2997,7 @@ document.addEventListener("click",e=>{
   const mvb=e.target.closest("[data-mv]");if(mvb){e.stopPropagation();moveWatch(mvb.dataset.key,+mvb.dataset.mv);return}
   const st=e.target.closest("[data-star]");if(st){removed=null;e.stopPropagation();const k=st.dataset.star;watch=watch.includes(k)?watch.filter(x=>x!==k):[...watch,k];saveWatch();if(!k.startsWith("coin")&&!k.startsWith("cg"))tickRelay().then(renderMkt);return}
   if(e.target.closest("a"))return;
-  const sg=e.target.closest("[data-seg]");if(sg){seg=sg.dataset.seg;store.set("seg",seg);if(isW(seg)){cat="watch";store.set("cat",cat);renderNews()}limit=100;$("fq").value="";renderSegs();renderMkt();$("mkscroll").scrollTop=0;tickRelay().then(renderMkt);return}
+  const sg=e.target.closest("[data-seg]");if(sg){seg=sg.dataset.seg;store.set("seg",seg);if(isW(seg)&&((CATS.find(c=>c[0]===cat)||[])[2]!=="분석")){cat="watch";store.set("cat",cat);renderNews()}limit=100;$("fq").value="";renderSegs();renderMkt();$("mkscroll").scrollTop=0;tickRelay().then(renderMkt);return}
   if(e.target.closest("[data-more]")){limit+=200;renderMkt();tickRelay().then(renderMkt);return}
   const ik=e.target.closest("[data-ik]");if(ik){pick=ik.dataset.ik;cat=NEWSCAT_REV[ik.closest(".card").className.match(/k-(\w+)/)[1]]||"all";store.set("cat",cat);renderMkt();renderNews();$("newsgrid").scrollTop=0;return}
   const pb=e.target.closest("[data-per]");if(pb){const [t,k]=pb.dataset.per.split(":");per[t]=k;store.set("per",per);brPer=null;setTimeout(renderBrief);if(t==="theme")renderThemes();else if(t==="xrp")renderXrp();else renderNews();return}
