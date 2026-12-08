@@ -28,7 +28,8 @@ AP 비즈니스|https://news.google.com/rss/search?q=site:apnews.com+(stocks+OR+
 블록미디어|https://www.blockmedia.co.kr/feed|가상자산
 #(수집 실패로 꺼둠) 디센터|https://www.decenter.kr/rss|가상자산
 #(수집 실패로 꺼둠) 코인데스크 코리아|https://www.coindeskkorea.com/rss/allArticle.xml|가상자산
-CoinDesk|https://www.coindesk.com/arc/outboundfeeds/rss/|가상자산
+# CoinDesk 자체 RSS 는 2026-12-07부터 GitHub 서버를 봇 확인 화면(429)으로 막아서 구글 뉴스 경유로 받아요
+CoinDesk|https://news.google.com/rss/search?q=site:coindesk.com+(bitcoin+OR+crypto+OR+XRP+OR+ether+OR+ETF)+when:1d&hl=en-US&gl=US&ceid=US:en|가상자산
 The Block|https://www.theblock.co/rss.xml|가상자산
 Decrypt|https://decrypt.co/feed|가상자산
 #토큰포스트(접속 차단됨)|https://www.tokenpost.kr/rss|가상자산
