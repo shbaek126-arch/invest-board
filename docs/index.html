@@ -224,6 +224,12 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .sigbox{border:1px solid var(--rule2);border-left:3px solid var(--gold,#d9b25a);padding:10px 12px;margin:6px 0}
 .hot button small{display:block;font-size:12px;color:var(--mute)}
 .lchart{position:relative}.lchart svg{width:100%;height:150px;display:block;border-bottom:1px solid var(--rule)}.lyax{position:absolute;left:0;top:0;height:150px;width:0;pointer-events:none;z-index:1}.lyax em{position:absolute;left:0;font-style:normal;font-size:12px;line-height:1;color:var(--mute);background:color-mix(in srgb,var(--sheet) 80%,transparent);padding:1px 3px;border-radius:3px;white-space:nowrap;font-variant-numeric:tabular-nums}.lyax em.t{transform:translateY(0)}.lyax em.b{transform:translateY(-100%)}.lyax em.z{transform:translateY(-50%)}.lax{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.wtc .wplot{position:relative}.wtc svg{height:190px}.wtc .wy em{transform:translateY(-50%);left:2px}
+.wtc .wnow{position:absolute;right:0;transform:translateY(-50%);font-size:12px;font-weight:700;color:var(--sheet);background:var(--ink);padding:1px 6px;border-radius:3px;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
+.wtc .wext em{position:absolute;font-style:normal;font-size:11.5px;color:var(--ink);white-space:nowrap;pointer-events:none;transform:translate(-50%,calc(-100% - 6px));font-variant-numeric:tabular-nums;background:color-mix(in srgb,var(--sheet) 75%,transparent);padding:0 3px;border-radius:3px}.wtc .wext em.b{transform:translate(-50%,6px)}.wtc .wext em.r{transform:translate(calc(-100% + 8px),calc(-100% - 6px))}.wtc .wext em.b.r{transform:translate(calc(-100% + 8px),6px)}.wtc .wext em.l{transform:translate(-8px,calc(-100% - 6px))}.wtc .wext em.b.l{transform:translate(-8px,6px)}.wtc .wext em small{color:var(--mute)}
+.wtc .wcur{position:absolute;inset:0;pointer-events:none}.wtc .wcur i{position:absolute;top:0;bottom:0;border-left:1px solid var(--mute)}.wtc .wcur div{position:absolute;top:4px;display:flex;flex-direction:column;gap:1px;font-size:12px;background:var(--sheet);border:1px solid var(--rule2);border-radius:4px;padding:5px 8px;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mute)}.wtc .wcur div b{color:var(--ink)}.wtc .wcur div .p{color:var(--ink);font-weight:700;font-size:13px}
+.wtc .wmo{position:relative;height:18px;font-size:12px;color:var(--mute);margin-top:2px}.wtc .wmo span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.wtc .whint{flex-basis:100%;color:var(--mute);font-size:11.5px}
 .lleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;margin-top:4px}.lleg b{display:inline-block;width:10px;height:3px;margin-right:5px;vertical-align:3px}
 .xsig{list-style:none;margin:0;padding:0}.xsig li{padding:4px 0;border-bottom:1px solid var(--rule);font-size:13px}.xsig li small{display:block;color:var(--mute);font-size:12px;margin-left:56px}.xsig li b{display:inline-block;width:52px}
 .xrpv tr.xr{cursor:pointer}.xrpv tr.xr.on td{background:color-mix(in srgb,var(--teal) 18%,transparent)}.xart li div{margin-top:2px}.lnk{border:1px solid var(--rule2);background:transparent;color:var(--ink);font-size:12px;padding:2px 8px;cursor:pointer;margin-left:6px}
@@ -1918,16 +1924,44 @@ const wpc=v=>v==null?"-":(v>0?"+":"")+v.toFixed(1)+"%";
 const wday=d=>d?d.slice(5).replace("-","/"):"";
 const tAgo=t=>{const m=(Date.now()-new Date(t))/6e4;return m<60?Math.max(1,Math.round(m))+"분 전":m<1440?Math.round(m/60)+"시간 전":Math.round(m/1440)+"일 전"};
 function wtBadge(tr){if(!tr||!tr.label)return"";return `<span class="tbadge" style="--tc:${TCOL[tr.label]||"var(--mute)"}">${tr.label.includes("상승")?"▲ ":tr.label.includes("하락")?"▼ ":"◆ "}${esc(tr.label)}</span>`}
-function wtChart(it){const C=(it.chart||[]).slice(-180);if(C.length<10)return"";const W=640,H=170;const v=C.map(r=>r[1]);
+const WTCH={};
+function wtChart(it){const C=(it.chart||[]).slice(-180);if(C.length<10)return"";const W=640,H=190;const v=C.map(r=>r[1]);
   const all=(it.chart||[]).map(r=>r[1]);const off=all.length-C.length;const MA=n=>C.map((_,i)=>{const j=off+i;if(j+1<n)return null;let s=0;for(let k=j+1-n;k<=j;k++)s+=all[k];return s/n});
   const L=[[v,"var(--ink)",1.6,"가격"],[MA(20),"var(--gold,#d9b25a)",1.2,"20일선"],[MA(60),"#7aa7ff",1.2,"60일선"],[MA(120),"#b9a3ef",1.2,"120일선"]];
-  const vals=L.flatMap(x=>x[0]).filter(x=>x!=null);const lo=Math.min(...vals),hi=Math.max(...vals),y=x=>H-6-(x-lo)/((hi-lo)||1)*(H-12),X=i=>i/(C.length-1)*W;
+  const vals=L.flatMap(x=>x[0]).filter(x=>x!=null);const lo=Math.min(...vals),hi=Math.max(...vals),y=x=>H-22-(x-lo)/((hi-lo)||1)*(H-44),X=i=>i/(C.length-1)*W;
+  const pct=(a,b)=>(a/b*100).toFixed(2)+"%";
   const path=a=>{let d="",m=false;a.forEach((x,i)=>{if(x==null){m=false;return}d+=(m?"L":"M")+X(i).toFixed(1)+","+y(x).toFixed(1);m=true});return d};
   const idx=Object.fromEntries(C.map((r,i)=>[r[0],i]));
   const dots=(it.moves||[]).filter(m=>idx[m.d]!=null).map(m=>`<circle cx="${X(idx[m.d]).toFixed(1)}" cy="${y(m.px).toFixed(1)}" r="4.5" fill="${m.r>0?"var(--up)":"var(--down)"}" stroke="var(--sheet)" stroke-width="1.5"><title>${m.d} ${wpc(m.r)}</title></circle>`).join("");
-  return `<div class="lchart"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:${H}px">${L.map(([a,c,w])=>`<path d="${path(a)}" fill="none" stroke="${c}" stroke-width="${w}" vector-effect="non-scaling-stroke"/>`).join("")}${dots}</svg>
-    <div class="lax"><span>${fd(C[0][0].replace(/-/g,""))}</span><span>${fd(C[C.length-1][0].replace(/-/g,""))}</span></div>
-    <div class="lleg">${L.map(([,c,,n])=>`<span><b style="background:${c}"></b>${n}</span>`).join("")}<span><b style="background:var(--up);height:8px;width:8px;border-radius:50%"></b>급등</span><span><b style="background:var(--down);height:8px;width:8px;border-radius:50%"></b>급락</span></div></div>`}
+  // 가격 눈금: 보기 좋은 간격(1·2·2.5·5 × 10ⁿ)으로 4~5줄
+  const rg=(hi-lo)||Math.abs(hi)||1,raw=rg/4,p10=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].map(k=>k*p10).find(s=>s>=raw);
+  const tk=[];for(let t=Math.ceil(lo/st)*st;t<=hi+1e-9;t+=st)tk.push(+t.toPrecision(12));
+  const yl=t=>it.type==="kr"?Math.round(t).toLocaleString():wpx(it,t);
+  const grid=tk.map(t=>`<line x1="0" x2="${W}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}" stroke="var(--rule)" stroke-width="1" vector-effect="non-scaling-stroke"/>`).join("");
+  const yax=tk.filter(t=>Math.abs(y(t)-y(v[v.length-1]))>12).map(t=>`<em style="top:${pct(y(t),H)}">${yl(t)}</em>`).join("");
+  // 달 눈금: 달이 바뀌는 첫 거래일
+  const mo=[];C.forEach((r,i)=>{if(i&&r[0].slice(0,7)!==C[i-1][0].slice(0,7))mo.push(i)});
+  const vgrid=mo.map(i=>`<line x1="${X(i).toFixed(1)}" x2="${X(i).toFixed(1)}" y1="0" y2="${H}" stroke="var(--rule)" stroke-dasharray="2 4" vector-effect="non-scaling-stroke"/>`).join("");
+  const mlab=mo.filter(i=>X(i)>W*.03&&X(i)<W*.97).map((i,n)=>{const [yy,mm]=C[i][0].split("-");return `<span style="left:${pct(X(i),W)}">${+mm===1||!n?`${yy.slice(2)}년 ${+mm}월`:`${+mm}월`}</span>`}).join("");
+  // 지금 가격 선 + 이름표, 기간 최고·최저 표시
+  const last=v[v.length-1],ly=y(last);
+  const now=`<line x1="0" x2="${W}" y1="${ly.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="var(--ink)" stroke-opacity=".55" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>`;
+  const iH=v.indexOf(Math.max(...v)),iL=v.indexOf(Math.min(...v));
+  const ext=[[iH,"최고","t"],[iL,"최저","b"]].map(([i,n,k])=>`<em class="${k}${X(i)>W*.8?" r":X(i)<W*.2?" l":""}" style="left:${pct(X(i),W)};top:${pct(y(v[i]),H)}">${n} ${wpx(it,v[i])}<small> ${wday(C[i][0])}</small></em>`).join("");
+  const key=it.id||it.name;WTCH[key]={d:C.map(r=>r[0]),v,t:it.type,ma:[MA(20),MA(60),MA(120)],it};
+  return `<div class="lchart wtc" data-wk="${esc(key)}"><div class="wplot"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:${H}px">${grid}${vgrid}${now}${L.map(([a,c,w])=>`<path d="${path(a)}" fill="none" stroke="${c}" stroke-width="${w}" vector-effect="non-scaling-stroke"/>`).join("")}${dots}</svg>
+    <div class="lyax wy">${yax}</div><div class="wnow" style="top:${pct(ly,H)}">지금 ${wpx(it,last)}</div><div class="wext">${ext}</div><div class="wcur" hidden><i></i><div></div></div></div>
+    <div class="wmo">${mlab}</div>
+    <div class="lleg">${L.map(([,c,,n])=>`<span><b style="background:${c}"></b>${n}</span>`).join("")}<span><b style="background:var(--up);height:8px;width:8px;border-radius:50%"></b>급등</span><span><b style="background:var(--down);height:8px;width:8px;border-radius:50%"></b>급락</span><span><b style="background:none;border-top:1px dashed var(--ink);height:0"></b>지금 가격</span><small class="whint">기간 ${fd(C[0][0].replace(/-/g,""))} ~ ${fd(C[C.length-1][0].replace(/-/g,""))} · 차트 위에 마우스를 올리거나 손가락을 대면 그날 날짜·가격이 보여요.</small></div></div>`}
+function wtHover(e){const el=e.target.closest&&e.target.closest(".wtc .wplot");if(!el)return;const S=WTCH[el.parentNode.dataset.wk];if(!S)return;const r=el.getBoundingClientRect();
+  const fx=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),i=Math.round(fx*(S.v.length-1)),cur=el.querySelector(".wcur");cur.hidden=false;
+  const x=i/(S.v.length-1)*100;cur.querySelector("i").style.left=x+"%";const box=cur.querySelector("div");
+  const ma=S.ma.map((a,k)=>a[i]!=null?`<span>${[20,60,120][k]}일선 ${wpx(S.it,a[i])}</span>`:"").join("");
+  const ch=(S.v[S.v.length-1]/S.v[i]-1)*100;
+  box.innerHTML=`<b>${S.d[i].replace(/-/g,".")}</b><span class="p">${wpx(S.it,S.v[i])}</span>${ma}${i<S.v.length-1?`<span>이날 → 지금 ${wpc(ch)}</span>`:""}`;
+  box.style.left=x>60?"auto":`calc(${x}% + 10px)`;box.style.right=x>60?`calc(${100-x}% + 10px)`:"auto"}
+function wtHoverOut(e){const el=e.target.closest&&e.target.closest(".wtc .wplot");if(el&&!el.contains(e.relatedTarget)){const c=el.querySelector(".wcur");if(c)c.hidden=true}}
+document.addEventListener("pointermove",wtHover);document.addEventListener("pointerdown",wtHover);document.addEventListener("pointerout",wtHoverOut);
 function wtState(it){const t=it.trend||{};if(!t.label)return"";const ma=t.ma||{};const last=it.last;
   const rel=n=>ma[n]?`${last>ma[n]?"위":"아래"} (${wpc((last/ma[n]-1)*100)})`:"-";
   const say=[];say.push(`지금은 <b style="color:${TCOL[t.label]||"inherit"}">${esc(t.label)}</b>예요.`);
