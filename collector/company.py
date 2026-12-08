@@ -184,6 +184,17 @@ def parse_rnd(tb):
     return None
 
 
+def tenure_of(s):
+    """'8.6' '8년 7개월' '7개월' '2.5년' -> 년"""
+    s = str(s or "").split("(")[0]
+    y = re.search(r"([\d.]+)\s*년", s)
+    m = re.search(r"([\d.]+)\s*개월", s)
+    if y or m:
+        return round((float(y.group(1)) if y else 0) + (float(m.group(1)) / 12 if m else 0), 1)
+    v = num(s.strip())
+    return v if v is not None and v < 60 else None
+
+
 def parse_staff(bl):
     """직원 현황 표 -> {"n": 직원 합계, "tenure": 평균 근속(년), "pay": 1인 평균 급여 글자, "unit"}"""
     unit = ""
@@ -223,7 +234,7 @@ def parse_staff(bl):
             src = body[-1]
         out = {"n": int(n), "unit": unit_of(flat) or unit}
         if ten is not None and ten < len(src):
-            out["tenure"] = num(re.sub(r"[년개월\s]", "", src[ten]).split("(")[0]) if re.search(r"\d", src[ten]) else None
+            out["tenure"] = tenure_of(src[ten])
         if pay is not None and pay < len(src):
             out["pay"] = src[pay]
         return out
