@@ -649,6 +649,13 @@ th.spkh,td.spkc{width:56px;text-align:center;white-space:nowrap}td.spkc .spk{mar
 .mk td.nm small{white-space:normal;overflow:visible;text-overflow:clip;display:block;word-break:keep-all}
 .mk td.px,.mk td.r{white-space:nowrap}
 @container (max-width:440px){.mk td.vol,.mk th.vol{display:none}.mk td,.mk th{padding-left:5px;padding-right:5px}.chg{min-width:58px;padding:2px 4px}}
+/* 지금 보는 종목 띠: 분석 탭에서 종목 자세히 보기를 아래로 내려도 이름이 위에 남아요 (2026-12-09 사용자 요청) */
+.nowbar{position:sticky;top:0;height:0;z-index:6}.nowbar[hidden]{display:none}
+.nowbar>div{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:6px 14px;background:var(--sheet);border-bottom:2px solid var(--gold);box-shadow:0 4px 10px #0006;font-size:14px;white-space:nowrap;overflow:hidden}
+.nowbar small{color:var(--mute);font-size:11.5px}.nowbar b{color:var(--gold);font-size:15px;overflow:hidden;text-overflow:ellipsis;min-width:0}.nowbar #nwx{font-size:13px;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.nowbar button{margin-left:auto;flex:none;background:transparent;border:1px solid var(--rule2);color:var(--ink);font-size:12px;padding:3px 9px;border-radius:4px;cursor:pointer}
+@media(max-width:1100px){.nowbar{top:var(--mastH,0px)}}
+@media(max-width:760px){.nowbar>div{padding:6px 10px;gap:8px}.nowbar small{display:none}.nowbar button{font-size:11.5px;padding:3px 7px}}
 </style>
 </head>
 <body>
@@ -673,7 +680,7 @@ th.spkh,td.spkc{width:56px;text-align:center;white-space:nowrap}td.spkc .spk{mar
   <section class="sheet news">
     <header><h2 class="nwh">뉴스 · 분석</h2><div class="filters" id="filters"></div><small id="cnt"></small><span class="brf" id="brf" hidden><button id="brfgo" type="button">🔊 브리핑 듣기</button><button class="brtxt" data-brtxt type="button">📄 브리핑 내용</button><button id="brfrate" type="button" title="읽는 속도" aria-label="읽는 속도 바꾸기">속도 1.0배</button></span></header>
     <div class="tpbox" id="tpbox" hidden></div>
-    <div class="scroll" id="newsgrid"><p class="cyc" id="cyc"></p><div class="nfil" id="nfil" hidden></div><table>
+    <div class="scroll" id="newsgrid"><div class="nowbar" id="nowbar" hidden><div><small>지금 보는 종목</small><b id="nwnm"></b><span class="mono" id="nwx"></span><button id="nwup" type="button" title="이 종목 맨 위로 올라가기">↑ 종목 맨 위로</button></div></div><p class="cyc" id="cyc"></p><div class="nfil" id="nfil" hidden></div><table>
       <thead><tr><th>기사 시각<small>한국 시간</small></th><th>분류</th><th>헤드라인 · 요약</th><th class="s">출처</th></tr></thead>
       <tbody id="news"></tbody>
     </table><div class="brcard" id="brief" hidden></div><div class="ins" id="ins" hidden></div><div class="ind" id="ind" hidden></div><div class="mny" id="mny" hidden></div><div class="mny thm" id="thm" hidden></div><div class="mny xrpv" id="xrpv" hidden></div><div class="mny trk" id="trk" hidden></div><div class="mny trd" id="trd" hidden></div><div class="mny gau" id="gau" hidden></div><div class="mny cry" id="cry" hidden></div><div class="mny own" id="own" hidden></div><div class="mny own prf" id="prf" hidden></div><div class="mny trd dsc" id="dsc" hidden></div><div class="mny trd dsc rvw" id="rvw" hidden></div><div class="adv" id="adv" hidden></div></div>
@@ -3117,7 +3124,29 @@ tick();sess();setInterval(tick,1000);setInterval(sess,20000);
   setInterval(()=>{if(!document.hidden)loadNews()},180000);setInterval(()=>{if(!ANA.includes(cat))loadNB()},600000);setInterval(()=>{if(!document.hidden)loadInsights()},120000);setInterval(()=>{if(cat==="advisor")loadAdv()},600000);setInterval(()=>{if(cat==="track"||cat==="xrp")loadWatch()},600000);setInterval(()=>{if(cat==="money")loadMoney()},300000);setInterval(()=>{if(cat==="theme")loadThemes()},300000);setInterval(()=>{if(cat==="xrp")loadXrp()},600000);setInterval(()=>{if(cat==="crypto"&&!document.hidden)loadCrypto()},180000);
   setInterval(()=>{if(!RELAY)loadSnapshots().then(renderMkt)},120000);
 })();
+/* ---------- 지금 보는 종목 띠 (2026-12-09 사용자 요청) ----------
+   종목 감시·지분구조·회사 프로필·종목 발굴·투자검토·XRP에서 종목 자세히 보기를 아래로 내리면
+   종목 이름(머리)이 화면 위로 사라져요. 그때 위에 이름 띠를 붙여서 어느 종목을 보고 있는지 알려 줘요. */
+;(()=>{const bar=$("nowbar"),grid=$("newsgrid"),mast=document.querySelector(".mast");if(!bar||!grid)return;
+  const D=[[".wdet",".wdh",".wtpane"],[".odet",".ohd",null],[".dsdet",":scope>h3",null]];
+  const txt=el=>{if(!el)return"";const c=el.cloneNode(true);c.querySelectorAll("button,a,.tbadge").forEach(x=>x.remove());return c.textContent.replace(/\s+/g," ").trim()};
+  let head=null,raf=0;
+  function upd(){raf=0;if(mast)document.documentElement.style.setProperty("--mastH",(getComputedStyle(mast).position==="sticky"?mast.offsetHeight:0)+"px");
+    const g=grid.getBoundingClientRect().top,m=mast&&getComputedStyle(mast).position==="sticky"?mast.getBoundingClientRect().bottom:0;const edge=Math.max(g,m,0);
+    let show=null;for(const [box,h,end] of D){for(const b of grid.querySelectorAll(box)){if(!b.offsetParent)continue;const hd=b.querySelector(h);if(!hd)continue;
+      const e=end?(b.parentElement.querySelector(end)||b):b;const hb=hd.getBoundingClientRect().bottom,eb=e.getBoundingClientRect().bottom;
+      if(hb<edge+2&&eb>edge+60){show=[b,hd];break}}if(show)break}
+    if(!show){if(!bar.hidden)bar.hidden=true;head=null;return}
+    const [b,hd]=show;head=hd;const h3=hd.matches("h3")?hd:hd.querySelector("h3");const nm=txt(h3);
+    const pr=hd.querySelector(":scope>span.mono");const badge=hd.querySelector(".tbadge");
+    $("nwnm").textContent=nm;$("nwx").innerHTML=(pr?pr.innerHTML:"")+(badge?" "+badge.outerHTML:"");bar.hidden=false}
+  const kick=()=>{if(!raf)raf=requestAnimationFrame(upd)};
+  document.addEventListener("scroll",kick,{capture:true,passive:true});addEventListener("resize",kick);
+  new MutationObserver(kick).observe(grid,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});
+  $("nwup").addEventListener("click",()=>{if(!head)return;const y=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--mastH"))||0;head.style.scrollMarginTop=(y+8)+"px";head.scrollIntoView({behavior:"smooth",block:"start"})});
+})();
 }
+
 </script>
 <nav class="mnav" id="mnav" aria-label="화면 이동"><button data-go="mkt" type="button">📈<span>시세</span></button><button data-go="news" type="button">📰<span>뉴스</span></button><button data-go="hg" type="button">🧑‍💼<span>보이토스</span></button><button data-go="top" type="button">⬆<span>맨 위</span></button></nav>
 <button class="totop" id="totop" type="button" hidden aria-label="맨 위로">⬆</button>
