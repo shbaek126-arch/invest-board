@@ -172,8 +172,9 @@ def clamp(v):
     return max(0, min(100, round(v)))
 
 
-def thermo(perf, mon, ih, themes):
-    b = perf["bench"]["KOSPI"]
+def thermo(perf, mon, ih, themes, upto=None, shock=None, bench=None):
+    """upto·shock·bench 를 주면 지난 날 온도를 다시 계산할 때 쓴다 (thermo_hist)."""
+    b = bench or perf["bench"]["KOSPI"]
     g = []
     # 1 가격 추세: 1주·1개월·3개월 수익률
     trend = 50 + (b[0] or 0) + (b[1] or 0) + (b[2] or 0) * 0.5 + (b[3] or 0) * 0.25
@@ -190,7 +191,7 @@ def thermo(perf, mon, ih, themes):
     cv = 50 + (d.get("신용") or 0) * 2.5
     g.append({"name": "빚투 열기", "v": clamp(cv), "note": f"신용융자 1개월 {d.get('신용') or 0:+.1f}% (높을수록 과열)", "inverse": True})
     # 5 뉴스 분위기 (국내)
-    days = sorted((ih or {}).get("days", {}).keys())[-3:]
+    days = sorted(k for k in (ih or {}).get("days", {}) if upto is None or k <= upto)[-3:]
     pos = sum((ih["days"][x].get("국내주식") or {}).get("pos", 0) for x in days)
     neg = sum((ih["days"][x].get("국내주식") or {}).get("neg", 0) for x in days)
     nv = 50 + ((pos - neg) / (pos + neg) * 50 if pos + neg else 0)
@@ -201,14 +202,17 @@ def thermo(perf, mon, ih, themes):
     g.append({"name": "상승 폭", "v": clamp(br), "note": f"분야별 1주 오른 종목 비율 평균 {br:.0f}%"})
     # 7 오늘 시장 충격 (2026-12-04 추가): 지수 하루 등락이 크면 온도에 바로 반영되도록 가중치를 키운다
     try:
-        rows = {r[0]: r for r in json.loads((D / "market" / "idx.json").read_text(encoding="utf-8"))["rows"]}
-        k1, q1, n1 = (rows.get(x, [None] * 5)[4] for x in ("코스피", "코스닥", "나스닥 종합"))
-        vix = rows.get("VIX 공포지수", [None] * 4)[3]
+        if shock:
+            k1, q1, n1, vix = shock
+        else:
+            rows = {r[0]: r for r in json.loads((D / "market" / "idx.json").read_text(encoding="utf-8"))["rows"]}
+            k1, q1, n1 = (rows.get(x, [None] * 5)[4] for x in ("코스피", "코스닥", "나스닥 종합"))
+            vix = rows.get("VIX 공포지수", [None] * 4)[3]
         day = (k1 or 0) * 0.5 + (q1 or 0) * 0.3 + (n1 or 0) * 0.2
         sv = clamp(50 + day * 8)
         big = abs(k1 or 0) >= 2 or abs(q1 or 0) >= 2.5
         g.append({"name": "오늘 시장 충격", "v": sv, "w": 3 if big else 1,
-                  "note": f"하루 등락 코스피 {k1:+.2f}%, 코스닥 {q1:+.2f}%, 나스닥 {n1:+.2f}%" + (" · 큰 움직임이라 3배로 반영" if big else "")})
+                  "note": f"하루 등락 코스피 {k1 or 0:+.2f}%, 코스닥 {q1 or 0:+.2f}%, 나스닥 {n1 or 0:+.2f}%" + (" · 큰 움직임이라 3배로 반영" if big else "")})
         if vix:
             g.append({"name": "변동성(VIX)", "v": clamp(50 - (vix - 18) * 2.5), "note": f"미국 공포지수 VIX {vix:.1f} (20 넘으면 불안, 30 넘으면 공포)"})
     except Exception as e:  # noqa: BLE001
@@ -217,6 +221,71 @@ def thermo(perf, mon, ih, themes):
     total = round(sum(v * w for v, w in core) / sum(w for _, w in core))
     word = "뜨거움" if total >= 75 else "따뜻함" if total >= 58 else "보통" if total >= 42 else "서늘함" if total >= 25 else "차가움"
     return {"total": total, "word": word, "gauges": g}
+
+
+# ---------- 온도 흐름 (주간·월간 꺾은선용, 2026-12-09) ----------
+HIST_N = 40  # 거래일 기준으로 남길 개수 (월간 그래프 23개 + 여유)
+
+
+def index_closes(name):
+    """네이버 증권 지수 일봉 [(YYYYMMDD, 종가)] — 실패하면 빈 목록"""
+    try:
+        import requests
+        end = NOW.astimezone(KST)
+        url = (f"https://api.stock.naver.com/chart/domestic/index/{name}/day?startDateTime={(end - timedelta(days=330)).strftime('%Y%m%d')}0000"
+               f"&endDateTime={end.strftime('%Y%m%d')}2359")
+        rows = requests.get(url, headers={"User-Agent": "Mozilla/5.0", "Referer": "https://m.stock.naver.com/"}, timeout=20).json()
+        if isinstance(rows, dict):
+            rows = rows.get("priceInfos") or []
+        return [(str(r["localDate"])[:8], float(r["closePrice"])) for r in rows if r.get("closePrice")]
+    except Exception as e:  # noqa: BLE001
+        print("지수 일봉 받기 실패", name, e)
+        return []
+
+
+def thermo_hist(cur, perf, flows, ih, themes):
+    """지난 거래일마다의 온도 [[날짜, 온도, 실제?]].
+
+    - 실제(1): 그날 보드가 계산해 둔 온도 (이번 실행부터 날마다 쌓임)
+    - 다시 계산(0): 실제 기록이 없는 날은 남아 있는 날짜별 자료(코스피 일봉, 외국인 수급, 예탁금, 뉴스 분위기)로
+      다시 계산하고, 날짜별 자료가 없는 '상승 폭'·VIX 는 오늘 값을 그대로 쓴다.
+    화면은 날짜·값 없이 오르는지 내리는지만 보여 준다.
+    """
+    old = {h[0]: h for h in (((load("hangyeol.json", {}) or {}).get("thermo") or {}).get("hist") or []) if h[2]}
+    kc, qc = index_closes("KOSPI"), index_closes("KOSDAQ")
+    today = kc[-1][0] if kc else TODAY.strftime("%Y%m%d")
+    vix = next((g for g in cur["gauges"] if g["name"] == "변동성(VIX)"), None)
+    vixv = None
+    if vix:
+        try:
+            vixv = 18 + (50 - vix["v"]) / 2.5
+        except Exception:  # noqa: BLE001
+            vixv = None
+    out = {}
+    if kc and flows:
+        qd = dict(qc)
+        qd_prev = {qc[i][0]: qc[i - 1][1] for i in range(1, len(qc))}
+        px = [c for _, c in kc]
+        for i in range(max(1, len(kc) - HIST_N), len(kc) - 1):
+            d = kc[i][0]
+            if d in old:
+                continue
+            ret = lambda k: round((px[i] / px[i - k] - 1) * 100, 1) if i >= k and px[i - k] else 0.0  # noqa: E731
+            fl = {"investors": {m: [r for r in (flows.get("investors", {}).get(m) or []) if r[0] <= d] for m in ("KOSPI", "KOSDAQ")},
+                  "deposit": [r for r in (flows.get("deposit") or []) if r[0] <= d]}
+            if len(fl["investors"]["KOSPI"]) < 5:
+                continue
+            k1 = (px[i] / px[i - 1] - 1) * 100
+            q1 = (qd[d] / qd_prev[d] - 1) * 100 if d in qd and qd_prev.get(d) else 0.0
+            dk = f"{d[:4]}-{d[4:6]}-{d[6:]}"
+            try:
+                t = thermo(perf, money(fl), ih, themes, upto=dk, shock=(k1, q1, 0.0, vixv), bench=[ret(5), ret(21), ret(63), ret(126)])
+                out[d] = [d, t["total"], 0]
+            except Exception as e:  # noqa: BLE001
+                print("지난 온도 계산 실패", d, e)
+    out.update(old)
+    out[today] = [today, cur["total"], 1]
+    return [out[k] for k in sorted(out)][-HIST_N:]
 
 
 def eok(v):
@@ -346,6 +415,10 @@ def main():
     res["money"] = mon
     res["sectors"], res["sector_avg"] = sectors(perf, research, ins)
     res["thermo"] = thermo(perf, mon, ih, themes)
+    try:
+        res["thermo"]["hist"] = thermo_hist(res["thermo"], perf, flows, ih, themes)
+    except Exception as e:  # noqa: BLE001
+        print("온도 흐름 만들기 실패", e)
     res["broker"] = broker(research)
     res["inventory"] = inventory()
     res["bench"] = perf["bench"]
