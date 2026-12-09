@@ -1872,25 +1872,32 @@ const loadSpk=()=>spkP||(spkP=getJSON("spark.json").then(d=>SPK=d).catch(()=>SPK
 /* 현재가: 시세판 값(실시간) -> 테마 자료 값 순서 */
 function pxOf(k){const it=all.get(k);if(it&&it.price!=null)return it.t==="kr"||it.t==="coin"&&!it.usd?won(it.price):it.t==="us"||it.usd?usd(it.price):plain(it.price);
   if(k.startsWith("kr:")&&themes&&themes.stocks){const s=themes.stocks[k.slice(3)];if(s&&s[1]!=null)return won(s[1])}return "-"}
-const spkCell=k=>`<span class="spk" data-spk="${esc(k)}" title="최근 한 달 주가 흐름"></span>`;
+/* p = 기간(1주~1년). 주면 그 기간 흐름(spark_long.json, 없으면 중계 서버 일봉)을 그린다 (2026-12-09) */
+const spkCell=(k,p)=>p&&SPK_PD[p]?`<span class="spk" data-spk="${esc(k)}" data-spkp="${esc(p)}" title="최근 ${esc(p)} 주가 흐름"></span>`:`<span class="spk" data-spk="${esc(k)}" title="최근 한 달 주가 흐름"></span>`;
+const SPK_PD={"1주":5,"1개월":21,"3개월":63,"6개월":126,"1년":248};
+let SPKL=null,spklP=null;const loadSpkL=()=>spklP||(spklP=getJSON("spark_long.json").then(d=>SPKL=d).catch(()=>SPKL={kr:{}}));
+const spkThin=(v,m=30)=>{if(!v||v.length<=m)return v;const st=(v.length-1)/(m-1);return Array.from({length:m},(_,i)=>v[Math.round(i*st)])};
 function spkSvg(v){if(!v||v.length<2)return '<i class="spk0">-</i>';const W=60,H=18,mn=Math.min(...v),mx=Math.max(...v),r=mx-mn||1;
   const pts=v.map((y,i)=>`${(i/(v.length-1)*W).toFixed(1)},${(H-1.5-(y-mn)/r*(H-3)).toFixed(1)}`).join(" ");const up=v[v.length-1]>=v[0];
-  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" preserveAspectRatio="none" aria-label="한 달 흐름 ${up?"오름":"내림"}"><polyline points="${pts}" fill="none" stroke="var(--${up?"up":"down"})" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`}
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" preserveAspectRatio="none" aria-label="흐름 ${up?"오름":"내림"}"><polyline points="${pts}" fill="none" stroke="var(--${up?"up":"down"})" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`}
 function spkQueue(fn){return new Promise(ok=>{spkQ.push([fn,ok]);spkNext()})}
 function spkNext(){while(spkRun<4&&spkQ.length){const [fn,ok]=spkQ.shift();spkRun++;fn().then(ok,()=>ok(null)).finally(()=>{spkRun--;spkNext()})}}
 const ymd=d=>d.toISOString().slice(0,10).replace(/-/g,"");
-async function spkFetch(t,id){const e=new Date(),s=new Date(e-45*864e5);
+async function spkFetch(t,id,p){const n=p?SPK_PD[p]:21,e=new Date(),s=new Date(e-(n*1.5+20)*864e5);
   if(t==="coin"&&/^KRW-/.test(id)){const r=await fetch(`https://api.upbit.com/v1/candles/days?market=${encodeURIComponent(id)}&count=23`);if(!r.ok)return null;return (await r.json()).map(x=>x.trade_price).reverse()}
   if(!RELAY||(t!=="kr"&&t!=="us"))return null;
   let rows=await relayJSON(`https://api.stock.naver.com/chart/${t==="kr"?"domestic":"foreign"}/item/${id}/day?startDateTime=${ymd(s)}0000&endDateTime=${ymd(e)}2359`);
-  if(rows&&!Array.isArray(rows))rows=rows.priceInfos||[];return (rows||[]).map(x=>+x.closePrice).filter(x=>x>0).slice(-22)}
-function getSpk(k){if(k in spkMem)return spkMem[k];const i=k.indexOf(":"),t=k.slice(0,i),id=k.slice(i+1);
-  const s=t==="kr"&&SPK&&SPK.kr&&SPK.kr[id];if(s)return spkMem[k]=Promise.resolve([...s].map(ch=>SPK_A.indexOf(ch)));
-  return spkMem[k]=spkQueue(()=>spkFetch(t,id)).catch(()=>null)}
+  if(rows&&!Array.isArray(rows))rows=rows.priceInfos||[];const v=(rows||[]).map(x=>+x.closePrice).filter(x=>x>0).slice(-(n+1));return p?spkThin(v):v}
+const spkL=(id,p)=>{const r=SPKL&&SPKL.kr&&SPKL.kr[id],i=SPKL&&SPKL.periods?SPKL.periods.indexOf(p):-1;return r&&i>=0?r.split("|")[i]||"":""};
+function getSpk(k,p){if(p==="1개월")p="";const mk=p?k+"|"+p:k;if(mk in spkMem)return spkMem[mk];const i=k.indexOf(":"),t=k.slice(0,i),id=k.slice(i+1);
+  const s=t==="kr"&&(p?spkL(id,p):SPK&&SPK.kr&&SPK.kr[id]);if(s)return spkMem[mk]=Promise.resolve([...s].map(ch=>SPK_A.indexOf(ch)));
+  return spkMem[mk]=spkQueue(()=>spkFetch(t,id,p)).catch(()=>null)}
 const spkIO="IntersectionObserver" in window?new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){spkIO.unobserve(e.target);spkDraw(e.target)}},{rootMargin:"200px"}):null;
-function spkDraw(el){getSpk(el.dataset.spk).then(v=>{el.innerHTML=spkSvg(v)})}
+function spkDraw(el){getSpk(el.dataset.spk,el.dataset.spkp).then(v=>{el.innerHTML=spkSvg(v)})}
 async function fillSpk(){const els=[...document.querySelectorAll(".spk[data-spk]:not([data-on])")];if(!els.length)return;await loadSpk();
-  for(const el of els){el.dataset.on=1;const k=el.dataset.spk;if(k.startsWith("kr:")&&SPK.kr&&SPK.kr[k.slice(3)]||!spkIO)spkDraw(el);else spkIO.observe(el)}}
+  if(els.some(el=>el.dataset.spkp&&el.dataset.spkp!=="1개월"))await loadSpkL();
+  for(const el of els){el.dataset.on=1;const k=el.dataset.spk,p=el.dataset.spkp,id=k.slice(3);
+    const have=k.startsWith("kr:")&&(p&&p!=="1개월"?spkL(id,p):SPK.kr&&SPK.kr[id]);if(have||!spkIO)spkDraw(el);else spkIO.observe(el)}}
 {let q=0;new MutationObserver(()=>{if(!q){q=1;requestAnimationFrame(()=>{q=0;fillSpk()})}}).observe($("newsgrid")||document.body,{childList:true,subtree:true})}
 const heat=v=>{v=v||0;return `--hc:${v>0?"var(--up)":v<0?"var(--down)":"var(--rule2)"};--hp:${Math.min(28,Math.round(Math.abs(v)*7))}%`};
 const eokN=v=>v==null?"-":v>=10000?(v/10000).toFixed(1)+"조":v.toLocaleString()+"억";
@@ -1937,7 +1944,7 @@ function renderThemes(){
   const ths=g.themes.slice().sort((a,c)=>(R(c)??-99)-(R(a)??-99));
   const th=ths.find(t=>t.no==tth)||ths[0];const gp=useP?perf.groups[g.name]:null,gv=gp?gp.r[pi]:g.avg;
   b.innerHTML=`${bar}<div class="crumb"><button data-tg="">← 전체 분야</button><b>${esc(g.name)}</b><span class="${sgn(gv)}" style="font-weight:700">${pc(gv)}</span><small style="color:var(--mute)">${esc(g.desc)} · 테마 ${g.themes.length}개 · ${g.n}종목 · ${gp?`${P} 동안 오른 종목 ${gp.b[pi]}%`:`오른 종목 ${g.up} / 내린 종목 ${g.down}`}</small></div>
-    <div class="gco"><h3>${esc(g.name)} 대표 회사 <small class="sm">이 분야가 본업인 회사 중 회사 크기(시가총액) 순 10곳 · 이름을 누르면 종목 정보 · ☆를 누르면 관심종목</small></h3>${coTable(coTop(g.themes,10,g.name),true)}<p class="note" style="margin:4px 0 0">여러 분야에 걸친 회사는 속한 테마가 많은 분야에서만 대표로 넣었어요. 세부 테마를 누르면 그 테마의 모든 회사가 나와요.</p></div>
+    <div class="gco"><h3>${esc(g.name)} 대표 회사 <small class="sm">이 분야가 본업인 회사 중 회사 크기(시가총액) 순 10곳${useP?` · ${P} 주가·시총 변화·흐름은 고른 기간 기준`:""} · 이름을 누르면 종목 정보 · ☆를 누르면 관심종목</small></h3>${coTable(coTop(g.themes,10,g.name),true,useP?pi:-1)}<p class="note" style="margin:4px 0 0">여러 분야에 걸친 회사는 속한 테마가 많은 분야에서만 대표로 넣었어요. 세부 테마를 누르면 그 테마의 모든 회사가 나와요.</p></div>
     <div class="tl"><div class="tlist">${ths.map(t=>{const tp=useP?perf.themes[t.no]:null;const n=(t.rise+t.fall+t.flat)||1;const upw=tp?tp.b[pi]??0:t.rise/n*100,dnw=tp?100-(tp.b[pi]??0):t.fall/n*100;
       return `<button data-tt="${t.no}" aria-pressed="${t===th}"><b>${esc(t.name)}</b><span class="${sgn(R(t))}" style="font-weight:700">${pc(R(t))}</span>
       <small>${t.codes.length}종목 · ${tp?`오른 종목 ${tp.b[pi]}% · 전체 ${rk(t)}`:`상승 ${t.rise} 하락 ${t.fall} · 전체 ${rank[t.no]||"-"}위`}<span class="udbar" style="display:flex;margin:3px 0 0"><b style="width:${upw}%"></b><s style="width:${dnw}%"></s></span></small></button>`}).join("")}</div>
@@ -1947,8 +1954,11 @@ function stockRows(codes,showThemes,skip,pi,keep){const S=themes.stocks,PS=pi>=0
   if(PS&&!keep)codes=codes.slice().sort((a,c)=>(PS[c]?.[pi]??-999)-(PS[a]?.[pi]??-999));
   return codes.filter(c=>S[c]).map(c=>{const [nm,pr,ch,val,cap,mk]=S[c],k="kr:"+c,on=watch.includes(k);const other=showThemes?(themes.byCode[c]||[]).map(([,t])=>t.name).filter(n=>n!==skip):[];const pr2=PS?PS[c]?.[pi]:null;
     return `<tr><td class="st"><button class="star${on?" on":""}" data-star="${k}" aria-label="관심종목 ${on?"해제":"추가"}">${on?"★":"☆"}</button></td><td class="nm"><a href="https://m.stock.naver.com/domestic/stock/${c}/total" target="_blank" rel="noopener" style="text-decoration:none"><b>${esc(nm)}</b></a>${sbBtn("kr:"+c,nm)}<small>${mk} · ${c}</small>${other.length?`<small class="oth" title="${esc(other.join(", "))}">${skip?"함께: ":"테마: "}${other.slice(0,3).map(esc).join(", ")}${other.length>3?" 외 "+(other.length-3)+"개":""}</small>`:""}</td>
-      <td class="r mono">${pr!=null?pr.toLocaleString():"-"}</td><td class="r mono ${sgn(ch)}">${pc(ch)}</td><td class="spkc">${spkCell(k)}</td>${PS?`<td class="r mono ${sgn(pr2)}" style="font-weight:700">${pr2==null?"-":(pr2>0?"+":"")+pr2.toFixed(1)+"%"}</td>`:""}<td class="r mono hide-s">${eokN(val)}</td><td class="r mono hide-s">${eokN(cap)}</td></tr>`}).join("")}
-const stockTable=(rows,pl)=>`<table class="dt tstock"><thead><tr><th style="width:24px"></th><th>종목</th><th class="r">현재가</th><th class="r">오늘</th><th class="spkh">한 달 흐름</th>${pl?`<th class="r">${pl}</th>`:""}<th class="r hide-s">거래대금</th><th class="r hide-s">시가총액</th></tr></thead><tbody>${rows||'<tr><td colspan="8" class="legend">종목이 없어요</td></tr>'}</tbody></table>`;
+      <td class="r mono">${pr!=null?pr.toLocaleString():"-"}</td><td class="r mono ${sgn(ch)}">${pc(ch)}</td><td class="spkc">${spkCell(k,PS?perf.periods[pi]:"")}</td>${PS?`<td class="r mono ${sgn(pr2)}" style="font-weight:700">${pr2==null?"-":(pr2>0?"+":"")+pr2.toFixed(1)+"%"}</td>`:""}<td class="r mono hide-s">${eokN(val)}</td><td class="r mono hide-s">${eokN(cap)}${PS?`<small class="${sgn(capChg(cap,pr2))}" style="display:block;font-size:11px" title="${perf.periods[pi]} 동안 시가총액 변화 (주식 수는 그대로라고 보고 주가 변화로 계산)">${capChgS(cap,pr2)}</small>`:""}</td></tr>`}).join("")}
+/* 기간 시총 변화 = 지금 시총 - 기간 시작 때 시총. 주식 수가 그대로라고 보고 주가 수익률로 거꾸로 계산 */
+const capChg=(cap,r)=>cap==null||r==null||r<=-100?null:cap-cap/(1+r/100);
+const capChgS=(cap,r)=>{const v=capChg(cap,r);return v==null?"-":(v>0?"+":v<0?"-":"")+eok(Math.abs(v))};
+const stockTable=(rows,pl)=>`<table class="dt tstock"><thead><tr><th style="width:24px"></th><th>종목</th><th class="r">현재가</th><th class="r">오늘</th><th class="spkh">${pl?pl:"한 달"} 흐름</th>${pl?`<th class="r">${pl} 주가</th>`:""}<th class="r hide-s">거래대금</th><th class="r hide-s">시가총액${pl?`<small class="sm" style="display:block">${pl} 변화</small>`:""}</th></tr></thead><tbody>${rows||'<tr><td colspan="8" class="legend">종목이 없어요</td></tr>'}</tbody></table>`;
 let tsort=store.get("tsort","cap");
 function themeStocks(t,pi){if(!t)return"";const tp=pi>=0?perf.themes[t.no]:null,P=pi>=0?perf.periods[pi]:"",byCap=tsort==="cap";
   const codes=byCap?t.codes.filter(c=>themes.stocks[c]).sort((a,c)=>(themes.stocks[c][4]||0)-(themes.stocks[a][4]||0)):t.codes;
@@ -2885,8 +2895,9 @@ function coTop(list,n,home){const seen={};for(const t of list){if(!t)continue;fo
 /* 회사의 '본 분야' = 그 회사가 속한 테마가 가장 많은 분야(그만큼 많은 분야도 함께) (삼성전자가 모든 분야 대표로 나오지 않게) */
 function coHome(c){const H=themes.home||(themes.home={});if(H[c])return H[c];const n={};for(const [g] of themes.byCode[c]||[])n[g]=(n[g]||0)+1;
   const mx=Math.max(0,...Object.values(n));return H[c]=new Set(Object.keys(n).filter(g=>n[g]===mx||(n[g]>=2&&n[g]>=mx*0.6)))}
-function coTable(L,star){const mx=Math.max(1,...L.map(x=>x.st[4]||0));
-  return `<table class="dt"><thead><tr>${star?'<th style="width:24px"></th>':""}<th class="hide-s" style="white-space:nowrap">순위</th><th>회사</th><th class="r hide-s">시가총액</th><th class="hide-s">크기 비교</th><th class="r">현재가</th><th class="r" style="white-space:nowrap">오늘</th><th class="spkh">한 달 흐름</th><th class="hide-s">묶음</th></tr></thead><tbody>${L.map((x,i)=>{const k="kr:"+x.c,on=star&&watch.includes(k);return `<tr>${star?`<td class="st"><button class="star${on?" on":""}" data-star="${k}" aria-label="관심종목 ${on?"해제":"추가"}">${on?"★":"☆"}</button></td>`:""}<td class="mono hide-s">${i+1}</td><td class="nm"><a href="https://m.stock.naver.com/domestic/stock/${esc(x.c)}/total" target="_blank" rel="noopener"><b>${esc(x.st[0])}</b></a>${sbBtn("kr:"+x.c,x.st[0])}<small>${esc(x.st[5]||"")}</small></td><td class="r mono hide-s">${eok(x.st[4])}원</td><td class="hide-s"><span class="gauge" style="display:inline-block;width:56px;height:6px;background:var(--rule)"><i style="display:block;height:100%;width:${(x.st[4]||0)/mx*100}%;background:var(--teal)"></i></span></td><td class="r mono">${x.st[1]!=null?x.st[1].toLocaleString():"-"}</td><td class="r mono ${sgn(x.st[2])}">${x.st[2]==null?"-":pctS(x.st[2])}</td><td class="spkc">${spkCell("kr:"+x.c)}</td><td class="hide-s"><small class="sm">${esc(x.from.slice(0,3).join(", "))}${x.from.length>3?" 외 "+(x.from.length-3)+"개":""}</small></td></tr>`}).join("")}</tbody></table>`}
+function coTable(L,star,pi){const mx=Math.max(1,...L.map(x=>x.st[4]||0)),PS=pi>=0&&perf?perf.stocks:null,P=PS?perf.periods[pi]:"";
+  const rr=x=>PS?PS[x.c]?.[pi]??null:null;
+  return `<table class="dt"><thead><tr>${star?'<th style="width:24px"></th>':""}<th class="hide-s" style="white-space:nowrap">순위</th><th>회사</th><th class="r hide-s">시가총액</th>${PS?`<th class="r hide-s" style="white-space:nowrap" title="지금 시가총액 - ${P} 전 시가총액 (주식 수는 그대로라고 보고 주가 변화로 계산)">${P} 시총 변화</th>`:""}<th class="hide-s">크기 비교</th><th class="r">현재가</th><th class="r" style="white-space:nowrap">오늘</th>${PS?`<th class="r" style="white-space:nowrap">${P} 주가</th>`:""}<th class="spkh">${P||"한 달"} 흐름</th><th class="hide-s">묶음</th></tr></thead><tbody>${L.map((x,i)=>{const k="kr:"+x.c,on=star&&watch.includes(k),r=rr(x);return `<tr>${star?`<td class="st"><button class="star${on?" on":""}" data-star="${k}" aria-label="관심종목 ${on?"해제":"추가"}">${on?"★":"☆"}</button></td>`:""}<td class="mono hide-s">${i+1}</td><td class="nm"><a href="https://m.stock.naver.com/domestic/stock/${esc(x.c)}/total" target="_blank" rel="noopener"><b>${esc(x.st[0])}</b></a>${sbBtn("kr:"+x.c,x.st[0])}<small>${esc(x.st[5]||"")}</small></td><td class="r mono hide-s">${eok(x.st[4])}원</td>${PS?`<td class="r mono hide-s ${sgn(capChg(x.st[4],r))}">${capChgS(x.st[4],r)}</td>`:""}<td class="hide-s"><span class="gauge" style="display:inline-block;width:56px;height:6px;background:var(--rule)"><i style="display:block;height:100%;width:${(x.st[4]||0)/mx*100}%;background:var(--teal)"></i></span></td><td class="r mono">${x.st[1]!=null?x.st[1].toLocaleString():"-"}</td><td class="r mono ${sgn(x.st[2])}">${x.st[2]==null?"-":pctS(x.st[2])}</td>${PS?`<td class="r mono ${sgn(r)}" style="font-weight:700">${pctS(r)}</td>`:""}<td class="spkc">${spkCell("kr:"+x.c,P)}</td><td class="hide-s"><small class="sm">${esc(x.from.slice(0,3).join(", "))}${x.from.length>3?" 외 "+(x.from.length-3)+"개":""}</small></td></tr>`}).join("")}</tbody></table>`}
 function trCompanies(name){const want=TRCO[name];if(!want)return null;if(!themes){loadThemes().then(()=>{if(cat==="trade")renderTrade()});return "loading"}
   const th={};for(const g of themes.groups)for(const t of g.themes)th[t.name]=t;
   return coTop(want.map(n=>th[n]),10)}

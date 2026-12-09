@@ -6,6 +6,8 @@ docs/themes.json 의 종목마다 네이버 증권 일봉(최근 1년+)을 받�
 장 마감 뒤 하루 한 번 돈다 (collect.yml이 perf.yml을 부른다).
 같은 일봉으로 종목마다 최근 한 달(거래일 22개) 흐름을 docs/spark.json 에 짧은 글자열로 남긴다
 (화면의 '한 달 흐름' 작은 그래프용. 가장 낮은 값 A ~ 가장 높은 값 9, 62단계).
+기간(1주~1년)을 고르면 그 기간 흐름을 그리도록, 기간마다 최대 30점으로 줄인 흐름을
+docs/spark_long.json 에 같은 글자열로 남긴다 (기간을 고를 때만 화면이 받아 간다).
 """
 import json
 import statistics
@@ -20,6 +22,8 @@ DOCS = Path(__file__).resolve().parent.parent / "docs"
 OUT = DOCS / "theme_perf.json"
 SPARK = DOCS / "spark.json"
 SPARK_N = 22
+SPARK_LONG = DOCS / "spark_long.json"
+LONG_MAX = 30
 SPARK_A = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
 H = {"User-Agent": "Mozilla/5.0", "Referer": "https://m.stock.naver.com/"}
 KST = timezone(timedelta(hours=9))
@@ -53,9 +57,12 @@ def rets(cl):
     return cur, prev
 
 
-def spark(cl):
-    """최근 한 달 종가 -> 글자열 (높이만 남기고 날짜·값은 버림)"""
-    px = [c for _, c in (cl or [])[-SPARK_N:]]
+def spark(cl, n=SPARK_N, most=None):
+    """최근 n+? 거래일 종가 -> 글자열 (높이만 남기고 날짜·값은 버림). most 가 있으면 그 점 수까지 고르게 줄인다(마지막 날은 꼭 넣음)"""
+    px = [c for _, c in (cl or [])[-n:]]
+    if most and len(px) > most:
+        step = (len(px) - 1) / (most - 1)
+        px = [px[round(i * step)] for i in range(most)]
     if len(px) < 2:
         return None
     lo, hi = min(px), max(px)
@@ -127,6 +134,21 @@ def main():
     SPARK.write_text(json.dumps({"updated": out["updated"], "asof": asof, "days": SPARK_N, "kr": kr},
                                 ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("한 달 흐름", len(kr), "종목", round(SPARK.stat().st_size / 1024), "KB")
+    # 기간별 흐름: 기간 시작일(수익률 계산의 기준 종가)부터 오늘까지
+    try:
+        old_lg = json.loads(SPARK_LONG.read_text(encoding="utf-8")).get("kr", {})
+    except Exception:
+        old_lg = {}
+    lg = {}
+    for c, cl in res.items():
+        v = [spark(cl, k + 1, LONG_MAX) for _, k in PERIODS] if cl else None
+        if v and any(v):
+            lg[c] = "|".join(x or "" for x in v)
+        elif old_lg.get(c):
+            lg[c] = old_lg[c]
+    SPARK_LONG.write_text(json.dumps({"updated": out["updated"], "asof": asof, "periods": [p for p, _ in PERIODS], "kr": lg},
+                                     ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print("기간 흐름", len(lg), "종목", round(SPARK_LONG.stat().st_size / 1024), "KB")
 
 
 if __name__ == "__main__":
