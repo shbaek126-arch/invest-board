@@ -249,6 +249,26 @@ def parse_util(text):
     return vals[:6]
 
 
+_NUMRUN = re.compile(r"(?:(?:[\d,.()△\-~%]+|합\s*계|계|-)\s+){2,}(?=[^\d\s,.()△\-])")
+
+
+def clean_line(s):
+    """표가 한 줄로 뭉개져 들어온 부분(' / ' 로 이어진 칸들)은 덜어 내고 문장만 남겨요. 문장이 없으면 빈 글."""
+    s = re.sub(r"\s+", " ", s or "").strip()
+    if " / " in s:
+        s = s.split(" / ")[-1]
+        ms = list(_NUMRUN.finditer(s))
+        if ms:
+            s = s[ms[-1].end():]
+        if " / " in s:
+            return ""
+    s = s.strip(" -/")
+    ko, dg = len(re.findall(r"[가-힣]", s)), len(re.findall(r"[\d,]", s))
+    if ko < 12 or dg > ko or re.match(r"^\(?단위", s) or (len(s) < 60 and re.search(r"\d{4}\.$", s)):
+        return ""
+    return s
+
+
 def pick_lines(text, rx, n=4, w=220):
     """글에서 rx 가 있는 문장만 (공장·증설 같은 낱말이 들어간 곳)"""
     out = []
@@ -256,7 +276,7 @@ def pick_lines(text, rx, n=4, w=220):
         a = max(0, (text.rfind(".", 0, m.start()) + 1) if text.rfind(".", 0, m.start()) > m.start() - w else m.start() - w // 2)
         b = text.find(".", m.end())
         b = b + 1 if 0 <= b < m.end() + w else m.end() + w // 2
-        s = text[a:b].strip()
+        s = clean_line(text[a:b])
         if s and all(s[:40] not in o for o in out):
             out.append(s)
         if len(out) >= n:
