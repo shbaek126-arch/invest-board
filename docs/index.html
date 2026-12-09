@@ -675,7 +675,7 @@ th.spkh,td.spkc{width:56px;text-align:center;white-space:nowrap}td.spkc .spk{mar
  .mast{column-gap:20px}
  .mast h1{order:1}.mast .search{order:2;flex:0 1 250px;max-width:250px;margin-left:0;padding:7px 11px}.mast .search input{font-size:14.5px}
  .mast{justify-content:space-between}.mast .clock{order:3;margin-left:0}.mast .sess{order:4}
- .mast .search{border-color:#6ec6ff;box-shadow:0 0 0 1px #6ec6ff22}.mast .search:focus-within{border-color:#a8deff;box-shadow:0 0 6px #6ec6ff66}.mast .search svg{stroke:#6ec6ff}
+ .mast .search{border-color:#3ee07a;box-shadow:0 0 0 1px #3ee07a33}.mast .search:focus-within{border-color:#7dffaa;box-shadow:0 0 7px #3ee07a77}.mast .search svg{stroke:#3ee07a}
  .mast .stat{order:5;margin-left:0;display:flex;align-items:center;border-radius:8px;padding:4px 12px}
  .mast .rf{order:6;font-size:14px;padding:8px 13px}
  .mast .acct{order:7;display:flex;flex-direction:column;line-height:1.3;font-size:13.5px;padding-left:16px;border-left:1px solid var(--mastline)}.mast .acct[hidden]{display:none}.mast .acct .aid{font-size:14.5px;font-weight:600}.mast .acct a{margin:0 10px 0 0;font-size:13px}
@@ -704,6 +704,12 @@ th.spkh,td.spkc{width:56px;text-align:center;white-space:nowrap}td.spkc .spk{mar
  .today .tt{justify-self:stretch;align-items:center;padding:4px 10px;gap:10px}.ttv{flex-direction:row;gap:6px}
  .mast .stat{display:flex;align-items:center}.stat .s2 small{font-size:11px}.stat .s2 strong{font-size:12.5px}
  .ttg{flex-direction:row;gap:16px;max-width:none;padding-left:10px}.ttl{flex:1;grid-template-columns:auto minmax(30px,1fr) auto;gap:5px;height:22px}.ttl svg{height:20px}.ttl small,.ttl em{font-size:12px}
+}
+/* 머리글 항목마다 얇은 흰색 테두리 + 넓은 간격 (2026-12-09 사용자 요청) */
+@media(min-width:761px){
+ .mast .clock,.mast .sess>div,.mast .stat,.mast .rf,.mast .acct{border:1px solid #ffffffb3!important;border-radius:6px;padding:4px 12px!important;box-sizing:border-box;min-height:48px;justify-content:center}
+ .mast .rf{display:flex;align-items:center}.mast .acct{border-left-width:1px}
+ .mast .sess{gap:10px}
 }
 </style>
 </head>
