@@ -30,4 +30,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python collector/datasync.py pull
           python collector/perf.py ${{ github.event_name == 'push' && '--force' || '' }}
-          python collector/datasync.py push "테마 기간 수익률·한 달 흐름 업데이트" docs/theme_perf.json docs/spark.json
+          python collector/datasync.py push "테마 기간 수익률·한 달 흐름 업데이트" docs/theme_perf.json docs/spark.json docs/spark_long.json
