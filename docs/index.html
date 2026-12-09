@@ -628,7 +628,17 @@ th.spkh,td.spkc{width:56px;text-align:center;white-space:nowrap}td.spkc .spk{mar
 .obars svg{width:100%;height:84px;display:block}
 .olist{margin:4px 0;padding-left:18px;font-size:13px;line-height:1.6}.ochips{display:flex;flex-wrap:wrap;gap:5px}.ochips span{border:1px solid var(--rule2);padding:2px 8px;font-size:12.5px}
 .own .only-s{display:none}
-.prf .ptw{overflow-x:auto;margin:6px 0}.prf .ptw h5{margin:8px 0 3px}.prf .ptab th,.prf .ptab td{font-size:12.5px;padding:3px 6px;white-space:normal;min-width:44px}.prf .ptab th{text-align:center}
+.prf .ptw{margin:8px 0 12px}.prf .ptw h5{margin:8px 0 4px;font-size:13px;color:var(--ink)}.prf .ptsc{overflow-x:auto;border:1px solid var(--rule2)}
+.prf .ptab{border-collapse:collapse;width:100%;font-size:12.5px}
+.prf .ptab th,.prf .ptab td{border:1px solid var(--rule2);padding:4px 8px;vertical-align:middle;line-height:1.45}
+.prf .ptab th{background:var(--hi);color:var(--gold);font-weight:700;text-align:center;white-space:nowrap}
+.prf .ptab td.r{text-align:right;white-space:nowrap}.prf .ptab td.lb{font-weight:700;min-width:6em;background:color-mix(in srgb,var(--hi) 55%,var(--sheet))}
+.prf .ptab td.tx{min-width:180px;white-space:normal;color:var(--mute);font-size:12px}
+.prf .ptab tr.pg>td{border-top:2px solid var(--gold)}
+.prf .ptab tr.psum>td{background:color-mix(in srgb,var(--gold) 13%,var(--sheet));font-weight:700}
+.prf .ptab tbody tr:hover td{background:color-mix(in srgb,var(--teal) 7%,transparent)}
+.prf .ogrid.pgr{columns:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}.prf .ogrid.pgr>.osec{margin:0}.prf .ogrid.pgr>.osec.full{grid-column:1/-1}
+@media(max-width:760px){.prf .ptab th,.prf .ptab td{padding:3px 5px;font-size:12px}.prf .ptab td.lb{min-width:5.5em}.prf .ptab tr>td.lb:first-child{position:sticky;left:0;z-index:1}}
 .prf .pfin td{font-size:12.5px;padding:3px 6px}.prf .pbar{position:relative;display:block;min-width:110px;height:18px}.prf .pbar i{position:absolute;left:0;top:3px;bottom:3px;background:color-mix(in srgb,var(--teal) 35%,transparent);border-radius:2px}.prf .pbar b{position:relative;font-weight:400;font-size:12.5px;padding-left:4px}
 .prf .pai{border-left-color:var(--gold)}.prf .pai h3{margin:0 0 4px}.prf .pai h4{margin:10px 0 4px;font-size:13.5px;color:var(--gold)}.prf .pai h4.up{color:var(--up)}.prf .pai h4.down{color:var(--down)}.prf .pai p{margin:3px 0;font-size:13.5px;line-height:1.6}.prf .pone{font-size:15px!important;font-weight:700}
 .prf .pprod{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px}.prf .pprod>div{border:1px solid var(--rule2);border-left:3px solid var(--rule2);padding:7px 10px}.prf .pprod>div.good{border-left-color:var(--teal)}.prf .pprod>div.bad{border-left-color:#ff6f61}
@@ -2351,7 +2361,7 @@ function oTable(L){const kr=L.filter(o=>o.mk==="kr"),us=L.filter(o=>o.mk==="us")
     return `<tr class="orow${oKey(o)===oSel?" on":""}" data-osel="${esc(oKey(o))}"><td class="nm"><b>${esc(o.name)}</b> <small>${esc(o.code)}</small></td><td class="r mono">${oPct(o.inst_pct)}${o.inst_pct>100?"*":""}</td><td>${oLab(o.inst_lab)}</td><td>${oLab(i.lab)}</td><td class="r mono hide-s">${oN((i.buys||[])[1])}건 · ${oN((i.sells||[])[1])}건</td></tr>`}).join("")}</tbody></table>${us.some(o=>o.inst_pct>100)?'<p class="sm">* 기관 보유가 100%를 넘는 것은 겹쳐 보고된 몫 때문이에요.</p>':""}`:"";
   return krT+usT||'<p class="empty">이 묶음에는 아직 읽은 종목이 없어요.</p>'}
 const O_GUIDE=`<dl class="ogl"><dt>최대주주 쪽</dt><dd>최대주주 + 가족·계열사(특수관계인) 지분 합</dd><dt>임원·대주주 / 외국인 / 기관</dt><dd>최근 12개월 달마다 샀는지 팔았는지 세어 본 흐름(꾸준히 = 절반 넘는 달)</dd><dt>큰 주주</dt><dd>5% 넘게 가진 주주 수. 5%를 넘으면 법에 따라 보유·변동을 공시해요(▲늘림 ▼줄임)</dd><dt>주식 늘 몫</dt><dd>유상증자·전환사채·BW로 앞으로 늘어날 수 있는 주식 비율. 클수록 내 지분이 묽어져요</dd><dt>시장 유통</dt><dd>큰 주주·자사주를 뺀, 시장에서 실제로 사고파는 몫. 작으면 값이 크게 출렁여요</dd></dl>`;
-function oSec(t,sub,body){return `<section class="osec"><h4>${t}${sub?` <small class="sm">${sub}</small>`:""}</h4>${body}</section>`}
+function oSec(t,sub,body,cls){return `<section class="osec${cls?" "+cls:""}"><h4>${t}${sub?` <small class="sm">${sub}</small>`:""}</h4>${body}</section>`}
 function oDetailKr(o){const f=o.flows||{},i=o.insider||{},np=oNps(o);
   const head=`<div class="ohd"><h3>${esc(o.name)} <small class="sm">${esc(o.code)}</small> ${sbBtn("kr:"+o.code,o.name)}</h3><a class="lnk" href="${esc(o.dart)}" target="_blank" rel="noopener">DART 공시 ↗</a></div>`;
   const notes=(o.notes||[]).length?`<div class="sigbox onote"><b>🧑‍💼 보이토스가 본 지분 흐름</b><ul>${o.notes.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><p class="note">공시에 적힌 숫자로만 계산했어요. 투자 판단은 직접 하셔야 해요.</p></div>`:"";
@@ -2457,12 +2467,33 @@ const pG=v=>v==null||isNaN(v)?'<span class="sm">-</span>':`<b class="mono ${v>0?
 const P_TR={"늘어남":"good","늘어나는 중":"good","잘 팔림":"good","늘리는 중":"good","새 품목":"good","비슷함":"mid","유지":"mid","주춤":"bad","줄어듦":"bad","부진":"bad","줄이는 중":"bad"};
 const pTag2=(l,pre)=>l?`<span class="gt ${P_TR[l]||"mid"}">${pre||""}${esc(l)}</span>`:'<span class="sm">-</span>';
 const P_EV=[["contract","📦 공급 계약"],["plant","🏭 공장·설비"],["mna","🤝 인수·합병"],["tech","🧪 기술·임상·허가"],["ir","🎤 IR"],["result","📊 실적 발표"],["biz","🆕 사업 변화"]];
-/* DART 표 그대로 보여 주기: 옆으로 같은 칸은 합치고, 위와 같은 첫 칸들은 비워서 읽기 쉽게 */
-function pTbl(t){if(!t||!(t.rows||[]).length)return"";const R=t.rows;const isN=s=>/^[\s(△-]*[\d,.]+%?\)?(\s*\([\d.,%]+\))?$/.test(s||"");
+/* DART 표 그대로 보여 주기 (2026-12-09 다시 정리): 머리글은 같은 칸을 가로·세로로 합치고,
+   왼쪽 항목 칸만 같은 이름끼리 묶어요. 숫자 칸은 절대 합치지 않아서 항목과 숫자가 어긋나지 않아요.
+   항목 묶음마다 굵은 선, 합계 줄은 바탕색, 긴 설명 칸은 넓게, 첫 칸은 옆으로 밀어도 남아요. */
+function pTbl(t,i0,arr){if(!t||!(t.rows||[]).length)return"";const W=Math.max(...t.rows.map(r=>r.length));const R=t.rows.map(r=>{const x=r.map(v=>String(v??"").trim());while(x.length<W)x.push("");return x});
+  const isN=s=>/^[\s(△▲▽-]*[\d,.]+%?\)?(\s*\([\d.,%]+\))?$/.test(s||"")||/^[$₩€¥]\s*[\d,.]+$/.test(s||"");const isD=s=>isN(s)||/^[-–—]$|^N\/A$/i.test(s);
   let h=0;while(h<Math.min(3,R.length-1)&&!R[h].slice(1).some(c=>isN(c)&&!/^\d{4}$/.test(c)))h++;h=Math.max(1,h);
-  const row=(r,i,tag)=>{const out=[];for(let j=0;j<r.length;j++){let n=1;while(j+n<r.length&&r[j+n]===r[j])n++;const v=r[j];const same=i>h&&j<2&&R[i-1]&&R[i-1][j]===v&&!/합\s*계|총\s*계/.test(v);
-      out.push(`<${tag}${n>1?` colspan="${n}"`:""} class="${tag==="td"&&isN(v)?"r mono":""}">${same?"":esc(v)}</${tag}>`);j+=n-1}return `<tr>${out.join("")}</tr>`};
-  return `<div class="ptw">${t.h?`<h5>${esc(t.h)}${t.unit?` <small class="sm">(단위: ${esc(t.unit)})</small>`:""}</h5>`:t.unit?`<small class="sm">(단위: ${esc(t.unit)})</small>`:""}<table class="dt ptab"><thead>${R.slice(0,h).map((r,i)=>row(r,i,"th")).join("")}</thead><tbody>${R.slice(h).map((r,i)=>row(r,i+h,"td")).join("")}</tbody></table></div>`}
+  const B=R.slice(h);let L=W;B.forEach(r=>{const k=r.findIndex(isN);if(k>=0)L=Math.min(L,k)});if(L===W)B.forEach(r=>{const k=r.findIndex(isD);if(k>=0)L=Math.min(L,k)});if(L===W)L=Math.min(1,W);
+  const txt=new Set();for(let j=L;j<W;j++){const v=B.map(r=>r[j]).filter(Boolean);if(v.length&&v.every(x=>!isD(x))&&v.reduce((a,x)=>a+x.length,0)/v.length>18)txt.add(j)}
+  const isSum=r=>r.slice(0,Math.max(1,L)).some(v=>/합\s*계|총\s*계|소\s*계|^계$|^합$|Total/i.test(v));
+  const cov=R.map(()=>Array(W).fill(false));
+  const span=(i,j,lim)=>{let n=1;while(j+n<lim&&R[i][j+n]===R[i][j]&&!cov[i][j+n])n++;return n};
+  const down=(i,j,n,end,head)=>{let m=1;const v=R[i][j];if(!v||(!head&&isSum(R[i])))return 1;
+    while(i+m<end){const r=R[i+m];let ok=true;for(let k=0;k<n;k++)if(r[j+k]!==v||cov[i+m][j+k])ok=false;if(j+n<W&&r[j+n]===v)ok=false;if(!head)for(let k=0;k<j;k++)if(r[k]!==R[i][k])ok=false;if(!ok)break;m++}return m};
+  const html=[];for(let i=0;i<R.length;i++){const head=i<h,cells=[];
+    for(let j=0;j<W;j++){if(cov[i][j])continue;const v=R[i][j];let n=1,m=1;
+      if(head){n=span(i,j,W);m=down(i,j,n,h,true)}else if(j<L){n=span(i,j,L);m=down(i,j,n,R.length,false)}
+      for(let a=0;a<m;a++)for(let k=0;k<n;k++)cov[i+a][j+k]=true;
+      const tag=head?"th":"td";const cl=head?"":isD(v)&&j>=L?"r mono":j<L?"lb":txt.has(j)?"tx":"";
+      cells.push(`<${tag}${n>1?` colspan="${n}"`:""}${m>1?` rowspan="${m}"`:""}${cl?` class="${cl}"`:""}>${esc(v)}</${tag}>`)}
+    const rc=head?"":[isSum(R[i])?"psum":"",i>h&&R[i][0]!==R[i-1][0]?"pg":""].filter(Boolean).join(" ");
+    html.push(`<tr${rc?` class="${rc}"`:""}>${cells.join("")}</tr>`);if(i===h-1)html.push("</thead><tbody>")}
+  const same=arr&&i0>0&&arr[i0-1]&&arr[i0-1].h===t.h;
+  const ttl=t.h&&!same?`<h5>${esc(t.h)}${t.unit?` <small class="sm">(단위: ${esc(t.unit)})</small>`:""}</h5>`:t.unit?`<small class="sm">(단위: ${esc(t.unit)})</small>`:"";
+  return `<div class="ptw">${ttl}<div class="ptsc"><table class="ptab"><thead>${html.join("")}</tbody></table></div></div>`}
+/* 보고서 문장 중 표가 한 줄로 뭉개진 부분은 덜어 내고 문장만 남겨요 */
+const pLine=s=>{s=String(s||"").replace(/\s+/g," ").trim();if(s.includes(" / ")){s=s.split(" / ").pop();const re=/(?:(?:[\d,.()△\-~%]+|합\s*계|계|-)\s+){2,}(?=[^\d\s,.()△\-])/g;let m,e=-1;while((m=re.exec(s)))e=m.index+m[0].length;if(e>=0)s=s.slice(e);if(s.includes(" / "))return""}
+  s=s.replace(/^[\s\-/]+|[\s\-/]+$/g,"");const ko=(s.match(/[가-힣]/g)||[]).length,dg=(s.match(/[\d,]/g)||[]).length;if(ko<12||dg>ko||/^\(?단위/.test(s)||(s.length<60&&/\d{4}\.$/.test(s)))return"";return s};
 /* 실적 막대 표: 기간 · 매출(막대) · 영업이익 · 이익률 */
 function pFin(L,mk,unit){if(!L||!L.length)return'<p class="sm">실적 자료가 없어요.</p>';const mx=Math.max(1,...L.map(x=>Math.abs(x[1]||0)));
   return `<table class="dt pfin"><thead><tr><th>기간</th><th>매출 <small class="sm">${unit}</small></th><th class="r">영업이익</th><th class="r">이익률</th><th class="r hide-s">매출 변화</th></tr></thead><tbody>${L.map((x,i)=>{const pv=i?L[i-1][1]:null;const m=x[2]!=null&&x[1]?x[2]/x[1]*100:null;
@@ -2496,17 +2527,17 @@ function pDetailKr(o){const s=o.sum||{};const st=o.staff||[];const r=o.rnd;
   const src=o.src||{};const srcL=[src.main,src.q].filter(Boolean).map(x=>`<a href="${oDart(x.rcp)}" target="_blank" rel="noopener">${esc(x.t)}</a> <small class="sm">${esc(x.d)} 제출</small>`).join(" · ");
   const fin=oSec("📈 실적 흐름","네이버 증권 (억원)",`<div class="two"><div><h5>연간</h5>${pFin(o.fin_y,"kr","억원")}${(o.fin_e||[]).length?`<p class="sm">${esc(o.fin_e[0][0])} 증권사 예상: 매출 ${oEok(o.fin_e[0][1])} · 영업이익 ${oEok(o.fin_e[0][2])}</p>`:""}</div><div><h5>분기</h5>${pFin(o.fin_q,"kr","억원")}</div></div>`);
   const prod=oSec("📦 품목별 매출과 비중",src.q?`${esc(src.q.t)} 기준`:src.main?esc(src.main.t):"",`${(o.products||[]).map(pTbl).join("")||'<p class="sm">주요 제품 표를 못 읽었어요.</p>'}
-    ${(o.products_y||[]).length?`<details><summary class="sm">지난 사업보고서(${esc((src.main||{}).t||"")})의 품목 표와 비교</summary>${o.products_y.map(pTbl).join("")}</details>`:""}`);
+    ${(o.products_y||[]).length?`<details><summary class="sm">지난 사업보고서(${esc((src.main||{}).t||"")})의 품목 표와 비교</summary>${o.products_y.map(pTbl).join("")}</details>`:""}`,"full");
   const sales=oSec("🧾 매출 실적·수주 (여러 해)",esc((src.main||{}).t||""),`${(o.sales||[]).map(pTbl).join("")||'<p class="sm">매출 실적 표를 못 읽었어요.</p>'}${(o.sales_q||[]).length?`<details><summary class="sm">최신 분기 보고서의 매출 표</summary>${o.sales_q.map(pTbl).join("")}</details>`:""}
-    <p class="note">'제○○기'는 회사의 몇 번째 결산 연도인지예요. 맨 왼쪽 열이 가장 최근이에요.</p>`);
+    <p class="note">'제○○기'는 회사의 몇 번째 결산 연도인지예요. 맨 왼쪽 열이 가장 최근이에요.</p>`,"full");
   const staff=oSec("👷 직원 수",s.staff_tr?`${pTag2(s.staff_tr)} ${s.staff_g!=null?pG(s.staff_g)+" ("+esc(st[0][0])+" 대비)":""}`:"",st.length?`<table class="dt"><thead><tr><th>기준</th><th class="r">직원</th><th class="r">변화</th><th class="r">평균 근속</th><th class="r hide-s">1인 평균 급여</th></tr></thead><tbody>${st.map((x,i)=>`<tr><td class="mono">${esc(x[0])}</td><td class="r mono">${(x[1]||0).toLocaleString()}명</td><td class="r">${i?pG((x[1]/st[i-1][1]-1)*100):""}</td><td class="r mono">${x[2]!=null?x[2]+"년":"-"}</td><td class="r mono hide-s">${esc(x[3]||"-")}</td></tr>`).join("")}</tbody></table><p class="note">사업보고서(12월 말)와 최신 분기 보고서의 '직원 등 현황' 합계예요. 급여 단위는 보고서마다 달라요(대개 천원·백만원). 분기·반기 보고서의 급여는 그 해 1월부터 쌓인 값이라 연말보다 작아요.</p>`:'<p class="sm">직원 표를 못 읽었어요.</p>');
   const rnd=oSec("🧪 연구개발",r&&(r.ratio||[]).length?`매출 대비 ${r.ratio[0]}% ${pTag2(s.rnd_tr)}`:"",r&&(r.ratio||[]).length?`<div class="okpi">${(r.cols||[]).map((c,i)=>`<div><small>${esc(c)}</small><b class="mono">${r.ratio[i]!=null?r.ratio[i]+"%":"-"}</b><small>${r.total&&r.total[i]!=null?r.total[i].toLocaleString()+" "+esc(r.unit||""):""}</small></div>`).join("")}</div>${(o.rnd_t||[]).map(pTbl).join("")}`:'<p class="sm">연구개발비 표를 못 읽었거나 해당 사항이 없어요.</p>');
-  const pe=(o.events||[]).filter(e=>e.k==="plant");
-  const plant=oSec("🏭 공장·설비",s.util!=null?`가동률 ${s.util}%`:"",`${(o.plant_lines||[]).length?`<h5>보고서에 적힌 공장·설비 계획</h5><ul class="olist">${o.plant_lines.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+  const pe=(o.events||[]).filter(e=>e.k==="plant");const pl=[...new Set((o.plant_lines||[]).map(pLine).filter(Boolean))];
+  const plant=oSec("🏭 공장·설비",s.util!=null?`가동률 ${s.util}%`:"",`${pl.length?`<h5>보고서에 적힌 공장·설비 계획</h5><ul class="olist">${pl.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
     ${(o.facility||[]).map(pTbl).join("")}${pe.length?`<h5>시설 투자·자산 취득/처분 공시</h5><ul class="olist">${pe.slice(0,8).map(e=>{const b=e.b||{};return `<li><b class="mono">${esc(e.d.slice(2))}</b> <a href="${oDart(e.rcp)}" target="_blank" rel="noopener">${esc(e.t)}</a>${b.amount||b.what?`<br><small class="sm">${[b.what,b.amount,b.ratio,b.period].filter(Boolean).map(esc).join(" · ")}</small>`:""}</li>`}).join("")}</ul>`:""}
-    ${!(o.plant_lines||[]).length&&!(o.facility||[]).length&&!pe.length?'<p class="sm">생산설비 표가 없어요(서비스·금융·지주회사 등).</p>':""}`);
+    ${!pl.length&&!(o.facility||[]).length&&!pe.length?'<p class="sm">생산설비 표가 없어요(서비스·금융·지주회사 등).</p>':""}`);
   const ev=oSec("📑 회사 소식 (최근 3년 공시)",`최근 1년 ${Object.values(o.ev_1y||{}).reduce((a,b)=>a+b,0)}건`,pEvents(o)+'<p class="note">공급 계약은 계약 금액과 최근 매출 대비 비율을, 시설 투자는 금액과 자기자본 대비 비율을 함께 적었어요. IR 자료(발표 파일)는 공시를 누르면 첨부로 볼 수 있어요.</p>');
-  return head+`<p class="sm">근거 보고서: ${srcL||"-"}</p>`+pAIBox(o)+`<div class="ogrid">${fin}${prod}${sales}${staff}${rnd}${plant}${ev}</div>`}
+  return head+`<p class="sm">근거 보고서: ${srcL||"-"}</p>`+pAIBox(o)+`<div class="ogrid pgr">${fin.replace('class="osec"','class="osec full"')}${prod}${sales}${staff}${rnd}${plant}${ev.replace('class="osec"','class="osec full"')}</div>`}
 function pDetailUs(o){const s=o.sum||{};const st=o.staff||[];
   const head=`<div class="ohd"><h3>${esc(o.name)} <small class="sm">${esc(o.code)}${o.sic?" · "+esc(o.sic):""}</small> ${sbBtn("us:"+o.code,o.name)} <button class="lnk" data-ogo="us:${esc(o.code)}">👥 지분 구조</button></h3><a class="lnk" href="${esc(o.link)}" target="_blank" rel="noopener">SEC 공시 ↗</a></div>`;
   const m=(o.src||{}).main||{};
@@ -2514,7 +2545,7 @@ function pDetailUs(o){const s=o.sum||{};const st=o.staff||[];
   const staff=oSec("👷 직원 수",s.staff_tr?`${pTag2(s.staff_tr)} ${pG(s.staff_g)}`:"",st.length?`<table class="dt"><thead><tr><th>10-K 기준</th><th class="r">직원</th><th class="r">변화</th></tr></thead><tbody>${st.map((x,i)=>`<tr><td class="mono">${esc(x[0])}</td><td class="r mono">${x[1].toLocaleString()}명</td><td class="r">${i?pG((x[1]/st[i-1][1]-1)*100):""}</td></tr>`).join("")}</tbody></table><p class="note">10-K 'Human Capital'에 적힌 직원 수예요.</p>`:'<p class="sm">10-K에서 직원 수를 못 찾았어요.</p>');
   const rnd=oSec("🧪 연구개발·🏭 설비 투자","",`<table class="dt"><thead><tr><th>연도</th><th class="r">연구개발비</th><th class="r">매출 대비</th><th class="r">설비 투자</th></tr></thead><tbody>${(o.rnd||[]).map((x,i)=>`<tr><td class="mono">${esc(x[0])}</td><td class="r mono">${pMoney(x[1],"us")}</td><td class="r mono">${x[2]!=null?x[2]+"%":"-"}</td><td class="r mono">${pMoney(((o.capex||[])[i]||[])[1],"us")}</td></tr>`).join("")}</tbody></table>`);
   const ev=oSec("📑 회사 소식 (8-K, 최근 3년)","",pEvents(o)+'<p class="note">8-K 1.01은 중요한 계약, 2.01은 인수·매각 완료, 2.05는 구조조정·사업 축소, 7.01은 투자자 발표(IR) 자료예요.</p>');
-  return head+`<p class="sm">근거: ${m.u?`<a href="${esc(m.u)}" target="_blank" rel="noopener">${esc(m.t)}</a> <small>${esc(m.d)} 제출</small>`:"-"}</p>`+pAIBox(o)+`<div class="ogrid">${fin}${staff}${rnd}${ev}</div>`}
+  return head+`<p class="sm">근거: ${m.u?`<a href="${esc(m.u)}" target="_blank" rel="noopener">${esc(m.t)}</a> <small>${esc(m.d)} 제출</small>`:"-"}</p>`+pAIBox(o)+`<div class="ogrid pgr">${fin.replace('class="osec"','class="osec full"')}${staff}${rnd}${ev.replace('class="osec"','class="osec full"')}</div>`}
 function prfLines(){if(!PRF||!PRF.items)return[];const o=PRF.items.find(x=>pKey(x)===pSel);if(!o)return["회사 프로필 탭이에요. 위 표에서 종목을 고르면 그 회사를 읽어 드려요."];const a=pAI(o),s=o.sum||{};const L=[`${o.name} 회사 프로필이에요.`];
   if(a){if(a.one_line)L.push(a.one_line);(a.products||[]).slice(0,4).forEach(p=>L.push(`${p.name}${p.share!=null&&p.share!==""?`, 매출의 ${p.share}퍼센트`:""}. ${p.verdict||""}. ${p.why||""}`));(a.new_items||[]).slice(0,2).forEach(n=>L.push(`새 품목 ${n.name}. ${n.status||""}`));
     ["people","rnd","plants"].forEach(k=>{if(a[k]&&a[k].text)L.push(a[k].text)})}
