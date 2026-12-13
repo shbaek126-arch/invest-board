@@ -25,6 +25,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from screener import insight, kr, us  # noqa: E402
+from screener import common as cm  # noqa: E402
 from screener.common import ROOT, r1  # noqa: E402
 from screener.rules import CORE, Checker, money, peer_check, score  # noqa: E402
 
@@ -73,9 +74,22 @@ def fails(c, keys=None):
     return out
 
 
-def pmap(fn, items, workers=6):
+# 단계별 시간 제한(분). 일요일 실행이 2시간 넘게 돌다 취소된 일(2026-12-13)이 있어서,
+# 시간이 지나면 새 요청을 멈추고 지난 자료(캐시)로 마무리해요. 전체가 보이토스 점검의 '2시간 멈춤' 기준보다 짧게.
+BUDGET = {"kr_core": 20, "kr_deep": 15, "us_core": 25, "us_deep": 15, "texts": 10}
+
+
+def pmap(fn, items, workers=6, label=""):
+    """여러 회사를 동시에. label 이 있으면 100곳마다 진행 상황을 남겨요 (어디서 오래 걸리는지 보이게)"""
+    items = list(items)
+    t0 = time.time()
+    out = []
     with ThreadPoolExecutor(workers) as ex:
-        return list(ex.map(fn, items))
+        for i, r in enumerate(ex.map(fn, items), 1):
+            out.append(r)
+            if label and (i % 100 == 0 or i == len(items)):
+                log(f"  {label} {i}/{len(items)}곳 {round(time.time() - t0)}초" + (" · 시간 제한으로 지난 자료 사용 중" if cm.out_of_time() else ""))
+    return out
 
 
 def safe(fn, c, what):
@@ -89,6 +103,7 @@ def safe(fn, c, what):
 # ======================= 한국 =======================
 def run_kr(spec, limit, cache):
     F = []
+    cm.set_budget(0)   # 종목 목록은 시간 제한 없이 (앞 단계의 제한이 넘어오지 않게)
     U = kr.universe()
     F.append(("상장 종목 전체(KOSPI·KOSDAQ)", len(U)))
     rx = re.compile(spec["universe"]["exclude_names"])
@@ -107,7 +122,7 @@ def run_kr(spec, limit, cache):
 
     def core(c):
         hit = kc.get(c["code"])
-        if hit and hit.get("t", "") > fresh and (hit.get("main") or {}).get("src"):
+        if hit and (hit.get("t", "") > fresh or cm.out_of_time()) and (hit.get("main") or {}).get("src"):
             main = hit["main"]
         else:
             has = lambda m: m and kr.pick(m.get("con") or {}, "매출액", "영업수익")  # noqa: E731
@@ -120,7 +135,10 @@ def run_kr(spec, limit, cache):
                 nv = safe(lambda: kr.naver_annual(c["code"]), c, "네이버 실적")
                 kr.DIAG["naver_only"] += 1
                 main = dict(main or {}, con=nv or {}, src="naver" if nv else "")
-            kc[c["code"]] = {"t": datetime.now(timezone.utc).isoformat(), "main": main}
+            if not main.get("con") and (hit or {}).get("main", {}).get("con"):
+                main = hit["main"]   # 이번에 못 받으면 지난 자료
+            else:
+                kc[c["code"]] = {"t": datetime.now(timezone.utc).isoformat(), "main": main}
         c["main"] = main
         c["sector"] = main.get("fics") or main.get("sector") or ""
         c["peer"] = main.get("sector") or c["sector"]
@@ -128,7 +146,8 @@ def run_kr(spec, limit, cache):
         c["summary"] = main.get("summary", "")
         return c
 
-    U = pmap(core, U)
+    cm.set_budget(BUDGET["kr_core"])
+    U = pmap(core, U, label="[한국] 재무")
     U = [c for c in U if c.get("main") and c["main"].get("con")]
     F.append(("재무 자료 있음", len(U)))
 
@@ -147,7 +166,7 @@ def run_kr(spec, limit, cache):
 
     def detail(c):
         hit = kc.get(c["code"]) or {}
-        if hit.get("rat") and hit.get("t", "") > fresh:
+        if hit.get("rat") and (hit.get("t", "") > fresh or cm.out_of_time()):
             d = (hit.get("fin") or {}, hit["rat"])
         else:
             d = None
@@ -160,10 +179,13 @@ def run_kr(spec, limit, cache):
                 rat = safe(lambda: kr.wr_ratio(c["code"], enc), c, "와이즈리포트 비율") if enc else None
                 kr.DIAG["ratio_wise" if rat else "ratio_none"] += 1
                 d = ((d or ({}, {}))[0], rat or {})
-            hit.update(fin=d[0], rat=d[1])
+            if not d[1] and hit.get("rat"):
+                d = (hit.get("fin") or {}, hit["rat"])   # 이번에 못 받으면 지난 자료
+            else:
+                hit.update(fin=d[0], rat=d[1])
         return evaluate_fin(c, d)
 
-    pre = pmap(detail, pre)
+    pre = pmap(detail, pre, label="[한국] 재무비율")
     return finish("kr", spec, U, pre, F)
 
 
@@ -190,6 +212,7 @@ def kr_deep(c, spec):
 # ======================= 미국 =======================
 def run_us(spec, limit, cache):
     F = []
+    cm.set_budget(0)   # 종목 목록은 시간 제한 없이 (앞 단계의 제한이 넘어오지 않게)
     U = us.universe()
     F.append(("상장 종목 전체(NYSE·NASDAQ)", len(U)))
     rx = re.compile(spec["universe"]["exclude_names"], re.I)
@@ -220,13 +243,14 @@ def run_us(spec, limit, cache):
 
     def core(c):
         hit = uc.get(str(c["cik"]))
-        if hit and hit.get("t", "") > fresh:
+        if hit and (hit.get("t", "") > fresh or cm.out_of_time()):
             f = hit["f"]
         else:
             fx = safe(lambda: us.facts(c["cik"]), c, "SEC 재무")
-            if not fx:
+            if not fx and not hit:
                 return c
-            f = us.build_fin(fx)
+            f = us.build_fin(fx) if fx else hit["f"]   # 이번에 못 받으면 지난 자료
+        if not hit or hit["f"] is not f:
             uc[str(c["cik"])] = {"t": datetime.now(timezone.utc).isoformat(), "f": f}
         c["f"] = f
         c["name_kr"] = kname.get(c["code"].upper(), "")
@@ -237,7 +261,8 @@ def run_us(spec, limit, cache):
         c["checks"], c["tags"], c["metrics"], c["ck"] = ck.out, ck.tags, ck.metrics, ck
         return c
 
-    U = pmap(core, U, 4)
+    cm.set_budget(BUDGET["us_core"])
+    U = pmap(core, U, 4, label="[미국] 재무")
     U = [c for c in U if c.get("f") and c["f"].get("years")]
     F.append(("재무 자료 있음(SEC XBRL)", len(U)))
     pre = [c for c in U if len(fails(c, G3)) <= 1]
@@ -282,7 +307,8 @@ def finish(mk, spec, U, pre, F):
     deep = {id(c): c for c in alive + near_pool}.values()
     deep = list(deep)
     log(f"[{mk}] 공시·시세 확인 {len(deep)}곳")
-    pmap(lambda c: safe(lambda: deep_fn(c, spec), c, "공시·시세"), deep, 2 if mk == "kr" else 4)
+    cm.set_budget(BUDGET[f"{mk}_deep"])
+    pmap(lambda c: safe(lambda: deep_fn(c, spec), c, "공시·시세"), deep, 2 if mk == "kr" else 4, label=f"[{mk}] 공시·시세")
     for label, keys in STEPS[3:]:
         alive = [c for c in alive if not fails(c, keys)]
         F.append((label, len(alive)))
@@ -419,6 +445,7 @@ def main():
     # 회사 정보·인사이트
     texts_old = load(TEXTS, {})
     texts = {}
+    cm.set_budget(BUDGET["texts"])
     passed, near = [], []
     for mk, r in res.items():
         top = sorted(r["passed"], key=lambda c: -score(c["metrics"], mk, spec))
@@ -429,6 +456,8 @@ def main():
             t = safe(lambda: collect_texts(c, texts_old), c, "사업보고서 글")
             if t:
                 texts[c["id"]] = t
+            elif c["id"] in texts_old:
+                texts[c["id"]] = texts_old[c["id"]]   # 이번에 못 받으면 지난 글
         passed += [company_out(c, spec, "pass") for c in top]
         near += [company_out(c, spec, "near") for c in nr]
     # 4단계 정성 평가: 키가 있으면 바로, 없으면 예약 작업이 docs/discover_ai.json 을 채움
@@ -460,7 +489,7 @@ def main():
         "items": [k for k, *_ in insight.QUAL_ITEMS],
         "qual_items": [{"k": k, "g": g, "n": n, "d": d} for k, g, n, d in insight.QUAL_ITEMS],
         "rules": rule_lines(spec),
-        "errors": ERR[:40], "n_errors": len(ERR), "secs": round(time.time() - t0), "diag": {"kr": kr.DIAG},
+        "errors": ERR[:40], "n_errors": len(ERR), "secs": round(time.time() - t0), "diag": {"kr": kr.DIAG, "skipped": cm.SKIPPED},
     }
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     TEXTS.parent.mkdir(parents=True, exist_ok=True)
@@ -468,6 +497,8 @@ def main():
                                 ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     CACHE.write_text(json.dumps(cache, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     log(f"\n통과 {len(passed)}곳, 아깝게 빠진 곳 {len(near)}곳, 오류 {len(ERR)}건, {out['secs']}초")
+    if cm.SKIPPED["time"] or cm.SKIPPED["host"]:
+        log(f"  시간 제한으로 건너뛴 요청 {cm.SKIPPED['time']}건, 응답 없는 사이트라 건너뛴 요청 {cm.SKIPPED['host']}건 (그 회사는 지난 자료 사용)")
     for e in ERR[:15]:
         log("  오류:", e)
     log("한국 재무 자료 출처:", {k: v for k, v in kr.DIAG.items() if k != "samples"})
