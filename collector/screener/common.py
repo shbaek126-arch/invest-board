@@ -42,7 +42,7 @@ DEADLINE = [0.0]
 SKIPPED = {"time": 0, "host": 0}
 _fails = {}      # 사이트별 연속 실패 수
 _opened = {}     # 사이트를 잠시 건너뛰기 시작한 시각
-TRIP = 6         # 연속 6번 실패한 사이트는
+TRIP = 6         # 연속 6번 시간 초과로 실패한 사이트는
 COOL = 180       # 3분 동안 요청하지 않고 바로 실패 처리 (응답 없는 사이트에 매번 몇 분씩 기다리지 않게)
 
 
@@ -90,7 +90,10 @@ def get(url, headers=None, tries=3, timeout=40, method="GET", data=None, params=
             return r
         except Exception as e:  # noqa: BLE001
             err = e
-            n = _fails[host] = _fails.get(host, 0) + 1
+            # 건너뛰기는 '응답이 없어 기다린' 실패(시간 초과)만 셉니다. 404 같은 정상 답이나
+            # DART 의 빠른 연결 끊김까지 세면 멀쩡한 사이트를 건너뛰어 공시 점검이 빠져요 (2026-12-13 두 번째 실행에서 확인)
+            slow = isinstance(e, requests.Timeout) or "timed out" in str(e).lower()
+            n = _fails[host] = (_fails.get(host, 0) + 1) if slow else 0
             if n >= TRIP:
                 if n == TRIP:
                     print(f"  [{host}] 연속 {n}번 실패 — {COOL // 60}분 동안 건너뛰어요: {str(e)[:120]}", flush=True)
