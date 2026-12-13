@@ -27,7 +27,7 @@ concurrency:
 jobs:
   discover:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 115   # 보이토스 점검이 2시간 넘은 실행을 멈춘 것으로 보고 취소하니 그보다 짧게 (단계별 시간 제한은 discover.py BUDGET)
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
