@@ -31,7 +31,7 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from screener import kr, us  # noqa: E402
+from screener import common, kr, us  # noqa: E402
 from screener.common import KST, ROOT, cagr, r1  # noqa: E402
 
 D = ROOT / "docs"
@@ -207,7 +207,7 @@ def run_kr(rv, spec, cache, watch, near_ids, offline, limit):
 
     def core(c):
         hit = kc.get(c["code"])
-        if hit and (hit.get("t", "") > fresh or offline) and (hit.get("main") or {}).get("con"):
+        if hit and (hit.get("t", "") > fresh or offline or common.out_of_time()) and (hit.get("main") or {}).get("con"):
             main = hit["main"]
         elif offline:
             return c
@@ -217,7 +217,10 @@ def run_kr(rv, spec, cache, watch, near_ids, offline, limit):
             if not has(main):
                 nv = safe(lambda: kr.naver_annual(c["code"]), c["name"], "네이버 실적")
                 main = dict(main or {}, con=nv or {}, src="naver" if nv else "")
-            kc[c["code"]] = {"t": iso_now(), "main": main}
+            if not main.get("con") and ((hit or {}).get("main") or {}).get("con"):
+                main = hit["main"]   # 이번에 못 받으면 지난 자료
+            else:
+                kc[c["code"]] = {"t": iso_now(), "main": main}
         c["main"] = main
         c["sector"] = main.get("fics") or main.get("sector") or ""
         c["summary"] = main.get("summary", "")
@@ -350,16 +353,19 @@ def run_us(rv, spec, cache, watch, near_ids, offline, limit):
 
     def core(c):
         hit = uc.get(str(c["cik"]))
-        if hit and (hit.get("t", "") > fresh or offline or c["cap"] >= 2e9):
+        if hit and (hit.get("t", "") > fresh or offline or common.out_of_time() or c["cap"] >= 2e9):
             c["f"] = hit["f"]
         elif offline:
             return c
         else:
             fx = safe(lambda: us.facts(c["cik"]), c["name"], "SEC 재무")
-            if not fx:
+            if fx:
+                c["f"] = us.build_fin(fx)
+                uc[str(c["cik"])] = {"t": iso_now(), "f": c["f"]}
+            elif hit:
+                c["f"] = hit["f"]   # 이번에 못 받으면 지난 자료
+            else:
                 return c
-            c["f"] = us.build_fin(fx)
-            uc[str(c["cik"])] = {"t": iso_now(), "f": c["f"]}
         c["g"] = growth(c["f"])
         c["near"] = c["id"] in near_ids
         return c
@@ -524,6 +530,8 @@ def main():
         return ai_dump(a.ai_dump)
     spec = yaml.safe_load(SPEC.read_text(encoding="utf-8"))
     rv = spec["review"]
+    # 시간 제한 15분: 넘으면 새 요청 없이 이미 받은 자료로 마무리 (2026-12-13 일요일 실행이 2시간 넘게 돌다 취소돼서)
+    common.set_budget(15)
     cache = load(CACHE, {})
     ai = load(AI, {"cards": {}})
     watch = set((ai.get("cards") or {}).keys())
