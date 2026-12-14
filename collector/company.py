@@ -53,7 +53,9 @@ NAVER = dict(B, Referer="https://m.stock.naver.com/")
 SEC = {"User-Agent": "InvestBoard research bot admin@investboard-bot.org", "Accept-Encoding": "gzip, deflate"}
 REFRESH_DAYS = 7     # 공시 목록을 다시 확인하는 간격(감시 종목은 3일)
 YEARS_BACK = 3       # 회사 소식을 찾는 기간(년)
-MAX_BODY = 10        # 종목마다 본문을 읽는 계약·투자·IR 공시 수(최신순)
+MAX_BODY = 10        # 종목마다 본문을 읽는 투자·IR·인수합병·기술 공시 수(최신순)
+MAX_CONTRACT = 30    # 종목마다 본문을 읽는 공급 계약 공시 수(최근 3년, 최신순) — 거래 상대·금액·매출 대비 비율
+LINK_V = 1           # 거래 관계(매출처·매입처·주요 계약·특수관계자 거래)를 읽는 방식 판. 바꾸면 최신 보고서를 다시 읽어요
 MAX_ROWS, MAX_COLS, MAX_CELL = 36, 12, 90
 WEB_FAILS = [0]
 
@@ -294,6 +296,8 @@ SECS = [  # (키, 목차 이름 정규식)
     ("staff", r"직원\s*등\s*의?\s*현황|임원\s*및\s*직원\s*등\s*의\s*현황", r"임원\s*및\s*직원"),
     ("mgmt", r"경영진단|분석\s*의견"),
     ("other", r"기타\s*참고\s*사항"),
+    ("party", r"대주주\s*등\s*과의\s*거래"),                               # 계열사·대주주와의 영업 거래(매출·매입)
+    ("notes", r"연결\s*재무제표\s*주석", r"^\s*\d*\.?\s*재무제표\s*주석"),   # 주석의 특수관계자 거래(회사별 매출·매입)
 ]
 
 
@@ -327,8 +331,72 @@ def read_report(rep, full=True):
     return out, texts
 
 
+# ---------------------------------------------------------------- 거래 관계 (누구에게 팔고 누구에게서 사나)
+CUST_RX = r"매출\s*처|고\s*객\s*사?|거래\s*처|판매\s*처|납품\s*처|발주\s*처|주요\s*거래"
+SUPP_RX = r"매입\s*처|공급\s*처|구매\s*처|공급\s*업체|공급\s*회사|매입\s*거래처|조달"
+DEAL_RX = r"계약\s*상대|상\s*대\s*방|계약\s*(내용|명|금액|기간|체결)|계약\s*당사자|라이선스|기술\s*(이전|도입)"
+
+
+def merge_tables(*groups, n=3):
+    out, seen = [], set()
+    for g in groups:
+        for t in g or []:
+            k = json.dumps(t["rows"][:3], ensure_ascii=False)
+            if k in seen:
+                continue
+            seen.add(k)
+            out.append(t)
+    return out[:n]
+
+
+def related_tables(bl, n=3):
+    """재무제표 주석의 '특수관계자' 부분에서 회사별 매출·매입 거래 표만"""
+    out, ctx, head, unit = [], 0, "", ""
+    for kind, v in bl:
+        if kind == "p":
+            if re.search(r"특수\s*관계", v):
+                ctx = 10
+                if len(v) <= 120:
+                    head = v
+            elif ctx and len(v) <= 80 and re.search(r"거래|매출|매입", v):
+                head = v
+            unit = unit_of(v) or unit
+            ctx = max(0, ctx - 1)
+            continue
+        if not ctx:
+            continue
+        ctx = max(0, ctx - 1)
+        top = " ".join(" ".join(r) for r in v[:2])
+        if not re.search(r"매출|수익|매입|비용", top) or re.search(r"채권|채무|대여|차입|자금\s*거래|지급\s*보증|담보|보상|급여|배당|출자", head + " " + top):
+            continue
+        if len(v) < 3:
+            continue
+        out.append({"h": head[:80], "unit": unit_of(top) or unit, "rows": trim(v)})
+        if len(out) >= n:
+            break
+    return out
+
+
 def parse_section(key, bl, out, texts):
     text = " ".join(v if k == "p" else " / ".join(" ".join(r) for r in v[:40]) for k, v in bl)
+    if key in ("products", "sales"):
+        out["cust"] = merge_tables(out.get("cust"), tables_after(bl, want=CUST_RX, skip=r"매입\s*처|원재료", n=3))
+        out["cust_lines"] = (out.get("cust_lines") or []) + [x for x in pick_lines(text, r"주요\s*(매출처|고객|거래처)|매출처|납품|공급하고|판매하고", n=4) if x not in (out.get("cust_lines") or [])]
+    if key == "facility":
+        out["supp"] = tables_after(bl, want=SUPP_RX, n=2)
+        out["supp_lines"] = pick_lines(text, r"매입\s*처|공급\s*(업체|처|사)|구매\s*처|에서\s*(매입|구매|조달)", n=3)
+    if key == "rnd":
+        out["deal"] = tables_after(bl, want=DEAL_RX, skip=r"연구\s*개발\s*비|연구\s*과제|연구\s*실적|연구\s*조직|연구\s*인력", n=4)
+        m = re.search(r"연구\s*개발\s*활동", text)
+        deal_txt = text[:m.start()] if m and m.start() > 80 else text
+        texts["deal"] = deal_txt[:3500]
+    if key == "party":
+        out["party"] = tables_after(bl, want=r"매출|매입|영업\s*거래|거래\s*금액|거래\s*내용|거래\s*종류", skip=r"가지급|대여|담보|보증|출자", n=3)
+        texts["party"] = text[:2500]
+        return
+    if key == "notes":
+        out["rp"] = related_tables(bl, n=2)
+        return
     if key == "staff":
         s = parse_staff(bl)
         if s:
@@ -501,15 +569,84 @@ KV = [  # 짧은 공시 본문에서 읽을 칸
 ]
 
 
-def read_short(rcp):
-    """짧은 공시 본문 -> {what, amount, ratio, who, period, why, effect}"""
+def short_html(rcp, cc=None):
+    """짧은 공시 원문. OpenDART(document.xml) 가 되면 그걸로, 아니면 DART 웹 화면.
+    거래소 공시(공급 계약·IR 등)는 웹 뷰어의 dtd 가 'HTML' 이라 목차 화면에서 그 값을 읽어 와야 해요."""
+    if DKEY:
+        try:
+            return od_doc(rcp)
+        except Exception as e:  # noqa: BLE001
+            if "한도" in str(e):
+                raise
+            print("  공시 원문 API 실패, 웹으로", rcp, str(e)[:60], flush=True)
+    from ownership import dart_req  # noqa: PLC0415
+    t = dart_req("GET", f"https://dart.fss.or.kr/dsaf001/main.do?rcpNo={rcp}").text
+    m = re.search(r"viewDoc\(\s*[\"'](\d+)[\"']\s*,\s*[\"'](\d+)[\"']\s*,\s*[\"']?(\d+)[\"']?\s*,\s*[\"']?(\d+)[\"']?\s*,\s*[\"']?(\d+)[\"']?\s*,\s*[\"']([^\"']+)[\"']", t)
+    if m:
+        return dart_req("GET", f"https://dart.fss.or.kr/report/viewer.do?rcpNo={m.group(1)}&dcmNo={m.group(2)}&eleId={m.group(3)}"
+                               f"&offset={m.group(4)}&length={m.group(5)}&dtd={m.group(6)}").text
     nodes = doc_nodes(rcp)
-    if not nodes:
-        return {}
-    h = viewer(rcp, nodes[0], whole=True)
+    return viewer(rcp, nodes[0], whole=True) if nodes else ""
+
+
+def _won(v):
+    if v is None:
+        return ""
+    return f"약 {v / 1e8:,.0f}억원" if abs(v) < 1e12 else f"약 {v / 1e12:,.2f}조원"
+
+
+def parse_contract(text):
+    """단일판매ㆍ공급계약 본문(한 줄로 편 글) -> 계약명·상대방·금액·최근 매출·매출 대비·지역·기간"""
+    g = lambda rx: (re.search(rx, text) or [None, None])[1]  # noqa: E731
     out = {}
-    for kind, v in blocks(h):
-        if kind != "t":
+    nm = g(r"체결\s*계약\s*명\s+(.+?)\s+2\.\s*계약\s*내역") or g(r"판매\s*ㆍ?\s*공급\s*계약\s*(?:내용|구분)\s+(.+?)\s+(?:2\.|-\s*체결)")
+    if nm:
+        out["what"] = nm.strip(" -")[:120]
+    amt = num(g(r"(?:확정\s*)?계약\s*금액\s*(?:총액)?\s*\(원\)\s+([\d,]+)"))
+    sales = num(g(r"최근\s*매출액\s*\(원\)\s+([\d,]+)"))
+    pct = num(g(r"매출액\s*대비\s*\(%\)\s+([\d.,]+)"))
+    m = re.search(r"3\.\s*계약\s*상대(?:방)?\s+(.+?)\s+(?:-\s*)?회사\s*와의\s*관계\s+(.+?)\s+4\.", text)
+    if m:
+        who = re.sub(r"^\s*-\s*|\s+-\s*$", "", m.group(1)).strip()
+        if who and who != "-":
+            out["who"] = who[:80]
+        rel = m.group(2).strip(" -")
+        if rel:
+            out["rel"] = rel[:40]
+    reg = g(r"공급\s*지역\s+(.+?)\s+5\.")
+    if reg and reg.strip(" -"):
+        out["region"] = reg.strip(" -")[:40]
+    a, b = g(r"시작일\s+(\d{4}-\d{2}-\d{2})"), g(r"종료일\s+(\d{4}-\d{2}-\d{2})")
+    if a or b:
+        out["period"] = f"계약 기간: {a or '?'} ~ {b or '?'}"
+        out["start"], out["end"] = a, b
+    hold = g(r"유보\s*기한\s+(\d{4}-\d{2}-\d{2})")
+    if hold:
+        out["hold"] = hold
+    if amt:
+        out["amt"] = amt
+        out["amount"] = f"계약 금액: {amt:,.0f}원 ({_won(amt)})"
+    if sales:
+        out["sales"] = sales
+    if pct is not None:
+        out["pct"] = pct
+        out["ratio"] = f"최근 매출 대비: {pct}%"
+    cur = re.search(r"(USD|US\$|EUR|JPY|CNY|달러|유로|엔화|위안)\s*([\d,.]+)", text)
+    if cur:
+        out["fx"] = f"{cur.group(1)} {cur.group(2)}"
+    return out
+
+
+def read_short(rcp, cc=None, kind=None):
+    """짧은 공시 본문 -> {what, amount, ratio, who, period, why, effect} (+ 공급 계약은 amt·pct·sales·rel·region 숫자)"""
+    h = short_html(rcp, cc)
+    if not h:
+        return {"v": 2}
+    out = {"v": 2}
+    if kind == "contract":
+        out.update(parse_contract(clean(re.sub(r"<(style|script)\b.*?</\1>", " ", h, flags=re.S | re.I))))
+    for kind_, v in blocks(h):
+        if kind_ != "t":
             continue
         for r in v:
             cells = [c for i, c in enumerate(r) if c and (i == 0 or c != r[i - 1])]
@@ -524,7 +661,7 @@ def read_short(rcp):
                     out[k] = (lab[-24:] + ": " if k in ("period", "ratio", "amount") else "") + val[:160]
                     v = num(val)
                     if k == "amount" and v and v >= 1e8 and re.search(r"\(원\)|원$", lab + val):
-                        out[k] += f" (약 {v / 1e8:,.0f}억원)" if v < 1e12 else f" (약 {v / 1e12:,.1f}조원)"
+                        out[k] += f" ({_won(v)})"
                     break
     return out
 
@@ -599,7 +736,7 @@ def collect_kr(code, name, c, watch=False, cc=None):
         jobs.append((r, True))
     for r, full in jobs:
         old = c["rep"].get(r["rcp"])
-        if old and (old.get("full") or not full) and not old.get("fail"):
+        if old and (old.get("full") or not full) and not old.get("fail") and (not full or old.get("lv") == LINK_V):
             continue
         if old and old.get("fail", 0) >= 2:
             continue
@@ -617,25 +754,32 @@ def collect_kr(code, name, c, watch=False, cc=None):
             else:
                 rep, tx = read_report(r, full=full)
             rep["full"] = full
+            rep["lv"] = LINK_V
             c["rep"][r["rcp"]] = rep
             if full and tx:
                 c.setdefault("texts", {})[r["rcp"]] = tx
         except Exception as e:  # noqa: BLE001
             print("  보고서 실패", name, r["t"][:30], str(e)[:80], flush=True)
             c["rep"][r["rcp"]] = {"rcp": r["rcp"], "t": r["t"], "d": r["d"], "fail": (old or {}).get("fail", 0) + 1}
-    want = [e for e in c.get("events", []) if e["k"] in BODY_KEYS and not e.get("fix")][:MAX_BODY]
+    # 공급 계약은 거래 상대·금액·매출 대비 비율을 모으려고 3년치를 많이(MAX_CONTRACT) 읽고, 나머지는 최신 MAX_BODY 건
+    evs = [e for e in c.get("events", []) if e["k"] in BODY_KEYS and not e.get("fix")]
+    want = [e for e in evs if e["k"] == "contract"][:MAX_CONTRACT] + [e for e in evs if e["k"] != "contract"][:MAX_BODY]
     for e in want:
-        if e["rcp"] in c["body"]:
+        old_b = c["body"].get(e["rcp"])
+        if old_b is not None and (old_b.get("v") or old_b.get("tried", 0) >= 2):
             continue
         if time.time() - T0 > BUDGET:
             return False
         if WEB_FAILS[0] >= 6:  # 웹 화면이 계속 끊기면 이번 실행에서는 공시 본문을 건너뜀(다음에 다시)
             break
         try:
-            c["body"][e["rcp"]] = read_short(e["rcp"])
+            c["body"][e["rcp"]] = read_short(e["rcp"], cc, e["k"])
             WEB_FAILS[0] = 0
         except Exception as ex:  # noqa: BLE001
+            if "한도" in str(ex):
+                raise
             print("  공시 본문 실패", name, e["t"][:30], str(ex)[:60], flush=True)
+            c["body"][e["rcp"]] = {"tried": (old_b or {}).get("tried", 0) + 1}
             WEB_FAILS[0] += 1
     keep = {r["rcp"] for r in c.get("annual", []) + c.get("q", [])}
     c["rep"] = {k: v for k, v in c["rep"].items() if k in keep}
@@ -711,6 +855,7 @@ def build_kr(code, name, c):
         "events": ev[:40], "ev_1y": cnt,
     }
     o["plant_lines"] = o["plant_lines"][:6]
+    o["links"] = links_kr(main, latest, ev, ry)
     # 한눈에 표 칸
     o["sum"] = {
         "rev": ry[-1][1] if ry else None, "rev_g": grow(ry[-1][1], ry[-2][1]) if len(ry) >= 2 else None,
@@ -729,6 +874,38 @@ def build_kr(code, name, c):
         d = rr[-1] - rr[0]
         o["sum"]["rnd_tr"] = "늘어남" if d >= 0.5 else "줄어듦" if d <= -0.5 else "비슷함"
     return o
+
+
+def links_kr(main, latest, ev, ry):
+    """거래 관계: 보고서의 주요 매출처·매입처·주요 계약·대주주 거래·특수관계자 거래 표 + 공급 계약 공시 숫자"""
+    pick = lambda k: latest.get(k) or main.get(k) or []  # noqa: E731
+    L = {"cust": pick("cust"), "cust_lines": pick("cust_lines")[:4], "supp": pick("supp"), "supp_lines": pick("supp_lines")[:3],
+         "deal": pick("deal"), "party": main.get("party") or latest.get("party") or [], "rp": main.get("rp") or latest.get("rp") or [],
+         "lv": main.get("lv") or 0, "rp_src": main["t"] if main.get("rp") else (latest["t"] if latest.get("rp") else "")}
+    con = []
+    for e in ev:
+        b = e.get("b") or {}
+        if e["k"] != "contract" or not b.get("v"):
+            continue
+        con.append({"d": e["d"], "rcp": e["rcp"], "t": e["t"], "what": b.get("what", ""), "who": b.get("who", ""), "rel": b.get("rel", ""),
+                    "region": b.get("region", ""), "amt": round(b["amt"] / 1e8, 1) if b.get("amt") else None, "pct": b.get("pct"),
+                    "sales": round(b["sales"] / 1e8) if b.get("sales") else None, "start": b.get("start"), "end": b.get("end"),
+                    "hold": b.get("hold", ""), "fx": b.get("fx", "")})
+    L["contracts"] = con
+    y1 = (TODAY - timedelta(days=365)).strftime("%Y-%m-%d")
+    rev = ry[-1][1] if ry else None  # 최근 연 매출(억원)
+
+    def tot(rows):
+        a = [x["amt"] for x in rows if x["amt"]]
+        return {"n": len(rows), "amt": round(sum(a), 1) if a else None, "pct": round(sum(x["pct"] for x in rows if x["pct"] is not None), 1) if rows else None,
+                "of_rev": round(sum(a) / rev * 100, 1) if a and rev else None}
+    L["c1y"] = tot([x for x in con if x["d"] >= y1])
+    L["c3y"] = tot(con)
+    # 진행 중인 계약(끝나는 날이 아직 안 온 것)의 금액 합 — 앞으로 매출로 잡힐 수 있는 몫
+    live = [x for x in con if x["end"] and x["end"] >= TODAY.strftime("%Y-%m-%d")]
+    L["live"] = tot(live)
+    L["rev"] = rev
+    return L
 
 
 # ---------------------------------------------------------------- 미국 (SEC)
@@ -836,9 +1013,46 @@ US_EV = {"1.01": ("contract", "📦 주요 계약"), "2.01": ("mna", "🤝 인�
          "2.06": ("plant", "🏭 자산 손상"), "2.02": ("result", "📊 실적 발표"), "7.01": ("ir", "🎤 IR·공정공시"), "1.02": ("contract", "📦 계약 해지")}
 
 
+US_CUST_RX = (r"(?:accounted\s+for|represent(?:ed|s)?|comprised|constitut(?:ed|es))\s+(?:approximately\s+|about\s+|over\s+|more\s+than\s+)?\d{1,3}(?:\.\d+)?\s*%\s+of\s+(?:our\s+|the\s+company.s\s+)?"
+              r"(?:total\s+|net\s+|consolidated\s+|gross\s+)*(?:revenues?|net\s+sales|sales|product\s+sales)|(?:largest|significant|major|principal)\s+customers?|customer\s+concentration")
+US_SUPP_RX = (r"sole[- ]source|single[- ]source|(?:key|principal|primary|largest|major|third[- ]party)\s+suppliers?|contract\s+manufactur\w+|"
+              r"(?:supply|purchase|offtake)\s+agreement")
+US_DEAL_RX = r"(?:license|licensing|collaboration|supply|purchase|offtake|master\s+services|distribution|strategic)\s+agreement\s+with|partnership\s+with|agreement\s+with\s+[A-Z]"
+
+
+def en_lines(text, rx, n=6, w=420):
+    """영문 글에서 rx 가 있는 문장(마침표 기준)만 골라요"""
+    out = []
+    for m in re.finditer(rx, text or "", re.I):
+        a = max(text.rfind(". ", 0, m.start()) + 2, m.start() - w)
+        b = text.find(". ", m.end())
+        b = b + 1 if 0 <= b < m.end() + w else m.end() + w // 2
+        x = re.sub(r"\s+", " ", text[a:b]).strip()
+        if len(x) < 40 or sum(ch.isdigit() for ch in x) > len(x) * 0.3:
+            continue
+        if all(x[:60] not in o for o in out):
+            out.append(x[:600])
+        if len(out) >= n:
+            break
+    return out
+
+
+def k8_body(u):
+    """8-K 1.01(주요 계약) 본문 앞부분 — 누구와 어떤 계약인지"""
+    t = text_of(u)
+    m = list(re.finditer(r"item\s*1\.01", t, re.I))
+    if not m:
+        return {"v": 2}
+    x = t[m[-1].start() if len(m) == 1 else m[1].start() if len(m) > 1 else 0:]
+    x = re.sub(r"^item\s*1\.01\.?\s*(entry\s+into\s+a\s+material\s+definitive\s+agreement\.?)?", "", x, flags=re.I).strip()
+    e = re.search(r"item\s*(2\.\d\d|3\.\d\d|5\.\d\d|7\.01|8\.01|9\.01)", x, re.I)
+    x = x[: e.start()] if e and e.start() > 100 else x
+    return {"v": 2, "what": x[:700]}
+
+
 def collect_us(tk, name, c, watch=False):
     every = 3 if watch else REFRESH_DAYS
-    if c.get("listed") and (TODAY - datetime.fromisoformat(c["listed"]).replace(tzinfo=KST)).days < every and c.get("o"):
+    if c.get("listed") and (TODAY - datetime.fromisoformat(c["listed"]).replace(tzinfo=KST)).days < every and c.get("o") and c.get("lv") == LINK_V:
         return True
     cik = cik_of(tk)
     if not cik:
@@ -860,6 +1074,8 @@ def collect_us(tk, name, c, watch=False):
                     events.append({"k": k, "d": day, "t": f"8-K {it} {lb[2:]}", "u": u})
                     break
     c.setdefault("tenk", {})
+    if c.get("lv") != LINK_V and tenk:  # 거래 관계 문장을 새로 뽑으려고 최신 10-K 를 다시 읽어요
+        c["tenk"].pop(tenk[0]["u"], None)
     for i, t in enumerate(tenk):
         if t["u"] in c["tenk"]:
             continue
@@ -876,11 +1092,25 @@ def collect_us(tk, name, c, watch=False):
                               "plants": " ".join(pick_lines(txt, r"(new|additional|expand\w*)\s+(manufacturing\s+)?(facility|plant|factory|capacity)|"
                                                                  r"(clos\w+|consolidat\w+|exit\w*)\s+(of\s+)?(our\s+)?(manufacturing\s+)?(facility|plant|factory|site)|restructuring plan", n=6, w=300))}
                 c["src"] = t
+                c["links"] = {"cust_lines": en_lines(txt, US_CUST_RX, 8), "supp_lines": en_lines(txt, US_SUPP_RX, 6), "deal_lines": en_lines(txt, US_DEAL_RX, 6)}
             c["tenk"][t["u"]] = rec_
         except Exception as e:  # noqa: BLE001
             print("  10-K 실패", tk, str(e)[:80], flush=True)
             c["tenk"][t["u"]] = {"fail": 1, "per": t["per"]}
     c["tenk"] = {k: v for k, v in c["tenk"].items() if k in {t["u"] for t in tenk}}
+    # 8-K 1.01 주요 계약 본문(최신 8건): 계약 상대와 내용
+    c.setdefault("k8", {})
+    for e in [e for e in events if e["t"].startswith("8-K 1.0")][:8]:
+        if e["u"] in c["k8"] or time.time() - T0 > BUDGET + 6 * 60:
+            continue
+        try:
+            c["k8"][e["u"]] = k8_body(e["u"])
+        except Exception as ex:  # noqa: BLE001
+            print("  8-K 실패", tk, str(ex)[:60], flush=True)
+    c["k8"] = {k: v for k, v in c["k8"].items() if k in {e["u"] for e in events}}
+    for e in events:
+        if (c["k8"].get(e["u"]) or {}).get("what"):
+            e["b"] = {"what": c["k8"][e["u"]]["what"]}
     ser = {k: us_series(facts, k) for k in ("rev", "op", "ni", "rnd", "capex")}
     ends = sorted(ser["rev"])[-5:]
     fy = [[e[:7].replace("-", "."), round(ser["rev"][e] / 1e6, 1), None if ser["op"].get(e) is None else round(ser["op"][e] / 1e6, 1)] for e in ends]
@@ -892,6 +1122,8 @@ def collect_us(tk, name, c, watch=False):
               "sic": sub.get("sicDescription") or "", "cik": cik}
     c["listed"] = TODAY.strftime("%Y-%m-%d")
     c["done"] = TODAY.strftime("%Y-%m-%d")
+    if c.get("links") is not None or not tenk:
+        c["lv"] = LINK_V
     return True
 
 
@@ -910,6 +1142,9 @@ def build_us(tk, name, c):
              src={"main": {"t": (c.get("src") or {}).get("form", "10-K") + " " + (c.get("src") or {}).get("per", ""), "u": (c.get("src") or {}).get("u", ""),
                            "d": (c.get("src") or {}).get("d", "")}},
              ev_1y=cnt)
+    lk = dict(c.get("links") or {})
+    lk["contracts"] = [{"d": e["d"], "u": e["u"], "t": e["t"], "what": (e.get("b") or {}).get("what", "")} for e in o0["events"] if e["k"] == "contract"][:20]
+    o["links"] = lk
     o["sum"] = {"rev": fy[-1][1] if fy else None, "rev_g": grow(fy[-1][1], fy[-2][1]) if len(fy) >= 2 else None,
                 "opm": round(fy[-1][2] / fy[-1][1] * 100, 1) if fy and fy[-1][2] is not None and fy[-1][1] else None,
                 "q_g": grow(fq[-1][1], fq[-5][1]) if len(fq) >= 5 else None, "q_per": fq[-1][0] if fq else "",
@@ -920,7 +1155,104 @@ def build_us(tk, name, c):
     return o
 
 
+# ---------------------------------------------------------------- 연결된 회사 찾기 (보드 안의 다른 종목)
+# 국내 보고서에는 미국 회사를 한글로 적는 일이 많아서 큰 회사 몇 곳은 한글 이름도 찾아요.
+US_KO = {"AAPL": ["애플"], "TSLA": ["테슬라"], "NVDA": ["엔비디아"], "MSFT": ["마이크로소프트"], "GOOGL": ["구글"], "GOOG": ["구글"], "AMZN": ["아마존"],
+         "META": ["메타플랫폼"], "INTC": ["인텔"], "QCOM": ["퀄컴"], "MRK": ["머크", "MSD"], "LLY": ["일라이 릴리", "일라이릴리"], "PFE": ["화이자"],
+         "JNJ": ["존슨앤드존슨", "존슨앤존슨", "얀센"], "BA": ["보잉"], "GE": ["제너럴일렉트릭"], "AMGN": ["암젠"], "ABBV": ["애브비"], "MU": ["마이크론"],
+         "AVGO": ["브로드컴"], "TSM": ["TSMC"], "GM": ["제너럴모터스", "GM"], "F": ["포드"], "CAT": ["캐터필러"], "LMT": ["록히드마틴"], "PLUG": ["플러그파워", "플러그 파워"],
+         "ORCL": ["오라클"], "CSCO": ["시스코"], "AMD": ["AMD"], "WMT": ["월마트"], "COST": ["코스트코"], "NFLX": ["넷플릭스"]}
+_SUF = r"(,?\s+(inc|incorporated|corp|corporation|co|company|holdings?|group|ltd|limited|plc|n\.?v|s\.?a|ag|se|class\s+[a-c]|the)\.?)+$"
+
+
+def aliases(o):
+    out = set()
+    nm = re.sub(r"\s*\(.*?\)\s*", " ", o["name"] or "").strip()
+    if o["mk"] == "kr":
+        nm = re.sub(r"^(주식회사|㈜|\(주\))\s*|\s*(주식회사|㈜)$", "", nm)
+        if re.search(r"우[A-C]?$|\d우$", nm) and len(nm) > 3:
+            return set()
+        if len(nm) >= 3 or re.search(r"[A-Za-z]", nm) and len(nm) >= 4:
+            out.add(nm)
+    else:
+        base = re.sub(_SUF, "", nm, flags=re.I).strip(" ,.")
+        if len(base) >= 4:
+            out.add(base)
+        out.update(US_KO.get(o["code"], []))
+    return out
+
+
+def link_texts(o):
+    """[(종류, 글)] — 이 회사 자료에서 다른 회사 이름을 찾을 곳"""
+    L = o.get("links") or {}
+    out = []
+    for k in ("cust", "supp", "deal", "party", "rp"):
+        for t in L.get(k) or []:
+            for r in t["rows"]:
+                out.append((k, " | ".join(x for x in r if x)))
+    for k in ("cust_lines", "supp_lines", "deal_lines"):
+        for x in L.get(k) or []:
+            out.append((k.split("_")[0], x))
+    for x in L.get("contracts") or []:
+        out.append(("contract", " | ".join(str(v) for v in (x.get("who"), x.get("what"), f"{x['amt']}억원" if x.get("amt") else "", f"매출 대비 {x['pct']}%" if x.get("pct") is not None else "") if v)))
+    return out
+
+
+LINK_KIND = {"cust": "고객(이 회사가 판매)", "supp": "공급사(이 회사가 사 옴)", "deal": "주요 계약 상대", "party": "계열사·대주주 거래",
+             "rp": "특수관계자 거래", "contract": "공급 계약 상대"}
+
+
+def link_graph(items):
+    """보드 안 종목끼리 서로의 거래 자료에 이름이 나오면 잇기. o["links"]["out"]=[내 자료에 나온 회사], ["in"]=[나를 적은 회사]"""
+    al = {}
+    for o in items:
+        for a in aliases(o):
+            al.setdefault(a, set()).add(o["mk"] + ":" + o["code"])
+    names = sorted((a for a, ks in al.items() if len(ks) == 1), key=len, reverse=True)
+    if not names:
+        return
+    # 한글로 끝나는 이름은 뒤에 조사만 붙을 때 인정('HD현대'가 'HD현대중공업' 안에서 잡히지 않게)
+    ko_end = r"(?=[^가-힣]|$|(?:에게|에서|에|와|과|의|을|를|은|는|이|가|로|으로|및|등|향|그룹|계열|사)(?![가-힣]))"
+    rx = re.compile("|".join((r"(?<![가-힣A-Za-z])" if re.match(r"[A-Za-z]", a) else r"(?<![가-힣])") + re.escape(a)
+                             + (r"(?![A-Za-z])" if re.search(r"[A-Za-z]$", a) else ko_end if re.search(r"[가-힣]$", a) else "") for a in names))
+    byk = {o["mk"] + ":" + o["code"]: o for o in items}
+    for o in items:
+        o.setdefault("links", {})["out"], o["links"]["in"] = [], []
+    for o in items:
+        me = o["mk"] + ":" + o["code"]
+        found = {}
+        for kind, txt in link_texts(o):
+            for m in rx.finditer(txt):
+                k = next(iter(al[m.group(0)]))
+                if k == me:
+                    continue
+                pct = None
+                if kind in ("cust", "supp", "cust_lines", "contract"):
+                    pm = re.search(r"(\d{1,3}(?:\.\d+)?)\s*%", txt[m.end():m.end() + 160])
+                    pct = float(pm.group(1)) if pm and float(pm.group(1)) <= 100 else None
+                f = found.setdefault((k, kind), {"k": k, "kind": kind, "n": 0, "pct": None, "ex": ""})
+                f["n"] += 1
+                if pct is not None and f["pct"] is None:
+                    f["pct"] = pct
+                if not f["ex"]:
+                    a = max(0, m.start() - 60)
+                    f["ex"] = ("…" if a else "") + txt[a:m.end() + 120].strip()
+        for f in found.values():
+            other = byk[f["k"]]
+            o["links"]["out"].append(dict(f, name=other["name"], lab=LINK_KIND.get(f["kind"], f["kind"])))
+            other["links"]["in"].append(dict(f, k=me, name=o["name"], lab=LINK_KIND.get(f["kind"], f["kind"])))
+
+
 # ---------------------------------------------------------------- 보이토스 정리(예약 작업)용
+LINKS_SCHEMA = {
+    "summary": "누구에게 팔고 누구에게서 사는지, 어떤 계약으로 매출이 생기는지 2~3문장",
+    "customers": [{"name": "고객·판매처 이름 (보고서에 'A사'처럼 가려져 있으면 그대로)", "rel": "관계(계열사·해외 고객·정부 등)", "share": "매출 비중(%) 숫자, 모르면 null",
+                   "amount": "그 고객 매출액(단위 포함), 없으면 ''", "basis": "근거 표·공시 이름"}],
+    "suppliers": [{"name": "공급사·매입처", "rel": "무엇을 사 오는지", "share": "매입 비중(%) 숫자, 모르면 null", "amount": "매입액, 없으면 ''", "basis": "근거"}],
+    "contracts": [{"who": "계약 상대(비공개면 '비공개')", "what": "계약 내용", "amount": "금액", "ratio": "매출 대비 %", "period": "기간", "basis": "공시 날짜·이름"}],
+    "linked_rev": "연결된 회사들에서 나오는 매출이 어느 정도인지: 주요 매출처 비중 합, 특수관계자·계열사 매출액과 연 매출 대비 %, 최근 1년 공급 계약 금액 합과 연 매출 대비 %를 숫자와 계산식으로. 확인이 안 되면 '확인 어려움'과 이유",
+    "gaps": ["거래 관계에서 확인 못 한 것 (상대방 비공개, 매출처 미기재 등)"],
+}
 SCHEMA = {
     "one_line": "이 회사를 한 문장으로 (무엇을 만들어 누구에게 팔아 돈을 버는지)",
     "what": "어떤 회사인지 2~3문장 (분야, 주력 사업, 위치)",
@@ -938,12 +1270,27 @@ SCHEMA = {
     "ir": "IR(기업설명회)에서 회사가 강조한 것 또는 최근 IR 일정, 없으면 ''",
     "good": ["좋아지는 점 (숫자 근거)"], "watch": ["지켜볼 점·위험 (숫자 근거)"],
     "gaps": ["자료에 없어서 확인 못 한 것"],
+    "links": LINKS_SCHEMA,
 }
 SYSTEM = ("너는 투자 보드의 비서 '보이토스'다. 아래 자료(DART 사업·분기보고서 표와 글, 수시공시, 실적; 미국은 SEC 10-K·XBRL)만 써서 "
           "회사 프로필을 schema 모양 JSON 으로 쓴다. 자료에 없는 숫자·사실은 만들지 않는다. 숫자는 자료 그대로 옮기고 단위를 붙인다. "
           "품목마다 verdict 는 매출 흐름 숫자(여러 해 표, 분기 비중)로 정하고 why 에 비교한 숫자를 적는다. 확인이 안 되면 '판단 어려움' 과 gaps 에 적는다. "
           "새 품목은 올해 표에 처음 나온 품목, 사업 개요·연구개발 실적·공시에 나온 신제품·신사업을 찾는다. "
+          "거래 관계(links)는 data.links 의 주요 매출처·매입처·주요 계약·대주주 거래·특수관계자 거래 표, 공급 계약 공시(contracts: 금액 억원·매출 대비 %), "
+          "연결된 보드 종목(out·in), 미국은 10-K 고객·공급사 문장과 8-K 계약으로 쓴다. 비중·금액은 표에 있는 숫자만, 합·비율을 직접 계산했으면 계산식을 적는다. "
           "쉬운 우리말, 존댓말 아닌 짧은 평서문. 매수·매도 권유는 하지 않는다.")
+
+
+LINKS_N = 15  # 하루에 거래 관계만 따로 정리하는 회사 수
+
+
+def lsig_of(o):
+    L = o.get("links") or {}
+    return f"{L.get('lv', 0)}|{len(L.get('contracts') or [])}|{(L.get('contracts') or [{}])[0].get('d', '')}|{len(L.get('in') or [])}"
+
+
+def tx_of(tx, key):
+    return tx.get(key, {})
 
 
 def ai_dump(path, n=12):
@@ -961,16 +1308,34 @@ def ai_dump(path, n=12):
         if cur and cur.get("sig") == sig:
             continue
         slim = {k: v for k, v in o.items() if k not in ("tags", "sum")}
-        todo.append({"id": key, "name": o["name"], "sig": sig, "data": slim, "texts": tx.get(key, {})})
+        todo.append({"id": key, "name": o["name"], "sig": sig, "lsig": lsig_of(o), "data": slim, "texts": tx_of(tx, key)})
         if len(todo) >= n:
             break
+    # 이미 정리된 회사 중 거래 관계(links)가 아직 없거나, 거래 자료가 새로 읽힌 회사: links 만 따로 채워요(가벼운 자료만)
+    ltodo = []
+    if len(todo) < n + LINKS_N:
+        for o in sorted(d.get("items", []), key=pri):
+            key = o["mk"] + ":" + o["code"]
+            cur = ai.get(key)
+            L = o.get("links") or {}
+            if not cur or any(t["id"] == key for t in todo) or not (L.get("lv") or o["mk"] == "us"):
+                continue
+            lsig = lsig_of(o)
+            if (cur.get("links") or {}).get("lsig") == lsig:
+                continue
+            tk_ = tx_of(tx, key)
+            ltodo.append({"id": key, "name": o["name"], "lsig": lsig, "rev": {"fin_y": o.get("fin_y"), "sum": o.get("sum")}, "links": L,
+                          "texts": {k: v for k, v in tk_.items() if re.search(r"sales|deal|party|business", k)}})
+            if len(ltodo) >= LINKS_N:
+                break
     out = {"how": "todo 의 회사마다 data(표·숫자)와 texts(보고서 글)를 system 대로 읽고 schema 모양 JSON 을 만들어 docs/profile_ai.json 의 items[id] 에 "
-                  "넣는다 (t = 정리 시각 ISO, by = 'scheduled', sig = todo 의 sig 그대로). updated 도 고친다. 다른 회사는 그대로 둔다. "
-                  "숫자는 data·texts 에 있는 것만 쓰고, 쓴 숫자가 그 안에 있는지 스크립트로 확인한다.",
-           "system": SYSTEM, "schema": SCHEMA, "left": sum(1 for o in d.get("items", []) if (ai.get(o["mk"] + ":" + o["code"]) or {}).get("sig") is None),
-           "todo": todo}
+                  "넣는다 (t = 정리 시각 ISO, by = 'scheduled', sig = todo 의 sig 그대로, links 칸도 schema.links 대로 채우고 links.lsig = todo 의 lsig). "
+                  "links_todo 의 회사는 이미 정리돼 있으니 items[id].links 만 links_schema 모양으로 바꿔 넣고(lsig = links_todo 의 lsig 그대로, t = 정리 시각) 다른 칸은 그대로 둔다. "
+                  "updated 도 고친다. 다른 회사는 그대로 둔다. 숫자는 data·texts·links 에 있는 것만 쓰고, 쓴 숫자가 그 안에 있는지 스크립트로 확인한다.",
+           "system": SYSTEM, "schema": SCHEMA, "links_schema": LINKS_SCHEMA, "left": sum(1 for o in d.get("items", []) if (ai.get(o["mk"] + ":" + o["code"]) or {}).get("sig") is None),
+           "todo": todo, "links_todo": ltodo}
     Path(path).write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"정리할 회사 {len(todo)}곳 (아직 정리 안 된 회사 {out['left']}곳) -> {path}")
+    print(f"정리할 회사 {len(todo)}곳, 거래 관계만 정리할 회사 {len(ltodo)}곳 (아직 정리 안 된 회사 {out['left']}곳) -> {path}")
 
 
 # ---------------------------------------------------------------- 실행
@@ -1089,11 +1454,13 @@ def main():
         items += [x for x in old.get("items", []) if (x["mk"], x["code"]) not in keep]
         tx_old = load("data/profile_texts.json", {}) or {}
         texts = dict(tx_old, **texts)
+    link_graph(items)
     out = {"updated": NOW.isoformat(timespec="seconds"), "items": items, "pending": len(pending),
            "n_kr": len(kr), "n_us": len(us),
            "src": ["DART 전자공시 정기보고서(사업의 내용: 주요 제품·매출·생산설비·연구개발, 직원 현황, 경영진단)",
                    "DART 수시공시(공급 계약·시설 투자·인수합병·기술·IR·잠정 실적)", "네이버 증권(연간·분기 실적)",
-                   "미국 SEC EDGAR(10-K 사업 설명·직원, XBRL 실적·연구개발비·설비투자, 8-K 주요 사건)"]}
+                   "거래 관계: DART 사업보고서 주요 매출처·매입처·경영상 주요 계약·대주주 등과의 거래·재무제표 주석 특수관계자 거래, 단일판매ㆍ공급계약 공시(상대방·금액·매출 대비)",
+                   "미국 SEC EDGAR(10-K 사업 설명·직원·고객 비중·공급사, XBRL 실적·연구개발비·설비투자, 8-K 주요 사건·1.01 계약 본문)"]}
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     TEXTS.write_text(json.dumps(texts, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("저장", OUT, len(items), "남은 종목", len(pending), round(time.time() - T0), "초", flush=True)
