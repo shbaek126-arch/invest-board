@@ -332,9 +332,13 @@ def read_report(rep, full=True):
 
 
 # ---------------------------------------------------------------- 거래 관계 (누구에게 팔고 누구에게서 사나)
-CUST_RX = r"매출\s*처|고\s*객\s*사?|거래\s*처|판매\s*처|납품\s*처|발주\s*처|주요\s*거래"
+CUST_RX = r"매출\s*처|발주\s*처|납품\s*처|주요\s*(고객|거래처|판매처)|고객\s*별|거래처\s*별"
 SUPP_RX = r"매입\s*처|공급\s*처|구매\s*처|공급\s*업체|공급\s*회사|매입\s*거래처|조달"
 DEAL_RX = r"계약\s*상대|상\s*대\s*방|계약\s*(내용|명|금액|기간|체결)|계약\s*당사자|라이선스|기술\s*(이전|도입)"
+
+
+def has_num(t):
+    return any(num(c) is not None and not re.fullmatch(r"\s*\d{4}\s*", str(c)) for r in t["rows"][1:] for c in r[1:])
 
 
 def merge_tables(*groups, n=3):
@@ -380,8 +384,8 @@ def related_tables(bl, n=3):
 def parse_section(key, bl, out, texts):
     text = " ".join(v if k == "p" else " / ".join(" ".join(r) for r in v[:40]) for k, v in bl)
     if key in ("products", "sales"):
-        out["cust"] = merge_tables(out.get("cust"), tables_after(bl, want=CUST_RX, skip=r"매입\s*처|원재료", n=3))
-        out["cust_lines"] = (out.get("cust_lines") or []) + [x for x in pick_lines(text, r"주요\s*(매출처|고객|거래처)|매출처|납품|공급하고|판매하고", n=4) if x not in (out.get("cust_lines") or [])]
+        out["cust"] = merge_tables(out.get("cust"), [t for t in tables_after(bl, want=CUST_RX, skip=r"매입\s*처|원재료|판매\s*조직|조직|담당|업무\s*(절차|흐름)|판매\s*전략|전략", n=4) if has_num(t)], n=3)
+        out["cust_lines"] = (out.get("cust_lines") or []) + [x for x in pick_lines(text, r"주요\s*(매출처|고객|거래처)|매출처|납품처|에\s*납품|판매\s*계약|공급\s*계약|매출\s*비중", n=4) if x not in (out.get("cust_lines") or [])]
     if key == "facility":
         out["supp"] = tables_after(bl, want=SUPP_RX, n=2)
         out["supp_lines"] = pick_lines(text, r"매입\s*처|공급\s*(업체|처|사)|구매\s*처|에서\s*(매입|구매|조달)", n=3)
@@ -391,7 +395,7 @@ def parse_section(key, bl, out, texts):
         deal_txt = text[:m.start()] if m and m.start() > 80 else text
         texts["deal"] = deal_txt[:3500]
     if key == "party":
-        out["party"] = tables_after(bl, want=r"매출|매입|영업\s*거래|거래\s*금액|거래\s*내용|거래\s*종류", skip=r"가지급|대여|담보|보증|출자", n=3)
+        out["party"] = [t for t in tables_after(bl, want=r"매출|매입|영업\s*거래|거래\s*금액|거래\s*내용|거래\s*종류", skip=r"가지급|대여|담보|보증|출자|자산\s*(양수|양도|매각|매입)|기계\s*장치", n=5) if has_num(t) and len(t["rows"]) >= 2][:3]
         texts["party"] = text[:2500]
         return
     if key == "notes":
@@ -598,21 +602,27 @@ def _won(v):
 def parse_contract(text):
     """단일판매ㆍ공급계약 본문(한 줄로 편 글) -> 계약명·상대방·금액·최근 매출·매출 대비·지역·기간"""
     g = lambda rx: (re.search(rx, text) or [None, None])[1]  # noqa: E731
-    out = {}
+    out = {"cancel": 1} if re.search(r"계약\s*해지|해지\s*금액|해지\s*사유", text[:400]) else {}
     nm = g(r"체결\s*계약\s*명\s+(.+?)\s+2\.\s*계약\s*내역") or g(r"판매\s*ㆍ?\s*공급\s*계약\s*(?:내용|구분)\s+(.+?)\s+(?:2\.|-\s*체결)")
     if nm:
         out["what"] = nm.strip(" -")[:120]
     amt = num(g(r"(?:확정\s*)?계약\s*금액\s*(?:총액)?\s*\(원\)\s+([\d,]+)"))
     sales = num(g(r"최근\s*매출액\s*\(원\)\s+([\d,]+)"))
     pct = num(g(r"매출액\s*대비\s*\(%\)\s+([\d.,]+)"))
-    m = re.search(r"3\.\s*계약\s*상대(?:방)?\s+(.+?)\s+(?:-\s*)?회사\s*와의\s*관계\s+(.+?)\s+4\.", text)
+    m = re.search(r"3\.\s*계약\s*상대(?:방)?\s+(.+?)\s+4\.\s", text)
     if m:
-        who = re.sub(r"^\s*-\s*|\s+-\s*$", "", m.group(1)).strip()
+        blk = m.group(1)
+        # 새 서식: '상대 이름 - 최근 매출액(원) - - 주요사업 … - 회사와의 관계 … - 회사와 최근 3년간 동종계약 이행여부 …'
+        who = re.split(r"\s+-?\s*(?:최근\s*매출액|주요\s*사업|회사\s*와의\s*관계|회사\s*와\s*최근)", blk)[0]
+        who = re.sub(r"^\s*-\s*|\s+-\s*$", "", who).strip(" -")
         if who and who != "-":
             out["who"] = who[:80]
-        rel = m.group(2).strip(" -")
+        rel = (re.search(r"회사\s*와의\s*관계\s+(.+?)(?:\s+-?\s*회사\s*와\s*최근|$)", blk) or [None, ""])[1].strip(" -")
         if rel:
             out["rel"] = rel[:40]
+        biz = (re.search(r"주요\s*사업\s+(.+?)(?:\s+-?\s*회사\s*와|$)", blk) or [None, ""])[1].strip(" -")
+        if biz:
+            out["biz"] = biz[:40]
     reg = g(r"공급\s*지역\s+(.+?)\s+5\.")
     if reg and reg.strip(" -"):
         out["region"] = reg.strip(" -")[:40]
@@ -890,8 +900,10 @@ def links_kr(main, latest, ev, ry):
         con.append({"d": e["d"], "rcp": e["rcp"], "t": e["t"], "what": b.get("what", ""), "who": b.get("who", ""), "rel": b.get("rel", ""),
                     "region": b.get("region", ""), "amt": round(b["amt"] / 1e8, 1) if b.get("amt") else None, "pct": b.get("pct"),
                     "sales": round(b["sales"] / 1e8) if b.get("sales") else None, "start": b.get("start"), "end": b.get("end"),
-                    "hold": b.get("hold", ""), "fx": b.get("fx", "")})
+                    "hold": b.get("hold", ""), "fx": b.get("fx", ""), "biz": b.get("biz", ""),
+                    "cancel": 1 if b.get("cancel") or "해지" in e["t"] else 0})
     L["contracts"] = con
+    con = [x for x in con if not x["cancel"]]  # 합계에서는 해지 공시를 빼요
     y1 = (TODAY - timedelta(days=365)).strftime("%Y-%m-%d")
     rev = ry[-1][1] if ry else None  # 최근 연 매출(억원)
 
@@ -1020,34 +1032,46 @@ US_SUPP_RX = (r"sole[- ]source|single[- ]source|(?:key|principal|primary|largest
 US_DEAL_RX = r"(?:license|licensing|collaboration|supply|purchase|offtake|master\s+services|distribution|strategic)\s+agreement\s+with|partnership\s+with|agreement\s+with\s+[A-Z]"
 
 
-def en_lines(text, rx, n=6, w=420):
-    """영문 글에서 rx 가 있는 문장(마침표 기준)만 골라요"""
-    out = []
-    for m in re.finditer(rx, text or "", re.I):
+US_SKIP = re.compile(r"•|●|table of contents|forward-looking|\blease\b|warrant|at-the-market|\bATM\b|offering|debenture|credit agreement|indenture|"
+                     r"senior notes|underwrit|escrow|employment agreement|severance|registration rights|exhibit\s+\d", re.I)
+US_NAMED = re.compile(r"\b[A-Z][\w&.-]+(?:\s+[A-Z][\w&.-]+)*,?\s+(?:Inc|Corp|Corporation|Ltd|LLC|Co\.|Company|S\.A|AG|GmbH|N\.V|plc|Limited)\b|\(“[A-Z][\w ]+”\)|"
+                      r"\b(?:Apple|Amazon|Microsoft|Google|Alphabet|Meta|NVIDIA|TSMC|Samsung|SK hynix|Walmart|Tesla|Intel|AMD|Broadcom|Oracle|OpenAI|Sanofi|Roche|Pfizer|Merck|Novartis)\b")
+
+
+def en_lines(text, rx, n=6, w=420, need_pct=False):
+    """영문 글에서 rx 가 있는 문장(마침표 기준)만 골라요. 숫자(%)나 회사 이름이 있는 문장을 먼저, 위험 요인 목록·일반론은 뒤로"""
+    cand = []
+    text = re.sub(r"\s*\d*\s*Table of Contents\s*", " ", text or "", flags=re.I)
+    for m in re.finditer(rx, text, re.I):
         a = max(text.rfind(". ", 0, m.start()) + 2, m.start() - w)
         b = text.find(". ", m.end())
         b = b + 1 if 0 <= b < m.end() + w else m.end() + w // 2
-        x = re.sub(r"\s+", " ", text[a:b]).strip()
-        if len(x) < 40 or sum(ch.isdigit() for ch in x) > len(x) * 0.3:
+        x = re.sub(r"[\s\u200b]+", " ", text[a:b]).strip()
+        if len(x) < 40 or sum(ch.isdigit() for ch in x) > len(x) * 0.25 or US_SKIP.search(x):
             continue
-        if all(x[:60] not in o for o in out):
-            out.append(x[:600])
-        if len(out) >= n:
-            break
-    return out
+        sc = (2 if re.search(r"\d\s*%", x) else 0) + (2 if US_NAMED.search(x) else 0) - (2 if re.match(r"(If|Any|There|Such|These)\b", x) else 0) \
+            - (1 if re.search(r"\b(may|could)\b", x) else 0)
+        if need_pct and not re.search(r"\d\s*%", x):
+            sc -= 1
+        if any(x[:60] in o[1] or o[1][:60] in x for o in cand):
+            continue
+        cand.append((sc, x[:600], m.start()))
+    good = sorted([c for c in cand if c[0] >= 1], key=lambda c: -c[0])[:n]
+    return [c[1] for c in sorted(good, key=lambda c: c[2])]
 
 
 def k8_body(u):
     """8-K 1.01(주요 계약) 본문 앞부분 — 누구와 어떤 계약인지"""
     t = text_of(u)
-    m = list(re.finditer(r"item\s*1\.01", t, re.I))
-    if not m:
+    ms = list(re.finditer(r"item\s*1\.0[12]\.?\s*(entry\s+into|termination\s+of)", t, re.I)) or list(re.finditer(r"item\s*1\.0[12]", t, re.I))
+    if not ms:
         return {"v": 2}
-    x = t[m[-1].start() if len(m) == 1 else m[1].start() if len(m) > 1 else 0:]
-    x = re.sub(r"^item\s*1\.01\.?\s*(entry\s+into\s+a\s+material\s+definitive\s+agreement\.?)?", "", x, flags=re.I).strip()
-    e = re.search(r"item\s*(2\.\d\d|3\.\d\d|5\.\d\d|7\.01|8\.01|9\.01)", x, re.I)
+    x = t[ms[0].start():]
+    x = re.sub(r"^item\s*1\.0[12]\.?\s*((entry\s+into|termination\s+of)\s+a\s+material\s+definitive\s+agreement\.?)?", "", x, flags=re.I).strip()
+    e = re.search(r"item\s*(1\.0[2-9]|2\.\d\d|3\.\d\d|5\.\d\d|7\.01|8\.01|9\.01)", x, re.I)
     x = x[: e.start()] if e and e.start() > 100 else x
-    return {"v": 2, "what": x[:700]}
+    fin = bool(re.search(r"credit agreement|indenture|senior notes|underwriting agreement|term loan|revolving|at-the-market|sales agreement with .{0,40}(securities|capital|markets)|\blease\b", x[:600], re.I))
+    return {"v": 2, "what": x[:700], "fin": fin}
 
 
 def collect_us(tk, name, c, watch=False):
@@ -1092,7 +1116,7 @@ def collect_us(tk, name, c, watch=False):
                               "plants": " ".join(pick_lines(txt, r"(new|additional|expand\w*)\s+(manufacturing\s+)?(facility|plant|factory|capacity)|"
                                                                  r"(clos\w+|consolidat\w+|exit\w*)\s+(of\s+)?(our\s+)?(manufacturing\s+)?(facility|plant|factory|site)|restructuring plan", n=6, w=300))}
                 c["src"] = t
-                c["links"] = {"cust_lines": en_lines(txt, US_CUST_RX, 8), "supp_lines": en_lines(txt, US_SUPP_RX, 6), "deal_lines": en_lines(txt, US_DEAL_RX, 6)}
+                c["links"] = {"cust_lines": en_lines(txt, US_CUST_RX, 6, need_pct=True), "supp_lines": en_lines(txt, US_SUPP_RX, 5), "deal_lines": en_lines(txt, US_DEAL_RX, 6)}
             c["tenk"][t["u"]] = rec_
         except Exception as e:  # noqa: BLE001
             print("  10-K 실패", tk, str(e)[:80], flush=True)
@@ -1109,8 +1133,11 @@ def collect_us(tk, name, c, watch=False):
             print("  8-K 실패", tk, str(ex)[:60], flush=True)
     c["k8"] = {k: v for k, v in c["k8"].items() if k in {e["u"] for e in events}}
     for e in events:
-        if (c["k8"].get(e["u"]) or {}).get("what"):
-            e["b"] = {"what": c["k8"][e["u"]]["what"]}
+        k8 = c["k8"].get(e["u"]) or {}
+        if k8.get("what"):
+            e["b"] = {"what": k8["what"]}
+            if k8.get("fin"):
+                e["fin"] = 1
     ser = {k: us_series(facts, k) for k in ("rev", "op", "ni", "rnd", "capex")}
     ends = sorted(ser["rev"])[-5:]
     fy = [[e[:7].replace("-", "."), round(ser["rev"][e] / 1e6, 1), None if ser["op"].get(e) is None else round(ser["op"][e] / 1e6, 1)] for e in ends]
@@ -1143,7 +1170,7 @@ def build_us(tk, name, c):
                            "d": (c.get("src") or {}).get("d", "")}},
              ev_1y=cnt)
     lk = dict(c.get("links") or {})
-    lk["contracts"] = [{"d": e["d"], "u": e["u"], "t": e["t"], "what": (e.get("b") or {}).get("what", "")} for e in o0["events"] if e["k"] == "contract"][:20]
+    lk["contracts"] = [{"d": e["d"], "u": e["u"], "t": e["t"], "what": (e.get("b") or {}).get("what", "")} for e in o0["events"] if e["k"] == "contract" and not e.get("fin")][:20]
     o["links"] = lk
     o["sum"] = {"rev": fy[-1][1] if fy else None, "rev_g": grow(fy[-1][1], fy[-2][1]) if len(fy) >= 2 else None,
                 "opm": round(fy[-1][2] / fy[-1][1] * 100, 1) if fy and fy[-1][2] is not None and fy[-1][1] else None,
@@ -1182,8 +1209,21 @@ def aliases(o):
     return out
 
 
+KO_ABBR = [("에이치디", "HD"), ("엘지", "LG"), ("에스케이", "SK"), ("케이티", "KT"), ("씨제이", "CJ"), ("지에스", "GS"), ("엘에스", "LS"), ("에이치엘", "HL"),
+           ("주식회사", ""), ("㈜", ""), ("(주)", "")]
+
+
 def link_texts(o):
-    """[(종류, 글)] — 이 회사 자료에서 다른 회사 이름을 찾을 곳"""
+    """[(종류, 글)] — 이 회사 자료에서 다른 회사 이름을 찾을 곳 ('에이치디현대중공업 주식회사' -> 'HD현대중공업')"""
+    out = []
+    for k, t in _link_texts(o):
+        for a, b in KO_ABBR:
+            t = t.replace(a, b)
+        out.append((k, re.sub(r"(?<=[가-힣A-Z])\s+(?=[,|)]|$)", "", t)))
+    return out
+
+
+def _link_texts(o):
     L = o.get("links") or {}
     out = []
     for k in ("cust", "supp", "deal", "party", "rp"):
@@ -1194,6 +1234,8 @@ def link_texts(o):
         for x in L.get(k) or []:
             out.append((k.split("_")[0], x))
     for x in L.get("contracts") or []:
+        if x.get("cancel"):
+            continue
         out.append(("contract", " | ".join(str(v) for v in (x.get("who"), x.get("what"), f"{x['amt']}억원" if x.get("amt") else "", f"매출 대비 {x['pct']}%" if x.get("pct") is not None else "") if v)))
     return out
 
