@@ -256,8 +256,11 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .vpwrap{overflow-x:auto}.vpt{width:100%;border-collapse:collapse;font-size:13px}.vpt th,.vpt td{border-bottom:1px solid var(--rule2);padding:5px 6px;text-align:left;white-space:nowrap}.vpt th.r,.vpt td.r{text-align:right}
 .vpt td.nm b{display:block}.vpt td.nm small{color:var(--mute);font-size:11px}
 .vpin{width:110px;background:transparent;color:var(--ink);border:1px solid var(--rule2);border-radius:3px;padding:4px 6px;font:inherit;text-align:right}.vpin:focus{outline:none;border-color:var(--teal)}.vpin:disabled{opacity:.5}
-.vpsum td{border-top:2px solid var(--rule2);font-size:14px}.vpsum td.vpst{white-space:normal}.vpbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
-@media(max-width:760px){.vph{display:none}.vpin{width:58px;padding:4px 3px}.vpt td.r{font-size:11.5px}.vpt td.nm b{font-size:13px;white-space:normal}.vpt{font-size:12px}.vpt th,.vpt td{padding:4px 3px}}
+.vpsum td{border-top:2px solid var(--rule2);font-size:14px}.vpadd{display:inline-block;margin-top:3px;border:1px solid var(--rule2);background:transparent;color:var(--teal);font:inherit;font-size:11px;padding:1px 7px;border-radius:3px;cursor:pointer}
+.vphead td{border-bottom:0;padding-bottom:0}.vphead td.nm small{display:inline;margin-left:6px}.vphead .vpadd{margin:0 0 0 8px}
+.vplot td.nm{padding-left:14px}.vpln{display:flex;align-items:center;gap:4px}.vpname{width:92px;background:transparent;color:var(--ink);border:1px dashed var(--rule2);border-radius:3px;padding:3px 5px;font:inherit;font-size:12px}.vpname:focus{outline:none;border-color:var(--teal)}
+.vpdel{border:0;background:transparent;color:var(--mute);cursor:pointer;font-size:12px;padding:2px 4px}.vpsub td{font-size:12.5px;color:var(--ink)}.vpsub td.vpst small{margin-left:6px}.vpsum td.vpst{white-space:normal}.vpbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+@media(max-width:760px){.vph{display:none}.vpin{width:58px;padding:4px 3px}.vpt td.r{font-size:11.5px}.vpt td.nm b{font-size:13px;white-space:normal}.vpname{width:44px;padding:3px 2px}.vplot td.nm{padding-left:2px}.vpdel{padding:2px 1px}.vpin{width:52px}.vpt td.nm .vpadd{display:block;width:max-content}.vphead td.nm .vpadd{display:inline-block}.vpt{font-size:12px}.vpt th,.vpt td{padding:4px 2px}}
 .wadd{border:1px solid var(--teal);background:var(--teal);color:var(--sheet);font:inherit;font-weight:700;font-size:13px;padding:6px 14px;border-radius:5px;cursor:pointer}.wadd:disabled{opacity:.45;cursor:not-allowed}
 .wmsg{font-size:12px;color:var(--teal)}
 .wsrch input{width:100%;max-width:520px;padding:9px 12px;border:1px solid var(--teal);border-radius:5px;background:var(--sheet);color:var(--ink);font:inherit;font-size:14px}
@@ -2195,32 +2198,54 @@ function vpPx(c){const it=wtFind(c),usd=c.type==="us";let p=null;
   if(c.type==="coin"){const k=all.get("coin:KRW-"+c.id);if(k&&k.price!=null)p=k.price;else if(it&&it.last!=null&&fxRate())p=it.last*fxRate()}
   else{const k=all.get(c.type+":"+c.id);p=k&&k.price!=null?k.price:it?it.last:null}
   return {p,usd}}
-function vpCalc(c){const v=(VPF&&VPF.pos||{})[c.id]||{};const q=vpNum(v.q),a=vpNum(v.a);const {p,usd}=vpPx(c);
-  if(!q||!a)return {usd,p};const buy=q*a,val=p!=null?q*p:null;return {usd,p,q,a,buy,val,pl:val!=null?val-buy:null,pct:val!=null?(val/buy-1)*100:null}}
+/* 한 종목을 계좌 여러 개로 나눠 넣기 (2026-12-14): pos[id] = {lots:[{n:계좌 이름,q:수량,a:평단가}]}. 예전 {q,a} 도 그대로 읽어요 */
+const VP_LOTS=5;
+function vpLots(id){const v=(VPF&&VPF.pos||{})[id];if(!v)return[{n:"",q:"",a:""}];if(Array.isArray(v.lots)&&v.lots.length)return v.lots;return[{n:"",q:v.q??"",a:v.a??""}]}
+function vpSetLots(id,L){VPF=VPF||{ok:false,pos:{}};VPF.pos={...VPF.pos,[id]:{lots:L}}}
+function vpLotCalc(c,l){const {p,usd}=vpPx(c);const q=vpNum(l.q),a=vpNum(l.a);if(!q||!a)return {usd,p};const buy=q*a,val=p!=null?q*p:null;return {usd,p,q,a,buy,val,pl:val!=null?val-buy:null,pct:val!=null?(val/buy-1)*100:null}}
+function vpCalc(c){const {p,usd}=vpPx(c);let q=0,buy=0,n=0;for(const l of vpLots(c.id)){const r=vpLotCalc(c,l);if(!r.buy)continue;q+=r.q;buy+=r.buy;n++}
+  if(!n)return {usd,p};const val=p!=null?q*p:null;return {usd,p,q,a:buy/q,buy,val,pl:val!=null?val-buy:null,pct:val!=null?(val/buy-1)*100:null,n}}
 function vpTotal(L){const fx=fxRate();let buy=0,val=0,n=0,miss=0;for(const c of L.current){const r=vpCalc(c);if(!r.buy)continue;const k=r.usd?fx:1;if(!k||r.val==null){miss++;continue}buy+=r.buy*k;val+=r.val*k;n++}
   return {buy,val,pl:val-buy,pct:buy?(val/buy-1)*100:null,n,miss,fx}}
-function vpCells(c){const r=vpCalc(c);const cl=sgn(r.pl);
+function vpOut(r){const cl=sgn(r.pl);
   return `<td class="r mono vph">${vpMoney(r.p,r.usd)}</td><td class="r mono vph">${r.buy?vpMoney(r.buy,r.usd):"-"}</td><td class="r mono vph">${r.val!=null&&r.buy?vpMoney(r.val,r.usd):"-"}</td><td class="r mono ${cl}">${r.pl!=null?(r.pl>0?"+":r.pl<0?"−":"")+vpMoney(Math.abs(r.pl),r.usd):"-"}</td><td class="r mono ${cl}"><b>${vpPct(r.pct)}</b></td>`}
 function vpFoot(L){const t=vpTotal(L);if(!t.n)return `<tr><td colspan="8" class="note">수량과 평단가를 넣으면 합계가 나와요.</td></tr>`;const cl=sgn(t.pl);
   return `<tr class="vpsum"><td colspan="3" class="vpst"><b>합계</b> <small class="sm">${t.n}종목 · 원화 기준${L.current.some(c=>c.type==="us")&&t.fx?` · 미국주식은 원/달러 ${t.fx.toLocaleString("ko-KR")}원으로 바꿔 더함`:""}${t.miss?` · 시세를 못 받은 ${t.miss}종목은 빠짐`:""}</small></td><td class="vph"></td><td class="r mono vph">${vpWon(t.buy)}</td><td class="r mono vph">${vpWon(t.val)}</td><td class="r mono ${cl}">${(t.pl>0?"+":t.pl<0?"−":"")+vpWon(Math.abs(t.pl))}</td><td class="r mono ${cl}"><b>${vpPct(t.pct)}</b></td></tr>`}
+const vpKind=c=>c.type==="kr"?"국내주식":c.type==="us"?"미국주식":"코인",vpUnit=c=>c.type==="us"?"달러($)":"원";
+function vpRows(c,ok){const L=vpLots(c.id),multi=L.length>1,dis=ok?"":"disabled",k=esc(c.id);
+  const add=ok&&L.length<VP_LOTS?`<button class="vpadd" data-vpaddlot="${k}" title="같은 종목을 다른 계좌로 따로 넣기">＋ 계좌</button>`:"";
+  const inQ=(i,l)=>`<td><input class="vpin mono" inputmode="decimal" data-vpq="${k}|${i}" value="${esc(String(l.q??""))}" placeholder="수량" aria-label="${esc(c.name)} 수량" ${dis}></td>`;
+  const inA=(i,l)=>`<td><input class="vpin mono" inputmode="decimal" data-vpa="${k}|${i}" value="${esc(String(l.a??""))}" placeholder="${vpUnit(c)}" aria-label="${esc(c.name)} 평단가(${vpUnit(c)})" ${dis}></td>`;
+  if(!multi)return `<tr data-vprow="${k}|0"><td class="nm"><b>${esc(c.name)}</b><small>${vpKind(c)}</small>${add}</td>${inQ(0,L[0])}${inA(0,L[0])}${vpOut(vpLotCalc(c,L[0]))}</tr>`;
+  return `<tr class="vphead"><td class="nm" colspan="8"><b>${esc(c.name)}</b><small>${vpKind(c)} · 계좌 ${L.length}개</small>${add}</td></tr>`+
+    L.map((l,i)=>`<tr class="vplot" data-vprow="${k}|${i}"><td class="nm"><span class="vpln"><input class="vpname" maxlength="12" data-vpn="${k}|${i}" value="${esc(l.n||"")}" placeholder="계좌 ${i+1}" aria-label="${esc(c.name)} 계좌 이름" ${dis}>${ok?`<button class="vpdel" data-vpdellot="${k}|${i}" title="이 계좌 줄 빼기">✕</button>`:""}</span></td>${inQ(i,l)}${inA(i,l)}${vpOut(vpLotCalc(c,l))}</tr>`).join("")+
+    `<tr class="vpsub" data-vpsub="${k}"><td colspan="3" class="vpst"><b>${esc(c.name)} 합계</b> <small class="sm" data-vpavg="${k}">${vpAvgTxt(c)}</small></td>${vpOut(vpCalc(c))}</tr>`}
+function vpAvgTxt(c){const r=vpCalc(c);return r.buy?`${(+r.q.toFixed(8)).toLocaleString("ko-KR")}${c.type==="kr"||c.type==="us"?"주":"개"} · 평균 ${vpMoney(r.a,r.usd)}`:""}
 function vpSection(L){if(!canEdit()||!L.current.length)return"";const V=VPF||{ok:false,pos:{}};const ok=V.ok;
-  const unit=c=>c.type==="us"?"달러($)":"원";
-  const rows=L.current.map(c=>{const v=V.pos[c.id]||{};return `<tr data-vprow="${esc(c.id)}"><td class="nm"><b>${esc(c.name)}</b><small>${c.type==="kr"?"국내주식":c.type==="us"?"미국주식":"코인"}</small></td>
-    <td><input class="vpin mono" inputmode="decimal" data-vpq="${esc(c.id)}" value="${v.q??""}" placeholder="수량" aria-label="${esc(c.name)} 수량" ${ok?"":"disabled"}></td>
-    <td><input class="vpin mono" inputmode="decimal" data-vpa="${esc(c.id)}" value="${v.a??""}" placeholder="${unit(c)}" aria-label="${esc(c.name)} 평단가(${unit(c)})" ${ok?"":"disabled"}></td>${vpCells(c)}</tr>`}).join("");
+  const rows=L.current.map(c=>vpRows(c,ok)).join("");
   return `<div class="wide vpf"><h3>💼 가상투자 <small class="sm">내 감시 종목으로 실제처럼 투자해 보기</small></h3>
     <div class="vpnote"><b>조건</b> 여기에 넣는 수량·평단가는 <b>가상투자 값</b>이에요. 본인이 실제로 투자한다고 가정하고 연습해 보는 곳이며, 실제 계좌·주문과는 연결되지 않아요. 넣은 값은 내 아이디에만 저장되고 다른 사용자에게는 보이지 않아요. 손익은 지금 시세로 계산한 참고 값이에요.
       <label class="vpok"><input type="checkbox" data-vpok ${ok?"checked":""}> 위 조건을 이해했고, 가상투자로 써 볼게요</label></div>
     <div class="vpwrap"><table class="vpt"><thead><tr><th>종목</th><th>수량</th><th>평단가</th><th class="r vph">현재가</th><th class="r vph">매입금액</th><th class="r vph">평가금액</th><th class="r">손익</th><th class="r">수익률</th></tr></thead>
     <tbody>${rows}</tbody><tfoot id="vpfoot">${vpFoot(L)}</tfoot></table></div>
-    <div class="vpbar"><button class="wadd" data-vpsave ${ok?"":"disabled"}>저장</button><small class="sm">국내주식·코인 평단가는 원, 미국주식은 달러로 넣어요. 저장하지 않으면 새로 고칠 때 사라져요.</small>${vpMsg?`<small class="wmsg">${esc(vpMsg)}</small>`:""}</div></div>`}
-function vpInput(el){const id=el.dataset.vpq||el.dataset.vpa;VPF=VPF||{ok:false,pos:{}};const v={...(VPF.pos[id]||{})};v[el.dataset.vpq?"q":"a"]=el.value.replace(/[^0-9.]/g,"");VPF.pos={...VPF.pos,[id]:v};
-  const L=trkList(),c=L.current.find(x=>x.id===id),tr=el.closest("tr");if(c&&tr){tr.querySelectorAll("td:nth-child(n+4)").forEach(td=>td.remove());tr.insertAdjacentHTML("beforeend",vpCells(c))}
-  const f=$("vpfoot");if(f)f.innerHTML=vpFoot(L);vpMsg="저장하지 않은 값이 있어요.";const m=document.querySelector(".vpbar .wmsg");if(m)m.textContent=vpMsg;else document.querySelector(".vpbar")?.insertAdjacentHTML("beforeend",`<small class="wmsg">${vpMsg}</small>`)}
-async function vpSave(){const pos={};for(const [id,v] of Object.entries((VPF&&VPF.pos)||{})){const q=vpNum(v.q),a=vpNum(v.a);if(q&&a)pos[id]={q,a}}
+    <div class="vpbar"><button class="wadd" data-vpsave ${ok?"":"disabled"}>저장</button><small class="sm">국내주식·코인 평단가는 원, 미국주식은 달러로 넣어요. 계좌가 여러 개면 종목 옆 ＋ 계좌로 줄을 나눠 넣어요(종목마다 ${VP_LOTS}개까지). 저장하지 않으면 새로 고칠 때 사라져요.</small>${vpMsg?`<small class="wmsg">${esc(vpMsg)}</small>`:""}</div></div>`}
+function vpDirty(){vpMsg="저장하지 않은 값이 있어요.";const m=document.querySelector(".vpbar .wmsg");if(m)m.textContent=vpMsg;else document.querySelector(".vpbar")?.insertAdjacentHTML("beforeend",`<small class="wmsg">${vpMsg}</small>`)}
+function vpInput(el){const key=el.dataset.vpq||el.dataset.vpa||el.dataset.vpn;const cut=key.lastIndexOf("|"),id=key.slice(0,cut),i=+key.slice(cut+1);
+  const L=vpLots(id).map(x=>({...x}));if(!L[i])return;if(el.dataset.vpn!==undefined)L[i].n=el.value.replace(/[<>"'\\]/g,"").slice(0,12);else L[i][el.dataset.vpq?"q":"a"]=el.value.replace(/[^0-9.]/g,"");vpSetLots(id,L);
+  const T=trkList(),c=T.current.find(x=>x.id===id);
+  if(c){const tr=el.closest("tr");if(tr){tr.querySelectorAll("td:nth-child(n+4)").forEach(td=>td.remove());tr.insertAdjacentHTML("beforeend",vpOut(vpLotCalc(c,L[i])))}
+    const sub=document.querySelector(`[data-vpsub="${CSS.escape(id)}"]`);if(sub){sub.querySelectorAll("td:nth-child(n+2)").forEach(td=>td.remove());sub.insertAdjacentHTML("beforeend",vpOut(vpCalc(c)));const av=sub.querySelector("[data-vpavg]");if(av)av.textContent=vpAvgTxt(c)}}
+  const f=$("vpfoot");if(f)f.innerHTML=vpFoot(T);vpDirty()}
+function vpAddLot(id){const L=vpLots(id).map(x=>({...x}));if(L.length>=VP_LOTS)return;if(L.length===1&&!L[0].n)L[0].n="계좌 1";L.push({n:"계좌 "+(L.length+1),q:"",a:""});vpSetLots(id,L);vpMsg="";renderTrack();vpDirty();
+  setTimeout(()=>document.querySelector(`[data-vpq="${CSS.escape(id+"|"+(L.length-1))}"]`)?.focus(),30)}
+function vpDelLot(key){const cut=key.lastIndexOf("|"),id=key.slice(0,cut),i=+key.slice(cut+1);const L=vpLots(id).filter((_,j)=>j!==i);vpSetLots(id,L.length?L:[{n:"",q:"",a:""}]);renderTrack();vpDirty()}
+async function vpSave(){const pos={};for(const id of Object.keys((VPF&&VPF.pos)||{})){const L=vpLots(id).map(l=>({n:String(l.n||"").trim(),q:vpNum(l.q),a:vpNum(l.a)})).filter(l=>l.q&&l.a);
+    if(!L.length)continue;pos[id]=L.length===1&&!L[0].n?{q:L[0].q,a:L[0].a}:{lots:L}}
   vpMsg="저장하는 중…";renderTrack();
   try{const r=await fetch("api/vpf",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({ok:!!(VPF&&VPF.ok),pos})});const j=await r.json().catch(()=>({}));
-    if(!r.ok||!j.ok)throw new Error(j.error||(r.status===404?"중계 서버(워커) 업데이트가 필요해요":"저장 실패 "+r.status));VPF={ok:!!VPF.ok,pos};vpMsg=`저장했어요 (${j.saved}종목).`}catch(e){vpMsg="⚠ "+e.message}
+    if(!r.ok||!j.ok)throw new Error(j.error||(r.status===404?"중계 서버(워커) 업데이트가 필요해요":"저장 실패 "+r.status));
+    const lost=Object.values(pos).some(v=>v.lots)&&j.lots===undefined;
+    VPF={ok:!!VPF.ok,pos};vpMsg=lost?"⚠ 계좌별 저장은 새 워커가 필요해요. worker.js를 Cloudflare에 붙여넣어 배포해 주세요.":`저장했어요 (${j.saved}종목).`}catch(e){vpMsg="⚠ "+e.message}
   renderTrack()}
 function renderTrack(){const box=$("trk");$("cnt").textContent="";
   if(!WT){box.innerHTML='<p class="empty">감시 자료를 불러오는 중이에요.</p>';loadWatch();return}
@@ -3157,7 +3182,7 @@ $("mkt").addEventListener("dragover",e=>{const tr=e.target.closest("tr[draggable
 $("mkt").addEventListener("drop",e=>{const tr=e.target.closest("tr[draggable]");if(!dragK||!tr)return;e.preventDefault();const to=tr.dataset.k;const k=dragK;dragK=null;if(to!==k){const down=watch.indexOf(k)<watch.indexOf(to);watch=watch.filter(x=>x!==k);watch.splice(watch.indexOf(to)+(down?1:0),0,k);saveWatch()}});
 $("mkt").addEventListener("dragend",()=>{dragK=null;document.querySelectorAll("#mkt tr.drag,#mkt tr.over").forEach(x=>x.classList.remove("drag","over"))});
 function saveWatch(){store.set("watch2",watch);pushWatch();buildWatchRx();renderSegs();renderMkt();renderNews()}
-document.addEventListener("input",e=>{if(e.target.id==="wtq")wtSearch(e.target.value);const v=e.target.closest&&e.target.closest("[data-vpq],[data-vpa]");if(v)vpInput(v)});
+document.addEventListener("input",e=>{if(e.target.id==="wtq")wtSearch(e.target.value);const v=e.target.closest&&e.target.closest("[data-vpq],[data-vpa],[data-vpn]");if(v)vpInput(v)});
 document.addEventListener("wheel",e=>{const d=e.target.closest(".ftopic>div");if(d&&d.scrollWidth>d.clientWidth&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){d.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
 document.addEventListener("change",e=>{if(e.target.matches("[data-tpk]")){const k=e.target.dataset.tpk;setTopics(e.target.checked?myTopics.concat(k):myTopics.filter(x=>x!==k));return}if(e.target.matches("[data-npss]")){npsS=e.target.value||null;renderMoney()}});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-sbr]");if(!b)return;e.preventDefault();e.stopPropagation();stockBriefPlay(b.dataset.sbr,b.dataset.sbn)},true);
@@ -3206,6 +3231,8 @@ document.addEventListener("click",e=>{
   const wre=e.target.closest("[data-wre]");if(wre){trkRe(wre.dataset.wre);return}
   if(e.target.closest("[data-vpok]")){VPF={...(VPF||{pos:{}}),ok:e.target.checked};vpMsg="";renderTrack();return}
   if(e.target.closest("[data-vpsave]")){vpSave();return}
+  const vpa=e.target.closest("[data-vpaddlot]");if(vpa){vpAddLot(vpa.dataset.vpaddlot);return}
+  const vpd=e.target.closest("[data-vpdellot]");if(vpd){vpDelLot(vpd.dataset.vpdellot);return}
   const wtt=e.target.closest("[data-wttab]");if(wtt){wtTab=wtt.dataset.wttab;store.set("wttab",wtTab);if(cat==="xrp")renderXrp();else renderTrack();return}
   const wtb=e.target.closest("[data-wt]");if(wtb){wtSel=wtb.dataset.wt;store.set("wtsel",wtSel);renderTrack();$("trk").querySelector(".wdet")?.scrollIntoView({behavior:"smooth",block:"start"});return}
   const wtn=e.target.closest("[data-wtn]");if(wtn){wtNews=wtn.dataset.wtn;if(cat==="track")renderTrack();else renderXrp();return}
