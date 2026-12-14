@@ -269,6 +269,7 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .sbr{border:0;background:transparent;color:var(--mute);cursor:pointer;font-size:13px;line-height:1;padding:2px 4px;margin-left:4px;border-radius:3px;vertical-align:1px}.sbr:hover{color:var(--gold)}.sbr.on{color:var(--gold)}.tops li .sbr{margin:0 2px}.nm>a:has(+.sbr),.nm>a:has(+.sbr) b,.nm>b:has(+.sbr){display:inline}.nm .sbr+small{display:block}h3 .sbr{font-size:15px}
 .wcw{position:relative;display:flex;flex-direction:column}.wcw>.wcardb{flex:1}
 .wdel{position:absolute;top:6px;right:6px;border:1px solid var(--rule2);background:var(--sheet);color:var(--mute);font:inherit;font-size:12px;padding:2px 7px;border-radius:4px;cursor:pointer}.wdel:hover{color:var(--down);border-color:var(--down)}
+.wmvb{display:flex;gap:4px;margin-top:4px}.wmvb button{flex:1;border:1px solid var(--rule2);background:transparent;color:var(--mute);font:inherit;font-size:12px;padding:3px 0;border-radius:4px;cursor:pointer}.wmvb button:not(:disabled):hover{color:var(--teal);border-color:var(--teal)}.wmvb button:disabled{opacity:.35;cursor:default}
 .wre{margin-top:4px;border:1px solid var(--teal);background:transparent;color:var(--teal);font:inherit;font-size:12px;font-weight:700;padding:5px 8px;border-radius:4px;cursor:pointer}.wre:hover{background:color-mix(in srgb,var(--teal) 14%,transparent)}
 .wdelq{position:absolute;inset:0;background:color-mix(in srgb,var(--sheet) 94%,transparent);border:1px solid var(--down);border-radius:3px;display:flex;flex-wrap:wrap;align-content:center;gap:6px;padding:10px;font-size:12px}
 .wdelq span{width:100%}.wdelq button{border:1px solid var(--rule2);background:transparent;color:var(--ink);font:inherit;font-size:12px;padding:4px 12px;border-radius:4px;cursor:pointer}.wdelq button[data-wdelok]{border-color:var(--down);color:var(--down);font-weight:700}
@@ -2161,7 +2162,9 @@ function wtPend(c,past){return `<div class="wcardb pend"><span class="wn">${esc(
 function wtWrap(c,past){const it=wtFind(c);const h=it&&myHold(it,c);const inner=it?(past?wtCard(it,c).replace('</button>',`<small class="wsm">${esc(c.since||"")} ~ ${esc(c.until||"")} 감시 · 그동안 ${wpc(h?.from_since)} · 뺀 뒤 ${wpc(h?.after)}</small></button>`):wtCard(it,c)):wtPend(c,past);
   if(!canEdit())return `<div class="wcw">${inner}</div>`;
   if(past)return `<div class="wcw">${inner}<button class="wre" data-wre="${esc(c.id)}">↺ 다시 감시</button></div>`;
-  return `<div class="wcw">${inner}${wtDel===c.id?`<div class="wdelq"><span>${esc(c.name)}을(를) 감시에서 뺄까요? 삭제 종목으로 옮겨서 기록은 남아요.</span><button data-wdelok="${esc(c.id)}">삭제</button><button data-wdelno>취소</button></div>`:`<button class="wdel" data-wdel="${esc(c.id)}" title="감시에서 빼기">✕ 삭제</button>`}</div>`}
+  const L=trkList().current,ix=L.findIndex(x=>x.id===c.id);
+  const mv=`<div class="wmvb"><button data-wmv="${esc(c.id)}" data-d="-1" ${ix<=0?"disabled":""} title="앞으로(위로) 옮기기">▲ 위로</button><button data-wmv="${esc(c.id)}" data-d="1" ${ix>=L.length-1?"disabled":""} title="뒤로(아래로) 옮기기">▼ 아래로</button></div>`;
+  return `<div class="wcw">${inner}${mv}${wtDel===c.id?`<div class="wdelq"><span>${esc(c.name)}을(를) 감시에서 뺄까요? 삭제 종목으로 옮겨서 기록은 남아요.</span><button data-wdelok="${esc(c.id)}">삭제</button><button data-wdelno>취소</button></div>`:`<button class="wdel" data-wdel="${esc(c.id)}" title="감시에서 빼기">✕ 삭제</button>`}</div>`}
 function wtBar(L){const n=L.current.length;
   return `<div class="wide wtbar"><b>${acct?`<span class="wme">👤 ${esc(acct.id)}</span> `:""}내 감시 종목 ${n}/10</b>${canEdit()?`<button class="wadd" data-wtadd ${n>=10?"disabled":""}>${wtAdd?"닫기":"＋ 종목 추가"}</button><small class="sm">내 목록은 나만 보고 바꿀 수 있어요</small>`:'<small class="sm">로그인하면 나만의 종목을 넣을 수 있어요</small>'}${wtMsg?`<small class="wmsg">${esc(wtMsg)}</small>`:""}</div>
   ${wtAdd&&canEdit()?`<div class="wide wsrch"><input id="wtq" placeholder="👆 종목 이름이나 코드 (예: 삼성전자, 005930, 테슬라, TSLA, 비트코인)" autocomplete="off"><div id="wtres"><p class="note">국내주식·미국주식·코인에서 찾아요. 눌러서 추가하세요.</p></div></div>`:""}`}
@@ -2180,6 +2183,13 @@ async function trkSave(L,msg){TRK={...L,updated:new Date().toISOString()};wtMsg=
     wtMsg=msg+(j.skipped&&j.skipped.length?` (전체 감시 종목이 꽉 차서 ${j.skipped.join(", ")}은(는) 자리가 나면 모아요)`:j.dispatched===false?" (자동 수집 요청은 실패했어요. 1시간 안에 채워져요)":" 2~3분 뒤 자료가 채워져요.");
     setTimeout(loadWatch,100000);setTimeout(loadWatch,200000)}catch(e){wtMsg="⚠ "+e.message}
   renderTrack()}
+/* ▲▼ 순서 바꾸기: 화면은 바로 바꾸고, 저장은 마지막으로 누른 뒤 1.2초 있다가 한 번만 (순서만 바뀌면 다시 모으지 않아요) */
+let trkMvT=null;
+function trkMove(id,d){const L=trkList();const cur=L.current.slice(),i=cur.findIndex(x=>x.id===id),j=i+d;if(i<0||j<0||j>=cur.length)return;[cur[i],cur[j]]=[cur[j],cur[i]];
+  TRK={...(TRK||{}),start:L.start,current:cur,past:L.past};wtMsg="";renderTrack();renderToday();
+  requestAnimationFrame(()=>document.querySelector(`[data-wmv="${CSS.escape(id)}"][data-d="${d}"]:not([disabled])`)?.focus());
+  clearTimeout(trkMvT);trkMvT=setTimeout(async()=>{try{const r=await fetch("api/track",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({start:TRK.start,current:TRK.current,past:TRK.past})});const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.ok)throw new Error(j.error||"저장 실패 "+r.status);wtMsg="순서를 저장했어요."}catch(e){wtMsg="⚠ 순서 저장 실패: "+e.message}const m=document.querySelector(".wtbar .wmsg");if(m)m.textContent=wtMsg;else document.querySelector(".wtbar")?.insertAdjacentHTML("beforeend",`<small class="wmsg">${esc(wtMsg)}</small>`)},1200)}
 function trkAdd(k){const it=all.get(k);if(!it)return;const L=trkList();if(L.current.length>=10){wtMsg="10개까지 감시할 수 있어요. 먼저 하나를 빼 주세요.";renderTrack();return}
   const c=cfgOf(it);const old=L.past.find(x=>x.id===c.id);const nc={...(old||{}),...c,since:todayK()};delete nc.until;
   wtAdd=false;trkSave({start:L.start,current:[...L.current,nc],past:L.past.filter(x=>x.id!==c.id)},`${it.name}을(를) 추가했어요.`)}
@@ -3229,6 +3239,7 @@ document.addEventListener("click",e=>{
   const wdo=e.target.closest("[data-wdelok]");if(wdo){trkDel(wdo.dataset.wdelok);return}
   if(e.target.closest("[data-wdelno]")){wtDel=null;renderTrack();return}
   const wre=e.target.closest("[data-wre]");if(wre){trkRe(wre.dataset.wre);return}
+  const wmv=e.target.closest("[data-wmv]");if(wmv){trkMove(wmv.dataset.wmv,+wmv.dataset.d);return}
   if(e.target.closest("[data-vpok]")){VPF={...(VPF||{pos:{}}),ok:e.target.checked};vpMsg="";renderTrack();return}
   if(e.target.closest("[data-vpsave]")){vpSave();return}
   const vpa=e.target.closest("[data-vpaddlot]");if(vpa){vpAddLot(vpa.dataset.vpaddlot);return}
