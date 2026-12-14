@@ -25,6 +25,8 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - name: 지표 받고 계산해서 저장
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}   # FRED 공식 API 무료 키 (없으면 워커·FRED 직접으로)
         run: |
           git config user.name "news-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
