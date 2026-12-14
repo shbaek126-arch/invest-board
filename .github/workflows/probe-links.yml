@@ -22,7 +22,7 @@ jobs:
           import json, gzip, base64
           only = set(open("/dev/stdin").read().split(",")) if False else None
           d = json.load(open("docs/profile.json"))
-          ids = "196170,140410,033100,062040,071970,005930,000660,373220,247540,458870,PLUG,NVDA,MU,ALAB,LLY".split(",")
+          ids = "196170,140410,033100,062040,071970,005930,000660,373220,247540,458870,010140,329180,051910,003670,069620,PLUG,NVDA,MU,ALAB,LLY".split(",")
           items = [o for o in d["items"] if o["code"] in ids]
           tx = json.load(open("data/profile_texts.json"))
           out = {"items": items, "texts": {k: v for k, v in tx.items() if k.split(":")[1] in ids}}
