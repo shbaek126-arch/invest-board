@@ -6,7 +6,7 @@ on:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -15,4 +15,12 @@ jobs:
       - run: pip install -r requirements.txt
       - env:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
-        run: python -u collector/probe_links.py
+        run: |
+          python collector/datasync.py pull
+          python -u collector/company.py --only "$(python collector/probe_links.py)" --budget 30
+          mkdir -p out && cp docs/profile.json data/profile_cache.json data/profile_texts.json out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: probe
+          path: out/
+          retention-days: 2
