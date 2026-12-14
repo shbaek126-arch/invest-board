@@ -4,7 +4,7 @@
 // 2) 시세 중계: https://<내 워커 주소>/?u=<네이버 시세 주소(URL 인코딩)>
 // 3) 10분마다 GitHub 뉴스 수집 깨우기 (아래 wakeCollector)
 // 4) 아이디·비밀번호 로그인
-//    - KV 저장소를 USERS 라는 이름으로 연결 (사용자·관심종목 저장)
+//    - KV 저장소를 USERS 라는 이름으로 연결 (사용자·관심종목·사람마다 감시 목록 track:u:아이디·가상투자 vpf:아이디 저장)
 //    - Secret ADMIN_ID, ADMIN_PASSWORD = 관리자 계정 (관리자는 /admin 에서 사용자 추가·차단)
 //    - 셋 중 하나라도 없으면 잠금 없이 열려 있습니다.
 
@@ -52,22 +52,91 @@ function cleanTrack(x) {
   if (x.cik) o.cik = Number(x.cik) || undefined;
   return o;
 }
-async function saveTrack(request, env) {
+// 사용자마다 자기 감시 목록을 KV "track:u:<아이디>" 에 둡니다 (2026-12-14). 관리자만의 목록이 아니라
+// 아이디가 있는 사람은 누구나 자기 종목을 넣고 뺄 수 있어요. 수집(watch.yml)은 모든 사람 목록을 합친 종목을 한 번에 모읍니다.
+// 합친 목록에는 종목 정보만 들어가고 누가 넣었는지·가상투자 값은 넣지 않습니다(저장소가 공개라서).
+const TRACK_ALL_MAX = 30; // 모두 합친 감시 종목 수 (수집 시간 때문에)
+const trackKey = (id) => "track:u:" + id;
+const todayKst = () => new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
+function cleanList(b) {
+  const current = (Array.isArray(b && b.current) ? b.current : []).map(cleanTrack).filter(Boolean);
+  const ids = new Set(current.map((x) => x.id));
+  const past = (Array.isArray(b && b.past) ? b.past : []).map(cleanTrack).filter((x) => x && !ids.has(x.id)).slice(0, 60);
+  return { start: String((b && b.start) || todayKst()).slice(0, 10), current, past };
+}
+// 관리자가 아직 새 방식으로 저장한 적 없으면 예전 목록(track:list → 저장소 watch_list.json)을 이어받기
+async function legacyAdminList(env) {
+  let L = await env.USERS.get("track:list", "json");
+  if (!L) { try { const r = await rawFetch("/watch_list.json"); if (r.ok) L = await r.json(); } catch {} }
+  return L;
+}
+async function getTrack(env, me) {
+  const L = await env.USERS.get(trackKey(me.id), "json");
+  if (L) return { ...L, mine: true };
+  if (me.admin) { const old = await legacyAdminList(env); if (old) return { ...cleanList(old), start: old.start || "2026-12-04", mine: true }; }
+  return { start: todayKst(), current: [], past: [], mine: true };
+}
+// 모든 사람 목록을 합쳐 수집할 종목 목록 만들기
+async function trackUnion(env) {
+  const aid = adminId(env), lists = [];
+  let cursor;
+  do {
+    const r = await env.USERS.list({ prefix: "track:u:", cursor });
+    for (const k of r.keys) { const L = await env.USERS.get(k.name, "json"); if (L) lists.push([k.name.slice(8), L]); }
+    cursor = r.list_complete ? null : r.cursor;
+  } while (cursor);
+  if (!lists.some(([id]) => id === aid)) { const old = await legacyAdminList(env); if (old) lists.push([aid, old]); }
+  lists.sort((a, b) => (b[0] === aid) - (a[0] === aid)); // 관리자 설정(검색어 등)을 먼저
+  const cur = new Map(), past = new Map(), cnt = new Map();
+  for (const [id, L] of lists) {
+    for (const c of (L.current || []).map(cleanTrack).filter(Boolean)) {
+      cnt.set(c.id, (cnt.get(c.id) || 0) + 1);
+      const o = cur.get(c.id);
+      const adm = id === aid ? true : undefined;
+      if (!o) { const n = { ...c, adm }; delete n.memo; delete n.until; cur.set(c.id, n); }
+      else { if (c.since && (!o.since || c.since < o.since)) o.since = c.since; if (adm) o.adm = true; }
+    }
+    for (const c of (L.past || []).map(cleanTrack).filter(Boolean)) {
+      const o = past.get(c.id);
+      if (!o) { const n = { ...c }; delete n.memo; past.set(c.id, n); }
+      else { if (c.since && (!o.since || c.since < o.since)) o.since = c.since; if (c.until && (!o.until || c.until > o.until)) o.until = c.until; }
+    }
+  }
+  const current = [...cur.values()].sort((a, b) => (b.adm ? 1 : 0) - (a.adm ? 1 : 0) || cnt.get(b.id) - cnt.get(a.id)).slice(0, TRACK_ALL_MAX);
+  const ids = new Set(current.map((x) => x.id));
+  const pastL = [...past.values()].filter((x) => !ids.has(x.id)).sort((a, b) => String(b.until || "").localeCompare(String(a.until || ""))).slice(0, 40);
+  current.forEach((x) => { if (!x.adm) delete x.adm; });
+  return { start: "2026-12-04", current, past: pastL };
+}
+async function saveTrack(request, env, me) {
   const b = await request.json().catch(() => null);
   if (!b) return json({ error: "잘못된 목록" }, 400);
-  const current = (Array.isArray(b.current) ? b.current : []).map(cleanTrack).filter(Boolean);
-  const past = (Array.isArray(b.past) ? b.past : []).map(cleanTrack).filter(Boolean).slice(0, 60);
-  if (current.length > TRACK_MAX) return json({ error: `감시 종목은 ${TRACK_MAX}개까지예요` }, 400);
-  const ids = new Set(current.map((x) => x.id));
-  const list = { start: String(b.start || "2026-12-04").slice(0, 10), current, past: past.filter((x) => !ids.has(x.id)), updated: new Date().toISOString() };
-  await env.USERS.put("track:list", JSON.stringify(list));
+  if (Array.isArray(b.current) && b.current.length > TRACK_MAX) return json({ error: `감시 종목은 ${TRACK_MAX}개까지예요` }, 400);
+  const list = { ...cleanList(b), updated: new Date().toISOString() };
+  await env.USERS.put(trackKey(me.id), JSON.stringify(list));
   if (!env.GH_TOKEN) return json({ ok: true, dispatched: false });
+  const all = await trackUnion(env);
   const r = await fetch("https://api.github.com/repos/shbaek126-arch/invest-board/actions/workflows/watch.yml/dispatches", {
     method: "POST",
     headers: { "Authorization": "Bearer " + env.GH_TOKEN, "Accept": "application/vnd.github+json", "User-Agent": "invest-relay" },
-    body: JSON.stringify({ ref: "main", inputs: { list: JSON.stringify({ start: list.start, current, past: list.past }) } }),
+    body: JSON.stringify({ ref: "main", inputs: { list: JSON.stringify(all) } }),
   });
-  return json({ ok: true, dispatched: r.ok, status: r.status });
+  const got = new Set(all.current.map((x) => x.id));
+  const skipped = list.current.filter((x) => !got.has(x.id)).map((x) => x.name); // 전체 한도(30개)에 걸려 아직 못 모으는 종목
+  return json({ ok: true, dispatched: r.ok, status: r.status, skipped });
+}
+
+// 💼 가상투자: 사용자마다 종목별 수량(q)·평단가(a)를 KV "vpf:<아이디>" 에만 저장 (저장소·수집에는 절대 보내지 않음)
+function cleanVpf(b) {
+  const pos = {};
+  const src = b && typeof b.pos === "object" && b.pos ? b.pos : {};
+  for (const [id, v] of Object.entries(src).slice(0, 80)) {
+    if (!/^[0-9A-Z.\-]{1,20}$/.test(id) || !v || typeof v !== "object") continue;
+    const q = Number(v.q), a = Number(v.a);
+    if (!(q > 0 && q <= 1e12) || !(a > 0 && a <= 1e12)) continue;
+    pos[id] = { q, a };
+  }
+  return { ok: !!(b && b.ok), pos, updated: new Date().toISOString() };
 }
 
 const RAW = "https://raw.githubusercontent.com/shbaek126-arch/invest-board";
@@ -539,11 +608,16 @@ async function handleAuth(request, env, here) {
       return json({ ok: true });
     }
   }
-  if (p === "/api/track") {
-    if (m === "GET") return json((await env.USERS.get("track:list", "json")) || { current: null });
-    if (m === "POST") {
-      if (!me.admin) return json({ error: "관리자만 바꿀 수 있어요" }, 403);
-      return saveTrack(request, env);
+  if (p === "/api/track") { // 내 감시 목록 (사람마다 따로)
+    if (m === "GET") return json(await getTrack(env, me));
+    if (m === "POST") return saveTrack(request, env, me);
+  }
+  if (p === "/api/vpf") { // 내 가상투자 (수량·평단가) — 본인만
+    if (m === "GET") return json((await env.USERS.get("vpf:" + me.id, "json")) || { ok: false, pos: {} });
+    if (m === "PUT") {
+      const v = cleanVpf(await request.json().catch(() => null));
+      await env.USERS.put("vpf:" + me.id, JSON.stringify(v));
+      return json({ ok: true, saved: Object.keys(v.pos).length });
     }
   }
   if (p === "/account") return accountPage(me);
@@ -591,7 +665,7 @@ async function handleAuth(request, env, here) {
       const id = mm[1], key = "user:" + id;
       const u = await env.USERS.get(key, "json");
       if (!u) return json({ error: "없는 사용자예요" }, 404);
-      if (m === "DELETE") { await env.USERS.delete(key); await env.USERS.delete("watch:" + id); userCache.delete(id); return json({ ok: true }); }
+      if (m === "DELETE") { await env.USERS.delete(key); await env.USERS.delete("watch:" + id); await env.USERS.delete(trackKey(id)); await env.USERS.delete("vpf:" + id); userCache.delete(id); return json({ ok: true }); }
       if (m === "POST") {
         const b = await request.json().catch(() => ({}));
         if (typeof b.blocked === "boolean") { u.blocked = b.blocked; u.ver = (u.ver || 0) + 1; }
