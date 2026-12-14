@@ -10,13 +10,21 @@
 - 자료는 GitHub Actions가 주기적으로 모으고, Cloudflare 워커(`relay/worker.js`)가 화면과 로그인을 맡습니다.
 
 ## 설정 (GitHub 웹에서 파일 열고 연필 아이콘으로 수정)
-- `collector/channels.txt` : 텔레그램 채널. `표시이름|채널아이디|분류(가상자산/국내주식/미국주식)`
+- `collector/channels.txt` : 텔레그램 뉴스 채널. `표시이름|채널아이디|분류(가상자산/국내주식/미국주식)`
   채널아이디는 채널 정보의 링크 `t.me/XXXX`의 XXXX. **공개 채널만** 됩니다.
-- `docs/coins.json` : 시세 패널·관심 탭의 코인과 뉴스 검색어
-- `collector/feeds.txt` : 추가 뉴스 사이트 RSS (선택)
-- 화면에서 `종목 추가`로 넣은 코인은 그 브라우저에만 저장됩니다.
+- `collector/feeds.txt` : 언론사 뉴스 RSS
+- `collector/institutions.txt` : 🏦 세계 금융기관 동향 검색어
+- `docs/coins.json` : 시세 패널의 코인과 뉴스 검색어
+- `collector/screen_spec.yaml` : 🔎 종목 발굴 조건
+- 관심 종목·🔭 감시 종목은 화면에서 바꾸면 **로그인한 계정**에 저장돼서 PC·휴대폰 어디서나 같게 보입니다.
+- 자주 바뀌는 수집 자료는 `main`이 아니라 **`data` 브랜치**에 있습니다(자세한 내용은 `CLAUDE.md`).
 
 ## 처음 켜기
-1. Settings → Pages → Source: `Deploy from a branch`, Branch: `main` / `/docs` → Save
-2. Actions 탭 → 뉴스 수집 → Run workflow
-3. 몇 분 뒤 `https://<아이디>.github.io/invest-board/` 접속 (휴대폰은 홈 화면에 추가하면 앱처럼 쓰기 편함)
+1. **Cloudflare 워커** `invest-relay` 에 `relay/worker.js` 내용을 붙여 넣고 Deploy
+   - 비밀값(Settings → Variables and Secrets): `ADMIN_ID`, `ADMIN_PASSWORD`(관리자 로그인), `GH_TOKEN`(수집 작업을 깨우는 GitHub 토큰)
+   - KV 연결: 이름 `USERS` (사용자·관심 종목 저장)
+   - 예약(Triggers → Cron): `*/10 * * * *` — 10분마다 GitHub 수집 작업을 깨웁니다.
+2. **GitHub 비밀값**(Settings → Secrets and variables → Actions): `ANTHROPIC_API_KEY`(보이토스), `DART_API_KEY`(국내 공시), `FRED_API_KEY`(미국 지표)
+3. Actions 탭 → 뉴스 수집 → Run workflow 로 첫 수집
+4. 몇 분 뒤 워커 주소(`https://invest-relay.<계정>.workers.dev/`)에 접속해 로그인
+   (휴대폰은 홈 화면에 추가하면 앱처럼 쓰기 편함. 옛 GitHub Pages 주소는 쓰지 않습니다.)
