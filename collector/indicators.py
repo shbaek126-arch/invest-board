@@ -26,6 +26,7 @@ import requests
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from indicators_guide import GUIDE, ROUTINE  # noqa: E402
 from indicators_guide_more import GUIDE_MORE, ROUTINE_MORE  # noqa: E402
+from fredcache import get_csv as fred_csv  # noqa: E402
 
 GUIDE = {**GUIDE, **GUIDE_MORE}
 ROUTINE = {k: v + ([ROUTINE_MORE[k]] if k in ROUTINE_MORE else []) for k, v in ROUTINE.items()}
@@ -96,9 +97,7 @@ def fred(sid, years=3):
     last = None
     for i in range(3):
         try:
-            r = requests.get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd={start}",
-                             headers={"User-Agent": H["User-Agent"]}, timeout=(5, 12))
-            r.raise_for_status()
+            text = fred_csv(sid, start, timeout=(5, 12))   # 워커(/fred) 먼저, 안 되면 FRED 바로
             break
         except Exception as e:  # noqa: BLE001
             last = e
@@ -110,7 +109,7 @@ def fred(sid, years=3):
             return cached
         raise last
     FRED_DOWN.clear()
-    rows = list(csv.reader(io.StringIO(r.text)))
+    rows = list(csv.reader(io.StringIO(text)))
     out = []
     for row in rows[1:]:
         if len(row) >= 2 and fnum(row[1]) is not None:
