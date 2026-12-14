@@ -120,7 +120,7 @@ SOURCES = {
                  asof=lambda d: f"{d.get('asof')} 장 마감"),
     "지분": dict(file="ownership.json", name="종목별 지분 구조(대주주·5% 주주·임원 매매)", origin="DART 전자공시·나스닥", every=30, wf="ownership.yml",
                asof=lambda d: f"{len(d.get('items', []))}종목" + (f", 남은 {d['pending']}종목" if d.get("pending") else "")),
-    "프로필": dict(file="profile.json", name="회사 프로필(제품·매출 비중·직원·연구개발·공장·공시)", origin="DART 전자공시·네이버 증권·SEC EDGAR", every=30, wf="profile.yml",
+    "프로필": dict(file="profile.json", name="회사 프로필(제품·매출 비중·거래 관계·직원·연구개발·공장·공시)", origin="DART 전자공시·네이버 증권·SEC EDGAR", every=30, wf="profile.yml",
                 asof=lambda d: f"{len(d.get('items', []))}종목" + (f", 남은 {d['pending']}종목" if d.get("pending") else "")),
     "13F": dict(file="holdings.json", name="세계 큰손 보유 종목(13F)", origin="미국 SEC EDGAR", every=30, wf="holdings.yml", asof=_asof_holdings),
     "지표": dict(file="indicators.json", name="투자지표 26개(금리·환율·VIX 등)", origin="네이버 증권·FRED·CoinGecko 등", every=4, wf="indicators.yml", asof=_asof_ind),
