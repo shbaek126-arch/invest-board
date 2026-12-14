@@ -276,7 +276,8 @@ def pick_lines(text, rx, n=4, w=220):
     out = []
     for m in re.finditer(rx, text or ""):
         a = max(0, (text.rfind(".", 0, m.start()) + 1) if text.rfind(".", 0, m.start()) > m.start() - w else m.start() - w // 2)
-        b = text.find(".", m.end())
+        mb = re.compile(r"\.(?!\d)").search(text, m.end())
+        b = mb.start() if mb else -1
         b = b + 1 if 0 <= b < m.end() + w else m.end() + w // 2
         s = clean_line(text[a:b])
         if s and all(s[:40] not in o for o in out):
@@ -337,6 +338,11 @@ SUPP_RX = r"매입\s*처|공급\s*처|구매\s*처|공급\s*업체|공급\s*회�
 DEAL_RX = r"계약\s*상대|상\s*대\s*방|계약\s*(내용|명|금액|기간|체결)|계약\s*당사자|라이선스|기술\s*(이전|도입)"
 
 
+def sentences(L):
+    """표 조각이 아닌 문장만 ('…니다.' 로 끝나는 것)"""
+    return [x for x in L if re.search(r"(니다|있음|없음|임|함)\s*\.?\s*$", x)]
+
+
 def has_num(t):
     return any(num(c) is not None and not re.fullmatch(r"\s*\d{4}\s*", str(c)) for r in t["rows"][1:] for c in r[1:])
 
@@ -385,10 +391,10 @@ def parse_section(key, bl, out, texts):
     text = " ".join(v if k == "p" else " / ".join(" ".join(r) for r in v[:40]) for k, v in bl)
     if key in ("products", "sales"):
         out["cust"] = merge_tables(out.get("cust"), [t for t in tables_after(bl, want=CUST_RX, skip=r"매입\s*처|원재료|판매\s*조직|조직|담당|업무\s*(절차|흐름)|판매\s*전략|전략", n=4) if has_num(t)], n=3)
-        out["cust_lines"] = (out.get("cust_lines") or []) + [x for x in pick_lines(text, r"주요\s*(매출처|고객|거래처)|매출처|납품처|에\s*납품|판매\s*계약|공급\s*계약|매출\s*비중", n=4) if x not in (out.get("cust_lines") or [])]
+        out["cust_lines"] = (out.get("cust_lines") or []) + [x for x in sentences(pick_lines(text, r"주요\s*(매출처|고객|거래처)|매출처|납품처|에\s*납품|판매\s*계약|공급\s*계약|매출\s*비중", n=6))[:4] if x not in (out.get("cust_lines") or [])]
     if key == "facility":
         out["supp"] = tables_after(bl, want=SUPP_RX, n=2)
-        out["supp_lines"] = pick_lines(text, r"매입\s*처|공급\s*(업체|처|사)|구매\s*처|에서\s*(매입|구매|조달)", n=3)
+        out["supp_lines"] = sentences(pick_lines(text, r"매입\s*처|공급\s*(업체|처|사)|구매\s*처|에서\s*(매입|구매|조달)", n=5))[:3]
     if key == "rnd":
         out["deal"] = tables_after(bl, want=DEAL_RX, skip=r"연구\s*개발\s*비|연구\s*과제|연구\s*실적|연구\s*조직|연구\s*인력", n=4)
         m = re.search(r"연구\s*개발\s*활동", text)
@@ -1032,13 +1038,14 @@ US_SUPP_RX = (r"sole[- ]source|single[- ]source|(?:key|principal|primary|largest
 US_DEAL_RX = r"(?:license|licensing|collaboration|supply|purchase|offtake|master\s+services|distribution|strategic)\s+agreement\s+with|partnership\s+with|agreement\s+with\s+[A-Z]"
 
 
-US_SKIP = re.compile(r"•|●|table of contents|forward-looking|\blease\b|warrant|at-the-market|\bATM\b|offering|debenture|credit agreement|indenture|"
-                     r"senior notes|underwrit|escrow|employment agreement|severance|registration rights|exhibit\s+\d", re.I)
+US_SKIP = re.compile(r"•|●|table of contents|forward-looking|exhibit\s+\d", re.I)
+US_FIN = re.compile(r"\blease\b|warrant|at-the-market|\bATM\b|offering|debenture|credit agreement|indenture|senior notes|underwrit|escrow|"
+                    r"employment agreement|severance|registration rights|standby equity|share purchase agreement|cash requirements", re.I)
 US_NAMED = re.compile(r"\b[A-Z][\w&.-]+(?:\s+[A-Z][\w&.-]+)*,?\s+(?:Inc|Corp|Corporation|Ltd|LLC|Co\.|Company|S\.A|AG|GmbH|N\.V|plc|Limited)\b|\(“[A-Z][\w ]+”\)|"
                       r"\b(?:Apple|Amazon|Microsoft|Google|Alphabet|Meta|NVIDIA|TSMC|Samsung|SK hynix|Walmart|Tesla|Intel|AMD|Broadcom|Oracle|OpenAI|Sanofi|Roche|Pfizer|Merck|Novartis)\b")
 
 
-def en_lines(text, rx, n=6, w=420, need_pct=False):
+def en_lines(text, rx, n=6, w=420, need_pct=False, fin_ok=False):
     """영문 글에서 rx 가 있는 문장(마침표 기준)만 골라요. 숫자(%)나 회사 이름이 있는 문장을 먼저, 위험 요인 목록·일반론은 뒤로"""
     cand = []
     text = re.sub(r"\s*\d*\s*Table of Contents\s*", " ", text or "", flags=re.I)
@@ -1047,7 +1054,7 @@ def en_lines(text, rx, n=6, w=420, need_pct=False):
         b = text.find(". ", m.end())
         b = b + 1 if 0 <= b < m.end() + w else m.end() + w // 2
         x = re.sub(r"[\s\u200b]+", " ", text[a:b]).strip()
-        if len(x) < 40 or sum(ch.isdigit() for ch in x) > len(x) * 0.25 or US_SKIP.search(x):
+        if len(x) < 40 or sum(ch.isdigit() for ch in x) > len(x) * 0.25 or US_SKIP.search(x) or (not fin_ok and US_FIN.search(x)):
             continue
         sc = (2 if re.search(r"\d\s*%", x) else 0) + (2 if US_NAMED.search(x) else 0) - (2 if re.match(r"(If|Any|There|Such|These)\b", x) else 0) \
             - (1 if re.search(r"\b(may|could)\b", x) else 0)
@@ -1116,7 +1123,7 @@ def collect_us(tk, name, c, watch=False):
                               "plants": " ".join(pick_lines(txt, r"(new|additional|expand\w*)\s+(manufacturing\s+)?(facility|plant|factory|capacity)|"
                                                                  r"(clos\w+|consolidat\w+|exit\w*)\s+(of\s+)?(our\s+)?(manufacturing\s+)?(facility|plant|factory|site)|restructuring plan", n=6, w=300))}
                 c["src"] = t
-                c["links"] = {"cust_lines": en_lines(txt, US_CUST_RX, 6, need_pct=True), "supp_lines": en_lines(txt, US_SUPP_RX, 5), "deal_lines": en_lines(txt, US_DEAL_RX, 6)}
+                c["links"] = {"cust_lines": en_lines(txt, US_CUST_RX, 6, need_pct=True, fin_ok=True), "supp_lines": en_lines(txt, US_SUPP_RX, 5), "deal_lines": en_lines(txt, US_DEAL_RX, 6)}
             c["tenk"][t["u"]] = rec_
         except Exception as e:  # noqa: BLE001
             print("  10-K 실패", tk, str(e)[:80], flush=True)
@@ -1228,11 +1235,13 @@ def _link_texts(o):
     out = []
     for k in ("cust", "supp", "deal", "party", "rp"):
         for t in L.get(k) or []:
-            for r in t["rows"]:
-                out.append((k, " | ".join(x for x in r if x)))
+            # 첫 칸이 '사업부문·구분' 같은 묶음 이름이면 그 칸은 거래 상대가 아니라서 빼요(LG화학 표의 'LG에너지솔루션' 부문 같은 것)
+            seg = bool(t["rows"]) and re.search(r"사업\s*부문|^\s*부\s*문|^\s*구\s*분|사업\s*부|회\s*사\s*명?$|법인", t["rows"][0][0] or "") and k in ("supp", "cust")
+            for r in t["rows"][1:]:
+                out.append((k, " | ".join(x for x in (r[1:] if seg else r) if x)))
     for k in ("cust_lines", "supp_lines", "deal_lines"):
         for x in L.get(k) or []:
-            out.append((k.split("_")[0], x))
+            out.append((k.split("_")[0] + "_l", x))
     for x in L.get("contracts") or []:
         if x.get("cancel"):
             continue
@@ -1263,16 +1272,20 @@ def link_graph(items):
     for o in items:
         me = o["mk"] + ":" + o["code"]
         found = {}
-        for kind, txt in link_texts(o):
+        for kind0, txt in link_texts(o):
+            line = kind0.endswith("_l")  # 문장에서 찾은 것: 비율(%)은 다른 뜻일 수 있어서 안 붙여요
+            kind = kind0[:-2] if line else kind0
             for m in rx.finditer(txt):
                 k = next(iter(al[m.group(0)]))
                 if k == me:
                     continue
                 pct = None
-                if kind in ("cust", "supp", "cust_lines", "contract"):
+                if kind in ("cust", "supp", "contract") and not line:
                     pm = re.search(r"(\d{1,3}(?:\.\d+)?)\s*%", txt[m.end():m.end() + 160])
                     pct = float(pm.group(1)) if pm and float(pm.group(1)) <= 100 else None
-                f = found.setdefault((k, kind), {"k": k, "kind": kind, "n": 0, "pct": None, "ex": ""})
+                f = found.setdefault((k, kind), {"k": k, "kind": kind, "n": 0, "pct": None, "ex": "", "tbl": 0})
+                if not line:
+                    f["tbl"] = 1
                 f["n"] += 1
                 if pct is not None and f["pct"] is None:
                     f["pct"] = pct
