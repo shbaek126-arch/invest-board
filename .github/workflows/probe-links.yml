@@ -1,0 +1,18 @@
+name: 임시 시험 (거래 관계 자료)
+on:
+  push:
+    branches: [claude/project-thread-65nx6j]
+    paths: ["collector/probe_links.py", ".github/workflows/probe-links.yml"]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+        run: python -u collector/probe_links.py
