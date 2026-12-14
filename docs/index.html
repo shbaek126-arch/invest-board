@@ -419,7 +419,8 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
 .dupb{display:inline-block;margin-top:5px;border:1px solid var(--rule2);background:transparent;color:var(--mute);font:inherit;font-size:12px;padding:1px 8px;border-radius:10px;cursor:pointer}.dupb small{opacity:.8;margin-left:4px}
 #news tr.dup td{background:color-mix(in srgb,var(--rule) 45%,transparent)}#news tr.dup td.h a{font-weight:500;font-size:13px}#news tr.dup td.h p{display:none}#news tr[hidden]{display:none}
 .nmore td{text-align:center;padding:14px}.nmore button{font:inherit;font-size:13px;padding:7px 18px;border:1px solid var(--gold);background:transparent;color:var(--gold);cursor:pointer}
-.totop{position:fixed;right:18px;bottom:18px;z-index:6;width:40px;height:40px;border-radius:50%;border:1px solid var(--gold);background:var(--sheet);color:var(--gold);font-size:16px;cursor:pointer}.totop[hidden]{display:none}
+.totop{position:fixed;right:22px;bottom:22px;z-index:6;border:1px solid var(--gold);border-radius:14px;background:var(--sheet);color:var(--gold);font:inherit;font-size:12px;padding:4px 12px;cursor:pointer;opacity:.92}.totop[hidden]{display:none}
+.ngtop{margin-left:10px;border:1px solid var(--gold);border-radius:10px;background:transparent;color:var(--gold);font:inherit;font-size:11.5px;padding:1px 9px;cursor:pointer;vertical-align:1px}.ngtop[hidden]{display:none}
 .mnav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:7;grid-template-columns:repeat(4,1fr);background:var(--mast);border-top:1px solid #d9b25a55;padding-bottom:env(safe-area-inset-bottom,0px)}
 .mnav button{background:none;border:0;color:var(--mastmute);font:inherit;font-size:16px;padding:7px 0 6px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer}.mnav button span{font-size:12px}.mnav button.on{color:#d9b25a}
 .filters{gap:4px}.filters button{padding:5px 10px}
@@ -764,7 +765,7 @@ th.spkh,td.spkc{width:56px;text-align:center;white-space:nowrap}td.spkc .spk{mar
     <header><h2 class="nwh">뉴스 · 분석</h2><div class="filters" id="filters"></div><small id="cnt"></small><span class="brf" id="brf" hidden><button id="brfgo" type="button">🔊 브리핑 듣기</button><button class="brtxt" data-brtxt type="button">📄 브리핑 내용</button><button id="brfrate" type="button" title="읽는 속도" aria-label="읽는 속도 바꾸기">속도 1.0배</button></span></header>
     <div class="tpbox" id="tpbox" hidden></div>
     <div class="scroll" id="newsgrid"><div class="nowbar" id="nowbar" hidden><div><small>지금 보는 종목</small><b id="nwnm"></b><span class="mono" id="nwx"></span><button id="nwup" type="button" title="이 종목 맨 위로 올라가기">↑ 종목 맨 위로</button></div></div><p class="cyc" id="cyc"></p><div class="nfil" id="nfil" hidden></div><table>
-      <thead><tr><th>기사 시각<small>한국 시간</small></th><th>분류</th><th>헤드라인 · 요약</th><th class="s">출처</th></tr></thead>
+      <thead><tr><th>기사 시각<small>한국 시간</small></th><th>분류</th><th>헤드라인 · 요약</th><th class="s">출처<button class="ngtop" id="ngtop" type="button" hidden title="뉴스 맨 위로 올라가기">▲ 맨 위로</button></th></tr></thead>
       <tbody id="news"></tbody>
     </table><div class="brcard" id="brief" hidden></div><div class="ins" id="ins" hidden></div><div class="ind" id="ind" hidden></div><div class="mny" id="mny" hidden></div><div class="mny thm" id="thm" hidden></div><div class="mny xrpv" id="xrpv" hidden></div><div class="mny trk" id="trk" hidden></div><div class="mny trk" id="vpv" hidden></div><div class="mny trd" id="trd" hidden></div><div class="mny gau" id="gau" hidden></div><div class="mny cry" id="cry" hidden></div><div class="mny own" id="own" hidden></div><div class="mny own prf" id="prf" hidden></div><div class="mny trd dsc" id="dsc" hidden></div><div class="mny trd dsc rvw" id="rvw" hidden></div><div class="adv" id="adv" hidden></div></div>
   </section>
@@ -1340,7 +1341,7 @@ function mGo(w){const y=el=>{const r=el.getBoundingClientRect();window.scrollTo(
 function syncNav(){const nav=$("mnav");if(!nav||getComputedStyle(nav).display==="none")return;const n=document.querySelector(".sheet.news").getBoundingClientRect().top;
   const on=n<window.innerHeight*.4?(cat==="advisor"?"hg":"news"):"mkt";nav.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.go===on))}
 window.addEventListener("scroll",()=>{$("totop").hidden=window.scrollY<1200||getComputedStyle($("mnav")).display!=="none";syncNav()},{passive:true});
-$("newsgrid").addEventListener("scroll",()=>{if(window.innerWidth>760)$("totop").hidden=$("newsgrid").scrollTop<1200},{passive:true});
+$("newsgrid").addEventListener("scroll",()=>{$("ngtop").hidden=$("newsgrid").scrollTop<400},{passive:true});
 /* ---------- 보이토스 종합 분석 ---------- */
 const sg=v=>v==null?"":v>0?"+"+v:String(v);
 const sents=t=>String(t||"").split(/(?<=[.!?])\s+(?=\S)/).filter(x=>x.trim()).map(x=>`<span class="sn">${esc(x)}</span>`).join("");
@@ -3319,6 +3320,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-failclose]")){$("failpop").hidden=true;return}
   if(e.target.closest("#stat")){failPop();return}
   if(e.target.closest("#qbtn")){const m=document.querySelector(".mast");m.classList.toggle("qopen");if(m.classList.contains("qopen"))$("q").focus();return}
+  if(e.target.closest("#ngtop")){$("newsgrid").scrollTo({top:0,behavior:"smooth"});return}
   if(e.target.closest("#totop")){window.scrollTo({top:0,behavior:"smooth"});$("newsgrid").scrollTo({top:0,behavior:"smooth"});return}
   {const pg=e.target.closest("[data-pgo]");if(pg){pSel=pg.dataset.pgo;store.set("psel",pSel);pTag="전체";store.set("ptag",pTag);cat="profile";store.set("cat",cat);renderNews();mGo("news");return}}
   {const og=e.target.closest("[data-ogo]");if(og){oSel=og.dataset.ogo;store.set("osel",oSel);oTag="전체";store.set("otag",oTag);cat="own";store.set("cat",cat);renderNews();mGo("news");return}}
@@ -3451,6 +3453,6 @@ tick();sess();setInterval(tick,1000);setInterval(sess,20000);
 
 </script>
 <nav class="mnav" id="mnav" aria-label="화면 이동"><button data-go="mkt" type="button">📈<span>시세</span></button><button data-go="news" type="button">📰<span>뉴스</span></button><button data-go="hg" type="button">🧑‍💼<span>보이토스</span></button><button data-go="top" type="button">⬆<span>맨 위</span></button></nav>
-<button class="totop" id="totop" type="button" hidden aria-label="맨 위로">⬆</button>
+<button class="totop" id="totop" type="button" hidden aria-label="맨 위로">▲ 맨 위로</button>
 </body>
 </html>
