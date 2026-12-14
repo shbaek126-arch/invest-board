@@ -113,7 +113,11 @@ async function saveTrack(request, env, me) {
   if (!b) return json({ error: "잘못된 목록" }, 400);
   if (Array.isArray(b.current) && b.current.length > TRACK_MAX) return json({ error: `감시 종목은 ${TRACK_MAX}개까지예요` }, 400);
   const list = { ...cleanList(b), updated: new Date().toISOString() };
+  const prev = await env.USERS.get(trackKey(me.id), "json");
   await env.USERS.put(trackKey(me.id), JSON.stringify(list));
+  // 순서만 바꾼 경우(종목 구성이 같음)에는 다시 모으지 않아요 (2026-12-14 ▲▼ 순서 바꾸기)
+  const ids = (L) => (L && Array.isArray(L.current) ? L.current.map((x) => x && x.id).sort().join(",") : null);
+  if (prev && ids(prev) === ids(list)) return json({ ok: true, dispatched: null, reordered: true });
   if (!env.GH_TOKEN) return json({ ok: true, dispatched: false });
   const all = await trackUnion(env);
   const r = await fetch("https://api.github.com/repos/shbaek126-arch/invest-board/actions/workflows/watch.yml/dispatches", {
