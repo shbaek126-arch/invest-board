@@ -250,7 +250,13 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .thm .up{color:var(--up)}.thm .down{color:var(--down)}
 @media(max-width:760px){.tl{grid-template-columns:1fr}.tgrid{grid-template-columns:1fr 1fr}.tg ol{display:none}.thm .hide-s{display:none}}
 .wtbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.wtbar>b{font-size:14px}.wme{color:var(--teal)}
-.vpf{border-top:2px solid var(--rule2);padding-top:6px}#vpv .vpf{border-top:0;padding-top:0}#vpv .vpf>h3{display:none}.vpf h3{margin:4px 0 6px}
+.vpf{border-top:2px solid var(--rule2);padding-top:6px}#vpv .vpf{border-top:0;padding-top:0}
+.vpi{border-top:2px solid var(--rule2);margin-top:10px;padding-top:6px}.vpchips{flex-wrap:wrap;margin:4px 0 8px}.vpihd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}.vpihd>b{font-size:17px}
+.vpk{margin-bottom:8px}.vpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:10px 16px}.vpsec h4{margin:6px 0 4px;font-size:14px}
+.vpmap td{padding:4px 6px}.vpmap tr.vpnow td{font-weight:700;background:color-mix(in srgb,var(--teal) 12%,transparent)}.vpmap tr.vpmy td{color:var(--gold)}
+.vpval{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin-bottom:6px}.vpval>div{border:1px solid var(--rule2);border-radius:3px;padding:5px 8px;display:flex;flex-direction:column}.vpval span{font-size:11px;color:var(--mute)}
+.vpsum2{border:1px solid var(--rule2);border-radius:3px;padding:4px 10px 8px;margin-bottom:8px}.vpbb{display:grid;grid-template-columns:1fr 1fr;gap:10px}.vpbb ul{margin:4px 0 0;padding-left:18px;font-size:13px;line-height:1.6}.vpbb .g>b{color:var(--up)}.vpbb .b>b{color:var(--down)}
+@media(max-width:760px){.vpgrid{grid-template-columns:1fr}.vpbb{grid-template-columns:1fr}}#vpv .vpf>h3{display:none}.vpf h3{margin:4px 0 6px}
 .vpnote{border:1px solid var(--rule2);border-left:4px solid var(--gold,#d9b25a);border-radius:3px;padding:8px 11px;font-size:13px;line-height:1.6;margin-bottom:8px}.vpnote>b:first-child{color:var(--gold,#d9b25a);margin-right:6px}
 .vpok{display:flex;align-items:center;gap:6px;margin-top:6px;font-weight:700;cursor:pointer}.vpok input{width:16px;height:16px}
 .vpwrap{overflow-x:auto}.vpt{width:100%;border-collapse:collapse;font-size:13px}.vpt th,.vpt td{border-bottom:1px solid var(--rule2);padding:5px 6px;text-align:left;white-space:nowrap}.vpt th.r,.vpt td.r{text-align:right}
@@ -2279,7 +2285,75 @@ function renderVinv(){const box=$("vpv");if(!box)return;$("cnt").textContent="";
   if(!canEdit()){box.innerHTML='<p class="empty">로그인하면 나만의 가상투자를 해 볼 수 있어요.</p>';return}
   const head=`<div class="tq wide"><h3 style="margin:0">💼 가상투자</h3><small class="sm">${acct?`👤 ${esc(acct.id)} · `:""}🔭 종목 감시에 넣은 내 종목으로 실제처럼 투자해 보기 · 시세는 실시간(국내·미국 네이버, 코인 업비트)</small></div>`;
   if(!L.current.length){box.innerHTML=head+`<p class="empty wide">${L.loading?"내 종목을 불러오는 중이에요.":"아직 감시하는 종목이 없어요. 먼저 🔭 종목 감시에서 종목을 넣어 주세요."} <button class="lnk" data-c="track">🔭 종목 감시 열기</button></p>`;return}
-  box.innerHTML=head+vpSection(L)+`<p class="insnote wide">종목을 더하거나 빼려면 <button class="lnk" data-c="track">🔭 종목 감시</button>에서 바꿔요. 순서도 종목 감시의 ▲▼ 순서를 따라요.</p>`}
+  box.innerHTML=head+vpSection(L)+vpInfo(L)+`<p class="insnote wide">종목을 더하거나 빼려면 <button class="lnk" data-c="track">🔭 종목 감시</button>에서 바꿔요. 순서도 종목 감시의 ▲▼ 순서를 따라요.</p>`}
+/* ---------- 📋 종목별 판단 자료 (2026-12-14): 사라·팔아라 대신 근거와 조건을 모아 보여 줘요 ----------
+   자료: 감시 자료(watch.json 추세·신호·공시·수급·리포트), 국내 테마(themes.json·theme_perf.json), 네이버 투자정보(PER·PBR·목표주가, 누르는 순간 받음).
+   내 평단·수량은 이 화면 안에서만 계산하고 어디에도 보내지 않아요. */
+let vpSel=store.get("vpsel",null);const VAL=new Map();
+const vpNumS=v=>{if(v==null)return null;const n=parseFloat(String(v).replace(/[^0-9.\-]/g,""));return isFinite(n)?n:null};
+async function vpLoadVal(c){if(VAL.has(c.id)||c.type==="coin")return;VAL.set(c.id,null);
+  const u=c.type==="kr"?`https://m.stock.naver.com/api/stock/${c.id}/integration`:`https://api.stock.naver.com/stock/${c.id}/integration`;
+  try{const j=await relayJSON(u);const T={};for(const x of j.totalInfos||[])if(x&&x.code)T[x.code]={k:x.key,v:x.value};const C=j.consensusInfo||{};
+    VAL.set(c.id,{T,tp:vpNumS(C.priceTargetMean),op:vpNumS(C.recommMean),opd:C.createDate||""})}catch{VAL.set(c.id,{err:1})}
+  if(cat==="vinv")renderVinv()}
+let vpDepT=false;function vpDeps(){if(vpDepT)return;vpDepT=true;const go=()=>{if(cat==="vinv")renderVinv()};if(!themes)loadThemes().then(go,()=>{});if(!perf)loadPerf().then(go,()=>{})} // 한 번만 받아요
+const vpOpTxt=v=>v==null?"":v>=3.5?"매수 쪽":v>=2.5?"중립(보유)":"매도 쪽";
+function vpInfo(L){const cur=L.current;if(!cur.length)return"";if(!cur.some(c=>c.id===vpSel))vpSel=cur[0].id;const c=cur.find(x=>x.id===vpSel),it=wtFind(c);
+  const chips=cur.map(x=>`<button data-vpi="${esc(x.id)}" aria-pressed="${x.id===vpSel}">${esc(x.name.replace(/\s*\(.*\)/,""))}</button>`).join("");
+  let body;if(!it)body='<p class="note">이 종목 자료를 모으는 중이에요. 2~3분 뒤 채워져요.</p>';else{vpDeps();if(c.type!=="coin")vpLoadVal(c);body=vpInfoBody(c,it)}
+  return `<div class="wide vpi"><h3>📋 종목별 판단 자료 <small class="sm">사라·팔아라가 아니라, 사고 팔고 들고 갈지 스스로 정할 때 볼 근거를 모았어요</small></h3><div class="seg2 vpchips">${chips}</div>${body}</div>`}
+function vpInfoBody(c,it){const t=it.trend||{},ma=t.ma||{},{p:pxNow,usd}=vpPx(c);const px=it.last;const F=v=>wpx(it,v);const d=v=>px&&v?((px/v-1)*100):null;const r=vpCalc(c);
+  const coin=c.type==="coin",kr=c.type==="kr";const V=VAL.get(c.id);const bull=[],bear=[],note=[];
+  // 1) 내 위치 (평단은 이 화면에서만)
+  let my="";if(r.buy){const avgNative=coin&&px&&pxNow?r.a*px/pxNow:r.a;// 코인 평단(원)을 달러 차트 기준으로 바꿔 비교
+    const pos=t.hi52&&t.lo52?Math.round((avgNative-t.lo52)/(t.hi52-t.lo52)*100):null;
+    my=`<div class="kpis vpk"><div><span>내 평단</span><b class="mono">${vpMoney(r.a,r.usd)}</b><small>${r.q.toLocaleString("ko-KR")}${kr||c.type==="us"?"주":"개"}${(vpLots(c.id).length>1)?` · 계좌 ${vpLots(c.id).length}개 합산`:""}</small></div>
+      <div><span>지금 값과 평단</span><b class="mono ${sgn(r.pct)}">${vpPct(r.pct)}</b><small>${r.pct!=null&&r.pct<0?`평단까지 ${vpPct(-r.pct/(1+r.pct/100))} 올라야 본전`:"평단보다 위"}</small></div>
+      <div><span>평단의 52주 위치</span><b class="mono">${pos!=null?Math.max(0,Math.min(100,pos))+"%":"-"}</b><small>0% = 1년 최저, 100% = 1년 최고</small></div>
+      <div><span>하루 보통 변동</span><b class="mono">±${t.vol20!=null?t.vol20.toFixed(1):"-"}%</b><small>최근 20일 기준 · 내 평가금액으로 ±${r.val&&t.vol20?vpMoney(r.val*t.vol20/100,r.usd):"-"}</small></div></div>`}
+  // 2) 가격대 지도
+  const lv=[["1년 최고",t.hi52],["120일선",ma["120"]],["60일선",ma["60"]],["20일선",ma["20"]],["5일선",ma["5"]],["1년 최저",t.lo52]];
+  if(V&&V.tp&&!coin)lv.push(["증권사 목표가 평균",V.tp]);if(r.buy)lv.push(["내 평단",coin&&px&&pxNow?r.a*px/pxNow:r.a,1]);lv.push(["지금 값",px,2]);
+  const rows=lv.filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(([n,v,k])=>`<tr class="${k===2?"vpnow":k===1?"vpmy":""}"><td>${n}</td><td class="r mono">${F(v)}${coin&&k===1?' <small class="sm">(원 평단을 달러로)</small>':""}</td><td class="r mono ${k===2?"":sgn(v-px)}">${k===2?"—":vpPct((v/px-1)*100)}</td><td class="sm hide-s">${k===2?"":v>px?"위 · 오르면 만나는 자리(저항 후보)":"아래 · 내리면 만나는 자리(지지 후보)"}</td></tr>`).join("");
+  const map=`<div class="vpsec"><h4>🗺 가격대 지도 <small class="sm">이동평균선·1년 고저·목표가가 지금 값에서 얼마나 떨어져 있나. 위쪽은 저항, 아래쪽은 지지로 자주 쓰여요</small></h4><table class="dt vpmap"><tbody>${rows}</tbody></table></div>`;
+  // 3) 신호·추세
+  const rsi=t.rsi;if(t.score>0)bull.push(`추세 점수 +${t.score} (${t.label})`);else if(t.score<0)bear.push(`추세 점수 ${t.score} (${t.label})`);
+  for(const [n,k] of [["60일선","60"],["120일선","120"]])if(ma[k]&&px){const g=d(ma[k]);(g>=0?bull:bear).push(`${n} ${g>=0?"위":"아래"} (${vpPct(g)})`)}
+  if(rsi!=null){if(rsi>=70)bear.push(`RSI ${rsi.toFixed(0)}: 단기 과열 구간`);else if(rsi<=30)bull.push(`RSI ${rsi.toFixed(0)}: 단기 침체 구간(반등 여지)`);else note.push(`RSI ${rsi.toFixed(0)}: 과열(70)·침체(30) 사이`)}
+  if(t.pos52!=null)note.push(`1년 범위의 ${t.pos52}% 자리 (최고 대비 ${wpc(t.from_hi)}, 최저 대비 ${wpc(t.from_lo)})`);
+  const sig=`<div class="vpsec"><h4>🚦 추세·신호</h4><p class="sm">단기 <b>${esc(t.short||"-")}</b> · 중기 <b>${esc(t.mid||"-")}</b> · 장기 <b>${esc(t.long||"-")}</b>${rsi!=null?` · RSI <b>${rsi.toFixed(0)}</b>`:""} · 1주 ${wpc(it.chg["5d"])} · 1개월 ${wpc(it.chg["20d"])} · 3개월 ${wpc(it.chg["60d"])}</p>
+    ${(it.signals||[]).length?`<ul class="wsig">${it.signals.slice(0,6).map(([v,x])=>`<li class="${v>0?"g":v<0?"b":""}"><i>${v>0?"좋음":v<0?"주의":"참고"}</i><span>${esc(x)}</span></li>`).join("")}</ul>`:'<p class="note">지금 걸린 신호는 없어요.</p>'}</div>`;
+  // 4) 수급·시장 대비
+  let flow="";const Fl=it.flows||[];if(Fl.length){const sum=(k,n)=>Fl.slice(-n).reduce((a,x)=>a+(x[k]||0),0);const f20=sum(1,20),i20=sum(2,20),f5=sum(1,5),i5=sum(2,5);
+    const fr0=(Fl[Math.max(0,Fl.length-21)]||[])[4],fr1=Fl[Fl.length-1][4];
+    (f20+i20>=0?bull:bear).push(`최근 20일 외국인+기관 ${plus(Math.round((f20+i20)*10)/10)}`);
+    flow=`<div class="vpsec"><h4>🏦 수급 <small class="sm">순매수 금액</small></h4><table class="dt"><thead><tr><th></th><th class="r">5일</th><th class="r">20일</th></tr></thead><tbody><tr><td>외국인</td><td class="r mono ${sgn(f5)}">${plus(Math.round(f5*10)/10)}</td><td class="r mono ${sgn(f20)}">${plus(Math.round(f20*10)/10)}</td></tr><tr><td>기관</td><td class="r mono ${sgn(i5)}">${plus(Math.round(i5*10)/10)}</td><td class="r mono ${sgn(i20)}">${plus(Math.round(i20*10)/10)}</td></tr></tbody></table>${fr0!=null&&fr1!=null?`<p class="note">외국인 보유율 ${fr1.toFixed(2)}% (한 달 전보다 ${(fr1-fr0>=0?"+":"")+(fr1-fr0).toFixed(2)}%p)</p>`:""}</div>`}
+  let rel="";if(kr&&perf&&perf.stocks&&perf.stocks[c.id]){const S=perf.stocks[c.id],mk=(themes&&themes.stocks&&themes.stocks[c.id]&&themes.stocks[c.id][5])==="코스닥"?"KOSDAQ":"KOSPI",B=perf.bench[mk]||[];
+    const g=S[1]!=null&&B[1]!=null?S[1]-B[1]:null;if(g!=null){if(g>=5)bull.push(`1개월 ${mk === "KOSDAQ"?"코스닥":"코스피"}보다 ${g.toFixed(1)}%p 강함`);else if(g<=-5)bear.push(`1개월 ${mk==="KOSDAQ"?"코스닥":"코스피"}보다 ${(-g).toFixed(1)}%p 약함`)}
+    rel=`<div class="vpsec"><h4>📊 시장 대비 <small class="sm">${perf.asof?esc(perf.asof.slice(4,6)+"/"+perf.asof.slice(6))+" 기준":""}</small></h4><table class="dt"><thead><tr><th></th>${perf.periods.map(p=>`<th class="r">${p}</th>`).join("")}</tr></thead><tbody><tr><td>${esc(c.name)}</td>${S.map(v=>`<td class="r mono ${sgn(v)}">${wpc(v)}</td>`).join("")}</tr><tr><td>${mk==="KOSDAQ"?"코스닥":"코스피"}</td>${B.map(v=>`<td class="r mono ${sgn(v)}">${wpc(v)}</td>`).join("")}</tr></tbody></table></div>`}
+  // 5) 가치·목표가 (네이버 투자정보)
+  let val="";if(!coin){if(!V)val=`<div class="vpsec"><h4>💰 가치·목표가</h4><p class="note">네이버 투자정보를 받는 중이에요.</p></div>`;else if(V.err)val=`<div class="vpsec"><h4>💰 가치·목표가</h4><p class="note">투자정보를 받지 못했어요. 잠시 뒤 다시 열어 보세요.</p></div>`;else{
+    const pick=["per","cnsPer","pbr","eps","cnsEps","bps","dividendYieldRatio","marketValue","foreignRate"].map(k=>V.T[k]).filter(Boolean);
+    let up=V.tp&&px?(V.tp/px-1)*100:null;if(up!=null&&(up>400||up<-90)){up=null;V.tp=null}/* 단위가 다른 값(원·달러 섞임) 막기 */if(up!=null){if(up>=20)bull.push(`증권사 목표가 평균까지 ${vpPct(up)} 여유`);else if(up<0)bear.push(`지금 값이 목표가 평균보다 ${vpPct(-up)} 높음`)}
+    if(V.op!=null)note.push(`증권사 의견 평균 ${V.op.toFixed(2)} (5=강한 매수 ~ 1=매도, ${vpOpTxt(V.op)})`);
+    val=`<div class="vpsec"><h4>💰 가치·목표가 <small class="sm">네이버 증권 투자정보</small></h4>${pick.length?`<div class="vpval">${pick.map(x=>`<div><span>${esc(x.k)}</span><b class="mono">${esc(x.v)}</b></div>`).join("")}</div>`:'<p class="note">이 종목은 투자정보가 없어요.</p>'}
+      ${V.tp?`<p class="sm">증권사 목표가 평균 <b class="mono">${F(V.tp)}</b> (지금보다 <b class="${sgn(up)}">${vpPct(up)}</b>)${V.op!=null?` · 의견 평균 <b>${V.op.toFixed(2)}</b> ${vpOpTxt(V.op)}`:""}${V.opd?` · ${esc(V.opd)}`:""}</p>`:""}<p class="note">PER는 이익 대비 주가(낮을수록 싸다는 뜻이지만 업종마다 달라요), PBR은 순자산 대비 주가예요. 추정 PER는 증권사들이 내다본 올해 이익 기준이에요.</p></div>`}}
+  // 6) 테마
+  let th="";if(kr&&themes&&themes.byCode){const T=(themes.byCode[c.id]||[]).map(([,x])=>x);const seen=new Set();const U=T.filter(x=>!seen.has(x.name)&&seen.add(x.name));
+    if(U.length){const R=x=>perf&&perf.themes&&perf.themes[x.no]?perf.themes[x.no].r:null;const best=U.map(x=>[x,R(x)]).filter(z=>z[1]).sort((a,b)=>b[1][1]-a[1][1]);
+      if(best.length){const [bx,br]=best[0];if(br[1]>=5)bull.push(`속한 테마 '${bx.name}' 1개월 ${wpc(br[1])}`);const [wx,wr]=best[best.length-1];if(wr[1]<=-5)bear.push(`속한 테마 '${wx.name}' 1개월 ${wpc(wr[1])}`)}
+      th=`<div class="vpsec"><h4>🧩 속한 테마</h4><table class="dt"><thead><tr><th>테마</th><th class="r">오늘</th><th class="r">1주</th><th class="r">1개월</th><th class="r">3개월</th></tr></thead><tbody>${U.slice(0,6).map(x=>{const r2=R(x)||[];return `<tr><td>${esc(x.name)}</td><td class="r mono ${sgn(x.chg)}">${wpc(x.chg)}</td><td class="r mono ${sgn(r2[0])}">${wpc(r2[0])}</td><td class="r mono ${sgn(r2[1])}">${wpc(r2[1])}</td><td class="r mono ${sgn(r2[2])}">${wpc(r2[2])}</td></tr>`}).join("")}</tbody></table></div>`}}
+  // 7) 공시·리포트·뉴스 흐름
+  const cut=new Date(Date.now()-30*864e5).toISOString().slice(0,10);const D=(it.disc||[]).filter(x=>x.key||x.lv).slice(0,6);
+  for(const x of D.filter(x=>x.d>=cut&&x.lv).slice(0,2))(x.lv>0?bull:bear).push(`${x.d.slice(5).replace("-","/")} 공시: ${x.t}`);
+  const b7=it.bal&&it.bal.d7||[0,0];if(b7[0]>b7[1])bull.push(`최근 7일 호재 기사 ${b7[0]}건 > 악재 ${b7[1]}건`);else if(b7[1]>b7[0])bear.push(`최근 7일 악재 기사 ${b7[1]}건 > 호재 ${b7[0]}건`);
+  const disc=`<div class="vpsec"><h4>📢 주요 공시·리포트</h4>${D.length?`<ul class="wnews">${D.map(x=>`<li><i class="${x.lv>0?"up":x.lv<0?"down":""}">${x.lv>0?"좋음":x.lv<0?"주의":"공시"}</i><div><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a><small>${esc(x.d)}</small></div></li>`).join("")}</ul>`:'<p class="note">최근 주요 공시가 없어요.</p>'}
+    ${(it.reports||[]).length?`<ul class="wnews">${it.reports.slice(0,4).map(x=>`<li><i>리포트</i><div>${esc(x.t)}<small>${esc(x.s)} · ${esc(x.d)}</small></div></li>`).join("")}</ul>`:""}
+    ${(it.moves||[]).length?`<p class="sm">최근 크게 움직인 날: ${it.moves.slice(0,2).map(m=>`${esc(m.d)} ${wpc(m.r)}${m.why&&m.why[0]?` (${esc(m.why[0].replace(/^(호재|악재) 기사: /,""))})`:""}`).join(" · ")}</p>`:""}</div>`;
+  // 8) 근거 정리
+  const sum=`<div class="vpsec vpsum2"><h4>🧭 근거 정리 <small class="sm">위 자료를 규칙으로 나눈 거예요. 같은 근거라도 투자 기간에 따라 무게가 달라요</small></h4><div class="vpbb"><div class="g"><b>▲ 강세 쪽 근거 ${bull.length}</b><ul>${bull.map(x=>`<li>${esc(x)}</li>`).join("")||"<li>없음</li>"}</ul></div><div class="b"><b>▼ 약세 쪽 근거 ${bear.length}</b><ul>${bear.map(x=>`<li>${esc(x)}</li>`).join("")||"<li>없음</li>"}</ul></div></div>${note.length?`<p class="sm">참고: ${note.map(esc).join(" · ")}</p>`:""}
+    <p class="note">⚠ 매수·매도·보유를 권하는 게 아니에요. 근거와 가격대를 보고 직접 판단하는 데 쓰세요. 가상투자 값은 이 화면에서만 계산해요.</p></div>`;
+  return `<div class="vpihd"><b>${esc(c.name)}</b> ${wtBadge(t)} <span class="mono">${F(px)}</span> <span class="mono ${sgn(it.chg["1d"])}">${wpc(it.chg["1d"])}</span> <small class="sm">${it.date?wday(it.date)+" 종가 기준":""}</small> <button class="lnk" data-wtgo="${esc(c.id)}">🔭 종목 감시에서 자세히</button></div>${my}${sum}<div class="vpgrid">${map}${sig}${val}${flow}${rel}${th}${disc}</div>`}
 function vinvLines(){const L=trkList();const t=vpTotal(L);if(!t.n)return["가상투자에 아직 넣은 종목이 없어요."];
   const w=v=>Math.round(v).toLocaleString("ko-KR")+"원";const out=[`가상투자 ${t.n}종목, 매입금액 ${w(t.buy)}, 지금 평가금액 ${w(t.val)}이에요.`,`손익은 ${t.pl>=0?"플러스":"마이너스"} ${w(Math.abs(t.pl))}, 수익률 ${t.pct.toFixed(1)}퍼센트예요.`];
   for(const c of L.current){const r=vpCalc(c);if(r.pct!=null)out.push(`${c.name.replace(/\s*\(.*\)/,"")} ${r.pct>=0?"플러스":"마이너스"} ${Math.abs(r.pct).toFixed(1)}퍼센트.`)}return out}
@@ -3265,6 +3339,8 @@ document.addEventListener("click",e=>{
   const wdo=e.target.closest("[data-wdelok]");if(wdo){trkDel(wdo.dataset.wdelok);return}
   if(e.target.closest("[data-wdelno]")){wtDel=null;renderTrack();return}
   const wre=e.target.closest("[data-wre]");if(wre){trkRe(wre.dataset.wre);return}
+  const vpi=e.target.closest("[data-vpi]");if(vpi){vpSel=vpi.dataset.vpi;store.set("vpsel",vpSel);renderVinv();document.querySelector(".vpi")?.scrollIntoView({behavior:"smooth",block:"start"});return}
+  const wtg=e.target.closest("[data-wtgo]");if(wtg){wtSel=wtg.dataset.wtgo;store.set("wtsel",wtSel);cat="track";store.set("cat",cat);renderNews();return}
   const wmv=e.target.closest("[data-wmv]");if(wmv){trkMove(wmv.dataset.wmv,+wmv.dataset.d);return}
   if(e.target.closest("[data-vpok]")){VPF={...(VPF||{pos:{}}),ok:e.target.checked};vpMsg="";vpRender();return}
   if(e.target.closest("[data-vpsave]")){vpSave();return}
