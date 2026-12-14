@@ -132,8 +132,14 @@ function cleanVpf(b) {
   const src = b && typeof b.pos === "object" && b.pos ? b.pos : {};
   for (const [id, v] of Object.entries(src).slice(0, 80)) {
     if (!/^[0-9A-Z.\-]{1,20}$/.test(id) || !v || typeof v !== "object") continue;
+    const ok = (q, a) => q > 0 && q <= 1e12 && a > 0 && a <= 1e12;
+    if (Array.isArray(v.lots)) { // 한 종목을 계좌 여러 개로 나눠 넣기 (최대 5개, 이름 12자)
+      const lots = v.lots.slice(0, 5).map((l) => ({ n: String((l && l.n) || "").replace(/[<>"'\\]/g, "").trim().slice(0, 12), q: Number(l && l.q), a: Number(l && l.a) })).filter((l) => ok(l.q, l.a));
+      if (lots.length) pos[id] = { lots };
+      continue;
+    }
     const q = Number(v.q), a = Number(v.a);
-    if (!(q > 0 && q <= 1e12) || !(a > 0 && a <= 1e12)) continue;
+    if (!ok(q, a)) continue;
     pos[id] = { q, a };
   }
   return { ok: !!(b && b.ok), pos, updated: new Date().toISOString() };
@@ -617,7 +623,7 @@ async function handleAuth(request, env, here) {
     if (m === "PUT") {
       const v = cleanVpf(await request.json().catch(() => null));
       await env.USERS.put("vpf:" + me.id, JSON.stringify(v));
-      return json({ ok: true, saved: Object.keys(v.pos).length });
+      return json({ ok: true, saved: Object.keys(v.pos).length, lots: true });
     }
   }
   if (p === "/account") return accountPage(me);
