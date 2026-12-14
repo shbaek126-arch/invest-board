@@ -249,7 +249,15 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .tstock td.r{white-space:nowrap}.tstock td.nm{max-width:0;width:100%}.tstock td.nm small{display:block}.tstock small.oth{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.8}
 .thm .up{color:var(--up)}.thm .down{color:var(--down)}
 @media(max-width:760px){.tl{grid-template-columns:1fr}.tgrid{grid-template-columns:1fr 1fr}.tg ol{display:none}.thm .hide-s{display:none}}
-.wtbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.wtbar>b{font-size:14px}
+.wtbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.wtbar>b{font-size:14px}.wme{color:var(--teal)}
+.vpf{border-top:2px solid var(--rule2);padding-top:6px}.vpf h3{margin:4px 0 6px}
+.vpnote{border:1px solid var(--rule2);border-left:4px solid var(--gold,#d9b25a);border-radius:3px;padding:8px 11px;font-size:13px;line-height:1.6;margin-bottom:8px}.vpnote>b:first-child{color:var(--gold,#d9b25a);margin-right:6px}
+.vpok{display:flex;align-items:center;gap:6px;margin-top:6px;font-weight:700;cursor:pointer}.vpok input{width:16px;height:16px}
+.vpwrap{overflow-x:auto}.vpt{width:100%;border-collapse:collapse;font-size:13px}.vpt th,.vpt td{border-bottom:1px solid var(--rule2);padding:5px 6px;text-align:left;white-space:nowrap}.vpt th.r,.vpt td.r{text-align:right}
+.vpt td.nm b{display:block}.vpt td.nm small{color:var(--mute);font-size:11px}
+.vpin{width:110px;background:transparent;color:var(--ink);border:1px solid var(--rule2);border-radius:3px;padding:4px 6px;font:inherit;text-align:right}.vpin:focus{outline:none;border-color:var(--teal)}.vpin:disabled{opacity:.5}
+.vpsum td{border-top:2px solid var(--rule2);font-size:14px}.vpsum td.vpst{white-space:normal}.vpbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+@media(max-width:760px){.vph{display:none}.vpin{width:58px;padding:4px 3px}.vpt td.r{font-size:11.5px}.vpt td.nm b{font-size:13px;white-space:normal}.vpt{font-size:12px}.vpt th,.vpt td{padding:4px 3px}}
 .wadd{border:1px solid var(--teal);background:var(--teal);color:var(--sheet);font:inherit;font-weight:700;font-size:13px;padding:6px 14px;border-radius:5px;cursor:pointer}.wadd:disabled{opacity:.45;cursor:not-allowed}
 .wmsg{font-size:12px;color:var(--teal)}
 .wsrch input{width:100%;max-width:520px;padding:9px 12px;border:1px solid var(--teal);border-radius:5px;background:var(--sheet);color:var(--ink);font:inherit;font-size:14px}
@@ -967,6 +975,7 @@ function pushWatch(){if(!acct)return;clearTimeout(syncT);syncT=setTimeout(()=>fe
 addEventListener("pageshow",e=>{if(!e.persisted||!acct)return;const d=document.documentElement.style;d.visibility="hidden";fetch("api/me",{cache:"no-store"}).then(r=>{if(r.ok)d.visibility="";else location.reload()}).catch(()=>{d.visibility=""})});
 async function initAccount(){
   try{const r=await fetch("api/me",{cache:"no-store"});if(!r.ok)return;const ct=r.headers.get("content-type")||"";if(!ct.includes("json"))return;acct=await r.json()}catch{return}
+  loadTrk();
   $("acct").hidden=false;$("acct").innerHTML=`<span class="aid">👤 ${esc(acct.id)}</span><span class="alk">${acct.admin?'<a href="admin">사용자 관리</a>':'<a href="account">내 계정</a>'}<a href="logout" onclick="location.replace('logout');return false">로그아웃</a></span>`;
   try{const j=await getJSON("api/watch");
     if(Array.isArray(j.list)){const tp=j.list.filter(x=>x.startsWith("topic:")).map(x=>x.slice(6));watch=j.list.filter(x=>!x.startsWith("topic:"));store.set("watch2",watch);if(j.list.includes("topic:!")||tp.length){myTopics=tp.filter(n=>TOPICS.some(t=>t[0]===n));store.set("mytopics",myTopics);tsel=tsel.filter(n=>myTopics.includes(n));saveSel();renderNews()}}
@@ -1263,7 +1272,7 @@ let HGT=null,WTB=null,tkSig="";
 const tkF=v=>v>=1000?Math.round(v).toLocaleString("ko-KR"):v>=10?v.toLocaleString("ko-KR",{maximumFractionDigits:2}):v.toLocaleString("ko-KR",{maximumFractionDigits:4});
 const tkR=r=>r==null?"":(r>0?"▲":r<0?"▼":"")+Math.abs(r).toFixed(2)+"%";
 function tkWKey(x){return x.type==="kr"?"kr:"+x.id:x.type==="us"?"us:"+x.id:x.type==="coin"?"coin:KRW-"+x.id:""}
-function tkWatch(){let W=WTB;try{W=WT||WTB}catch{}return W?W.items.filter(x=>x.status==="current"):[]}
+function tkWatch(){let W=WTB;try{W=WT||WTB}catch{}if(!W)return[];if(acct){let L=null;try{L=TRK&&TRK.current}catch{}if(!L)return[];const ids=L.map(c=>c.id);return ids.map(id=>W.items.find(x=>x.id===id)).filter(Boolean)}return W.items.filter(x=>x.status==="current")}
 function tkVal(k){const it=all.get(k);if(it&&it.price!=null)return[it.price,it.ratio];
   const w=tkWatch().find(x=>tkWKey(x)===k);return w&&w.last!=null?[w.last,w.chg&&w.chg["1d"],w.type==="coin"||w.type==="us"?"$":""]:null}
 /* 칸마다 한 쪽(page)에 3줄. 3줄이 넘는 칸만 몇 초마다 조용히 다음 쪽으로 넘어감 */
@@ -1468,7 +1477,7 @@ function newsText(nb){const t=new Date(NB.updated);
 function briefTextClose(){const m=$("brmodal");if(m){m.hidden=true;document.body.style.overflow=""}}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")briefTextClose()});
 async function briefAudio(){if(!ANA.includes(cat)&&(!NB||Date.now()-new Date(NB.updated)>36e5))await loadNB();
-  if(cat==="advisor"&&brMode==="now"&&!nowOk())await loadNow();if((cat==="advisor"||cat==="discover"||cat==="review")&&!BRF)await loadBrief();if(cat==="track"&&!WT)await loadWatch().catch(()=>{});if(cat==="trade"&&!TRD)await loadTrade();const b=cat==="advisor"?(brMode==="now"&&nowOk()?(NOW.audio?{audio:NOW.audio,date:NOW.updated,marks:NOW.marks}:{audio:null}):advB(true)):cat==="track"?WT&&WT.brief:cat==="trade"?TRD&&TRD.brief:(cat==="discover"||cat==="review")?BRF&&(BRF.extra||{})[cat]:ANA.includes(cat)?BRF&&(BRF.tabs||{})[cat]:nbOf();if(b&&b.audios&&b.audios.length>1)return playSeq(b.audios);if(b&&b.audios&&!b.audio)b.audio=b.audios[0];if(!b||!b.audio)return false;
+  if(cat==="advisor"&&brMode==="now"&&!nowOk())await loadNow();if((cat==="advisor"||cat==="discover"||cat==="review")&&!BRF)await loadBrief();if(cat==="track"&&!WT)await loadWatch().catch(()=>{});if(cat==="trade"&&!TRD)await loadTrade();const b=cat==="advisor"?(brMode==="now"&&nowOk()?(NOW.audio?{audio:NOW.audio,date:NOW.updated,marks:NOW.marks}:{audio:null}):advB(true)):cat==="track"?(trkMine()?null:WT&&WT.brief):cat==="trade"?TRD&&TRD.brief:(cat==="discover"||cat==="review")?BRF&&(BRF.extra||{})[cat]:ANA.includes(cat)?BRF&&(BRF.tabs||{})[cat]:nbOf();if(b&&b.audios&&b.audios.length>1)return playSeq(b.audios);if(b&&b.audios&&!b.audio)b.audio=b.audios[0];if(!b||!b.audio)return false;
   try{const k=b.audio+(b.date||"")+(b.time||"");if(!brUrl[k]){const r=await fetch(b.audio.includes("?")?b.audio:b.audio+"?t="+encodeURIComponent((b.date||"")+(b.time||"")),{cache:"no-cache"});if(!r.ok)return false;brUrl[k]=URL.createObjectURL(new Blob([await r.arrayBuffer()],{type:"audio/mpeg"}))}
     brAud=new Audio(brUrl[k]);brAud.playbackRate=brRate;brAud.onended=()=>briefStop();if(b.marks&&b.marks.length){const mk=b.marks;brAud.ontimeupdate=()=>{const t=brAud?brAud.currentTime:0;let i=0;mk.forEach((m,j)=>{if(t>=m)i=j});if(i!==nowCur){nowCur=i;nowHi(i)}}}brOn=true;brBtns();await brAud.play();return true}catch{briefStop();return false}}
 const seqP={};async function playSeq(list){/* 분야 mp3를 차례로: 첫 파일만 받고 바로 재생, 다음 파일은 듣는 동안 미리 받아요 */
@@ -2018,8 +2027,8 @@ function pensionView(){
 
 
 /* ---------- 🔭 종목 감시 ---------- */
-let WT=null,wtSel=store.get("wtsel",null),wtNews="all",TRK=null,wtAdd=false,wtDel=null,wtMsg="";
-async function loadWatch(){try{WT=await getJSON("watch.json")}catch{}try{const j=await getJSON("news_why.json");NWT=new Map();for(const L of Object.values(j.items||{}))for(const x of L)NWT.set(x.t,x)}catch{}try{const r=await fetch("api/track",{cache:"no-store"});if(r.ok&&(r.headers.get("content-type")||"").includes("json")){const j=await r.json();if(j&&Array.isArray(j.current))TRK=j}}catch{}if(cat==="track")renderTrack();if(cat==="xrp"&&xrp)renderXrp()}
+let WT=null,wtSel=store.get("wtsel",null),wtNews="all",TRK=null,wtAdd=false,wtDel=null,wtMsg="",VPF=null,vpMsg="";
+async function loadWatch(){try{WT=await getJSON("watch.json")}catch{}try{const j=await getJSON("news_why.json");NWT=new Map();for(const L of Object.values(j.items||{}))for(const x of L)NWT.set(x.t,x)}catch{}await loadTrk();await loadVpf();if(cat==="track")renderTrack();if(cat==="xrp"&&xrp)renderXrp()}
 const TCOL={"상승 추세":"var(--up)","상승 쪽 기울기":"var(--up)","하락 추세":"var(--down)","하락 쪽 기울기":"var(--down)"};
 const TWORD={"상승":"오르는 중","하락":"내리는 중","반등 시도":"반등 시도","눌림":"잠시 눌림"};
 const wpx=(it,v)=>v==null?"-":it.type==="kr"?Math.round(v).toLocaleString()+"원":"$"+(v<10?v.toFixed(4).replace(/0+$/,"").replace(/\.$/,""):v.toLocaleString(undefined,{maximumFractionDigits:2}));
@@ -2110,9 +2119,10 @@ function wtFlows(it){const F=it.flows||[];if(!F.length)return"";const sum=(k,n)=
 function wtExtra(it){const e=it.extra;if(!e)return"";const m=v=>v==null?"-":(v>0?"+":"")+(v/1e6).toLocaleString(undefined,{maximumFractionDigits:1})+"백만 개";
   return `<div class="kpis" style="margin-top:8px"><div><span>현물 ETF 5일 순유입</span><b class="mono ${sgn(e.etf5)}">${m(e.etf5)}</b><small>20일 ${m(e.etf20)}</small></div><div><span>거래소 지갑 1주 변화</span><b class="mono ${sgn(-(e.exb7||0))}">${m(e.exb7)}</b><small>줄면 오래 들고 가려는 쪽 · 30일 ${m(e.exb30)}</small></div><div><span>김치 프리미엄</span><b class="mono">${e.prem!=null?wpc(e.prem):"-"}</b><small>국내가 해외보다 비싼 정도</small></div><div><span>CMF(20일)</span><b class="mono ${sgn(e.cmf)}">${e.cmf!=null?e.cmf.toFixed(2):"-"}</b><small>+ 매수세 · − 매도세</small></div></div>`}
 function wtLinks(it){return `<div class="wlinks">${(it.links||[]).map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join("")}</div>`}
-function wtCard(it){const t=it.trend||{};const b=it.bal&&it.bal.d7||[0,0,0];const ns=(it.signals||[]).filter(x=>x[0]).length;
-  const isNew=it.status==="current"&&it.hold&&it.hold.since&&it.hold.since>(WT.start||"")&&(Date.now()-new Date(it.hold.since))<30*864e5;
-  return `<button class="wcardb${wtSel===it.id?" on":""}" data-wt="${esc(it.id)}" style="--tc:${TCOL[t.label]||"var(--rule2)"}"><span class="wn">${esc(it.name)}${isNew?'<em class="newb">새 종목</em>':""}${it.memo?`<small>${esc(it.memo)}</small>`:""}</span>
+function wtCard(it,c){const t=it.trend||{};const b=it.bal&&it.bal.d7||[0,0,0];const ns=(it.signals||[]).filter(x=>x[0]).length;
+  const since=c&&c.since||(it.hold&&it.hold.since),memo=c?c.memo:it.memo;
+  const isNew=!(c&&c.until)&&since&&since>((TRK&&TRK.start)||WT.start||"")&&(Date.now()-new Date(since))<30*864e5;
+  return `<button class="wcardb${wtSel===it.id?" on":""}" data-wt="${esc(it.id)}" style="--tc:${TCOL[t.label]||"var(--rule2)"}"><span class="wn">${esc(it.name)}${isNew?'<em class="newb">새 종목</em>':""}${memo?`<small>${esc(memo)}</small>`:""}</span>
     <b class="mono">${wpx(it,it.last)}</b><span class="mono ${sgn(it.chg&&it.chg["1d"])}">${wpc(it.chg&&it.chg["1d"])} <small>1개월 ${wpc(it.chg&&it.chg["20d"])}</small></span><span class="spk wspk" title="최근 한 달 주가 흐름">${spkSvg((it.chart||[]).slice(-22).map(x=>x[1]))}</span>
     ${wtBadge(t)}<small class="wsm">신호 ${ns}개 · 7일 기사 <span class="up">호재 ${b[0]}</span> / <span class="down">악재 ${b[1]}</span></small></button>`}
 let wtTab=store.get("wttab","sig");
@@ -2131,18 +2141,26 @@ function wtDetail(it,compact){
     ${wtState(it)}${wtChart(it)}${wtExtra(it)}</div>
     <div class="wide wtabs" role="tablist">${T.map(([k,l])=>`<button role="tab" data-wttab="${k}" aria-selected="${k===cur[0]}">${l}</button>`).join("")}</div>
     <div class="wide wtpane">${cur[2]()}</div>`}
-const canEdit=()=>(acct&&acct.admin)||location.hostname==="localhost";
+const canEdit=()=>!!acct||location.hostname==="localhost"; // 아이디가 있는 사람은 누구나 자기 목록을 바꿔요 (2026-12-14)
 const todayK=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,10);
 function trkList(){if(TRK&&Array.isArray(TRK.current))return {start:TRK.start||WT?.start,current:TRK.current,past:TRK.past||[]};
+  if(acct)return {start:todayK(),current:[],past:[],loading:true}; // 내 목록을 받기 전에는 다른 사람 종목을 보여 주지 않아요
   const it=WT?WT.items:[];return {start:WT?.start,current:it.filter(x=>x.status==="current").map(x=>x.cfg||{id:x.id,type:x.type,name:x.name}),past:it.filter(x=>x.status==="past").map(x=>x.cfg||{id:x.id,type:x.type,name:x.name})}}
 function wtFind(c){return WT&&WT.items.find(x=>x.id===c.id)}
+/* 내 감시 목록 (사람마다 따로, 2026-12-14) — 워커 /api/track 이 로그인한 사람의 목록만 돌려줘요 */
+async function loadTrk(){try{const r=await fetch("api/track",{cache:"no-store"});if(r.ok&&(r.headers.get("content-type")||"").includes("json")){const j=await r.json();if(j&&Array.isArray(j.current)){TRK=j;renderToday()}}}catch{}}
+/* 💼 가상투자: 수량·평단가는 워커 KV(vpf:아이디)에만 저장. 저장소·수집 자료에는 절대 넣지 않아요 */
+async function loadVpf(){if(!acct&&location.hostname!=="localhost")return;try{const r=await fetch("api/vpf",{cache:"no-store"});if(r.ok&&(r.headers.get("content-type")||"").includes("json")){const j=await r.json();if(j&&j.pos)VPF={ok:!!j.ok,pos:j.pos}}}catch{}}
+/* 내가 감시를 시작한 날부터의 등락 (같은 종목이라도 사람마다 시작일이 달라서 화면에서 계산) */
+function myHold(it,c){const C=(it&&it.chart)||[];if(!C.length||!c||!c.since)return it&&it.hold||null;const b=C.find(r=>r[0]>=c.since);const e=c.until?[...C].reverse().find(r=>r[0]<=c.until):null;const L=C[C.length-1][1];const p=(a,z)=>a!=null&&z?(a/z-1)*100:null;
+  return {since:c.since,until:c.until,from_since:b?p(e?e[1]:L,b[1]):null,after:e?p(L,e[1]):null}}
 function wtPend(c,past){return `<div class="wcardb pend"><span class="wn">${esc(c.name)}<small>${c.type==="kr"?"국내주식":c.type==="us"?"미국주식":"코인"} · ${esc(c.id)}</small></span><b class="mono">⏳</b><span class="wsm">${past?"삭제 종목":"자료 모으는 중이에요. 2~3분 뒤 채워져요."}</span></div>`}
-function wtWrap(c,past){const it=wtFind(c);const inner=it?(past?wtCard(it).replace('</button>',`<small class="wsm">${esc(c.since||"")} ~ ${esc(c.until||"")} 감시 · 그동안 ${wpc(it.hold?.from_since)} · 뺀 뒤 ${wpc(it.hold?.after)}</small></button>`):wtCard(it)):wtPend(c,past);
+function wtWrap(c,past){const it=wtFind(c);const h=it&&myHold(it,c);const inner=it?(past?wtCard(it,c).replace('</button>',`<small class="wsm">${esc(c.since||"")} ~ ${esc(c.until||"")} 감시 · 그동안 ${wpc(h?.from_since)} · 뺀 뒤 ${wpc(h?.after)}</small></button>`):wtCard(it,c)):wtPend(c,past);
   if(!canEdit())return `<div class="wcw">${inner}</div>`;
   if(past)return `<div class="wcw">${inner}<button class="wre" data-wre="${esc(c.id)}">↺ 다시 감시</button></div>`;
   return `<div class="wcw">${inner}${wtDel===c.id?`<div class="wdelq"><span>${esc(c.name)}을(를) 감시에서 뺄까요? 삭제 종목으로 옮겨서 기록은 남아요.</span><button data-wdelok="${esc(c.id)}">삭제</button><button data-wdelno>취소</button></div>`:`<button class="wdel" data-wdel="${esc(c.id)}" title="감시에서 빼기">✕ 삭제</button>`}</div>`}
 function wtBar(L){const n=L.current.length;
-  return `<div class="wide wtbar"><b>감시 중 ${n}/10</b>${canEdit()?`<button class="wadd" data-wtadd ${n>=10?"disabled":""}>${wtAdd?"닫기":"＋ 종목 추가"}</button>`:'<small class="sm">종목 바꾸기는 관리자만 할 수 있어요</small>'}${wtMsg?`<small class="wmsg">${esc(wtMsg)}</small>`:""}</div>
+  return `<div class="wide wtbar"><b>${acct?`<span class="wme">👤 ${esc(acct.id)}</span> `:""}내 감시 종목 ${n}/10</b>${canEdit()?`<button class="wadd" data-wtadd ${n>=10?"disabled":""}>${wtAdd?"닫기":"＋ 종목 추가"}</button><small class="sm">내 목록은 나만 보고 바꿀 수 있어요</small>`:'<small class="sm">로그인하면 나만의 종목을 넣을 수 있어요</small>'}${wtMsg?`<small class="wmsg">${esc(wtMsg)}</small>`:""}</div>
   ${wtAdd&&canEdit()?`<div class="wide wsrch"><input id="wtq" placeholder="👆 종목 이름이나 코드 (예: 삼성전자, 005930, 테슬라, TSLA, 비트코인)" autocomplete="off"><div id="wtres"><p class="note">국내주식·미국주식·코인에서 찾아요. 눌러서 추가하세요.</p></div></div>`:""}`}
 function wtSearch(q){const box=$("wtres");if(!box)return;q=q.trim().toLowerCase();if(!q){box.innerHTML='<p class="note">국내주식·미국주식·코인에서 찾아요. 눌러서 추가하세요.</p>';return}
   const L=trkList(),have=new Set(L.current.map(c=>c.id));const out=[];
@@ -2156,7 +2174,7 @@ function cfgOf(it){const d=todayK();if(it.t==="kr")return {id:it.id,type:"kr",na
 async function trkSave(L,msg){TRK={...L,updated:new Date().toISOString()};wtMsg="저장하는 중…";renderTrack();
   try{const r=await fetch("api/track",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({start:L.start,current:L.current,past:L.past})});
     const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||(r.status===404?"중계 서버(워커) 업데이트가 필요해요":"저장 실패 "+r.status));
-    wtMsg=msg+(j.dispatched===false?" (자동 수집 요청은 실패했어요. 1시간 안에 채워져요)":" 2~3분 뒤 자료가 채워져요.");
+    wtMsg=msg+(j.skipped&&j.skipped.length?` (전체 감시 종목이 꽉 차서 ${j.skipped.join(", ")}은(는) 자리가 나면 모아요)`:j.dispatched===false?" (자동 수집 요청은 실패했어요. 1시간 안에 채워져요)":" 2~3분 뒤 자료가 채워져요.");
     setTimeout(loadWatch,100000);setTimeout(loadWatch,200000)}catch(e){wtMsg="⚠ "+e.message}
   renderTrack()}
 function trkAdd(k){const it=all.get(k);if(!it)return;const L=trkList();if(L.current.length>=10){wtMsg="10개까지 감시할 수 있어요. 먼저 하나를 빼 주세요.";renderTrack();return}
@@ -2166,24 +2184,66 @@ function trkDel(id){const L=trkList();const c=L.current.find(x=>x.id===id);if(!c
   trkSave({start:L.start,current:L.current.filter(x=>x.id!==id),past:[{...c,until:todayK()},...L.past.filter(x=>x.id!==id)]},`${c.name}을(를) 삭제 종목으로 옮겼어요.`)}
 function trkRe(id){const L=trkList();const c=L.past.find(x=>x.id===id);if(!c)return;if(L.current.length>=10){wtMsg="10개까지 감시할 수 있어요. 먼저 하나를 빼 주세요.";renderTrack();return}
   const nc={...c,since:todayK()};delete nc.until;trkSave({start:L.start,current:[...L.current,nc],past:L.past.filter(x=>x.id!==id)},`${c.name}을(를) 다시 감시해요.`)}
+/* ---------- 💼 가상투자 (2026-12-14): 내 감시 종목마다 수량·평단가를 넣고 지금 시세로 손익 보기 ---------- */
+const vpWon=v=>v==null||!isFinite(v)?"-":Math.round(v).toLocaleString("ko-KR")+"원";
+const vpUsd=v=>v==null||!isFinite(v)?"-":"$"+v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:v<1?4:2});
+const vpMoney=(v,usd)=>usd?vpUsd(v):vpWon(v);
+const vpPct=v=>v==null||!isFinite(v)?"-":(v>0?"+":"")+v.toFixed(2)+"%";
+const vpNum=v=>{const n=parseFloat(String(v??"").replace(/[^0-9.]/g,""));return isFinite(n)&&n>0?n:null};
+/* 지금 값: 국내·미국은 네이버 실시간(없으면 감시 자료 종가), 코인은 업비트 원화(없으면 코인베이스 달러×환율) */
+function vpPx(c){const it=wtFind(c),usd=c.type==="us";let p=null;
+  if(c.type==="coin"){const k=all.get("coin:KRW-"+c.id);if(k&&k.price!=null)p=k.price;else if(it&&it.last!=null&&fxRate())p=it.last*fxRate()}
+  else{const k=all.get(c.type+":"+c.id);p=k&&k.price!=null?k.price:it?it.last:null}
+  return {p,usd}}
+function vpCalc(c){const v=(VPF&&VPF.pos||{})[c.id]||{};const q=vpNum(v.q),a=vpNum(v.a);const {p,usd}=vpPx(c);
+  if(!q||!a)return {usd,p};const buy=q*a,val=p!=null?q*p:null;return {usd,p,q,a,buy,val,pl:val!=null?val-buy:null,pct:val!=null?(val/buy-1)*100:null}}
+function vpTotal(L){const fx=fxRate();let buy=0,val=0,n=0,miss=0;for(const c of L.current){const r=vpCalc(c);if(!r.buy)continue;const k=r.usd?fx:1;if(!k||r.val==null){miss++;continue}buy+=r.buy*k;val+=r.val*k;n++}
+  return {buy,val,pl:val-buy,pct:buy?(val/buy-1)*100:null,n,miss,fx}}
+function vpCells(c){const r=vpCalc(c);const cl=sgn(r.pl);
+  return `<td class="r mono vph">${vpMoney(r.p,r.usd)}</td><td class="r mono vph">${r.buy?vpMoney(r.buy,r.usd):"-"}</td><td class="r mono vph">${r.val!=null&&r.buy?vpMoney(r.val,r.usd):"-"}</td><td class="r mono ${cl}">${r.pl!=null?(r.pl>0?"+":r.pl<0?"−":"")+vpMoney(Math.abs(r.pl),r.usd):"-"}</td><td class="r mono ${cl}"><b>${vpPct(r.pct)}</b></td>`}
+function vpFoot(L){const t=vpTotal(L);if(!t.n)return `<tr><td colspan="8" class="note">수량과 평단가를 넣으면 합계가 나와요.</td></tr>`;const cl=sgn(t.pl);
+  return `<tr class="vpsum"><td colspan="3" class="vpst"><b>합계</b> <small class="sm">${t.n}종목 · 원화 기준${L.current.some(c=>c.type==="us")&&t.fx?` · 미국주식은 원/달러 ${t.fx.toLocaleString("ko-KR")}원으로 바꿔 더함`:""}${t.miss?` · 시세를 못 받은 ${t.miss}종목은 빠짐`:""}</small></td><td class="vph"></td><td class="r mono vph">${vpWon(t.buy)}</td><td class="r mono vph">${vpWon(t.val)}</td><td class="r mono ${cl}">${(t.pl>0?"+":t.pl<0?"−":"")+vpWon(Math.abs(t.pl))}</td><td class="r mono ${cl}"><b>${vpPct(t.pct)}</b></td></tr>`}
+function vpSection(L){if(!canEdit()||!L.current.length)return"";const V=VPF||{ok:false,pos:{}};const ok=V.ok;
+  const unit=c=>c.type==="us"?"달러($)":"원";
+  const rows=L.current.map(c=>{const v=V.pos[c.id]||{};return `<tr data-vprow="${esc(c.id)}"><td class="nm"><b>${esc(c.name)}</b><small>${c.type==="kr"?"국내주식":c.type==="us"?"미국주식":"코인"}</small></td>
+    <td><input class="vpin mono" inputmode="decimal" data-vpq="${esc(c.id)}" value="${v.q??""}" placeholder="수량" aria-label="${esc(c.name)} 수량" ${ok?"":"disabled"}></td>
+    <td><input class="vpin mono" inputmode="decimal" data-vpa="${esc(c.id)}" value="${v.a??""}" placeholder="${unit(c)}" aria-label="${esc(c.name)} 평단가(${unit(c)})" ${ok?"":"disabled"}></td>${vpCells(c)}</tr>`}).join("");
+  return `<div class="wide vpf"><h3>💼 가상투자 <small class="sm">내 감시 종목으로 실제처럼 투자해 보기</small></h3>
+    <div class="vpnote"><b>조건</b> 여기에 넣는 수량·평단가는 <b>가상투자 값</b>이에요. 본인이 실제로 투자한다고 가정하고 연습해 보는 곳이며, 실제 계좌·주문과는 연결되지 않아요. 넣은 값은 내 아이디에만 저장되고 다른 사용자에게는 보이지 않아요. 손익은 지금 시세로 계산한 참고 값이에요.
+      <label class="vpok"><input type="checkbox" data-vpok ${ok?"checked":""}> 위 조건을 이해했고, 가상투자로 써 볼게요</label></div>
+    <div class="vpwrap"><table class="vpt"><thead><tr><th>종목</th><th>수량</th><th>평단가</th><th class="r vph">현재가</th><th class="r vph">매입금액</th><th class="r vph">평가금액</th><th class="r">손익</th><th class="r">수익률</th></tr></thead>
+    <tbody>${rows}</tbody><tfoot id="vpfoot">${vpFoot(L)}</tfoot></table></div>
+    <div class="vpbar"><button class="wadd" data-vpsave ${ok?"":"disabled"}>저장</button><small class="sm">국내주식·코인 평단가는 원, 미국주식은 달러로 넣어요. 저장하지 않으면 새로 고칠 때 사라져요.</small>${vpMsg?`<small class="wmsg">${esc(vpMsg)}</small>`:""}</div></div>`}
+function vpInput(el){const id=el.dataset.vpq||el.dataset.vpa;VPF=VPF||{ok:false,pos:{}};const v={...(VPF.pos[id]||{})};v[el.dataset.vpq?"q":"a"]=el.value.replace(/[^0-9.]/g,"");VPF.pos={...VPF.pos,[id]:v};
+  const L=trkList(),c=L.current.find(x=>x.id===id),tr=el.closest("tr");if(c&&tr){tr.querySelectorAll("td:nth-child(n+4)").forEach(td=>td.remove());tr.insertAdjacentHTML("beforeend",vpCells(c))}
+  const f=$("vpfoot");if(f)f.innerHTML=vpFoot(L);vpMsg="저장하지 않은 값이 있어요.";const m=document.querySelector(".vpbar .wmsg");if(m)m.textContent=vpMsg;else document.querySelector(".vpbar")?.insertAdjacentHTML("beforeend",`<small class="wmsg">${vpMsg}</small>`)}
+async function vpSave(){const pos={};for(const [id,v] of Object.entries((VPF&&VPF.pos)||{})){const q=vpNum(v.q),a=vpNum(v.a);if(q&&a)pos[id]={q,a}}
+  vpMsg="저장하는 중…";renderTrack();
+  try{const r=await fetch("api/vpf",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({ok:!!(VPF&&VPF.ok),pos})});const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.ok)throw new Error(j.error||(r.status===404?"중계 서버(워커) 업데이트가 필요해요":"저장 실패 "+r.status));VPF={ok:!!VPF.ok,pos};vpMsg=`저장했어요 (${j.saved}종목).`}catch(e){vpMsg="⚠ "+e.message}
+  renderTrack()}
 function renderTrack(){const box=$("trk");$("cnt").textContent="";
   if(!WT){box.innerHTML='<p class="empty">감시 자료를 불러오는 중이에요.</p>';loadWatch();return}
   const LL=trkList();const cur=LL.current.map(wtFind).filter(Boolean),past=LL.past.map(wtFind).filter(Boolean);
   if(!wtSel||!WT.items.find(x=>x.id===wtSel)||!LL.current.concat(LL.past).find(c=>c.id===wtSel))wtSel=(cur[0]||{}).id;const it=WT.items.find(x=>x.id===wtSel);
   const alerts=cur.flatMap(x=>(x.signals||[]).filter(s=>s[0]).map(s=>[x,s]));
   let h=`<div class="tq wide"><h3 style="margin:0">🔭 종목 감시</h3><small class="sm">${ymdhm(WT.updated)} 갱신 · 1시간마다</small></div>
-    ${wtBar(LL)}<div class="wide"><div class="wgrid">${LL.current.map(c=>wtWrap(c)).join("")}</div></div>
+    ${wtBar(LL)}<div class="wide">${LL.current.length?`<div class="wgrid">${LL.current.map(c=>wtWrap(c)).join("")}</div>`:`<p class="empty">${LL.loading?"내 감시 목록을 불러오는 중이에요.":"아직 감시하는 종목이 없어요. 위의 ＋ 종목 추가로 내 종목을 넣어 보세요. 넣은 종목은 나만 보여요."}</p>`}</div>
+    ${vpSection(LL)}
     ${alerts.length?`<details class="wide sigbox"${store.get("sigopen",false)?" open":""}><summary><b>지금 걸린 신호 모아 보기</b> <span class="up">좋음 ${alerts.filter(a=>a[1][0]>0).length}</span> · <span class="down">주의 ${alerts.filter(a=>a[1][0]<0).length}</span> <small class="sm">눌러서 펼치기</small></summary><ul class="wsig">${alerts.slice(0,12).map(([x,[lv,t]])=>`<li class="${lv>0?"g":"b"}"><i>${lv>0?"좋음":"주의"}</i><span><b data-wt="${esc(x.id)}" class="wlink">${esc(x.name)}</b> ${esc(t)}</span></li>`).join("")}</ul></details>`:""}`;
   if(it){if(it.type==="coin")h+=`<p class="note wide">XRP는 💠 XRP 추적 탭에서 ETF·거래소 지갑·도입 소식까지 더 자세히 볼 수 있어요. <button class="lnk" data-c="xrp">XRP 추적 열기</button></p>`;
-    if(it.status==="past"&&it.hold)h+=`<p class="wsay wide">지난 종목이에요. ${esc(it.hold.since)}부터 ${esc(it.hold.until||"")}까지 감시했고, 그동안 ${wpc(it.hold.from_since)}, 뺀 뒤 지금까지 ${wpc(it.hold.after)}예요.</p>`;
+    const pc=LL.past.find(c=>c.id===it.id),ph=pc&&!LL.current.some(c=>c.id===it.id)&&myHold(it,pc);
+    if(ph)h+=`<p class="wsay wide">지난 종목이에요. ${esc(ph.since)}부터 ${esc(ph.until||"")}까지 감시했고, 그동안 ${wpc(ph.from_since)}, 뺀 뒤 지금까지 ${wpc(ph.after)}예요.</p>`;
     h+=wtDetail(it)}
   h+=`<div class="wide"><h3>🗂 삭제 종목 <small class="sm">감시에서 뺀 종목 · 뺀 뒤 흐름도 계속 보여요${canEdit()?" · ↺ 다시 감시로 되돌릴 수 있어요":""}</small></h3>${LL.past.length?`<div class="wgrid">${LL.past.map(c=>wtWrap(c,true)).join("")}</div>`:'<p class="note">아직 없어요. ✕ 삭제를 누른 종목은 여기로 옮겨져요.</p>'}</div>
-    <p class="insnote wide">＋ 종목 추가로 최대 10개까지 감시해요. 추가하면 바로 자료를 모으기 시작해서 2~3분 뒤 채워지고, 그 뒤로는 1시간마다 새로 고쳐져요. 자료: 네이버 증권, 코인베이스, 구글·네이버 뉴스, DART, SEC EDGAR, 증권사 리포트(네이버), XRP Insights</p>`;
+    <p class="insnote wide">＋ 종목 추가로 나만의 종목을 최대 10개까지 감시해요. 다른 사람의 목록과는 따로예요. 추가하면 바로 자료를 모으기 시작해서 2~3분 뒤 채워지고, 그 뒤로는 1시간마다 새로 고쳐져요. 자료: 네이버 증권, 코인베이스, 구글·네이버 뉴스, DART, SEC EDGAR, 증권사 리포트(네이버), XRP Insights</p>`;
   box.innerHTML=h}
 function wtXrp(){if(!WT){loadWatch();return""}const it=WT.items.find(x=>x.id==="XRP");if(!it)return"";
   return `<div class="wide wxrp"><h3 style="font-size:17px">🔭 XRP 감시 <small class="sm">추세 · 신호 · 급등락 이유 · 호재/악재 (1시간마다)</small></h3></div>${wtDetail(it,true)}<div class="wide"><button class="lnk" data-c="track">🔭 종목 감시 탭에서 전체 보기</button></div><div class="wide" style="border-top:2px solid var(--rule2);padding-top:6px"></div>`}
-function trackLines(){if(!WT)return[];if(WT.brief&&WT.brief.script)return WT.brief.script.split(/(?<=[.!?요])\s+/);const L=["종목 감시 브리핑이에요."];
-  for(const x of WT.items.filter(i=>i.status==="current")){const t=x.trend||{};const sg=(x.signals||[]).filter(s=>s[0]);const b=x.bal&&x.bal.d7||[0,0];
+const trkMine=()=>!!acct&&!acct.admin; // 관리자가 아니면 미리 만든 음성(관리자 목록) 대신 내 목록으로 읽어요
+function trackLines(){if(!WT)return[];if(!trkMine()&&WT.brief&&WT.brief.script)return WT.brief.script.split(/(?<=[.!?요])\s+/);const L=["종목 감시 브리핑이에요."];
+  const mine=trkList().current.map(c=>c.id);
+  for(const x of WT.items.filter(i=>i.status==="current"&&(!acct||mine.includes(i.id)))){const t=x.trend||{};const sg=(x.signals||[]).filter(s=>s[0]);const b=x.bal&&x.bal.d7||[0,0];
     L.push(`${x.name.replace(/\(.*\)/,"")}, ${t.label||""}. 하루 ${x.chg["1d"]!=null?x.chg["1d"].toFixed(1)+"퍼센트":"-"}, 한 달 ${x.chg["20d"]!=null?x.chg["20d"].toFixed(1)+"퍼센트":"-"}.`);
     if(sg.length)L.push(sg.slice(0,2).map(s=>s[1]).join(" "));
     if(b[0]||b[1])L.push(`최근 일주일 호재 기사 ${b[0]}건, 악재 기사 ${b[1]}건이에요.`)}
@@ -3097,7 +3157,7 @@ $("mkt").addEventListener("dragover",e=>{const tr=e.target.closest("tr[draggable
 $("mkt").addEventListener("drop",e=>{const tr=e.target.closest("tr[draggable]");if(!dragK||!tr)return;e.preventDefault();const to=tr.dataset.k;const k=dragK;dragK=null;if(to!==k){const down=watch.indexOf(k)<watch.indexOf(to);watch=watch.filter(x=>x!==k);watch.splice(watch.indexOf(to)+(down?1:0),0,k);saveWatch()}});
 $("mkt").addEventListener("dragend",()=>{dragK=null;document.querySelectorAll("#mkt tr.drag,#mkt tr.over").forEach(x=>x.classList.remove("drag","over"))});
 function saveWatch(){store.set("watch2",watch);pushWatch();buildWatchRx();renderSegs();renderMkt();renderNews()}
-document.addEventListener("input",e=>{if(e.target.id==="wtq")wtSearch(e.target.value)});
+document.addEventListener("input",e=>{if(e.target.id==="wtq")wtSearch(e.target.value);const v=e.target.closest&&e.target.closest("[data-vpq],[data-vpa]");if(v)vpInput(v)});
 document.addEventListener("wheel",e=>{const d=e.target.closest(".ftopic>div");if(d&&d.scrollWidth>d.clientWidth&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){d.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
 document.addEventListener("change",e=>{if(e.target.matches("[data-tpk]")){const k=e.target.dataset.tpk;setTopics(e.target.checked?myTopics.concat(k):myTopics.filter(x=>x!==k));return}if(e.target.matches("[data-npss]")){npsS=e.target.value||null;renderMoney()}});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-sbr]");if(!b)return;e.preventDefault();e.stopPropagation();stockBriefPlay(b.dataset.sbr,b.dataset.sbn)},true);
@@ -3144,6 +3204,8 @@ document.addEventListener("click",e=>{
   const wdo=e.target.closest("[data-wdelok]");if(wdo){trkDel(wdo.dataset.wdelok);return}
   if(e.target.closest("[data-wdelno]")){wtDel=null;renderTrack();return}
   const wre=e.target.closest("[data-wre]");if(wre){trkRe(wre.dataset.wre);return}
+  if(e.target.closest("[data-vpok]")){VPF={...(VPF||{pos:{}}),ok:e.target.checked};vpMsg="";renderTrack();return}
+  if(e.target.closest("[data-vpsave]")){vpSave();return}
   const wtt=e.target.closest("[data-wttab]");if(wtt){wtTab=wtt.dataset.wttab;store.set("wttab",wtTab);if(cat==="xrp")renderXrp();else renderTrack();return}
   const wtb=e.target.closest("[data-wt]");if(wtb){wtSel=wtb.dataset.wt;store.set("wtsel",wtSel);renderTrack();$("trk").querySelector(".wdet")?.scrollIntoView({behavior:"smooth",block:"start"});return}
   const wtn=e.target.closest("[data-wtn]");if(wtn){wtNews=wtn.dataset.wtn;if(cat==="track")renderTrack();else renderXrp();return}

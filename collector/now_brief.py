@@ -171,6 +171,8 @@ def part1(now, idx):
 
 def part2(watch):
     items = (watch or {}).get("items", [])
+    if any((it.get("cfg") or {}).get("adm") for it in items):  # 다른 사용자 감시 종목은 빼고 관리자 목록만 (2026-12-14)
+        items = [it for it in items if (it.get("cfg") or {}).get("adm")]
     if not items:
         return "보유·감시 종목 자료가 아직 없어요."
     cut = (datetime.now(KST) - timedelta(days=2)).strftime("%Y-%m-%d")
