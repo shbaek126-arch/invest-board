@@ -14,6 +14,25 @@ const ALLOWED_HOSTS = [
   "api.stock.naver.com",
   "ac.stock.naver.com",
 ];
+// 5) 미국 경제 지표 중계: https://<내 워커 주소>/fred?id=ICSA&cosd=2024-01-01
+//    FRED(미국 연준 경제 자료)가 GitHub 서버의 접속을 막아서, 수집기가 이 길로 받아요(2026-12-14).
+//    공개 자료라 로그인 없이 열어 두되, 아래 목록의 지표만, 3시간 캐시로 받아요.
+const FRED_IDS = ["ICSA", "BAMLH0A0HYM2", "CPIAUCSL", "UNRATE", "DEXKOUS", "IRLTLT01KRM156N", "DFEDTARU"];
+async function handleFred(here) {
+  const id = here.searchParams.get("id") || "";
+  const cosd = here.searchParams.get("cosd") || "";
+  if (!FRED_IDS.includes(id)) return new Response("unknown id", { status: 400 });
+  if (cosd && !/^\d{4}-\d{2}-\d{2}$/.test(cosd)) return new Response("bad date", { status: 400 });
+  const u = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=" + id + (cosd ? "&cosd=" + cosd : "");
+  try {
+    const r = await fetch(u, { headers: { "User-Agent": "Mozilla/5.0 (invest-board relay)" }, cf: { cacheTtl: 10800, cacheEverything: true } });
+    const body = await r.text();
+    return new Response(body, { status: r.status, headers: { "Content-Type": "text/csv; charset=utf-8", "Cache-Control": "max-age=3600" } });
+  } catch (e) {
+    return new Response("fred error", { status: 502 });
+  }
+}
+
 const ALLOWED_ORIGINS = [
   "https://shbaek126-arch.github.io",
   "http://localhost:8000",
@@ -700,6 +719,7 @@ export default {
 
   async fetch(request, env) {
     const here = new URL(request.url);
+    if (here.pathname === "/fred" && request.method === "GET") return handleFred(here);
     if (authOn(env)) {
       const r = await handleAuth(request, env, here);
       if (r) return r;
