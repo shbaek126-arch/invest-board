@@ -2144,7 +2144,7 @@ function wtDetail(it,compact){
 const canEdit=()=>!!acct||location.hostname==="localhost"; // 아이디가 있는 사람은 누구나 자기 목록을 바꿔요 (2026-12-14)
 const todayK=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,10);
 function trkList(){if(TRK&&Array.isArray(TRK.current))return {start:TRK.start||WT?.start,current:TRK.current,past:TRK.past||[]};
-  if(acct)return {start:todayK(),current:[],past:[],loading:true}; // 내 목록을 받기 전에는 다른 사람 종목을 보여 주지 않아요
+  if(acct&&!acct.admin)return {start:todayK(),current:[],past:[],loading:true}; // 내 목록을 받기 전에는 다른 사람 종목을 보여 주지 않아요 (관리자는 아래처럼 감시 자료의 목록으로 대신 보여 줌)
   const it=WT?WT.items:[];return {start:WT?.start,current:it.filter(x=>x.status==="current").map(x=>x.cfg||{id:x.id,type:x.type,name:x.name}),past:it.filter(x=>x.status==="past").map(x=>x.cfg||{id:x.id,type:x.type,name:x.name})}}
 function wtFind(c){return WT&&WT.items.find(x=>x.id===c.id)}
 /* 내 감시 목록 (사람마다 따로, 2026-12-14) — 워커 /api/track 이 로그인한 사람의 목록만 돌려줘요 */
