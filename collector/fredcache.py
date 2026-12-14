@@ -12,6 +12,7 @@ FRED 는 GitHub 서버 가운데 일부(실행할 때마다 서버가 바뀜)에
 import csv
 import io
 import json
+import os
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -37,6 +38,21 @@ def get_csv(sid, start, timeout=(4, 8), direct=True):
     먼저 우리 Cloudflare 워커(/fred)를 거쳐 받고, 안 되면 FRED 에 바로 물어봐요.
     워커가 아직 옛 버전이면 csv 대신 로그인 화면·오류가 오니, 첫 줄이 날짜 머리글인지 확인해요."""
     last = None
+    key = os.environ.get("FRED_API_KEY", "").strip()
+    if key:   # 공식 API(api.stlouisfed.org, 무료 키). 그래프 주소와 다른 서버라 막히지 않기를 기대 (2026-12-14)
+        try:
+            r = requests.get("https://api.stlouisfed.org/fred/series/observations",
+                             params={"series_id": sid, "api_key": key, "file_type": "json", "observation_start": start},
+                             headers=UA, timeout=timeout)
+            r.raise_for_status()
+            obs = r.json().get("observations") or []
+            lines = [f"{o['date']},{o['value']}" for o in obs if o.get("value") not in (None, "", ".")]
+            if lines:
+                return f"observation_date,{sid}\n" + "\n".join(lines) + "\n"
+            raise ValueError("빈 자료")
+        except Exception as e:  # noqa: BLE001
+            last = RuntimeError(f"FRED API {type(e).__name__}")   # 오류 글에 키 든 주소가 나오지 않게 (공개 로그)
+            print("  FRED API 실패:", sid, type(e).__name__, getattr(getattr(e, "response", None), "status_code", ""))
     base = relay_base()
     urls = ([f"{base}/fred?id={sid}&cosd={start}"] if base else []) + \
            ([f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd={start}"] if direct else [])
