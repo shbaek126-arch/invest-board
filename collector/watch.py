@@ -837,14 +837,16 @@ def apply_edit(cfg):
         if not ok or not re.fullmatch(ok, iid) or not name:
             return None
         o = dict(known.get(iid, {}))
-        o.update({k: v for k, v in x.items() if k in ("id", "type", "name", "memo", "q_ko", "q_en", "ticker", "cik", "since", "until") and v not in (None, "", [])})
+        o.pop("adm", None)  # 관리자 목록 표시는 매번 새로 받은 대로
+        o.update({k: v for k, v in x.items() if k in ("id", "type", "name", "memo", "q_ko", "q_en", "ticker", "cik", "since", "until", "adm") and v not in (None, "", [])})
         o["since"] = o.get("since") or today
         if status == "current":
             o.pop("until", None)
         else:
             o["until"] = o.get("until") or today
         return o
-    cur = [c for c in (clean(x, "current") for x in new.get("current", [])) if c][:10]
+    # 사용자마다 자기 목록(최대 10개)이 있고, 워커가 모두 합친 종목(최대 30개)을 넘겨 준다 (2026-12-14)
+    cur = [c for c in (clean(x, "current") for x in new.get("current", [])) if c][:30]
     ids = {c["id"] for c in cur}
     past = [c for c in (clean(x, "past") for x in new.get("past", [])) if c and c["id"] not in ids][:60]
     cfg = {"start": cfg.get("start", "2026-12-04"), "note": cfg.get("note", ""), "current": cur, "past": past}
@@ -860,7 +862,10 @@ def brief_script(items):
     """종목 감시 음성 대본 (자연스러운 말투)"""
     pc = lambda v: "보합" if v is None or abs(v) < 0.05 else f"{abs(v):.1f}퍼센트 {'올랐' if v > 0 else '내렸'}"
     L = ["종목 감시 브리핑이에요."]
-    for x in [i for i in items if i.get("status") == "current"]:
+    cur = [i for i in items if i.get("status") == "current"]
+    if any((i.get("cfg") or {}).get("adm") for i in cur):  # 여러 사람 종목이 섞이면 관리자 목록만 (보이토스 브리핑용)
+        cur = [i for i in cur if (i.get("cfg") or {}).get("adm")]
+    for x in cur:
         nm = re.sub(r"\s*\(.*\)", "", x["name"])
         last = nm[-1]
         nm += "은" if "가" <= last <= "힣" and (ord(last) - 0xAC00) % 28 else "는"
