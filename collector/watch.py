@@ -511,6 +511,29 @@ def flows_kr(code, old=None):
     return [keep[k] for k in sorted(keep)][-300:]
 
 
+_NPS = {}
+
+
+def nps_of(code):
+    """국민연금 보유(공공데이터포털 연말 기준 + 5% 대량보유 보고). whobuys.py 가 만든 docs/whobuys.json 에서 읽는다.
+    연기금의 종목별 하루 매매는 한국거래소가 로그인 회원에게만 주므로 넣지 않는다."""
+    if not _NPS:
+        try:
+            n = json.loads((D / "whobuys.json").read_text(encoding="utf-8")).get("nps") or {}
+        except Exception:  # noqa: BLE001
+            n = {}
+        _NPS["asof"] = n.get("asof")
+        for h in n.get("hold", []):  # [이름, 코드, 평가액(억), 비중, 연말 지분율, 분야, 최근 5% 보고 지분율, 보고일, ...]
+            _NPS[h[1]] = {"pct": h[4], "amt": h[2], "now": h[6], "now_d": h[7], "rep": []}
+        for r in n.get("reports", []) or []:  # [기준일, 제출일, 이름, 코드, 직전, 이번, 사유, 분야]
+            if isinstance(r, list) and len(r) >= 6:
+                _NPS.setdefault(r[3], {"pct": None, "amt": None, "now": r[5], "now_d": r[0], "rep": []})["rep"].append([r[0], r[4], r[5]])
+    v = _NPS.get(code)
+    if not v:
+        return None
+    return dict(v, asof=_NPS.get("asof"), rep=sorted(v["rep"])[-4:])
+
+
 def streak(vals):
     n, s = 0, 0
     for v in reversed(vals):
@@ -811,7 +834,7 @@ def one(it, status, cache, bench_cache):
            "news": [dict({k: n.get(k) for k in ("t", "u", "s", "time", "sent", "g", "b", "subj", "mix")},
                          rel=[{"t": x["t"], "u": x["u"], "s": x["s"]} for x in n["_rel"][:8]], reln=len(n["_rel"])) for n in reps[:120]],
            "bal": bal, "disc": disc[:40], "reports": rep,
-           "flows": flows[-260:], "extra": extra, "links": LINKS[it["type"]](it)}
+           "flows": flows[-260:], "nps": nps_of(iid) if it["type"] == "kr" else None, "extra": extra, "links": LINKS[it["type"]](it)}
     print(it["name"], "시세", len(rows), "뉴스", len(news), "공시", len(disc), "급등락", len(moves), "신호", len(sig), tr.get("label"), flush=True)
     return out
 
