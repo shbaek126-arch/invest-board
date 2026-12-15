@@ -985,6 +985,8 @@ const ymdhm=x=>{if(!x)return"";const d=x instanceof Date?x:new Date(x);return is
 const hhmm=ymdhm;
 const ymdOnly=x=>{if(!x)return"";const d=new Date(/^\d{4}-\d{2}-\d{2}$/.test(x)?x+"T12:00:00+09:00":x);return isNaN(d)?String(x):kstDate(d)};
 /* AI 분석이 쓰인 지 하루 가까이 됐으면 언제 새로 쓰는지 알려 줘요(숫자 그래프·표는 따로 30분~1시간마다 바뀌어요) */
+/* 사용자가 베트남에 있어서 작성 시각 옆에 베트남 시각도 적어요(한국보다 2시간 늦음) */
+const vnHM=x=>{const d=new Date(x);if(isNaN(d))return"";const v=new Date(d.getTime()-2*36e5);return ` (베트남 ${kstTime(v)})`};
 const brOld=b=>{if(!b||!b.ai||!b.date)return"";const h=(Date.now()-new Date(`${b.date}T${b.time||"00:00"}:00+09:00`))/36e5;return h>20?` · <span style="color:var(--warn,#d9a441)">${h>30?"분석이 늦어지고 있어요 · ":""}새 분석은 매일 밤 11:47(한국)·9:47(베트남)에 써요</span>`:""};
 const dtW=(date,time)=>date?(time?ymdhm(`${date}T${time}:00+09:00`):ymdOnly(date)):"";
 function hl(s,q){s=esc(s);return q?s.replace(new RegExp(reEsc(esc(q)),"gi"),m=>`<mark>${m}</mark>`):s}
@@ -1329,7 +1331,7 @@ function renderAdvisor(){const box=$("adv");
   const fck=x=>x.check||x.name?chkBox(chkGet("advisor-focus",n.date,x.check||x.name),advIdx===0):"";
   const tdo=a=>a&&a.length?`<ul class="brl">${a.map(x=>{const t=typeof x==="string"?x:(x.what||x.name||"");return `<li>${esc(t)}${typeof x==="object"&&(x.how||x.due)?`<br><small>${x.due?`확인할 날: ${esc(ymdOnly(x.due))}`:""}${x.how&&x.due?" · ":""}${x.how?`볼 자료: ${esc(x.how)}`:""}</small>`:""}${chkBox(chkGet("advisor-todo",n.date,t),advIdx===0)}</li>`}).join("")}</ul>`:'<p class="note">없음</p>';
   const tally={};for(const x of ns)for(const f of x.followup||[])tally[f.verdict]=(tally[f.verdict]||0)+1;const tk=Object.keys(tally);
-  box.innerHTML=`<div class="brcard advc"><p class="advorig">그리스어로 보이토스(Boethos)는 '돕는 자'라는 뜻</p><div class="brhd"><b class="advt">🧑‍💼 보이토스 비서 브리핑</b><span class="brmood ${MOOD[n.mood]||""}">${esc(n.mood||"")}</span><small>${esc(n.written?ymdhm(n.written):ymdOnly(n.date))} 작성</small>
+  box.innerHTML=`<div class="brcard advc"><p class="advorig">그리스어로 보이토스(Boethos)는 '돕는 자'라는 뜻</p><div class="brhd"><b class="advt">🧑‍💼 보이토스 비서 브리핑</b><span class="brmood ${MOOD[n.mood]||""}">${esc(n.mood||"")}</span><small>${esc(n.written?ymdhm(n.written)+vnHM(n.written):ymdOnly(n.date))} 작성</small>
       <span class="advnav">${advIdx<ns.length-1?`<button data-advi="${advIdx+1}">◂ 이전 노트</button>`:""}${advIdx>0?`<button data-advi="${advIdx-1}">다음 노트 ▸</button>`:""}</span></div>
     <h3 class="brti">${esc(n.headline||"")}</h3><p class="brsum">${sents(n.summary)}</p>
     ${advIdx===0?chkReport():""}<div class="brgrid"><div><h4>📌 이번에 지켜볼 것</h4>${ul(n.focus,fck)}</div><div><h4>🔍 보이토스가 확인할 일 <small>직접 확인해서 결과를 적어 드려요</small></h4>${tdo(n.todo)}</div>
@@ -1484,7 +1486,7 @@ function renderBrief(){const box=$("brief");if(box.hidden)return;
   const li=(a,cls)=>a&&a.length?`<ul class="brl ${cls||""}">${a.map(x=>typeof x==="string"?`<li>${esc(x)}</li>`:`<li><b>${esc(x.name)}</b>${mkb(x.code,x.name)} ${esc(x.why)}${brBasis(x)}</li>`).join("")}</ul>`:'<p class="note">없음</p>';
   const hist=BRH?Object.keys(BRH.days).sort().reverse().filter(d=>BRH.days[d][cat]&&d!==b.date).slice(0,7):[];
   box.innerHTML=`<div class="brhd"><button class="brtog" data-brtog>${open?"▾":"▸"} 🧭 ${cat==="crypto"?"보이토스 인사이트 · 가상자산":"흐름 브리핑"}</button><span class="brmood ${MOOD[b.mood]||""}">${esc(b.mood||"")}</span>
-    <small>${esc(dtW(b.date,b.time))} 작성 · ${b.ai?"AI 분석":"수치 요약"}${brOld(b)}</small></div>
+    <small>${esc(dtW(b.date,b.time)+(b.time?vnHM(`${b.date}T${b.time}:00+09:00`):""))} 작성 · ${b.ai?"AI 분석":"수치 요약"}${brOld(b)}</small></div>
     <h3 class="brti">${esc(b.title||"")}</h3>
     ${open?`<p class="brsum">${sents(cat==="insight"&&!(b.markets)?brSplit(b.summary).all:b.summary)}</p>
     ${ps.length?`<div class="brper"><b class="pick">👆 기간 선택</b>${ps.map(x=>`<button data-brper="${esc(x)}" aria-pressed="${x===sel}">${esc(x)}</button>`).join("")}</div><p class="brpt">${sents(pt?pt.text:"")}</p>`:""}
