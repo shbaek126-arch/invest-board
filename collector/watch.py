@@ -845,7 +845,7 @@ def apply_edit(cfg):
         else:
             o["until"] = o.get("until") or today
         return o
-    # 사용자마다 자기 목록(최대 10개)이 있고, 워커가 모두 합친 종목(최대 30개)을 넘겨 준다 (2026-12-14)
+    # 사용자마다 자기 목록(최대 12개)이 있고, 워커가 모두 합친 종목(최대 30개)을 넘겨 준다 (2026-12-14)
     cur = [c for c in (clean(x, "current") for x in new.get("current", [])) if c][:30]
     ids = {c["id"] for c in cur}
     past = [c for c in (clean(x, "past") for x in new.get("past", [])) if c and c["id"] not in ids][:60]

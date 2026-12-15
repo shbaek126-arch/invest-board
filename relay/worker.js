@@ -54,7 +54,7 @@ async function wakeCollector(env) {
 }
 
 // 종목 감시 목록 저장 -> GitHub 감시 수집(watch.yml)에 목록을 넘겨 바로 저장·수집
-const TRACK_MAX = 10;
+const TRACK_MAX = 12;
 function cleanTrack(x) {
   if (!x || typeof x !== "object") return null;
   const s = (v, n) => (typeof v === "string" ? v.replace(/[<>"'\\]/g, "").trim().slice(0, n) : "");
