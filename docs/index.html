@@ -280,7 +280,9 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .wdelq{position:absolute;inset:0;background:color-mix(in srgb,var(--sheet) 94%,transparent);border:1px solid var(--down);border-radius:3px;display:flex;flex-wrap:wrap;align-content:center;gap:6px;padding:10px;font-size:12px}
 .wdelq span{width:100%}.wdelq button{border:1px solid var(--rule2);background:transparent;color:var(--ink);font:inherit;font-size:12px;padding:4px 12px;border-radius:4px;cursor:pointer}.wdelq button[data-wdelok]{border-color:var(--down);color:var(--down);font-weight:700}
 .wcardb.pend{cursor:default;border-left-color:var(--rule2);opacity:.85}
-.wcardb .wn{padding-right:52px}
+.wcardb .wn{padding-right:52px}.wcardb,.wcardb *{word-break:keep-all;overflow-wrap:anywhere}.wcardb .wn .mkb,.wcardb .tbadge,.wcardb .nw,.newb{white-space:nowrap}
+.wcardb .wn .newb{display:table;margin:3px 0 0}.wcardb .wn.lg{font-size:14px}
+@media(max-width:760px){.wdt{display:none}.wcw .wcardb .wn{padding-right:24px}.wcardb .wn.lg{font-size:12px;letter-spacing:-.3px}}
 .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
 .wcardb{display:flex;flex-direction:column;gap:3px;text-align:left;border:1px solid var(--rule2);border-left:4px solid var(--tc);border-radius:3px;background:transparent;color:var(--ink);font:inherit;padding:9px 11px;cursor:pointer}
 .wcardb.on{background:color-mix(in srgb,var(--teal) 14%,transparent);border-color:var(--teal);border-left-color:var(--tc)}.wcardb .wn{font-weight:700;font-size:15px}.wcardb .wn small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
@@ -2179,9 +2181,9 @@ function wtLinks(it){return `<div class="wlinks">${(it.links||[]).map(([l,u])=>`
 function wtCard(it,c){const t=it.trend||{};const b=it.bal&&it.bal.d7||[0,0,0];const ns=(it.signals||[]).filter(x=>x[0]).length;
   const since=c&&c.since||(it.hold&&it.hold.since),memo=c?c.memo:it.memo;
   const isNew=!(c&&c.until)&&since&&since>((TRK&&TRK.start)||WT.start||"")&&(Date.now()-new Date(since))<30*864e5;
-  return `<button class="wcardb${wtSel===it.id?" on":""}" data-wt="${esc(it.id)}" style="--tc:${TCOL[t.label]||"var(--rule2)"}"><span class="wn">${esc(it.name)}${it.type!=="coin"?mkb(it.id,it.name,null,true):""}${isNew?'<em class="newb">새 종목</em>':""}${memo?`<small>${esc(memo)}</small>`:""}</span>
+  return `<button class="wcardb${wtSel===it.id?" on":""}" data-wt="${esc(it.id)}" style="--tc:${TCOL[t.label]||"var(--rule2)"}"><span class="wn${it.name.length>=8?" lg":""}">${esc(it.name)}${it.type!=="coin"?mkb(it.id,it.name,null,true):""}${memo?`<small>${esc(memo)}</small>`:""}${isNew?'<em class="newb">새 종목</em>':""}</span>
     <b class="mono">${wpx(it,it.last)}</b><span class="mono ${sgn(it.chg&&it.chg["1d"])}">${wpc(it.chg&&it.chg["1d"])} <small>1개월 ${wpc(it.chg&&it.chg["20d"])}</small></span><span class="spk wspk" title="최근 한 달 주가 흐름">${spkSvg((it.chart||[]).slice(-22).map(x=>x[1]))}</span>
-    ${wtBadge(t)}<small class="wsm">신호 ${ns}개 · 7일 기사 <span class="up">호재 ${b[0]}</span> / <span class="down">악재 ${b[1]}</span></small></button>`}
+    ${wtBadge(t)}<small class="wsm"><span class="nw">신호 ${ns}개</span> · <span class="nw">7일 기사 <span class="up">호재 ${b[0]}</span> / <span class="down">악재 ${b[1]}</span></span></small></button>`}
 let wtTab=store.get("wttab","sig");
 const wCur=it=>`<br><span class="wcur">가격 기준: ${it.type==="coin"?"코인베이스 미국 달러(USD) 하루 종가 · 원화 시세는 왼쪽 시세판(업비트)에서":it.type==="us"?"미국 달러(USD) · 네이버 증권 종가":"원화(KRW) · 네이버 증권 종가"}</span>`;
 document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("sigbox"))store.set("sigopen",e.target.open)},true);
@@ -2211,13 +2213,13 @@ async function loadVpf(){if(!acct&&location.hostname!=="localhost")return;try{co
 /* 내가 감시를 시작한 날부터의 등락 (같은 종목이라도 사람마다 시작일이 달라서 화면에서 계산) */
 function myHold(it,c){const C=(it&&it.chart)||[];if(!C.length||!c||!c.since)return it&&it.hold||null;const b=C.find(r=>r[0]>=c.since);const e=c.until?[...C].reverse().find(r=>r[0]<=c.until):null;const L=C[C.length-1][1];const p=(a,z)=>a!=null&&z?(a/z-1)*100:null;
   return {since:c.since,until:c.until,from_since:b?p(e?e[1]:L,b[1]):null,after:e?p(L,e[1]):null}}
-function wtPend(c,past){return `<div class="wcardb pend"><span class="wn">${esc(c.name)}${c.type!=="coin"?mkb(c.id,c.name,null,true):""}<small>${c.type==="kr"?"국내주식":c.type==="us"?"미국주식":"코인"} · ${esc(c.id)}</small></span><b class="mono">⏳</b><span class="wsm">${past?"삭제 종목":"자료 모으는 중이에요. 2~3분 뒤 채워져요."}</span></div>`}
+function wtPend(c,past){return `<div class="wcardb pend"><span class="wn${c.name.length>=8?" lg":""}">${esc(c.name)}${c.type!=="coin"?mkb(c.id,c.name,null,true):""}<small>${c.type==="kr"?"국내주식":c.type==="us"?"미국주식":"코인"} · ${esc(c.id)}</small></span><b class="mono">⏳</b><span class="wsm">${past?"삭제 종목":"자료 모으는 중이에요. 2~3분 뒤 채워져요."}</span></div>`}
 function wtWrap(c,past){const it=wtFind(c);const h=it&&myHold(it,c);const inner=it?(past?wtCard(it,c).replace('</button>',`<small class="wsm">${esc(c.since||"")} ~ ${esc(c.until||"")} 감시 · 그동안 ${wpc(h?.from_since)} · 뺀 뒤 ${wpc(h?.after)}</small></button>`):wtCard(it,c)):wtPend(c,past);
   if(!canEdit())return `<div class="wcw">${inner}</div>`;
   if(past)return `<div class="wcw">${inner}<button class="wre" data-wre="${esc(c.id)}">↺ 다시 감시</button></div>`;
   const L=trkList().current,ix=L.findIndex(x=>x.id===c.id);
   const mv=`<div class="wmvb"><button data-wmv="${esc(c.id)}" data-d="-1" ${ix<=0?"disabled":""} title="앞으로(위로) 옮기기">▲ 위로</button><button data-wmv="${esc(c.id)}" data-d="1" ${ix>=L.length-1?"disabled":""} title="뒤로(아래로) 옮기기">▼ 아래로</button></div>`;
-  return `<div class="wcw">${inner}${mv}${wtDel===c.id?`<div class="wdelq"><span>${esc(c.name)}을(를) 감시에서 뺄까요? 삭제 종목으로 옮겨서 기록은 남아요.</span><button data-wdelok="${esc(c.id)}">삭제</button><button data-wdelno>취소</button></div>`:`<button class="wdel" data-wdel="${esc(c.id)}" title="감시에서 빼기">✕ 삭제</button>`}</div>`}
+  return `<div class="wcw">${inner}${mv}${wtDel===c.id?`<div class="wdelq"><span>${esc(c.name)}을(를) 감시에서 뺄까요? 삭제 종목으로 옮겨서 기록은 남아요.</span><button data-wdelok="${esc(c.id)}">삭제</button><button data-wdelno>취소</button></div>`:`<button class="wdel" data-wdel="${esc(c.id)}" title="감시에서 빼기">✕<span class="wdt"> 삭제</span></button>`}</div>`}
 function wtBar(L){const n=L.current.length;
   return `<div class="wide wtbar"><b>${acct?`<span class="wme">👤 ${esc(acct.id)}</span> `:""}내 감시 종목 ${n}/${TRK_MAX}</b>${canEdit()?`<button class="wadd" data-wtadd ${n>=TRK_MAX?"disabled":""}>${wtAdd?"닫기":"＋ 종목 추가"}</button><small class="sm">내 목록은 나만 보고 바꿀 수 있어요</small>`:'<small class="sm">로그인하면 나만의 종목을 넣을 수 있어요</small>'}${wtMsg?`<small class="wmsg">${esc(wtMsg)}</small>`:""}</div>
   ${wtAdd&&canEdit()?`<div class="wide wsrch"><input id="wtq" placeholder="👆 종목 이름이나 코드 (예: 삼성전자, 005930, 테슬라, TSLA, 비트코인)" autocomplete="off"><div id="wtres"><p class="note">국내주식·미국주식·코인에서 찾아요. 눌러서 추가하세요.</p></div></div>`:""}`}
