@@ -305,6 +305,10 @@ details.sigbox>summary{cursor:pointer;list-style:none;padding:6px 0}details.sigb
 .wnews li a{color:var(--ink);text-decoration:none}.wnews li a:hover{text-decoration:underline;text-underline-offset:3px}.wnews li small{display:block;font-size:12px;color:var(--mute)}
 .wlinks{display:flex;flex-wrap:wrap;gap:6px}.wlinks a{border:1px solid var(--rule2);border-radius:3px;padding:5px 10px;font-size:13px;color:var(--ink);text-decoration:none}.wlinks a:hover{border-color:var(--teal)}
 .wst8 .kpis{margin-top:6px}
+.wverd{margin-top:12px;border:1px solid var(--rule2);border-left:4px solid var(--gold,#d9b25a);border-radius:3px;padding:10px 12px;max-width:640px}.wverd.g{border-left-color:var(--up)}.wverd.b{border-left-color:var(--down)}
+.wvh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.wvh em{font-style:normal;font-weight:700;font-size:16px;color:var(--gold,#d9b25a)}.wverd.g .wvh em{color:var(--up)}.wverd.b .wvh em{color:var(--down)}
+.wverd p{margin:6px 0;font-size:14px;line-height:1.6}.wverd ul{margin:4px 0 0;padding-left:18px;font-size:13.5px;line-height:1.6}.wverd li{margin:3px 0}
+.tblw{overflow-x:auto}.wfst td:first-child,.wfst td small{white-space:nowrap}.wfst tr.wfsm{display:none}@media(max-width:760px){.wfst td.wfs,.wfst th:last-child{display:none}.wfst tr.wfsm{display:table-row}.wfst tr.wfsm td{font-size:12.5px;color:var(--mute);padding-top:0}.wfst td{padding:6px 5px}}.wfh{margin:18px 0 6px;font-size:15px}.wfst td{vertical-align:top}.wfst td b{display:block;font-size:13px}.wfst td small{color:var(--mute);font-size:12px}.wfst td.up b{color:var(--up)}.wfst td.down b{color:var(--down)}.wfst td.wfs{font-size:13px;line-height:1.5;min-width:180px}.wfst tr.wpx td{background:rgba(217,178,90,.06)}
 .wflw{display:grid;grid-template-columns:max-content minmax(280px,1fr);gap:18px;align-items:start}.wflt{width:auto}.wflt td,.wflt th{padding:6px 10px}.wflt td.r,.wflt th.r{min-width:64px}.wflt td:last-child{width:120px}.wflc .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.wflw>div:first-child>.note,.wflw>div:first-child>.wsay{max-width:640px}.wflw .wsay{margin:10px 0 0!important}.wflc>small{display:block;margin-top:8px;line-height:1.5}
 @media(max-width:1100px){.wflw{grid-template-columns:1fr}.wflt{width:100%}}.wxrp{border-top:2px solid var(--gold,#d9b25a);padding-top:8px}
 @media(max-width:760px){.wgrid{grid-template-columns:1fr 1fr}.wcardb>b{font-size:16px}.wmv{grid-template-columns:1fr}.wdh h3{font-size:17px}}
@@ -2171,6 +2175,54 @@ function wtNewsList(it,n){const N=(it.news||[]).filter(x=>wtNews==="all"||(wtNew
     <ul class="wnews">${N.map(x=>`<li${x.subj===0?' class="ind"':""}><i class="${wSent(x)>0?"up":wSent(x)<0?"down":""}" ${x.subj===0?'title="제목에 이 종목 이름이 없는 간접 기사예요. 호재·악재 개수에는 넣지 않아요."':""}>${x.subj===0&&!NWT.get(x.t)?"간접":wSent(x)>0?"호재":wSent(x)<0?"악재":"중립"}</i><div><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a><small title="${tAgo(x.time)}">${esc(x.s)} · ${ymdhm(x.time)}</small>${wtWhy(x)}${x.reln?`<details class="wrel"><summary>같은 소식 다른 기사 ${x.reln}건</summary><ul>${(x.rel||[]).map(r=>`<li><a href="${esc(r.u)}" target="_blank" rel="noopener">${esc(r.t)}</a> <small>${esc(r.s)}</small></li>`).join("")}${x.reln>(x.rel||[]).length?`<li><small>외 ${x.reln-(x.rel||[]).length}건</small></li>`:""}</ul></details>`:""}</div></li>`).join("")||'<li class="note">해당하는 기사가 없어요.</li>'}</ul>`}
 function wtDisc(it){const X=(it.disc||[]).slice(0,15);if(!X.length)return"";
   return `<div class="wide"><h3>${it.type==="us"?"SEC 공시":"공시 (DART)"} <small class="sm">빨강 = 좋은 쪽 · 파랑 = 주의 · 회색 = 참고</small></h3><ul class="wnews">${X.map(x=>`<li><i class="${x.lv>0?"up":x.lv<0?"down":""}">${x.lv>0?"좋음":x.lv<0?"주의":x.key?"중요":"참고"}</i><div><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a><small>${esc(x.d)}${x.who&&x.who!==it.name&&x.who!=="SEC"?" · "+esc(x.who):""}</small></div></li>`).join("")}</ul></div>`}
+/* 주가 흐름과 수급을 함께 읽기 (2026-12-15 사용자 요청): 기간을 셋으로 나눠 투자자별 매매 + 그 기간 주가 등락,
+   그리고 지금 가격 자리(1년 중 위치·앞선 하락/상승)에서 외국인·기관이 사는지 파는지로 '저점 매수 유입'·'고점 물량 넘기기'를 가린다. 규칙 기반 */
+function wtFlowStory(it,F,est){const N=F.length;if(N<25)return {verdict:"",table:""};
+  const PX=new Map((it.chart||[]).map(r=>[r[0],r]));const cl=i=>{for(let j=Math.min(N-1,Math.max(0,i));j>=0;j--){const r=PX.get(F[j][0]);if(r)return r[1]}return null};
+  const e1=v=>plus(Math.round(v*10)/10),pc=v=>v==null?"-":(v>0?"+":"")+v.toFixed(1)+"%";
+  const segs=[];if(N>=140)segs.push(["1년~6개월 전",Math.max(0,N-250),N-120]);segs.push(["6개월~1개월 전",Math.max(0,N-120),N-20]);segs.push(["최근 1개월",N-20,N]);
+  const S=segs.map(([lb,a,b])=>{const R=F.slice(a,b);const sm=k=>R.reduce((x,r)=>x+(r[k]||0),0);
+    const p0=cl(a-1)??cl(a),p1=cl(b-1);let tv=0;R.forEach(r=>{const c=PX.get(r[0]);if(c&&c[2]!=null)tv+=c[1]*c[2]/1e8});
+    return {lb,a,b,days:R.length,v:[0,sm(1),sm(2),sm(3)],ret:p0&&p1?(p1/p0-1)*100:null,tv,fr0:(F[Math.max(0,a-1)]||[])[4],fr1:(F[b-1]||[])[4],est:R.some(r=>r[5]===1)}});
+  const dv=x=>x.tv>0&&x.days?x.tv/x.days:0;const sg=(x,v)=>{const r=dv(x)?Math.abs(v)/dv(x):1;return r<0.15?0:v>0?1:-1};
+  const cell=(x,k,prev)=>{const v=x.v[k],s=sg(x,v),big=dv(x)>0&&Math.abs(v)/dv(x)>=1;const ps=prev?sg(prev,prev.v[k]):null;
+    const lb=!s?"보합·관망":(ps&&ps!==s&&x===S[S.length-1]?(s>0?"순매수 전환":"순매도 전환"):(big?"대규모 ":"")+(s>0?"순매수":"순매도"));
+    return [s,`<td class="${s>0?"up":s<0?"down":""}"><b>${lb}</b><small class="mono">${e1(v)}</small></td>`]};
+  const W={"1":"매수","-1":"매도","0":"관망"};
+  const story=sq=>{const [c,...rest]=sq.slice().reverse();const b=rest[0],a=rest[1];
+    if(sq.every(x=>x===sq[0]))return sq[0]?`줄곧 ${W[sq[0]]} 쪽 (방향 그대로)`:"줄곧 큰 움직임 없음";
+    let t=a!=null&&a&&b&&a!==b?(a>0?"앞서 사 모은 뒤 차익실현":"앞서 팔다가 중기엔 매수"):b?`중기엔 ${W[b]} 우위`:"중기엔 관망";
+    t+=c===b?`, 최근까지 ${W[c]} 이어감`:!c?", 최근엔 매매 줄임":`, 최근 1개월 ${W[c]}로 돌아섬`;return t};
+  const rows=[["외국인",1],["기관",2],["개인",3]].map(([nm,k])=>{const cs=S.map((x,i)=>cell(x,k,S[i-1]));return `<tr><td><b>${nm}</b></td>${cs.map(c=>c[1]).join("")}<td class="wfs">${story(cs.map(c=>c[0]))}</td></tr><tr class="wfsm"><td></td><td colspan="${S.length}">↳ ${story(cs.map(c=>c[0]))}</td></tr>`}).join("");
+  const pst=(()=>{const r=S.map(x=>x.ret||0);return r.slice(0,-1).every(v=>v<0)&&r[r.length-1]>0?"내리다가 최근 반등":r.slice(0,-1).every(v=>v>0)&&r[r.length-1]<0?"오르다가 최근 꺾임":r.every(v=>v>0)?"꾸준히 오름":r.every(v=>v<0)?"꾸준히 내림":"오르내림 섞임"})();
+  const pr=`<tr class="wpx"><td><b>주가</b></td>${S.map(x=>`<td class="${sgn(x.ret)}"><b class="mono">${pc(x.ret)}</b><small>${x.ret==null?"":x.ret>=15?"크게 오름":x.ret>=3?"오름":x.ret<=-15?"크게 내림":x.ret<=-3?"내림":"제자리"}</small></td>`).join("")}<td class="wfs">${pst}</td></tr><tr class="wfsm wpx"><td></td><td colspan="${S.length}">↳ ${pst}</td></tr>`;
+  const table=`<h4 class="wfh">투자자별 전체 수급 흐름 요약 <small class="sm">각 칸 = 그 기간 순매수 합계. '대규모'는 그 기간 하루 평균 거래대금보다 큼, '보합·관망'은 그 15% 미만</small></h4>
+    <div class="tblw"><table class="dt wfst"><thead><tr><th>투자자</th>${S.map(x=>`<th>${x.lb}${x.est?" <small>(개인 추정)</small>":""}</th>`).join("")}<th>흐름 요약</th></tr></thead><tbody>${pr}${rows}</tbody></table></div>`;
+  /* 판단 */
+  const L=S[S.length-1],M=S[S.length-2],t=it.trend||{},pos=t.pos52,pB=M.ret,p1=L.ret;
+  const bigL=L.v[1]+L.v[2],indL=L.v[3],bigM=M.v[1]+M.v[2],indM=M.v[3];
+  const low=(pos!=null&&pos<=35)||(pB!=null&&pB<=-15),high=(pos!=null&&pos>=70)||(pB!=null&&pB>=25);
+  const weak=dv(L)>0&&Math.abs(bigL)/dv(L)<0.15;
+  const where=`주가는 6개월 전~1개월 전 ${pc(pB)}, 최근 1개월 ${pc(p1)}${pos!=null?`이고, 지금 가격은 1년 중 ${pos}% 자리(0% 최저 · 100% 최고)`:""}예요.`;
+  const bigTxt=`외국인·기관 합계 최근 1개월 ${e1(bigL)}, 개인 ${e1(indL)}`;
+  let tag,cls,why;
+  if(weak){tag="뚜렷한 신호 없음";cls="n";why=`${bigTxt}로 거래대금에 비해 작아서 방향을 말하기 어려워요.`}
+  else if(low&&bigL>0){tag="저점 매수세 유입";cls="g";why=`많이 내려온 자리에서 외국인·기관이 사 모으고 있어요(${bigTxt}).${indL<0?" 지친 개인 물량을 큰손이 받아 가는 모습이에요.":""}${p1!=null&&p1>3?" 주가도 최근 1개월 반등해서 매수세가 가격에 반영되기 시작했어요.":" 다만 주가는 아직 뚜렷이 반등하지 않아, 매수가 이어지는지 더 지켜봐야 해요."}`}
+  else if(high&&bigL<0&&indL>0){tag="고점 물량 넘기기 주의";cls="b";why=`많이 오른 자리에서 외국인·기관이 팔고 개인이 받아 주고 있어요(${bigTxt}). 큰손이 차익을 챙기며 물량을 넘기는 전형적인 모습이라 조심할 때예요.`}
+  else if(high&&bigL<0){tag="고점 차익실현";cls="b";why=`많이 오른 자리에서 외국인·기관이 덜어 내고 있어요(${bigTxt}).`}
+  else if(high&&bigL>0){tag="상승 추세에 큰손 동참";cls="g";why=`오른 자리에서도 외국인·기관이 더 사고 있어요(${bigTxt}). 추세는 강하지만 이미 높은 가격대라 추격은 신중하게요.`}
+  else if(low&&bigL<0&&indL>0){tag="하락 중 개인이 받아내는 중";cls="b";why=`내려가는 동안 외국인·기관은 팔고 개인이 사고 있어요(${bigTxt}). 큰손이 돌아오기 전까지는 바닥 확인이 필요해요.`}
+  else if(low&&bigL<0){tag="하락 중 큰손 이탈";cls="b";why=`내려온 자리에서도 외국인·기관이 계속 팔고 있어요(${bigTxt}).`}
+  else if(bigL>0){tag="중간 가격대 큰손 매수";cls="g";why=`높지도 낮지도 않은 자리에서 외국인·기관이 사고 있어요(${bigTxt}).`}
+  else {tag="중간 가격대 큰손 매도";cls="b";why=`높지도 낮지도 않은 자리에서 외국인·기관이 팔고 있어요(${bigTxt}).`}
+  /* 중기·단기 흐름 */
+  const B=[];
+  B.push(`<b>중기 흐름(6개월 전~1개월 전):</b> 주가 ${pc(pB)} 동안 외국인·기관이 합쳐 ${e1(bigM)} ${bigM>=0?"사고":"팔고"}, 개인은 ${e1(indM)} ${indM>=0?(bigM<0?"받아냈어요":"함께 샀어요"):"팔았어요"}.${M.fr0!=null&&M.fr1!=null?` 외국인 보유율도 ${M.fr0.toFixed(2)}% → ${M.fr1.toFixed(2)}%로 ${M.fr1>=M.fr0?"늘었어요":"줄었어요"}.`:""}`);
+  const sh=[["외국인",1],["기관",2],["개인",3]].map(([nm,k])=>{const v=[20,5,1].map(n=>F.slice(-n).reduce((a,r)=>a+(r[k]||0),0));const sgs=v.map(x=>x>0?1:x<0?-1:0);
+    return sgs.every(x=>x===sgs[0]&&x)?`${nm}은 1개월(${e1(v[0])})·1주(${e1(v[1])})·하루(${e1(v[2])}) 모두 ${sgs[0]>0?"순매수":"순매도"}`:`${nm}은 1개월 ${e1(v[0])} · 1주 ${e1(v[1])} · 하루 ${e1(v[2])}으로 ${sgs[0]===sgs[1]&&sgs[2]!==sgs[1]?"하루만 방향이 바뀜":sgs[0]!==sgs[1]&&sgs[1]===sgs[2]?"최근 1주 들어 방향이 바뀜":"오락가락"}`});
+  B.push(`<b>단기 흐름(최근 1개월~하루):</b> ${sh.join(". ")}이에요.`);
+  const verdict=`<div class="wverd ${cls}"><div class="wvh"><em>${tag}</em><small class="sm">주가 자리 + 큰손(외국인·기관) 방향으로 본 규칙 판단</small></div><p>${where} ${why}</p><ul>${B.map(x=>`<li>${x}</li>`).join("")}</ul></div>`;
+  return {verdict,table}}
 function wtFlows(it){const F=it.flows||[];if(!F.length)return"";const sum=(k,n)=>F.slice(-n).reduce((a,x)=>a+(x[k]||0),0);
   const fr0=F[Math.max(0,F.length-61)][4],fr1=F[F.length-1][4],est=F.some(x=>x[5]===1);
   const NM=["","외국인","기관","개인"],e1=v=>plus(Math.round(v*10)/10);
@@ -2179,13 +2231,8 @@ function wtFlows(it){const F=it.flows||[];if(!F.length)return"";const sum=(k,n)=
   /* 하루 평균 거래대금(최근 20일, 억원) — 순매수 크기를 견줄 잣대 */
   const C=(it.chart||[]).filter(r=>r[2]!=null).slice(-20),tv=C.length?C.reduce((a,r)=>a+r[1]*r[2],0)/C.length/1e8:null;
   const lead=n=>{const v=[1,2,3].map(k=>[k,sum(k,n)]);const buy=v.slice().sort((x,y)=>y[1]-x[1])[0],sell=v.slice().sort((x,y)=>x[1]-y[1])[0];return {buy,sell}};
-  const L20=lead(20),L60=lead(60);
   const say=[];
-  say.push(`최근 1개월은 <b class="up">${NM[L20.buy[0]]}</b>이 가장 많이 사고(${e1(L20.buy[1])}), <b class="down">${NM[L20.sell[0]]}</b>이 가장 많이 팔았어요(${e1(L20.sell[1])}).`);
-  if(L60.buy[0]!==L20.buy[0])say.push(`3개월로 넓혀 보면 사는 쪽은 ${NM[L60.buy[0]]}(${e1(L60.buy[1])})이라, 최근 들어 사는 주체가 바뀌었어요.`);
-  else say.push(`3개월로 봐도 ${NM[L60.buy[0]]}이 사는 쪽(${e1(L60.buy[1])})이라 흐름이 이어지고 있어요.`);
-  const fx=sum(1,20)+sum(2,20);say.push(fx>0?`외국인·기관을 합치면 1개월 ${e1(fx)} 순매수예요. 큰손이 모으는 쪽이에요.`:fx<0?`외국인·기관을 합치면 1개월 ${e1(fx)} 순매도예요. 큰손이 덜어 내는 쪽이에요.`:"");
-  if(tv&&tv>0){const r=Math.abs(sum(1,20)+sum(2,20))/tv;say.push(`이 크기는 하루 평균 거래대금(${Math.round(tv).toLocaleString()}억)의 ${r<1?(r*100).toFixed(0)+"%":r.toFixed(1)+"배"}라 ${r<0.3?"주가를 움직이기엔 작은 편":r<1?"눈여겨볼 만한 크기":"꽤 큰 크기"}예요.`)}
+  if(tv&&tv>0){const r=Math.abs(sum(1,20)+sum(2,20))/tv;say.push(`외국인·기관 1개월 합계(${plus(Math.round((sum(1,20)+sum(2,20))*10)/10)})는 하루 평균 거래대금(${Math.round(tv).toLocaleString()}억)의 ${r<1?(r*100).toFixed(0)+"%":r.toFixed(1)+"배"}라 ${r<0.3?"주가를 움직이기엔 작은 편":r<1?"눈여겨볼 만한 크기":"꽤 큰 크기"}예요.`)}
   const kp=[];
   if(fr1!=null)kp.push(`<div><span>외국인 보유율</span><b class="mono">${fr1.toFixed(2)}%</b><small>${fr0!=null?`3개월 전 ${fr0.toFixed(2)}% · <span class="${sgn(fr1-fr0)}">${(fr1-fr0>=0?"+":"")+(fr1-fr0).toFixed(2)}%p</span>`:"-"}</small></div>`);
   if(tv)kp.push(`<div><span>하루 평균 거래대금</span><b class="mono">${Math.round(tv).toLocaleString()}억</b><small>최근 20일</small></div>`);
@@ -2197,12 +2244,13 @@ function wtFlows(it){const F=it.flows||[];if(!F.length)return"";const sum=(k,n)=
   else if(it.type==="kr")kp.push(`<div><span>국민연금 지분율</span><b class="mono">-</b><small>보유 목록에 없음</small></div>`);
   if(npS)say.push(npS);
   [[1,"외국인"],[2,"기관"],[3,"개인"]].forEach(([k,nm])=>{const [n,sg]=run(k);kp.push(`<div><span>${nm} 연속</span><b class="mono ${sg>0?"up":sg<0?"down":""}">${n?`${n}일 ${sg>0?"순매수":"순매도"}`:"-"}</b><small>${wday(F[F.length-1][0])}까지</small></div>`)});
+  const FS=wtFlowStory(it,F,est);
   return `<div class="wide"><h3>누가 사고 파나 <small class="sm">순매수 추정, 억원 · ${wday(F[F.length-1][0])} 기준</small></h3><div class="wflw">
     <div><table class="dt wflt"><thead><tr><th>투자자</th><th class="r">하루</th><th class="r">1주</th><th class="r">1개월</th><th class="r hide-s">3개월</th><th class="r hide-s">6개월</th><th class="r hide-s">1년</th><th class="hide-s">최근 20일</th></tr></thead><tbody>
     ${[["외국인",1],["기관",2],["개인",3]].map(([nm,k])=>`<tr><td><b>${nm}</b></td>${[1,5,20,60,120,250].map((n,j)=>{const v=F.length>=n||n<=60?sum(k,n):null;return `<td class="r mono ${sgn(v)}${j>2?" hide-s":""}">${v==null?"-":plus(Math.round(v*10)/10)}</td>`}).join("")}<td class="hide-s">${barsOf(F.map(x=>[x[0],x[1],x[2],x[3]]),k,20).replace('class="bars"','class="bars" style="height:24px"')}</td></tr>`).join("")}</tbody></table>
     <p class="note">+ 빨강은 산 돈이 더 많은 것(순매수), − 파랑은 판 돈이 더 많은 것(순매도)이에요.${est?" 6개월·1년의 개인은 최근 60일만 실제 값이고, 그보다 앞은 −(외국인+기관)으로 추정했어요.":""}</p>
-    <p class="wsay">${say.filter(Boolean).map(x=>`<span class="sn">${x}</span>`).join("")}</p></div>
-    <div class="wflc"><div class="kpis">${kp.join("")}</div><small class="sm">규칙으로 만든 설명이에요. 순매수가 많아도 주가가 꼭 오르는 건 아니에요. 연기금(국민연금 포함)의 종목별 하루 매매는 한국거래소가 회원에게만 공개해서 매일 숫자 대신 국민연금 보유 지분(연말 공개 자료·5% 보고)을 보여 줘요. 연기금 하루 매매는 기관 숫자 안에 들어 있어요.</small></div></div></div>`}
+    ${FS.verdict}</div>
+    <div class="wflc"><div class="kpis">${kp.join("")}</div><small class="sm">규칙으로 만든 설명이에요. 순매수가 많아도 주가가 꼭 오르는 건 아니에요. 연기금(국민연금 포함)의 종목별 하루 매매는 한국거래소가 회원에게만 공개해서 매일 숫자 대신 국민연금 보유 지분(연말 공개 자료·5% 보고)을 보여 줘요. 연기금 하루 매매는 기관 숫자 안에 들어 있어요.</small></div></div>${FS.table}${say.length?`<p class="wsay">${say.filter(Boolean).map(x=>`<span class="sn">${x}</span>`).join("")}</p>`:""}</div>`}
 function wtExtra(it){const e=it.extra;if(!e)return"";const m=v=>v==null?"-":(v>0?"+":"")+(v/1e6).toLocaleString(undefined,{maximumFractionDigits:1})+"백만 개";
   return `<div class="kpis" style="margin-top:8px"><div><span>현물 ETF 5일 순유입</span><b class="mono ${sgn(e.etf5)}">${m(e.etf5)}</b><small>20일 ${m(e.etf20)}</small></div><div><span>거래소 지갑 1주 변화</span><b class="mono ${sgn(-(e.exb7||0))}">${m(e.exb7)}</b><small>줄면 오래 들고 가려는 쪽 · 30일 ${m(e.exb30)}</small></div><div><span>김치 프리미엄</span><b class="mono">${e.prem!=null?wpc(e.prem):"-"}</b><small>국내가 해외보다 비싼 정도</small></div><div><span>CMF(20일)</span><b class="mono ${sgn(e.cmf)}">${e.cmf!=null?e.cmf.toFixed(2):"-"}</b><small>+ 매수세 · − 매도세</small></div></div>`}
 function wtLinks(it){return `<div class="wlinks">${(it.links||[]).map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join("")}</div>`}
