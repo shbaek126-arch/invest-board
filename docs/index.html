@@ -304,7 +304,9 @@ details.sigbox>summary{cursor:pointer;list-style:none;padding:6px 0}details.sigb
 .wnews{list-style:none;margin:0;padding:0}.wnews li{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--rule);font-size:14px;line-height:1.45}.wnews li>i{font-style:normal;font-size:12px;font-weight:700;flex:0 0 34px;text-align:center;margin-top:2px;color:var(--mute)}.wnews li>i.up{color:var(--up)}.wnews li>i.down{color:var(--down)}
 .wnews li a{color:var(--ink);text-decoration:none}.wnews li a:hover{text-decoration:underline;text-underline-offset:3px}.wnews li small{display:block;font-size:12px;color:var(--mute)}
 .wlinks{display:flex;flex-wrap:wrap;gap:6px}.wlinks a{border:1px solid var(--rule2);border-radius:3px;padding:5px 10px;font-size:13px;color:var(--ink);text-decoration:none}.wlinks a:hover{border-color:var(--teal)}
-.wst8 .kpis{margin-top:6px}.wxrp{border-top:2px solid var(--gold,#d9b25a);padding-top:8px}
+.wst8 .kpis{margin-top:6px}
+.wflw{display:grid;grid-template-columns:max-content minmax(280px,1fr);gap:18px;align-items:start}.wflt{width:auto}.wflt td,.wflt th{padding:6px 10px}.wflt td.r,.wflt th.r{min-width:64px}.wflt td:last-child{width:120px}.wflc .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.wflw>div:first-child>.note,.wflw>div:first-child>.wsay{max-width:640px}.wflw .wsay{margin:10px 0 0!important}.wflc>small{display:block;margin-top:8px;line-height:1.5}
+@media(max-width:1100px){.wflw{grid-template-columns:1fr}.wflt{width:100%}}.wxrp{border-top:2px solid var(--gold,#d9b25a);padding-top:8px}
 @media(max-width:760px){.wgrid{grid-template-columns:1fr 1fr}.wcardb>b{font-size:16px}.wmv{grid-template-columns:1fr}.wdh h3{font-size:17px}}
 .wcards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .wcard{border:1px solid var(--rule2);border-top:3px solid var(--rule2);padding:8px 10px;border-radius:3px}.wcard.up{border-top-color:var(--up)}.wcard.down{border-top-color:var(--down)}
@@ -2171,10 +2173,36 @@ function wtDisc(it){const X=(it.disc||[]).slice(0,15);if(!X.length)return"";
   return `<div class="wide"><h3>${it.type==="us"?"SEC 공시":"공시 (DART)"} <small class="sm">빨강 = 좋은 쪽 · 파랑 = 주의 · 회색 = 참고</small></h3><ul class="wnews">${X.map(x=>`<li><i class="${x.lv>0?"up":x.lv<0?"down":""}">${x.lv>0?"좋음":x.lv<0?"주의":x.key?"중요":"참고"}</i><div><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a><small>${esc(x.d)}${x.who&&x.who!==it.name&&x.who!=="SEC"?" · "+esc(x.who):""}</small></div></li>`).join("")}</ul></div>`}
 function wtFlows(it){const F=it.flows||[];if(!F.length)return"";const sum=(k,n)=>F.slice(-n).reduce((a,x)=>a+(x[k]||0),0);
   const fr0=F[Math.max(0,F.length-61)][4],fr1=F[F.length-1][4],est=F.some(x=>x[5]===1);
-  return `<div class="wide"><h3>누가 사고 파나 <small class="sm">순매수 추정, 억원</small></h3>
-    <table class="dt"><thead><tr><th>투자자</th><th class="r">하루</th><th class="r">1주</th><th class="r">1개월</th><th class="r hide-s">3개월</th><th class="r hide-s">6개월</th><th class="r hide-s">1년</th><th class="hide-s">최근 20일</th></tr></thead><tbody>
-    ${[["외국인",1],["기관",2],["개인",3]].map(([nm,k])=>`<tr><td><b>${nm}</b></td>${[1,5,20,60,120,250].map((n,j)=>{const v=F.length>=n||n<=60?sum(k,n):null;return `<td class="r mono ${sgn(v)}${j>2?" hide-s":""}">${v==null?"-":plus(Math.round(v*10)/10)}</td>`}).join("")}<td class="hide-s" style="width:120px">${barsOf(F.map(x=>[x[0],x[1],x[2],x[3]]),k,20).replace('class="bars"','class="bars" style="height:24px"')}</td></tr>`).join("")}</tbody></table>
-    ${fr0!=null&&fr1!=null?`<p class="note">외국인 보유율 ${fr1.toFixed(2)}% (3개월 전 ${fr0.toFixed(2)}%, ${(fr1-fr0>=0?"+":"")+(fr1-fr0).toFixed(2)}%p)</p>`:""}${est?'<p class="note">6개월·1년의 개인은 최근 60일만 실제 값이고, 그보다 앞은 −(외국인+기관)으로 추정했어요.</p>':""}</div>`}
+  const NM=["","외국인","기관","개인"],e1=v=>plus(Math.round(v*10)/10);
+  /* 연속 순매수·순매도 일수 */
+  const run=k=>{let n=0,sg=0;for(let i=F.length-1;i>=0;i--){const v=F[i][k]||0,s=v>0?1:v<0?-1:0;if(!s)break;if(!sg)sg=s;if(s!==sg)break;n++}return [n,sg]};
+  /* 하루 평균 거래대금(최근 20일, 억원) — 순매수 크기를 견줄 잣대 */
+  const C=(it.chart||[]).filter(r=>r[2]!=null).slice(-20),tv=C.length?C.reduce((a,r)=>a+r[1]*r[2],0)/C.length/1e8:null;
+  const lead=n=>{const v=[1,2,3].map(k=>[k,sum(k,n)]);const buy=v.slice().sort((x,y)=>y[1]-x[1])[0],sell=v.slice().sort((x,y)=>x[1]-y[1])[0];return {buy,sell}};
+  const L20=lead(20),L60=lead(60);
+  const say=[];
+  say.push(`최근 1개월은 <b class="up">${NM[L20.buy[0]]}</b>이 가장 많이 사고(${e1(L20.buy[1])}), <b class="down">${NM[L20.sell[0]]}</b>이 가장 많이 팔았어요(${e1(L20.sell[1])}).`);
+  if(L60.buy[0]!==L20.buy[0])say.push(`3개월로 넓혀 보면 사는 쪽은 ${NM[L60.buy[0]]}(${e1(L60.buy[1])})이라, 최근 들어 사는 주체가 바뀌었어요.`);
+  else say.push(`3개월로 봐도 ${NM[L60.buy[0]]}이 사는 쪽(${e1(L60.buy[1])})이라 흐름이 이어지고 있어요.`);
+  const fx=sum(1,20)+sum(2,20);say.push(fx>0?`외국인·기관을 합치면 1개월 ${e1(fx)} 순매수예요. 큰손이 모으는 쪽이에요.`:fx<0?`외국인·기관을 합치면 1개월 ${e1(fx)} 순매도예요. 큰손이 덜어 내는 쪽이에요.`:"");
+  if(tv&&tv>0){const r=Math.abs(sum(1,20)+sum(2,20))/tv;say.push(`이 크기는 하루 평균 거래대금(${Math.round(tv).toLocaleString()}억)의 ${r<1?(r*100).toFixed(0)+"%":r.toFixed(1)+"배"}라 ${r<0.3?"주가를 움직이기엔 작은 편":r<1?"눈여겨볼 만한 크기":"꽤 큰 크기"}예요.`)}
+  const kp=[];
+  if(fr1!=null)kp.push(`<div><span>외국인 보유율</span><b class="mono">${fr1.toFixed(2)}%</b><small>${fr0!=null?`3개월 전 ${fr0.toFixed(2)}% · <span class="${sgn(fr1-fr0)}">${(fr1-fr0>=0?"+":"")+(fr1-fr0).toFixed(2)}%p</span>`:"-"}</small></div>`);
+  if(tv)kp.push(`<div><span>하루 평균 거래대금</span><b class="mono">${Math.round(tv).toLocaleString()}억</b><small>최근 20일</small></div>`);
+  const np=it.nps;let npS="";
+  if(np){const last=(np.rep||[]).slice(-1)[0],d=last&&last[1]!=null&&last[2]!=null?last[2]-last[1]:null;
+    kp.push(`<div><span>국민연금 지분율</span><b class="mono">${np.now!=null?np.now.toFixed(2):np.pct!=null?np.pct.toFixed(2):"-"}%</b><small>${np.now!=null?`5% 보고 ${wday(np.now_d)}${d!=null?` · <span class="${sgn(d)}">${(d>=0?"+":"")+d.toFixed(2)}%p</span>`:""}`:`${(np.asof||"").slice(0,4)}년 말 기준${np.amt?` · ${Math.round(np.amt).toLocaleString()}억`:""}`}</small></div>`);
+    npS=np.now!=null?`국민연금은 ${wday(np.now_d)} 5% 보고에서 ${np.now.toFixed(2)}%를 가지고 있다고 했어요${d!=null?` (직전 ${last[1].toFixed(2)}% → ${d>0?"늘림":d<0?"줄임":"그대로"})`:""}.${np.pct!=null?` ${(np.asof||"").slice(0,4)}년 말엔 ${np.pct.toFixed(2)}%였어요.`:""}`
+      :np.pct!=null?`국민연금은 ${(np.asof||"").slice(0,4)}년 말 기준 ${np.pct.toFixed(2)}%(약 ${Math.round(np.amt||0).toLocaleString()}억)를 가지고 있어요. 5% 미만이라 그 뒤 변화는 공시되지 않아요.`:""}
+  else if(it.type==="kr")kp.push(`<div><span>국민연금 지분율</span><b class="mono">-</b><small>보유 목록에 없음</small></div>`);
+  if(npS)say.push(npS);
+  [[1,"외국인"],[2,"기관"],[3,"개인"]].forEach(([k,nm])=>{const [n,sg]=run(k);kp.push(`<div><span>${nm} 연속</span><b class="mono ${sg>0?"up":sg<0?"down":""}">${n?`${n}일 ${sg>0?"순매수":"순매도"}`:"-"}</b><small>${wday(F[F.length-1][0])}까지</small></div>`)});
+  return `<div class="wide"><h3>누가 사고 파나 <small class="sm">순매수 추정, 억원 · ${wday(F[F.length-1][0])} 기준</small></h3><div class="wflw">
+    <div><table class="dt wflt"><thead><tr><th>투자자</th><th class="r">하루</th><th class="r">1주</th><th class="r">1개월</th><th class="r hide-s">3개월</th><th class="r hide-s">6개월</th><th class="r hide-s">1년</th><th class="hide-s">최근 20일</th></tr></thead><tbody>
+    ${[["외국인",1],["기관",2],["개인",3]].map(([nm,k])=>`<tr><td><b>${nm}</b></td>${[1,5,20,60,120,250].map((n,j)=>{const v=F.length>=n||n<=60?sum(k,n):null;return `<td class="r mono ${sgn(v)}${j>2?" hide-s":""}">${v==null?"-":plus(Math.round(v*10)/10)}</td>`}).join("")}<td class="hide-s">${barsOf(F.map(x=>[x[0],x[1],x[2],x[3]]),k,20).replace('class="bars"','class="bars" style="height:24px"')}</td></tr>`).join("")}</tbody></table>
+    <p class="note">+ 빨강은 산 돈이 더 많은 것(순매수), − 파랑은 판 돈이 더 많은 것(순매도)이에요.${est?" 6개월·1년의 개인은 최근 60일만 실제 값이고, 그보다 앞은 −(외국인+기관)으로 추정했어요.":""}</p>
+    <p class="wsay">${say.filter(Boolean).map(x=>`<span class="sn">${x}</span>`).join("")}</p></div>
+    <div class="wflc"><div class="kpis">${kp.join("")}</div><small class="sm">규칙으로 만든 설명이에요. 순매수가 많아도 주가가 꼭 오르는 건 아니에요. 연기금(국민연금 포함)의 종목별 하루 매매는 한국거래소가 회원에게만 공개해서 매일 숫자 대신 국민연금 보유 지분(연말 공개 자료·5% 보고)을 보여 줘요. 연기금 하루 매매는 기관 숫자 안에 들어 있어요.</small></div></div></div>`}
 function wtExtra(it){const e=it.extra;if(!e)return"";const m=v=>v==null?"-":(v>0?"+":"")+(v/1e6).toLocaleString(undefined,{maximumFractionDigits:1})+"백만 개";
   return `<div class="kpis" style="margin-top:8px"><div><span>현물 ETF 5일 순유입</span><b class="mono ${sgn(e.etf5)}">${m(e.etf5)}</b><small>20일 ${m(e.etf20)}</small></div><div><span>거래소 지갑 1주 변화</span><b class="mono ${sgn(-(e.exb7||0))}">${m(e.exb7)}</b><small>줄면 오래 들고 가려는 쪽 · 30일 ${m(e.exb30)}</small></div><div><span>김치 프리미엄</span><b class="mono">${e.prem!=null?wpc(e.prem):"-"}</b><small>국내가 해외보다 비싼 정도</small></div><div><span>CMF(20일)</span><b class="mono ${sgn(e.cmf)}">${e.cmf!=null?e.cmf.toFixed(2):"-"}</b><small>+ 매수세 · − 매도세</small></div></div>`}
 function wtLinks(it){return `<div class="wlinks">${(it.links||[]).map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join("")}</div>`}
