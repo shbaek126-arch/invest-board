@@ -864,6 +864,7 @@ const tagCls=m=>NEWSCAT[m]?"k-"+NEWSCAT[m]:GENCLS[m]?"k-"+GENCLS[m]:"k-idx";
 const DEFAULT_WATCH=["coin:KRW-BTC","coin:KRW-ETH","coin:KRW-XRP","coin:KRW-SOL","coin:KRW-DOGE","coin:KRW-USDT","coin:KRW-XLM","cg:hyperliquid"];
 
 var dragK=null,removed=null;
+const TRK_MAX=12; // 한 사람이 감시할 수 있는 종목 수 (워커 TRACK_MAX 와 같게)
 let RELAY="",seg=store.get("seg","watch"),cat=store.get("cat","all"),pick=null,limit=100;
 let watch=store.get("watch2",DEFAULT_WATCH),lastSeen=store.get("seen","");
 const all=new Map();          // key -> item
@@ -2218,7 +2219,7 @@ function wtWrap(c,past){const it=wtFind(c);const h=it&&myHold(it,c);const inner=
   const mv=`<div class="wmvb"><button data-wmv="${esc(c.id)}" data-d="-1" ${ix<=0?"disabled":""} title="앞으로(위로) 옮기기">▲ 위로</button><button data-wmv="${esc(c.id)}" data-d="1" ${ix>=L.length-1?"disabled":""} title="뒤로(아래로) 옮기기">▼ 아래로</button></div>`;
   return `<div class="wcw">${inner}${mv}${wtDel===c.id?`<div class="wdelq"><span>${esc(c.name)}을(를) 감시에서 뺄까요? 삭제 종목으로 옮겨서 기록은 남아요.</span><button data-wdelok="${esc(c.id)}">삭제</button><button data-wdelno>취소</button></div>`:`<button class="wdel" data-wdel="${esc(c.id)}" title="감시에서 빼기">✕ 삭제</button>`}</div>`}
 function wtBar(L){const n=L.current.length;
-  return `<div class="wide wtbar"><b>${acct?`<span class="wme">👤 ${esc(acct.id)}</span> `:""}내 감시 종목 ${n}/10</b>${canEdit()?`<button class="wadd" data-wtadd ${n>=10?"disabled":""}>${wtAdd?"닫기":"＋ 종목 추가"}</button><small class="sm">내 목록은 나만 보고 바꿀 수 있어요</small>`:'<small class="sm">로그인하면 나만의 종목을 넣을 수 있어요</small>'}${wtMsg?`<small class="wmsg">${esc(wtMsg)}</small>`:""}</div>
+  return `<div class="wide wtbar"><b>${acct?`<span class="wme">👤 ${esc(acct.id)}</span> `:""}내 감시 종목 ${n}/${TRK_MAX}</b>${canEdit()?`<button class="wadd" data-wtadd ${n>=TRK_MAX?"disabled":""}>${wtAdd?"닫기":"＋ 종목 추가"}</button><small class="sm">내 목록은 나만 보고 바꿀 수 있어요</small>`:'<small class="sm">로그인하면 나만의 종목을 넣을 수 있어요</small>'}${wtMsg?`<small class="wmsg">${esc(wtMsg)}</small>`:""}</div>
   ${wtAdd&&canEdit()?`<div class="wide wsrch"><input id="wtq" placeholder="👆 종목 이름이나 코드 (예: 삼성전자, 005930, 테슬라, TSLA, 비트코인)" autocomplete="off"><div id="wtres"><p class="note">국내주식·미국주식·코인에서 찾아요. 눌러서 추가하세요.</p></div></div>`:""}`}
 function wtSearch(q){const box=$("wtres");if(!box)return;q=q.trim().toLowerCase();if(!q){box.innerHTML='<p class="note">국내주식·미국주식·코인에서 찾아요. 눌러서 추가하세요.</p>';return}
   const L=trkList(),have=new Set(L.current.map(c=>c.id));const out=[];
@@ -2242,12 +2243,12 @@ function trkMove(id,d){const L=trkList();const cur=L.current.slice(),i=cur.findI
   requestAnimationFrame(()=>document.querySelector(`[data-wmv="${CSS.escape(id)}"][data-d="${d}"]:not([disabled])`)?.focus());
   clearTimeout(trkMvT);trkMvT=setTimeout(async()=>{try{const r=await fetch("api/track",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({start:TRK.start,current:TRK.current,past:TRK.past})});const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.ok)throw new Error(j.error||"저장 실패 "+r.status);wtMsg="순서를 저장했어요."}catch(e){wtMsg="⚠ 순서 저장 실패: "+e.message}const m=document.querySelector(".wtbar .wmsg");if(m)m.textContent=wtMsg;else document.querySelector(".wtbar")?.insertAdjacentHTML("beforeend",`<small class="wmsg">${esc(wtMsg)}</small>`)},1200)}
-function trkAdd(k){const it=all.get(k);if(!it)return;const L=trkList();if(L.current.length>=10){wtMsg="10개까지 감시할 수 있어요. 먼저 하나를 빼 주세요.";renderTrack();return}
+function trkAdd(k){const it=all.get(k);if(!it)return;const L=trkList();if(L.current.length>=TRK_MAX){wtMsg=TRK_MAX+"개까지 감시할 수 있어요. 먼저 하나를 빼 주세요.";renderTrack();return}
   const c=cfgOf(it);const old=L.past.find(x=>x.id===c.id);const nc={...(old||{}),...c,since:todayK()};delete nc.until;
   wtAdd=false;trkSave({start:L.start,current:[...L.current,nc],past:L.past.filter(x=>x.id!==c.id)},`${it.name}을(를) 추가했어요.`)}
 function trkDel(id){const L=trkList();const c=L.current.find(x=>x.id===id);if(!c)return;wtDel=null;
   trkSave({start:L.start,current:L.current.filter(x=>x.id!==id),past:[{...c,until:todayK()},...L.past.filter(x=>x.id!==id)]},`${c.name}을(를) 삭제 종목으로 옮겼어요.`)}
-function trkRe(id){const L=trkList();const c=L.past.find(x=>x.id===id);if(!c)return;if(L.current.length>=10){wtMsg="10개까지 감시할 수 있어요. 먼저 하나를 빼 주세요.";renderTrack();return}
+function trkRe(id){const L=trkList();const c=L.past.find(x=>x.id===id);if(!c)return;if(L.current.length>=TRK_MAX){wtMsg=TRK_MAX+"개까지 감시할 수 있어요. 먼저 하나를 빼 주세요.";renderTrack();return}
   const nc={...c,since:todayK()};delete nc.until;trkSave({start:L.start,current:[...L.current,nc],past:L.past.filter(x=>x.id!==id)},`${c.name}을(를) 다시 감시해요.`)}
 /* ---------- 💼 가상투자 (2026-12-14): 내 감시 종목마다 수량·평단가를 넣고 지금 시세로 손익 보기 ---------- */
 const vpWon=v=>v==null||!isFinite(v)?"-":Math.round(v).toLocaleString("ko-KR")+"원";
@@ -2403,7 +2404,7 @@ function renderTrack(){const box=$("trk");$("cnt").textContent="";
     if(ph)h+=`<p class="wsay wide">지난 종목이에요. ${esc(ph.since)}부터 ${esc(ph.until||"")}까지 감시했고, 그동안 ${wpc(ph.from_since)}, 뺀 뒤 지금까지 ${wpc(ph.after)}예요.</p>`;
     h+=wtDetail(it)}
   h+=`<div class="wide"><h3>🗂 삭제 종목 <small class="sm">감시에서 뺀 종목 · 뺀 뒤 흐름도 계속 보여요${canEdit()?" · ↺ 다시 감시로 되돌릴 수 있어요":""}</small></h3>${LL.past.length?`<div class="wgrid">${LL.past.map(c=>wtWrap(c,true)).join("")}</div>`:'<p class="note">아직 없어요. ✕ 삭제를 누른 종목은 여기로 옮겨져요.</p>'}</div>
-    <p class="insnote wide">＋ 종목 추가로 나만의 종목을 최대 10개까지 감시해요. 다른 사람의 목록과는 따로예요. 추가하면 바로 자료를 모으기 시작해서 2~3분 뒤 채워지고, 그 뒤로는 1시간마다 새로 고쳐져요. 자료: 네이버 증권, 코인베이스, 구글·네이버 뉴스, DART, SEC EDGAR, 증권사 리포트(네이버), XRP Insights</p>`;
+    <p class="insnote wide">＋ 종목 추가로 나만의 종목을 최대 12개까지 감시해요. 다른 사람의 목록과는 따로예요. 추가하면 바로 자료를 모으기 시작해서 2~3분 뒤 채워지고, 그 뒤로는 1시간마다 새로 고쳐져요. 자료: 네이버 증권, 코인베이스, 구글·네이버 뉴스, DART, SEC EDGAR, 증권사 리포트(네이버), XRP Insights</p>`;
   box.innerHTML=h}
 function wtXrp(){if(!WT){loadWatch();return""}const it=WT.items.find(x=>x.id==="XRP");if(!it)return"";
   return `<div class="wide wxrp"><h3 style="font-size:17px">🔭 XRP 감시 <small class="sm">추세 · 신호 · 급등락 이유 · 호재/악재 (1시간마다)</small></h3></div>${wtDetail(it,true)}<div class="wide"><button class="lnk" data-c="track">🔭 종목 감시 탭에서 전체 보기</button></div><div class="wide" style="border-top:2px solid var(--rule2);padding-top:6px"></div>`}
