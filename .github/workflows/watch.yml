@@ -32,6 +32,7 @@ jobs:
       - name: 받고 저장
         env:
           WATCH_LIST: ${{ inputs.list }}
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}   # 있으면 중요한 공시 본문을 OpenDART 로 받아요(보이토스 종합 점검용)
           BRIEF_VOICE: ${{ vars.BRIEF_VOICE || 'ko-KR-SunHiNeural' }}
         run: |
           git config user.name "news-bot"
