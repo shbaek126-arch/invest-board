@@ -2269,7 +2269,7 @@ function wtCard(it,c){const t=it.trend||{};const b=it.bal&&it.bal.d7||[0,0,0];co
   const since=c&&c.since||(it.hold&&it.hold.since),memo=c?c.memo:it.memo;
   const isNew=!(c&&c.until)&&since&&since>((TRK&&TRK.start)||WT.start||"")&&(Date.now()-new Date(since))<30*864e5;
   return `<button class="wcardb${wtSel===it.id?" on":""}" data-wt="${esc(it.id)}" style="--tc:${TCOL[t.label]||"var(--rule2)"}"><span class="wn${it.name.length>=8?" lg":""}">${esc(it.name)}${it.type!=="coin"?mkb(it.id,it.name,null,true):""}${memo?`<small>${esc(memo)}</small>`:""}${isNew?'<em class="newb">새 종목</em>':""}</span>
-    <b class="mono">${wpx(it,it.last)}</b><span class="mono ${sgn(it.chg&&it.chg["1d"])}">${wpc(it.chg&&it.chg["1d"])} <small>1개월 ${wpc(it.chg&&it.chg["20d"])}</small></span><span class="spk wspk" title="최근 한 달 주가 흐름">${spkSvg((it.chart||[]).slice(-22).map(x=>x[1]))}</span>
+    <b class="mono">${wpx(it,it.last)}</b><span class="mono wchg" title="${it.date?wday(it.date)+" 기준 · ":""}당일 = 바로 전 거래일 종가 대비, 1개월 = 약 20거래일 전 대비"><small>당일</small> <span class="${sgn(it.chg&&it.chg["1d"])}">${wpc(it.chg&&it.chg["1d"])}</span> <small>· 1개월</small> <span class="${sgn(it.chg&&it.chg["20d"])}">${wpc(it.chg&&it.chg["20d"])}</span></span><span class="spk wspk" title="최근 한 달 주가 흐름">${spkSvg((it.chart||[]).slice(-22).map(x=>x[1]))}</span>
     ${wtBadge(t)}<small class="wsm"><span class="nw">신호 ${ns}개</span> · <span class="nw">7일 기사 <span class="up">호재 ${b[0]}</span> / <span class="down">악재 ${b[1]}</span></span></small></button>`}
 let wtTab=store.get("wttab","sig");
 const wCur=it=>`<br><span class="wcur">가격 기준: ${it.type==="coin"?"코인베이스 미국 달러(USD) 하루 종가 · 원화 시세는 왼쪽 시세판(업비트)에서":it.type==="us"?"미국 달러(USD) · 네이버 증권 종가":"원화(KRW) · 네이버 증권 종가"}</span>`;
