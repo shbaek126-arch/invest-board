@@ -262,6 +262,9 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 @media(max-width:760px){.tl{grid-template-columns:1fr}.tgrid{grid-template-columns:1fr 1fr}.tg ol{display:none}.thm .hide-s{display:none}}
 .wtbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.wtbar>b{font-size:14px}.wme{color:var(--teal)}
 .vpf{border-top:2px solid var(--rule2);padding-top:6px}#vpv .vpf{border-top:0;padding-top:0}
+.vptr{border-top:2px solid var(--rule2);margin-top:10px;padding-top:6px}.vptr h3{margin:4px 0 6px}.vptr .perbar{margin-bottom:6px}.vptc .lyax em.vpcl{color:var(--gold);font-weight:700;left:auto;right:0;transform:translateY(-50%)}
+.vpch{margin:12px 0 4px}.vpcon{display:grid;gap:3px;max-width:640px}.vpcb{display:grid;grid-template-columns:130px 1fr 110px;align-items:center;gap:8px;font-size:13px}.vpcb>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vpcb i{position:relative;height:12px;border-left:0;background:linear-gradient(var(--rule2),var(--rule2)) center/1px 100% no-repeat}.vpcb i b{position:absolute;top:1px;bottom:1px}.vpcb i b.up{background:var(--up)}.vpcb i b.down{background:var(--down)}.vpcb em{font-style:normal;text-align:right}
+@media(max-width:760px){.vpcb{grid-template-columns:84px 1fr 86px;font-size:12px}}
 .vpi{border-top:2px solid var(--rule2);margin-top:10px;padding-top:6px}.vpchips{flex-wrap:wrap;margin:4px 0 8px}.vpihd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}.vpihd>b{font-size:17px}
 .vpk{margin-bottom:8px}.vpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:10px 16px}.vpsec h4{margin:6px 0 4px;font-size:14px}
 .vpmap td{padding:4px 6px}.vpmap tr.vpnow td{font-weight:700;background:color-mix(in srgb,var(--teal) 12%,transparent)}.vpmap tr.vpmy td{color:var(--gold)}
@@ -2434,7 +2437,70 @@ function renderVinv(){const box=$("vpv");if(!box)return;$("cnt").textContent="";
   if(!canEdit()){box.innerHTML='<p class="empty">로그인하면 나만의 가상투자를 해 볼 수 있어요.</p>';return}
   const head=`<div class="tq wide"><h3 style="margin:0">💼 가상투자</h3><small class="sm">${acct?`👤 ${esc(acct.id)} · `:""}🔭 종목 감시에 넣은 내 종목으로 실제처럼 투자해 보기 · 시세는 실시간(국내·미국 네이버, 코인 업비트)</small></div>`;
   if(!L.current.length){box.innerHTML=head+`<p class="empty wide">${L.loading?"내 종목을 불러오는 중이에요.":"아직 감시하는 종목이 없어요. 먼저 🔭 종목 감시에서 종목을 넣어 주세요."} <button class="lnk" data-c="track">🔭 종목 감시 열기</button></p>`;return}
-  box.innerHTML=head+vpSection(L)+vpInfo(L)+`<p class="insnote wide">종목을 더하거나 빼려면 <button class="lnk" data-c="track">🔭 종목 감시</button>에서 바꿔요. 순서도 종목 감시의 ▲▼ 순서를 따라요.</p>`}
+  box.innerHTML=head+vpSection(L)+vpTrend(L)+vpInfo(L)+`<p class="insnote wide">종목을 더하거나 빼려면 <button class="lnk" data-c="track">🔭 종목 감시</button>에서 바꿔요. 순서도 종목 감시의 ▲▼ 순서를 따라요.</p>`}
+/* ---------- 📈 가상투자 자산 추세 (2026-12-15): 내 가상투자 평가금액이 기간 동안 늘었나 줄었나 ----------
+   감시 자료의 날마다 종가(chart)에 지금 넣어 둔 수량을 곱해 원화로 더해요. 미국주식은 지금 환율, 코인은 지금 업비트 원화값/달러값 비율로 바꿔요.
+   수량·평단은 이 화면 안에서만 계산하고 어디에도 보내지 않아요 */
+let vpTp=store.get("vptp","3m");const VPTR={};
+const VP_TPS=[["1m","1개월",31],["3m","3개월",92],["6m","6개월",183],["all","전체",0]];
+const vpWonS=v=>{const a=Math.abs(v);return (v<0?"−":"")+(a>=1e8?(a/1e8).toFixed(a>=1e10?0:2)+"억":a>=1e4?Math.round(a/1e4).toLocaleString("ko-KR")+"만":Math.round(a).toLocaleString("ko-KR"))+"원"};
+function vpSeries(L){const H=[],skip=[];
+  for(const c of L.current){const r=vpCalc(c);if(!r.buy)continue;const it=wtFind(c);const C=(it&&it.chart)||[];if(C.length<2){skip.push(c.name);continue}
+    let k=1;if(c.type==="us"){k=fxRate();if(!k){skip.push(c.name);continue}}
+    else if(c.type==="coin"){const {p}=vpPx(c);k=p&&it.last?p/it.last:fxRate();if(!k){skip.push(c.name);continue}}
+    H.push({c,q:r.q,k,cost:r.buy*(c.type==="us"?k:1),C})}
+  if(!H.length)return {skip};
+  const start=H.reduce((m,h)=>h.C[0][0]>m?h.C[0][0]:m,"");// 모든 종목 자료가 있는 날부터
+  const days=[...new Set(H.flatMap(h=>h.C.map(r=>r[0])))].filter(d=>d>=start).sort();
+  const P=H.map(h=>{const m=new Map(h.C.map(r=>[r[0],r[1]]));let last=null;const o=[];for(const d of days){if(m.has(d))last=m.get(d);o.push(last)}return o});
+  const v=days.map((_,i)=>H.reduce((s,h,j)=>s+(P[j][i]||0)*h.q*h.k,0));
+  const per=H.map((h,j)=>P[j].map(p=>(p||0)*h.q*h.k));
+  // 맨 끝은 지금 시세(화면 위 합계와 같은 값)로 맞춰요
+  const t=vpTotal(L),td=todayK();if(t.n===H.length&&!t.miss&&t.val>0){const now=H.map(h=>{const r=vpCalc(h.c);return r.val*(h.c.type==="us"?h.k:1)});
+    if(days[days.length-1]===td){v[v.length-1]=t.val;per.forEach((a,j)=>a[a.length-1]=now[j])}else{days.push(td);v.push(t.val);per.forEach((a,j)=>a.push(now[j]))}}
+  return {H,days,v,per,cost:H.reduce((s,h)=>s+h.cost,0),skip}}
+function vpTrend(L){if(!VPF||!VPF.ok)return"";const S=vpSeries(L);if(!S.H)return S.skip&&S.skip.length?`<div class="wide vptr"><h3>📈 내 자산 추세</h3><p class="note">${esc(S.skip.join(", "))}은(는) 아직 날마다 시세 자료가 없어 그래프를 그리지 못해요.</p></div>`:"";
+  const tp=VP_TPS.find(x=>x[0]===vpTp)||VP_TPS[1];let i0=0;if(tp[2]){const d=new Date(S.days[S.days.length-1]);d.setDate(d.getDate()-tp[2]);const cut=d.toISOString().slice(0,10);i0=Math.max(0,S.days.findIndex(x=>x>=cut))}
+  const D=S.days.slice(i0),v=S.v.slice(i0),cost=S.cost;if(v.length<2)return"";
+  const W=640,Hh=210,lo0=Math.min(...v,cost),hi0=Math.max(...v,cost),pad=(hi0-lo0)*.08||hi0*.02,lo=lo0-pad,hi=hi0+pad;
+  const X=i=>i/(v.length-1)*W,Y=x=>Hh-14-(x-lo)/((hi-lo)||1)*(Hh-28),pc=(a,b)=>(a/b*100).toFixed(2)+"%";
+  const line=v.map((x,i)=>(i?"L":"M")+X(i).toFixed(1)+","+Y(x).toFixed(1)).join(""),cy=Y(cost).toFixed(1);
+  const area=`${line}L${W},${cy}L0,${cy}Z`;
+  const rg=(hi-lo)||1,raw=rg/4,p10=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].map(k=>k*p10).find(s=>s>=raw);
+  const tk=[];for(let t=Math.ceil(lo/st)*st;t<=hi;t+=st)tk.push(t);
+  const grid=tk.map(t=>`<line x1="0" x2="${W}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}" stroke="var(--rule)" vector-effect="non-scaling-stroke"/>`).join("");
+  const yax=tk.filter(t=>Math.abs(Y(t)-Y(cost))>12).map(t=>`<em style="top:${pc(Y(t),Hh)}">${vpWonS(t)}</em>`).join("");
+  const mo=[];D.forEach((d,i)=>{if(i&&d.slice(0,7)!==D[i-1].slice(0,7))mo.push(i)});const every=Math.ceil(mo.length/8)||1;
+  const vgrid=mo.map(i=>`<line x1="${X(i).toFixed(1)}" x2="${X(i).toFixed(1)}" y1="0" y2="${Hh}" stroke="var(--rule)" stroke-dasharray="2 4" vector-effect="non-scaling-stroke"/>`).join("");
+  const mlab=mo.filter((_,n)=>n%every===0).filter(i=>X(i)>W*.03&&X(i)<W*.97).map((i,n)=>{const [yy,mm]=D[i].split("-");return `<span style="left:${pc(X(i),W)}">${+mm===1||!n?`${yy.slice(2)}년 ${+mm}월`:`${+mm}월`}</span>`}).join("");
+  const a=v[0],z=v[v.length-1],ch=z-a,chp=(z/a-1)*100,iH=v.indexOf(Math.max(...v)),iL=v.indexOf(Math.min(...v)),dd=(z/v[iH]-1)*100;
+  const ext=[[iH,"최고","t"],[iL,"최저","b"]].map(([i,n,k])=>`<em class="${k}${X(i)>W*.8?" r":X(i)<W*.2?" l":""}" style="left:${pc(X(i),W)};top:${pc(Y(v[i]),Hh)}">${n} ${vpWonS(v[i])}<small> ${wday(D[i])}</small></em>`).join("");
+  VPTR.d=D;VPTR.v=v;VPTR.cost=cost;
+  // 종목별로 기간 동안 늘리고 줄인 금액
+  const con=S.H.map((h,j)=>{const P=S.per[j].slice(i0);return {n:h.c.name,d:P[P.length-1]-P[0]}}).sort((x,y)=>x.d-y.d);const cm=Math.max(...con.map(x=>Math.abs(x.d)))||1;
+  const bars=con.map(x=>`<div class="vpcb"><span>${esc(x.n.replace(/\s*\(.*\)/,""))}</span><i><b class="${x.d>=0?"up":"down"}" style="width:${(Math.abs(x.d)/cm*50).toFixed(1)}%;${x.d>=0?"left:50%":"right:50%"}"></b></i><em class="mono ${sgn(x.d)}">${x.d>=0?"+":""}${vpWonS(x.d)}</em></div>`).join("");
+  const seg=VP_TPS.map(([k,n])=>`<button data-vptp="${k}" aria-pressed="${k===tp[0]}">${n}</button>`).join("");
+  return `<div class="wide vptr"><h3>📈 내 자산 추세 <small class="sm">가상투자 평가금액이 늘었나 줄었나</small></h3>
+    <div class="perbar"><div class="seg2">${seg}</div><small>${fd(D[0].replace(/-/g,""))} ~ ${fd(D[D.length-1].replace(/-/g,""))}</small></div>
+    <div class="kpis vpk"><div><span>기간 증감</span><b class="mono ${sgn(ch)}">${ch>=0?"+":""}${vpWonS(ch)}</b><small class="${sgn(ch)}">${vpPct(chp)} · ${ch>0?"증가":ch<0?"감소":"그대로"}</small></div>
+      <div><span>기간 시작 → 지금</span><b class="mono">${vpWonS(z)}</b><small>시작 ${vpWonS(a)}</small></div>
+      <div><span>매입금액 대비</span><b class="mono ${sgn(z-cost)}">${vpPct((z/cost-1)*100)}</b><small>매입 ${vpWonS(cost)}</small></div>
+      <div><span>기간 최고점 대비</span><b class="mono ${sgn(dd)}">${vpPct(dd)}</b><small>최고 ${vpWonS(v[iH])} (${wday(D[iH])})</small></div></div>
+    <div class="lchart wtc vptc"><div class="wplot"><svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" style="height:${Hh}px"><defs><clipPath id="vpcU"><rect x="0" y="0" width="${W}" height="${cy}"/></clipPath><clipPath id="vpcD"><rect x="0" y="${cy}" width="${W}" height="${Hh}"/></clipPath></defs>${grid}${vgrid}
+      <path d="${area}" fill="var(--up)" fill-opacity=".16" clip-path="url(#vpcU)"/><path d="${area}" fill="var(--down)" fill-opacity=".16" clip-path="url(#vpcD)"/>
+      <line x1="0" x2="${W}" y1="${cy}" y2="${cy}" stroke="var(--gold)" stroke-width="1.4" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"/>
+      <path d="${line}" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+      <div class="lyax wy">${yax}<em class="vpcl" style="top:${pc(+cy,Hh)}">매입 ${vpWonS(cost)}</em></div><div class="wext">${ext}</div><div class="wcur" hidden><i></i><div></div></div></div>
+    <div class="wmo">${mlab}</div>
+    <div class="lleg"><span><b style="background:var(--ink)"></b>평가금액</span><span><b style="background:none;border-top:2px dashed var(--gold);height:0"></b>매입금액</span><span><b style="background:var(--up);opacity:.5"></b>매입보다 위(이익)</span><span><b style="background:var(--down);opacity:.5"></b>매입보다 아래(손실)</span><small class="whint">차트 위에 마우스를 올리거나 손가락을 대면 그날 평가금액이 보여요.</small></div></div>
+    <h4 class="vpch">종목별 기간 증감 <small class="sm">어느 종목이 자산을 늘리고 줄였나</small></h4><div class="vpcon">${bars}</div>
+    <p class="note">지금 넣어 둔 수량을 기간 내내 들고 있었다고 보고 날마다 종가로 계산했어요(실제로 산 날짜는 반영하지 않아요). 미국주식은 지금 환율, 코인은 지금 업비트 원화값으로 바꿔 더했고, 맨 끝 값은 위 합계와 같은 실시간 시세예요. 주식이 쉬는 날은 전날 종가로 채워요.${S.skip.length?` ${esc(S.skip.join(", "))}은(는) 시세 자료가 없어 빠졌어요.`:""}</p></div>`}
+function vpTrHover(e){const el=e.target.closest&&e.target.closest(".vptc .wplot");if(!el||!VPTR.v)return;const r=el.getBoundingClientRect(),n=VPTR.v.length;
+  const i=Math.round(Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))*(n-1)),cur=el.querySelector(".wcur");cur.hidden=false;const x=i/(n-1)*100;cur.querySelector("i").style.left=x+"%";
+  const b=cur.querySelector("div"),val=VPTR.v[i];
+  b.innerHTML=`<b>${VPTR.d[i].replace(/-/g,".")}</b><span class="p">${vpWon(val)}</span><span>매입 대비 <b class="${sgn(val-VPTR.cost)}">${vpPct((val/VPTR.cost-1)*100)}</b></span><span>기간 시작 대비 ${vpPct((val/VPTR.v[0]-1)*100)}</span>`;
+  b.style.left=x>60?"auto":`calc(${x}% + 10px)`;b.style.right=x>60?`calc(${100-x}% + 10px)`:"auto"}
+document.addEventListener("pointermove",vpTrHover);document.addEventListener("pointerdown",vpTrHover);
 /* ---------- 📋 종목별 판단 자료 (2026-12-14): 사라·팔아라 대신 근거와 조건을 모아 보여 줘요 ----------
    자료: 감시 자료(watch.json 추세·신호·공시·수급·리포트), 국내 테마(themes.json·theme_perf.json), 네이버 투자정보(PER·PBR·목표주가, 누르는 순간 받음).
    내 평단·수량은 이 화면 안에서만 계산하고 어디에도 보내지 않아요. */
@@ -3519,6 +3585,7 @@ document.addEventListener("click",e=>{
   const wdo=e.target.closest("[data-wdelok]");if(wdo){trkDel(wdo.dataset.wdelok);return}
   if(e.target.closest("[data-wdelno]")){wtDel=null;renderTrack();return}
   const wre=e.target.closest("[data-wre]");if(wre){trkRe(wre.dataset.wre);return}
+  const vtp=e.target.closest("[data-vptp]");if(vtp){vpTp=vtp.dataset.vptp;store.set("vptp",vpTp);renderVinv();return}
   const vpi=e.target.closest("[data-vpi]");if(vpi){vpSel=vpi.dataset.vpi;store.set("vpsel",vpSel);renderVinv();document.querySelector(".vpi")?.scrollIntoView({behavior:"smooth",block:"start"});return}
   const wtg=e.target.closest("[data-wtgo]");if(wtg){wtSel=wtg.dataset.wtgo;store.set("wtsel",wtSel);cat="track";store.set("cat",cat);renderNews();return}
   const wmv=e.target.closest("[data-wmv]");if(wmv){trkMove(wmv.dataset.wmv,+wmv.dataset.d);return}
