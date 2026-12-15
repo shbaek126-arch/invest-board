@@ -234,14 +234,18 @@ def check_workflows(runs_by_wf):
 
 def check_analysis():
     k = NOW.astimezone(KST)
-    after_daily = k.hour * 60 + k.minute >= 18 * 60 + 40      # 매일 17:47 예약 작업 + 여유 50분
-    today = k.date().isoformat()
+    # 흐름 브리핑·비서 노트 예약 작업은 매일 한국 23:47(베트남 21:47)에 돌아요(2026-12-15 사용자 쉬는 시간대로 옮김).
+    # 가장 최근에 '끝났어야 할' 실행 = 오늘 23:47 + 여유 60분이 지났으면 오늘 것, 아니면 어제 것.
+    run = k.replace(hour=23, minute=47, second=0, microsecond=0)
+    if k < run + timedelta(minutes=60):
+        run -= timedelta(days=1)
+    run_day = run.date().isoformat()           # 그날(한국 날짜) 쓴 것이면 정상
 
     b = factbase.load("briefing_ai.json") or {}
     w = ts(b.get("written"))
-    if not w or (after_daily and w.astimezone(KST).date().isoformat() != today) or (hours_since(b.get("written")) or 99) > 26:
-        prob("ai:briefing", "bad", "분석", "보이토스 흐름 브리핑이 오늘 올라오지 않았어요",
-             f"마지막 작성 {kst(b.get('written'))} · 매일 17:47(한국 시간) 예약 작업이 쓰고 올려요",
+    if not w or w.astimezone(KST).date().isoformat() < run_day:
+        prob("ai:briefing", "bad", "분석", "보이토스 흐름 브리핑이 예정대로 올라오지 않았어요",
+             f"마지막 작성 {kst(b.get('written'))} · 매일 23:47(한국)·21:47(베트남) 예약 작업이 쓰고 올려요",
              "예약 작업이 돌았는지 확인해야 해요(Claude 예약 작업은 이 점검이 다시 돌릴 수 없어요)")
     tabs = b.get("tabs") or {}
     for t, v in tabs.items():
@@ -263,8 +267,8 @@ def check_analysis():
     a = factbase.load("advisor.json") or {}
     notes = a.get("notes") or []
     last = notes[0].get("date") if notes else None
-    if not last or (after_daily and last != today) or (k.date() - datetime.fromisoformat(last).date()).days > 1:
-        prob("ai:advisor", "bad", "분석", "보이토스 비서 노트가 오늘 올라오지 않았어요", f"마지막 노트 {last or '없음'}",
+    if not last or last < run_day:
+        prob("ai:advisor", "bad", "분석", "보이토스 비서 노트가 예정대로 올라오지 않았어요", f"마지막 노트 {last or '없음'}",
              "예약 작업이 돌았는지 확인해야 해요")
 
     ck = factbase.load("checks_ai.json") or {}

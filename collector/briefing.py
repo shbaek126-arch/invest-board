@@ -675,7 +675,9 @@ def from_file(tab):
             need = BASE_REQ
             if all(k in x for k in need):
                 # markets(인사이트 탭의 시장별 해석)와 근거·자료 점검 칸은 있으면 함께 쓴다
-                return {k: x[k] for k in need + FACT_REQ + ["markets", "fact_check"] if k in x}, A.get("by", "Claude")
+                r = {k: x[k] for k in need + FACT_REQ + ["markets", "fact_check"] if k in x}
+                r["_written"] = datetime.fromisoformat(A["written"]).astimezone(KST)  # 화면에 '언제 쓴 분석인지' 표시
+                return r, A.get("by", "Claude")
     except Exception as e:
         print("예약 작업 브리핑 읽기 실패", e)
     return None, None
@@ -873,7 +875,10 @@ def main():
             res["auto_gaps"] = [x for x in au["탭별"][tab]["점검"] if x != "모든 자료가 정상이에요."]
         except Exception as e:
             print("자료 점검 실패", e)
-        res.update({"date": TODAY, "time": NOW.strftime("%H:%M"), "ai": ai, "model": (by if fres else MODEL) if ai else None, "bundle_chars": size})
+        # 날짜·시각은 '분석을 쓴 때'(예약 작업 글이면 그 작성 시각)를 적어요.
+        # 카드만 다시 만든 시각을 적으면 하루 지난 분석이 오늘 것처럼 보여요(2026-12-15).
+        wt = res.pop("_written", None) or NOW
+        res.update({"date": wt.strftime("%Y-%m-%d"), "time": wt.strftime("%H:%M"), "built": NOW.strftime("%Y-%m-%d %H:%M"), "ai": ai, "model": (by if fres else MODEL) if ai else None, "bundle_chars": size})
         try:
             path = AUD / f"brief-{tab}.mp3"
             asyncio.run(tts(res["script"], path))
