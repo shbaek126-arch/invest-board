@@ -437,6 +437,49 @@ def dart(name, start):
     return out
 
 
+# 중요한 공시는 본문 요약도 받아 둬요 (2026-12-15). 보이토스 종합 점검(watch_ai.json)이 전환가액·금액 같은 숫자를 공시 원문에서 확인하려고 써요.
+# 화면에는 안 나가고 data/watch_cache.json 의 disc_body 에만 있어요. 한 번 받은 공시는 다시 받지 않아요.
+BODY_DAYS, BODY_PER_ITEM, BODY_MAX = 180, 3, [20]
+
+
+def disc_text(rcp):
+    from company import short_html  # noqa: PLC0415  (OpenDART 키가 있으면 공식 API, 없으면 DART 웹)
+    h = short_html(rcp)
+    h = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", h or "")
+    h = re.sub(r"(?i)</(td|th|te|tu)>", " | ", h)
+    h = re.sub(r"(?i)<(br|/p|/tr|/div|/title)[^>]*>", "\n", h)
+    t = html.unescape(re.sub(r"<[^>]+>", " ", h)).replace("\u00a0", " ")
+    L = []
+    for x in t.splitlines():
+        x = re.sub(r"\s*\|\s*(\|\s*)*", " | ", re.sub(r"[ \t]+", " ", x)).strip(" |")
+        if x:
+            L.append(x)
+    t = "\n".join(L)
+    return re.sub(r"\n{2,}", "\n", t).strip()[:3500]
+
+
+def disc_bodies(disc, old):
+    """key 공시(호재·악재 낱말이나 중요 낱말이 있는 것) 중 최근 BODY_DAYS 일 것의 본문 글."""
+    body = dict(old or {})
+    cut = (datetime.now(KST) - timedelta(days=BODY_DAYS)).strftime("%Y-%m-%d")
+    n = 0
+    for x in disc:
+        if BODY_MAX[0] <= 0 or n >= BODY_PER_ITEM:
+            break
+        m = re.search(r"rcpNo=(\d{14})", x.get("u", ""))
+        if not m or not x.get("key") or x.get("d", "") < cut or m.group(1) in body or re.search(r"보고서 \(|정정|첨부", x.get("t", "")):
+            continue
+        n += 1
+        BODY_MAX[0] -= 1
+        try:
+            body[m.group(1)] = disc_text(m.group(1))
+        except Exception as e:  # noqa: BLE001
+            print("  공시 본문 실패", x.get("t"), str(e)[:80], file=sys.stderr)
+        time.sleep(1)
+    keep = {re.search(r"rcpNo=(\d{14})", x.get("u", "")).group(1) for x in disc if re.search(r"rcpNo=(\d{14})", x.get("u", "")) and x.get("d", "") >= cut}
+    return {k: v for k, v in body.items() if k in keep}
+
+
 def sec(cik):
     j = get(f"https://data.sec.gov/submissions/CIK{cik:010d}.json", SEC).json()
     rec = j["filings"]["recent"]
@@ -798,7 +841,13 @@ def one(it, status, cache, bench_cache):
             extra = xrp_extra()
         except Exception as e:  # noqa: BLE001
             print("XRP 추가 지표 실패", e, file=sys.stderr)
-    cache[iid] = {"rows": rows, "news": news, "disc": disc, "flows": flows}
+    body = old.get("disc_body", {})
+    if it["type"] == "kr" and status == "current":
+        try:
+            body = disc_bodies(disc, body)
+        except Exception as e:  # noqa: BLE001
+            print("공시 본문 실패", iid, e, file=sys.stderr)
+    cache[iid] = {"rows": rows, "news": news, "disc": disc, "flows": flows, "disc_body": body}
     bkey, bench = bench_for(it, info, bench_cache)
     tr = trend(rows)
     moves = big_moves(rows, bench, news, disc, flows, it["type"], it["name"].split(" (")[0], it.get("q_ko", []) + it.get("q_en", []) + (["XRP", "리플", "Ripple"] if it["type"] == "coin" else []))
