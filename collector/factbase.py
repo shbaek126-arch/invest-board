@@ -112,7 +112,8 @@ SOURCES = {
     "분야기록": dict(file="sector_history.json", name="분야별 뉴스 비중 기록", origin="보드 뉴스 집계(하루 단위)", every=30, wf="collect.yml", asof=_days),
     "기관기사": dict(file="institutions.json", name="세계 금융기관 기사", origin="블랙록·아크 등 기관 뉴스", every=1, wf="collect.yml"),
     "리포트": dict(file="research.json", name="증권사 리포트 제목·건수", origin="네이버 증권 리서치", every=30, wf="briefing.yml", asof=_asof_research),
-    "테마": dict(file="themes.json", name="국내 테마 오늘 등락", origin="네이버 증권 테마", every=1, mkt=True, wf="collect.yml"),
+    "테마": dict(file="themes.json", name="국내 테마 오늘 등락", origin="네이버 증권 테마", every=1, mkt=True, wf="collect.yml",
+                off=3),  # 장이 닫힌 시간에는 themes.py 가 3시간마다만 받아요
     "테마수익률": dict(file="theme_perf.json", name="테마·지수 기간 수익률", origin="네이버 증권 일별 시세", every=30, mkt=True, wf="perf.yml",
                   asof=lambda d: f"{d.get('asof')} 종가"),
     "수급": dict(file="flows.json", name="투자자별 순매수·증시 자금", origin="네이버 증권(KRX 집계)·금융투자협회", every=30, mkt=True, wf="collect.yml", asof=_asof_flows),
@@ -187,6 +188,10 @@ def source_info(key):
         u = ts(max(d["days"]) + "T23:59:00+09:00")
     age = (NOW - u).total_seconds() / 3600 if u else None
     allow = s["every"] + (market_slack() if s.get("mkt") else 0)
+    if s.get("off"):
+        k = NOW.astimezone(KST)
+        if k.weekday() >= 5 or not (850 <= k.hour * 100 + k.minute <= 1600):
+            allow = max(allow, s["off"])
     probs = []
     if age is None:
         probs.append("갱신 시각을 알 수 없어요")
