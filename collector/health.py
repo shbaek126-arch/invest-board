@@ -234,9 +234,9 @@ def check_workflows(runs_by_wf):
 
 def check_analysis():
     k = NOW.astimezone(KST)
-    # 흐름 브리핑·비서 노트 예약 작업은 매일 한국 23:47(베트남 21:47)에 돌아요(2026-12-15 사용자 쉬는 시간대로 옮김).
-    # 가장 최근에 '끝났어야 할' 실행 = 오늘 23:47 + 여유 60분이 지났으면 오늘 것, 아니면 어제 것.
-    run = k.replace(hour=23, minute=47, second=0, microsecond=0)
+    # 흐름 브리핑·비서 노트 예약 작업은 그날 장 마감 분석이라 매일 한국 20:17(베트남 18:17)에 돌아요(2026-12-15 사용자 요청).
+    # 가장 최근에 '끝났어야 할' 실행 = 오늘 20:17 + 여유 60분이 지났으면 오늘 것, 아니면 어제 것.
+    run = k.replace(hour=20, minute=17, second=0, microsecond=0)
     if k < run + timedelta(minutes=60):
         run -= timedelta(days=1)
     run_day = run.date().isoformat()           # 그날(한국 날짜) 쓴 것이면 정상
@@ -245,7 +245,7 @@ def check_analysis():
     w = ts(b.get("written"))
     if not w or w.astimezone(KST).date().isoformat() < run_day:
         prob("ai:briefing", "bad", "분석", "보이토스 흐름 브리핑이 예정대로 올라오지 않았어요",
-             f"마지막 작성 {kst(b.get('written'))} · 매일 23:47(한국)·21:47(베트남) 예약 작업이 쓰고 올려요",
+             f"마지막 작성 {kst(b.get('written'))} · 매일 20:17(한국)·18:17(베트남) 예약 작업이 쓰고 올려요",
              "예약 작업이 돌았는지 확인해야 해요(Claude 예약 작업은 이 점검이 다시 돌릴 수 없어요)")
     tabs = b.get("tabs") or {}
     for t, v in tabs.items():
