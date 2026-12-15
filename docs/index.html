@@ -984,6 +984,8 @@ const kstDate=d=>{const p=kstParts(d);return `${p.year}년 ${+p.month}월 ${+p.d
 const ymdhm=x=>{if(!x)return"";const d=x instanceof Date?x:new Date(x);return isNaN(d)?String(x):kstDate(d)+" "+kstTime(d)};
 const hhmm=ymdhm;
 const ymdOnly=x=>{if(!x)return"";const d=new Date(/^\d{4}-\d{2}-\d{2}$/.test(x)?x+"T12:00:00+09:00":x);return isNaN(d)?String(x):kstDate(d)};
+/* AI 분석이 쓰인 지 하루 가까이 됐으면 언제 새로 쓰는지 알려 줘요(숫자 그래프·표는 따로 30분~1시간마다 바뀌어요) */
+const brOld=b=>{if(!b||!b.ai||!b.date)return"";const h=(Date.now()-new Date(`${b.date}T${b.time||"00:00"}:00+09:00`))/36e5;return h>20?` · <span style="color:var(--warn,#d9a441)">${h>30?"분석이 늦어지고 있어요 · ":""}새 분석은 매일 밤 11:47(한국)·9:47(베트남)에 써요</span>`:""};
 const dtW=(date,time)=>date?(time?ymdhm(`${date}T${time}:00+09:00`):ymdOnly(date)):"";
 function hl(s,q){s=esc(s);return q?s.replace(new RegExp(reEsc(esc(q)),"gi"),m=>`<mark>${m}</mark>`):s}
 function topicRow(){if(ANA.includes(cat))return"";
@@ -1482,7 +1484,7 @@ function renderBrief(){const box=$("brief");if(box.hidden)return;
   const li=(a,cls)=>a&&a.length?`<ul class="brl ${cls||""}">${a.map(x=>typeof x==="string"?`<li>${esc(x)}</li>`:`<li><b>${esc(x.name)}</b>${mkb(x.code,x.name)} ${esc(x.why)}${brBasis(x)}</li>`).join("")}</ul>`:'<p class="note">없음</p>';
   const hist=BRH?Object.keys(BRH.days).sort().reverse().filter(d=>BRH.days[d][cat]&&d!==b.date).slice(0,7):[];
   box.innerHTML=`<div class="brhd"><button class="brtog" data-brtog>${open?"▾":"▸"} 🧭 ${cat==="crypto"?"보이토스 인사이트 · 가상자산":"흐름 브리핑"}</button><span class="brmood ${MOOD[b.mood]||""}">${esc(b.mood||"")}</span>
-    <small>${esc(dtW(b.date,b.time))} · ${b.ai?"AI 분석":"수치 요약"}</small></div>
+    <small>${esc(dtW(b.date,b.time))} 작성 · ${b.ai?"AI 분석":"수치 요약"}${brOld(b)}</small></div>
     <h3 class="brti">${esc(b.title||"")}</h3>
     ${open?`<p class="brsum">${sents(cat==="insight"&&!(b.markets)?brSplit(b.summary).all:b.summary)}</p>
     ${ps.length?`<div class="brper"><b class="pick">👆 기간 선택</b>${ps.map(x=>`<button data-brper="${esc(x)}" aria-pressed="${x===sel}">${esc(x)}</button>`).join("")}</div><p class="brpt">${sents(pt?pt.text:"")}</p>`:""}
@@ -1924,7 +1926,7 @@ function renderXrp(){
     etZ?`현물 ETF는 XRP ${xN(etZ[1])}개를 보유하고 있고, ${P} 동안 ${etUsd>=0?"순유입":"순유출"} ${xN(Math.abs(etUsd||0))}달러${Math.abs(etStreak)>=2?`, 최근 ${Math.abs(etStreak)}일 연속 ${etStreak>0?"유입":"유출"}`:""}.`:"",
     `기사로는 도입·제휴 ${ev["도입·제휴"]||0}건, 인가·규제 ${ev["인가·규제"]||0}건, ETF·상품 ${ev["ETF·상품"]||0}건이 나왔어요.`,
     (()=>{const c=cnt(cur,"c");const k=Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,3);return k.length?`나라별로는 ${k.map(x=>x+" "+c[x]+"건").join(", ")} 순으로 많았어요.`:""})()].filter(Boolean);
-  box.innerHTML=`<div class="tq"><h3 style="margin:0">💠 XRP 추적</h3><small style="color:var(--mute)">${ymdhm(xrp.updated)} 갱신 · 3시간마다</small></div>
+  box.innerHTML=`<div class="tq"><h3 style="margin:0">💠 XRP 추적</h3><small style="color:var(--mute)">${ymdhm(xrp.updated)} 갱신 · 30분마다</small></div>
     ${wtXrp()}${perBar("xrp",PERS_X,`${from.slice(2)} ~ 오늘`)}${sigHtml}${kp}${etfHtml}
     <div><h3>거래소 보유량 흐름 <small class="sm">온체인 · 이름이 공개된 거래소 지갑 중 큰 지갑 기준, 기간 처음 대비 늘고 준 양</small></h3>
       <p>선이 내려가면 거래소에서 XRP가 빠져나가는 중(장기 보유·매집 쪽), 올라가면 거래소로 들어오는 중(매도 대기 쪽)이에요.</p>${exChart}
