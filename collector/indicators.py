@@ -394,6 +394,16 @@ def upbit_daily(market="KRW-BTC", count=200):
     return sorted((r["candle_date_time_kst"][:10], float(r["trade_price"])) for r in rows)
 
 
+def upbit_now(markets):
+    """업비트 원화 현재가 {마켓: 가격} (카드 아래 한 줄로 보여 줘요)"""
+    try:
+        rows = get("https://api.upbit.com/v1/ticker?markets=" + ",".join(markets)).json()
+        return {r["market"]: float(r["trade_price"]) for r in rows}
+    except Exception as ex:  # noqa: BLE001
+        log("  업비트 현재가 실패", ex)
+        return {}
+
+
 def kimchi(fx_series):
     up, cb = dict(upbit_daily()), dict(coinbase_daily(days=220))
     fx = sorted(fx_series)
@@ -459,6 +469,7 @@ def funding():
 # chg: diff(값 차이) | pct(% 변화) / th: '의미 있는 움직임'으로 보는 크기(basis 기간 기준)
 # good: 지표가 오를 때 그 시장에 +1 좋음, -1 부담, 0 방향만으로 판단 안 함
 # zones: [(이 값 미만이면, 이름, 판단)] 판단 None 이면 방향으로 판단 / ma: 200일 평균선과의 거리로 구간 판단
+COIN_MA_ZONES = [(-30, "평균선 크게 아래(과매도)", -1), (0, "평균선 아래", -1), (50, "평균선 위", 1), (1e9, "평균선보다 크게 위(과열)", 0)]
 SPECS = [
     dict(id="usdkrw", mkt="kr", name="원/달러 환율", unit="won", chg="pct", th=1.5, basis="m", good=-1,
          src="네이버 증권(현재) · FRED DEXKOUS(과거)", freq="매일",
@@ -541,6 +552,15 @@ SPECS = [
     dict(id="usdjpy", mkt="us", name="달러/엔 (엔 캐리)", unit="yen", chg="pct", th=2.5, basis="m", good=1,
          src="네이버 증권 원/달러·원/엔 (계산)", freq="매일", zones=[]),
 
+    # 2026-12-15 사용자 요청: 가상자산 맨 앞에 비트코인·이더리움·XRP·솔라나 가격 (종합 점수에는 안 셈 — 비트코인 추세와 겹쳐서)
+    dict(id="px_btc", mkt="coin", name="비트코인 (BTC)", unit="usd", chg="pct", th=10, basis="m", good=1, ma=True, nosum=True, upbit="KRW-BTC",
+         src="코인베이스 일봉 · 업비트 현재가", freq="매일", zones=COIN_MA_ZONES),
+    dict(id="px_eth", mkt="coin", name="이더리움 (ETH)", unit="usd", chg="pct", th=12, basis="m", good=1, ma=True, nosum=True, upbit="KRW-ETH",
+         src="코인베이스 일봉 · 업비트 현재가", freq="매일", zones=COIN_MA_ZONES),
+    dict(id="px_xrp", mkt="coin", name="XRP (리플)", unit="usd", chg="pct", th=15, basis="m", good=1, ma=True, nosum=True, upbit="KRW-XRP",
+         src="코인베이스 일봉 · 업비트 현재가", freq="매일", zones=COIN_MA_ZONES),
+    dict(id="px_sol", mkt="coin", name="솔라나 (SOL)", unit="usd", chg="pct", th=15, basis="m", good=1, ma=True, nosum=True, upbit="KRW-SOL",
+         src="코인베이스 일봉 · 업비트 현재가", freq="매일", zones=COIN_MA_ZONES),
     dict(id="btc", mkt="coin", name="비트코인 추세 (200일 평균선)", unit="usd", chg="pct", th=10, basis="m", good=1, ma=True,
          src="코인베이스 일봉", freq="매일",
          zones=[(-30, "평균선 크게 아래(과매도)", -1), (0, "평균선 아래", -1), (50, "평균선 위", 1), (1e9, "평균선보다 크게 위(과열)", 0)]),
@@ -618,9 +638,13 @@ def fetch_all(hist):
     # 아래는 FRED 에만 있어요 (안 되면 쌓아 둔 값으로 보여 줘요)
     run("claims", claims_4w)
     run("hy", lambda: fred("BAMLH0A0HYM2"))
-    btc = []
+    btc, eth = [], []
     run("btc", lambda: btc.extend(coinbase_daily()) or btc)
-    run("ethbtc", lambda: ratio(coinbase_daily("ETH-USD"), btc))
+    run("px_btc", lambda: btc)
+    run("px_eth", lambda: eth.extend(coinbase_daily("ETH-USD")) or eth)
+    run("px_xrp", lambda: coinbase_daily("XRP-USD"))
+    run("px_sol", lambda: coinbase_daily("SOL-USD"))
+    run("ethbtc", lambda: ratio(eth, btc))
     fx_all = merge(hist.get("usdkrw"), got.get("usdkrw"))
     run("kimp", lambda: kimchi(fx_all))
     run("fng", fear_greed)
@@ -846,12 +870,19 @@ def main():
         hist = {}
     got, err = fetch_all(hist)
     cards = []
+    krw = upbit_now([sp["upbit"] for sp in SPECS if sp.get("upbit")])
     for sp in SPECS:
         ser = merge(hist.get(sp["id"]), got.get(sp["id"]))
         if ser:
             hist[sp["id"]] = [[d, v] for d, v in ser]
             try:
-                cards.append(build(sp, ser))
+                c = build(sp, ser)
+                if krw.get(sp.get("upbit")):
+                    v = krw[sp["upbit"]]
+                    c["extra"].insert(0, f"업비트 원화 {v:,.0f}원" if v >= 100 else f"업비트 원화 {v:,.2f}원")
+                if sp.get("nosum"):
+                    c["nosum"] = True
+                cards.append(c)
             except Exception as ex:  # noqa: BLE001
                 log("계산 실패", sp["id"], ex)
                 err[sp["id"]] = f"계산 실패: {ex}"[:120]
@@ -861,7 +892,7 @@ def main():
     HIST.parent.mkdir(exist_ok=True)
     HIST.write_text(json.dumps(hist, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     out = {"updated": datetime.now(timezone.utc).isoformat(), "markets": [m for m, _ in MKTS], "mkt_label": dict(MKTS),
-           "summary": summary([c for c in cards if not c.get("missing")]), "routine": ROUTINE, "cards": cards, "errors": err}
+           "summary": summary([c for c in cards if not c.get("missing") and not c.get("nosum")]), "routine": ROUTINE, "cards": cards, "errors": err}
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     log(f"투자지표 {sum(1 for c in cards if not c.get('missing'))}/{len(cards)}개 저장, 실패 {len(err)}")
 
