@@ -252,11 +252,11 @@ def part3(now, idx, thermo):
     hm = now.hour * 60 + now.minute
     wd = now.weekday()
     if wd < 5 and hm < 9 * 60:
-        L.append("서울 장은 오전 9시에 열려요.")
+        L.append("서울 장은 9시에 열려요.")
     elif wd < 5 and hm < 15 * 60 + 30:
-        L.append("서울 장은 오후 3시 30분에 마감해요.")
+        L.append("서울 장은 15시 30분에 마감해요.")
     if wd >= 5:
-        L.append(f"다음 장은 월요일 오전 9시 서울에서 먼저 열려요.")
+        L.append(f"다음 장은 월요일 9시 서울에서 먼저 열려요.")
     elif us == "닫혀 있어요":
         L.append(f"뉴욕 장은 한국 시간 {hhmm(us_open)}에 열려요.")
     elif us == "열려 있어요":
