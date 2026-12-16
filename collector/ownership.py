@@ -557,6 +557,9 @@ def od_periodic(cc, rep):
         elif row[5] is not None:
             out["major"].append(row)
     for r in od("hyslrChgSttus.json", corp_code=cc, bsns_year=y, reprt_code=rc):
+        if not ymd(r.get("change_on")) and (r.get("mxmm_shrholdr_nm") or "-").strip() in ("-", ""):
+            out["nochg"] = 1  # '-' 한 줄 = 이 기간엔 바뀐 적 없음
+            continue
         out["changes"].append([ymd(r.get("change_on")) or r.get("change_on"), r.get("mxmm_shrholdr_nm"), num(r.get("posesn_stock_co")), num(r.get("qota_rt")), (r.get("change_cause") or "")[:60]])
     for r in od("mrhlSttus.json", corp_code=cc, bsns_year=y, reprt_code=rc):
         if "소액" in (r.get("se") or ""):
@@ -955,6 +958,7 @@ def build_kr(code, name, c, flows, nps, px_now=None):
         elif o["major"]:
             o["major_pct"] = round(sum(m[3] for m in o["major"]), 2)
         o["changes"] = latest.get("changes") or (five_rep or {}).get("changes") or []
+        o["nochg"] = 1 if not o["changes"] and (latest.get("nochg") or (five_rep or {}).get("nochg")) else None
     if five_rep:
         o["five"] = five_rep.get("five") or []
         o["esop"] = five_rep.get("esop")
