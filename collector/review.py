@@ -477,22 +477,28 @@ def ai_dump(path):
         it = items.get(cid)
         new_sig = [e for s in (it or {}).get("signals", []) for e in s["ev"] if e["d"] > (card.get("t") or "")[:10]]
         carded.append({"id": cid, "card": card, "data": it, "new_disclosures": new_sig})
-    fresh = [x for x in d.get("items", []) if x["id"] not in cards][:30]
+    past = ai.get("past") or {}
+    # 사용자가 보드에서 '＋ 지켜볼 회사 추가'를 누른 회사 (review_req.py, 2026-12-16)
+    requested = [{**r, "data": items.get(r["id"])} for r in ai.get("requests") or [] if r.get("id") not in cards]
+    fresh = [x for x in d.get("items", []) if x["id"] not in cards and x["id"] not in past][:30]
     themes_old = (ai.get("themes_t") or "") < (datetime.now(timezone.utc) - timedelta(days=90)).isoformat()
     out = {
         "how": ("docs/review_ai.json 을 고친다. (1) cards 의 각 회사: data(이번 주 숫자·공시)와 new_disclosures 를 보고 now(지금 상황 1~2문장), "
                 "buy_if·quit_if 의 각 조건 met(true/false/null)와 note, status(관찰/검토/투자 가능/보류)를 고치고, 달라진 점이 있으면 log 맨 앞에 "
                 "{d: 오늘 날짜, note: 한 문장} 을 넣는다(최대 12개 유지). 상태는 조건이 실제로 확인될 때만 바꾼다. by='scheduled', t=지금. "
-                "(2) candidates(이번 주 새싹 후보) 중 분야 지도와 맞고 근거가 뚜렷한 회사를 많아야 3곳 골라 새 카드(status '관찰')를 만든다. 카드는 모두 25곳을 넘기지 않는다. "
+                "(1-1) requested 는 사용자가 보드에서 직접 '지켜보자'고 고른 회사다. 하나도 빠짐없이 새 카드(status '관찰', log 맨 앞 '보드에서 요청해 관찰 카드 시작')를 만들고 "
+                "requests 목록에서 그 회사를 지운다. data 가 없으면(새싹 후보 자료가 없는 회사) 공개 자료로 확인한 숫자만 쓰고 나머지는 '확인 필요'로 둔다. theme 은 맞는 분야가 없으면 가장 가까운 분야 id 를 쓴다. "
+                "past(사용자가 뺀 카드)는 고치지 않고, 그 회사로 새 카드를 다시 만들지 않는다. "
+                "(2) candidates(이번 주 새싹 후보) 중 분야 지도와 맞고 근거가 뚜렷한 회사를 많아야 3곳 골라 새 카드(status '관찰')를 만든다. 카드는 모두 25곳을 넘기지 않는다(사용자 요청 카드는 이 한도와 상관없이 만든다). "
                 "(3) themes_due 가 true 면 themes(유망 분야 지도)를 다시 살펴 고치고 themes_t 를 지금으로 바꾼다. updated 도 고친다. "
                 "숫자는 data 에 있는 것만 쓰고, 모르는 것은 '확인 필요'라고 쓴다. "
                 "매출·영업이익·주가가 크게 바뀌었으면 now 에 '무엇이 얼마나'와 '왜'(공시·실적 발표에 적힌 사실: 어떤 제품·고객·원가·일회성 요인)를 함께 쓰고, 이유를 확인 못 하면 '이유는 확인 필요'라고 밝힌다. 매수·매도 지시는 하지 않는다."),
         "schema": {"card": CARD_SCHEMA, "theme": THEME_SCHEMA},
         "themes_due": themes_old, "themes": ai.get("themes") or [],
-        "cards": carded, "candidates": fresh,
+        "cards": carded, "requested": requested, "candidates": fresh,
     }
     Path(path).write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"관찰 카드 {len(carded)}곳, 새싹 후보 {len(fresh)}곳 -> {path}")
+    print(f"관찰 카드 {len(carded)}곳, 보드 요청 {len(requested)}곳, 새싹 후보 {len(fresh)}곳 -> {path}")
 
 
 COND = {"type": "object", "required": ["t", "met", "note"], "properties": {
@@ -534,7 +540,7 @@ def main():
     common.set_budget(15)
     cache = load(CACHE, {})
     ai = load(AI, {"cards": {}})
-    watch = set((ai.get("cards") or {}).keys())
+    watch = set((ai.get("cards") or {}).keys()) | {r["id"] for r in ai.get("requests") or [] if r.get("id")}
     disc = load(DISC, {})
     near_ids = {c["id"] for c in disc.get("near", []) if any(re.search(r"상장|적자|ROE|ROIC|이익률|잉여현금|현금흐름|주주 환원|배당|자사주", f) for f in c.get("fails", []))}
     old = load(OUT, {})
