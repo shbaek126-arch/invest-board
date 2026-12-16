@@ -1,0 +1,42 @@
+name: 관찰 카드 추가·빼기
+
+# 보드 🌱 투자검토 → 👀 관찰 카드에서 '＋ 지켜볼 회사 추가'·'✕ 빼기'를 누르면 워커가 이 작업을 불러요 (2026-12-16).
+# docs/review_ai.json(main)만 고쳐요. 새 카드 내용은 일요일 아침 보이토스가 채워요.
+on:
+  workflow_dispatch:
+    inputs:
+      req:
+        description: '요청 JSON (예: {"act":"add","id":"kr:062040","name":"산일전기"})'
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: review-req
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: 고치고 저장
+        env:
+          REVIEW_REQ: ${{ inputs.req }}
+        run: |
+          git config user.name "news-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python collector/review_req.py
+            git diff --quiet docs/review_ai.json && { echo "바뀐 것 없음"; exit 0; }
+            git add docs/review_ai.json && git commit -q -m "관찰 카드 추가·빼기 (보드에서)"
+            git push -q origin HEAD:main && exit 0
+            echo "저장 다시 시도 $i"; sleep $((i * 5))
+          done
+          exit 1
