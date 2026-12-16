@@ -149,6 +149,24 @@ async function saveTrack(request, env, me) {
   return json({ ok: true, dispatched: r.ok, status: r.status, skipped });
 }
 
+// 🌱 투자검토 관찰 카드 추가·빼기 (2026-12-16): 관찰 카드는 모두가 같이 보는 것이라 관리자만 바꿔요.
+// review_req.yml 을 불러 docs/review_ai.json 을 고쳐요(1~2분). 새 카드 내용은 일요일 아침 보이토스가 채워요.
+async function reviewReq(request, env, me) {
+  if (!me.admin) return json({ error: "관찰 카드는 관리자만 바꿀 수 있어요" }, 403);
+  const b = await request.json().catch(() => null);
+  const act = b && b.act, id = String((b && b.id) || "");
+  if (!["add", "del"].includes(act) || !/^(kr:[0-9A-Z]{6}|us:[A-Z0-9.\-]{1,12})$/.test(id)) return json({ error: "잘못된 요청" }, 400);
+  const name = String((b && b.name) || "").replace(/[<>"'\\]/g, "").trim().slice(0, 40);
+  if (!env.GH_TOKEN) return json({ error: "GH_TOKEN 이 없어요" }, 500);
+  const r = await fetch("https://api.github.com/repos/shbaek126-arch/invest-board/actions/workflows/review_req.yml/dispatches", {
+    method: "POST",
+    headers: { "Authorization": "Bearer " + env.GH_TOKEN, "Accept": "application/vnd.github+json", "User-Agent": "invest-relay" },
+    body: JSON.stringify({ ref: "main", inputs: { req: JSON.stringify({ act, id, name }) } }),
+  });
+  if (!r.ok) return json({ error: "요청을 못 보냈어요 (" + r.status + ")" }, 502);
+  return json({ ok: true });
+}
+
 // 💼 가상투자: 사용자마다 종목별 수량(q)·평단가(a)를 KV "vpf:<아이디>" 에만 저장 (저장소·수집에는 절대 보내지 않음)
 function cleanVpf(b) {
   const pos = {};
@@ -641,6 +659,7 @@ async function handleAuth(request, env, here) {
     if (m === "GET") return json(await getTrack(env, me));
     if (m === "POST") return saveTrack(request, env, me);
   }
+  if (p === "/api/review" && m === "POST") return reviewReq(request, env, me);
   if (p === "/api/vpf") { // 내 가상투자 (수량·평단가) — 본인만
     if (m === "GET") return json((await env.USERS.get("vpf:" + me.id, "json")) || { ok: false, pos: {} });
     if (m === "PUT") {
