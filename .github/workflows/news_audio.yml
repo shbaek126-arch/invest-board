@@ -45,4 +45,4 @@ jobs:
           git add -A && git commit -q -m "뉴스 음성 브리핑"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" audio
       - name: 문장 목록과 보이토스 종합 분석은 data 브랜치에 올리기
-        run: python collector/datasync.py push "뉴스 음성 브리핑 업데이트" docs/news_brief.json docs/hangyeol.json docs/now_brief.json docs/tts_token.json docs/evidence.json
+        run: python collector/datasync.py push "뉴스 음성 브리핑 업데이트" docs/news_brief.json docs/hangyeol.json docs/now_brief.json docs/tts_token.json docs/evidence.json docs/evidence_view.json

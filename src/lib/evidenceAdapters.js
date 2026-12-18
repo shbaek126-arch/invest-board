@@ -159,13 +159,42 @@ function bigrams(s = "") {
 }
 const outlet = (name = "") => String(name).trim().split(/\s+/)[0];
 
-export function crossCorroborate(items, { threshold = 0.45, windowHours = 48, minSources = 2 } = {}) {
+// 반대 방향 낱말 짝: 같은 이야기로 묶였어도 한쪽은 A, 다른 쪽은 B 면 서로 다른 말 → 승격 보류.
+// 한 제목에 양쪽 낱말이 다 있으면(예: '하락 출발 후 상승 전환') 방향을 모른다고 보고 따지지 않아요. collector/evidence.py 와 같아요.
+export const CONFLICT_PAIRS = [
+  ["확대", "축소"], ["증가", "감소"], ["상향", "하향"], ["인상", "인하"], ["흑자", "적자"],
+  ["호조", "부진"], ["통과", "부결"], ["순매수", "순매도"],
+  ["승인|허가", "반려|불허|거절"],
+  ["수주|체결", "해지|취소|철회|파기"],
+  ["상승|급등|강세", "하락|급락|약세"],
+];
+const CONFLICT_RX = CONFLICT_PAIRS.map(([a, b]) => [new RegExp(a), new RegExp(b)]);
+const FUTURE_SLACK_MS = 3600e3; // 수집 시각보다 1시간 넘게 뒤인 발행 시각은 믿지 않아요
+const COPY_MIN = 30; // 요약 글이 30자 넘게 똑같으면 옮겨 실은 글(독립 확인 아님)
+export function directions(title = "") {
+  return CONFLICT_RX.map(([a, b]) => {
+    const ha = a.test(title), hb = b.test(title);
+    return ha && !hb ? "A" : hb && !ha ? "B" : "";
+  });
+}
+const conflicts = (da, db) => da.some((x, k) => x && db[k] && x !== db[k]);
+
+// 가드레일:
+//  - 반대 방향 낱말이 부딪히면 올리지 않음 (meta.corroboration_hold reason=conflict)
+//  - 발행 시각이 수집 시각보다 뒤(역전)면 올리지도, 근거로 세지도 않음 (reason=time)
+//  - 발행 시각이 없는 글은 시차를 못 재니 근거로 세지 않음
+//  - 요약이 똑같은 글(옮겨 실음)은 독립 출처로 세지 않음
+export function crossCorroborate(items, { threshold = 0.45, windowHours = 48, minSources = 2, now = null } = {}) {
   const isTg = (e) => e.source_tier === SOURCE_TIER.TIER_3_TELEGRAM;
   const needs = (e) =>
     (isTg(e) && e.verification_status === VERIFICATION_STATUS.RUMOR) ||
     e.verification_status === VERIFICATION_STATUS.SINGLE_SOURCE;
+  const toMs = (s) => (s ? Date.parse(s) : NaN);
   const grams = items.map((e) => bigrams(e.title));
-  const ms = items.map((e) => (e.published_at ? Date.parse(e.published_at) : NaN));
+  const ms = items.map((e) => toMs(e.published_at));
+  const obs = items.map((e) => toMs(now != null ? now : e.observed_at));
+  const future = ms.map((m, k) => !Number.isNaN(m) && !Number.isNaN(obs[k]) && m - obs[k] > FUTURE_SLACK_MS);
+  const dirs = items.map((e) => directions(e.title));
   // 두 글자 묶음 → 글 번호 목록 (겹치는 글만 빨리 찾기)
   const index = new Map();
   grams.forEach((g, j) => {
@@ -176,26 +205,32 @@ export function crossCorroborate(items, { threshold = 0.45, windowHours = 48, mi
   });
   return items.map((e, i) => {
     if (!needs(e) || !grams[i].size) return e;
+    if (future[i]) return { ...e, meta: { ...e.meta, corroboration_hold: { reason: "time" } } };
     const shared = new Map();
     for (const b of grams[i]) for (const j of index.get(b)) if (j !== i) shared.set(j, (shared.get(j) || 0) + 1);
     const outlets = new Set([outlet(e.source_name)]);
     const refs = [];
+    const clash = [];
     let nonTg = 0;
     for (const [j, n] of shared) {
       const o = items[j];
       if (n / (grams[i].size + grams[j].size - n) < threshold) continue;
+      if (Number.isNaN(ms[i]) || Number.isNaN(ms[j]) || future[j] || Math.abs(ms[i] - ms[j]) > windowHours * 3600e3) continue;
+      if (conflicts(dirs[i], dirs[j])) { clash.push(o.id); continue; }
       if (outlets.has(outlet(o.source_name))) continue;
       if (o.url_or_ref && o.url_or_ref === (e.meta && e.meta.linked_url)) continue; // 원문 자체는 독립 확인이 아님
-      if (!Number.isNaN(ms[i]) && !Number.isNaN(ms[j]) && Math.abs(ms[i] - ms[j]) > windowHours * 3600e3) continue;
+      if ([...e.summary].length >= COPY_MIN && o.summary === e.summary) continue; // 같은 글을 옮겨 실은 것
       outlets.add(outlet(o.source_name));
       refs.push(o.id);
       if (!isTg(o)) nonTg += 1;
     }
+    if (clash.length) return { ...e, meta: { ...e.meta, corroboration_hold: { reason: "conflict", with: clash.slice(0, 5) } } };
     if (outlets.size < minSources || nonTg === 0) return e;
     return {
       ...e,
       verification_status: VERIFICATION_STATUS.CORROBORATED,
       is_main_fact_eligible: true,
+      usage: "main",
       meta: { ...e.meta, corroborated_by: refs.slice(0, 5) },
     };
   });
@@ -223,7 +258,7 @@ export function buildEvidence({ news, watch, ownership, trade } = {}, { observed
   // 같은 id 는 하나만
   const seen = new Set();
   const uniq = out.filter((e) => (seen.has(e.id) ? false : (seen.add(e.id), true)));
-  return crossCorroborate(uniq);
+  return crossCorroborate(uniq, { now: observedAt });
 }
 
 // 메인 사실 / 단독 보도 / 단서 나누기 (텔레그램 단독은 단서 칸에 격리)
