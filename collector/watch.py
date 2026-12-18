@@ -241,13 +241,25 @@ def prices(it):
     return coinbase_day(f"{it['id']}-USD")
 
 
+def _quote(j):
+    """네이버 공식 시세(화면 시세 표와 같은 값): 정규장 종가·전일 대비 등락률·날짜.
+    일봉 차트는 넥스트레이드(NXT) 시간외 값이 섞이고 배당락 기준가를 반영하지 않아 등락률이 화면과 달라진다 (2026-12-18)."""
+    try:
+        px = float(str(j.get("closePrice")).replace(",", ""))
+        r = float(str(j.get("fluctuationsRatio")).replace(",", ""))
+        d = str(j.get("localTradedAt") or "")[:10]
+        return {"px": px, "r": r, "d": d} if px and d else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def basic(it):
     if it["type"] == "kr":
         j = get(f"https://m.stock.naver.com/api/stock/{it['id']}/basic").json()
-        return {"mk": (j.get("stockExchangeType") or {}).get("code"), "name": j.get("stockName")}
+        return {"mk": (j.get("stockExchangeType") or {}).get("code"), "name": j.get("stockName"), "q": _quote(j)}
     if it["type"] == "us":
         j = get(f"https://api.stock.naver.com/stock/{it['id']}/basic").json()
-        return {"mk": (j.get("stockExchangeType") or {}).get("code"), "name": j.get("stockName")}
+        return {"mk": (j.get("stockExchangeType") or {}).get("code"), "name": j.get("stockName"), "q": _quote(j)}
     return {"mk": "COIN"}
 
 
@@ -855,7 +867,15 @@ def one(it, status, cache, bench_cache):
     sig = signals(rows, tr, reps, disc, flows, moves, extra, it["type"])
     c = [r[1] for r in rows]
 
+    q = info.get("q") if it["type"] in ("kr", "us") else None
+    if q and rows and rows[-1][0] == q["d"]:
+        # 오늘 종가는 정규장 공식 값으로 (차트 마지막 값은 시간외 거래가 섞임)
+        c[-1] = int(q["px"]) if q["px"] == int(q["px"]) else q["px"]
+        rows[-1][1] = c[-1]
+
     def chg(n):
+        if n == 1 and q and rows and rows[-1][0] == q["d"]:
+            return round(q["r"], 2)  # 화면 시세 표와 같은 공식 등락률(배당락 기준가 반영)
         return pct(c[-1], c[-1 - n]) if len(c) > n else None
     rep = []
     if it["type"] == "kr":
