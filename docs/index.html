@@ -1872,8 +1872,10 @@ function stockBriefLines(key,given,live){const [type,id]=sbNorm(key).split(":");
   const name=(rd&&rd.mk==="us"&&rd.name_kr)||(dc&&dc.mk==="us"&&dc.name_kr)||(S&&S[0])||(it&&it.name.replace(/\s*\(.*\)/,""))||(rc&&rc.name)||(q&&q.name)||given||id;
   L.push(`${name} 종목 브리핑이에요.`);
   // 1) 시세
-  const d1=S?S[2]:it&&it.chg?it.chg["1d"]:q?q.ratio:null;
-  const px=S?S[1]:it?it.last:q?q.price:null;
+  /* 오늘 값은 화면 시세 표(네이버 실시간)와 같은 값을 먼저 써요 (2026-12-18: 감시 자료·테마 표는 시각이 달라 숫자가 어긋났어요) */
+  const qn=v=>{v=v==null?"":String(v).replace(/[,%+원$\s]/g,"");return v===""||isNaN(+v)?null:+v};const lq=(type==="kr"||type==="us")&&q?{px:qn(q.price),r:qn(q.ratio)}:null;
+  const d1=lq&&lq.r!=null?lq.r:S?S[2]:it&&it.chg?it.chg["1d"]:q?q.ratio:null;
+  const px=lq&&lq.px!=null?lq.px:S?S[1]:it?it.last:q?q.price:null;
   if(px!=null||d1!=null){let s=type==="kr"&&px!=null?`지금 ${sbWon(px)}이고, `:type==="coin"&&px!=null?`지금 ${px<10?(+px).toFixed(4):Math.round(px).toLocaleString()} 달러이고, `:"";
     s+=d1==null?"오늘 등락은 아직 몰라요.":`오늘은 ${sbPct(d1)}`;L.push(s.endsWith(".")?s:s+".")}
   const per3=P=>P.length?P.map(([n,v],i)=>`${n} ${sbV(v,i<P.length-1?"고":"요")}`).join(", ")+".":null;
