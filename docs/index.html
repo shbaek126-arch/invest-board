@@ -808,6 +808,7 @@ details.sigbox>summary::before{color:var(--tap)}details.sigbox>summary>small.sm:
 #newsgrid a[href]:not(.lnk){font-size:max(12px,1em)}
 #newsgrid :is(li,p,small,td:not(.h))>a[href]:not(.lnk){color:var(--tap);text-decoration:underline;text-decoration-color:var(--tapline);text-underline-offset:3px}
 td.h a:hover{text-decoration-color:var(--tap)}
+td.h>a[href]::after{content:"↗";display:inline-block;margin-left:5px;font-size:12px;font-weight:700;color:var(--tap);text-decoration:none;vertical-align:2px}
 :is(tr.sr,tr.wsr,tr.orow,tr.xr)>td:first-child::before{content:"▸";float:left;color:var(--tap);font-weight:700;margin-right:5px;line-height:inherit}
 :is(tr.orow.on,tr.sr.on,tr.wsr.on,tr.xr.on)>td:first-child::before{content:"▾"}
 .tkr.wt .n{text-decoration:underline dotted var(--tapline);text-underline-offset:3px}
