@@ -55,6 +55,12 @@ export function isMainEligible(status) {
   return status === VERIFICATION_STATUS.VERIFIED || status === VERIFICATION_STATUS.CORROBORATED;
 }
 
+// 쓰임: main(메인 사실) · support(보조 참고: 단독 보도·확인 전) · lead(격리 단서)
+export function usageOf(status) {
+  if (isMainEligible(status)) return "main";
+  return status === VERIFICATION_STATUS.RUMOR ? "lead" : "support";
+}
+
 export function normalizeEvidenceItem(raw = {}) {
   const sourceType = (raw.sourceType || raw.source_type || "press").toLowerCase();
 
@@ -98,6 +104,7 @@ export function normalizeEvidenceItem(raw = {}) {
     url_or_ref: raw.url || raw.url_or_ref || "",
     // 메인 사실 = 확정(VERIFIED) + 교차 확인(CORROBORATED). 단독 보도·단서는 메인 집계에서 빠져요.
     is_main_fact_eligible: isMainEligible(verification_status),
+    usage: usageOf(verification_status),
     meta: sanitizeMeta(raw.meta),
   };
 }
