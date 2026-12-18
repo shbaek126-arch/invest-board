@@ -1,0 +1,16 @@
+{
+ "updated": null,
+ "note": "🔬 종목 딥리서치·교차검증 (2026-12-18). 사람·보이토스·다른 모델(Gemini 등)이 종목별로 채우는 파일이에요. main 에 커밋해요. 형식 점검: python collector/evidence.py --check-research",
+ "schema": {
+  "t": "정리한 시각 (ISO, 한국 시간)",
+  "by": "누가 정리했나 (예: Claude 예약 작업, Gemini 교차검증, 사람)",
+  "core_moat": "핵심 경쟁력 {text, src:[출처 id], points:[{t, src}]}",
+  "value_chain": "가치사슬 [{stage:원료·부품·제품·고객 등, who, note, src}]",
+  "capex_timeline": "설비투자 일정 [{when, what, amount, status:계획·진행·완료, src}]",
+  "revenue_eta": "매출이 나오는 시점 [{what, when, size, confidence:높음·보통·낮음, src}]",
+  "kill_switches": "가설이 깨지는 신호 [{if, why, check:확인 방법, src}]",
+  "sources": "출처 [{id, title, url, date, tier:TIER_1_FILING_TRADE·TIER_2_PRESS·TIER_3_TELEGRAM, status:VERIFIED·CORROBORATED·SINGLE_SOURCE·RUMOR, note}]",
+  "model_disagreements": "모델 간 의견 차이 [{topic, claude, gemini, other, resolved, src}]"
+ },
+ "items": {}
+}

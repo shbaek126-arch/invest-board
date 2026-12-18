@@ -117,7 +117,8 @@ def ind_cards(mkts=None, ids=None):
 def index_today():
     """docs/market/idx.json: 지수·환율 등 지금 값과 하루 등락(10분마다)."""
     R = (load("market/idx.json", {}) or {}).get("rows") or []
-    return [f"{r[0]} {r[3]:,} ({r[4]:+}%, {str(r[6])[:16].replace('T', ' ')})" for r in R if r[3] is not None][:24]
+    # 하루 등락 칸이 비는 종목(원자재 등)이 있어도 멈추지 않게 (2026-12-18)
+    return [f"{r[0]} {r[3]:,} ({'등락 없음' if r[4] is None else f'{r[4]:+}%'}, {str(r[6])[:16].replace('T', ' ')})" for r in R if r[3] is not None][:24]
 
 
 def watch_item(iid):
@@ -707,7 +708,10 @@ EXTRA = """[탭별로 더 쓸 것]
   watch 는 돈의 흐름(ETF·스테이블코인·펀딩비 등)이 받쳐 주는 코인·분야, early 는 기사·관심만 앞선 곳, risks 에는 법안·해킹·선물 쏠림 같은 위험을 써.
   기사 갈래 숫자는 제목 낱말로 센 것이라 '기사 수'로만 말하고, 기록이 짧은 3개월·6개월·1년 periods 는 쓰지 마.
 - trade 탭(수출입 동향, trade.json)도 기본 schema.json 형식으로 써서 tabs.trade 에 넣어. 월 자료라 periods 의 '오늘'은 최근 발표 달 이야기로 쓰고,
-  watch 에는 수출 숫자가 받쳐 주는 업종, early 에는 수출이 막 늘기 시작해 아직 확인이 더 필요한 품목을 써."""
+  watch 에는 수출 숫자가 받쳐 주는 업종, early 에는 수출이 막 늘기 시작해 아직 확인이 더 필요한 품목을 써.
+- 근거 확인 단계(evidence.json, 탭 파일의 '근거 확인 단계'): 공시·무역통계(VERIFIED)와 여러 매체가 함께 다룬 이야기(CORROBORATED)만 메인 사실로 써.
+  언론 한 곳만 보도한 것(SINGLE_SOURCE)은 '한 곳 보도'라고 밝히고 쓰고, 텔레그램 단독 단서(RUMOR, '격리 단서 요약')는 summary·watch 의 근거로 쓰지 말고
+  필요하면 early 나 gaps 에 '확인 안 된 단서'로만 적어."""
 
 
 def dump(folder):
@@ -718,6 +722,13 @@ def dump(folder):
     import factbase
     au = factbase.audit()
     (f / "audit.json").write_text(json.dumps(au, ensure_ascii=False, indent=1), encoding="utf-8")
+    # 근거 확인 단계 (2026-12-18): 메인 사실 / 단독 보도 건수 / 텔레그램 단독 단서(RUMOR) 격리 요약
+    try:
+        import evidence
+        ev = evidence.summarize(evidence.build(*(evidence.load(n) for n in ("news.json", "watch.json", "ownership.json", "trade.json"))))
+    except Exception as e:
+        ev = {"오류": f"근거 요약을 못 만들었어요: {e}"}
+    (f / "evidence.json").write_text(json.dumps(ev, ensure_ascii=False, indent=1), encoding="utf-8")
     for tab, fn in BUNDLES.items():
         p = (old.get("tabs") or {}).get(tab) or {}
         prev = {k: p.get(k) for k in ("date", "title", "summary", "watch", "early", "risks")} if p.get("ai") else None
@@ -730,7 +741,8 @@ def dump(folder):
         cross = [c for c in au["교차 확인"] if c["판정"] != "맞음"]
         (f / f"{tab}.json").write_text(json.dumps({"탭": TABS[tab], "초점": FOCUS[tab], **more, "지난 브리핑": prev,
                                                    "출처 목록": src, "자료 상태": au["탭별"][tab]["점검"], "교차 확인(안 맞거나 정의가 다른 숫자)": cross,
-                                                   "칸별 출처": factbase.SECTION_SOURCES.get(tab, {}), "자료": fn()},
+                                                   "칸별 출처": factbase.SECTION_SOURCES.get(tab, {}),
+                                                   "근거 확인 단계": ev, "자료": fn()},
                                                   ensure_ascii=False, indent=1), encoding="utf-8")
     (f / "schema.json").write_text(json.dumps(SCHEMA, ensure_ascii=False, indent=1), encoding="utf-8")
     (f / "schema_insight.json").write_text(json.dumps(SCHEMA_INSIGHT, ensure_ascii=False, indent=1), encoding="utf-8")
