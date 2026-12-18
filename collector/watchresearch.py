@@ -5,8 +5,8 @@ docs/watch_research.json(main 전용) 의 items[종목 id] 에
 를 채우는 도구예요. 화면: 🔭 종목 감시 → 종목 상세 → 🔬 딥리서치 탭.
 
 흐름
-  1) 예약 작업(보이토스, 하루 2종목):
-       python collector/watchresearch.py --dump /tmp/wrs.json [--n 2] [--only 196170,PLUG.O]
+  1) 예약 작업(보이토스, 하루 1종목, 매일 베트남 03:53):
+       python collector/watchresearch.py --dump /tmp/wrs.json [--n 1] [--only 196170,PLUG.O]
      덤프의 system·schema 대로 종목마다 JSON 을 써서 docs/watch_research.json 의 items[id] 에 넣어요.
      출처마다 근거 등급(tier)·확인 단계(status)를 붙여요. 덤프의 evidence 가 미리 나눠 둔 근거를 그대로 쓰면 돼요.
   2) 점검: python collector/watchresearch.py --check   (칸·출처 연결·단서만 근거인 주장·숫자 없는 출처)
@@ -357,7 +357,7 @@ def merge_gemini(sid, path):
 def main():
     a = sys.argv[1:]
     if "--dump" in a:
-        n = int(a[a.index("--n") + 1]) if "--n" in a else 2
+        n = int(a[a.index("--n") + 1]) if "--n" in a else 1
         only = set(a[a.index("--only") + 1].split(",")) if "--only" in a else None
         dump(a[a.index("--dump") + 1], n, only)
     elif "--check" in a:
