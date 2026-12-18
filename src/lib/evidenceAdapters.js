@@ -10,7 +10,7 @@ const DART_VIEW = "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=";
 
 // 제목 낱말로 claim_type 추정 (AI 없음, 앞에서부터 먼저 맞는 것)
 const CLAIM_RULES = [
-  ["rumor", /(찌라시|루머|설\b|카더라|미확인|소문)/],
+  ["rumor", /(찌라시|루머|카더라|미확인|소문|(인수|매각|합병|퇴진|사임|부도|상장|철수|교체|파산)설)/],
   ["filing", /(공시|보고서|신고서|8-K|10-Q|10-K|13F|Form\s?4)/i],
   ["contract", /(수주|공급계약|계약 체결|단일판매|MOU|협약|기술이전|라이선스)/i],
   ["capex", /(증설|신공장|설비투자|공장 건설|CAPEX|투자 결정|라인 구축)/i],
@@ -54,7 +54,7 @@ export function fromNewsItem(item, { watchNames = [], observedAt } = {}) {
 
 // ── 2) 종목 감시 공시 (docs/watch.json items[].disc[]) ─────────────
 // { d, t, who, u, lv, key }  — 국내(type kr)=DART, 미국(type us)=SEC
-// 주의: 원래 칸 이름 "key"는 비밀값 걸러 내기 규칙(key)에 걸려 지워지므로 이름을 바꿔 담아요.
+// 원래 칸 이름 "key"(중요 공시 표시)는 뜻이 보이게 is_major_filing 으로 담아요.
 export function fromWatchDisclosure(stock, disc, { observedAt } = {}) {
   const isUs = stock.type === "us";
   return normalizeEvidenceItem({
@@ -117,7 +117,11 @@ export function fromTradeMonth(m, { observedAt } = {}) {
     observedAt,
     claimType: "trade",
     title: `${y}년 ${Number(mo)}월 수출입 동향`,
-    summary: `수출 ${m.exp}억 달러(${pct(m.exp_yoy)}), 수입 ${m.imp}억 달러(${pct(m.imp_yoy)}), 무역수지 ${m.bal}억 달러`,
+    summary: [
+      `수출 ${m.exp}억 달러(${pct(m.exp_yoy)})`,
+      m.imp != null && `수입 ${m.imp}억 달러(${pct(m.imp_yoy)})`,
+      m.bal != null && `무역수지 ${m.bal}억 달러`,
+    ].filter(Boolean).join(", "),
     url: m.url || "",
     meta: { ym: m.ym, exp: m.exp, exp_yoy: m.exp_yoy, imp: m.imp, imp_yoy: m.imp_yoy, bal: m.bal },
   });
@@ -224,10 +228,10 @@ export function buildEvidence({ news, watch, ownership, trade } = {}, { observed
 
 // 메인 사실 / 단독 보도 / 단서 나누기 (텔레그램 단독은 단서 칸에 격리)
 export function splitMainAndLeads(evidence) {
-  const single = (e) => e.verification_status === VERIFICATION_STATUS.SINGLE_SOURCE;
+  const is = (st) => (e) => e.verification_status === st;
   return {
-    main: evidence.filter((e) => e.is_main_fact_eligible && !single(e)), // 확정 + 교차 확인
-    single: evidence.filter(single),                                     // 언론 단독 보도 (출처 한 곳이라고 표시해서 쓰기)
-    leads: evidence.filter((e) => !e.is_main_fact_eligible),             // 텔레그램 단독 단서
+    main: evidence.filter((e) => e.is_main_fact_eligible),               // 확정 + 교차 확인
+    single: evidence.filter(is(VERIFICATION_STATUS.SINGLE_SOURCE)),     // 언론 단독 보도 (출처 한 곳이라고 표시해서 쓰기)
+    leads: evidence.filter(is(VERIFICATION_STATUS.RUMOR)),              // 텔레그램 단독 단서
   };
 }
