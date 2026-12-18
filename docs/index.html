@@ -1610,7 +1610,7 @@ const seqP={};async function playSeq(list){/* 분야 mp3를 차례로: 첫 파�
 /* ---------- 이 기기 음성 (무료 브라우저 음성) ---------- */
 /* TTSNORM-BEGIN 음성 발음 정규화 (2026-12-18). collector/ttsnorm.py speak() 와 같은 규칙·같은 순서, 낱말은 tts_lexicon.json.
    화면 글은 그대로 두고 음성으로 바꾸기 직전에만 써요. 고치면 python3 tests/test_ttsnorm.py 로 두 쪽을 함께 확인. */
-const TTS_RULES_VER="2";
+const TTS_RULES_VER="3";
 let TTSLEX={},TTS_NORM_VER=TTS_RULES_VER+":0",ttsLexP=null;
 const TTS_FALLBACK={XRP:"엑스알피",BTC:"비트코인",ETH:"이더리움",ETF:"이티에프",AI:"에이아이",SEC:"미국 증권거래위원회",DART:"다트",KOSPI:"코스피",KOSDAQ:"코스닥",YoY:"전년 대비",QoQ:"전 분기 대비",MoM:"전월 대비"};
 function ttsLexSet(j){TTSLEX=j||{};TTS_NORM_VER=TTS_RULES_VER+":"+(TTSLEX.version||"0");
@@ -1632,16 +1632,21 @@ function ttsSplitName(w){const J=TTSLEX._josa,S=TTSLEX._suf;let core=w,jo="";
   return [rest,...out].join(" ")+jo}
 const tN=x=>{if(!x.includes("."))return x;let [a,b]=x.split(/\.(.*)/s);b=b.replace(/0+$/,"");return a+(b?"."+b:"")};
 const ttsCm=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,",");
-function ttsUnits(n){n=Math.floor(n+0.5);
-  if(n>=1e12){let jo=Math.floor(n/1e12),e=Math.floor((n%1e12)/1e8+0.5);if(e>=1e4){jo++;e=0}return ttsCm(jo)+"조"+(e?" "+ttsCm(e)+"억":"")}
-  if(n>=1e8){let e=Math.floor(n/1e8),m=Math.floor((n%1e8)/1e4+0.5);if(m>=1e4){e++;m=0}return ttsCm(e)+"억"+(m?" "+ttsCm(m)+"만":"")}
-  if(n>=1e4){const m=Math.floor(n/1e4),r=n%1e4;return ttsCm(m)+"만"+(r?" "+ttsCm(r):"")}return ttsCm(n)}
+function ttsUnits(n){n=Math.floor(n+0.5);const out=[];for(const [u,nm] of [[1e12,"조"],[1e8,"억"],[1e4,"만"]])if(n>=u){out.push(ttsCm(Math.floor(n/u))+nm);n=n%u}
+  if(n)out.push(n%1000===0?(n/1000)+"천":ttsCm(n));return out.join(" ")||"0"}
+const TTS_DB={0:1,1:"ㄹ",2:0,3:1,4:0,5:0,6:1,7:"ㄹ",8:"ㄹ",9:0};
+function ttsRo(w){w=w.replace(/\s+$/,"");if(!w)return "로";const c=w.slice(-1);let b=0;if(/\d/.test(c))b=TTS_DB[c];else if(c>="가"&&c<="힣"){const o=(c.charCodeAt(0)-0xAC00)%28;b=o===8?"ㄹ":o!==0?1:0}return b===1?"으로":"로"}
+function ttsArrow(sent){const parts=sent.split(/\s*→\s*/);if(parts.length<2)return sent;const first=parts[0].replace(/[ ,]+$/,""),last=parts[parts.length-1];
+  const m=last.match(/^((?:[^,.?!]|[,.](?=\d))*)([\s\S]*)$/);const head=m[1].replace(/\s+$/,""),tail=m[2];if(!first||!head)return sent.replace(/\s*→\s*/g,"에서 ");
+  const mids=parts.slice(1,-1).map(x=>x.replace(/^[ ,]+|[ ,]+$/g,""));return first+"에서, "+mids.map(x=>x+", ").join("")+head+(TTS_ARROW_END.test(head)?ttsRo(head):"")+tail}
+const TTS_ARROW_END=/(\d|명|원|달러|퍼센트|퍼센트포인트|개|건|배|톤|곳|주|억|만|조|천|월|년|분기)$/;
 const ttsF=x=>parseFloat(x.replace(/,/g,"")),ttsSg=s=>s==="-"?"마이너스 ":s==="+"?"플러스 ":"",ttsDG="영일이삼사오육칠팔구";
 const ttsBat=c=>{const o=c.charCodeAt(0)-0xAC00;return o>=0&&o<11172&&o%28!==0};
+const TTS_JOSA_AFTER="으로|에서|보다|까지|부터|은|는|이|가|을|를|의|와|과|도|로|에";
 const KO_JOSA="(은|는|이|가|을|를|의|와|과|도|로|에)(?![가-힣])";
 function normalizeKoreanTTS(t=""){const L=TTSLEX;t=String(t??"");
   // 1. 지우기
-  t=t.replace(/\*\*|__|`/g,"").replace(/https?:\/\/\S+|www\.\S+/g," ").replace(/rcpNo\s*[=:]?\s*\d*/gi," ").replace(/(?<!\d)\d{14}(?!\d)/g," ");
+  t=t.replace(/\*\*|__|`/g,"").replace(/\(\s*주\s*\)|㈜/g,"").replace(/https?:\/\/\S+|www\.\S+/g," ").replace(/rcpNo\s*[=:]?\s*\d*/gi," ").replace(/(?<!\d)\d{14}(?!\d)/g," ");
   if(L._tag)t=t.replace(L._tag," ");
   t=t.replace(/[\[(]\s*s\d{1,2}(?:\s*[,/·]\s*s\d{1,2})*\s*[\])]/g," ").replace(/(?<![A-Za-z0-9])s\d{1,2}(?![A-Za-z0-9])/g," ")
    .replace(/\(\s*(?:KRX|KOSPI|KOSDAQ|코스피|코스닥|A)?\s*:?\s*\d{6}\s*\)/g,"").replace(/(?<![A-Za-z0-9])A\d{6}(?!\d)/g,"").replace(/(?<![0-9])\d{6}(?![0-9])(?=\s*[·,)]|\s*$)/g,"");
@@ -1657,6 +1662,10 @@ function normalizeKoreanTTS(t=""){const L=TTSLEX;t=String(t??"");
   t=t.replace(/\$\s?(\d[\d.,]*)\s?(B|bn|billion|M|mn|million|K)(?![A-Za-z])/g,(_,n,u)=>ttsUnits(ttsF(n)*({b:1e9,m:1e6,k:1e3})[u[0].toLowerCase()])+" 달러")
    .replace(/(?<![\d.,])(\d{1,3}(?:,\d{3}){2,}|\d{9,})(?![\d.,])\s?원/g,(m,n)=>ttsF(n)>=1e8?ttsUnits(ttsF(n))+" 원":m)
    .replace(/(?<![\d.,])(\d[\d,]{4,})(?![\d.,])\s?억/g,(m,n)=>ttsF(n)>=1e4?ttsUnits(ttsF(n)*1e8):m)
+   .replace(/(?<![\d.,])(\d[\d,]*(?:\.\d+)?)\s?(천|백만|십억)\s?원/g,(_,n,u)=>ttsUnits(ttsF(n)*({"천":1e3,"백만":1e6,"십억":1e9})[u])+" 원")
+   .replace(/(?<![\d.,])(\d[\d,]*(?:\.\d+)?)\s?(천|백만|십억)\s?달러/g,(_,n,u)=>ttsUnits(ttsF(n)*({"천":1e3,"백만":1e6,"십억":1e9})[u])+" 달러")
+   .replace(/(?<![\d.])((?:19|20)\d{2})[.\-/](0?[1-9]|1[0-2])[.\-/](0?[1-9]|[12]\d|3[01])(?![\d%])\.?/g,(_,y,m,d)=>`${y}년 ${+m}월 ${+d}일`)
+   .replace(/(?<![\d.])((?:19|20)\d{2})[.\-](0?[1-9]|1[0-2])(?![\d%])/g,(_,y,m)=>`${y}년 ${+m}월`)
    .replace(/▲\s*(\d[\d.,]*)\s*%/g,"$1퍼센트 상승").replace(/▼\s*(\d[\d.,]*)\s*%/g,"$1퍼센트 하락");
   for(const [k,v] of Object.entries(L.symbols||{}))t=t.split(k).join(v);
   if(L.signed_style!=="sign")t=t.replace(/(?<![0-9A-Za-z_가-힣.])([+-])(\d[\d.,]*)\s*%p/g,(_,s,n)=>tN(n)+(s==="+"?"퍼센트포인트 상승":"퍼센트포인트 하락"));
@@ -1667,14 +1676,16 @@ function normalizeKoreanTTS(t=""){const L=TTSLEX;t=String(t??"");
    .replace(/\$\s?(\d[\d.,]*)\s?(억|만|조|천)?/g,(_,n,u)=>tN(n)+(u||"")+" 달러")
    .replace(/(\d[\d.,]*)\s?(억|만|조)?\s?원(?![가-힣])/g,(_,n,u)=>tN(n)+(u||"")+" 원").replace(/₩\s?(\d[\d.,]*)/g,(_,n)=>tN(n)+" 원")
    .replace(/(?<![0-9])([1-4])\/4\s*분기/g,"$1분기").replace(/(?<![0-9/])(\d{1,2})\/(\d{1,2})(?![0-9/])/g,(_,m,d)=>`${+m}월 ${+d}일`)
+   .replace(/(?<![\d.,])(\d{1,4})\s?(년|월|일|분기|시)?\s*[~∼]\s*(\d{1,4})\s?(년|월|일|분기|시)/g,(_,a,u1,b,u2)=>`${a}${u1||u2}부터 ${b}${u2}까지`)
    .replace(/(\d[\d.,]*\s?[가-힣]*)\s*[~∼]\s*(?=[\d마플])/g,"$1에서 ").replace(/(\d[\d.,]*\s?[가-힣]*)\s*[~∼](?=\s|$|[,.])/g,"$1부터")
    .replace(/(^|[\s(,])[~∼]\s*(\d[\d.,]*\s?[가-힣]*)/g,"$1$2까지").replace(/[~∼]/g,"에서 ")
    .replace(/(?<![\d.,])0\.(\d+)/g,(_,d)=>"영점"+[...d].map(c=>ttsDG[+c]).join("")).replace(/(?<![\d.,])0(?![\d.,])(?=\s?[가-힣])/g,"영")
    .replace(/(?<![가-힣])영 원(?![가-힣])/g,"영원");
   // 5. 구분자 -> 숨 쉴 자리, 끝맺음
+  if(t.includes("→"))t=t.split(/(?<=[.?!])\s+/).map(ttsArrow).join(" ");
   t=t.replace(/\.{3,}|…/g,"…").replace(/…\s*$/,".");
   for(const k of L._br){const v=L.breath[k];t=(k==="—"||k==="–")?t.replace(new RegExp("\\s*"+k+"\\s*","g"),v):t.split(k).join(v)}
-  t=t.replace(/[△■□◆◇●○※#@*_=+<>\\^]/g," ").replace(/([가-힣A-Za-z]+)\s*[(（]\s*\1\s*[)）]/g,"$1").replace(/\s*[(（]([^()（）]*)[)）](?=[가-힣])/g," $1").replace(/\s*[(（]\s*/g,", ").replace(/\s*[)）]/g,", ").replace(/[\[\]{}"'‘’“”【】]/g," ")
+  t=t.replace(/[△■□◆◇●○※#@*_=+<>\\^]/g," ").replace(/([가-힣A-Za-z]+)\s*[(（]\s*\1\s*[)）]/g,"$1").replace(new RegExp("\\s*[(（]([^()（）]{6,})[)）]("+TTS_JOSA_AFTER+")(?![가-힣])","g"),"$2, $1,").replace(/\s*[(（]([^()（）]*)[)）](?=[가-힣])/g," $1").replace(/\s*[(（]\s*/g,", ").replace(/\s*[)）]/g,", ").replace(/[\[\]{}"'‘’“”【】]/g," ")
    .replace(/\s+/g," ").trim().replace(/\s+([,.?!])/g,"$1").replace(/,(\s*,)+/g,",").replace(/,\s*([.?!])/g,"$1").replace(/([.?!])(\s*[.,])+/g,"$1").replace(/^[,.\s]+|[,\s]+$/g,"");
   if(L._end)t=t.split(/(?<=[.?!])\s+/).map(p=>{const mk=/[.?!]$/.test(p)?p.slice(-1):"",body=mk?p.slice(0,-1):p;
     if(mk&&mk!==".")return p;if(!L._end.test(body))return p;const b=body.replace(/\s+$/,"");return b+(ttsBat(b.slice(-1))?"이에요":"예요")+"."}).join(" ");
@@ -1797,6 +1808,11 @@ async function briefPlay(){
   if(brOn)briefStop();
   const key=brKeyNow();brKey=key;brFrom={cat,msub,per:JSON.stringify(per),tgrp,tsel:tsel.slice(),name:brName()};
   if(!store.get("devvoice",false)&&await briefAudio())return;
+  /* 미리 만든 mp3 가 없는 탭(회사 프로필·지분구조·종합 점검 등)도 기기 음성 대신 선희 음성으로 (2026-12-18).
+     종목 🔊 와 같은 길: 워커(/api/tts)가 그 자리에서 만들어요. 안 되면 아래 기기 음성으로. */
+  if(!store.get("devvoice",false)&&!brOn){const lines=speakLines();if(lines.length){brOn=true;brKey=key;brBtns();
+    try{const u=await sbAudio(lines);if(brKey!==key)return;brAud=new Audio(u);brAud.playbackRate=brRate;brAud.onended=()=>briefStop();brBtns();await brAud.play();return}
+    catch(e){if(brKey!==key)return;brOn=false;brKey=null}}}
   if(!("speechSynthesis" in window)){alertBox("이 브라우저는 음성 읽기를 지원하지 않아요.");return}
   if(brOn){briefStop();return}
   const lines=speakLines();if(!lines.length){alertBox("아직 자료를 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요.");return}
