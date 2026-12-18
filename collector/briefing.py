@@ -8,7 +8,7 @@
 """
 import sys as _sys, pathlib as _pl
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
-from ttsnorm import speak  # noqa: E402
+from ttsnorm import TTS_NORM_VER, speak  # noqa: E402
 import asyncio
 import json
 import os
@@ -816,7 +816,7 @@ def pick_audio():
     changed = False
     for tab, lines in S.items():
         text = "\n\n".join(lines)
-        h = hashlib.sha1((VOICE + text).encode()).hexdigest()[:12]
+        h = hashlib.sha1((VOICE + TTS_NORM_VER + text).encode()).hexdigest()[:12]  # 발음 규칙이 바뀌면 새로 만든다
         path = AUD / f"brief-{tab}.mp3"
         if (ex.get(tab) or {}).get("hash") == h and path.exists():
             continue
