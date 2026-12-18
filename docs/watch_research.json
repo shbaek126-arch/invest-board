@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-18T13:35:32+09:00",
- "note": "🔬 종목 딥리서치·교차검증 (2026-12-18). 사람·보이토스·다른 모델(Gemini 등)이 종목별로 채우는 파일이에요. main 에 커밋해요. 형식 점검: python collector/evidence.py --check-research",
+ "updated": "2026-12-18T15:20:00+09:00",
+ "note": "🔬 종목 딥리서치·교차검증 (2026-12-18). 사람·보이토스·다른 모델(Gemini 등)이 종목별로 채우는 파일이에요. main 에 커밋해요. 형식 점검: python collector/watchresearch.py --check (경고 포함), python collector/evidence.py --check-research",
  "schema": {
   "t": "정리한 시각 (ISO, 한국 시간)",
   "by": "누가 정리했나 (예: Claude 예약 작업, Gemini 교차검증, 사람)",
@@ -10,11 +10,12 @@
   "revenue_eta": "매출이 나오는 시점 [{what, when, size, confidence:높음·보통·낮음, src}]",
   "kill_switches": "가설이 깨지는 신호 [{if, why, check:확인 방법, src}]",
   "sources": "출처 [{id, title, url, date, tier:TIER_1_FILING_TRADE·TIER_2_PRESS·TIER_3_TELEGRAM, status:VERIFIED·CORROBORATED·SINGLE_SOURCE·RUMOR, note}]",
-  "model_disagreements": "모델 간 의견 차이 [{topic, claude, gemini, other, resolved, src}]"
+  "model_disagreements": "모델 간 의견 차이 [{topic, claude, gemini, other, resolved: 정리 글 또는 false(원문 대조 전이라 아직 안 정함), pending: 무엇을 확인해야 하나, src}]",
+  "aux": "보조 블록(선택) {competition:[{who, position, src}], financial_buffer:[{item, value, asof, note, src}], catalysts:[{when, what, kind:촉매·위험·둘 다, note, src}]}"
  },
  "items": {
   "457190": {
-   "t": "2026-12-18T13:35:53+09:00",
+   "t": "2026-12-18T15:20:00+09:00",
    "by": "Claude 시험 정리 (DART 공시·정기보고서만) + Gemini 교차검증 반영",
    "core_moat": {
     "text": "TDM·NOM/NDM 같은 머캅탄 계열 분자량 조절제와 IPA·Solvent를 만드는 정밀화학 회사예요. 2026년 3분기 누적 매출의 65.6%가 직접 만든 제품이고, 주력인 TDM 공장은 가동률 99.9%로 거의 꽉 차게 돌아요. 매출의 절반 이상이 아시아 수출이에요. 다만 머캅탄 톤당 수출 단가는 2024년보다 6.5% 낮아져 가격 방어력은 확인되지 않았어요. 새 사업인 황화리튬은 공정 공동개발과 상업 플랜트까지 왔지만, 기술이 경쟁사보다 앞서는지(해자인지)는 미확인이에요.",
@@ -118,7 +119,7 @@
     {
      "when": "2023-04",
      "what": "미국 KBR(켈로그브라운앤루트)와 황화리튬 공정 공동개발 계약",
-     "amount": "",
+     "amount": "해당 없음 (공동개발 계약, 금액은 공시에 없음)",
      "status": "완료",
      "src": [
       "s2"
@@ -136,7 +137,7 @@
     {
      "when": "2025-08",
      "what": "황화리튬 상업 플랜트(Mother Plant) 투자 확정",
-     "amount": "미확인 (공시 본문 금액을 아직 안 읽음)",
+     "amount": "미확인 (신규시설투자 공시 본문 금액을 읽는 중 — docs/filings.json 에 나오면 반영)",
      "status": "완료(투자 결정)",
      "src": [
       "s4",
@@ -166,8 +167,8 @@
    "revenue_eta": [
     {
      "what": "황화리튬(새 사업)",
-     "when": "미확인: 2026년 3분기 보고서 주요 제품 표에 황화리튬이 따로 없음. 다른 항목에 합쳐 집계됐는지는 확인 전이고, 상업화 시점은 추측 영역",
-     "size": "",
+     "when": "별도 공시 미확인 — 2026년 3분기 보고서 주요 제품 표에 황화리튬이 따로 없어요. 다른 항목에 합쳐 집계됐는지는 확인 전이고, 상업화 시점은 추측 영역이에요",
+     "size": "미확인",
      "confidence": "낮음",
      "src": [
       "s2"
@@ -259,7 +260,7 @@
      "date": "2026-06-16",
      "tier": "TIER_1_FILING_TRADE",
      "status": "VERIFIED",
-     "note": "본문 금액은 아직 안 읽음"
+     "note": "본문 금액은 아직 미확인. 공시 본문 읽기(collector/filingparse.py → docs/filings.json)가 읽으면 원문과 대조해 채워요"
     },
     {
      "id": "s4",
@@ -268,7 +269,7 @@
      "date": "2025-08-05",
      "tier": "TIER_1_FILING_TRADE",
      "status": "VERIFIED",
-     "note": "본문 금액은 아직 안 읽음"
+     "note": "본문 금액은 아직 미확인. 공시 본문 읽기(collector/filingparse.py → docs/filings.json)가 읽으면 원문과 대조해 채워요"
     },
     {
      "id": "s5",
@@ -277,6 +278,24 @@
      "date": "2025-01-13",
      "tier": "TIER_1_FILING_TRADE",
      "status": "VERIFIED"
+    },
+    {
+     "id": "s6",
+     "title": "주요사항보고서(자기주식처분결정)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250901000516",
+     "date": "2025-09-01",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시가 있다는 것만 확인(지분구조 수집). 처분 주식 수·금액은 본문을 아직 안 읽어 미확인"
+    },
+    {
+     "id": "s7",
+     "title": "최대주주등소유주식변동신고서 (가장 최근)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261214801103",
+     "date": "2026-12-14",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "2026-01-20~2026-12-14 사이 같은 제목 공시 15건(지분구조 수집). 변동 내용은 본문 확인 전"
     }
    ],
    "model_disagreements": [
@@ -285,10 +304,12 @@
      "claude": "분기보고서(2026.09) 본문에 '2021년 11월'과 '2022년 11월'이 함께 나와요",
      "gemini": "",
      "other": "",
-     "resolved": "",
+     "resolved": false,
      "src": [
       "s2"
-     ]
+     ],
+     "pending": "DART 원문(분기보고서 2026.09)의 두 곳을 사업보고서(2025.12)·이전 보고서와 대조하기 전까지 어느 쪽으로도 정하지 않아요",
+     "slot": "capex_timeline"
     },
     {
      "topic": "TDM·머캅탄의 '해자' 해석 및 톤당 단가 표현",
@@ -349,7 +370,67 @@
      ],
      "slot": "kill_switches"
     }
-   ]
+   ],
+   "aux": {
+    "competition": [
+     {
+      "who": "황화리튬(전고체 배터리 소재) 경쟁사",
+      "position": "미확인 — 지금 출처(DART 보고서)에는 경쟁사 이름·점유율·원가 비교가 없어요",
+      "src": [
+       "s2"
+      ]
+     }
+    ],
+    "financial_buffer": [
+     {
+      "item": "현금성 자산",
+      "value": "미확인 (분기보고서에 '설비투자로 현금성자산이 줄었다'는 서술만 있고 금액은 아직 안 읽음)",
+      "asof": "2026-09-30",
+      "note": "차입금 규모도 미확인",
+      "src": [
+       "s2"
+      ]
+     },
+     {
+      "item": "자기주식 처분 결정",
+      "value": "금액 미확인",
+      "asof": "2025-09-01",
+      "note": "자금 조달·물량 요인일 수 있으나 처분 상대·규모는 본문 확인 전",
+      "src": [
+       "s6"
+      ]
+     },
+     {
+      "item": "전환사채(CB)·유상증자",
+      "value": "미확인",
+      "asof": "2026-09-30",
+      "note": "지분구조 수집(분기보고서 2026.09 기준)에서 잠재 물량(오버행)으로 잡힌 것은 없어요. 앞으로의 조달 여부는 추측",
+      "src": [
+       "s2"
+      ]
+     }
+    ],
+    "catalysts": [
+     {
+      "when": "2027-03 (사업보고서 제출 기한 3월 말, 지난해는 2026-03-19 제출)",
+      "what": "2026년 사업보고서",
+      "kind": "둘 다",
+      "note": "황화리튬 매출이 따로 잡히는지, 데모 설비 준공 연도 표기, 현금·차입 숫자를 확인할 자리",
+      "src": [
+       "s1"
+      ]
+     },
+     {
+      "when": "2026-01-20~2026-12-14 (15건)",
+      "what": "최대주주 등 소유주식 변동 신고",
+      "kind": "위험",
+      "note": "최대주주 쪽 주식 변동이 이어졌어요. 교환·매도 등 무슨 변동인지는 원문 확인 전",
+      "src": [
+       "s7"
+      ]
+     }
+    ]
+   }
   }
  }
 }

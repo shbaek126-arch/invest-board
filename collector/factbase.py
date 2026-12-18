@@ -332,6 +332,29 @@ def crosscheck():
     return out
 
 
+def evidence_check():
+    """근거 확인 단계(evidence.json 요약)와 🔬 딥리서치 숫자·날짜 정합성 (2026-12-18)
+    - 건수: 메인 사실·단독 보도(보조 참고)·격리 단서(RUMOR)·교차 확인 보류
+    - 딥리서치: 형식 문제(출처 연결·RUMOR 단독 주장·출처 없는 숫자) / 숫자·날짜 경고(날짜 역전, 미확인인데 단정, 공시 본문 금액 미반영) / 아직 안 정한 이견"""
+    try:
+        import evidence  # noqa: PLC0415
+        import watchresearch  # noqa: PLC0415
+    except Exception as e:  # noqa: BLE001
+        return {"오류": str(e)}
+    ev = load("evidence.json") or {}
+    cnt = ((ev.get("summary") or {}).get("건수")) or {}
+    doc = load("watch_research.json") or {}
+    errs = evidence.check_research(doc)
+    warns = watchresearch.warnings(doc, load("filings.json") or {})
+    open_md = [f"{sid}: {r.get('topic')}" + (f" — {r['pending']}" if r.get("pending") else "")
+               for sid, x in (doc.get("items") or {}).items() for r in x.get("model_disagreements") or []
+               if r.get("resolved") is False or not r.get("resolved")]
+    return {"근거 단계 건수": cnt, "근거 목록 갱신": ev.get("updated"),
+            "격리 단서 요약": {k: ((ev.get("summary") or {}).get("격리 단서 요약") or {}).get(k) for k in ("주장 갈래별", "감시 종목별")},
+            "딥리서치 형식 문제": errs, "딥리서치 숫자·날짜 경고": warns, "아직 안 정한 이견": open_md,
+            "읽는 법": "형식 문제가 있는 딥리서치 줄과 '아직 안 정한 이견'은 브리핑의 메인 근거로 쓰지 말고, 쓰면 '미확인'·'원문 대조 전'이라고 밝혀요."}
+
+
 def audit():
     keys = sorted({k for v in TAB_SOURCES.values() for k in v})
     src = {k: source_info(k) for k in keys}
@@ -346,7 +369,7 @@ def audit():
         tabs[tab] = {"출처": [k for k in ks], "점검": bad or ["모든 자료가 정상이에요."]}
     stale = sorted({SOURCES[k]["wf"] for k, r in src.items() if r["상태"] in ("늦음", "없음")})
     return {"점검 시각": NOW.astimezone(KST).isoformat(timespec="minutes"), "출처": src, "기록 길이·항목별 점검": cov,
-            "교차 확인": cross, "탭별": tabs, "다시 모을 작업": stale,
+            "교차 확인": cross, "탭별": tabs, "다시 모을 작업": stale, "근거·딥리서치 점검": evidence_check(),
             "읽는 법": "브리핑의 basis 에는 '출처' 칸의 짧은 이름(예: 수급, 지표)을 적어요. 상태가 '늦음'·'없음'인 자료와 '교차 확인'에서 '안 맞음'인 숫자는 "
                     "근거로 쓰지 말고 gaps 에 적어요. '정의가 다름'은 어느 기준인지 밝히고 쓰면 돼요. '시각 차이'는 설명에 적힌 더 최근 값을 쓰세요."}
 
@@ -615,6 +638,11 @@ def main():
         for c in r["교차 확인"]:
             if c["판정"] != "맞음":
                 print("  ≠", c["항목"], c["값"], c["판정"])
+        e = r["근거·딥리서치 점검"]
+        print("  근거 단계:", json.dumps(e.get("근거 단계 건수"), ensure_ascii=False))
+        for k in ("딥리서치 형식 문제", "딥리서치 숫자·날짜 경고", "아직 안 정한 이견"):
+            for x in e.get(k) or []:
+                print(f"  [{k}]", x)
     elif cmd == "--refill":
         r = refill(folder)
         (Path(folder) / "audit.json").write_text(json.dumps(r, ensure_ascii=False, indent=1), encoding="utf-8")
