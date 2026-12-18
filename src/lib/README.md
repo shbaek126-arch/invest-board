@@ -1,6 +1,7 @@
 # [B] 근거 모듈 (src/lib/evidenceSchema.js + evidenceAdapters.js)
 
-- `src/lib/evidenceSchema.js`: 보내 주신 코드에 **`SINGLE_SOURCE`(단독 보도)** 단계를 더했어요(2026-12-18 결정). 언론 기사는 처음엔 단독 보도이고, 다른 출처로 확인되면 교차 확인이 돼요. `hashText` 도 export 했어요.
+- `src/lib/evidenceSchema.js`: 근거 공통 형식. 확인 단계 `VERIFIED`·`CORROBORATED`·`SINGLE_SOURCE`(단독 보도)·`RUMOR`. **메인 사실(`is_main_fact_eligible`)은 확정·교차 확인만**이고 단독 보도·단서는 빠져요. 비밀값 걸러 내기는 칸 이름 전체(`api_key`, `access_token`, `client_secret`, `password`, `authorization`, `cookie`, `…_token` 등)로 맞춰요. `key`·`author` 같은 이름은 남겨요.
+- 같은 규칙의 Python 판: `collector/evidence.py` → `docs/evidence.json` (1시간마다 news_audio.yml, data 브랜치). 두 쪽을 함께 고쳐 주세요.
 - `src/lib/evidenceAdapters.js`: 지금 수집기가 만든 JSON 을 공통 형식으로 바꾸는 어댑터예요.
 
 | 어댑터 | 읽는 자료 | 출처 등급 / 확인 단계 |
@@ -20,8 +21,8 @@
 - 같은 매체의 여러 코너('연합뉴스 경제'·'연합뉴스 국제')는 한 곳으로 세요.
 
 ## 정해야 할 점 / 주의
-1. (반영함) 언론 한 곳만 보도한 기사는 `SINGLE_SOURCE` 예요. `is_main_fact_eligible` 은 true 로 두었지만, `splitMainAndLeads` 는 따로 `single` 칸으로 나눠서 "출처 한 곳"이라고 표시해 쓰게 했어요.
-2. `sanitizeMeta` 규칙의 `key` 때문에 공시의 `key`(중요 공시 표시) 칸 이름이 지워져요. 어댑터에서는 `is_major_filing` 으로 바꿔 담았어요. `author` 같은 이름도 `auth` 에 걸려요.
+1. 언론 한 곳만 보도한 기사는 `SINGLE_SOURCE`, 메인 사실에서 빠져요(`splitMainAndLeads` 의 `single`).
+2. 공시의 `key`(중요 공시 표시)는 뜻이 보이게 `is_major_filing` 으로 담아요.
 3. 텔레그램끼리는 같은 기사를 옮겨 적는 일이 많아, 텔레그램 둘만으로는 올리지 않게 했어요(`needNonTelegram`).
 4. 이 저장소에는 빌드 도구가 없어서 Worker 는 한 파일로 붙여 넣어요. 이 모듈을 Worker 에서 쓰려면 worker.js 안에 붙여 넣거나, 화면(index.html)에서 `<script type="module">` 로 쓰거나, 같은 규칙을 Python 으로 옮겨 수집 단계에서 `docs/evidence.json` 을 만드는 방법이 있어요.
 
