@@ -1,33 +1,47 @@
-"""음성 합성 전에 숫자 주변 기호·단위·영문 약어를 자연스러운 한국어 구어체로 바꾼다 (2026-12-04).
+"""음성 합성 직전에만 쓰는 발음 정규화 (2026-12-04, 2026-12-18 보강).
 
-모든 음성(뉴스·종목 감시·수출입·보이토스 브리핑)이 이 함수를 거친다.
+화면에 보이는 글은 그대로 두고, 음성 엔진(선희)에 넣기 바로 전에만 바꾼다. 모든 서버 음성
+(뉴스·종목 감시·수출입·보이토스 브리핑)이 이 함수를 거친다.
     from ttsnorm import speak
     edge_tts.Communicate(speak(text), VOICE, ...)
-"""
-import re
 
-# 영문 약어·티커 → 읽는 소리
-WORDS = {
-    "XRP": "엑스알피", "XRPL": "엑스알피 레저", "BTC": "비트코인", "ETH": "이더리움", "SOL": "솔라나",
-    "ETF": "이티에프", "ETFs": "이티에프", "AI": "에이아이", "FOMC": "에프오엠씨", "Fed": "연준", "FED": "연준",
-    "CPI": "소비자물가지수", "PCE": "개인소비지출 물가", "GDP": "지디피", "IPO": "기업공개", "M&A": "인수합병",
-    "CEO": "최고경영자", "SEC": "미국 증권거래위원회", "FDA": "미국 식품의약국", "DART": "다트", "KRX": "한국거래소",
-    "VIX": "빅스", "RSI": "알에스아이", "OBV": "오비브이", "CMF": "씨엠에프", "USDT": "테더", "USDC": "유에스디씨",
-    "RLUSD": "알엘유에스디", "S&P": "에스앤피", "NASDAQ": "나스닥", "KOSPI": "코스피", "KOSDAQ": "코스닥",
-    "PLUG": "플러그 파워", "SC": "에스씨", "ADC": "에이디씨", "HBM": "에이치비엠", "EV": "전기차", "ESS": "이에스에스",
-    "USD": "미국 달러", "KRW": "원화", "YoY": "작년 같은 달보다", "QoQ": "지난 분기보다", "MoM": "지난달보다",
-}
+낱말·약어·티커 발음은 docs/tts_lexicon.json 에 따로 두었다. 화면(docs/index.html 의 normalizeKoreanTTS)도
+같은 사전과 같은 순서의 규칙을 쓴다. 규칙을 바꾸면 두 곳을 같이 고치고 python3 tests/test_ttsnorm.py 로 확인한다.
+
+규칙 순서 (화면과 같음)
+ 1. 지우기: 링크, rcpNo·접수번호, [기재정정] 같은 공시 꼬리표, 출처 표시(s1, [s2]), 종목코드 괄호
+ 2. 영문 회사 꼬리(Inc.) 정리, 영어·한글 띄우기, 긴 한글 회사 이름 띄우기
+ 3. 사전 낱말(티커·약어) -> 읽는 소리
+ 4. 숫자: 큰 금액 단위, ▲▼, %p, 부호 붙은 %, %, 달러·원, 날짜, 범위(~), 0 -> 영
+ 5. 구분자(· / | — …) -> 숨 쉴 쉼표·마침표, '악재 0건' 같은 요약구 끝맺음
+"""
+import json
+import re
+from pathlib import Path
+
+LEX_PATH = Path(__file__).resolve().parent.parent / "docs" / "tts_lexicon.json"
+
+
+def _load_lex():
+    try:
+        return json.loads(LEX_PATH.read_text(encoding="utf-8"))
+    except Exception as e:  # 사전이 없어도 규칙은 돈다
+        print("tts_lexicon.json 못 읽음", e)
+        return {}
+
+
+LEX = _load_lex()
+# 음성 보관본(캐시) 열쇠에 넣는 정규화 판. 규칙·사전이 바뀌면 올라가서 옛 '공건' 음성을 다시 쓰지 않는다.
+RULES_VER = "2"
+TTS_NORM_VER = f"{RULES_VER}:{LEX.get('version', '0')}"
+
+WORDS = LEX.get("words", {})
 DIG = "영일이삼사오육칠팔구"
 
 # 긴 회사 이름 띄어 읽기 (2026-12-07): '이수스페셜티케미컬'처럼 붙은 긴 이름은 음성 엔진이 한 낱말로 몰아 빨리 읽는다.
 # 회사 이름 끝에 자주 붙는 말 앞에서 띄어 주면 또박또박 읽는다. 긴 것부터 맞춘다.
-SUFFIX = sorted("""스페셜티 케미컬 케미칼 솔루션즈 솔루션 에너빌리티 에너지 홀딩스 지주 시스템즈 시스템 테라퓨틱스 헬스케어 로보틱스
-네트웍스 네트워크 바이오로직스 바이오사이언스 바이오 로직스 사이언스 에어로스페이스 파워텍 파워 마린 엔진 오션 네오룩스 리서치
-제조 화장품 전자 전기 중공업 머티리얼즈 머티리얼 제약 반도체 엔터테인먼트 인터내셔널 디스플레이 이노텍 하이닉스 텔레콤 증권
-금융지주 금융 노믹스 리소스 테크놀로지 테크 메디칼 메디컬 메드 크래프트 모빌리티 퓨처엠 인베스트먼트 캐피탈 건설 조선 해양
-푸드 엔지니어링 인더스트리 산업 화학 생명과학 플랫폼 게임즈 소프트 랩스 파마 팜 머티""".split(), key=len, reverse=True)
-JOSA = ("에서는", "으로는", "에서", "으로", "까지", "부터", "보다", "처럼", "은", "는", "이", "가", "을", "를", "의", "도",
-        "와", "과", "로", "에", "만", "엔")
+SUFFIX = sorted(LEX.get("name_suffixes", []), key=len, reverse=True)
+JOSA = tuple(LEX.get("josa", []))
 
 
 def split_name(word):
@@ -103,42 +117,174 @@ def _num_ko(txt):
     return _sino(txt)
 
 
+def _comma(n):
+    return f"{n:,}"
+
+
+def _units(n):
+    """큰 금액을 조·억·만 단위 두 칸까지로: 1234567890 -> '12억 3,457만', 1.2e12 -> '1조 2,000억'"""
+    n = int(n + 0.5)  # 반올림(화면 Math.round 와 같게)
+    if n >= 10**12:
+        jo, r = divmod(n, 10**12)
+        eok = int(r / 10**8 + 0.5)
+        if eok >= 10000:
+            jo, eok = jo + 1, 0
+        return f"{_comma(jo)}조" + (f" {_comma(eok)}억" if eok else "")
+    if n >= 10**8:
+        eok, r = divmod(n, 10**8)
+        man = int(r / 10**4 + 0.5)
+        if man >= 10000:
+            eok, man = eok + 1, 0
+        return f"{_comma(eok)}억" + (f" {_comma(man)}만" if man else "")
+    if n >= 10**4:
+        man, r = divmod(n, 10**4)
+        return f"{_comma(man)}만" + (f" {_comma(r)}" if r else "")
+    return _comma(n)
+
+
+def _f(x):
+    return float(x.replace(",", ""))
+
+
+def _sign_word(s):
+    return "마이너스 " if s == "-" else "플러스 " if s == "+" else ""
+
+
+def _batchim(ch):
+    o = ord(ch) - 0xAC00
+    return 0 <= o < 11172 and o % 28 != 0
+
+
+def _close(seg):
+    """'호재 2건, 악재 영건' 처럼 숫자+단위로 끝나는 말에 '이에요/예요'를 붙여 문장으로 끝맺는다."""
+    m = re.search(r"(?:\d|(?<![가-힣])영)\s?(" + "|".join(sorted(map(re.escape, END), key=len, reverse=True)) + r")\s*$", seg)
+    if not m:
+        return seg
+    seg = seg.rstrip()
+    return seg + ("이에요" if _batchim(seg[-1]) else "예요")
+
+
+END = LEX.get("end_counters", [])
+TAGS = sorted(LEX.get("drop_tags", []), key=len, reverse=True)
+SYMBOLS = LEX.get("symbols", {})
+PHRASES = LEX.get("phrases", {})
+UNITS = LEX.get("units", {})
+BREATH = LEX.get("breath", {})
+SIGN_STYLE = LEX.get("signed_style", "sign")  # "sign": 마이너스 3퍼센트, "word": 3퍼센트 하락
+KO_JOSA = r"(은|는|이|가|을|를|의|와|과|도|로|에)(?![가-힣])"
+
+
+def _wb(k):
+    """사전 낱말 경계: 앞뒤가 영문(숫자로 시작·끝나는 낱말이면 숫자도)이 아니어야 한다. S&P500 의 S&P 는 맞춘다."""
+    a = r"(?<![A-Za-z0-9])" if k[0].isdigit() else r"(?<![A-Za-z])"
+    b = r"(?![A-Za-z0-9])" if k[-1].isdigit() else r"(?![A-Za-z])"
+    return a + re.escape(k) + b
+
+
 def speak(t: str) -> str:
-    t = t or ""
-    # 종목코드(6자리)와 괄호 속 코드: "알테오젠(196170)" -> "알테오젠"
-    t = re.sub(r"\(\s*\d{6}\s*\)", "", t)
-    t = re.sub(r"\b\d{6}\b(?=\s*[·,)]|\s*$)", "", t)
-    # 등락 기호
+    t = str(t or "")
+    # ---- 1. 지우기 ----
+    t = re.sub(r"\*\*|__|`", "", t)
+    t = re.sub(r"https?://\S+|www\.\S+", " ", t)
+    t = re.sub(r"rcpNo\s*[=:]?\s*\d*", " ", t, flags=re.I)
+    t = re.sub(r"(?<!\d)\d{14}(?!\d)", " ", t)  # DART 접수번호
+    if TAGS:
+        alt = "|".join(map(re.escape, TAGS))
+        t = re.sub(r"[\[【(]\s*(?:" + alt + r")\s*[\]】)]", " ", t)
+    t = re.sub(r"[\[(]\s*s\d{1,2}(?:\s*[,/·]\s*s\d{1,2})*\s*[\])]", " ", t)  # 출처 표시 [s1], (s1, s2)
+    t = re.sub(r"(?<![A-Za-z0-9])s\d{1,2}(?![A-Za-z0-9])", " ", t)
+    # 종목코드: "알테오젠(196170)" -> "알테오젠", (KRX:005930), A005930
+    t = re.sub(r"\(\s*(?:KRX|KOSPI|KOSDAQ|코스피|코스닥|A)?\s*:?\s*\d{6}\s*\)", "", t)
+    t = re.sub(r"(?<![A-Za-z0-9])A\d{6}(?!\d)", "", t)
+    t = re.sub(r"(?<![0-9])\d{6}(?![0-9])(?=\s*[·,)]|\s*$)", "", t)
+    # ---- 2. 이름 정리 ----
+    # 미국 회사 이름 꼬리 (Inc. 의 마침표가 문장 끝으로 읽히지 않게)
+    t = re.sub(r",?\s*(?<![A-Za-z])(Inc|Corp|Ltd|Co|Corporation|Holdings? Ltd|plc|N\.V|S\.A\. de C\.V|S\.A)\.?(?=[\s,)은는이가을를의와과도]|$)", "", t)
+    t = re.sub(r"\s*(?<![A-Za-z])(Class [A-C] )?(Common [Ss]tock|Ordinary Shares?|common stock)(?![A-Za-z])", "", t)
+    t = re.sub(r"(?<=[A-Za-z.])\s+(?=" + KO_JOSA + ")", "", t)
+    # 영어와 한글이 붙은 이름 띄우기: 'HD현대마린솔루션' -> 'HD 현대마린솔루션'
+    t = re.sub(r"(?<=[A-Za-z])(?=[가-힣]{2})(?!" + KO_JOSA + ")", " ", t)
+    t = re.sub(r"[가-힣]{5,}", lambda m: split_name(m.group(0)), t)
+    # ---- 3. 사전 낱말 (숫자가 든 Li2S·13F 도 숫자 규칙보다 먼저) ----
+    for k, v in PHRASES.items():
+        t = t.replace(k, v)
+    for k in sorted(WORDS, key=len, reverse=True):
+        t = re.sub(_wb(k), WORDS[k], t)
+    for k, v in UNITS.items():
+        t = re.sub(r"(\d)\s*" + re.escape(k) + r"(?![A-Za-z])", lambda m: m.group(1) + v, t)
+    # ---- 4. 숫자 ----
+    # 큰 금액: $1.2B -> 12억 달러, 1,234,567,890원 -> 12억 3,457만 원, 12,345억 -> 1조 2,345억
+    t = re.sub(r"\$\s?(\d[\d.,]*)\s?(B|bn|billion|M|mn|million|K)(?![A-Za-z])",
+               lambda m: _units(_f(m.group(1)) * {"b": 1e9, "m": 1e6, "k": 1e3}[m.group(2)[0].lower()]) + " 달러", t)
+    t = re.sub(r"(?<![\d.,])(\d{1,3}(?:,\d{3}){2,}|\d{9,})(?![\d.,])\s?원",
+               lambda m: _units(_f(m.group(1))) + " 원" if _f(m.group(1)) >= 1e8 else m.group(0), t)
+    t = re.sub(r"(?<![\d.,])(\d[\d,]{4,})(?![\d.,])\s?억",
+               lambda m: _units(_f(m.group(1)) * 1e8) if _f(m.group(1)) >= 1e4 else m.group(0), t)
     t = re.sub(r"▲\s*(\d[\d.,]*)\s*%", r"\1퍼센트 상승", t)
     t = re.sub(r"▼\s*(\d[\d.,]*)\s*%", r"\1퍼센트 하락", t)
-    t = t.replace("▲", " 상승 ").replace("▼", " 하락 ").replace("↑", " 상승").replace("↓", " 하락")
+    for k, v in SYMBOLS.items():
+        t = t.replace(k, v)
     # 퍼센트 포인트, 부호 붙은 퍼센트
-    t = re.sub(r"([+-]?\d[\d.,]*)\s*%p", lambda m: _signed(m.group(1)) + "퍼센트포인트", t)
-    # "+6.6%" -> "6.6퍼센트 상승", "-3.3%" -> "3.3퍼센트 하락" (말로 들을 때 더 자연스럽다)
-    t = re.sub(r"(?<![\w.])([+-])(\d[\d.,]*)\s*%", lambda m: _num(m.group(2)) + ("퍼센트 상승" if m.group(1) == "+" else "퍼센트 하락"), t)
+    t = re.sub(r"(?<![0-9A-Za-z_가-힣.])([+-]?)(\d[\d.,]*)\s*%p", lambda m: _sign_word(m.group(1)) + _num(m.group(2)) + "퍼센트포인트", t)
+    if SIGN_STYLE == "word":
+        t = re.sub(r"(?<![0-9A-Za-z_가-힣.])([+-])(\d[\d.,]*)\s*%",
+                   lambda m: _num(m.group(2)) + ("퍼센트 상승" if m.group(1) == "+" else "퍼센트 하락"), t)
+    else:
+        t = re.sub(r"(?<![0-9A-Za-z_가-힣.])([+-])(\d[\d.,]*)\s*%", lambda m: _sign_word(m.group(1)) + _num(m.group(2)) + "퍼센트", t)
     t = re.sub(r"(\d[\d.,]*)\s*%", lambda m: _num(m.group(1)) + "퍼센트", t)
+    # 부호 붙은 그냥 숫자: "-120억" -> "마이너스 120억"
+    t = re.sub(r"(?<![0-9A-Za-z_가-힣.~])([+-])(?=\d)", lambda m: _sign_word(m.group(1)), t)
     # 통화
     t = re.sub(r"\$\s?(\d[\d.,]*)\s?(억|만|조|천)?", lambda m: _num(m.group(1)) + (m.group(2) or "") + " 달러", t)
-    t = re.sub(r"(\d[\d.,]*)\s?(억|만|조)?\s?원\b", lambda m: _num(m.group(1)) + (m.group(2) or "") + " 원", t)
+    t = re.sub(r"(\d[\d.,]*)\s?(억|만|조)?\s?원(?![가-힣])", lambda m: _num(m.group(1)) + (m.group(2) or "") + " 원", t)
     t = re.sub(r"₩\s?(\d[\d.,]*)", lambda m: _num(m.group(1)) + " 원", t)
-    # 날짜 12/03 -> 12월 3일
-    t = re.sub(r"\b(\d{1,2})/(\d{1,2})\b", lambda m: f"{int(m.group(1))}월 {int(m.group(2))}일", t)
-    # 미국 회사 이름 꼬리 (Inc. 의 마침표가 문장 끝으로 읽히지 않게)
-    t = re.sub(r",?\s*\b(Inc|Corp|Ltd|Co|Corporation|Holdings? Ltd|plc|N\.V|S\.A\. de C\.V|S\.A)\.?(?=[\s,)은는이가을를의와과도]|$)", "", t)
-    t = re.sub(r"\s*\b(Class [A-C] )?(Common [Ss]tock|Ordinary Shares?|common stock)\b", "", t)
-    t = re.sub(r"(?<=[A-Za-z.])\s+(?=(은|는|이|가|을|를|의|와|과|도|로|에)(?![가-힣]))", "", t)
-    # 영어와 한글이 붙은 이름 띄우기: 'HD현대마린솔루션' -> 'HD 현대마린솔루션'
-    t = re.sub(r"(?<=[A-Za-z])(?=[가-힣]{2})(?!(은|는|이|가|을|를|의|와|과|도|로|에)(?![가-힣]))", " ", t)
-    # 긴 한글 회사 이름 띄우기
-    t = re.sub(r"[가-힣]{5,}", lambda m: split_name(m.group(0)), t)
-    # 영문 약어
-    for k in sorted(WORDS, key=len, reverse=True):
-        t = re.sub(r"(?<![A-Za-z])" + re.escape(k) + r"(?![A-Za-z])", WORDS[k], t)
-    # 남은 기호
-    t = t.replace("·", ", ").replace("→", "에서 ").replace("~", "에서 ").replace("&", " 앤 ")
-    t = re.sub(r"[△■□◆◇●○※#@*_=+<>|/\\^…]", " ", t)
-    t = re.sub(r"[()\[\]{}\"'‘’“”]", " ", t)
-    return re.sub(r"\s+", " ", t).strip()
+    # 분기 3/4분기 -> 3분기, 날짜 12/03 -> 12월 3일
+    t = re.sub(r"(?<![0-9])([1-4])/4\s*분기", r"\1분기", t)
+    t = re.sub(r"(?<![0-9/])(\d{1,2})/(\d{1,2})(?![0-9/])", lambda m: f"{int(m.group(1))}월 {int(m.group(2))}일", t)
+    # 범위: 3~5퍼센트 -> 3에서 5퍼센트, '12월 18일~' -> '12월 18일부터', '~3월' -> '3월까지'
+    t = re.sub(r"(\d[\d.,]*\s?[가-힣]*)\s*[~∼]\s*(?=[\d마플])", r"\1에서 ", t)
+    t = re.sub(r"(\d[\d.,]*\s?[가-힣]*)\s*[~∼](?=\s|$|[,.])", r"\1부터", t)
+    t = re.sub(r"(^|[\s(,])[~∼]\s*(\d[\d.,]*\s?[가-힣]*)", r"\1\2까지", t)
+    t = re.sub(r"[~∼]", "에서 ", t)
+    # 0 -> 영: '악재 0건' 을 음성 엔진이 '공건'으로 읽는다. 단위·한글 앞 홀로 선 0, 0.5 같은 소수
+    t = re.sub(r"(?<![\d.,])0\.(\d+)", lambda m: "영점" + "".join(DIG[int(c)] for c in m.group(1)), t)
+    t = re.sub(r"(?<![\d.,])0(?![\d.,])(?=\s?[가-힣])", "영", t)
+    t = re.sub(r"(?<![가-힣])영 원(?![가-힣])", "영원", t)
+    # ---- 5. 구분자 -> 숨 쉴 자리, 끝맺음 ----
+    t = re.sub(r"\.{3,}|…", "…", t)
+    t = re.sub(r"…\s*$", ".", t)
+    for k in sorted(BREATH, key=len, reverse=True):
+        if k in ("—", "–"):
+            t = re.sub(r"\s*" + re.escape(k) + r"\s*", BREATH[k], t)
+        else:
+            t = t.replace(k, BREATH[k])
+    t = re.sub(r"[△■□◆◇●○※#@*_=+<>\\^]", " ", t)
+    # 괄호: '솔라나(솔라나)' 처럼 겹치면 하나만, '악재(0건)보다' 처럼 바로 조사가 붙으면 그냥 띄우고,
+    # 나머지 덧붙임은 쉼표로 숨 쉬고 읽는다
+    t = re.sub(r"([가-힣A-Za-z]+)\s*[(（]\s*\1\s*[)）]", r"\1", t)
+    t = re.sub(r"\s*[(（]([^()（）]*)[)）](?=[가-힣])", r" \1", t)
+    t = re.sub(r"\s*[(（]\s*", ", ", t)
+    t = re.sub(r"\s*[)）]", ", ", t)
+    t = re.sub(r"[\[\]{}\"'‘’“”【】]", " ", t)
+    t = re.sub(r"\s+", " ", t).strip()
+    t = re.sub(r"\s+([,.?!])", r"\1", t)
+    t = re.sub(r",(\s*,)+", ",", t)
+    t = re.sub(r",\s*([.?!])", r"\1", t)
+    t = re.sub(r"([.?!])(\s*[.,])+", r"\1", t)
+    t = re.sub(r"^[,.\s]+|[,\s]+$", "", t)
+    # 숫자+단위로 끝나는 말 끝맺기 (문장마다)
+    if END:
+        parts = re.split(r"(?<=[.?!])\s+", t)
+        out = []
+        for p in parts:
+            body, mark = (p[:-1], p[-1]) if p and p[-1] in ".?!" else (p, "")
+            if not mark or mark == ".":
+                c = _close(body)
+                if c != body:
+                    p = c + "."
+            out.append(p)
+        t = " ".join(out)
+    return t
 
 
 def _signed(x):
@@ -147,7 +293,8 @@ def _signed(x):
 
 
 if __name__ == "__main__":
-    for s in ["코스피 5,242 ▼5.01%, 나스닥 +0.34%", "XRP $0.8213 (-3.31%)", "알테오젠(196170) 181,900원", "ETF 유입 1,234억 원, 12/03 급락 -8.3%"]:
+    import sys
+    for s in sys.argv[1:] or ["악재 0건", "코스피 5,242 ▼5.01%, 나스닥 +0.34%", "XRP $0.8213 (-3.31%)", "알테오젠(196170) 181,900원"]:
         print(s, "=>", speak(s))
 
 

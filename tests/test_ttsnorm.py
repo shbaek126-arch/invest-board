@@ -1,0 +1,70 @@
+"""음성 발음 정규화 회귀 테스트 (2026-12-18).
+
+    python3 tests/test_ttsnorm.py      # 변환 전/후를 찍고, 틀린 게 있으면 실패
+    pytest tests/test_ttsnorm.py       # pytest 로도 돌아요
+
+- 서버 mp3 쪽(collector/ttsnorm.py speak)과 화면 쪽(docs/index.html normalizeKoreanTTS, node 가 있을 때)이
+  tests/tts_cases.json 의 기대값과 똑같이 바꾸는지 봐요. 두 쪽 정규화 판(TTS_NORM_VER)도 같아야 해요.
+"""
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "collector"))
+from ttsnorm import TTS_NORM_VER, speak  # noqa: E402
+
+CASES = json.loads((ROOT / "tests" / "tts_cases.json").read_text(encoding="utf-8"))["cases"]
+# 꼭 지켜야 할 것 (기대값 파일을 실수로 덮어써도 잡히게)
+MUST = [("악재 0건", "영건"), ("0개 종목", "영개"), ("0원", "영원"), ("0주", "영주"), ("0일", "영일"), ("0명", "영명"),
+        ("0%", "영퍼센트"), ("-3.01%", "마이너스 3.01퍼센트"), ("-6.5%p", "마이너스 6.5퍼센트포인트")]
+
+
+def _js():
+    if not shutil.which("node"):
+        return None
+    r = subprocess.run(["node", str(ROOT / "tests" / "ttsnorm_js_check.js")], capture_output=True, text=True, check=True)
+    return json.loads(r.stdout)
+
+
+def test_python():
+    bad = [(c["in"], speak(c["in"]), c["out"]) for c in CASES if speak(c["in"]) != c["out"]]
+    assert not bad, bad
+    for src, want in MUST:
+        assert want in speak(src), (src, speak(src))
+    assert "공" not in speak("호재 2건, 악재 0건")
+
+
+def test_browser_same():
+    js = _js()
+    if js is None:
+        return
+    assert js["ver"] == TTS_NORM_VER, (js["ver"], TTS_NORM_VER)
+    bad = [(c["in"], o, c["out"]) for c, o in zip(CASES, js["out"]) if o != c["out"]]
+    assert not bad, bad
+
+
+if __name__ == "__main__":
+    js = _js()
+    fails = 0
+    print(f"정규화 판 {TTS_NORM_VER}  (화면 쪽: {js['ver'] if js else 'node 없음, 건너뜀'})\n")
+    for i, c in enumerate(CASES):
+        py = speak(c["in"])
+        ok = py == c["out"] and (js is None or js["out"][i] == c["out"])
+        fails += not ok
+        print(f"{'✓' if ok else '✗'} {i + 1:2d}. 전: {c['in']}\n      후: {py}")
+        if js and js["out"][i] != py:
+            print(f"      화면: {js['out'][i]}")
+        if py != c["out"]:
+            print(f"      기대: {c['out']}")
+    for src, want in MUST:
+        if want not in speak(src):
+            fails += 1
+            print("✗ 꼭 지킬 것:", src, "->", speak(src))
+    if js and js["ver"] != TTS_NORM_VER:
+        fails += 1
+        print("✗ 정규화 판이 다름", js["ver"], TTS_NORM_VER)
+    print(f"\n{len(CASES)}개 중 {len(CASES) - sum(1 for c in CASES if speak(c['in']) != c['out'])}개 맞음" + (" — 모두 통과" if not fails else f", 문제 {fails}개"))
+    sys.exit(1 if fails else 0)

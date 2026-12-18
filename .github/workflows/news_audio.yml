@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["collector/news_brief.py", "collector/hangyeol.py", "collector/now_brief.py", "collector/ttsnorm.py", "collector/ttstoken.py"]
+    paths: ["collector/news_brief.py", "collector/hangyeol.py", "collector/now_brief.py", "collector/ttsnorm.py", "collector/ttstoken.py", "docs/tts_lexicon.json"]
 
 permissions:
   contents: write
