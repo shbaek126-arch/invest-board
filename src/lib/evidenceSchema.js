@@ -15,15 +15,44 @@ export const VERIFICATION_STATUS = Object.freeze({
   RUMOR: "RUMOR",                 // 텔레그램 단독·미확인 단서 (메인 팩트 격리)
 });
 
-const SECRET_KEY_PATTERN = /(key|token|secret|password|auth|cookie|bearer)/i;
+// 비밀값 칸 이름 (2026-12-18 정밀화): 'key'·'auth' 한 낱말만으로는 지우지 않아요.
+// (예: 공시의 key, author, monkey 는 남기고 api_key, apiKey, access_token, client_secret, Authorization 은 지움)
+// 칸 이름을 소문자·밑줄 낱말로 나눈 뒤(apiKey → api_key) 아래 이름과 맞으면 지워요.
+export const SECRET_KEY_NAMES = Object.freeze([
+  "api_key", "apikey", "access_key", "secret_key", "private_key", "client_secret",
+  "access_token", "refresh_token", "id_token", "auth_token", "bearer_token", "session_token", "token",
+  "secret", "password", "passwd", "pwd", "authorization", "cookie", "set_cookie", "bearer",
+]);
+const SECRET_SET = new Set(SECRET_KEY_NAMES);
+
+export function normalizeKeyName(k = "") {
+  return String(k)
+    .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
+    .replace(/[^A-Za-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .toLowerCase();
+}
+
+export function isSecretKey(k = "") {
+  const n = normalizeKeyName(k);
+  if (!n) return false;
+  if (SECRET_SET.has(n)) return true;
+  // 끝이 비밀값 이름이면 지움: github_token, dart_api_key, admin_password, x_api_key, user_cookie
+  for (const s of SECRET_SET) if (n.endsWith("_" + s)) return true;
+  return false;
+}
 
 export function sanitizeMeta(meta = {}) {
   const safe = {};
   for (const [k, v] of Object.entries(meta || {})) {
-    if (SECRET_KEY_PATTERN.test(k)) continue;
+    if (isSecretKey(k)) continue;
     safe[k] = v;
   }
   return safe;
+}
+
+export function isMainEligible(status) {
+  return status === VERIFICATION_STATUS.VERIFIED || status === VERIFICATION_STATUS.CORROBORATED;
 }
 
 export function normalizeEvidenceItem(raw = {}) {
@@ -67,7 +96,8 @@ export function normalizeEvidenceItem(raw = {}) {
     title: (raw.title || "").trim(),
     summary: (raw.summary || "").trim(),
     url_or_ref: raw.url || raw.url_or_ref || "",
-    is_main_fact_eligible: verification_status !== VERIFICATION_STATUS.RUMOR,
+    // 메인 사실 = 확정(VERIFIED) + 교차 확인(CORROBORATED). 단독 보도·단서는 메인 집계에서 빠져요.
+    is_main_fact_eligible: isMainEligible(verification_status),
     meta: sanitizeMeta(raw.meta),
   };
 }

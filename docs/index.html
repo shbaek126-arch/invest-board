@@ -226,6 +226,9 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .wai>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.wai>summary::-webkit-details-marker{display:none}.wai>summary h3{margin:0;color:var(--gold);font-size:15px}.wai>summary .mrgo{margin-left:auto}
 .wai .whd{margin:8px 0 10px;font-size:14.5px;line-height:1.7;font-weight:600}
 .waig{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}.waig>div{border-top:1px solid var(--rule);padding-top:7px}.wai h4{margin:0 0 5px;font-size:13.5px;color:var(--gold)}.wai p{margin:0 0 5px;font-size:13.5px;line-height:1.65}
+.wrs h4{margin:12px 0 5px;font-size:13.5px;color:var(--gold)}.wrs h4:first-of-type{margin-top:4px}.wrs p{margin:0 0 5px;font-size:13.5px;line-height:1.65}.wrs ul{margin:0;padding-left:16px;font-size:13.5px;line-height:1.65}.wrs li{margin:2px 0}.wrs li small,.wrs td small{display:block;color:var(--mute);font-size:12px}
+.wrs .rsrc{display:inline-block;margin-left:4px;font-size:11.5px;color:var(--teal);white-space:nowrap}.wrs .rsrc.r{color:var(--mute)}.wrs .rtag{display:inline-block;border:1px solid var(--rule2);padding:0 5px;margin-right:4px;font-size:11.5px;color:var(--mute);white-space:nowrap}.wrs .rtag.v{color:var(--teal);border-color:var(--teal)}.wrs .rtag.r{color:var(--mute);border-style:dashed}
+.wrs .wrsemp{color:var(--mute);font-size:13px}
 .wai ul{margin:0;padding-left:16px;font-size:13.5px;line-height:1.65}.wai li{margin:2px 0}.wai li small{display:block;color:var(--mute);font-size:12px}.wai .wph b{color:var(--teal);font-weight:600;margin-right:4px}
 .wai .gb li::marker{color:var(--up)}.wai .bb li::marker{color:var(--down)}.wai h4 i{font-style:normal;margin-right:4px}
 .wai table{margin-top:4px}.wai td{white-space:normal;vertical-align:top;line-height:1.55;font-size:13px}.wai td:first-child{white-space:nowrap;font-weight:600}
@@ -2116,7 +2119,7 @@ function pensionView(){
 
 /* ---------- 🔭 종목 감시 ---------- */
 let WT=null,wtSel=store.get("wtsel",null),wtNews="all",TRK=null,wtAdd=false,wtDel=null,wtMsg="",VPF=null,vpMsg="";
-async function loadWatch(){try{WT=await getJSON("watch.json")}catch{}try{WAI=(await getJSON("watch_ai.json")).items||{}}catch{}try{const j=await getJSON("news_why.json");NWT=new Map();for(const L of Object.values(j.items||{}))for(const x of L)NWT.set(x.t,x)}catch{}await loadTrk();await loadVpf();if(cat==="track")renderTrack();if(cat==="vinv")renderVinv();if(cat==="xrp"&&xrp)renderXrp()}
+async function loadWatch(){try{WT=await getJSON("watch.json")}catch{}try{WAI=(await getJSON("watch_ai.json")).items||{}}catch{}try{WRS=(await getJSON("watch_research.json")).items||{}}catch{}try{const j=await getJSON("news_why.json");NWT=new Map();for(const L of Object.values(j.items||{}))for(const x of L)NWT.set(x.t,x)}catch{}await loadTrk();await loadVpf();if(cat==="track")renderTrack();if(cat==="vinv")renderVinv();if(cat==="xrp"&&xrp)renderXrp()}
 const TCOL={"상승 추세":"var(--up)","상승 쪽 기울기":"var(--up)","하락 추세":"var(--down)","하락 쪽 기울기":"var(--down)"};
 const TWORD={"상승":"오르는 중","하락":"내리는 중","반등 시도":"반등 시도","눌림":"잠시 눌림"};
 const wpx=(it,v)=>v==null?"-":it.type==="kr"?Math.round(v).toLocaleString()+"원":"$"+(v<10?v.toFixed(4).replace(/0+$/,"").replace(/\.$/,""):v.toLocaleString(undefined,{maximumFractionDigits:2}));
@@ -2309,12 +2312,38 @@ function wtAI(it){const x=WAI[it.id];if(!x)return"";const L=arr=>(arr||[]).filte
     <div class="wft">사라·팔아라가 아니라 근거와 조건을 정리한 거예요.${L(x.basis).length?` 쓴 자료: ${esc(L(x.basis).join(", "))}.`:""}${fcT?` 숫자 대조: ${fcT}.`:""}
       ${L(x.checked).length||L(x.gaps).length||L(x.calc).length?`<details><summary>근거 더 보기</summary>${L(x.checked).length?`<p><b>웹에서 확인한 것</b></p><ul>${L(x.checked).map(c=>`<li>${esc(c.what||"")}: ${esc(c.value||"")}${c.source?` <a href="${esc(c.source)}" target="_blank" rel="noopener">출처 ↗</a>`:""}</li>`).join("")}</ul>`:""}${L(x.calc).length?`<p><b>계산한 것</b></p><ul>${L(x.calc).map(c=>`<li>${esc(c.what||"")}: ${esc(c.value||"")} <small>${esc(c.how||"")}</small></li>`).join("")}</ul>`:""}${L(x.gaps).length?`<p><b>자료가 모자란 것</b></p><ul>${L(x.gaps).map(g=>`<li>${esc(g)}</li>`).join("")}</ul>`:""}</details>`:""}</div></details>`}
 document.addEventListener("toggle",e=>{const d=e.target;if(!d.dataset||d.dataset.wai===undefined)return;store.set("waiopen",d.open?1:0);const g=d.querySelector(":scope>summary .mrgo");if(g)g.textContent=d.open?"접기":"펼쳐 보기"},true);
+/* ---------- 🔬 딥리서치 · 교차검증 (watch_research.json, 2026-12-18) ----------
+   핵심 경쟁력 · 가치사슬 · 설비투자 일정 · 매출 시점 · 손절 조건(가설이 깨지는 신호) · 출처 · 모델 간 의견 차이.
+   출처마다 근거 등급(공시·통계 / 언론 / 텔레그램)과 확인 단계(확정·교차 확인·단독 보도·단서)를 함께 보여 줘요. */
+let WRS={};
+const RS_TIER={TIER_1_FILING_TRADE:"공시·통계",TIER_2_PRESS:"언론",TIER_3_TELEGRAM:"텔레그램"};
+const RS_ST={VERIFIED:["확정","v"],CORROBORATED:["교차 확인","v"],SINGLE_SOURCE:["단독 보도",""],RUMOR:["확인 안 된 단서","r"]};
+function wtResearch(it){const x=WRS[it.id];const L=a=>(Array.isArray(a)?a:[]).filter(Boolean);
+  if(!x)return `<div class="wrs"><p class="wrsemp">아직 이 종목의 딥리서치를 정리하지 않았어요. 정리되면 핵심 경쟁력 · 가치사슬 · 설비투자 일정 · 매출 시점 · 가설이 깨지는 신호 · 출처 · 모델 간 의견 차이가 여기에 나와요.</p></div>`;
+  const S=new Map(L(x.sources).map(r=>[r.id,r]));
+  const tag=r=>{const st=RS_ST[r.status]||["",""];return `${RS_TIER[r.tier]?`<span class="rtag">${RS_TIER[r.tier]}</span>`:""}${st[0]?`<span class="rtag ${st[1]}">${st[0]}</span>`:""}`};
+  const refs=a=>L(a).map(id=>{const r=S.get(id);return r?`<span class="rsrc${(RS_ST[r.status]||[])[1]==="v"?"":" r"}" title="${esc(r.title||"")}">[${esc(id)}${RS_ST[r.status]?" · "+RS_ST[r.status][0]:""}]</span>`:`<span class="rsrc">[${esc(id)}]</span>`}).join("");
+  const sec=(h,body)=>body?`<h4>${h}</h4>${body}`:"";
+  const blk=v=>{if(!v)return"";if(typeof v==="string")return `<p>${esc(v)}</p>`;return `${v.text?`<p>${esc(v.text)}${refs(v.src)}</p>`:""}${L(v.points).length?`<ul>${L(v.points).map(q=>typeof q==="string"?`<li>${esc(q)}</li>`:`<li>${esc(q.t||"")}${refs(q.src)}</li>`).join("")}</ul>`:""}`};
+  const tbl=(rows,cols)=>rows.length?`<div class="tblw"><table class="dt"><thead><tr>${cols.map(c=>`<th>${c[1]}</th>`).join("")}<th>출처</th></tr></thead><tbody>${rows.map(r=>`<tr>${cols.map(c=>`<td>${esc(r[c[0]]??"")}</td>`).join("")}<td>${refs(r.src)}</td></tr>`).join("")}</tbody></table></div>`:"";
+  const md=L(x.model_disagreements);
+  return `<div class="wrs">
+    ${x.t?`<p class="note">${wday(String(x.t).slice(0,10))} ${String(x.t).slice(11,16)} 정리 (${waiAgo(x.t)})${x.by?` · ${esc(x.by)}`:""}. 메인 판단에는 확정·교차 확인 출처만 쓰고, 단독 보도·단서는 따로 표시했어요.</p>`:""}
+    ${sec("핵심 경쟁력 (core moat)",blk(x.core_moat))}
+    ${sec("가치사슬 (value chain)",tbl(L(x.value_chain),[["stage","단계"],["who","누가"],["note","이 회사와의 관계"]]))}
+    ${sec("설비투자 일정 (capex timeline)",tbl(L(x.capex_timeline),[["when","언제"],["what","무엇을"],["amount","규모"],["status","상태"]]))}
+    ${sec("매출이 나오는 시점 (revenue ETA)",tbl(L(x.revenue_eta),[["what","무엇"],["when","언제"],["size","규모"],["confidence","확신"]]))}
+    ${sec("가설이 깨지는 신호 (kill switches)",L(x.kill_switches).length?`<ul>${L(x.kill_switches).map(k=>`<li><b>${esc(k.if||"")}</b>${refs(k.src)}<small>${esc(k.why||"")}${k.check?` · 확인 방법: ${esc(k.check)}`:""}</small></li>`).join("")}</ul>`:"")}
+    ${sec("모델 간 의견 차이 (model disagreements)",md.length?`<div class="tblw"><table class="dt"><thead><tr><th>주제</th><th>Claude</th><th>Gemini</th><th>다른 의견</th><th>정리</th></tr></thead><tbody>${md.map(r=>`<tr><td>${esc(r.topic||"")}</td><td>${esc(r.claude||"")}</td><td>${esc(r.gemini||"")}</td><td>${esc(r.other||"")}</td><td>${esc(r.resolved||"아직 안 정함")}${refs(r.src)}</td></tr>`).join("")}</tbody></table></div>`:"")}
+    ${sec("출처 (sources)",L(x.sources).length?`<ul>${L(x.sources).map(r=>`<li><b>[${esc(r.id||"")}]</b> ${tag(r)}${r.url&&/^https?:/.test(r.url)?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title||r.url)} ↗</a>`:esc(r.title||"")}${r.date?`<small>${esc(r.date)}${r.note?` · ${esc(r.note)}`:""}</small>`:r.note?`<small>${esc(r.note)}</small>`:""}</li>`).join("")}</ul>`:"")}
+  </div>`}
 function wtDetail(it,compact){
   const T=[["sig","🚨 신호",()=>wtSig(it)],
     ["mv","급등·급락",()=>`<p class="note">최근 6개월 동안 평소보다 크게 움직인 날이에요. 그날 앞뒤 공시·기사·시장·수급을 모아 이유를 추정했어요.</p>${wtMoves(it,compact?4:10)}`],
     ["nw","호재·악재",()=>wtNewsList(it,compact?8:25)]];
   if(!compact){if((it.disc||[]).length)T.push(["ds","공시",()=>wtDisc(it)]);if((it.flows||[]).length)T.push(["fl","수급",()=>wtFlows(it)]);
-    if(it.reports&&it.reports.length)T.push(["rp","리포트",()=>`<ul class="wnews">${it.reports.map(r=>`<li><i>리포트</i><div>${esc(r.t)}<small>${esc(r.s)} · ${esc(r.d)}</small></div></li>`).join("")}</ul>`])}
+    if(it.reports&&it.reports.length)T.push(["rp","리포트",()=>`<ul class="wnews">${it.reports.map(r=>`<li><i>리포트</i><div>${esc(r.t)}<small>${esc(r.s)} · ${esc(r.d)}</small></div></li>`).join("")}</ul>`])
+    T.push(["rs","🔬 딥리서치",()=>wtResearch(it)])}
   T.push(["ln","바로가기",()=>wtLinks(it)]);
   const cur=T.find(t=>t[0]===wtTab)||T[0];
   return `<div class="wide wdet"><div class="wdh"><h3>${esc(it.name)}${it.type!=="coin"?mkb(it.id,it.name):""} ${sbBtn(it.type+":"+it.id,it.name.replace(/\s*\(.*\)/,""))} ${wtBadge(it.trend)}${it.type!=="coin"?` <button class="lnk" data-ogo="${esc(it.type+":"+String(it.id).replace(/\.[A-Z]$/,""))}" title="이 종목의 대주주·5% 주주·임원 매매 보기">👥 지분 구조</button> <button class="lnk" data-pgo="${esc(it.type+":"+String(it.id).replace(/\.[A-Z]$/,""))}" title="이 회사가 무엇을 팔고, 잘 팔리는지, 직원·연구개발·공장 흐름 보기">🏢 회사 프로필</button>`:""}</h3><span class="mono">${wpx(it,it.last)} <span class="${sgn(it.chg["1d"])}">${wpc(it.chg["1d"])}</span></span><small class="sm">${it.date?wday(it.date)+" 기준":""} · 1주 ${wpc(it.chg["5d"])} · 1개월 ${wpc(it.chg["20d"])} · 3개월 ${wpc(it.chg["60d"])} · 1년 ${wpc(it.chg["250d"])}${wCur(it)}</small></div>
