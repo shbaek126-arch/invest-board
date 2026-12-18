@@ -2325,7 +2325,7 @@ document.addEventListener("toggle",e=>{const d=e.target;if(!d.dataset||d.dataset
 let WRS={};
 const RS_TIER={TIER_1_FILING_TRADE:"공시·통계",TIER_2_PRESS:"언론",TIER_3_TELEGRAM:"텔레그램"};
 const RS_ST={VERIFIED:["확정","v"],CORROBORATED:["교차 확인","v"],SINGLE_SOURCE:["단독 보도 · 보조 참고",""],RUMOR:["확인 안 된 단서","r"]};
-let EVV=null;
+let EVV=null;const WRS_CYC="딥리서치는 하루 1종목씩, 매일 05:53(베트남 03:53)에 보이토스가 정리해요. 아직 안 한 종목부터, 그다음 오래된 순(7일 지났거나 새 중요 공시가 나오면 다시)이에요.";
 /* 📎 근거 현황: evidence_view.json (evidence.py 가 1시간마다) — 종목·이슈별 단계 건수와 최근 원문 링크 */
 function wtEvView(it){const v=EVV&&EVV.stocks&&EVV.stocks[it.id];if(!v)return"";
   const c=v.counts||{},n=k=>(c[k]||0).toLocaleString("ko-KR");
@@ -2338,7 +2338,7 @@ function wtEvView(it){const v=EVV&&EVV.stocks&&EVV.stocks[it.id];if(!v)return"";
     ${(v.leads||[]).length?`<p class="wrsl">격리 단서 (확인할 거리로만)</p><ul class="sup">${v.leads.map(ln).join("")}</ul>`:""}
     <p class="note">메인 판단에는 확정(공시·통계)과 교차 확인(다른 매체 두 곳 이상)만 써요. 단독 보도와 Gemini가 준 '확인 전' 출처는 보조 참고, 텔레그램 단독은 격리 단서예요.</p></details>`}
 function wtResearch(it){const x=WRS[it.id];const L=a=>(Array.isArray(a)?a:[]).filter(Boolean);const ev=wtEvView(it);
-  if(!x)return `<div class="wrs">${ev}<p class="wrsemp">아직 이 종목의 딥리서치를 정리하지 않았어요. 정리되면 핵심 경쟁력 · 가치사슬 · 설비투자 일정 · 매출 시점 · 가설이 깨지는 신호 · 출처 · 모델 간 의견 차이가 여기에 나와요.</p></div>`;
+  if(!x)return `<div class="wrs">${ev}<p class="wrsemp">아직 이 종목의 딥리서치를 정리하지 않았어요. 정리되면 핵심 경쟁력 · 가치사슬 · 설비투자 일정 · 매출 시점 · 가설이 깨지는 신호 · 출처 · 모델 간 의견 차이가 여기에 나와요.</p><p class="note">🗓 ${WRS_CYC}</p></div>`;
   const S=new Map(L(x.sources).map(r=>[r.id,r]));
   const isSup=r=>r&&(r.status==="SINGLE_SOURCE"||/교차검증에서 온 출처|아직 확인 전/.test(r.note||""));
   const tag=r=>{const st=RS_ST[r.status]||["",""];return `${RS_TIER[r.tier]?`<span class="rtag">${RS_TIER[r.tier]}</span>`:""}${st[0]?`<span class="rtag ${st[1]}">${st[0]}</span>`:""}${r.status!=="SINGLE_SOURCE"&&isSup(r)?`<span class="rtag">보조 참고</span>`:""}`};
@@ -2363,6 +2363,7 @@ function wtResearch(it){const x=WRS[it.id];const L=a=>(Array.isArray(a)?a:[]).fi
     ${sec("보조 블록: 경쟁 · 재무 완충력 · 촉매 일정",auxB)}`;
   return `<div class="wrs">${ev}
     ${x.t?`<p class="note">${wday(String(x.t).slice(0,10))} ${String(x.t).slice(11,16)} 정리 (${waiAgo(x.t)})${x.by?` · ${esc(x.by)}`:""}. 메인 판단에는 확정·교차 확인 출처만 쓰고, 단독 보도·단서는 따로 표시했어요.</p>`:""}
+    <p class="note">🗓 ${WRS_CYC}</p>
     ${body}${cut?`<p class="note">확인 안 된 단서(텔레그램 단독)만 근거인 줄 ${cut}개는 메인 칸에서 뺐어요.</p>`:""}
     ${sec("모델 간 의견 차이 (model disagreements)",md.length?(()=>{const oth=md.some(r=>r.other);const w=oth?[13,21,26,15,25]:[15,24,31,0,30];return `<div class="tblw"><table class="dt wrsmd"><colgroup>${w.filter(x=>x).map(x=>`<col style="width:${x}%">`).join("")}</colgroup><thead><tr><th>주제</th><th>Claude</th><th>Gemini</th>${oth?"<th>다른 의견</th>":""}<th>정리</th></tr></thead><tbody>${md.map(r=>`<tr><td class="tp">${esc(r.topic||"")}</td><td>${esc(r.claude||"")}</td><td>${r.gemini?esc(r.gemini):'<span class="wrsemp">의견 없음</span>'}</td>${oth?`<td>${r.other?esc(r.other):'<span class="wrsemp">—</span>'}</td>`:""}<td>${res(r)}<span class="rrefs">${refs(r.src)}</span></td></tr>`).join("")}</tbody></table></div>`})():"")}
     ${sec("출처 (sources)",L(x.sources).length?`<ul>${L(x.sources).map(r=>`<li><b>[${esc(r.id||"")}]</b> ${tag(r)}${r.url&&/^https?:/.test(r.url)?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title||r.url)} ↗</a>`:esc(r.title||"")}${r.date?`<small>${esc(r.date)}${r.note?` · ${esc(r.note)}`:""}</small>`:r.note?`<small>${esc(r.note)}</small>`:""}</li>`).join("")}</ul>`:"")}
