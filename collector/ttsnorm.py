@@ -170,7 +170,7 @@ SYMBOLS = LEX.get("symbols", {})
 PHRASES = LEX.get("phrases", {})
 UNITS = LEX.get("units", {})
 BREATH = LEX.get("breath", {})
-SIGN_STYLE = LEX.get("signed_style", "sign")  # "sign": 마이너스 3퍼센트, "word": 3퍼센트 하락
+SIGN_STYLE = LEX.get("signed_style", "word")  # "word": 3퍼센트 하락(기본), "sign": 마이너스 3퍼센트
 KO_JOSA = r"(은|는|이|가|을|를|의|와|과|도|로|에)(?![가-힣])"
 
 
@@ -225,6 +225,9 @@ def speak(t: str) -> str:
     for k, v in SYMBOLS.items():
         t = t.replace(k, v)
     # 퍼센트 포인트, 부호 붙은 퍼센트
+    if SIGN_STYLE == "word":  # 사용자 선택(2026-12-18): '+2%' -> '2퍼센트 상승', '-5%' -> '5퍼센트 하락'
+        t = re.sub(r"(?<![0-9A-Za-z_가-힣.])([+-])(\d[\d.,]*)\s*%p",
+                   lambda m: _num(m.group(2)) + ("퍼센트포인트 상승" if m.group(1) == "+" else "퍼센트포인트 하락"), t)
     t = re.sub(r"(?<![0-9A-Za-z_가-힣.])([+-]?)(\d[\d.,]*)\s*%p", lambda m: _sign_word(m.group(1)) + _num(m.group(2)) + "퍼센트포인트", t)
     if SIGN_STYLE == "word":
         t = re.sub(r"(?<![0-9A-Za-z_가-힣.])([+-])(\d[\d.,]*)\s*%",
