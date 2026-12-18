@@ -172,19 +172,41 @@ def header_rows(g):
 
 
 # ---------------------------------------------------------------- 숫자 뽑기
+RND_RATIO_RX = r"매출액?\s*(대비|비율|비중)|비\s*율"
+
+
+def ratio_cell(c):
+    """비율 칸 글자 -> 숫자. 보고서 실수 두 가지를 바로잡아요.
+    '34,33%'(쉼표를 소수점으로 씀) -> 34.33, '64,39732.07%'(매출액 칸과 비율 칸이 붙음) -> 32.07"""
+    s = re.sub(r"\s+", "", str(c or ""))
+    m = re.fullmatch(r"(\d{1,3}(?:,\d{3})+)(\d{1,3}(?:\.\d+)?)%?", s)
+    if m and "." in m.group(2):
+        return float(m.group(2))
+    m = re.fullmatch(r"(\d+),(\d{1,2})%?", s)
+    if m:
+        return float(m.group(1) + "." + m.group(2))
+    return num(s)
+
+
 def parse_rnd(tb):
-    """연구개발비 표 -> {"cols": [기간..], "total": [..], "ratio": [..], "unit"}"""
+    """연구개발비 표 -> {"cols": [기간..], "total": [..], "ratio": [..], "unit"}  (칸 자리를 맞춰 빈 칸은 None)"""
     for t in tb:
         g = t["rows"]
-        ratio = next((r for r in g if re.search(r"매출액?\s*(대비|비율|비중)|비\s*율", " ".join(r[:2]))), None)
+        ratio = next((r for r in g if re.search(RND_RATIO_RX, " ".join(r[:2]))), None)
         if not ratio:
             continue
-        total = next((r for r in g if re.search(r"(연구\s*개발\s*비\s*(용)?\s*(합\s*계|총\s*계|계)|^\s*합\s*계|^\s*총\s*계)", " ".join(r[:2]))), None)
-        hdr = g[0]
-        cols = [c for c in hdr[1:] if c and not re.search(r"비\s*고|과\s*목|구\s*분", c)]
-        rv = [num(c) for c in ratio if re.search(r"\d", c) and not re.search(r"매출|비율|대비", c)]
-        tv = [num(c) for c in (total or []) if num(c) is not None]
-        return {"cols": cols[:4], "ratio": [x for x in rv if x is not None][:4], "total": tv[:4], "unit": t.get("unit", "")}
+        rest = [r for r in g if r is not ratio]
+        total = (next((r for r in rest if re.search(r"연구\s*개발\s*비\s*(용)?\s*(합\s*계|총\s*계|계)|^\s*합\s*계|^\s*총\s*계", " ".join(r[:2]))), None)
+                 or next((r for r in rest if re.fullmatch(r"\(?\s*연구\s*개발\s*비\s*(용)?\s*\)?", (r[0] or "").strip())), None))
+        # 첫 줄이 '(단위 : 백만원)' 같은 글자뿐이면 기간이 적힌 다음 줄을 머리글로
+        hdr = next((r for r in g[:3] if any(re.search(r"\d{4}|제\s*\d+\s*기|당\s*기|전\s*기|분\s*기", c or "") for c in r[1:])), g[0])
+        ci = [i for i, c in enumerate(hdr) if i and c and not re.search(r"비\s*고|과\s*목|구\s*분|단\s*위", c)]
+        # 왼쪽 항목 칸(두 칸이 같은 글자로 합쳐진 경우)은 건너뛰고 기간 칸만
+        ci = [i for i in ci if hdr[i] != hdr[0]][:4]
+        cols = [hdr[i] for i in ci]
+        rv = [ratio_cell(ratio[i]) if i < len(ratio) else None for i in ci]
+        tv = [num(total[i]) if total and i < len(total) else None for i in ci]
+        return {"cols": cols, "ratio": rv, "total": tv, "unit": t.get("unit", "")}
     return None
 
 
@@ -824,6 +846,164 @@ def trend_word(vals, up=3.0):
     return "늘어남" if g >= up else "줄어듦" if g <= -up else "비슷함"
 
 
+RND_UNIT = {"원": 1e-8, "천원": 1e-5, "백만원": 1e-2, "억원": 1.0}
+RND_Q_RX = r"분기|반기|\d\s*Q|1\s*~\s*(?!12)\d{1,2}\s*월"
+
+
+def rnd_unit(u):
+    u = re.sub(r"[\s,%]|\(.*?\)", "", str(u or ""))
+    for k in ("백만원", "천원", "억원", "원"):
+        if k in u:
+            return [RND_UNIT[k]]
+    if re.search(r"USD|달러|\$|EUR|JPY|엔|위안", u):
+        return []
+    return list(RND_UNIT.values())  # 단위가 안 적혀 있으면 맞는 단위를 찾아봐요
+
+
+def rnd_fix_candidates(v):
+    """이미 숫자로 읽힌 엉터리 비율에서 원래 비율 후보 (예: 6439732.07 -> 32.07, 3433 -> 34.33)"""
+    out = []
+    if v is None:
+        return out
+    t = f"{v:.2f}".rstrip("0").rstrip(".") if v != int(v) else str(int(v))
+    if "." in t:  # 매출액과 붙은 경우: 뒤쪽 1~3자리 정수 + 소수
+        a, b = t.split(".")
+        out += [float(a[-k:] + "." + b) for k in (1, 2, 3) if len(a) > k]
+    else:  # 쉼표 소수점: 뒤 1~2자리가 소수
+        out += [float(t[:-k] + "." + t[-k:]) for k in (1, 2) if len(t) > k]
+    return out
+
+
+def check_rnd(rnd, per, ry, rq, is_q=False):
+    """연구개발비 표의 비율을 매출액으로 다시 계산해 맞는지 보고, 틀린 칸은 고쳐요.
+    돌려주는 값: rnd 복사본 + chk[칸] = ""(맞음) | "고침" | "다름"(회사 값과 계산이 다름) | "?"(대조할 매출 없음)
+    + cy[칸] = 그 칸의 연간 여부"""
+    if not rnd:
+        return rnd
+    r = dict(rnd)
+    cols = list(r.get("cols") or [])
+    ratio = list(r.get("ratio") or [])
+    total = list(r.get("total") or [])
+    bad = [i for i, c in enumerate(cols) if re.search(r"단\s*위", c)]  # 옛 자료: 단위 글자를 기간 칸으로 읽음
+    if bad and len(bad) == len(cols):  # 기간 이름을 못 읽음 -> 보고서 종류로 당기·전기를 붙여요
+        m = max(len(ratio), len(total))
+        cols = [("당분기" if is_q else "당기") if i == 0 else "전기" if i == 1 else "전전기" if i == 2 else f"{i}년 전" for i in range(m)]
+    elif bad:
+        keep = [i for i in range(len(cols)) if i not in bad]
+        cols = [cols[i] for i in keep]
+        if len(ratio) > len(cols):
+            ratio = [ratio[i] for i in keep if i < len(ratio)]
+        if len(total) > len(cols):
+            total = [total[i] for i in keep if i < len(total)]
+    n = len(cols)
+    if total and total[:n] == ratio[:n]:  # 비율 줄을 합계로 잘못 읽은 경우
+        total = []
+    # 칸마다 매출(억원): 연간 칸은 연간 실적, 분기 칸은 그 회계연도 누적
+    yrs = [p for p, _, _ in ry]
+    rev = []
+    ann = [p for p in yrs if p <= per] if per else yrs
+    k = 0
+    for c in cols:
+        if re.search(RND_Q_RX, c):
+            last_y = max([p for p in yrs if p < per], default="")
+            qs = [x for p, x, _ in rq if last_y < p <= per]
+            need = ((int(per[:4]) - int(last_y[:4])) * 12 + int(per[5:7]) - int(last_y[5:7])) // 3 if last_y and per else 0
+            rev.append(sum(qs) if qs and len(qs) == need else None)
+        else:
+            y = re.search(r"(20\d\d)", c)
+            byy = [p for p in ann if y and p.startswith(y.group(1))]
+            p = byy[0] if len(byy) == 1 else (ann[-1 - k] if k < len(ann) and not y else None)
+            k += 1
+            rev.append(next((x for pp, x, _ in ry if pp == p), None))
+    facs = rnd_unit(r.get("unit"))
+    if len(facs) > 1:  # 단위가 안 적혀 있으면 칸 대부분이 회사 값과 맞는 단위 하나로 정해요
+        def hits(f):
+            return sum(1 for i in range(n) if i < len(total) and i < len(ratio) and total[i] is not None and ratio[i] is not None
+                       and rev[i] and abs(total[i] * f / rev[i] * 100 - ratio[i]) <= max(0.6, abs(ratio[i]) * 0.25))
+        best = max(facs, key=hits)
+        if hits(best) >= 1 and sum(1 for f in facs if hits(f) == hits(best)) == 1:
+            facs = [best]
+
+    def calc(i):
+        t = total[i] if i < len(total) else None
+        if t is None or not rev[i] or not facs:
+            return None
+        cs = [t * f / rev[i] * 100 for f in facs]
+        return cs if len(facs) > 1 else cs[:1]
+
+    def near(a, b, tol):
+        return a is not None and b is not None and abs(a - b) <= max(0.6, abs(b) * tol)
+
+    if 0 < len([x for x in ratio if x is not None]) and None not in ratio and len(ratio) < n:
+        # 옛 자료: 빈 칸을 빼고 읽어 자리가 어긋났을 수 있음 -> 계산 값과 맞는 칸으로 옮기고, 못 맞추면 버려요
+        put = [None] * n
+        for v in ratio:
+            j = next((j for j in range(n) if put[j] is None and calc(j) and any(near(v, c, 0.25) for c in calc(j))), None)
+            if j is not None:
+                put[j] = v
+        if len([x for x in put if x is not None]) == len(ratio):  # 모두 제자리를 찾았을 때만 옮겨요
+            ratio = put
+    ratio = ratio + [None] * (n - len(ratio))
+    out, chk = [], []
+    for i in range(n):
+        v = ratio[i] if i < len(ratio) else None
+        cs = calc(i)
+        if not cs:
+            out.append(v)
+            chk.append("?" if v is not None else "")
+            continue
+        if len(cs) > 1:  # 단위 모름: 회사 값과 가까운 단위
+            c0 = min(cs, key=lambda x: abs(x - v) if v is not None else 0)
+            fx = [(x, c) for c in cs for x in rnd_fix_candidates(v) if near(x, c, 0.03)]
+            cs = [c0] if v is not None and near(v, c0, 0.25) else [fx[0][1]] if len(fx) == 1 else [x for x in cs if 0.1 <= x <= 5000]
+            if len(cs) != 1:
+                out.append(v)
+                chk.append("?" if v is not None else "")
+                continue
+        c = cs[0]
+        if v is not None and near(v, c, 0.25):
+            out.append(v)
+            chk.append("")
+            continue
+        fix = next((x for x in rnd_fix_candidates(v) if near(x, c, 0.03)), None)
+        if fix is not None:
+            out.append(fix)
+            chk.append("고침")
+        elif v is None:
+            out.append(round(c, 2))
+            chk.append("계산")
+        else:
+            out.append(v)
+            chk.append("다름")
+    r["cols"], r["ratio"], r["total"], r["chk"] = cols, out, total, chk
+    r["calc"] = [None if not calc(i) or len(calc(i)) != 1 else round(calc(i)[0], 2) for i in range(n)]
+    r["cy"] = [0 if re.search(RND_Q_RX, c) else 1 for c in cols]
+    return r
+
+
+def rnd_summary(r):
+    """한눈에 표 칸: 가장 최근 '연간' 비율(최근 연 매출과 같은 해), 이상한 값은 걸러요"""
+    if not r or not r.get("ratio"):
+        return None, "", "", ""
+    cols, ratio, chk, cy = r["cols"], r["ratio"], r.get("chk") or [], r.get("cy") or []
+    idx = [i for i in range(len(cols)) if (cy[i] if i < len(cy) else 1) and i < len(ratio) and ratio[i] is not None]
+    if not idx:
+        return None, "", "", ""
+    i = idx[0]
+    v, ck = ratio[i], (chk[i] if i < len(chk) else "")
+    c = (r.get("calc") or [None] * len(cols))[i]
+    # 대조할 수 없는데 매출의 30배가 넘거나, 다시 계산한 값과 20배 넘게 차이 나면 보여 주지 않아요
+    # (별도·연결 매출 차이로 조금 다른 건 회사 값을 그대로 씀)
+    if (ck == "?" and v > 3000) or (ck == "다름" and c and abs(v) > 20 * abs(c) and abs(v) > 100):
+        return None, "", cols[i], "이상값"
+    ck = ck if ck in ("고침", "계산") else ""
+    tr = ""
+    if len(idx) >= 2 and (chk[idx[1]] if idx[1] < len(chk) else "") != "다름":
+        d = v - ratio[idx[1]]
+        tr = "늘어남" if d >= 0.5 else "줄어듦" if d <= -0.5 else "비슷함"
+    return v, tr, cols[i], ck
+
+
 def build_kr(code, name, c):
     reps = c.get("rep") or {}
     annual = [reps[r["rcp"]] for r in c.get("annual", []) if r["rcp"] in reps and not reps[r["rcp"]].get("fail")]
@@ -836,7 +1016,8 @@ def build_kr(code, name, c):
     staff = [[r["per"], r["staff"]["n"], r["staff"].get("tenure"), r["staff"].get("pay")] for r in reversed(annual) if r.get("staff")]
     if q and q[0].get("staff"):
         staff.append([q[0]["per"], q[0]["staff"]["n"], q[0]["staff"].get("tenure"), q[0]["staff"].get("pay")])
-    rnd = latest.get("rnd") or main.get("rnd")
+    rsrc = latest if latest.get("rnd") else main
+    rnd = rsrc.get("rnd")
     fin = c.get("fin") or {}
     y = fin.get("y") or {}
     qq = fin.get("q") or {}
@@ -863,7 +1044,7 @@ def build_kr(code, name, c):
         "facility": latest.get("facility") or main.get("facility") or [],
         "util": latest.get("util") or main.get("util") or [],
         "plant_lines": (latest.get("plant_lines") or []) + [x for x in (main.get("plant_lines") or []) if x not in (latest.get("plant_lines") or [])],
-        "rnd": rnd, "rnd_t": latest.get("rnd_t") or main.get("rnd_t") or [],
+        "rnd": check_rnd(rnd, rsrc.get("per") or "", ry, rq, is_q=bool(re.search(r"분기|반기", rsrc.get("t") or ""))), "rnd_t": rsrc.get("rnd_t") or [],
         "staff": staff,
         "fin_y": [[p, r, o2] for p, r, o2 in ry][-5:],
         "fin_q": [[p, r, o2] for p, r, o2 in rq][-8:],
@@ -879,16 +1060,13 @@ def build_kr(code, name, c):
         "q_g": grow(rq[-1][1], rq[-5][1]) if len(rq) >= 5 else None, "q_per": rq[-1][0] if rq else "",
         "staff": staff[-1][1] if staff else None, "staff_tr": trend_word([s[1] for s in staff], 3) if len(staff) >= 2 else "",
         "staff_g": grow(staff[-1][1], staff[0][1]) if len(staff) >= 2 else None,
-        "rnd": (rnd or {}).get("ratio", [None])[0] if rnd and rnd.get("ratio") else None,
-        "rnd_tr": "",
+        "rnd": None, "rnd_tr": "", "rnd_per": "", "rnd_chk": "",
         "plant": cnt.get("plant", 0), "contract": cnt.get("contract", 0), "ir": cnt.get("ir", 0),
         "util": round(sum(o["util"]) / len(o["util"]), 1) if o["util"] else None,
     }
-    # 연구개발 비율은 %p 로 비교
-    rr = [x for x in reversed((rnd or {}).get("ratio") or []) if x is not None]
-    if len(rr) >= 2:
-        d = rr[-1] - rr[0]
-        o["sum"]["rnd_tr"] = "늘어남" if d >= 0.5 else "줄어듦" if d <= -0.5 else "비슷함"
+    # 연구개발 비율: 가장 최근 연간 값, 전년과 %p 로 비교
+    sv, st_, sp, sc = rnd_summary(o["rnd"])
+    o["sum"].update({"rnd": sv, "rnd_tr": st_, "rnd_per": sp, "rnd_chk": sc})
     return o
 
 
@@ -1171,7 +1349,11 @@ def build_us(tk, name, c):
     for e in o0["events"]:
         if e["d"] >= y1:
             cnt[e["k"]] = cnt.get(e["k"], 0) + 1
+    # 연구개발 비율은 최근 연 매출과 같은 해 값만 (그 해 값이 없으면 옛 해 값을 쓰지 않아요)
+    ry_ = [x for x in rnd if fy and x[0] == fy[-1][0]]
     rr = [x[2] for x in rnd if x[2] is not None]
+    rcur = ry_[0][2] if ry_ else None
+    rprev = rnd[-2][2] if rcur is not None and len(rnd) >= 2 and rnd[-1] is ry_[0] else None
     o = dict(o0, mk="us", code=tk, name=name, link=f"https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK={o0['cik']}&type=10-K",
              src={"main": {"t": (c.get("src") or {}).get("form", "10-K") + " " + (c.get("src") or {}).get("per", ""), "u": (c.get("src") or {}).get("u", ""),
                            "d": (c.get("src") or {}).get("d", "")}},
@@ -1184,7 +1366,8 @@ def build_us(tk, name, c):
                 "q_g": grow(fq[-1][1], fq[-5][1]) if len(fq) >= 5 else None, "q_per": fq[-1][0] if fq else "",
                 "staff": st[-1][1] if st else None, "staff_tr": trend_word([s[1] for s in st], 3) if len(st) >= 2 else "",
                 "staff_g": grow(st[-1][1], st[0][1]) if len(st) >= 2 else None,
-                "rnd": rr[-1] if rr else None, "rnd_tr": ("늘어남" if rr[-1] - rr[0] >= 0.5 else "줄어듦" if rr[-1] - rr[0] <= -0.5 else "비슷함") if len(rr) >= 2 else "",
+                "rnd": rcur, "rnd_tr": ("늘어남" if rcur - rprev >= 0.5 else "줄어듦" if rcur - rprev <= -0.5 else "비슷함") if rprev is not None else "",
+                "rnd_per": fy[-1][0] if rcur is not None else "", "rnd_chk": "" if rcur is not None or not rr else "없음",
                 "plant": cnt.get("plant", 0), "contract": cnt.get("contract", 0), "ir": cnt.get("ir", 0), "util": None}
     return o
 
