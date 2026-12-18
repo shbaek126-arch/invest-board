@@ -21,6 +21,7 @@ from pathlib import Path
 
 DOCS = Path(__file__).resolve().parent.parent / "docs"
 OUT = DOCS / "evidence.json"
+VIEW = DOCS / "evidence_view.json"   # 화면용 작은 요약 (종목·이슈별 단계 건수 + 원문 링크)
 
 TIER1, TIER2, TIER3 = "TIER_1_FILING_TRADE", "TIER_2_PRESS", "TIER_3_TELEGRAM"
 VERIFIED, CORROBORATED, SINGLE, RUMOR = "VERIFIED", "CORROBORATED", "SINGLE_SOURCE", "RUMOR"
@@ -65,6 +66,11 @@ def is_main_eligible(status):
     return status in (VERIFIED, CORROBORATED)
 
 
+def usage_of(status):
+    """쓰임: main(메인 사실) · support(보조 참고: 단독 보도·확인 전) · lead(격리 단서)"""
+    return "main" if is_main_eligible(status) else ("lead" if status == RUMOR else "support")
+
+
 def js_trim(s):
     """JS String.trim 과 같게 (BOM·줄 바꿈 포함 공백 지우기)"""
     return (s or "").strip(" \t\n\r\v\f\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000\ufeff")
@@ -95,6 +101,7 @@ def normalize(raw, observed_at):
         "summary": js_trim(raw.get("summary")),
         "url_or_ref": raw.get("url") or "",
         "is_main_fact_eligible": is_main_eligible(status),
+        "usage": usage_of(status),
         "meta": sanitize_meta(raw.get("meta")),
     }
 
@@ -224,9 +231,45 @@ def to_ms(s):
     return d.timestamp() * 1000
 
 
-def cross_corroborate(items, threshold=0.45, window_hours=48, min_sources=2):
+# 반대 방향 낱말 짝: 같은 이야기로 묶였어도 한쪽은 A, 다른 쪽은 B 면 서로 다른 말을 하는 것 → 승격 보류.
+# 한 제목에 양쪽 낱말이 다 있으면(예: '하락 출발 후 상승 전환') 방향을 모른다고 보고 따지지 않아요.
+CONFLICT_PAIRS = [
+    ("확대", "축소"), ("증가", "감소"), ("상향", "하향"), ("인상", "인하"), ("흑자", "적자"),
+    ("호조", "부진"), ("통과", "부결"), ("순매수", "순매도"),
+    ("승인|허가", "반려|불허|거절"),
+    ("수주|체결", "해지|취소|철회|파기"),
+    ("상승|급등|강세", "하락|급락|약세"),
+]
+CONFLICT_RX = [(re.compile(a), re.compile(b)) for a, b in CONFLICT_PAIRS]
+FUTURE_SLACK_MS = 3600e3   # 수집 시각보다 1시간 넘게 뒤인 발행 시각은 믿지 않아요
+COPY_MIN = 30              # 요약 글이 30자 넘게 똑같으면 옮겨 실은 글(독립 확인 아님)
+
+
+def directions(title):
+    out = []
+    for a, b in CONFLICT_RX:
+        ha, hb = bool(a.search(title or "")), bool(b.search(title or ""))
+        out.append("A" if ha and not hb else ("B" if hb and not ha else ""))
+    return out
+
+
+def conflicts(da, db):
+    return any(x and y and x != y for x, y in zip(da, db))
+
+
+def cross_corroborate(items, threshold=0.45, window_hours=48, min_sources=2, now=None):
+    """같은 이야기를 다른 매체가 했으면 CORROBORATED 로 올려요. 가드레일:
+    - 반대 방향 낱말이 부딪히면 올리지 않음(meta.corroboration_hold reason=conflict)
+    - 발행 시각이 수집 시각보다 뒤(역전)면 올리지도, 근거로 세지도 않음(reason=time)
+    - 발행 시각이 없는 글은 시차를 못 재니 근거로 세지 않음
+    - 요약이 똑같은 글(옮겨 실음)은 독립 출처로 세지 않음"""
     grams = [bigrams(e["title"]) for e in items]
     ms = [to_ms(e["published_at"]) for e in items]
+    obs = [to_ms(e.get("observed_at")) for e in items]
+    if now is not None:
+        obs = [to_ms(now)] * len(items)
+    future = [m is not None and o is not None and m - o > FUTURE_SLACK_MS for m, o in zip(ms, obs)]
+    dirs = [directions(e["title"]) for e in items]
     index = {}
     for j, g in enumerate(grams):
         for b in g:
@@ -237,30 +280,41 @@ def cross_corroborate(items, threshold=0.45, window_hours=48, min_sources=2):
         if not needs or not grams[i]:
             out.append(e)
             continue
+        if future[i]:
+            out.append({**e, "meta": {**e["meta"], "corroboration_hold": {"reason": "time"}}})
+            continue
         shared = {}
         for b in grams[i]:
             for j in index[b]:
                 if j != i:
                     shared[j] = shared.get(j, 0) + 1
-        outlets, refs, non_tg = {outlet(e["source_name"])}, [], 0
+        outlets, refs, non_tg, clash = {outlet(e["source_name"])}, [], 0, []
         for j, n in shared.items():
             o = items[j]
             if n / (len(grams[i]) + len(grams[j]) - n) < threshold:
+                continue
+            if ms[i] is None or ms[j] is None or future[j] or abs(ms[i] - ms[j]) > window_hours * 3600e3:
+                continue
+            if conflicts(dirs[i], dirs[j]):
+                clash.append(o["id"])
                 continue
             if outlet(o["source_name"]) in outlets:
                 continue
             if o["url_or_ref"] and o["url_or_ref"] == (e["meta"] or {}).get("linked_url"):
                 continue  # 텔레그램이 걸어 둔 원문 자체는 독립 확인이 아님
-            if ms[i] is not None and ms[j] is not None and abs(ms[i] - ms[j]) > window_hours * 3600e3:
-                continue
+            if len(e["summary"]) >= COPY_MIN and o["summary"] == e["summary"]:
+                continue  # 같은 글을 옮겨 실은 것
             outlets.add(outlet(o["source_name"]))
             refs.append(o["id"])
             if o["source_tier"] != TIER3:
                 non_tg += 1
+        if clash:
+            out.append({**e, "meta": {**e["meta"], "corroboration_hold": {"reason": "conflict", "with": clash[:5]}}})
+            continue
         if len(outlets) < min_sources or non_tg == 0:
             out.append(e)
             continue
-        out.append({**e, "verification_status": CORROBORATED, "is_main_fact_eligible": True,
+        out.append({**e, "verification_status": CORROBORATED, "is_main_fact_eligible": True, "usage": "main",
                     "meta": {**e["meta"], "corroborated_by": refs[:5]}})
     return out
 
@@ -287,7 +341,7 @@ def build(news, watch, ownership, trade, now=None):
         if e["id"] not in seen:
             seen.add(e["id"])
             uniq.append(e)
-    return cross_corroborate(uniq)
+    return cross_corroborate(uniq, now=now)
 
 
 def load(name):
@@ -316,7 +370,10 @@ def summarize(items, watch_names=(), top=15):
                 "확정 VERIFIED": sum(e["verification_status"] == VERIFIED for e in items),
                 "교차 확인 CORROBORATED": sum(e["verification_status"] == CORROBORATED for e in items),
                 "단독 보도 SINGLE_SOURCE": sum(e["verification_status"] == SINGLE for e in items),
-                "격리 단서 RUMOR": len(rumors)},
+                "격리 단서 RUMOR": len(rumors),
+                "승격 보류(반대 방향 충돌)": sum(((e["meta"] or {}).get("corroboration_hold") or {}).get("reason") == "conflict" for e in items),
+                "승격 보류(발행 시각 역전)": sum(((e["meta"] or {}).get("corroboration_hold") or {}).get("reason") == "time" for e in items)},
+        "쓰임 규칙": "main=메인 사실(확정·교차 확인)만 판단 근거 / support=보조 참고(단독 보도·확인 전, '한 곳 보도'라고 밝히고 보탬으로만) / lead=격리 단서(확인할 거리로만)",
         "등급·단계별": counts,
         "격리 단서 요약": {
             "규칙": "텔레그램 단독(언론·공시 확인 없음)이라 메인 사실로 쓰지 않아요. 확인할 거리로만 써요.",
@@ -328,8 +385,58 @@ def summarize(items, watch_names=(), top=15):
     }
 
 
+CLAIM_KO = {"filing": "공시", "contract": "계약", "capex": "설비투자", "trade": "수출입", "price": "주가", "rumor": "소문", "general": "일반"}
+
+
+def view(items, watch, per=5):
+    """화면(🔬 딥리서치 탭 위 '근거 현황')용: 종목·이슈별 단계 건수와 최근 원문 링크. 전건 목록은 evidence.json"""
+    stocks = [s for s in (watch or {}).get("items") or [] if s.get("name")]
+    byname = {s["name"]: s["id"] for s in stocks}
+    row = lambda e: {"d": (e["published_at"] or "")[:16], "src": e["source_name"], "t": e["title"][:90],  # noqa: E731
+                     "u": e["url_or_ref"], "st": e["verification_status"], "c": e["claim_type"],
+                     **({"hold": e["meta"]["corroboration_hold"]["reason"]} if (e["meta"] or {}).get("corroboration_hold") else {})}
+
+    def pack(es):
+        es = sorted(es, key=lambda e: e["published_at"] or "", reverse=True)
+        cnt = {k: sum(e["verification_status"] == k for e in es) for k in (VERIFIED, CORROBORATED, SINGLE, RUMOR)}
+        iss = {}
+        for e in es:
+            c = iss.setdefault(CLAIM_KO.get(e["claim_type"], e["claim_type"]), {VERIFIED: 0, CORROBORATED: 0, SINGLE: 0, RUMOR: 0})
+            c[e["verification_status"]] += 1
+        return {"counts": cnt, "hold": sum(bool((e["meta"] or {}).get("corroboration_hold")) for e in es),
+                "issues": dict(sorted(iss.items(), key=lambda x: -sum(x[1].values()))),
+                "main": [row(e) for e in es if e["usage"] == "main"][:per],
+                "support": [row(e) for e in es if e["usage"] == "support"][:3],
+                "leads": [row(e) for e in es if e["usage"] == "lead"][:3]}
+    mine = {sid: [] for sid in byname.values()}
+    for e in items:
+        for n in e["entities"]:
+            if n in byname:
+                mine[byname[n]].append(e)
+    allp = pack(items)
+    return {"updated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "rules": "main=메인 사실(확정·교차 확인) / support=보조 참고(단독 보도·확인 전) / lead=격리 단서(텔레그램 단독). "
+                     "hold=교차 확인 보류(conflict: 같은 이야기인데 반대 방향 낱말, time: 발행 시각이 수집 시각보다 뒤)",
+            "all": {"counts": allp["counts"], "hold": allp["hold"], "issues": allp["issues"]},
+            "stocks": {sid: {"name": next(n for n, i in byname.items() if i == sid), **pack(es)} for sid, es in mine.items()}}
+
+
 RESEARCH_SLOTS = ("core_moat", "value_chain", "capex_timeline", "revenue_eta", "kill_switches", "sources", "model_disagreements")
 LIST_SLOTS = ("value_chain", "capex_timeline", "revenue_eta", "kill_switches", "model_disagreements")
+# 보조 블록 (2026-12-18, 일곱 칸은 그대로 두고 aux 아래에 선택으로): 경쟁·대체재 / 재무 완충력 / 촉매·일정 위험
+AUX_BLOCKS = ("competition", "financial_buffer", "catalysts")
+OTHER_KEYS = ("t", "by", "aux")
+
+
+def research_claims(x):
+    """딥리서치 한 종목의 (칸 이름, 주장 dict) 목록 — src 를 다는 모든 줄"""
+    cm = x.get("core_moat") if isinstance(x.get("core_moat"), dict) else None
+    out = [("core_moat", cm)] if cm else []
+    out += [("core_moat.points", p) for p in ((cm or {}).get("points") or []) if isinstance(p, dict)]
+    out += [(k, c) for k in LIST_SLOTS for c in (x.get(k) or []) if isinstance(c, dict)]
+    aux = x.get("aux") if isinstance(x.get("aux"), dict) else {}
+    out += [(f"aux.{k}", c) for k in AUX_BLOCKS for c in (aux.get(k) or []) if isinstance(c, dict)]
+    return out
 
 
 def check_research(doc):
@@ -338,8 +445,16 @@ def check_research(doc):
     tiers, stats = {TIER1, TIER2, TIER3}, {VERIFIED, CORROBORATED, SINGLE, RUMOR}
     for sid, x in ((doc or {}).get("items") or {}).items():
         for k in x:
-            if k not in RESEARCH_SLOTS and k not in ("t", "by"):
+            if k not in RESEARCH_SLOTS and k not in OTHER_KEYS:
                 probs.append(f"{sid}: 모르는 칸 '{k}'")
+        aux = x.get("aux")
+        if aux is not None:
+            if not isinstance(aux, dict):
+                probs.append(f"{sid}: aux 는 {{competition, financial_buffer, catalysts}} 모양이어야 해요")
+            else:
+                for k in aux:
+                    if k not in AUX_BLOCKS:
+                        probs.append(f"{sid}: aux 에 모르는 칸 '{k}'")
         src = {}
         for r in x.get("sources") or []:
             if not r.get("id"):
@@ -349,18 +464,19 @@ def check_research(doc):
             if r.get("status") not in stats:
                 probs.append(f"{sid}: 출처 {r.get('id')} 확인 단계(status)가 비었거나 틀려요")
             src[r.get("id")] = r
-        claims = [("core_moat", x.get("core_moat") or {})] if isinstance(x.get("core_moat"), dict) else []
-        claims += [(k, c) for k in LIST_SLOTS for c in (x.get(k) or []) if isinstance(c, dict)]
-        claims += [("core_moat.points", p) for p in ((x.get("core_moat") or {}).get("points") or []) if isinstance(p, dict)] \
-            if isinstance(x.get("core_moat"), dict) else []
-        for k, c in claims:
+        for k, c in research_claims(x):
             ids = c.get("src") or []
             for i in ids:
                 if i not in src:
                     probs.append(f"{sid}: {k} 가 없는 출처 '{i}' 를 가리켜요")
             st = [src[i].get("status") for i in ids if i in src]
-            if st and all(v == RUMOR for v in st):
-                probs.append(f"{sid}: {k} 는 확인 안 된 단서(RUMOR)만 근거예요 — 메인 판단에 쓰지 마세요")
+            if st and all(v == RUMOR for v in st) and k != "model_disagreements":
+                probs.append(f"{sid}: {k} 는 확인 안 된 단서(RUMOR)만 근거예요 — 메인 칸에서 빼고 model_disagreements 나 확인할 거리로 옮기세요")
+            if not ids and k != "model_disagreements" and re.search(r"\d", json.dumps({a: b for a, b in c.items() if a != "src"}, ensure_ascii=False)):
+                probs.append(f"{sid}: {k} 에 출처(src) 없는 숫자가 있어요 — 출처를 달거나 '미확인'으로")
+        for r in x.get("model_disagreements") or []:
+            if not isinstance(r.get("resolved", ""), (str, bool)) or r.get("resolved") is True:
+                probs.append(f"{sid}: model_disagreements '{r.get('topic')}' 의 resolved 는 글(정리) 또는 false(아직 안 정함)만 돼요")
     return probs
 
 
@@ -373,7 +489,10 @@ def main():
     if not news:
         print("news.json 이 없어서 건너뛰어요")
         return
-    items = build(news, watch, own, trade)
+    now = None
+    if "--now" in sys.argv:  # 시험용: JS 와 같은 수집 시각으로 비교
+        now = sys.argv[sys.argv.index("--now") + 1]
+    items = build(news, watch, own, trade, now=now)
     # 파일이 너무 커지지 않게 요약 글은 160자까지 (원문은 url_or_ref 로)
     for e in items:
         if len(e["summary"]) > 160:
@@ -383,6 +502,7 @@ def main():
            "rules": "src/lib/evidenceSchema.js 와 같은 규칙 (collector/evidence.py)",
            "summary": summarize(items, names), "items": items}
     OUT.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    VIEW.write_text(json.dumps(view(items, watch), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("근거", len(items), "건 ->", OUT.name, f"{OUT.stat().st_size // 1024}KB")
     if "--print" in sys.argv:
         print(json.dumps(doc["summary"]["건수"], ensure_ascii=False, indent=1))
