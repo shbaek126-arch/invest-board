@@ -26,7 +26,8 @@ BRANCH = "data"
 REF = f"refs/heads/{BRANCH}"
 MAIN_ONLY = {"docs/index.html", "docs/coins.json", "docs/config.json", "docs/advisor.json",
              "docs/briefing_ai.json", "docs/news_why.json", "docs/discover_ai.json",
-             "docs/review_ai.json", "docs/profile_ai.json", "docs/checks_ai.json", "docs/watch_ai.json"}
+             "docs/review_ai.json", "docs/profile_ai.json", "docs/checks_ai.json", "docs/watch_ai.json",
+             "docs/watch_research.json"}
 
 
 def git(*args, env=None, check=True, inp=None):
