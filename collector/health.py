@@ -291,6 +291,29 @@ def check_analysis():
         prob("ai:news_brief", "warn", "분석", "뉴스 음성 브리핑이 4시간 넘게 안 바뀌었어요", f"마지막 {kst(nb.get('updated'))}",
              "'뉴스 음성 브리핑·종합 분석' 작업을 다시 돌려요", auto=True)
 
+    # 근거 확인 단계 목록 (2026-12-18): news_audio.yml 이 1시간마다 evidence.py 로 만들어요
+    ev = factbase.load("evidence.json") or {}
+    if (hours_since(ev.get("updated")) or 99) > 3:
+        prob("ai:evidence", "warn", "분석", "근거 확인 단계 목록(evidence.json)이 3시간 넘게 안 바뀌었어요", f"마지막 {kst(ev.get('updated'))}",
+             "'뉴스 음성 브리핑·종합 분석' 작업을 다시 돌려요", auto=True)
+
+    # 🧭 종목별 종합 점검 (watch_ai.json, 매일 02:37 베트남 예약 작업)
+    wa = (factbase.load("watch_ai.json") or {}).get("items") or {}
+    wt = max((ts(x.get("t")) for x in wa.values() if ts(x.get("t"))), default=None)
+    if not wt or NOW - wt > timedelta(hours=30):
+        prob("ai:watch_ai", "warn", "분석", "🧭 종목별 종합 점검이 30시간 넘게 안 바뀌었어요", f"마지막 {kst(wt.isoformat() if wt else None)} · 매일 02:37(베트남) 예약 작업",
+             "예약 작업이 돌았는지 확인해야 해요")
+
+    # 🔬 종목 딥리서치 (watch_research.json, 매일 03:53 베트남 예약 작업이 하루 2종목, 2026-12-18 시작)
+    wr = (factbase.load("watch_research.json") or {}).get("items") or {}
+    rt = max((ts(x.get("t")) for x in wr.values() if ts(x.get("t"))), default=None)
+    if NOW > datetime(2026, 12, 21, tzinfo=timezone.utc) and (not rt or NOW - rt > timedelta(days=3)):
+        prob("ai:watch_research", "warn", "분석", "🔬 종목 딥리서치가 3일 넘게 안 바뀌었어요", f"마지막 {kst(rt.isoformat() if rt else None)} · 매일 03:53(베트남) 예약 작업이 2종목씩",
+             "예약 작업이 돌았는지 확인해야 해요")
+    old_r = [sid for sid, x in wr.items() if ts(x.get("t")) and NOW - ts(x["t"]) > timedelta(days=14)]
+    if old_r:
+        prob("ai:watch_research_old", "info", "분석", f"🔬 딥리서치가 2주 넘은 종목 {len(old_r)}개", ", ".join(old_r[:8]), "예약 작업이 오래된 순으로 다시 정리해요")
+
     for f, name, days in (("discover.json", "새 종목 발굴 스크리닝", 8), ("discover_ai.json", "종목 발굴 4단계 정성 평가", 8),
                           ("review.json", "투자검토 후보", 8), ("review_ai.json", "투자검토 관찰 카드", 8)):
         d = factbase.load(f) or {}
@@ -334,7 +357,7 @@ def act(stale_wfs, runs_by_wf, prev):
     want |= {p["key"][3:] for p in PROBS if p["key"].startswith("wf:") and p["auto"]}
     if any(p["key"] == "ai:briefing_audio" for p in PROBS):
         want.add("briefing.yml")
-    if any(p["key"] == "ai:news_brief" for p in PROBS):
+    if any(p["key"] in ("ai:news_brief", "ai:evidence") for p in PROBS):
         want.add("news_audio.yml")
     for wf in sorted(want):
         dispatch(wf, runs_by_wf, {"dispatch_log": log}, log)
