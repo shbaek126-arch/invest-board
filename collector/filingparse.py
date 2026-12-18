@@ -75,40 +75,63 @@ FIELDS = [
 ]
 
 
-def parse_capex(text):
-    """신규시설투자등 본문(flat 글) → 읽은 값. 정정 공시는 '정정 전 | 정정 후' 두 값을 corrections 에 따로 담고,
-    본문(정정 뒤 전체 서식)의 값을 최종값으로 써요. 못 읽은 칸은 넣지 않아요(= 미확인)."""
-    out, corr, lines = {}, [], []
+def cells_of(text):
+    """줄 글 → 칸 목록. 표 칸이 ' | ' 로 이어진 글과, 칸마다 줄이 바뀐 글(DART 웹 뷰어) 모두 받아요.
+    '(%)'·'(원)'처럼 칸 이름이 줄에서 잘려 넘어온 조각은 앞 칸에 붙여요."""
+    out = []
     for line in (text or "").splitlines():
-        cells = [c.strip() for c in line.split("|")]
-        for i, c in enumerate(cells):
-            hit = next(((k, kind) for rx, k, kind in FIELDS if rx.search(c)), None)
-            if not hit:
+        for c in line.split("|"):
+            c = c.strip()
+            if not c:
                 continue
-            k, kind = hit
-            rest = [x for x in cells[i + 1:] if x and x not in ("-",)]
-            if kind == "num":
-                vals = [to_num(x) for x in rest]
-                vals = [v for v in vals if v is not None]
-            elif kind == "date":
-                vals = [to_date(x) for x in rest]
-                vals = [v for v in vals if v]
+            if out and re.fullmatch(r"\((%|원|주|톤)\)", c):
+                out[-1] += c
             else:
-                vals = [x for x in rest if not FIELDS_ANY.search(x)][:1]
-            if not vals:
+                out.append(c)
+    return out
+
+
+def parse_capex(text):
+    """신규시설투자등 본문 → 읽은 값. 정정 공시는 '정정 전 / 정정 후' 두 값을 corrections 에 따로 담고,
+    본문(정정 뒤 전체 서식)이 있으면 그 값을, 없으면 정정 후 값을 최종값으로 써요. 못 읽은 칸은 넣지 않아요(= 미확인)."""
+    out, corr, lines = {}, [], []
+    cells = cells_of(text)
+    label = lambda c: next(((k, kind) for rx, k, kind in FIELDS if rx.search(c)), None)  # noqa: E731
+    head = re.compile(r"^\d+\.\s|^-\s")
+    for i, c in enumerate(cells):
+        hit = label(c)
+        if not hit or len(c) > 40:
+            continue
+        k, kind = hit
+        vals = []
+        for x in cells[i + 1:i + 4]:
+            if label(x) or (head.match(x) and kind != "text"):
                 break
-            lines.append(line[:200])
-            if len(vals) >= 2 and kind != "text":
-                corr.append({"item": k, "before": vals[0], "after": vals[1]})
+            if x == "-":
+                continue
+            if kind == "num":
+                v = to_num(x)
+            elif kind == "date":
+                v = to_date(x) if DATE.fullmatch(x.strip()) or re.fullmatch(r"\d{4}-\d{2}-\d{2}", x.strip()) else None
             else:
-                out[k] = vals[0] if kind != "text" else vals[0][:200]
-            break
-    # 본문에서 못 읽은 칸은 정정 후 값으로
+                v = x[:200]
+            if v is None:
+                break
+            vals.append(v)
+            if kind == "text":
+                break
+        if not vals:
+            continue
+        lines.append(" | ".join([c] + [str(v) for v in vals]))
+        if len(vals) >= 2:
+            corr.append({"item": k, "before": vals[0], "after": vals[1]})
+        else:
+            out[k] = vals[0]
     for c in corr:
         out.setdefault(c["item"], c["after"])
     if corr:
         out["corrections"] = corr
-    if "amount_won" in out and "equity_won" in out and "equity_pct" not in out and out["equity_won"]:
+    if "amount_won" in out and out.get("equity_won") and "equity_pct" not in out:
         out["equity_pct"] = round(out["amount_won"] / out["equity_won"] * 100, 2)
         out["equity_pct_calc"] = True
     out["lines"] = lines[:20]
@@ -163,8 +186,9 @@ def run(only=None):
         tg = {r: tg.get(r, {"stock": None, "name": None, "d": None, "t": None}) for r in only}
     n = 0
     for rcp, meta in sorted(tg.items(), key=lambda x: x[1].get("d") or "", reverse=True):
-        if rcp in items and not only:
-            continue
+        old = items.get(rcp) or {}
+        if not only and old and (old.get("amount_won") is not None or old.get("tries", 1) >= 3):
+            continue  # 이미 읽었거나, 세 번 해도 못 읽은 것
         if n >= MAX_FETCH:
             break
         n += 1
@@ -178,6 +202,7 @@ def run(only=None):
                **p, "amount_eok": eok(p.get("amount_won")),
                "url": f"https://dart.fss.or.kr/dsaf001/main.do?rcpNo={rcp}", "read": datetime.now(KST).isoformat(timespec="seconds")}
         if "amount_won" not in p:
+            rec["tries"] = old.get("tries", 0) + 1 if old.get("amount_won") is None and old else 1
             rec["note"] = "본문에서 투자금액을 못 읽었어요(서식이 다르거나 본문을 못 받음) — 미확인"
             rec["head"] = text[:600]
         items[rcp] = rec
@@ -196,7 +221,7 @@ def main():
     a = sys.argv[1:]
     if "--text" in a:
         t = Path(a[a.index("--text") + 1]).read_text(encoding="utf-8")
-        print(json.dumps(parse_capex(t if "|" in t else flat(t)), ensure_ascii=False, indent=1))
+        print(json.dumps(parse_capex(flat(t) if "<" in t else t), ensure_ascii=False, indent=1))
         return
     run(a[a.index("--rcp") + 1].split(",") if "--rcp" in a else None)
 
