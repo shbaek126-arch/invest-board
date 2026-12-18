@@ -191,7 +191,9 @@ const REPO_RAW = RAW + "/main/docs";
 // 수집 자료는 기록이 쌓이지 않는 'data' 브랜치에 있습니다 (저장소가 커지지 않게).
 // 사람이 쓰는 몇 개 파일과 화면(index.html)은 main 에 있습니다. data 에 없으면 main 에서 찾습니다.
 const DATA_RAW = RAW + "/data/docs";
-const MAIN_ONLY = new Set(["/index.html", "/coins.json", "/advisor.json", "/briefing_ai.json", "/news_why.json"]);
+// 사람·예약 작업이 main 에 직접 쓰는 파일 (collector/datasync.py 의 MAIN_ONLY 와 같게, 2026-12-18)
+const MAIN_ONLY = new Set(["/index.html", "/coins.json", "/advisor.json", "/briefing_ai.json", "/news_why.json",
+  "/discover_ai.json", "/review_ai.json", "/profile_ai.json", "/checks_ai.json", "/watch_ai.json", "/watch_research.json"]);
 const TYPES = {
   html: "text/html; charset=utf-8", json: "application/json; charset=utf-8", js: "text/javascript; charset=utf-8",
   css: "text/css; charset=utf-8", png: "image/png", svg: "image/svg+xml", ico: "image/x-icon", txt: "text/plain; charset=utf-8",
