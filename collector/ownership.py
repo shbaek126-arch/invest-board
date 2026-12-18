@@ -1089,7 +1089,10 @@ def notes_kr(o):
         L.append(f"임원·주요주주가 최근 1년 {ins['pn'][1]}개월에 걸쳐 장내에서 팔았어요({ins.get('sellers', 0)}명).")
     for h in (o.get("big") or [])[:6]:
         if h["trend"] in ("꾸준히 늘림", "꾸준히 줄임") and h.get("pct") is not None:
-            L.append(f"{h['who']}: 5% 보고 {h['n']}번, {h['trend']} (지금 {h['pct']}%).")
+            w = h["who"]
+            w += "은" if w and 0 <= ord(w[-1]) - 0xAC00 < 11172 and (ord(w[-1]) - 0xAC00) % 28 else "는"
+            act = "꾸준히 늘려" if h["trend"] == "꾸준히 늘림" else "꾸준히 줄여"
+            L.append(f"{w} 5% 보고를 {h['n']}번 내며 지분을 {act}, 지금 {h['pct']}%를 가지고 있어요.")
     f = o.get("flows") or {}
     if f.get("f_lab") in ("꾸준히 매수", "꾸준히 매도"):
         L.append(f"외국인은 최근 {len(f.get('months', []))}개월 중 {f['f_pn'][0] if f['f_lab'] == '꾸준히 매수' else f['f_pn'][1]}개월 {f['f_lab'][-2:]} 우위예요.")
@@ -1098,7 +1101,9 @@ def notes_kr(o):
     n = o.get("nps") or {}
     if n.get("reports"):
         r = n["reports"][-1]
-        L.append(f"국민연금은 5% 보고 기준 {r[2]}%({r[0]}), 흐름은 {n.get('trend')}이에요.")
+        tr = n.get("trend") or ""
+        how = {"유지": "그대로 유지하고 있어요", "늘림": "늘리고 있어요", "줄임": "줄이고 있어요", "꾸준히 늘림": "꾸준히 늘리고 있어요", "꾸준히 줄임": "꾸준히 줄이고 있어요"}.get(tr, f"흐름은 {tr}{'이에요' if tr and (ord(tr[-1]) - 0xAC00) % 28 else '예요'}")
+        L.append(f"국민연금은 {r[0]} 5% 보고 기준 {r[2]}%를 가지고 있고, {how}.")
     elif n.get("pct"):
         L.append(f"국민연금이 {n['asof'][:4]}년 말 기준 {n['pct']}%를 가지고 있어요.")
     if o.get("pledge"):

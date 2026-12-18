@@ -32,7 +32,7 @@ def _load_lex():
 
 LEX = _load_lex()
 # 음성 보관본(캐시) 열쇠에 넣는 정규화 판. 규칙·사전이 바뀌면 올라가서 옛 '공건' 음성을 다시 쓰지 않는다.
-RULES_VER = "3"
+RULES_VER = "5"
 TTS_NORM_VER = f"{RULES_VER}:{LEX.get('version', '0')}"
 
 WORDS = LEX.get("words", {})
@@ -134,6 +134,23 @@ def _units(n):
     return " ".join(out) or "0"
 
 
+def _say(n):
+    """말로 듣기 좋은 금액: 억 단위로 반올림해 핵심만 (2026-12-18 사용자 "실적 금액이 너무 어색").
+    53,690,767천원 -> '537억', 1,234,567,890원 -> '12억', 285,000,000달러 -> '2억 8,500만', 9,542백만원 -> '95억'"""
+    n = int(n + 0.5)
+    if n >= 10**9:  # 10억 넘으면 억 단위로
+        e = int(n / 1e8 + 0.5)
+        jo, e = divmod(e, 10000)
+        return (f"{_comma(jo)}조" if jo else "") + (" " if jo and e else "") + (f"{_comma(e)}억" if e else "")
+    if n >= 10**8:
+        e, r = divmod(int(n / 1e6 + 0.5), 100)  # 백만 단위까지: 2억 8,500만
+        return f"{e}억" + ((f" {r // 10}천만" if r % 10 == 0 else f" {_comma(r * 100)}만") if r else "")
+    if n >= 10**4:
+        m = int(n / 1e4 + 0.5)
+        return "1억" if m >= 10000 else f"{_comma(m)}만"
+    return _comma(n)
+
+
 def _f(x):
     return float(x.replace(",", ""))
 
@@ -164,6 +181,7 @@ UNITS = LEX.get("units", {})
 BREATH = LEX.get("breath", {})
 SIGN_STYLE = LEX.get("signed_style", "word")  # "word": 3퍼센트 하락(기본), "sign": 마이너스 3퍼센트
 ARROW_END = r"(\d|명|원|달러|퍼센트|퍼센트포인트|개|건|배|톤|곳|주|억|만|조|천|월|년|분기)$"
+MOVE = "줄|늘|내렸|내려|올랐|올라|감소|증가|하락|상승|떨어|뛰"
 JOSA_AFTER = "으로|에서|보다|까지|부터|은|는|이|가|을|를|의|와|과|도|로|에"
 KO_JOSA = r"(은|는|이|가|을|를|의|와|과|도|로|에)(?![가-힣])"
 
@@ -196,9 +214,9 @@ def _arrow(sent):
     head, tail = m.group(1).rstrip(), m.group(2)
     if not first or not head:
         return re.sub(r"\s*→\s*", "에서 ", sent)
-    mids = [x.strip(" ,") for x in parts[1:-1]]
+    mids = []  # 중간 값은 빼고 처음과 끝만 말한다 (핵심만, 2026-12-18)
     end = _ro(head) if re.search(ARROW_END, head) else ""  # '…277명' 처럼 숫자·단위로 끝날 때만 '으로/로'
-    return first + "에서, " + "".join(x + ", " for x in mids) + head + end + tail
+    return first + "에서 " + "".join(x + ", " for x in mids) + head + end + tail
 
 
 def _wb(k):
@@ -213,6 +231,9 @@ def speak(t: str) -> str:
     # ---- 1. 지우기 ----
     t = re.sub(r"\*\*|__|`", "", t)
     t = re.sub(r"\(\s*주\s*\)|㈜", "", t)  # (주)
+    t = re.sub(r"US\s?\$", "$", t)
+    # 한글 없는 영문 덧붙임 괄호는 말로 읽지 않는다: '수지 원료(TDM·NOM/NDM)와' -> '수지 원료와'
+    t = re.sub(r"\s*[(（](?=[^()（）]*[A-Za-z])[^()（）가-힣]*[)）]", "", t)
     t = re.sub(r"https?://\S+|www\.\S+", " ", t)
     t = re.sub(r"rcpNo\s*[=:]?\s*\d*", " ", t, flags=re.I)
     t = re.sub(r"(?<!\d)\d{14}(?!\d)", " ", t)  # DART 접수번호
@@ -243,16 +264,17 @@ def speak(t: str) -> str:
     # ---- 4. 숫자 ----
     # 큰 금액: $1.2B -> 12억 달러, 1,234,567,890원 -> 12억 3,457만 원, 12,345억 -> 1조 2,345억
     t = re.sub(r"\$\s?(\d[\d.,]*)\s?(B|bn|billion|M|mn|million|K)(?![A-Za-z])",
-               lambda m: _units(_f(m.group(1)) * {"b": 1e9, "m": 1e6, "k": 1e3}[m.group(2)[0].lower()]) + " 달러", t)
+               lambda m: _say(_f(m.group(1)) * {"b": 1e9, "m": 1e6, "k": 1e3}[m.group(2)[0].lower()]) + " 달러", t)
+    t = re.sub(r"\$\s?(\d{1,3}(?:,\d{3}){2,})(?!\d|[.,]\d)", lambda m: _say(_f(m.group(1))) + " 달러", t)
     t = re.sub(r"(?<![\d.,])(\d{1,3}(?:,\d{3}){2,}|\d{9,})(?![\d.,])\s?원",
-               lambda m: _units(_f(m.group(1))) + " 원" if _f(m.group(1)) >= 1e8 else m.group(0), t)
+               lambda m: _say(_f(m.group(1))) + " 원" if _f(m.group(1)) >= 1e8 else m.group(0), t)
     t = re.sub(r"(?<![\d.,])(\d[\d,]{4,})(?![\d.,])\s?억",
                lambda m: _units(_f(m.group(1)) * 1e8) if _f(m.group(1)) >= 1e4 else m.group(0), t)
     # 천원·백만원·십억원 단위 금액: 53,690,767천원 -> 536억 9,076만 7천 원
     t = re.sub(r"(?<![\d.,])(\d[\d,]*(?:\.\d+)?)\s?(천|백만|십억)\s?원",
-               lambda m: _units(_f(m.group(1)) * {"천": 1e3, "백만": 1e6, "십억": 1e9}[m.group(2)]) + " 원", t)
+               lambda m: _say(_f(m.group(1)) * {"천": 1e3, "백만": 1e6, "십억": 1e9}[m.group(2)]) + " 원", t)
     t = re.sub(r"(?<![\d.,])(\d[\d,]*(?:\.\d+)?)\s?(천|백만|십억)\s?달러",
-               lambda m: _units(_f(m.group(1)) * {"천": 1e3, "백만": 1e6, "십억": 1e9}[m.group(2)]) + " 달러", t)
+               lambda m: _say(_f(m.group(1)) * {"천": 1e3, "백만": 1e6, "십억": 1e9}[m.group(2)]) + " 달러", t)
     # 날짜: 2023.12.31 / 2023-12-31 -> 2023년 12월 31일, 2023.12 -> 2023년 12월
     t = re.sub(r"(?<![\d.])((?:19|20)\d{2})[.\-/](0?[1-9]|1[0-2])[.\-/](0?[1-9]|[12]\d|3[01])(?![\d%])\.?",
                lambda m: f"{m.group(1)}년 {int(m.group(2))}월 {int(m.group(3))}일", t)
@@ -261,6 +283,9 @@ def speak(t: str) -> str:
     t = re.sub(r"▼\s*(\d[\d.,]*)\s*%", r"\1퍼센트 하락", t)
     for k, v in SYMBOLS.items():
         t = t.replace(k, v)
+    # '-1.36%p로 줄었어요' -> '1.36퍼센트포인트 줄었어요' (부호와 '줄었다'가 겹치지 않게)
+    t = re.sub(r"(?<![0-9A-Za-z_가-힣.])[+-](\d[\d.,]*)\s*(%p|%)\s*(?:으로|로)?\s*(?=" + MOVE + ")",
+               lambda m: _num(m.group(1)) + ("퍼센트포인트 " if m.group(2) == "%p" else "퍼센트 "), t)
     # 퍼센트 포인트, 부호 붙은 퍼센트
     if SIGN_STYLE == "word":  # 사용자 선택(2026-12-18): '+2%' -> '2퍼센트 상승', '-5%' -> '5퍼센트 하락'
         t = re.sub(r"(?<![0-9A-Za-z_가-힣.])([+-])(\d[\d.,]*)\s*%p",
@@ -294,9 +319,9 @@ def speak(t: str) -> str:
     t = re.sub(r"(?<![\d.,])0(?![\d.,])(?=\s?[가-힣])", "영", t)
     t = re.sub(r"(?<![가-힣])영 원(?![가-힣])", "영원", t)
     # ---- 5. 구분자 -> 숨 쉴 자리, 끝맺음 ----
-    # 화살표: 'A → B → C' -> 'A에서, B, C로' (문장마다)
+    # 화살표: 'A → B → C' -> 'A에서 C로' (처음과 끝만, 문장마다)
     if "→" in t:
-        t = " ".join(_arrow(x) for x in re.split(r"(?<=[.?!])\s+", t))
+        t = " ".join(", ".join(_arrow(c) for c in re.split(r",\s+", x)) for x in re.split(r"(?<=[.?!])\s+", t))
     t = re.sub(r"\.{3,}|…", "…", t)
     t = re.sub(r"…\s*$", ".", t)
     for k in sorted(BREATH, key=len, reverse=True):
