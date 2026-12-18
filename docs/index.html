@@ -1659,8 +1659,9 @@ function normalizeKoreanTTS(t=""){const L=TTSLEX;t=String(t??"");
    .replace(/(?<![\d.,])(\d[\d,]{4,})(?![\d.,])\s?억/g,(m,n)=>ttsF(n)>=1e4?ttsUnits(ttsF(n)*1e8):m)
    .replace(/▲\s*(\d[\d.,]*)\s*%/g,"$1퍼센트 상승").replace(/▼\s*(\d[\d.,]*)\s*%/g,"$1퍼센트 하락");
   for(const [k,v] of Object.entries(L.symbols||{}))t=t.split(k).join(v);
+  if(L.signed_style!=="sign")t=t.replace(/(?<![0-9A-Za-z_가-힣.])([+-])(\d[\d.,]*)\s*%p/g,(_,s,n)=>tN(n)+(s==="+"?"퍼센트포인트 상승":"퍼센트포인트 하락"));
   t=t.replace(/(?<![0-9A-Za-z_가-힣.])([+-]?)(\d[\d.,]*)\s*%p/g,(_,s,n)=>ttsSg(s)+tN(n)+"퍼센트포인트");
-  t=(L.signed_style==="word")?t.replace(/(?<![0-9A-Za-z_가-힣.])([+-])(\d[\d.,]*)\s*%/g,(_,s,n)=>tN(n)+(s==="+"?"퍼센트 상승":"퍼센트 하락"))
+  t=(L.signed_style!=="sign")?t.replace(/(?<![0-9A-Za-z_가-힣.])([+-])(\d[\d.,]*)\s*%/g,(_,s,n)=>tN(n)+(s==="+"?"퍼센트 상승":"퍼센트 하락"))
    :t.replace(/(?<![0-9A-Za-z_가-힣.])([+-])(\d[\d.,]*)\s*%/g,(_,s,n)=>ttsSg(s)+tN(n)+"퍼센트");
   t=t.replace(/(\d[\d.,]*)\s*%/g,(_,n)=>tN(n)+"퍼센트").replace(/(?<![0-9A-Za-z_가-힣.~])([+-])(?=\d)/g,(_,s)=>ttsSg(s))
    .replace(/\$\s?(\d[\d.,]*)\s?(억|만|조|천)?/g,(_,n,u)=>tN(n)+(u||"")+" 달러")
