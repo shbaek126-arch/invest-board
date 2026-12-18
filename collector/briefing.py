@@ -710,8 +710,10 @@ EXTRA = """[탭별로 더 쓸 것]
 - trade 탭(수출입 동향, trade.json)도 기본 schema.json 형식으로 써서 tabs.trade 에 넣어. 월 자료라 periods 의 '오늘'은 최근 발표 달 이야기로 쓰고,
   watch 에는 수출 숫자가 받쳐 주는 업종, early 에는 수출이 막 늘기 시작해 아직 확인이 더 필요한 품목을 써.
 - 근거 확인 단계(evidence.json, 탭 파일의 '근거 확인 단계'): 공시·무역통계(VERIFIED)와 여러 매체가 함께 다룬 이야기(CORROBORATED)만 메인 사실로 써.
-  언론 한 곳만 보도한 것(SINGLE_SOURCE)은 '한 곳 보도'라고 밝히고 쓰고, 텔레그램 단독 단서(RUMOR, '격리 단서 요약')는 summary·watch 의 근거로 쓰지 말고
-  필요하면 early 나 gaps 에 '확인 안 된 단서'로만 적어."""
+  언론 한 곳만 보도한 것(SINGLE_SOURCE)과 Gemini 등 외부에서 온 '확인 전' 출처는 '보조 참고'야: summary·watch 의 판단 근거로 쓰지 말고, 쓰면 '한 곳 보도'라고 밝혀.
+  텔레그램 단독 단서(RUMOR, '격리 단서 요약')는 summary·watch 의 근거로 쓰지 말고 필요하면 early 나 gaps 에 '확인 안 된 단서'로만 적어.
+  '승격 보류'(같은 이야기인데 매체끼리 방향이 반대거나 발행 시각이 이상한 것)는 사실로 쓰지 말고 gaps 에 '보도가 엇갈림'으로 적어.
+  탭 파일 '근거 확인 단계'의 '딥리서치 점검'에서 형식 문제·숫자·날짜 경고가 있는 종목 숫자나 '아직 안 정한 이견'은 단정하지 말고 '미확인'·'원문 대조 전'이라고 밝혀."""
 
 
 def dump(folder):
@@ -728,6 +730,8 @@ def dump(folder):
         ev = evidence.summarize(evidence.build(*(evidence.load(n) for n in ("news.json", "watch.json", "ownership.json", "trade.json"))))
     except Exception as e:
         ev = {"오류": f"근거 요약을 못 만들었어요: {e}"}
+    ec = au.get("근거·딥리서치 점검") or {}
+    ev["딥리서치 점검"] = {k: ec.get(k) for k in ("딥리서치 형식 문제", "딥리서치 숫자·날짜 경고", "아직 안 정한 이견")}
     (f / "evidence.json").write_text(json.dumps(ev, ensure_ascii=False, indent=1), encoding="utf-8")
     for tab, fn in BUNDLES.items():
         p = (old.get("tabs") or {}).get(tab) or {}

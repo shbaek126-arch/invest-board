@@ -11,7 +11,7 @@
 | `fromWatchNews` | watch.json `items[].news[]` | TIER_2·SINGLE_SOURCE |
 | `fromOwnershipEvent` | ownership.json `items[].events[]` (DART 접수번호 → 링크) | TIER_1 / VERIFIED |
 | `fromTradeMonth`, `fromTradeProduct` | trade.json `months[]`, `items[]` | TIER_1 / VERIFIED |
-| `crossCorroborate` | 위 결과 전체 | 같은 이야기를 다른 매체(언론·공시)가 1곳 이상 더 다뤘으면 언론 단독·텔레그램 단서를 CORROBORATED 로 올림 |
+| `crossCorroborate` | 위 결과 전체 | 같은 이야기를 다른 매체(언론·공시)가 1곳 이상 더 다뤘으면 언론 단독·텔레그램 단서를 CORROBORATED 로 올림. 가드레일(2026-12-18): 반대 방향 낱말(확대/축소·체결/해지·승인/반려·흑자/적자·상향/하향 등, `CONFLICT_PAIRS`)이 부딪히면 보류, 발행 시각이 수집 시각보다 1시간 넘게 뒤면 보류·근거 제외, 발행 시각 없는 글·요약이 똑같은 옮겨 실은 글은 근거로 안 셈. 보류한 글은 `meta.corroboration_hold = {reason: conflict\|time}` |
 | `buildEvidence`, `splitMainAndLeads` | 네 파일 한 번에 | 메인 사실 / 단독 보도 / 단서(격리) 나누기 |
 
 ## 실제 자료로 돌려 본 결과 (2026-12-18 data 브랜치, 0.9초)
@@ -19,6 +19,10 @@
 - 메인 사실(확정+교차 확인) 5,159건, 단독 보도 3,686건, 단서 677건.
 - 교차 확인 예: "일본은행, 기준금리 1.5%로 인상" ← KBS·SBS·한국경제·블루밍비트.
 - 같은 매체의 여러 코너('연합뉴스 경제'·'연합뉴스 국제')는 한 곳으로 세요.
+
+## 쓰임(usage) 칸 (2026-12-18)
+- 모든 근거에 `usage`: `main`(메인 사실) · `support`(보조 참고: 단독 보도·확인 전) · `lead`(격리 단서). 브리핑·화면은 support 를 '보조 참고'로만 써요.
+- `collector/evidence.py` 가 `docs/evidence_view.json`(종목·이슈별 단계 건수 + 최근 원문 링크, 약 30KB)도 만들어요. 화면 🔬 딥리서치 탭 위 '📎 이 종목 근거 현황'.
 
 ## 정해야 할 점 / 주의
 1. 언론 한 곳만 보도한 기사는 `SINGLE_SOURCE`, 메인 사실에서 빠져요(`splitMainAndLeads` 의 `single`).

@@ -229,6 +229,12 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .wrs h4{margin:12px 0 5px;font-size:13.5px;color:var(--gold)}.wrs h4:first-of-type{margin-top:4px}.wrs p{margin:0 0 5px;font-size:13.5px;line-height:1.65}.wrs ul{margin:0;padding-left:16px;font-size:13.5px;line-height:1.65}.wrs li{margin:2px 0}.wrs li small,.wrs td small{display:block;color:var(--mute);font-size:12px}
 .wrs .rsrc{display:inline-block;margin-left:4px;font-size:11.5px;color:var(--teal);white-space:nowrap}.wrs .rsrc.r{color:var(--mute)}.wrs .rtag{display:inline-block;border:1px solid var(--rule2);padding:0 5px;margin-right:4px;font-size:11.5px;color:var(--mute);white-space:nowrap}.wrs .rtag.v{color:var(--teal);border-color:var(--teal)}.wrs .rtag.r{color:var(--mute);border-style:dashed}
 .wrs .wrsemp{color:var(--mute);font-size:13px}
+.wrs tr.sup td,.wrs li.sup{opacity:.72}.wrs .wrsopen{color:var(--gold);font-weight:600}.wrs .wrsmd td small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.wrs .dt th{white-space:nowrap}.wrs .dt td{word-break:keep-all;overflow-wrap:anywhere}
+.wrs .wrsl{margin:10px 0 4px;font-size:12.5px;color:var(--mute);font-weight:600}
+.wrs details.wrsev{border:1px solid var(--rule2);padding:6px 10px;margin:2px 0 10px}.wrs details.wrsev summary{cursor:pointer;font-size:13.5px;color:var(--gold)}.wrs details.wrsev summary small{color:var(--mute);margin-left:6px;font-size:12px}
+.wrs .wrsev ul{list-style:none;padding-left:0}.wrs .wrsev li{margin:3px 0;font-size:13px}.wrs .wrsev li a{color:inherit}.wrs .wrsev ul.sup li{opacity:.72}
+.wrs table.wrsevt{width:auto;min-width:360px}.wrs .wrsevt td,.wrs .wrsevt th{padding:3px 10px;text-align:right}.wrs .wrsevt td:first-child,.wrs .wrsevt th:first-child{text-align:left}
 .wrs table.wrsmd{table-layout:fixed;min-width:760px}.wrs .wrsmd th{white-space:nowrap;text-align:left;vertical-align:bottom;padding:6px 8px}.wrs .wrsmd td{vertical-align:top;text-align:left;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}.wrs .wrsmd td.tp{font-weight:600}.wrs .wrsmd .rrefs{display:block;margin-top:3px}.wrs .wrsmd .rrefs .rsrc{margin:0 6px 0 0}
 .wai ul{margin:0;padding-left:16px;font-size:13.5px;line-height:1.65}.wai li{margin:2px 0}.wai li small{display:block;color:var(--mute);font-size:12px}.wai .wph b{color:var(--teal);font-weight:600;margin-right:4px}
 .wai .gb li::marker{color:var(--up)}.wai .bb li::marker{color:var(--down)}.wai h4 i{font-style:normal;margin-right:4px}
@@ -2120,7 +2126,7 @@ function pensionView(){
 
 /* ---------- 🔭 종목 감시 ---------- */
 let WT=null,wtSel=store.get("wtsel",null),wtNews="all",TRK=null,wtAdd=false,wtDel=null,wtMsg="",VPF=null,vpMsg="";
-async function loadWatch(){try{WT=await getJSON("watch.json")}catch{}try{WAI=(await getJSON("watch_ai.json")).items||{}}catch{}try{WRS=(await getJSON("watch_research.json")).items||{}}catch{}try{const j=await getJSON("news_why.json");NWT=new Map();for(const L of Object.values(j.items||{}))for(const x of L)NWT.set(x.t,x)}catch{}await loadTrk();await loadVpf();if(cat==="track")renderTrack();if(cat==="vinv")renderVinv();if(cat==="xrp"&&xrp)renderXrp()}
+async function loadWatch(){try{WT=await getJSON("watch.json")}catch{}try{WAI=(await getJSON("watch_ai.json")).items||{}}catch{}try{WRS=(await getJSON("watch_research.json")).items||{}}catch{}try{EVV=await getJSON("evidence_view.json")}catch{}try{const j=await getJSON("news_why.json");NWT=new Map();for(const L of Object.values(j.items||{}))for(const x of L)NWT.set(x.t,x)}catch{}await loadTrk();await loadVpf();if(cat==="track")renderTrack();if(cat==="vinv")renderVinv();if(cat==="xrp"&&xrp)renderXrp()}
 const TCOL={"상승 추세":"var(--up)","상승 쪽 기울기":"var(--up)","하락 추세":"var(--down)","하락 쪽 기울기":"var(--down)"};
 const TWORD={"상승":"오르는 중","하락":"내리는 중","반등 시도":"반등 시도","눌림":"잠시 눌림"};
 const wpx=(it,v)=>v==null?"-":it.type==="kr"?Math.round(v).toLocaleString()+"원":"$"+(v<10?v.toFixed(4).replace(/0+$/,"").replace(/\.$/,""):v.toLocaleString(undefined,{maximumFractionDigits:2}));
@@ -2318,24 +2324,47 @@ document.addEventListener("toggle",e=>{const d=e.target;if(!d.dataset||d.dataset
    출처마다 근거 등급(공시·통계 / 언론 / 텔레그램)과 확인 단계(확정·교차 확인·단독 보도·단서)를 함께 보여 줘요. */
 let WRS={};
 const RS_TIER={TIER_1_FILING_TRADE:"공시·통계",TIER_2_PRESS:"언론",TIER_3_TELEGRAM:"텔레그램"};
-const RS_ST={VERIFIED:["확정","v"],CORROBORATED:["교차 확인","v"],SINGLE_SOURCE:["단독 보도",""],RUMOR:["확인 안 된 단서","r"]};
-function wtResearch(it){const x=WRS[it.id];const L=a=>(Array.isArray(a)?a:[]).filter(Boolean);
-  if(!x)return `<div class="wrs"><p class="wrsemp">아직 이 종목의 딥리서치를 정리하지 않았어요. 정리되면 핵심 경쟁력 · 가치사슬 · 설비투자 일정 · 매출 시점 · 가설이 깨지는 신호 · 출처 · 모델 간 의견 차이가 여기에 나와요.</p></div>`;
+const RS_ST={VERIFIED:["확정","v"],CORROBORATED:["교차 확인","v"],SINGLE_SOURCE:["단독 보도 · 보조 참고",""],RUMOR:["확인 안 된 단서","r"]};
+let EVV=null;
+/* 📎 근거 현황: evidence_view.json (evidence.py 가 1시간마다) — 종목·이슈별 단계 건수와 최근 원문 링크 */
+function wtEvView(it){const v=EVV&&EVV.stocks&&EVV.stocks[it.id];if(!v)return"";
+  const c=v.counts||{},n=k=>(c[k]||0).toLocaleString("ko-KR");
+  const ln=r=>`<li><span class="rtag ${r.st==="RUMOR"?"r":r.st==="SINGLE_SOURCE"?"":"v"}">${esc((RS_ST[r.st]||[r.st])[0].split(" · ")[0])}</span>${r.hold?`<span class="rtag r" title="${r.hold==="conflict"?"같은 이야기인데 반대 방향 낱말이 있어 교차 확인을 보류했어요":"발행 시각이 수집 시각보다 뒤라 교차 확인을 보류했어요"}">보류</span>`:""}${/^https?:/.test(r.u||"")?`<a href="${esc(r.u)}" target="_blank" rel="noopener">${esc(r.t)} ↗</a>`:esc(r.t)}<small>${esc(String(r.d||"").replace("T"," "))} · ${esc(r.src)}</small></li>`;
+  const iss=Object.entries(v.issues||{}).slice(0,6);
+  return `<details class="wrsev"${(v.main||[]).length?"":" open"}><summary>📎 이 종목 근거 현황 <small>확정 ${n("VERIFIED")} · 교차 확인 ${n("CORROBORATED")} · 단독 보도 ${n("SINGLE_SOURCE")} · 단서 ${n("RUMOR")}${v.hold?` · 교차 확인 보류 ${v.hold}`:""}</small></summary>
+    ${iss.length?`<div class="tblw"><table class="dt wrsevt"><thead><tr><th>이슈</th><th>확정</th><th>교차 확인</th><th>단독 보도</th><th>단서</th></tr></thead><tbody>${iss.map(([k,x])=>`<tr><td>${esc(k)}</td><td>${x.VERIFIED||""}</td><td>${x.CORROBORATED||""}</td><td>${x.SINGLE_SOURCE||""}</td><td>${x.RUMOR||""}</td></tr>`).join("")}</tbody></table></div>`:""}
+    ${(v.main||[]).length?`<p class="wrsl">메인 사실 (판단 근거)</p><ul>${v.main.map(ln).join("")}</ul>`:""}
+    ${(v.support||[]).length?`<p class="wrsl">보조 참고 (한 곳 보도 · 확인 전)</p><ul class="sup">${v.support.map(ln).join("")}</ul>`:""}
+    ${(v.leads||[]).length?`<p class="wrsl">격리 단서 (확인할 거리로만)</p><ul class="sup">${v.leads.map(ln).join("")}</ul>`:""}
+    <p class="note">메인 판단에는 확정(공시·통계)과 교차 확인(다른 매체 두 곳 이상)만 써요. 단독 보도와 Gemini가 준 '확인 전' 출처는 보조 참고, 텔레그램 단독은 격리 단서예요.</p></details>`}
+function wtResearch(it){const x=WRS[it.id];const L=a=>(Array.isArray(a)?a:[]).filter(Boolean);const ev=wtEvView(it);
+  if(!x)return `<div class="wrs">${ev}<p class="wrsemp">아직 이 종목의 딥리서치를 정리하지 않았어요. 정리되면 핵심 경쟁력 · 가치사슬 · 설비투자 일정 · 매출 시점 · 가설이 깨지는 신호 · 출처 · 모델 간 의견 차이가 여기에 나와요.</p></div>`;
   const S=new Map(L(x.sources).map(r=>[r.id,r]));
-  const tag=r=>{const st=RS_ST[r.status]||["",""];return `${RS_TIER[r.tier]?`<span class="rtag">${RS_TIER[r.tier]}</span>`:""}${st[0]?`<span class="rtag ${st[1]}">${st[0]}</span>`:""}`};
-  const refs=a=>L(a).map(id=>{const r=S.get(id);return r?`<span class="rsrc${(RS_ST[r.status]||[])[1]==="v"?"":" r"}" title="${esc(r.title||"")}">[${esc(id)}${RS_ST[r.status]?" · "+RS_ST[r.status][0]:""}]</span>`:`<span class="rsrc">[${esc(id)}]</span>`}).join("");
+  const isSup=r=>r&&(r.status==="SINGLE_SOURCE"||/교차검증에서 온 출처|아직 확인 전/.test(r.note||""));
+  const tag=r=>{const st=RS_ST[r.status]||["",""];return `${RS_TIER[r.tier]?`<span class="rtag">${RS_TIER[r.tier]}</span>`:""}${st[0]?`<span class="rtag ${st[1]}">${st[0]}</span>`:""}${r.status!=="SINGLE_SOURCE"&&isSup(r)?`<span class="rtag">보조 참고</span>`:""}`};
+  const refs=a=>L(a).map(id=>{const r=S.get(id);return r?`<span class="rsrc${(RS_ST[r.status]||[])[1]==="v"&&!isSup(r)?"":" r"}" title="${esc(r.title||"")}">[${esc(id)}${RS_ST[r.status]?" · "+(isSup(r)?"보조 참고":RS_ST[r.status][0]):""}]</span>`:`<span class="rsrc">[${esc(id)}]</span>`}).join("");
+  /* 줄의 쓰임: 출처가 모두 단서면 lead(메인 칸에서 뺌), 모두 단독·확인 전이면 sup(흐리게 '보조 참고') */
+  const role=a=>{const rs=L(a).map(id=>S.get(id)).filter(Boolean);if(!rs.length)return"";if(rs.every(r=>r.status==="RUMOR"))return"lead";if(rs.every(r=>isSup(r)||r.status==="RUMOR"))return"sup";return""};
+  let cut=0;const keep=rows=>rows.filter(r=>role(r.src)==="lead"?(cut++,false):true);
+  const supTag=a=>role(a)==="sup"?`<span class="rtag">보조 참고</span>`:"";
   const sec=(h,body)=>body?`<h4>${h}</h4>${body}`:"";
-  const blk=v=>{if(!v)return"";if(typeof v==="string")return `<p>${esc(v)}</p>`;return `${v.text?`<p>${esc(v.text)}${refs(v.src)}</p>`:""}${L(v.points).length?`<ul>${L(v.points).map(q=>typeof q==="string"?`<li>${esc(q)}</li>`:`<li>${esc(q.t||"")}${refs(q.src)}</li>`).join("")}</ul>`:""}`};
-  const tbl=(rows,cols)=>rows.length?`<div class="tblw"><table class="dt"><thead><tr>${cols.map(c=>`<th>${c[1]}</th>`).join("")}<th>출처</th></tr></thead><tbody>${rows.map(r=>`<tr>${cols.map(c=>`<td>${esc(r[c[0]]??"")}</td>`).join("")}<td>${refs(r.src)}</td></tr>`).join("")}</tbody></table></div>`:"";
-  const md=L(x.model_disagreements);
-  return `<div class="wrs">
-    ${x.t?`<p class="note">${wday(String(x.t).slice(0,10))} ${String(x.t).slice(11,16)} 정리 (${waiAgo(x.t)})${x.by?` · ${esc(x.by)}`:""}. 메인 판단에는 확정·교차 확인 출처만 쓰고, 단독 보도·단서는 따로 표시했어요.</p>`:""}
+  const blk=v=>{if(!v)return"";if(typeof v==="string")return `<p>${esc(v)}</p>`;return `${v.text?`<p>${supTag(v.src)}${esc(v.text)}${refs(v.src)}</p>`:""}${keep(L(v.points).filter(q=>typeof q!=="string")).length||L(v.points).some(q=>typeof q==="string")?`<ul>${L(v.points).filter(q=>typeof q==="string"||role(q.src)!=="lead").map(q=>typeof q==="string"?`<li>${esc(q)}</li>`:`<li class="${role(q.src)}">${supTag(q.src)}${esc(q.t||"")}${refs(q.src)}</li>`).join("")}</ul>`:""}`};
+  const tbl=(rows0,cols)=>{const rows=keep(rows0);return rows.length?`<div class="tblw"><table class="dt"><thead><tr>${cols.map(c=>`<th>${c[1]}</th>`).join("")}<th>출처</th></tr></thead><tbody>${rows.map(r=>`<tr class="${role(r.src)}">${cols.map((c,k)=>{const v=String(r[c[0]]??"");return `<td${v.length<=5?' style="white-space:nowrap"':""}>${k===0?supTag(r.src):""}${esc(v)}</td>`}).join("")}<td>${refs(r.src)}</td></tr>`).join("")}</tbody></table></div>`:""};
+  const md=L(x.model_disagreements);const aux=x.aux&&typeof x.aux==="object"?x.aux:{};
+  const res=r=>r.resolved===false||!r.resolved?`<span class="wrsopen">아직 안 정함${r.resolved===false?" (원문 대조 전)":""}</span>${r.pending?`<small>${esc(r.pending)}</small>`:""}`:esc(r.resolved);
+  const auxB=[["competition","경쟁사·대체재 자리",[["who","누구"],["position","이 회사와 견준 자리"]]],["financial_buffer","재무 완충력 (현금·차입·CB·유상증자)",[["item","항목"],["value","값"],["asof","기준"],["note","메모"]]],["catalysts","촉매·일정 위험",[["when","언제"],["what","무엇"],["kind","갈래"],["note","왜 중요한가"]]]].map(([k,h,cols])=>{const t=tbl(L(aux[k]),cols);return t?`<p class="wrsl">${h}</p>${t}`:""}).join("");
+  const kills=keep(L(x.kill_switches));
+  const body=`
     ${sec("핵심 경쟁력 (core moat)",blk(x.core_moat))}
     ${sec("가치사슬 (value chain)",tbl(L(x.value_chain),[["stage","단계"],["who","누가"],["note","이 회사와의 관계"]]))}
     ${sec("설비투자 일정 (capex timeline)",tbl(L(x.capex_timeline),[["when","언제"],["what","무엇을"],["amount","규모"],["status","상태"]]))}
     ${sec("매출이 나오는 시점 (revenue ETA)",tbl(L(x.revenue_eta),[["what","무엇"],["when","언제"],["size","규모"],["confidence","확신"]]))}
-    ${sec("가설이 깨지는 신호 (kill switches)",L(x.kill_switches).length?`<ul>${L(x.kill_switches).map(k=>`<li><b>${esc(k.if||"")}</b>${refs(k.src)}<small>${esc(k.why||"")}${k.check?` · 확인 방법: ${esc(k.check)}`:""}</small></li>`).join("")}</ul>`:"")}
-    ${sec("모델 간 의견 차이 (model disagreements)",md.length?(()=>{const oth=md.some(r=>r.other);const w=oth?[13,21,26,15,25]:[15,24,31,0,30];return `<div class="tblw"><table class="dt wrsmd"><colgroup>${w.filter(x=>x).map(x=>`<col style="width:${x}%">`).join("")}</colgroup><thead><tr><th>주제</th><th>Claude</th><th>Gemini</th>${oth?"<th>다른 의견</th>":""}<th>정리</th></tr></thead><tbody>${md.map(r=>`<tr><td class="tp">${esc(r.topic||"")}</td><td>${esc(r.claude||"")}</td><td>${r.gemini?esc(r.gemini):'<span class="wrsemp">의견 없음</span>'}</td>${oth?`<td>${r.other?esc(r.other):'<span class="wrsemp">—</span>'}</td>`:""}<td>${esc(r.resolved||"아직 안 정함")}<span class="rrefs">${refs(r.src)}</span></td></tr>`).join("")}</tbody></table></div>`})():"")}
+    ${sec("가설이 깨지는 신호 (kill switches)",kills.length?`<ul>${kills.map(k=>`<li class="${role(k.src)}">${supTag(k.src)}<b>${esc(k.if||"")}</b>${refs(k.src)}<small>${esc(k.why||"")}${k.check?` · 확인 방법: ${esc(k.check)}`:""}</small></li>`).join("")}</ul>`:"")}
+    ${sec("보조 블록: 경쟁 · 재무 완충력 · 촉매 일정",auxB)}`;
+  return `<div class="wrs">${ev}
+    ${x.t?`<p class="note">${wday(String(x.t).slice(0,10))} ${String(x.t).slice(11,16)} 정리 (${waiAgo(x.t)})${x.by?` · ${esc(x.by)}`:""}. 메인 판단에는 확정·교차 확인 출처만 쓰고, 단독 보도·단서는 따로 표시했어요.</p>`:""}
+    ${body}${cut?`<p class="note">확인 안 된 단서(텔레그램 단독)만 근거인 줄 ${cut}개는 메인 칸에서 뺐어요.</p>`:""}
+    ${sec("모델 간 의견 차이 (model disagreements)",md.length?(()=>{const oth=md.some(r=>r.other);const w=oth?[13,21,26,15,25]:[15,24,31,0,30];return `<div class="tblw"><table class="dt wrsmd"><colgroup>${w.filter(x=>x).map(x=>`<col style="width:${x}%">`).join("")}</colgroup><thead><tr><th>주제</th><th>Claude</th><th>Gemini</th>${oth?"<th>다른 의견</th>":""}<th>정리</th></tr></thead><tbody>${md.map(r=>`<tr><td class="tp">${esc(r.topic||"")}</td><td>${esc(r.claude||"")}</td><td>${r.gemini?esc(r.gemini):'<span class="wrsemp">의견 없음</span>'}</td>${oth?`<td>${r.other?esc(r.other):'<span class="wrsemp">—</span>'}</td>`:""}<td>${res(r)}<span class="rrefs">${refs(r.src)}</span></td></tr>`).join("")}</tbody></table></div>`})():"")}
     ${sec("출처 (sources)",L(x.sources).length?`<ul>${L(x.sources).map(r=>`<li><b>[${esc(r.id||"")}]</b> ${tag(r)}${r.url&&/^https?:/.test(r.url)?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title||r.url)} ↗</a>`:esc(r.title||"")}${r.date?`<small>${esc(r.date)}${r.note?` · ${esc(r.note)}`:""}</small>`:r.note?`<small>${esc(r.note)}</small>`:""}</li>`).join("")}</ul>`:"")}
   </div>`}
 function wtDetail(it,compact){

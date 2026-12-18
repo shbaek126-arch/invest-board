@@ -314,6 +314,27 @@ def check_analysis():
     if old_r:
         prob("ai:watch_research_old", "info", "분석", f"🔬 딥리서치가 2주 넘은 종목 {len(old_r)}개", ", ".join(old_r[:8]), "예약 작업이 오래된 순으로 다시 정리해요")
 
+    # 근거 단계·딥리서치 숫자/날짜 정합성 (2026-12-18, factbase.evidence_check)
+    ec = factbase.evidence_check()
+    cnt = ec.get("근거 단계 건수") or {}
+    if ev and not cnt.get("메인 사실(확정+교차 확인)"):
+        prob("ai:evidence_empty", "warn", "분석", "근거 확인 단계에 메인 사실이 0건이에요", json.dumps(cnt, ensure_ascii=False)[:200],
+             "evidence.py 입력 자료(news·watch·ownership·trade)를 확인해야 해요")
+    tot = cnt.get("전체") or 0
+    if tot and (cnt.get("격리 단서 RUMOR") or 0) / tot > 0.2:
+        prob("ai:evidence_rumor", "info", "분석", f"격리 단서(텔레그램 단독)가 전체의 {cnt['격리 단서 RUMOR'] / tot:.0%}예요",
+             f"단독 보도 {cnt.get('단독 보도 SINGLE_SOURCE')}건 · 단서 {cnt.get('격리 단서 RUMOR')}건 / 전체 {tot}건", "메인 근거에는 안 쓰여요. 텔레그램 채널이 갑자기 늘었는지 봐요")
+    hold = (cnt.get("승격 보류(반대 방향 충돌)") or 0) + (cnt.get("승격 보류(발행 시각 역전)") or 0)
+    if hold >= 20:
+        prob("ai:evidence_hold", "info", "분석", f"교차 확인 보류가 {hold}건이에요",
+             f"반대 방향 충돌 {cnt.get('승격 보류(반대 방향 충돌)')} · 발행 시각 역전 {cnt.get('승격 보류(발행 시각 역전)')}", "시각이 뒤로 찍힌 출처가 있는지 봐요")
+    if ec.get("딥리서치 형식 문제"):
+        prob("ai:research_format", "warn", "분석", f"🔬 딥리서치 형식 문제 {len(ec['딥리서치 형식 문제'])}개", " / ".join(ec["딥리서치 형식 문제"][:3]),
+             "다음 딥리서치 예약 작업이 --check 로 고쳐요")
+    if ec.get("딥리서치 숫자·날짜 경고"):
+        prob("ai:research_numbers", "info", "분석", f"🔬 딥리서치 숫자·날짜 경고 {len(ec['딥리서치 숫자·날짜 경고'])}개", " / ".join(ec["딥리서치 숫자·날짜 경고"][:3]),
+             "watchresearch.py --check 경고를 보고 원문과 대조해요")
+
     for f, name, days in (("discover.json", "새 종목 발굴 스크리닝", 8), ("discover_ai.json", "종목 발굴 4단계 정성 평가", 8),
                           ("review.json", "투자검토 후보", 8), ("review_ai.json", "투자검토 관찰 카드", 8)):
         d = factbase.load(f) or {}
