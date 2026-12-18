@@ -12,5 +12,246 @@
   "sources": "출처 [{id, title, url, date, tier:TIER_1_FILING_TRADE·TIER_2_PRESS·TIER_3_TELEGRAM, status:VERIFIED·CORROBORATED·SINGLE_SOURCE·RUMOR, note}]",
   "model_disagreements": "모델 간 의견 차이 [{topic, claude, gemini, other, resolved, src}]"
  },
- "items": {}
+ "items": {
+  "457190": {
+   "t": "2026-12-18T13:27:33+09:00",
+   "by": "Claude 시험 정리 (DART 공시·정기보고서만 사용, 웹 확인 전)",
+   "core_moat": {
+    "text": "TDM·NOM/NDM 같은 머캅탄 계열 분자량 조절제와 IPA·Solvent를 만드는 정밀화학 회사예요. 2026년 3분기 누적 매출의 65.6%가 직접 만든 제품이고, 주력인 TDM 공장은 가동률 99.9%로 거의 꽉 차게 돌아요. 매출의 절반 이상이 아시아 수출이에요.",
+    "src": [
+     "s2",
+     "s1"
+    ],
+    "points": [
+     {
+      "t": "2026년 3분기 누적 제품 매출 2,024.8억 원(비중 65.6%), 상품(Base Oil 등) 984.5억 원(31.9%)",
+      "src": [
+       "s2"
+      ]
+     },
+     {
+      "t": "2026년 3분기 가동률: TDM 99.9%, NaSH 100.0%, NOM/NDM 86.4%, SOLVENT 60.8%, IPA 41.3% (평균 77.6%)",
+      "src": [
+       "s2"
+      ]
+     },
+     {
+      "t": "2025년 매출 4,114.7억 원 중 아시아 56.6%, 국내 41.0%",
+      "src": [
+       "s1"
+      ]
+     },
+     {
+      "t": "머캅탄 상품군 톤당 판매가는 2024년 수출 5,049천 원 → 2026년 3분기 4,722천 원으로 큰 변동 없음",
+      "src": [
+       "s2"
+      ]
+     }
+    ]
+   },
+   "value_chain": [
+    {
+     "stage": "이 회사",
+     "who": "TDM·NOM/NDM·IPA·Solvent 제조, Base Oil·Parasol·MEK 상품 유통",
+     "note": "제품 65.6%·상품 31.9%·기타(운송·임대) 2.5% (2026년 3분기 누적)",
+     "src": [
+      "s2"
+     ]
+    },
+    {
+     "stage": "고객",
+     "who": "중국석유물자유한공사(China Petroleum Materials)",
+     "note": "2025년 TDM 관련 촉매 골격체 공급 계약(계약 기간 2025-01-13~2025-12-31)",
+     "src": [
+      "s5"
+     ]
+    },
+    {
+     "stage": "고객",
+     "who": "아시아 수출 고객 (이름은 보고서에 없음)",
+     "note": "2025년 매출의 56.6%",
+     "src": [
+      "s1"
+     ]
+    },
+    {
+     "stage": "최종 시장",
+     "who": "합성고무·수지(분자량 조절제), 전자제품 세정용제 기초 원료",
+     "note": "보고서의 '구체적 용도'",
+     "src": [
+      "s2"
+     ]
+    },
+    {
+     "stage": "신사업",
+     "who": "황화리튬 샘플을 받는 국내외 주요 고객사 (이름은 보고서에 없음)",
+     "note": "데모 설비에서 만든 샘플 공급 중",
+     "src": [
+      "s2"
+     ]
+    }
+   ],
+   "capex_timeline": [
+    {
+     "when": "2021-11 또는 2022-11",
+     "what": "황화리튬 데모 생산 설비 준공",
+     "amount": "연산 20톤",
+     "status": "완료",
+     "src": [
+      "s2"
+     ]
+    },
+    {
+     "when": "2023-04",
+     "what": "미국 KBR(켈로그브라운앤루트)와 황화리튬 공정 공동개발 계약",
+     "amount": "",
+     "status": "완료",
+     "src": [
+      "s2"
+     ]
+    },
+    {
+     "when": "2024-05",
+     "what": "황화리튬 증설 설비 준공",
+     "amount": "연산 20톤",
+     "status": "완료",
+     "src": [
+      "s2"
+     ]
+    },
+    {
+     "when": "2025-08",
+     "what": "황화리튬 상업 플랜트(Mother Plant) 투자 확정",
+     "amount": "공시 금액은 아직 안 읽음",
+     "status": "완료",
+     "src": [
+      "s4",
+      "s2"
+     ]
+    },
+    {
+     "when": "2026-06",
+     "what": "황화리튬 상업 플랜트 준공, 생산 안정화 중",
+     "amount": "기반설비 연산 500톤, 초기 생산설비 연산 150톤",
+     "status": "진행",
+     "src": [
+      "s2",
+      "s3"
+     ]
+    },
+    {
+     "when": "2026-01~09",
+     "what": "신·증설·보완 시설투자 집행",
+     "amount": "536.9억 원",
+     "status": "진행",
+     "src": [
+      "s2"
+     ]
+    }
+   ],
+   "revenue_eta": [
+    {
+     "what": "황화리튬(새 사업)",
+     "when": "확인 안 됨: 2026년 3분기 보고서까지 따로 잡힌 매출 없음",
+     "size": "",
+     "confidence": "낮음",
+     "src": [
+      "s2"
+     ]
+    },
+    {
+     "what": "TDM 등 정밀화학 제품(기존 사업)",
+     "when": "이미 매출 중",
+     "size": "2026년 3분기 누적 2,024.8억 원",
+     "confidence": "높음",
+     "src": [
+      "s2"
+     ]
+    }
+   ],
+   "kill_switches": [
+    {
+     "if": "다음 정기보고서에도 황화리튬 매출이나 공급계약이 없으면",
+     "why": "주가가 기대하는 새 사업이 숫자로 확인되지 않은 채 설비투자만 늘어난 상태가 이어져요",
+     "check": "2026년 사업보고서(2027년 3월)의 '신규사업' 항목, 단일판매·공급계약체결 공시",
+     "src": [
+      "s2"
+     ]
+    },
+    {
+     "if": "상품(Base Oil 등) 매출 감소가 이어지면",
+     "why": "2025년 1,617.1억 원이던 상품 매출이 2026년 3분기 누적 984.5억 원이라, 연 매출 성장이 꺾일 수 있어요",
+     "check": "2026년 사업보고서 주요 제품 표",
+     "src": [
+      "s1",
+      "s2"
+     ]
+    },
+    {
+     "if": "IPA·SOLVENT 가동률이 더 내려가면",
+     "why": "3분기 가동률이 IPA 41.3%, SOLVENT 60.8%로 이미 낮아요",
+     "check": "분기·사업보고서 '가동률' 표",
+     "src": [
+      "s2"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "id": "s1",
+     "title": "사업보고서 (2025.12)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260319001027",
+     "date": "2026-03-19",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED"
+    },
+    {
+     "id": "s2",
+     "title": "[기재정정]분기보고서 (2026.09)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116002202",
+     "date": "2026-11-16",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED"
+    },
+    {
+     "id": "s3",
+     "title": "[기재정정]신규시설투자등",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260616800799",
+     "date": "2026-06-16",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "본문 금액은 아직 안 읽음"
+    },
+    {
+     "id": "s4",
+     "title": "신규시설투자등",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250805800381",
+     "date": "2025-08-05",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "본문 금액은 아직 안 읽음"
+    },
+    {
+     "id": "s5",
+     "title": "단일판매ㆍ공급계약체결 (중국석유물자유한공사)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250113800412",
+     "date": "2025-01-13",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED"
+    }
+   ],
+   "model_disagreements": [
+    {
+     "topic": "황화리튬 데모 설비 준공 연도",
+     "claude": "분기보고서(2026.09) 본문에 '2021년 11월'과 '2022년 11월'이 함께 나와요",
+     "gemini": "",
+     "other": "",
+     "resolved": "",
+     "src": [
+      "s2"
+     ]
+    }
+   ]
+  }
+ }
 }
