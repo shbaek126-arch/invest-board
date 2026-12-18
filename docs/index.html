@@ -788,6 +788,29 @@ th.spkh,td.spkc{width:56px;text-align:center;white-space:nowrap}td.spkc .spk{mar
 .search,.find input,.thm .tq input,.wsrch input,.own .oq,input.oq{border:2px solid var(--srch);background:var(--srchbg)}
 .mast .search input::placeholder{color:#9fb0c8}.find input::placeholder,.thm .tq input::placeholder,.wsrch input::placeholder,input.oq::placeholder{color:light-dark(#6a7a92,#9fb0c8)}
 .search:focus-within,.find input:focus,.thm .tq input:focus,.wsrch input:focus,.own .oq:focus,input.oq:focus{outline:none;border-color:var(--srch);box-shadow:0 0 0 2px color-mix(in srgb,var(--srch) 35%,transparent)}
+/* 눌러야 하는 곳 한눈에 (2026-12-18 요청): 누르면 이동·열리는 것은 청록 테두리·글자로 통일하고 글씨 12px 아래로 안 내려가게 */
+:root{--tap:var(--teal);--tapbg:color-mix(in srgb,var(--teal) 9%,transparent);--tapbg2:color-mix(in srgb,var(--teal) 18%,transparent);--tapline:color-mix(in srgb,var(--teal) 60%,transparent)}
+.lnk{border:1px solid var(--tapline)!important;background:var(--tapbg)!important;color:var(--tap)!important;font-size:13px!important;font-weight:600;padding:3px 10px;border-radius:4px;text-decoration:none!important;display:inline-block;line-height:1.4}
+.lnk:hover,.sbr:hover,.advlink:hover,summary:hover::after,.brtog:hover::after{background:var(--tapbg2)!important}
+button.lnk[data-c]::after{content:" ›";font-weight:700}
+span.lnk.mrgo{padding:1px 8px}
+.sbr{border:1px solid var(--tapline);background:var(--tapbg);color:var(--tap);font-size:14px;line-height:1.2;padding:2px 6px;border-radius:4px;min-height:22px}
+.sbr.on{border-color:var(--gold)}
+.advlink{border:1px solid var(--tapline)!important;background:var(--tapbg);padding:3px 10px!important;border-radius:4px;margin:2px 0;color:var(--ink)}
+.advlink small{font-size:12px}
+.brtog::after{content:"접기";margin-left:10px;font-size:12px;font-weight:600;color:var(--tap);border:1px solid var(--tapline);background:var(--tapbg);border-radius:4px;padding:1px 8px;vertical-align:1px}
+.brtog[aria-expanded=false]::after{content:"펼치기"}
+details:not(.mustread):not(.sigbox):not(.wai)>summary{cursor:pointer;color:var(--tap)}
+details:not(.mustread):not(.sigbox):not(.wai)>summary::marker{color:var(--tap);font-size:1.1em}
+details:not(.mustread):not(.wai)>summary::after{content:"펼치기 ▾";display:inline-block;margin-left:8px;font-size:12px;font-weight:600;color:var(--tap);border:1px solid var(--tapline);background:var(--tapbg);border-radius:4px;padding:0 7px;line-height:1.6;vertical-align:1px}
+details:not(.mustread):not(.wai)[open]>summary::after{content:"접기 ▴"}
+details.sigbox>summary::before{color:var(--tap)}details.sigbox>summary>small.sm:last-child{display:none}
+#newsgrid a[href]:not(.lnk){font-size:max(12px,1em)}
+#newsgrid :is(li,p,small,td:not(.h))>a[href]:not(.lnk){color:var(--tap);text-decoration:underline;text-decoration-color:var(--tapline);text-underline-offset:3px}
+td.h a:hover{text-decoration-color:var(--tap)}
+:is(tr.sr,tr.wsr,tr.orow,tr.xr)>td:first-child::before{content:"▸";float:left;color:var(--tap);font-weight:700;margin-right:5px;line-height:inherit}
+:is(tr.orow.on,tr.sr.on,tr.wsr.on,tr.xr.on)>td:first-child::before{content:"▾"}
+.tkr.wt .n{text-decoration:underline dotted var(--tapline);text-underline-offset:3px}
 </style>
 </head>
 <body>
@@ -1503,7 +1526,7 @@ function renderBrief(){const box=$("brief");if(box.hidden)return;
   const sel=ps.includes(brPer)?brPer:ps.includes(cp)?cp:ps[0];const pt=(b.periods||[]).find(x=>x.period===sel);
   const li=(a,cls)=>a&&a.length?`<ul class="brl ${cls||""}">${a.map(x=>typeof x==="string"?`<li>${esc(x)}</li>`:`<li><b>${esc(x.name)}</b>${mkb(x.code,x.name)} ${esc(x.why)}${brBasis(x)}</li>`).join("")}</ul>`:'<p class="note">없음</p>';
   const hist=BRH?Object.keys(BRH.days).sort().reverse().filter(d=>BRH.days[d][cat]&&d!==b.date).slice(0,7):[];
-  box.innerHTML=`<div class="brhd"><button class="brtog" data-brtog>${open?"▾":"▸"} 🧭 ${cat==="crypto"?"보이토스 인사이트 · 가상자산":"흐름 브리핑"}</button><span class="brmood ${MOOD[b.mood]||""}">${esc(b.mood||"")}</span>
+  box.innerHTML=`<div class="brhd"><button class="brtog" data-brtog aria-expanded="${open}">${open?"▾":"▸"} 🧭 ${cat==="crypto"?"보이토스 인사이트 · 가상자산":"흐름 브리핑"}</button><span class="brmood ${MOOD[b.mood]||""}">${esc(b.mood||"")}</span>
     <small>${esc(dtW(b.date,b.time)+(b.time?vnHM(`${b.date}T${b.time}:00+09:00`):""))} 작성 · ${b.ai?"AI 분석":"수치 요약"}${brOld(b)}</small></div>
     <h3 class="brti">${esc(b.title||"")}</h3>
     ${open?`<p class="brsum">${sents(cat==="insight"&&!(b.markets)?brSplit(b.summary).all:b.summary)}</p>
@@ -2643,7 +2666,7 @@ function renderTrack(){const box=$("trk");$("cnt").textContent="";
   const alerts=cur.flatMap(x=>(x.signals||[]).filter(s=>s[0]).map(s=>[x,s]));
   let h=`<div class="tq wide"><h3 style="margin:0">🔭 종목 감시</h3><small class="sm">${ymdhm(WT.updated)} 갱신 · 1시간마다</small></div>
     ${wtBar(LL)}<div class="wide">${LL.current.length?`<div class="wgrid">${LL.current.map(c=>wtWrap(c)).join("")}</div>`:`<p class="empty">${LL.loading?"내 감시 목록을 불러오는 중이에요.":"아직 감시하는 종목이 없어요. 위의 ＋ 종목 추가로 내 종목을 넣어 보세요. 넣은 종목은 나만 보여요."}</p>`}</div>
-    ${canEdit()&&LL.current.length?`<p class="note wide">💼 수량·평단가를 넣어 손익을 보는 가상투자는 따로 떼어 냈어요. <button class="lnk" data-c="vinv">💼 가상투자 열기</button></p>`:""}
+    ${canEdit()&&LL.current.length?`<p class="note wide">💼 수량·평단가를 넣어 손익을 보는 가상투자는 따로 떼어 냈어요. <button class="lnk" data-c="vinv">💼 가상투자 바로가기</button></p>`:""}
     ${alerts.length?`<details class="wide sigbox"${store.get("sigopen",false)?" open":""}><summary><b>지금 걸린 신호 모아 보기</b> <span class="up">좋음 ${alerts.filter(a=>a[1][0]>0).length}</span> · <span class="down">주의 ${alerts.filter(a=>a[1][0]<0).length}</span> <small class="sm">눌러서 펼치기</small></summary><ul class="wsig">${alerts.slice(0,12).map(([x,[lv,t]])=>`<li class="${lv>0?"g":"b"}"><i>${lv>0?"좋음":"주의"}</i><span><b data-wt="${esc(x.id)}" class="wlink">${esc(x.name)}</b>${x.type!=="coin"?mkb(x.id,x.name,null,true):""} ${esc(t)}</span></li>`).join("")}</ul></details>`:""}`;
   if(it){if(it.type==="coin")h+=`<p class="note wide">XRP는 💠 XRP 추적 탭에서 ETF·거래소 지갑·도입 소식까지 더 자세히 볼 수 있어요. <button class="lnk" data-c="xrp">XRP 추적 열기</button></p>`;
     const pc=LL.past.find(c=>c.id===it.id),ph=pc&&!LL.current.some(c=>c.id===it.id)&&myHold(it,pc);
