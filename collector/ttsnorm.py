@@ -32,7 +32,7 @@ def _load_lex():
 
 LEX = _load_lex()
 # 음성 보관본(캐시) 열쇠에 넣는 정규화 판. 규칙·사전이 바뀌면 올라가서 옛 '공건' 음성을 다시 쓰지 않는다.
-RULES_VER = "2"
+RULES_VER = "3"
 TTS_NORM_VER = f"{RULES_VER}:{LEX.get('version', '0')}"
 
 WORDS = LEX.get("words", {})
@@ -122,24 +122,16 @@ def _comma(n):
 
 
 def _units(n):
-    """큰 금액을 조·억·만 단위 두 칸까지로: 1234567890 -> '12억 3,457만', 1.2e12 -> '1조 2,000억'"""
-    n = int(n + 0.5)  # 반올림(화면 Math.round 와 같게)
-    if n >= 10**12:
-        jo, r = divmod(n, 10**12)
-        eok = int(r / 10**8 + 0.5)
-        if eok >= 10000:
-            jo, eok = jo + 1, 0
-        return f"{_comma(jo)}조" + (f" {_comma(eok)}억" if eok else "")
-    if n >= 10**8:
-        eok, r = divmod(n, 10**8)
-        man = int(r / 10**4 + 0.5)
-        if man >= 10000:
-            eok, man = eok + 1, 0
-        return f"{_comma(eok)}억" + (f" {_comma(man)}만" if man else "")
-    if n >= 10**4:
-        man, r = divmod(n, 10**4)
-        return f"{_comma(man)}만" + (f" {_comma(r)}" if r else "")
-    return _comma(n)
+    """큰 금액을 조·억·만 단위로 끊어 정확히: 53690767000 -> '536억 9,076만 7천', 1.2e9 -> '12억' (2026-12-18 사용자 요청: 단위마다 끊어 읽기)"""
+    n = int(n + 0.5)  # 반올림(화면 Math.floor(n+0.5) 와 같게)
+    out = []
+    for u, name in ((10**12, "조"), (10**8, "억"), (10**4, "만")):
+        if n >= u:
+            q, n = divmod(n, u)
+            out.append(f"{_comma(q)}{name}")
+    if n:
+        out.append(f"{n // 1000}천" if n % 1000 == 0 else _comma(n))
+    return " ".join(out) or "0"
 
 
 def _f(x):
@@ -171,7 +163,42 @@ PHRASES = LEX.get("phrases", {})
 UNITS = LEX.get("units", {})
 BREATH = LEX.get("breath", {})
 SIGN_STYLE = LEX.get("signed_style", "word")  # "word": 3퍼센트 하락(기본), "sign": 마이너스 3퍼센트
+ARROW_END = r"(\d|명|원|달러|퍼센트|퍼센트포인트|개|건|배|톤|곳|주|억|만|조|천|월|년|분기)$"
+JOSA_AFTER = "으로|에서|보다|까지|부터|은|는|이|가|을|를|의|와|과|도|로|에"
 KO_JOSA = r"(은|는|이|가|을|를|의|와|과|도|로|에)(?![가-힣])"
+
+
+_DIG_BAT = {"0": True, "1": "ㄹ", "2": False, "3": True, "4": False, "5": False, "6": True, "7": "ㄹ", "8": "ㄹ", "9": False}
+
+
+def _ro(word):
+    """뒤에 붙일 '으로/로'"""
+    w = word.rstrip()
+    if not w:
+        return "로"
+    c = w[-1]
+    if c.isdigit():
+        b = _DIG_BAT[c]
+    elif "가" <= c <= "힣":
+        o = (ord(c) - 0xAC00) % 28
+        b = "ㄹ" if o == 8 else o != 0
+    else:
+        b = False
+    return "으로" if b is True else "로"
+
+
+def _arrow(sent):
+    parts = re.split(r"\s*→\s*", sent)
+    if len(parts) < 2:
+        return sent
+    first, last = parts[0].rstrip(" ,"), parts[-1]
+    m = re.match(r"((?:[^,.?!]|[,.](?=\d))*)(.*)$", last)  # 1,933 · 10.2 의 쉼표·점은 숫자 안의 것
+    head, tail = m.group(1).rstrip(), m.group(2)
+    if not first or not head:
+        return re.sub(r"\s*→\s*", "에서 ", sent)
+    mids = [x.strip(" ,") for x in parts[1:-1]]
+    end = _ro(head) if re.search(ARROW_END, head) else ""  # '…277명' 처럼 숫자·단위로 끝날 때만 '으로/로'
+    return first + "에서, " + "".join(x + ", " for x in mids) + head + end + tail
 
 
 def _wb(k):
@@ -185,6 +212,7 @@ def speak(t: str) -> str:
     t = str(t or "")
     # ---- 1. 지우기 ----
     t = re.sub(r"\*\*|__|`", "", t)
+    t = re.sub(r"\(\s*주\s*\)|㈜", "", t)  # (주)
     t = re.sub(r"https?://\S+|www\.\S+", " ", t)
     t = re.sub(r"rcpNo\s*[=:]?\s*\d*", " ", t, flags=re.I)
     t = re.sub(r"(?<!\d)\d{14}(?!\d)", " ", t)  # DART 접수번호
@@ -220,6 +248,15 @@ def speak(t: str) -> str:
                lambda m: _units(_f(m.group(1))) + " 원" if _f(m.group(1)) >= 1e8 else m.group(0), t)
     t = re.sub(r"(?<![\d.,])(\d[\d,]{4,})(?![\d.,])\s?억",
                lambda m: _units(_f(m.group(1)) * 1e8) if _f(m.group(1)) >= 1e4 else m.group(0), t)
+    # 천원·백만원·십억원 단위 금액: 53,690,767천원 -> 536억 9,076만 7천 원
+    t = re.sub(r"(?<![\d.,])(\d[\d,]*(?:\.\d+)?)\s?(천|백만|십억)\s?원",
+               lambda m: _units(_f(m.group(1)) * {"천": 1e3, "백만": 1e6, "십억": 1e9}[m.group(2)]) + " 원", t)
+    t = re.sub(r"(?<![\d.,])(\d[\d,]*(?:\.\d+)?)\s?(천|백만|십억)\s?달러",
+               lambda m: _units(_f(m.group(1)) * {"천": 1e3, "백만": 1e6, "십억": 1e9}[m.group(2)]) + " 달러", t)
+    # 날짜: 2023.12.31 / 2023-12-31 -> 2023년 12월 31일, 2023.12 -> 2023년 12월
+    t = re.sub(r"(?<![\d.])((?:19|20)\d{2})[.\-/](0?[1-9]|1[0-2])[.\-/](0?[1-9]|[12]\d|3[01])(?![\d%])\.?",
+               lambda m: f"{m.group(1)}년 {int(m.group(2))}월 {int(m.group(3))}일", t)
+    t = re.sub(r"(?<![\d.])((?:19|20)\d{2})[.\-](0?[1-9]|1[0-2])(?![\d%])", lambda m: f"{m.group(1)}년 {int(m.group(2))}월", t)
     t = re.sub(r"▲\s*(\d[\d.,]*)\s*%", r"\1퍼센트 상승", t)
     t = re.sub(r"▼\s*(\d[\d.,]*)\s*%", r"\1퍼센트 하락", t)
     for k, v in SYMBOLS.items():
@@ -244,6 +281,9 @@ def speak(t: str) -> str:
     # 분기 3/4분기 -> 3분기, 날짜 12/03 -> 12월 3일
     t = re.sub(r"(?<![0-9])([1-4])/4\s*분기", r"\1분기", t)
     t = re.sub(r"(?<![0-9/])(\d{1,2})/(\d{1,2})(?![0-9/])", lambda m: f"{int(m.group(1))}월 {int(m.group(2))}일", t)
+    # 기간: 1~9월 -> 1월부터 9월까지, 18일~20일 -> 18일부터 20일까지
+    t = re.sub(r"(?<![\d.,])(\d{1,4})\s?(년|월|일|분기|시)?\s*[~∼]\s*(\d{1,4})\s?(년|월|일|분기|시)",
+               lambda m: f"{m.group(1)}{m.group(2) or m.group(4)}부터 {m.group(3)}{m.group(4)}까지", t)
     # 범위: 3~5퍼센트 -> 3에서 5퍼센트, '12월 18일~' -> '12월 18일부터', '~3월' -> '3월까지'
     t = re.sub(r"(\d[\d.,]*\s?[가-힣]*)\s*[~∼]\s*(?=[\d마플])", r"\1에서 ", t)
     t = re.sub(r"(\d[\d.,]*\s?[가-힣]*)\s*[~∼](?=\s|$|[,.])", r"\1부터", t)
@@ -254,6 +294,9 @@ def speak(t: str) -> str:
     t = re.sub(r"(?<![\d.,])0(?![\d.,])(?=\s?[가-힣])", "영", t)
     t = re.sub(r"(?<![가-힣])영 원(?![가-힣])", "영원", t)
     # ---- 5. 구분자 -> 숨 쉴 자리, 끝맺음 ----
+    # 화살표: 'A → B → C' -> 'A에서, B, C로' (문장마다)
+    if "→" in t:
+        t = " ".join(_arrow(x) for x in re.split(r"(?<=[.?!])\s+", t))
     t = re.sub(r"\.{3,}|…", "…", t)
     t = re.sub(r"…\s*$", ".", t)
     for k in sorted(BREATH, key=len, reverse=True):
@@ -265,6 +308,8 @@ def speak(t: str) -> str:
     # 괄호: '솔라나(솔라나)' 처럼 겹치면 하나만, '악재(0건)보다' 처럼 바로 조사가 붙으면 그냥 띄우고,
     # 나머지 덧붙임은 쉼표로 숨 쉬고 읽는다
     t = re.sub(r"([가-힣A-Za-z]+)\s*[(（]\s*\1\s*[)）]", r"\1", t)
+    # '플랜트(연산 500톤)를' -> '플랜트를, 연산 500톤,' (조사는 괄호 앞 낱말 것). 여섯 글자 안 되는 짧은 덧붙임('악재(0건)보다')은 그대로 이어 읽기
+    t = re.sub(r"\s*[(（]([^()（）]{6,})[)）](" + JOSA_AFTER + r")(?![가-힣])", r"\2, \1,", t)
     t = re.sub(r"\s*[(（]([^()（）]*)[)）](?=[가-힣])", r" \1", t)
     t = re.sub(r"\s*[(（]\s*", ", ", t)
     t = re.sub(r"\s*[)）]", ", ", t)
