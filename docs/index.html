@@ -1610,7 +1610,7 @@ const seqP={};async function playSeq(list){/* 분야 mp3를 차례로: 첫 파�
 /* ---------- 이 기기 음성 (무료 브라우저 음성) ---------- */
 /* TTSNORM-BEGIN 음성 발음 정규화 (2026-12-18). collector/ttsnorm.py speak() 와 같은 규칙·같은 순서, 낱말은 tts_lexicon.json.
    화면 글은 그대로 두고 음성으로 바꾸기 직전에만 써요. 고치면 python3 tests/test_ttsnorm.py 로 두 쪽을 함께 확인. */
-const TTS_RULES_VER="3";
+const TTS_RULES_VER="5";
 let TTSLEX={},TTS_NORM_VER=TTS_RULES_VER+":0",ttsLexP=null;
 const TTS_FALLBACK={XRP:"엑스알피",BTC:"비트코인",ETH:"이더리움",ETF:"이티에프",AI:"에이아이",SEC:"미국 증권거래위원회",DART:"다트",KOSPI:"코스피",KOSDAQ:"코스닥",YoY:"전년 대비",QoQ:"전 분기 대비",MoM:"전월 대비"};
 function ttsLexSet(j){TTSLEX=j||{};TTS_NORM_VER=TTS_RULES_VER+":"+(TTSLEX.version||"0");
@@ -1634,11 +1634,16 @@ const tN=x=>{if(!x.includes("."))return x;let [a,b]=x.split(/\.(.*)/s);b=b.repla
 const ttsCm=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,",");
 function ttsUnits(n){n=Math.floor(n+0.5);const out=[];for(const [u,nm] of [[1e12,"조"],[1e8,"억"],[1e4,"만"]])if(n>=u){out.push(ttsCm(Math.floor(n/u))+nm);n=n%u}
   if(n)out.push(n%1000===0?(n/1000)+"천":ttsCm(n));return out.join(" ")||"0"}
+function ttsSay(n){n=Math.floor(n+0.5);
+  if(n>=1e9){let e=Math.floor(n/1e8+0.5);const jo=Math.floor(e/1e4);e=e%1e4;return (jo?ttsCm(jo)+"조":"")+(jo&&e?" ":"")+(e?ttsCm(e)+"억":"")}
+  if(n>=1e8){const m=Math.floor(n/1e6+0.5),e=Math.floor(m/100),r=m%100;return e+"억"+(r?" "+(r%10===0?r/10+"천만":ttsCm(r*100)+"만"):"")}
+  if(n>=1e4){const m=Math.floor(n/1e4+0.5);return m>=1e4?"1억":ttsCm(m)+"만"}return ttsCm(n)}
+const TTS_MOVE="줄|늘|내렸|내려|올랐|올라|감소|증가|하락|상승|떨어|뛰";
 const TTS_DB={0:1,1:"ㄹ",2:0,3:1,4:0,5:0,6:1,7:"ㄹ",8:"ㄹ",9:0};
 function ttsRo(w){w=w.replace(/\s+$/,"");if(!w)return "로";const c=w.slice(-1);let b=0;if(/\d/.test(c))b=TTS_DB[c];else if(c>="가"&&c<="힣"){const o=(c.charCodeAt(0)-0xAC00)%28;b=o===8?"ㄹ":o!==0?1:0}return b===1?"으로":"로"}
 function ttsArrow(sent){const parts=sent.split(/\s*→\s*/);if(parts.length<2)return sent;const first=parts[0].replace(/[ ,]+$/,""),last=parts[parts.length-1];
   const m=last.match(/^((?:[^,.?!]|[,.](?=\d))*)([\s\S]*)$/);const head=m[1].replace(/\s+$/,""),tail=m[2];if(!first||!head)return sent.replace(/\s*→\s*/g,"에서 ");
-  const mids=parts.slice(1,-1).map(x=>x.replace(/^[ ,]+|[ ,]+$/g,""));return first+"에서, "+mids.map(x=>x+", ").join("")+head+(TTS_ARROW_END.test(head)?ttsRo(head):"")+tail}
+  const mids=[];return first+"에서 "+mids.map(x=>x+", ").join("")+head+(TTS_ARROW_END.test(head)?ttsRo(head):"")+tail}
 const TTS_ARROW_END=/(\d|명|원|달러|퍼센트|퍼센트포인트|개|건|배|톤|곳|주|억|만|조|천|월|년|분기)$/;
 const ttsF=x=>parseFloat(x.replace(/,/g,"")),ttsSg=s=>s==="-"?"마이너스 ":s==="+"?"플러스 ":"",ttsDG="영일이삼사오육칠팔구";
 const ttsBat=c=>{const o=c.charCodeAt(0)-0xAC00;return o>=0&&o<11172&&o%28!==0};
@@ -1646,7 +1651,7 @@ const TTS_JOSA_AFTER="으로|에서|보다|까지|부터|은|는|이|가|을|를
 const KO_JOSA="(은|는|이|가|을|를|의|와|과|도|로|에)(?![가-힣])";
 function normalizeKoreanTTS(t=""){const L=TTSLEX;t=String(t??"");
   // 1. 지우기
-  t=t.replace(/\*\*|__|`/g,"").replace(/\(\s*주\s*\)|㈜/g,"").replace(/https?:\/\/\S+|www\.\S+/g," ").replace(/rcpNo\s*[=:]?\s*\d*/gi," ").replace(/(?<!\d)\d{14}(?!\d)/g," ");
+  t=t.replace(/\*\*|__|`/g,"").replace(/\(\s*주\s*\)|㈜/g,"").replace(/US\s?\$/g,"$").replace(/\s*[(（](?=[^()（）]*[A-Za-z])[^()（）가-힣]*[)）]/g,"").replace(/https?:\/\/\S+|www\.\S+/g," ").replace(/rcpNo\s*[=:]?\s*\d*/gi," ").replace(/(?<!\d)\d{14}(?!\d)/g," ");
   if(L._tag)t=t.replace(L._tag," ");
   t=t.replace(/[\[(]\s*s\d{1,2}(?:\s*[,/·]\s*s\d{1,2})*\s*[\])]/g," ").replace(/(?<![A-Za-z0-9])s\d{1,2}(?![A-Za-z0-9])/g," ")
    .replace(/\(\s*(?:KRX|KOSPI|KOSDAQ|코스피|코스닥|A)?\s*:?\s*\d{6}\s*\)/g,"").replace(/(?<![A-Za-z0-9])A\d{6}(?!\d)/g,"").replace(/(?<![0-9])\d{6}(?![0-9])(?=\s*[·,)]|\s*$)/g,"");
@@ -1659,15 +1664,17 @@ function normalizeKoreanTTS(t=""){const L=TTSLEX;t=String(t??"");
   for(const [k,v] of Object.entries(L.phrases||{}))t=t.split(k).join(v);
   for(const [r,v] of L._w)t=t.replace(r,v);for(const [r,v] of L._u)t=t.replace(r,(_,d)=>d+v);
   // 4. 숫자
-  t=t.replace(/\$\s?(\d[\d.,]*)\s?(B|bn|billion|M|mn|million|K)(?![A-Za-z])/g,(_,n,u)=>ttsUnits(ttsF(n)*({b:1e9,m:1e6,k:1e3})[u[0].toLowerCase()])+" 달러")
-   .replace(/(?<![\d.,])(\d{1,3}(?:,\d{3}){2,}|\d{9,})(?![\d.,])\s?원/g,(m,n)=>ttsF(n)>=1e8?ttsUnits(ttsF(n))+" 원":m)
+  t=t.replace(/\$\s?(\d[\d.,]*)\s?(B|bn|billion|M|mn|million|K)(?![A-Za-z])/g,(_,n,u)=>ttsSay(ttsF(n)*({b:1e9,m:1e6,k:1e3})[u[0].toLowerCase()])+" 달러")
+   .replace(/\$\s?(\d{1,3}(?:,\d{3}){2,})(?!\d|[.,]\d)/g,(_,n)=>ttsSay(ttsF(n))+" 달러")
+   .replace(/(?<![\d.,])(\d{1,3}(?:,\d{3}){2,}|\d{9,})(?![\d.,])\s?원/g,(m,n)=>ttsF(n)>=1e8?ttsSay(ttsF(n))+" 원":m)
    .replace(/(?<![\d.,])(\d[\d,]{4,})(?![\d.,])\s?억/g,(m,n)=>ttsF(n)>=1e4?ttsUnits(ttsF(n)*1e8):m)
-   .replace(/(?<![\d.,])(\d[\d,]*(?:\.\d+)?)\s?(천|백만|십억)\s?원/g,(_,n,u)=>ttsUnits(ttsF(n)*({"천":1e3,"백만":1e6,"십억":1e9})[u])+" 원")
-   .replace(/(?<![\d.,])(\d[\d,]*(?:\.\d+)?)\s?(천|백만|십억)\s?달러/g,(_,n,u)=>ttsUnits(ttsF(n)*({"천":1e3,"백만":1e6,"십억":1e9})[u])+" 달러")
+   .replace(/(?<![\d.,])(\d[\d,]*(?:\.\d+)?)\s?(천|백만|십억)\s?원/g,(_,n,u)=>ttsSay(ttsF(n)*({"천":1e3,"백만":1e6,"십억":1e9})[u])+" 원")
+   .replace(/(?<![\d.,])(\d[\d,]*(?:\.\d+)?)\s?(천|백만|십억)\s?달러/g,(_,n,u)=>ttsSay(ttsF(n)*({"천":1e3,"백만":1e6,"십억":1e9})[u])+" 달러")
    .replace(/(?<![\d.])((?:19|20)\d{2})[.\-/](0?[1-9]|1[0-2])[.\-/](0?[1-9]|[12]\d|3[01])(?![\d%])\.?/g,(_,y,m,d)=>`${y}년 ${+m}월 ${+d}일`)
    .replace(/(?<![\d.])((?:19|20)\d{2})[.\-](0?[1-9]|1[0-2])(?![\d%])/g,(_,y,m)=>`${y}년 ${+m}월`)
    .replace(/▲\s*(\d[\d.,]*)\s*%/g,"$1퍼센트 상승").replace(/▼\s*(\d[\d.,]*)\s*%/g,"$1퍼센트 하락");
   for(const [k,v] of Object.entries(L.symbols||{}))t=t.split(k).join(v);
+  t=t.replace(new RegExp("(?<![0-9A-Za-z_가-힣.])[+-](\\d[\\d.,]*)\\s*(%p|%)\\s*(?:으로|로)?\\s*(?="+TTS_MOVE+")","g"),(_,n,u)=>tN(n)+(u==="%p"?"퍼센트포인트 ":"퍼센트 "));
   if(L.signed_style!=="sign")t=t.replace(/(?<![0-9A-Za-z_가-힣.])([+-])(\d[\d.,]*)\s*%p/g,(_,s,n)=>tN(n)+(s==="+"?"퍼센트포인트 상승":"퍼센트포인트 하락"));
   t=t.replace(/(?<![0-9A-Za-z_가-힣.])([+-]?)(\d[\d.,]*)\s*%p/g,(_,s,n)=>ttsSg(s)+tN(n)+"퍼센트포인트");
   t=(L.signed_style!=="sign")?t.replace(/(?<![0-9A-Za-z_가-힣.])([+-])(\d[\d.,]*)\s*%/g,(_,s,n)=>tN(n)+(s==="+"?"퍼센트 상승":"퍼센트 하락"))
@@ -1682,7 +1689,7 @@ function normalizeKoreanTTS(t=""){const L=TTSLEX;t=String(t??"");
    .replace(/(?<![\d.,])0\.(\d+)/g,(_,d)=>"영점"+[...d].map(c=>ttsDG[+c]).join("")).replace(/(?<![\d.,])0(?![\d.,])(?=\s?[가-힣])/g,"영")
    .replace(/(?<![가-힣])영 원(?![가-힣])/g,"영원");
   // 5. 구분자 -> 숨 쉴 자리, 끝맺음
-  if(t.includes("→"))t=t.split(/(?<=[.?!])\s+/).map(ttsArrow).join(" ");
+  if(t.includes("→"))t=t.split(/(?<=[.?!])\s+/).map(x=>x.split(/,\s+/).map(ttsArrow).join(", ")).join(" ");
   t=t.replace(/\.{3,}|…/g,"…").replace(/…\s*$/,".");
   for(const k of L._br){const v=L.breath[k];t=(k==="—"||k==="–")?t.replace(new RegExp("\\s*"+k+"\\s*","g"),v):t.split(k).join(v)}
   t=t.replace(/[△■□◆◇●○※#@*_=+<>\\^]/g," ").replace(/([가-힣A-Za-z]+)\s*[(（]\s*\1\s*[)）]/g,"$1").replace(new RegExp("\\s*[(（]([^()（）]{6,})[)）]("+TTS_JOSA_AFTER+")(?![가-힣])","g"),"$2, $1,").replace(/\s*[(（]([^()（）]*)[)）](?=[가-힣])/g," $1").replace(/\s*[(（]\s*/g,", ").replace(/\s*[)）]/g,", ").replace(/[\[\]{}"'‘’“”【】]/g," ")
@@ -3203,9 +3210,39 @@ function pDetailUs(o){const s=o.sum||{};const st=o.staff||[];
   const rnd=oSec("🧪 연구개발·🏭 설비 투자","",`<table class="dt"><thead><tr><th>연도</th><th class="r">연구개발비</th><th class="r">매출 대비</th><th class="r">설비 투자</th></tr></thead><tbody>${(o.rnd||[]).map((x,i)=>`<tr><td class="mono">${esc(x[0])}</td><td class="r mono">${pMoney(x[1],"us")}</td><td class="r mono">${x[2]!=null?x[2]+"%":"-"}</td><td class="r mono">${pMoney(((o.capex||[])[i]||[])[1],"us")}</td></tr>`).join("")}</tbody></table>`);
   const ev=oSec("📑 회사 소식 (8-K, 최근 3년)","",pEvents(o)+'<p class="note">8-K 1.01은 중요한 계약, 2.01은 인수·매각 완료, 2.05는 구조조정·사업 축소, 7.01은 투자자 발표(IR) 자료예요.</p>');
   return head+`<p class="sm">근거: ${m.u?`<a href="${esc(m.u)}" target="_blank" rel="noopener">${esc(m.t)}</a> <small>${esc(m.d)} 제출</small>`:"-"}</p>`+pAIBox(o)+`<div class="ogrid pgr">${fin.replace('class="osec"','class="osec full"')}${pLinks(o)}${staff}${rnd}${ev.replace('class="osec"','class="osec full"')}</div>`}
+/* 회사 프로필 음성 대본 (2026-12-18 사용자 "실적 금액이 너무 어색, '주춤'이 문장과 따로 논다"):
+   카드 글(숫자 나열·화살표)을 그대로 읽지 않고, 말로 하는 문장을 따로 만들어요.
+   금액은 억 단위로 반올림, 처음과 끝 해만 말하고, 평가(늘어나는 중·주춤·비슷함)는 문장 끝맺음에 녹여요. */
+const PRF_MUL={"천원":1e3,"백만원":1e6,"억원":1e8,"원":1,"천달러":1e3,"백만달러":1e6,"억달러":1e8,"달러":1};
+function prfMoney(t){const out=[];const re=/(?:(20\d\d)년\s*(?:(\d)분기\s*누적|\(\s*\d+\s*~\s*\d+\s*월\s*\)|(?:\d+\s*~\s*\d+\s*월))?\s*)?(?:US\$|\$)?\s*([\d,]+(?:\.\d+)?)\s*(천원|백만원|억원|원|천달러|백만달러|억달러|달러)/g;let m,ly=null;
+  for(const x of String(t||"").matchAll(re)){const [all,y,q,n,u]=x;const v=ttsF(n)*PRF_MUL[u];const part=/~/.test(all.split(n)[0]||"");if(y)ly=+y;else continue;out.push({y:+y,q:q?+q:null,part,v,usd:u.includes("달러")})}
+  return out}
+const prfAmt=x=>ttsSay(x.v)+(x.usd?" 달러":" 원"),prfRo=x=>x.usd?"로":"으로",prfIe=x=>x.usd?"예요":"이에요";
+const PRF_TAIL={"늘어나는 중":"늘어나는 흐름이에요","늘어남":"늘어나는 흐름이에요","주춤":"지난해보다 주춤한 모습이에요","비슷함":"큰 변화 없이 비슷한 흐름이에요","줄어드는 중":"줄어드는 흐름이에요","줄어듦":"줄어드는 흐름이에요","새 품목":"새로 매출이 잡히기 시작했어요","잘 팔림":"잘 팔리고 있어요","부진":"부진한 편이에요","판단 어려움":""};
+const prfTail=v=>v in PRF_TAIL?PRF_TAIL[v]:(v?`흐름은 ${jo(v,"이에요","예요")}`:"");
+const prfName=n=>String(n||"").replace(/\s*\([^)]*\)/g,"").trim();
+function prfProduct(p,i){const nm=prfName(p.name),L=[];const sh=p.share!=null&&p.share!==""?+p.share:null;
+  L.push(`${jo(nm,"은","는")} ${sh!=null?`매출의 ${sh}퍼센트로 ${i===0?"비중이 가장 커요":"를 차지해요"}`:"이 회사가 파는 품목이에요"}.`.replace("퍼센트로 를","퍼센트를"));
+  const M=prfMoney(p.sales),yr=new Date().getFullYear();const ann=M.filter(x=>!x.q&&!x.part).sort((a,b)=>a.y-b.y),cum=M.find(x=>x.q);const tail=prfTail(p.verdict);
+  const cumS=cum?`${cum.y===yr?"올해":cum.y+"년"} ${cum.q}분기까지는 ${prfAmt(cum)}`:"",cumE=cum?(tail?prfRo(cum)+", "+tail:prfIe(cum)):"";
+  if(ann.length>=2){const a=ann[ann.length-2],b=ann[ann.length-1];const r=b.v/a.v;const d=r>1.5?"크게 늘었":r>1.1?"늘었":r>1.03?"소폭 늘었":r<0.6?"크게 줄었":r<0.9?"줄었":r<0.97?"소폭 줄었":"비슷했";
+    const head=`${a.y}년 ${prfAmt(a)}에서 ${b.y}년 ${prfAmt(b)}${d==="비슷했"?"으로 비슷했".replace("으로",prfRo(b)):prfRo(b)+" "+d}`;
+    L.push(cumS?`${head}고, ${cumS}${cumE}.`:`${head}어요.${tail?" "+tail+".":""}`)}
+  else if(ann.length===1&&cumS)L.push(`${ann[0].y}년 ${prfAmt(ann[0])}${ann[0].usd?"였고":"이었고"}, ${cumS}${cumE}.`)
+  else if(cumS)L.push(`${cumS}${cumE}.`)
+  else if(tail)L[0]=L[0].replace(/(?:로 비중이 가장 커요|를 차지해요|이에요)\.$/,m=>m.startsWith("로")?"로 비중이 가장 크고, "+tail+".":m.startsWith("를")?"를 차지하는데, "+tail+".":"인데, "+tail+".");
+  return L}
+/* 숫자가 많은 글은 숫자가 적은 문장만, 두 문장까지 */
+function prfProse(t,k=2){const S=String(t||"").split(/(?<=[.다요])\s+/).map(s=>s.trim()).filter(Boolean);const cnt=s=>(s.match(/\d[\d,.]*/g)||[]).length;
+  const sp=x=>x.replace(/([았었였졌겼렸혔웠])다\.?$/,"$1어요.").replace(/했다\.?$/,"했어요.").replace(/한다\.?$/,"해요.").replace(/된다\.?$/,"돼요.").replace(/쓴다\.?$/,"써요.").replace(/없다\.?$/,"없어요.").replace(/있다\.?$/,"있어요.").replace(/이다\.?$/,"이에요.").replace(/([^이])다\.?$/,"$1다.").replace(/([가-힣A-Za-z0-9])\.?$/,(m,c)=>/[요다까]$/.test(c)?m:c+(hasB(c)?"이에요.":"예요."));
+  return S.filter(s=>cnt(s)<=2).slice(0,k).map(sp)}
+function prfPeople(t){const P=[...String(t||"").matchAll(/(20\d\d)\.(\d{2})\s*([\d,]+)\s*명/g)].map(x=>({y:+x[1],m:+x[2],n:ttsF(x[3])}));if(P.length<2)return prfProse(t,1);
+  const a=P[0],b=P[P.length-1],w=x=>`${x.y}년 ${x.m===12?"말":x.m+"월"} ${ttsCm(x.n)}명`;const d=b.n>a.n*1.03?"늘었어요":b.n<a.n*0.97?"줄었어요":"비슷해요";
+  return [`직원은 ${w(a)}에서 ${w(b)}으로 ${d}.`]}
 function prfLines(){if(!PRF||!PRF.items)return[];const o=PRF.items.find(x=>pKey(x)===pSel);if(!o)return["회사 프로필 탭이에요. 위 표에서 종목을 고르면 그 회사를 읽어 드려요."];const a=pAI(o),s=o.sum||{};const L=[`${o.name} 회사 프로필이에요.`];
-  if(a){if(a.one_line)L.push(a.one_line);(a.products||[]).slice(0,4).forEach(p=>L.push(`${p.name}${p.share!=null&&p.share!==""?`, 매출의 ${p.share}퍼센트`:""}. ${p.verdict||""}. ${p.why||""}`));(a.new_items||[]).slice(0,2).forEach(n=>L.push(`새 품목 ${n.name}. ${n.status||""}`));
-    ["people","rnd","plants"].forEach(k=>{if(a[k]&&a[k].text)L.push(a[k].text)})}
+  if(a){if(a.one_line)L.push(String(a.one_line).replace(/([가-힣A-Za-z0-9])\.?$/,(m,c)=>/[요다까]$/.test(c)?m:c+(hasB(c)?"이에요.":"예요.")));const P=(a.products||[]).slice(0,4);if(P.length)L.push("무엇을 팔아 얼마 버는지부터 볼게요.");P.forEach((p,i)=>L.push(...prfProduct(p,i)));
+    (a.new_items||[]).slice(0,2).forEach(n=>{L.push(`새로 키우는 품목은 ${jo(prfName(n.name),"이에요","예요")}.`);if(n.when&&(n.when.match(/\d[\d,.]*/g)||[]).length<=3)L.push(`${n.when.replace(/[,.]\s*$/,"")}.`)});
+    if(a.people&&a.people.text)L.push(...prfPeople(a.people.text));["rnd","plants"].forEach(k=>{if(a[k]&&a[k].text&&a[k].trend!=="자료 없음")L.push(...prfProse(a[k].text).map((x,i)=>i||k!=="rnd"||/연구/.test(x)?x:(/써요\.$/.test(x)?"연구개발비는 ":"연구개발 쪽은 ")+x))})}
   else{if(s.rev_g!=null)L.push(`최근 연 매출은 1년 전보다 ${Math.abs(s.rev_g)}퍼센트 ${s.rev_g>=0?"늘었어요":"줄었어요"}.`);if(s.staff)L.push(`직원은 ${s.staff.toLocaleString()}명${s.staff_tr?`, ${s.staff_tr}`:""}.`);if(s.rnd!=null)L.push(`연구개발비는 매출의 ${s.rnd}퍼센트예요.`)}
   L.push("참고용 정보예요.");return L}
 function renderPrf(){const box=$("prf");if(!box||box.hidden)return;
