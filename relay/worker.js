@@ -417,7 +417,8 @@ async function handleTts(request, env) {
 
 // ---------- 아이디·비밀번호 로그인 ----------
 const COOKIE = "ib_sess";
-const DAYS = 90;
+const DAYS = 90; // '로그인 상태 유지'를 골랐을 때만 이만큼 유지
+const SHORT_H = 12; // 고르지 않으면: 브라우저를 닫으면 끝나는 쿠키 + 12시간 뒤 만료 (PC를 다시 켜면 다시 로그인)
 const enc = new TextEncoder();
 const ID_RX = /^[a-z0-9][a-z0-9_-]{2,19}$/;
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -450,10 +451,12 @@ async function checkPw(pw, stored) {
 }
 const sessKey = (env) => "ib-session:" + env.ADMIN_PASSWORD;
 
-async function makeCookie(env, id, ver) {
-  const exp = Date.now() + DAYS * 864e5;
+async function makeCookie(env, id, ver, keep) {
+  const exp = Date.now() + (keep ? DAYS * 864e5 : SHORT_H * 3600e3);
   const body = `${encodeURIComponent(id)}.${exp}.${ver || 0}`;
-  return `${COOKIE}=${body}.${await hmac(sessKey(env), body)}; Path=/; Max-Age=${DAYS * 86400}; HttpOnly; Secure; SameSite=Lax`;
+  // keep 이 아니면 Max-Age 를 빼서 브라우저를 닫으면 지워지는 쿠키로 만든다.
+  // (크롬·엣지의 '이전 세션 이어 열기'는 이런 쿠키도 되살리므로, 표식 자체도 12시간 뒤 끝나게 함)
+  return `${COOKIE}=${body}.${await hmac(sessKey(env), body)}; Path=/;${keep ? ` Max-Age=${DAYS * 86400};` : ""} HttpOnly; Secure; SameSite=Lax`;
 }
 const userCache = new Map(); // 같은 서버 안에서 2분간 사용자 정보 재사용 (KV 읽기 절약)
 async function getUser(env, id, fresh) {
@@ -469,10 +472,11 @@ async function currentUser(request, env) {
   const body = `${m[1]}.${m[2]}.${m[3]}`;
   if (!safeEq(await hmac(sessKey(env), body), m[4])) return null;
   const id = decodeURIComponent(m[1]);
-  if (id === adminId(env)) return { id, admin: true };
+  const keep = Number(m[2]) - Date.now() > SHORT_H * 3600e3;
+  if (id === adminId(env)) return { id, admin: true, keep };
   const u = await getUser(env, id);
   if (!u || u.blocked || String(u.ver || 0) !== m[3]) return null;
-  return { id, admin: false };
+  return { id, admin: false, keep };
 }
 
 function page(title, inner, status = 200, extraHead = "", bodyClass = "") {
@@ -562,6 +566,7 @@ i{font-style:normal}.u{color:#ff6f61}.d{color:#64a6ff}
 .card h2{margin:0;font-size:18px;color:#f1f5fb}.card h2 span{display:inline-block;width:9px;height:9px;background:#d9b25a;margin-right:8px;vertical-align:2px}
 .card p{margin:6px 0 14px;font-size:13px;color:#8ea0bb}.card label{display:block;font-size:12px;margin:10px 0 4px;color:#aebbd0}
 .card input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px;border:1px solid #2c4066;background:#060d19;color:#e6edf7}
+.card label.keep{display:flex;align-items:center;gap:7px;margin:12px 0 0;font-size:13px;cursor:pointer}.card label.keep input{width:auto;margin:0;accent-color:#d9b25a}.card label.keep small{color:#7f90aa}
 .card input:focus{outline:1px solid #d9b25a;border-color:#d9b25a}
 .card button{margin-top:14px;width:100%;padding:11px;font:inherit;font-weight:700;border:0;background:#d9b25a;color:#0a1424;cursor:pointer}
 .card .err{color:#ff6f61;font-size:13px;margin:10px 0 0}.card .asof{font-size:11px;color:#5f7290;margin-top:12px}
@@ -583,6 +588,7 @@ i{font-style:normal}.u{color:#ff6f61}.d{color:#64a6ff}
 <form class="card" method="post" action="/login"><h2><span></span>로그인</h2><p>허락받은 사람만 볼 수 있어요.</p>
 <label for="i">아이디</label><input id="i" name="id" autocomplete="username" autocapitalize="none" required autofocus>
 <label for="p">비밀번호</label><input id="p" name="pw" type="password" autocomplete="current-password" required>
+<label class="keep"><input type="checkbox" name="keep" value="1">로그인 상태 유지 <small>(내 기기에서만, 90일)</small></label>
 <button type="submit">들어가기</button>${msg ? `<p class="err">${msg}</p>` : ""}<div class="asof">배경의 지수·뉴스는 공개 자료예요.</div></form>`;
   return page("로그인 · 인베스트 보드", inner, status, head, "lg");
 }
@@ -591,6 +597,7 @@ async function handleLogin(request, env) {
   const f = await request.formData().catch(() => null);
   const id = String((f && f.get("id")) || "").trim().toLowerCase();
   const pw = String((f && f.get("pw")) || "");
+  const keep = !!(f && f.get("keep"));
   let ok = false, ver = 0;
   if (id && pw) {
     if (id === adminId(env)) ok = safeEq(pw, env.ADMIN_PASSWORD);
@@ -604,7 +611,7 @@ async function handleLogin(request, env) {
     await new Promise((r) => setTimeout(r, 1500)); // 마구 넣어보기 늦추기
     return loginPage("아이디나 비밀번호가 맞지 않아요.", 401);
   }
-  return new Response(null, { status: 303, headers: { "Location": "/", "Set-Cookie": await makeCookie(env, id, ver), "Cache-Control": "no-store" } });
+  return new Response(null, { status: 303, headers: { "Location": "/", "Set-Cookie": await makeCookie(env, id, ver, keep), "Cache-Control": "no-store" } });
 }
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
 
@@ -640,7 +647,7 @@ function accountPage(me) {
 async function handleAuth(request, env, here) {
   const p = here.pathname, m = request.method;
   if (p === "/login" && m === "POST") return handleLogin(request, env);
-  if (p === "/logout") return new Response(null, { status: 303, headers: { "Location": "/", "Set-Cookie": `${COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax` } });
+  if (p === "/logout") return new Response(null, { status: 303, headers: { "Location": "/", "Cache-Control": "no-store", "Set-Cookie": `${COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax` } });
   const me = await currentUser(request, env);
   if (!me) {
     if (p.startsWith("/api/") || here.searchParams.get("u") || /\.json$/.test(p)) return json({ error: "로그인이 필요해요" }, 401);
@@ -687,7 +694,7 @@ async function handleAuth(request, env, here) {
     await env.USERS.put("user:" + me.id, JSON.stringify(u));
     userCache.delete(me.id);
     // 지금 이 기기는 새 로그인 표식을 받아 계속 로그인된 채로 둠
-    return new Response(JSON.stringify({ ok: true }), { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Set-Cookie": await makeCookie(env, me.id, u.ver) } });
+    return new Response(JSON.stringify({ ok: true }), { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Set-Cookie": await makeCookie(env, me.id, u.ver, me.keep) } });
   }
   if (p === "/admin" || p.startsWith("/api/users")) {
     if (!me.admin) return p === "/admin" ? page("권한 없음", `<div class="box"><p>관리자만 볼 수 있어요. <a href="/">보드로</a></p></div>`, 403) : json({ error: "관리자만 할 수 있어요" }, 403);
