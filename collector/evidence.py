@@ -425,7 +425,29 @@ RESEARCH_SLOTS = ("core_moat", "value_chain", "capex_timeline", "revenue_eta", "
 LIST_SLOTS = ("value_chain", "capex_timeline", "revenue_eta", "kill_switches", "model_disagreements")
 # 보조 블록 (2026-12-18, 일곱 칸은 그대로 두고 aux 아래에 선택으로): 경쟁·대체재 / 재무 완충력 / 촉매·일정 위험
 AUX_BLOCKS = ("competition", "financial_buffer", "catalysts")
-OTHER_KEYS = ("t", "by", "aux")
+OTHER_KEYS = ("t", "by", "aux", "deep_dive", "schema_version", "ticker", "name", "sector", "updated_at", "data_cutoff")
+# 스키마 2.0 (2026-12-19): 일곱 칸은 그대로 두고 deep_dive 아래 18블록 바텀업 리서치
+ESTIMATE = "ESTIMATE"  # 출처 없는 추정(시장 규모·로열티율·이익 추정 등) — Pass 3 가 격리 표시
+DEEP_BLOCKS = ("1_customer_utility", "2_market_sizing", "3_monetization_unit_econ", "4_competitive_landscape", "5_ip_and_disputes",
+               "6_production_margin_bridge", "7_deal_quality", "8_patent_cliff_and_loe", "9_litigation_map", "10_reimbursement_and_workflow",
+               "11_supply_chain_redundancy", "12_capital_allocation_dilution", "13_implied_expectations", "14_disclosure_and_alignment",
+               "15_macro_sensitivity", "16_scenario_matrix", "17_ai_blind_spots", "18_open_questions")
+DEEP_LIST_BLOCKS = ("4_competitive_landscape", "9_litigation_map", "17_ai_blind_spots")
+DEEP_LIST = DEEP_LIST_BLOCKS  # 옛 이름
+
+
+def deep_claims(x):
+    """deep_dive 의 (칸 이름, 주장 dict) 목록 — 블록 하나(dict)·표의 줄·3번 파트너 줄·16번 시나리오 칸"""
+    dd = x.get("deep_dive") if isinstance(x.get("deep_dive"), dict) else {}
+    out = []
+    for k in DEEP_BLOCKS:
+        v = dd.get(k)
+        if isinstance(v, dict):
+            out.append((f"deep_dive.{k}", v))
+            out += [(f"deep_dive.{k}.partners", p) for p in (v.get("partners") or []) if isinstance(p, dict)]
+        elif isinstance(v, list):
+            out += [(f"deep_dive.{k}", c) for c in v if isinstance(c, dict)]
+    return out
 
 
 def research_claims(x):
@@ -436,13 +458,18 @@ def research_claims(x):
     out += [(k, c) for k in LIST_SLOTS for c in (x.get(k) or []) if isinstance(c, dict)]
     aux = x.get("aux") if isinstance(x.get("aux"), dict) else {}
     out += [(f"aux.{k}", c) for k in AUX_BLOCKS for c in (aux.get(k) or []) if isinstance(c, dict)]
-    return out
+    return out + deep_claims(x)
+
+
+def _quarantined(k, c):
+    """출처 없이 둬도 되는 줄: Pass 3 가 ESTIMATE 로 격리했거나, 16번 시나리오(본래 추정)·18번 질문"""
+    return ESTIMATE in (c.get("status"), c.get("grade")) or k.startswith("deep_dive.16_") or k.startswith("deep_dive.18_")
 
 
 def check_research(doc):
     """watch_research.json 점검: 칸 이름, 출처 id 연결, 출처 등급·단계, 단서만으로 세운 주장"""
     probs = []
-    tiers, stats = {TIER1, TIER2, TIER3}, {VERIFIED, CORROBORATED, SINGLE, RUMOR}
+    tiers, stats = {TIER1, TIER2, TIER3}, {VERIFIED, CORROBORATED, SINGLE, RUMOR, ESTIMATE}
     for sid, x in ((doc or {}).get("items") or {}).items():
         for k in x:
             if k not in RESEARCH_SLOTS and k not in OTHER_KEYS:
@@ -455,6 +482,18 @@ def check_research(doc):
                 for k in aux:
                     if k not in AUX_BLOCKS:
                         probs.append(f"{sid}: aux 에 모르는 칸 '{k}'")
+        dd = x.get("deep_dive")
+        if dd is not None:
+            if not isinstance(dd, dict):
+                probs.append(f"{sid}: deep_dive 는 {{1_customer_utility … 18_open_questions}} 모양이어야 해요")
+            else:
+                for k, v in dd.items():
+                    if k not in DEEP_BLOCKS:
+                        probs.append(f"{sid}: deep_dive 에 모르는 칸 '{k}'")
+                    elif k in DEEP_LIST_BLOCKS + ("18_open_questions",) and not isinstance(v, list):
+                        probs.append(f"{sid}: deep_dive.{k} 는 목록이어야 해요")
+                    elif k not in DEEP_LIST_BLOCKS + ("18_open_questions",) and not isinstance(v, dict):
+                        probs.append(f"{sid}: deep_dive.{k} 는 {{…}} 모양이어야 해요")
         src = {}
         for r in x.get("sources") or []:
             if not r.get("id"):
@@ -472,7 +511,8 @@ def check_research(doc):
             st = [src[i].get("status") for i in ids if i in src]
             if st and all(v == RUMOR for v in st) and k != "model_disagreements":
                 probs.append(f"{sid}: {k} 는 확인 안 된 단서(RUMOR)만 근거예요 — 메인 칸에서 빼고 model_disagreements 나 확인할 거리로 옮기세요")
-            if not ids and k != "model_disagreements" and re.search(r"\d", json.dumps({a: b for a, b in c.items() if a != "src"}, ensure_ascii=False)):
+            body = {a: b for a, b in c.items() if a not in ("src", "partners", "grade") and not (a == "status" and b == ESTIMATE) and not (isinstance(b, dict) and b.get("status") == ESTIMATE)}
+            if not ids and k != "model_disagreements" and not _quarantined(k, c) and re.search(r"\d", json.dumps(body, ensure_ascii=False)):
                 probs.append(f"{sid}: {k} 에 출처(src) 없는 숫자가 있어요 — 출처를 달거나 '미확인'으로")
         for r in x.get("model_disagreements") or []:
             if not isinstance(r.get("resolved", ""), (str, bool)) or r.get("resolved") is True:
