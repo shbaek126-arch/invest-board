@@ -2431,7 +2431,7 @@ document.addEventListener("toggle",e=>{const d=e.target;if(!d.dataset||d.dataset
 let WRS={};
 const RS_TIER={TIER_1_FILING_TRADE:"공시·통계",TIER_2_PRESS:"언론",TIER_3_TELEGRAM:"텔레그램"};
 const RS_ST={VERIFIED:["확정","v"],CORROBORATED:["교차 확인","v"],SINGLE_SOURCE:["단독 보도 · 보조 참고",""],RUMOR:["확인 안 된 단서","r"]};
-let EVV=null;const WRS_CYC="딥리서치는 하루 1종목씩, 매일 05:53(베트남 03:53)에 보이토스가 정리해요. 아직 안 한 종목부터, 그다음 오래된 순(7일 지났거나 새 중요 공시가 나오면 다시)이에요.";
+let EVV=null;const WRS_CYC="딥리서치는 하루 2종목씩, 매일 05:53(베트남 03:53)에 보이토스가 정리해요. 아직 안 한 종목부터, 그다음 오래된 순(7일 지났거나 새 중요 공시가 나오면 다시)이에요.";
 /* 📎 근거 현황: evidence_view.json (evidence.py 가 1시간마다) — 종목·이슈별 단계 건수와 최근 원문 링크 */
 function wtEvView(it){const v=EVV&&EVV.stocks&&EVV.stocks[it.id];if(!v)return"";
   const c=v.counts||{},n=k=>(c[k]||0).toLocaleString("ko-KR");

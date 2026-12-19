@@ -304,11 +304,11 @@ def check_analysis():
         prob("ai:watch_ai", "warn", "분석", "🧭 종목별 종합 점검이 30시간 넘게 안 바뀌었어요", f"마지막 {kst(wt.isoformat() if wt else None)} · 매일 02:37(베트남) 예약 작업",
              "예약 작업이 돌았는지 확인해야 해요")
 
-    # 🔬 종목 딥리서치 (watch_research.json, 매일 03:53 베트남 예약 작업이 하루 1종목, 2026-12-18 시작·같은 날 2→1종목)
+    # 🔬 종목 딥리서치 (watch_research.json, 매일 03:53 베트남 예약 작업이 하루 2종목, 2026-12-18 시작·같은 날 2→1, 12-19 다시 2종목)
     wr = (factbase.load("watch_research.json") or {}).get("items") or {}
     rt = max((ts(x.get("t")) for x in wr.values() if ts(x.get("t"))), default=None)
     if NOW > datetime(2026, 12, 21, tzinfo=timezone.utc) and (not rt or NOW - rt > timedelta(days=3)):
-        prob("ai:watch_research", "warn", "분석", "🔬 종목 딥리서치가 3일 넘게 안 바뀌었어요", f"마지막 {kst(rt.isoformat() if rt else None)} · 매일 03:53(베트남) 예약 작업이 하루 1종목씩",
+        prob("ai:watch_research", "warn", "분석", "🔬 종목 딥리서치가 3일 넘게 안 바뀌었어요", f"마지막 {kst(rt.isoformat() if rt else None)} · 매일 03:53(베트남) 예약 작업이 하루 2종목씩",
              "예약 작업이 돌았는지 확인해야 해요")
     old_r = [sid for sid, x in wr.items() if ts(x.get("t")) and NOW - ts(x["t"]) > timedelta(days=14)]
     if old_r:
