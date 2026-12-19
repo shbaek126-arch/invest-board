@@ -1,6 +1,7 @@
 {
- "updated": "2026-12-19T05:55:00+09:00",
- "note": "🔬 종목 딥리서치·교차검증 (2026-12-18). 사람·보이토스·다른 모델(Gemini 등)이 종목별로 채우는 파일이에요. main 에 커밋해요. 형식 점검: python collector/watchresearch.py --check (경고 포함), python collector/evidence.py --check-research",
+ "schema_version": "2.0",
+ "updated": "2026-12-19T15:52:21+09:00",
+ "note": "🔬 종목 딥리서치·교차검증 (2026-12-18, 스키마 2.0 = 20단계 엔진 2026-12-19). 일곱 칸 + deep_dive 18블록. 사람·보이토스·다른 모델(Gemini 등)이 종목별로 채우는 파일이에요. main 에 커밋해요. 점검: python collector/watchresearch.py --check (경고·resolved:false 보호 포함), Pass 2·3: --passes <id> --write",
  "schema": {
   "t": "정리한 시각 (ISO, 한국 시간)",
   "by": "누가 정리했나 (예: Claude 예약 작업, Gemini 교차검증, 사람)",
@@ -11,7 +12,14 @@
   "kill_switches": "가설이 깨지는 신호 [{if, why, check:확인 방법, src}]",
   "sources": "출처 [{id, title, url, date, tier:TIER_1_FILING_TRADE·TIER_2_PRESS·TIER_3_TELEGRAM, status:VERIFIED·CORROBORATED·SINGLE_SOURCE·RUMOR, note}]",
   "model_disagreements": "모델 간 의견 차이 [{topic, claude, gemini, other, resolved: 정리 글 또는 false(원문 대조 전이라 아직 안 정함), pending: 무엇을 확인해야 하나, src}]",
-  "aux": "보조 블록(선택) {competition:[{who, position, src}], financial_buffer:[{item, value, asof, note, src}], catalysts:[{when, what, kind:촉매·위험·둘 다, note, src}]}"
+  "aux": "보조 블록(선택) {competition:[{who, position, src}], financial_buffer:[{item, value, asof, note, src}], catalysts:[{when, what, kind:촉매·위험·둘 다, note, src}]}",
+  "schema_version": "2.0 (파일과 종목마다)",
+  "ticker": "종목 코드",
+  "name": "종목명",
+  "sector": "업종(바이오·반도체·정밀화학·전력기기·코인 …)",
+  "updated_at": "t 와 같은 값",
+  "data_cutoff": "자료 기준일 YYYY-MM-DD",
+  "deep_dive": "바텀업 18블록 1_customer_utility … 18_open_questions (모양은 collector/watchresearch.py SCHEMA['deep_dive']). 블록마다 src, 추정은 status ESTIMATE, 자동 줄은 by: pass2"
  },
  "items": {
   "457190": {
@@ -969,6 +977,798 @@
        "s12"
       ]
      }
+    ]
+   }
+  },
+  "196170": {
+   "schema_version": "2.0",
+   "ticker": "196170",
+   "name": "알테오젠",
+   "sector": "바이오",
+   "t": "2026-12-19T16:30:00+09:00",
+   "updated_at": "2026-12-19T16:30:00+09:00",
+   "data_cutoff": "2026-12-19",
+   "by": "Claude (20단계 엔진 첫 드라이런)",
+   "core_moat": {
+    "text": "정맥주사(IV) 항체 의약품을 피하주사(SC)로 바꿔 주는 재조합 인간 히알루로니다제 ALT-B4(Hybrozyme) 기술을 글로벌 제약사에 빌려주고 계약금·마일스톤·로열티를 받는 구조예요. MSD 키트루다 SC(Keytruda Qlex)가 상용화돼 판매 마일스톤이 들어오기 시작했고, 2026년에만 ALT-B4 계약 4건이 새로 생겼어요. 다만 같은 효소 계열의 할로자임 특허 다툼이 유럽에서 진행 중이라 '대체 장벽'은 소송 결과에 달려 있어요.",
+    "src": [
+     "s1",
+     "s2",
+     "s17"
+    ],
+    "points": [
+     {
+      "t": "2026년 3분기 누적 매출의 87.5%가 ALT-B4 등 기술용역수익(227,866,964천 원)",
+      "src": [
+       "s2"
+      ]
+     },
+     {
+      "t": "2026년 새 ALT-B4 계약: Tesaro(01-20), Biogen(03-25), 비공개(08-04), Novartis 옵션·라이선스(09-02)",
+      "src": [
+       "s2",
+       "s6",
+       "s7",
+       "s8",
+       "s9"
+      ]
+     },
+     {
+      "t": "MSD 판매 마일스톤 수령 예정 공시 2건(2026-08-31, 2026-11-26), 11월 건은 US$40,000,000(약 538억 원)",
+      "src": [
+       "s4",
+       "s5",
+       "s21"
+      ]
+     },
+     {
+      "t": "네덜란드 법원 가처분으로 키트루다 SC가 유럽 8개국에서 생산·판매 금지(2026-10), 알테오젠은 소송 당사자 아님",
+      "src": [
+       "s17"
+      ]
+     }
+    ]
+   },
+   "value_chain": [
+    {
+     "stage": "원료·생산",
+     "who": "국내외 CMO(이름 미확인)",
+     "note": "양산 공장 없음, 50리터 배양기는 연구용. 자체 공장은 2028-09 완공 목표로 투자 중",
+     "src": [
+      "s1",
+      "s3"
+     ]
+    },
+    {
+     "stage": "이 회사",
+     "who": "알테오젠 (ALT-B4·ALT-L9)",
+     "note": "기술이전·임상시료 공급·상업용 ALT-B4 공급, 자회사 알테오젠바이오로직스는 2027-02-16 흡수합병 예정",
+     "src": [
+      "s2",
+      "s10",
+      "s11"
+     ]
+    },
+    {
+     "stage": "파트너",
+     "who": "MSD, AstraZeneca(MedImmune), Daiichi Sankyo, GSK(Tesaro), Biogen, Novartis, Sandoz, Intas, 비공개 1곳",
+     "note": "계약별 로열티율 비공개",
+     "src": [
+      "s1",
+      "s2"
+     ]
+    },
+    {
+     "stage": "최종 시장",
+     "who": "키트루다 SC 처방 병원·환자(미국·EU 등 40여 개국 허가)",
+     "note": "유럽 8개국은 가처분으로 판매 금지 중",
+     "src": [
+      "s1",
+      "s17"
+     ]
+    }
+   ],
+   "capex_timeline": [
+    {
+     "when": "2026-08-21 ~ 2028-09-30",
+     "what": "바이오의약품 생산 공장 신설",
+     "amount": "2,532억 원(자기자본 대비 55.7%)",
+     "status": "진행",
+     "src": [
+      "s3"
+     ]
+    },
+    {
+     "when": "2027-02-16",
+     "what": "알테오젠바이오로직스 흡수합병(합병기일)",
+     "amount": "합병 신주 600,477주",
+     "status": "계획",
+     "src": [
+      "s10",
+      "s11"
+     ]
+    }
+   ],
+   "revenue_eta": [
+    {
+     "what": "키트루다 SC 판매 마일스톤·로열티",
+     "when": "이미 매출(2026 하반기 판매 마일스톤 2건)",
+     "size": "11월 건 US$40,000,000, 8월 건 미확인",
+     "confidence": "보통",
+     "basis": "공시확정",
+     "src": [
+      "s4",
+      "s5",
+      "s21"
+     ]
+    },
+    {
+     "what": "2026년 신규 계약 4건(Tesaro·Biogen·비공개·Novartis) 상업화 로열티",
+     "when": "미확인",
+     "size": "미확인",
+     "confidence": "낮음",
+     "basis": "추정",
+     "src": [
+      "s2"
+     ]
+    },
+    {
+     "what": "아일리아 바이오시밀러 ALT-L9(아이젠피주) 라이선스 수익",
+     "when": "이미 매출(2026년 3분기 누적 11,518,377천 원)",
+     "size": "2026년 3분기 누적 115억 원",
+     "confidence": "보통",
+     "basis": "공시확정",
+     "src": [
+      "s2",
+      "s15"
+     ]
+    }
+   ],
+   "kill_switches": [
+    {
+     "if": "네덜란드 가처분이 본안에서도 유지되거나 다른 유럽 국가로 넓어지면",
+     "why": "키트루다 SC의 유럽 판매가 막혀 판매 마일스톤·로열티가 늦어져요",
+     "check": "MSD 분기 보고서(10-Q)·법원 결정 보도, 알테오젠 마일스톤 공시",
+     "severity": "HIGH",
+     "src": [
+      "s17",
+      "s18"
+     ]
+    },
+    {
+     "if": "미국 PTAB 무효 판단이 항소에서 뒤집히고 뉴저지 침해 소송이 재개되면 (한 곳 보도)",
+     "why": "미국 매출에도 특허 리스크가 생겨요",
+     "check": "PTAB·연방순회항소법원 결정, MSD 공시",
+     "severity": "HIGH",
+     "src": [
+      "s18"
+     ]
+    },
+    {
+     "if": "MSD 이후 파트너 제품의 임상·허가 일정이 잇따라 늦어지면",
+     "why": "키트루다 SC 한 제품 의존이 길어져요(Zercepac SC 유럽 신청 철회 보도 같은 일)",
+     "check": "파트너 임상 등록·허가 신청 공시, 알테오젠 마일스톤 공시",
+     "severity": "MEDIUM",
+     "src": [
+      "s19",
+      "s2"
+     ]
+    },
+    {
+     "if": "합병 신주·우선주 전환 물량이 한꺼번에 시장에 나오면",
+     "why": "희석과 수급 부담",
+     "check": "2027-03-12 신주 상장, 전환 청구 공시",
+     "severity": "MEDIUM",
+     "src": [
+      "s11",
+      "s13"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "id": "s1",
+     "title": "사업보고서 (2025.12)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260323001596",
+     "date": "2026-03-23",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "사업의 개요·주요 계약·품목별 매출(수집기가 읽은 표)"
+    },
+    {
+     "id": "s2",
+     "title": "분기보고서 (2026.09)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001577",
+     "date": "2026-11-16",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "주요 제품 매출·라이선스아웃 계약 총괄표·연구개발비·주주 현황(수집기가 읽은 표)"
+    },
+    {
+     "id": "s3",
+     "title": "신규시설투자등 (공장신설)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260821900238",
+     "date": "2026-08-21",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 본문: 2,532억 원, 자기자본 대비 55.7%, 2026-08-21~2028-09-30"
+    },
+    {
+     "id": "s4",
+     "title": "투자판단관련주요경영사항 (MSD 판매 마일스톤 수령 예정)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261126900206",
+     "date": "2026-11-26",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "금액은 언론(s21)과 보이토스 종합 점검이 읽은 US$40,000,000, 원문 미열람"
+    },
+    {
+     "id": "s5",
+     "title": "투자판단관련주요경영사항 (MSD 판매 마일스톤 수령 예정)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260831900176",
+     "date": "2026-08-31",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 제목으로 확인, 금액 원문 미열람"
+    },
+    {
+     "id": "s6",
+     "title": "투자판단관련주요경영사항 (ALT-B4 독점적 옵션·라이선스 계약)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260902900182",
+     "date": "2026-09-02",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "상대 이름·조건은 분기보고서(s2) 계약 총괄표: Novartis, 최대 US$3,223,000,000"
+    },
+    {
+     "id": "s7",
+     "title": "투자판단관련주요경영사항 (ALT-B4 독점적 라이선스, 상대 비공개)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260805900010",
+     "date": "2026-08-05",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "계약상 비밀유지로 상대 비공개"
+    },
+    {
+     "id": "s8",
+     "title": "투자판단관련주요경영사항 (ALT-B4 독점적 라이선스, Biogen)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260325901047",
+     "date": "2026-03-25",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED"
+    },
+    {
+     "id": "s9",
+     "title": "투자판단관련주요경영사항 (ALT-B4 독점적 라이선스, Tesaro)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260120900306",
+     "date": "2026-01-20",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED"
+    },
+    {
+     "id": "s10",
+     "title": "주요사항보고서 (회사합병결정, 알테오젠바이오로직스 흡수합병)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261006000420",
+     "date": "2026-10-06",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "합병 목적: 재무 안정성·운영 효율"
+    },
+    {
+     "id": "s11",
+     "title": "[기재정정] 증권신고서 (합병)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216000271",
+     "date": "2026-12-16",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "합병 신주 600,477주·합병기일 2027-02-16·상장 예정 2027-03-12 (보이토스 종합 점검이 읽은 값, 원문 미열람)"
+    },
+    {
+     "id": "s12",
+     "title": "정정신고서제출요구 (2026.10.19 제출 증권신고서(합병))",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261028100055",
+     "date": "2026-10-28",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "금융감독원"
+    },
+    {
+     "id": "s13",
+     "title": "[기재정정] 전환주식의전환가액조정",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261120900596",
+     "date": "2026-11-20",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "상환전환우선주 전환가 233,077원·전환 가능 622,152주 (보이토스 종합 점검이 읽은 값, 원문 미열람)"
+    },
+    {
+     "id": "s14",
+     "title": "주요사항보고서 (유상증자결정) 외 같은 날 3건",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261006000310",
+     "date": "2026-10-06",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "4건 모두 합병 결정과 같은 날, 내용 원문 미열람"
+    },
+    {
+     "id": "s15",
+     "title": "투자판단관련주요경영사항 (아이젠피주 ALT-L9 식약처 품목허가)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260515900004",
+     "date": "2026-05-15",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED"
+    },
+    {
+     "id": "s16",
+     "title": "연결재무제표기준영업(잠정)실적 (2026년 3분기)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261103900196",
+     "date": "2026-11-03",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "3분기 매출 1,198억 원·영업이익 789억 원"
+    },
+    {
+     "id": "s17",
+     "title": "Merck barred from making subcutaneous Keytruda in 8 European countries (BioSpace)",
+     "url": "https://www.biospace.com/drug-delivery/merck-barred-from-making-subcutaneous-keytruda-in-8-european-countries",
+     "date": "2026-10-08",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "Fierce Pharma·STAT·pharmaphorum 도 같은 결정 보도. 네덜란드 법원 가처분, 알테오젠은 소송 당사자로 나오지 않음"
+    },
+    {
+     "id": "s18",
+     "title": "Merck scores US, German wins over Halozyme in Keytruda Qlex patent fight (Fierce Pharma)",
+     "url": "https://www.fiercepharma.com/pharma/merck-scores-us-german-wins-over-halozyme-keytruda-qlex-patent-fight",
+     "date": "2026-11-20",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "PTAB 판단·독일 가처분 취소·네덜란드 가처분 유지"
+    },
+    {
+     "id": "s19",
+     "title": "키트루다 다음 먹거리인데…알테오젠 '시간표' 꼬인다 (한국경제TV)",
+     "url": "https://n.news.naver.com/mnews/article/215/0001276284",
+     "date": "2026-12-15",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "Zercepac SC 유럽 허가 신청 철회 보도"
+    },
+    {
+     "id": "s20",
+     "title": "EU법원, 할로자임 특허 연장 제동…알테오젠도 영향권 (메디코파마)",
+     "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE1UNVIzZVpwYndTZW9Ma2ZGaVdJVWctUEZzQVpyb09ZaDFtYUtYOGhhSFA2WVkwQndVeVhxejQ3R0pkclBtcFlFd3pfVjFJdWdtUEJ3T18zNmJGUWZJZjNxWnFfcDBNdmpZZk5LWlRjdmZzQQ?oc=5",
+     "date": "2026-12-10",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "판결 내용 원문 미열람"
+    },
+    {
+     "id": "s21",
+     "title": "알테오젠, '키트루다SC' 기술료 538억원 추가로 받는다 (연합뉴스)",
+     "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5zYzN5RkRrNm1JQW5zQjFXRTIwb21VTU1JTW1EbFhmbzJwQmp0MlZISlB3WWpRWkpMT0MwbGtIb1NQMk5VWGN0UE1OT0R6eUdjQUw0U2pSanR6VjjSAWBBVV95cUxOMzlCdHJoSkd3dy1UOS15TDY4dWNQWXhzUUZsM0NXUU5OQUFXY2hZaHd4RUVmMjl1U09kZWFjR3hfTUR0NExaUTlnRUlDTDB4QTRxd2liN0t4OGs3UjhrbXA?oc=5",
+     "date": "2026-11-26",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "매일경제도 같은 보도(교차 확인)"
+    },
+    {
+     "id": "s22",
+     "title": "[ESMO IO 2026] 항암제 SC 전환에 비용 34% 절감…알테오젠 사업 확대 청신호 (메디코파마)",
+     "url": "https://news.google.com/rss/articles/CBMickFVX3lxTFBfczJGZUJyRVpqTTlxWnRkN1Y3bnlKNlZVU1dnQ3AxTEpmcmUzNnlpZW1YNnd3SjlVWHFqYzk1aFR3QmdaMF95ZDRqaHRnNWVoU2sxSG05b01jRld0RFJUbWhkZGNUUEZlTDlmWXFlTENzdw?oc=5",
+     "date": "2026-12-10",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "학회 발표 원문 미열람"
+    },
+    {
+     "id": "s23",
+     "title": "산업통상부 2026-11 수출입 동향",
+     "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/172476/view",
+     "date": "2026-12-01",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "관세청 통관 잠정치. 바이오헬스 품목"
+    },
+    {
+     "id": "s24",
+     "title": "증권사 리포트 제목: 'IRA 약가협상 규정 확정, SC 플랫폼 영향은 선별적'(대신증권) 외",
+     "url": "",
+     "date": "2026-11-10",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "리포트 제목만 확인(본문 미열람). 같은 날 IBK·신한 리포트도 약가 주제"
+    },
+    {
+     "id": "s25",
+     "title": "네이버 증권 시세 (수집 자료)",
+     "url": "https://finance.naver.com/item/main.naver?code=196170",
+     "date": "2026-12-18",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "2026-12-18 종가 183,900원, 시가총액은 회사 프로필 수집값"
+    }
+   ],
+   "model_disagreements": [
+    {
+     "topic": "유럽 가처분이 알테오젠 수취에 주는 영향",
+     "slot": "deep_dive.9_litigation_map",
+     "claude": "유럽 8개국 판매 금지로 판매 마일스톤·로열티 일부가 늦어질 수 있어요. 금액 영향은 지역별 매출이 공개되지 않아 미확인이에요.",
+     "gemini": "",
+     "other": "하나증권 리포트 제목: '네덜란드 법원의 가처분 결정은 충분히 뒤집힐 수 있다'(2026-10-12, 본문 미열람)",
+     "resolved": false,
+     "pending": "MSD 항소·본안 결과와 MSD 분기 보고서의 지역별 Keytruda SC 매출을 원문으로 확인하기 전까지 정하지 않아요",
+     "src": [
+      "s17",
+      "s18"
+     ]
+    }
+   ],
+   "aux": {
+    "catalysts": [
+     {
+      "when": "2027-02-16",
+      "what": "알테오젠바이오로직스 합병기일",
+      "kind": "둘 다",
+      "note": "재무 통합·희석",
+      "src": [
+       "s11"
+      ]
+     },
+     {
+      "when": "2027-03-12",
+      "what": "합병 신주 600,477주 상장 예정",
+      "kind": "위험",
+      "note": "수급 부담",
+      "src": [
+       "s11"
+      ]
+     }
+    ]
+   },
+   "deep_dive": {
+    "1_customer_utility": {
+     "problem_solved": "정맥주사(수십 분~수 시간 주입)를 피하주사로 바꿔 투여 시간과 병원 체류를 줄여요. 키트루다 SC가 미국·EU 등 40여 개국에서 허가·판매 중이에요.",
+     "quantified_benefit": "항암제 SC 전환 시 비용 34% 절감(ESMO IO 2026 발표, 한 곳 보도)",
+     "real_world_efficacy": "키트루다 SC 허가·판매로 상업적 사용은 확인. 환자·병원 단위 효과 수치는 미확인",
+     "src": [
+      "s1",
+      "s22"
+     ],
+     "status": "ESTIMATE",
+     "audit": [
+      "확정 출처 없는 추정치(quantified_benefit)"
+     ]
+    },
+    "2_market_sizing": {
+     "tam": {
+      "kr": "미확인",
+      "global": "미확인",
+      "status": "ESTIMATE"
+     },
+     "sam_and_penetration": "키트루다 SC 40여 개국 허가·판매 개시. 정맥주사 대비 SC 전환율은 미확인",
+     "src": [
+      "s1"
+     ]
+    },
+    "3_monetization_unit_econ": {
+     "model": "로열티·마일스톤(기술이전) + ALT-B4 제품 공급",
+     "upfront_milestone_royalty": "계약금·개발/허가/판매 마일스톤·로열티 구조. 로열티율은 계약상 비밀유지로 비공개(미확인). 2026년 3분기 누적 ALT-B4 등 기술용역수익 2,278.7억 원(매출의 87.5%)",
+     "partners": [
+      {
+       "name": "MSD",
+       "item": "키트루다 SC(Keytruda Qlex)",
+       "stage": "상용화",
+       "expiry": "키트루다 특허 만료 시(정확한 날짜 미확인)",
+       "src": [
+        "s2"
+       ]
+      },
+      {
+       "name": "Novartis",
+       "item": "ALT-B4 옵션·라이선스(최대 US$3,223,000,000)",
+       "stage": "미확인",
+       "expiry": "로열티 기간 만료 시",
+       "src": [
+        "s2",
+        "s6"
+       ]
+      },
+      {
+       "name": "Biogen",
+       "item": "ALT-B4 라이선스(최대 US$579,000,000)",
+       "stage": "미확인",
+       "expiry": "로열티 기간 만료 시",
+       "src": [
+        "s2",
+        "s8"
+       ]
+      },
+      {
+       "name": "Tesaro(GSK)",
+       "item": "ALT-B4 라이선스(최대 US$285,000,000)",
+       "stage": "미확인",
+       "expiry": "로열티 기간 만료 시",
+       "src": [
+        "s2",
+        "s9"
+       ]
+      },
+      {
+       "name": "비공개",
+       "item": "ALT-B4 라이선스(최대 US$365,000,000)",
+       "stage": "미확인",
+       "expiry": "로열티 기간 만료 시",
+       "src": [
+        "s2",
+        "s7"
+       ]
+      }
+     ],
+     "src": [
+      "s2"
+     ]
+    },
+    "4_competitive_landscape": [
+     {
+      "competitor": "할로자임(Halozyme) ENHANZE·MDASE",
+      "region": "해외",
+      "stage": "상용화",
+      "edge_vs_gap": "같은 SC 전환 효소 계열의 선두 회사이자 키트루다 SC 특허 소송 상대. 유럽 가처분은 할로자임이 이김, 미국 PTAB에서는 MSD가 이김",
+      "src": [
+       "s17",
+       "s18"
+      ]
+     },
+     {
+      "competitor": "기존 정맥주사(IV) 제형",
+      "region": "해외",
+      "stage": "상용화",
+      "edge_vs_gap": "대체재. SC 전환의 비용·시간 이점이 보험·약가 조건에서 유지되는지가 관건 (한 곳 보도)",
+      "src": [
+       "s22",
+       "s24"
+      ]
+     }
+    ],
+    "5_ip_and_disputes": {
+     "exclusivity": "ALT-B4는 할로자임 외 상업화된 SC 전환 효소로 계약이 늘고 있으나, 할로자임 MDASE 특허와 겹치는지가 유럽·미국에서 다퉈지는 중",
+     "patent_expiry": "미확인",
+     "active_disputes": "네덜란드 가처분(유럽 8개국 판매 금지) 유지, 독일 가처분은 2026-11 취소, 미국 PTAB은 MSD 승(항소 가능), EU 법원의 할로자임 특허 연장 제동 보도",
+     "src": [
+      "s17",
+      "s18",
+      "s20"
+     ]
+    },
+    "6_production_margin_bridge": {
+     "current_mode": "CMO(양산 공장 없음)",
+     "plant_plan": "공장 신설 2,532억 원, 2026-08-21~2028-09-30",
+     "margin_impact": "내재화 시 원가·이익 변화는 공시 없음(미확인). ALT-B4 제품 매출은 2025년 281.3억 원 → 2026년 3분기 누적 3.8억 원",
+     "src": [
+      "s1",
+      "s2",
+      "s3"
+     ]
+    },
+    "7_deal_quality": {
+     "headline_vs_cash": "2026년 계약 3건(Biogen·Tesaro·비공개) 총액 US$1,229,000,000 중 확정 계약금은 각 US$20,000,000, 합 US$60,000,000(약 4.9%). Novartis 최대 US$3,223,000,000의 계약금은 비공개",
+     "option_and_termination": "Novartis 건은 '옵션·라이선스' 계약이라 옵션 미행사 때 받는 금액·해지 조건 미확인",
+     "src": [
+      "s2",
+      "s6",
+      "s7",
+      "s8",
+      "s9"
+     ]
+    },
+    "8_patent_cliff_and_loe": {
+     "loe_timeline": "MSD 계약 기간은 '키트루다 특허 만료 시'까지. ALT-B4 자체 특허 만료일 미확인",
+     "royalty_stepdown": "미확인",
+     "src": [
+      "s2"
+     ]
+    },
+    "9_litigation_map": [
+     {
+      "jurisdiction": "NL",
+      "issue": "할로자임 MDASE 특허 침해 가처분(벨기에·덴마크·프랑스·아일랜드·이탈리아·스웨덴·스위스·네덜란드 8개국 생산·판매 금지)",
+      "status": "2026-10 결정, 2026-11-20 기준 유지",
+      "cmo_exposed": "미확인",
+      "src": [
+       "s17",
+       "s18"
+      ]
+     },
+     {
+      "jurisdiction": "DE",
+      "issue": "할로자임 가처분(2025-12부터 판매 금지)",
+      "status": "2026-11 법원이 가처분 취소, 할로자임은 본안 침해 소송 제기 예고 (한 곳 보도)",
+      "cmo_exposed": "미확인",
+      "src": [
+       "s18"
+      ]
+     },
+     {
+      "jurisdiction": "US",
+      "issue": "MSD의 PGR(특허 무효 심판)·할로자임의 뉴저지 침해 소송",
+      "status": "PTAB 판단 14건 모두 MSD 승(항소 가능), 6건 재심 요청 대기, 뉴저지 소송은 PTAB 결과까지 멈춤 (한 곳 보도)",
+      "cmo_exposed": "미확인",
+      "src": [
+       "s18"
+      ]
+     },
+     {
+      "jurisdiction": "EU",
+      "issue": "할로자임 특허 연장 관련 EU 법원 판단",
+      "status": "할로자임에 불리한 판단 보도(내용 미확인) (한 곳 보도)",
+      "cmo_exposed": "미확인",
+      "src": [
+       "s20"
+      ]
+     }
+    ],
+    "10_reimbursement_and_workflow": {
+     "payer_and_pricing": "미국 메디케어 약가협상(IRA) 규정이 2026-11 확정. 증권사 리포트들은 SC 플랫폼 영향이 '선별적'이라고 봤어요(제목만 확인, 한 곳 보도 수준)",
+     "adoption_friction": "미확인",
+     "src": [
+      "s24"
+     ]
+    },
+    "11_supply_chain_redundancy": {
+     "spof": "ALT-B4 원료·완제 생산을 CMO에 맡김. CMO 이름·이중 공급 여부 미확인",
+     "backup_option": "자체 공장(2028-09 완공 목표) 전까지는 대체 공급선 미확인",
+     "src": [
+      "s1",
+      "s3"
+     ]
+    },
+    "12_capital_allocation_dilution": {
+     "cash_runway": "현금성 자산 잔액은 미확인. 2026년 3분기 누적 연구개발비 797.2억 원(매출 대비 30.63%), 공장 투자 2,532억 원(2028-09까지)",
+     "dilution_overhang": "합병 신주 600,477주(2027-03-12 상장 예정), 상환전환우선주 전환가 233,077원으로 조정·전환 가능 622,152주, 2026-10-06 유상증자결정 4건(합병과 같은 날, 성격 미확인), 2026-07 무상증자",
+     "src": [
+      "s2",
+      "s3",
+      "s11",
+      "s13",
+      "s14"
+     ]
+    },
+    "13_implied_expectations": {
+     "market_cap_note": "시가총액 약 12조 7,775억 원(수집값), 2026-12-18 종가 183,900원",
+     "required_assumptions": "2026년 1~3분기 영업이익 합 1,524억 원(393+342+789)을 단순 연환산하면 약 2,032억 원으로 시총은 그 약 63배예요. 이 값을 정당화하려면 키트루다 SC 로열티가 해마다 크게 늘고, 2026년 새 계약 상당수가 상업화까지 간다는 가정이 필요해요(로열티율 비공개라 정량 역산은 미확인)",
+     "src": [
+      "s2",
+      "s16",
+      "s25"
+     ]
+    },
+    "14_disclosure_and_alignment": {
+     "undisclosed_contract_ratio": "2026년 ALT-B4 계약 4건 중 1건은 상대 비공개, Novartis 계약금 비공개, 모든 계약의 로열티율 비공개",
+     "restatement_and_insider": "합병 증권신고서에 금융감독원 정정 요구(2026-10-28) 뒤 정정 여러 번(12-07·12-08·12-16). 5% 이상 주주: 박순재 19.05%·형인우 5.06%·BlackRock 5.03%. 최근 1년 임원 장내 매매 없음(스톡옵션·무상신주만)",
+     "src": [
+      "s2",
+      "s7",
+      "s11",
+      "s12"
+     ]
+    },
+    "15_macro_sensitivity": {
+     "fx_rate_policy": "매출 대부분이 달러(2025년 수출 US$140,048,554, 내수 139.7억 원)라 원·달러 환율에 민감해요. 미국 약가정책(IRA)과 유럽 특허 소송이 규제 변수. 업종 흐름: 바이오헬스 수출 2026-11 13.3억 달러(1년 전보다 -9.2%)",
+     "src": [
+      "s1",
+      "s23",
+      "s24"
+     ]
+    },
+    "16_scenario_matrix": {
+     "bull": {
+      "trigger": "네덜란드 가처분이 뒤집히고 미국 PTAB 판단이 확정, 2026년 새 파트너 제품이 임상·허가 단계로 넘어감",
+      "financial_effect": "판매 마일스톤·로열티 증가(규모 미확인, 추정)"
+     },
+     "base": {
+      "trigger": "키트루다 SC가 미국 중심으로 늘고 유럽 8개국은 소송 결과를 기다림",
+      "financial_effect": "기술용역수익 증가세 유지(추정)"
+     },
+     "bear": {
+      "trigger": "유럽 가처분이 본안에서 유지·확대되거나 미국 판단이 항소에서 뒤집히고, 다음 제품 일정이 늦어짐(Zercepac SC 철회 보도)",
+      "financial_effect": "로열티 기반 축소·마일스톤 지연(추정)"
+     },
+     "status": "ESTIMATE"
+    },
+    "17_ai_blind_spots": [
+     {
+      "category": "단일품목 집중도",
+      "finding": "판매 마일스톤이 확인된 상용 제품은 MSD 키트루다 SC 하나예요",
+      "check_next": "분기보고서 주요 매출처·파트너별 공시",
+      "src": [
+       "s2",
+       "s4",
+       "s5"
+      ]
+     },
+     {
+      "category": "회계 처리",
+      "finding": "ALT-B4 제품 매출이 2025년 281.3억 원에서 2026년 3분기 누적 3.8억 원으로 급감 — 공급 시기 차이인지 계약 구조 변화인지 확인 안 됨",
+      "check_next": "분기보고서 수익 인식 주석",
+      "src": [
+       "s2"
+      ]
+     },
+     {
+      "category": "데이터 부재",
+      "finding": "ALT-B4 매출이 파트너별 금액 없이 '해외제약사'로만 공시돼요",
+      "check_next": "사업보고서 주요 매출처 주석",
+      "src": [
+       "s2"
+      ]
+     },
+     {
+      "category": "데이터 부재",
+      "finding": "경쟁사·개발 단계: 근거가 단일 출처(한 곳 보도·확인 전)뿐이에요",
+      "check_next": "공시·IR 원문 또는 다른 매체로 교차 확인",
+      "src": [
+       "s22",
+       "s24"
+      ],
+      "by": "pass2"
+     },
+     {
+      "category": "데이터 부재",
+      "finding": "국가별 소송 지도: 근거가 단일 출처(한 곳 보도·확인 전)뿐이에요",
+      "check_next": "공시·IR 원문 또는 다른 매체로 교차 확인",
+      "src": [
+       "s18"
+      ],
+      "by": "pass2"
+     },
+     {
+      "category": "데이터 부재",
+      "finding": "보험·도입 마찰: 근거가 단일 출처(한 곳 보도·확인 전)뿐이에요",
+      "check_next": "공시·IR 원문 또는 다른 매체로 교차 확인",
+      "src": [
+       "s24"
+      ],
+      "by": "pass2"
+     },
+     {
+      "category": "분쟁",
+      "finding": "진행 중인 분쟁 4건(NL, DE, US, EU) — 결과에 따라 매출 가정이 바뀌어요",
+      "check_next": "다음 판결·항소 일정과 회사·파트너 공시",
+      "src": [
+       "s17",
+       "s18",
+       "s20"
+      ],
+      "by": "pass2"
+     }
+    ],
+    "18_open_questions": [
+     "키트루다 SC 유럽 가처분의 본안 일정과 MSD 항소 여부",
+     "ALT-B4 자체 특허 만료일과 계약별 로열티 체감 조건",
+     "2026-10-06 유상증자결정 4건의 성격(합병 관련 여부)과 발행 주식 수",
+     "2026-09 기준 현금성 자산 잔액",
+     "2026-08-31 MSD 판매 마일스톤 금액",
+     "[자동] 고객 효용: real_world_efficacy 칸에 미확인 부분이 있어요",
+     "[자동] 시장 규모·채택률: tam.kr, tam.global 칸이 비었거나 미확인이에요",
+     "[자동] 시장 규모·채택률: sam_and_penetration 칸에 미확인 부분이 있어요",
+     "[자동] 수익화·단위 경제학: partners[1].stage, partners[2].stage, partners[3].stage, partners[4].stage 칸이 비었거나 미확인이에요",
+     "[자동] 수익화·단위 경제학: upfront_milestone_royalty, partners[0].expiry 칸에 미확인 부분이 있어요",
+     "[자동] 기술 해자·분쟁: patent_expiry 칸이 비었거나 미확인이에요",
+     "[자동] 자체 생산·마진 브릿지: margin_impact 칸에 미확인 부분이 있어요",
+     "[자동] 계약의 질·옵션 함정: option_and_termination 칸에 미확인 부분이 있어요",
+     "[자동] 특허 절벽·독점 만료: royalty_stepdown 칸이 비었거나 미확인이에요",
+     "[자동] 특허 절벽·독점 만료: loe_timeline 칸에 미확인 부분이 있어요",
+     "[자동] 국가별 소송 지도: [0].cmo_exposed, [1].cmo_exposed, [2].cmo_exposed, [3].cmo_exposed 칸이 비었거나 미확인이에요",
+     "[자동] 국가별 소송 지도: [3].status 칸에 미확인 부분이 있어요",
+     "[자동] 보험·도입 마찰: adoption_friction 칸이 비었거나 미확인이에요",
+     "[자동] 공급망 단일 장애점: spof, backup_option 칸에 미확인 부분이 있어요",
+     "[자동] 현금 소진·희석 물량: cash_runway, dilution_overhang 칸에 미확인 부분이 있어요",
+     "[자동] 시총 역산 가정: required_assumptions 칸에 미확인 부분이 있어요",
+     "[자동] Bull/Base/Bear 시나리오: bull.financial_effect 칸에 미확인 부분이 있어요",
+     "[자동] 현금 부담·희석: 잔여 전환 가능 물량·신주 상장일·자금 사용처를 원문(증권신고서·주요사항보고서)으로 확인",
+     "[자동] 현금 소진: 현금성 자산과 연간 설비투자·연구개발비를 같은 기준일로 맞춰 확인",
+     "[자동] 아직 안 정한 이견: 유럽 가처분이 알테오젠 수취에 주는 영향 — MSD 항소·본안 결과와 MSD 분기 보고서의 지역별 Keytruda SC 매출을 원문으로 확인하기 전까지 정하지 않아요"
     ]
    }
   }
