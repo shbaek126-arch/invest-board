@@ -1,6 +1,6 @@
 {
  "schema_version": "2.0",
- "updated": "2026-12-21T05:58:29+09:00",
+ "updated": "2026-12-21T07:16:13+09:00",
  "note": "🔬 종목 딥리서치·교차검증 (2026-12-18, 스키마 2.0 = 20단계 엔진 2026-12-19). 일곱 칸 + deep_dive 18블록. 사람·보이토스·다른 모델(Gemini 등)이 종목별로 채우는 파일이에요. main 에 커밋해요. 점검: python collector/watchresearch.py --check (경고·resolved:false 보호 포함), Pass 2·3: --passes <id> --write",
  "schema": {
   "t": "정리한 시각 (ISO, 한국 시간)",
@@ -23,8 +23,14 @@
  },
  "items": {
   "457190": {
-   "t": "2026-12-18T15:50:00+09:00",
-   "by": "Claude 시험 정리 (DART 공시·정기보고서만) + Gemini 교차검증 반영",
+   "schema_version": "2.0",
+   "ticker": "457190",
+   "name": "이수스페셜티케미컬",
+   "sector": "정밀화학 / 2차전지 소재(황화리튬)",
+   "t": "2026-12-21T07:40:00+09:00",
+   "updated_at": "2026-12-21T07:40:00+09:00",
+   "data_cutoff": "2026-12-20",
+   "by": "Claude 정리 (스키마 2.0 확장, DART 공시·정기보고서 중심) + Gemini 교차검증 반영(2026-12-18)",
    "core_moat": {
     "text": "TDM·NOM/NDM 같은 머캅탄 계열 분자량 조절제와 IPA·Solvent를 만드는 정밀화학 회사예요. 2026년 3분기 누적 매출의 65.6%가 직접 만든 제품이고, 주력인 TDM 공장은 가동률 99.9%로 거의 꽉 차게 돌아요. 매출의 절반 이상이 아시아 수출이에요. 다만 머캅탄 톤당 수출 단가는 2024년보다 6.5% 낮아져 가격 방어력은 확인되지 않았어요. 새 사업인 황화리튬은 공정 공동개발과 상업 플랜트까지 왔지만, 기술이 경쟁사보다 앞서는지(해자인지)는 미확인이에요.",
     "src": [
@@ -171,6 +177,24 @@
      "src": [
       "s2"
      ]
+    },
+    {
+     "when": "2026-12-16",
+     "what": "황화리튬 마더플랜트 준공식 (한 곳 보도)",
+     "amount": "해당 없음(행사). 설비 규모는 2026-06 줄 참고",
+     "status": "완료(행사, 한 곳 보도)",
+     "src": [
+      "s17"
+     ]
+    },
+    {
+     "when": "미확인",
+     "what": "황화리튬 초기 150톤 → 기반설비 500톤까지 생산설비 추가 증설",
+     "amount": "미확인 (공시에 추가 증설 금액·일정 없음)",
+     "status": "계획 여부 미확인",
+     "src": [
+      "s2"
+     ]
     }
    ],
    "revenue_eta": [
@@ -305,6 +329,123 @@
      "tier": "TIER_1_FILING_TRADE",
      "status": "VERIFIED",
      "note": "2026-01-20~2026-12-14 사이 같은 제목 공시 15건(지분구조 수집). 변동 내용은 본문 확인 전"
+    },
+    {
+     "id": "s8",
+     "title": "단기차입금증가결정",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260707800433",
+     "date": "2026-07-07",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인. 차입 금액·목적은 본문 미열람이라 미확인"
+    },
+    {
+     "id": "s9",
+     "title": "[기재정정] 단기차입금증가결정",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260330800008",
+     "date": "2026-03-30",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인. 정정 내용·금액은 본문 미열람"
+    },
+    {
+     "id": "s10",
+     "title": "주식등의대량보유상황보고서(일반) (이수)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261217000441",
+     "date": "2026-12-17",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s11",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서 (이수)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261217000438",
+     "date": "2026-12-17",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "지분구조 수집값: 2026-12-10 이수 '교환(-)' 7,026주, 보고 뒤 7,159,620주. 2026-01-20 이후 같은 사유(교환) 감소가 여러 번 보고됨"
+    },
+    {
+     "id": "s12",
+     "title": "[기재정정]단일판매ㆍ공급계약체결",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20251216801356",
+     "date": "2025-12-16",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록으로만 확인. 어느 계약의 정정인지·정정 내용은 본문 미열람(미확인)"
+    },
+    {
+     "id": "s13",
+     "title": "단일판매ㆍ공급계약체결 (COLUMBIA PETRO CHEM PVT LTD.)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240423800567",
+     "date": "2024-04-23",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "Base Oil 판매 100.3억 원(USD 7,240,000), 최근 매출 대비 8.53%, 기간 2024-04-25~2024-05-05"
+    },
+    {
+     "id": "s14",
+     "title": "주식등의대량보유상황보고서(약식) (국민연금공단)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260701000184",
+     "date": "2026-07-01",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s15",
+     "title": "산업통상부 2026-11 수출입 동향",
+     "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/172476/view",
+     "date": "2026-11-01",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "관세청 통관 잠정치 보도자료. 이차전지 업종 수출(이 회사 수출과 같지 않음)"
+    },
+    {
+     "id": "s16",
+     "title": "기업설명회(IR)개최(안내공시) — 'ISU Specialty Chemical Analyst Day 2026'(2026-10-06)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260928800469",
+     "date": "2026-09-28",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "개최 안내만 확인. 발표 자료 내용은 미열람"
+    },
+    {
+     "id": "s17",
+     "title": "이수스페셜티케미컬이 16일 황화리튬 마더플랜트 준공식을 가졌다 (전자신문)",
+     "url": "https://news.google.com/rss/articles/CBMi6wdBVV95cUxPTkV5enFpZUxfSk5hVVpfcEFLU0tHOXVrSnMxWnFkWF9hUkNXbl9vUmRaOWJEYkZzcnV3SjJzaUhkazNSNVZNNEN0TEhDVE5pWDBWbFE0NmpxbE9sRkxKTDY0LUNldWhzN1BuekJ0SkxHaFNwNnNmXzhDcmo3dElDYjAzMzc2TmZicTlnTW0tUi04aFZ4LTl1SUJlZV9RbWVsQVFiMkVuTFNCemNJYzlBRnNVYmRtR0g1RzhPcWY4a2lEdUJjTWJBdGlldXJlamlGX3JPSEdLcFFEdTIwbVNKbmZEai1HdldNUWhsMTdFWkFCUXFLbWVUUThfT2g5MUNzMDJXbGp6T1gzUHVRYlRKZUNvQm9hMjVjLWl0MjNtZ0p0bEFjWlctNlVZbTk5dW03T0NJcHFLSl9hanc0OHFYbTEwWlp3aU1tYVRxT3R4bnBMMDlMeEVpU3dMQWtKWmNEa1A4YnYycHVmanVxbXJEMGY5Q2ptS1RXTzJzeE1VRkRqUXAyLV8yazRrN0U3X3p5WGpBSjE3Y0swaWFOaW5ORlFoZl94dmNZV2RtbmR2a0pjMURIanZZS0pfNjNhTjRqdl9PejlBM3ljZU1OUVhKZDVUU1lfOWtkQkp5azdOYk0xWVhadklTN2FZVnZ0SHpRXzkwX2NxLV8zMERTSy16VHFQSG5SalJBU0J4di1weWMtTDltcnZJX3h1WjBlLWNjRldzU3VDQTZJeGZwSjI0MlFFWGt3YkdvTzRrMjdrN1BtcjlydlhTWUpkVXl4WG9hakVQeWgycXhLVDBiMUpMd3MxWWdSbjNvVmZoVmhHeXBNNWxZbjFmaVZIaHd1UXY5ZloxbnBFdnBVQ1JIcGljS0xrdTctczlaV1pYdXpXSHl3MjVrbFZvdWpBcWM5SGZMUENjYVNVY0hCZUxCc0ZxWElmTVZpWjZRRUhWaDI1U3FLbXkyclpfZFUtMU5JdVNCc0NadDdYQ09FZFlveTNCVkdXazR1MFR1SVZXc3JNMC1HcGx3SU8ySUdCWmV6cUdXazNmV3o5RmVrWUI0anJkcTJnMm92TG1EMFFZbUV0OC1xVmVDRXJGZWo5Q2ZMRDI3S1FpVkNBT0ppNGl0ajU0aHE5ZjJIakxGcVloQWpNbS0xMElMdHRVcGROSkJNamJEcHlGdzkxV1pjbElWSFhIXzVSOTJOQ1VESTNrRWVZQmRfaEpxNjRBT0RaOVhLb1FjVmtjcS1ONjZaUVl3RXZBbGVOQ1E0V3ZyVGtmMkZFazVwUlRRMnhkOHlETEJkTW9naTdDTGpDY3ZnZzJPSUxxUU9xMjhfUkxvM1dR?oc=5",
+     "date": "2026-12-20",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "사진 설명 제목만 확인(본문 미열람)"
+    },
+    {
+     "id": "s18",
+     "title": "증권사 리포트 제목: 'NDR 후기: 전고체는 순항 중!'(신한투자증권)",
+     "url": "https://m.stock.naver.com/domestic/stock/457190/research",
+     "date": "2026-09-22",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "리포트 제목만 확인(본문 미열람)"
+    },
+    {
+     "id": "s19",
+     "title": "[특징주] 이수스페셜티케미컬, 2차전지 테마 매수세 유입에 급등...황화리튬 소재 경쟁력 부각 (와이드경제)",
+     "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE5UTkpYSnRvYUtQVkwxTEVSZWlPYmxMOVZreVc5TTY4Wjg2b1hERlktaVByS1FSQUxGNzNWM0h3U0pObUU2aFVkVEpidUZKNGNwaUgzYzk2NXBHLUt6NGVMQjhCS3VnWjktOFY4Vw?oc=5",
+     "date": "2026-12-08",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "제목만 확인(본문 미열람). 같은 날 전고체 테마 동반 급등 기사 여러 건"
+    },
+    {
+     "id": "s20",
+     "title": "네이버 증권 시세·컨센서스 (수집 자료)",
+     "url": "https://finance.naver.com/item/main.naver?code=457190",
+     "date": "2026-12-18",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "2026-12-18 종가 86,800원, 시가총액 2조 6,230억 원(회사 프로필 수집값, 수집 시각은 종가와 다를 수 있음), 2026년 예상 매출 4,400억 원·영업이익 273억 원(컨센서스 수집값, 추정)"
     }
    ],
    "model_disagreements": [
@@ -427,6 +568,25 @@
       "src": [
        "s2"
       ]
+     },
+     {
+      "item": "단기차입금 증가 결정",
+      "value": "금액 미확인 (2026-03-30 정정 공시, 2026-07-07 공시 두 건, 본문 미열람)",
+      "asof": "2026-07-07",
+      "note": "황화리튬 설비투자 기간과 겹쳐요. 차입 목적·금액은 원문 확인 전",
+      "src": [
+       "s8",
+       "s9"
+      ]
+     },
+     {
+      "item": "부채비율·유동비율",
+      "value": "부채비율 175.8%, 유동비율 69.3%",
+      "asof": "2025-12-31",
+      "note": "회사 프로필이 사업보고서 재무표로 계산한 값. 2026-09 기준 값은 미확인",
+      "src": [
+       "s1"
+      ]
      }
     ],
     "catalysts": [
@@ -447,7 +607,285 @@
       "src": [
        "s7"
       ]
+     },
+     {
+      "when": "2027-02 (예상, 지난해 잠정실적 공시는 2026-02-09)",
+      "what": "2026년 4분기·연간 실적",
+      "kind": "둘 다",
+      "note": "3분기 영업손실 45억 원 뒤 흑자로 돌아서는지, 황화리튬 매출이 따로 잡히는지",
+      "src": [
+       "s2"
+      ]
      }
+    ]
+   },
+   "deep_dive": {
+    "1_customer_utility": {
+     "problem_solved": "기존 사업: TDM·NOM/NDM은 합성고무·수지(ABS·SBR 등)를 만들 때 분자 길이를 맞추는 '분자량 조절제'이고, IPA·Solvent는 전자제품 세정용제의 기초 원료예요. 새 사업: 황화리튬(Li2S)은 황화물계 전고체 전지의 고체전해질 원료로, 공시 목적은 '전고체 전지 제조 기업들의 상용화 계획에 대응'이에요.",
+     "quantified_benefit": "미확인",
+     "real_world_efficacy": "TDM은 가동률 99.9%로 팔리고 있어요(2026년 3분기). 황화리튬은 데모 설비 샘플을 국내외 고객사에 공급 중이라는 서술만 있고, 고객사 평가 결과·채택 여부는 미확인",
+     "src": [
+      "s2",
+      "s3"
+     ]
+    },
+    "2_market_sizing": {
+     "tam": {
+      "kr": "미확인",
+      "global": "미확인",
+      "status": "ESTIMATE"
+     },
+     "sam_and_penetration": "전고체 전지용 황화리튬 시장 규모·이 회사 점유율·고객 채택률은 공시에 없어 미확인. 기존 TDM 사업의 시장 규모도 미확인",
+     "src": [
+      "s2"
+     ]
+    },
+    "3_monetization_unit_econ": {
+     "model": "제품 판매(TDM·IPA·Solvent 등, 2026년 3분기 누적 2,024.8억 원·65.6%) + 상품 유통(Base Oil 등, 984.5억 원·31.9%) + 기타(운송·임대, 77.3억 원·2.5%)",
+     "upfront_milestone_royalty": "해당 없음 (로열티·마일스톤 사업 아님). 톤당 수출 단가: 머캅탄 4,722천 원, Solvent 1,842천 원, Base Oil 1,590천 원(2026년 3분기). 황화리튬 판매 단가·수율은 미확인",
+     "partners": [
+      {
+       "name": "중국석유물자유한공사",
+       "item": "TDM 관련 촉매 골격 계약 230.4억 원(USD 15,771,150, 최근 매출 대비 19.6%)",
+       "stage": "계약 기간 종료(2025-12-31)",
+       "expiry": "2025-12-31 (연장·후속 계약 여부 미확인)",
+       "src": [
+        "s5"
+       ]
+      },
+      {
+       "name": "COLUMBIA PETRO CHEM PVT LTD.",
+       "item": "Base Oil 판매 100.3억 원(최근 매출 대비 8.53%)",
+       "stage": "종료(2024-05-05)",
+       "expiry": "2024-05-05",
+       "src": [
+        "s13"
+       ]
+      },
+      {
+       "name": "KBR(켈로그브라운앤루트)",
+       "item": "황화리튬 공정 공동개발 계약(2023-04, 금액 공시 없음)",
+       "stage": "공동개발",
+       "expiry": "미확인",
+       "src": [
+        "s2"
+       ]
+      },
+      {
+       "name": "고객A (이름 비공개)",
+       "item": "수출 고객, 2025년 매출 429.9억 원(약 10.4%)",
+       "stage": "거래 중(2025년)",
+       "expiry": "미확인",
+       "src": [
+        "s1"
+       ]
+      }
+     ],
+     "src": [
+      "s1",
+      "s2"
+     ]
+    },
+    "4_competitive_landscape": [
+     {
+      "competitor": "황화리튬(Li2S) 다른 생산자",
+      "region": "국내 / 해외",
+      "stage": "미확인",
+      "edge_vs_gap": "미확인 — DART 보고서에는 경쟁사 이름·생산량·원가 비교가 없어요. 증권사·언론의 '소재 경쟁력' 표현은 제목만 확인(한 곳 보도)",
+      "src": [
+       "s2",
+       "s19"
+      ]
+     },
+     {
+      "competitor": "TDM·NOM/NDM 해외 생산자",
+      "region": "해외",
+      "stage": "상용화",
+      "edge_vs_gap": "경쟁사 이름·점유율 미확인. 이 회사 머캅탄 수출 단가가 2024년 5,049천 원 → 2026년 3분기 4,722천 원(-6.5%)으로 내려 가격 경쟁 압력 가능성(원인 미확인)",
+      "src": [
+       "s2"
+      ]
+     }
+    ],
+    "5_ip_and_disputes": {
+     "exclusivity": "TDM은 가동률 99.9%로 수요는 확인되지만 기술 장벽의 크기는 공시로 확인 안 됨. 황화리튬은 '저가화 대량 생산 기술' 개발(KBR 공동개발)이 목적이나 특허 수·독점 범위는 미확인",
+     "patent_expiry": "미확인",
+     "active_disputes": "공시 목록(최근 1년)에서 특허 침해·소송 공시는 찾지 못했어요(소송 없음을 확인한 것은 아님)",
+     "src": [
+      "s2"
+     ]
+    },
+    "6_production_margin_bridge": {
+     "current_mode": "자체생산(울산 공장) + 상품 유통 혼합. 2026년 3분기 가동률: TDM 99.9%, NaSH 100.0%, NOM/NDM 86.4%, SOLVENT 60.8%, IPA 41.3% (평균 77.6%)",
+     "plant_plan": "황화리튬 Mother Plant: 신규시설투자 852억 원(2025-08-05, 자기자본 대비 70.03%) → 정정 841.2억 원(69.15%, 종료일 2026-06-16). 기반설비 연산 500톤·초기 생산설비 연산 150톤, 2026-06 준공 뒤 생산 안정화 중. 데모 설비(연산 20톤) 준공 연도는 보고서 본문에 2021-11·2022-11 두 가지라 미정(의견 차이 표 참고), 증설 설비(연산 20톤) 2024-05. 150톤 → 500톤 추가 증설 일정·금액은 미확인",
+     "margin_impact": "본업 이익률이 얇아요: 2025년 매출 4,115억 원·영업이익 16억 원(0.4%), 2026년 3분기 매출 921억 원·영업손실 45억 원. 원재료 Raffinate 국내 단가 2025년 1,036천 원/톤 → 2026년 3분기 1,671천 원/톤. 황화리튬 수율·원가·마진은 미확인",
+     "src": [
+      "s1",
+      "s2",
+      "s3",
+      "s4"
+     ]
+    },
+    "7_deal_quality": {
+     "headline_vs_cash": "최근 3년 단일판매·공급계약 공시 2건 합 330.7억 원(중국석유물자 230.4억 원, COLUMBIA 100.3억 원), 실제 이행 금액은 미확인. 2025-12-16 공급계약 '기재정정' 공시의 정정 내용 미확인. 황화리튬 공급계약 공시는 아직 없음",
+     "option_and_termination": "중국석유물자 계약은 2025-12-31 종료, 연장·후속 계약 여부 미확인. 해지·위약 조건은 공시 요약에 없어 미확인",
+     "src": [
+      "s5",
+      "s12",
+      "s13"
+     ]
+    },
+    "8_patent_cliff_and_loe": {
+     "loe_timeline": "해당 없음 (의약품식 독점 기간 구조 아님). 황화리튬 공정 특허 만료일은 미확인",
+     "royalty_stepdown": "해당 없음 (로열티 수취 사업 아님)",
+     "src": [
+      "s2"
+     ]
+    },
+    "9_litigation_map": [],
+    "10_reimbursement_and_workflow": {
+     "payer_and_pricing": "해당 없음 (보험급여 없음). 대신 단가 협상: 머캅탄 수출 단가 -6.5%(2024년 → 2026년 3분기), Solvent 수출 단가 1,412천 원 → 1,842천 원",
+     "adoption_friction": "황화리튬은 전고체 전지 회사의 소재 인증(품질 평가)을 거쳐야 공급계약이 돼요. 인증 진행 단계·고객사 수는 미확인",
+     "src": [
+      "s2"
+     ]
+    },
+    "11_supply_chain_redundancy": {
+     "spof": "원재료: CHEVRON(Propylene Tetramer), 금호피앤비화학(Acetone), 계열사 이수화학(2025년 매입 774.2억 원)에 기대요. 생산은 울산 한 곳. 매입처별 비중·대체 공급선은 미확인",
+     "backup_option": "미확인",
+     "src": [
+      "s1"
+     ]
+    },
+    "12_capital_allocation_dilution": {
+     "cash_runway": "현금성 자산 금액은 미확인(분기보고서에 '설비투자로 현금 및 현금성자산 감소' 서술만). 2026년 1~9월 시설투자 536.9억 원, 연구개발비 46.8억 원(매출 대비 1.52%). 단기차입금 증가 결정 공시 2건(2026-03-30 정정·2026-07-07, 금액 미확인). 2025년 말 부채비율 175.8%, 유동비율 69.3%",
+     "dilution_overhang": "신주 발행형 CB·유상증자는 지분구조 수집(2026-09 기준)에서 잡힌 것 없음. 다만 최대주주 ㈜이수 보유 주식이 '교환(-)' 사유로 2026-01-20~2026-12-10 사이 여러 번 줄었어요(예: 2026-12-10 7,026주, 보고 뒤 7,159,620주). 교환 대상 사채의 남은 교환 가능 주식 수·교환가는 미확인(공시 표의 단가 79.693은 단위 확인 전). 2025-09-01 자기주식 처분 결정(규모 미확인)",
+     "src": [
+      "s1",
+      "s2",
+      "s6",
+      "s7",
+      "s8",
+      "s9",
+      "s11"
+     ]
+    },
+    "13_implied_expectations": {
+     "market_cap_note": "시가총액 2조 6,230억 원(회사 프로필 수집값), 2026-12-18 종가 86,800원 (한 곳 수집값, 두 값의 기준 시각이 같은지 확인 전)",
+     "required_assumptions": "2026년 1~3분기 영업이익 합 67억 원(35+77−45)이라 지금 시가총액은 본업 이익으로 설명이 어려워요. 컨센서스 2026년 영업이익 273억 원(추정)을 써도 약 96배(26,230÷273, 단순 참고치). 이 값을 정당화하려면 황화리튬이 전고체 전지 회사에 상업 공급되고, 150톤 이상으로 물량·단가가 받쳐 준다는 가정이 필요해요(물량·단가·시점 모두 미확인)",
+     "src": [
+      "s1",
+      "s2",
+      "s20"
+     ],
+     "status": "ESTIMATE",
+     "audit": [
+      "컨센서스 이익 추정(한 곳 수집값) 포함"
+     ]
+    },
+    "14_disclosure_and_alignment": {
+     "undisclosed_contract_ratio": "2025년 매출의 약 10.4%인 고객A 이름 비공개. 황화리튬 샘플 고객사 이름·물량 비공개",
+     "restatement_and_insider": "정정 공시가 잦아요: 분기보고서(2026.09) 기재정정, 신규시설투자 정정(2026-06-16), 단기차입금증가결정 정정(2026-03-30), 공급계약 정정(2025-12-16). 같은 보고서 안에서 데모 설비 준공 연도가 2021-11·2022-11 두 가지로 적힘. 5% 이상 주주: ㈜이수 35.23%, 국민연금공단 5.05%(2026-09-30). 최근 1년 임원 장내 매매 없음, 최대주주 쪽 변동은 교환 사유",
+     "src": [
+      "s2",
+      "s3",
+      "s9",
+      "s12",
+      "s7",
+      "s11",
+      "s14"
+     ]
+    },
+    "15_macro_sensitivity": {
+     "fx_rate_policy": "2026년 3분기 누적 매출 3,086.5억 원 중 수출(로컬수출 포함) 2,182.9억 원(약 70.7%), 아시아 54.7%라 원·달러 환율과 아시아 화학 경기에 민감해요. 원재료 Raffinate 단가 상승도 부담. 업종 흐름: 이차전지 수출 2026-11 8.2억 달러(1년 전보다 +22.7%, 이 회사 수출과 같지 않음). 전고체 테마 동반 급등(2026-12-08)처럼 주가는 업종 기대에 민감(한 곳 보도)",
+     "src": [
+      "s2",
+      "s15",
+      "s19"
+     ]
+    },
+    "16_scenario_matrix": {
+     "bull": {
+      "trigger": "황화리튬 단일판매·공급계약 공시(상대·금액·기간)가 나오고, 150톤 설비가 안정화되어 다음 정기보고서에 황화리튬 매출이 따로 잡힘",
+      "financial_effect": "황화리튬 매출 발생과 추가 증설(규모·시점 미확인, 추정)"
+     },
+     "base": {
+      "trigger": "샘플 공급·인증이 이어지지만 공급계약 공시는 늦어지고, 본업은 TDM 고가동·IPA/SOLVENT 저가동이 유지됨",
+      "financial_effect": "본업 중심 낮은 이익률 유지(추정)"
+     },
+     "bear": {
+      "trigger": "다음 사업보고서에도 황화리튬 매출·계약이 없고, 차입이 늘거나 정정 공시가 반복되며, 전고체 상용화 일정이 늦어짐",
+      "financial_effect": "설비 감가상각·이자 부담 증가, 기대 축소(추정)"
+     },
+     "status": "ESTIMATE"
+    },
+    "17_ai_blind_spots": [
+     {
+      "category": "데이터 부재",
+      "finding": "황화리튬 매출이 정기보고서 주요 제품 표에 따로 없어요. 다른 항목에 합쳐졌는지, 아직 없는지 구분 안 됨",
+      "check_next": "2026년 사업보고서(2027-03) 주요 제품·신규사업 항목",
+      "src": [
+       "s2"
+      ]
+     },
+     {
+      "category": "회계 처리",
+      "finding": "황화리튬 플랜트 841.2억 원이 2026-06 준공 뒤 감가상각으로 들어가면 본업 이익(2026년 3분기 영업손실 45억 원)에 더 부담일 수 있어요. 감가상각 시작 시점·내용연수 미확인",
+      "check_next": "분기·사업보고서 유형자산 주석",
+      "src": [
+       "s2",
+       "s3"
+      ]
+     },
+     {
+      "category": "파트너 이탈",
+      "finding": "최근 매출 대비 19.6%였던 중국석유물자 계약이 2025-12-31로 끝났고 후속 공시가 확인 안 됐어요",
+      "check_next": "단일판매·공급계약 공시, 2025-12-16 정정 공시 원문",
+      "src": [
+       "s5",
+       "s12"
+      ]
+     },
+     {
+      "category": "데이터 부재",
+      "finding": "주가는 전고체 테마와 함께 움직이는데(2026-12-08 동반 급등), 황화리튬 고객 인증 단계를 확인할 공시가 없어요 (한 곳 보도)",
+      "check_next": "IR 자료(Analyst Day 2026-10-06), 고객사 공시",
+      "src": [
+       "s16",
+       "s19"
+      ]
+     }
+    ],
+    "18_open_questions": [
+     "황화리튬 데모 설비 준공 연도(2021-11 vs 2022-11) — 사업보고서(2025.12)·이전 보고서 원문 대조",
+     "2026-09-30 기준 현금성 자산·차입금 잔액",
+     "2026-03-30·2026-07-07 단기차입금 증가 결정의 금액·목적",
+     "2025-12-16 공급계약 기재정정 공시는 어느 계약의 무엇을 고쳤나",
+     "㈜이수 교환사채의 남은 교환 가능 주식 수·교환가",
+     "황화리튬 수율·톤당 원가·판매 단가, 150톤 → 500톤 추가 증설 일정",
+     "Analyst Day(2026-10-06) 발표 자료의 황화리튬 고객·인증 단계 내용",
+     "[자동] 고객 효용: quantified_benefit 칸이 비었거나 미확인이에요",
+     "[자동] 고객 효용: real_world_efficacy 칸에 미확인 부분이 있어요",
+     "[자동] 시장 규모·채택률: tam.kr, tam.global 칸이 비었거나 미확인이에요",
+     "[자동] 시장 규모·채택률: sam_and_penetration 칸에 미확인 부분이 있어요",
+     "[자동] 수익화·단위 경제학: partners[2].expiry, partners[3].expiry 칸이 비었거나 미확인이에요",
+     "[자동] 수익화·단위 경제학: partners[0].expiry 칸에 미확인 부분이 있어요",
+     "[자동] 경쟁사·개발 단계: [0].stage 칸이 비었거나 미확인이에요",
+     "[자동] 경쟁사·개발 단계: [0].edge_vs_gap, [1].edge_vs_gap 칸에 미확인 부분이 있어요",
+     "[자동] 기술 해자·분쟁: patent_expiry 칸이 비었거나 미확인이에요",
+     "[자동] 기술 해자·분쟁: exclusivity 칸에 미확인 부분이 있어요",
+     "[자동] 자체 생산·마진 브릿지: plant_plan, margin_impact 칸에 미확인 부분이 있어요",
+     "[자동] 계약의 질·옵션 함정: headline_vs_cash, option_and_termination 칸에 미확인 부분이 있어요",
+     "[자동] 국가별 소송 지도: 블록이 비었어요 — 공시·IR 원문으로 채우거나 '해당 없음'",
+     "[자동] 보험·도입 마찰: adoption_friction 칸에 미확인 부분이 있어요",
+     "[자동] 공급망 단일 장애점: backup_option 칸이 비었거나 미확인이에요",
+     "[자동] 공급망 단일 장애점: spof 칸에 미확인 부분이 있어요",
+     "[자동] 현금 소진·희석 물량: cash_runway, dilution_overhang 칸에 미확인 부분이 있어요",
+     "[자동] 시총 역산 가정: market_cap_note, required_assumptions 칸에 미확인 부분이 있어요",
+     "[자동] Bull/Base/Bear 시나리오: bull.financial_effect 칸에 미확인 부분이 있어요",
+     "[자동] 현금 부담·희석: 잔여 전환 가능 물량·신주 상장일·자금 사용처를 원문(증권신고서·주요사항보고서)으로 확인",
+     "[자동] 현금 소진: 현금성 자산과 연간 설비투자·연구개발비를 같은 기준일로 맞춰 확인",
+     "[자동] 아직 안 정한 이견: 황화리튬 데모 설비 준공 연도 — DART 원문(분기보고서 2026.09)의 두 곳을 사업보고서(2025.12)·이전 보고서와 대조하기 전까지 어느 쪽으로도 정하지 않아요"
     ]
    }
   },
