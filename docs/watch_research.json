@@ -1,6 +1,6 @@
 {
  "schema_version": "2.0",
- "updated": "2026-12-19T15:52:21+09:00",
+ "updated": "2026-12-20T22:07:53+09:00",
  "note": "🔬 종목 딥리서치·교차검증 (2026-12-18, 스키마 2.0 = 20단계 엔진 2026-12-19). 일곱 칸 + deep_dive 18블록. 사람·보이토스·다른 모델(Gemini 등)이 종목별로 채우는 파일이에요. main 에 커밋해요. 점검: python collector/watchresearch.py --check (경고·resolved:false 보호 포함), Pass 2·3: --passes <id> --write",
  "schema": {
   "t": "정리한 시각 (ISO, 한국 시간)",
@@ -1769,6 +1769,1884 @@
      "[자동] 현금 부담·희석: 잔여 전환 가능 물량·신주 상장일·자금 사용처를 원문(증권신고서·주요사항보고서)으로 확인",
      "[자동] 현금 소진: 현금성 자산과 연간 설비투자·연구개발비를 같은 기준일로 맞춰 확인",
      "[자동] 아직 안 정한 이견: 유럽 가처분이 알테오젠 수취에 주는 영향 — MSD 항소·본안 결과와 MSD 분기 보고서의 지역별 Keytruda SC 매출을 원문으로 확인하기 전까지 정하지 않아요"
+    ]
+   }
+  },
+  "062040": {
+   "schema_version": "2.0",
+   "ticker": "062040",
+   "name": "산일전기",
+   "sector": "전력기기",
+   "t": "2026-12-20T22:10:00+09:00",
+   "updated_at": "2026-12-20T22:10:00+09:00",
+   "data_cutoff": "2026-12-19",
+   "by": "Claude 예약 작업",
+   "core_moat": {
+    "text": "72.5kV 이하 배전·특수 변압기(신재생·BESS(배터리 에너지 저장장치)·데이터센터용 패드마운트)와 리액터를 안산공장에서 만들어 매출의 약 97%를 수출하는 회사예요. 미국 데이터센터·신재생 설비 업체(Bloom Energy, TMEIC USA, EPC Power 등)에서 같은 회사가 다시 발주하는 반복 수주와, 가동률 90%대에서 나오는 30%대 영업이익률이 강점이에요. 다만 154kV 이상 초고압 변압기 생산능력은 아직 없어 대형사와 같은 시장에서 경쟁하지는 않아요.",
+    "src": [
+     "s1",
+     "s2",
+     "s3",
+     "s13",
+     "s25"
+    ],
+    "points": [
+     {
+      "t": "2025년 매출 5,019억 원 중 수출 4,883억 원(약 97.3%), 변압기 수출만 4,566억 원",
+      "src": [
+       "s1"
+      ]
+     },
+     {
+      "t": "2025년 영업이익 1,786억 원(영업이익률 35.6%), 2026년 1~3분기 영업이익 합 1,620억 원(555+620+445)",
+      "src": [
+       "s1",
+       "s2"
+      ]
+     },
+     {
+      "t": "안산공장 2026년 평균 가동률 90.85%, 생산능력 35,431개(2025) → 44,133개(2026)",
+      "src": [
+       "s2"
+      ]
+     },
+     {
+      "t": "최근 1년 공급계약 공시: Bloom Energy 502.8억 원, TMEIC USA 512.0억 원, EPC Power 437.8억 원 등 상대 공개 3건 + 비공개 다수",
+      "src": [
+       "s2",
+       "s13",
+       "s25",
+       "s37"
+      ]
+     },
+     {
+      "t": "초고압(154kV) 생산능력은 없고, 2028년 출하 목표의 신공장은 계획 단계 (한 곳 보도)",
+      "src": [
+       "s42",
+       "s41"
+      ]
+     }
+    ]
+   },
+   "value_chain": [
+    {
+     "stage": "원료",
+     "who": "(주)포스코 등(전기강판·절연유·알루미늄·구리)",
+     "note": "2026년 9개월 원재료 매입 2,485.9억 원. 개별 공급사 이름은 대부분 가림",
+     "src": [
+      "s2"
+     ]
+    },
+    {
+     "stage": "부품",
+     "who": "외주가공(슬리팅 코아 등, 'G사 등')",
+     "note": "2026년 9개월 245.8억 원. 업체 이름 확인 안 됨",
+     "src": [
+      "s2"
+     ]
+    },
+    {
+     "stage": "이 회사",
+     "who": "산일전기 안산공장",
+     "note": "변압기·리액터 등 매출 비중 97.8%(2026년 3분기 누적 4,504억 원)",
+     "src": [
+      "s2"
+     ]
+    },
+    {
+     "stage": "고객",
+     "who": "Bloom Energy, TMEIC USA, EPC Power Corporation, 비공개 고객 다수",
+     "note": "2026년 9개월 매출의 82.70%가 이름을 가린 4곳(A 31.98%·B 17.96%·C 16.51%·D 16.25%). A~D가 누구인지는 확인 안 됨",
+     "src": [
+      "s2",
+      "s13",
+      "s25",
+      "s37"
+     ]
+    },
+    {
+     "stage": "최종 시장",
+     "who": "미국 데이터센터·BESS·신재생, 유럽 BESS·신재생",
+     "note": "2026년 3분기 누적 미국 매출 약 3,315억 원(약 72%)",
+     "src": [
+      "s2",
+      "s3",
+      "s9",
+      "s10"
+     ]
+    }
+   ],
+   "capex_timeline": [
+    {
+     "when": "2026년",
+     "what": "안산공장 생산능력 확대(35,431개 → 44,133개)",
+     "amount": "설비 투자 금액 미확인, 생산능력 +24.6%",
+     "status": "진행",
+     "src": [
+      "s2"
+     ]
+    },
+    {
+     "when": "2026-08-26 결정, 잔금 2027-02-19",
+     "what": "신양금속공업 안산 토지·건물 양수(초고압 변압기 생산시설·기존 품목 확장)",
+     "amount": "692.5억 원(자산총액 대비 10.15%), 잔금 415.5억 원",
+     "status": "진행",
+     "src": [
+      "s12",
+      "s45"
+     ]
+    },
+    {
+     "when": "2028년 출하 목표",
+     "what": "초고압(154kV) 변압기 신공장",
+     "amount": "투자액 미확인, 예상 캐파 1,500억 원(증권사 전망, 한 곳 보도)",
+     "status": "계획",
+     "src": [
+      "s41",
+      "s42"
+     ]
+    }
+   ],
+   "revenue_eta": [
+    {
+     "what": "3분기에 출고했지만 매출로 못 잡은 미국향 물량",
+     "when": "2026년 4분기(증권사 예상)",
+     "size": "약 780억 원 (한 곳 보도)",
+     "confidence": "보통",
+     "basis": "추정",
+     "src": [
+      "s40"
+     ]
+    },
+    {
+     "what": "수주잔고 매출 전환",
+     "when": "2026~2027년",
+     "size": "2025년 말 4,488억 원(공시), 2026년 3분기 말 6,897억 원 (한 곳 보도)",
+     "confidence": "보통",
+     "basis": "공시확정+보도",
+     "src": [
+      "s1",
+      "s40"
+     ]
+    },
+    {
+     "what": "2026년 10~12월 공급계약 4건(미국 BESS 350.7억·미국 데이터센터 325.6억·미국 BESS 253.8억·유럽 395.1억 원)",
+     "when": "계약 기간 2026-10~2032-12 (연도별 인식 금액 미확인)",
+     "size": "합계 약 1,325억 원",
+     "confidence": "낮음",
+     "basis": "공시확정",
+     "src": [
+      "s3",
+      "s5",
+      "s9",
+      "s10"
+     ]
+    },
+    {
+     "what": "초고압 변압기",
+     "when": "2028년 이후 (한 곳 보도)",
+     "size": "미확인",
+     "confidence": "낮음",
+     "basis": "추정",
+     "src": [
+      "s41",
+      "s42"
+     ]
+    }
+   ],
+   "kill_switches": [
+    {
+     "if": "4분기 잠정실적(2027년 2월 초 예상)에서 매출이 3분기 1,460억 원보다 늘지 않으면",
+     "why": "'선적 지연 780억 원이 4분기에 잡힌다'는 설명이 틀린 것이 되고, 3분기 꺾임이 일시적이 아닐 수 있어요",
+     "check": "영업(잠정)실적(공정공시), 사업보고서 2026",
+     "severity": "HIGH",
+     "src": [
+      "s7",
+      "s40"
+     ]
+    },
+    {
+     "if": "영업이익률이 2분기 연속 30% 아래로 내려가면",
+     "why": "원화 강세·원재료(구리·알루미늄) 가격·미국 관세가 마진을 깎는다는 뜻이에요(3분기 30.5%)",
+     "check": "분기 잠정실적·분기보고서 원재료 가격 표",
+     "severity": "MEDIUM",
+     "src": [
+      "s2",
+      "s7"
+     ]
+    },
+    {
+     "if": "신규 공급계약 공시가 6개월 넘게 끊기거나 분기보고서 수주잔고가 줄면",
+     "why": "수주가 실적을 이끈다는 가설의 바탕이 무너져요",
+     "check": "단일판매ㆍ공급계약체결 공시, 분기보고서 '수주상황' 표",
+     "severity": "HIGH",
+     "src": [
+      "s2",
+      "s3"
+     ]
+    },
+    {
+     "if": "상위 4개 고객(매출 82.70%) 중 한 곳의 발주가 끊기면",
+     "why": "고객 집중도가 높아 한 곳만 빠져도 매출이 16~32% 흔들릴 수 있어요",
+     "check": "분기보고서 주요 매출처 비중",
+     "severity": "MEDIUM",
+     "src": [
+      "s2"
+     ]
+    },
+    {
+     "if": "초고압 신공장 착공이 미뤄지거나 계획이 철회되면",
+     "why": "배전 변압기만으로는 대형사 대비 성장 여지가 작다는 지적이 남아요",
+     "check": "신규시설투자 공시, 2027-02-19 토지 잔금 지급 여부",
+     "severity": "LOW",
+     "src": [
+      "s12",
+      "s42"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "id": "s1",
+     "title": "[기재정정]사업보고서 (2025.12)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260403003697",
+     "date": "2026-04-03",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "사업·분기보고서 표(제품별 매출·재무·계약)를 수집기가 읽은 값"
+    },
+    {
+     "id": "s2",
+     "title": "분기보고서 (2026.09)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001322",
+     "date": "2026-11-16",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "사업·분기보고서 표(제품별 매출·재무·계약)를 수집기가 읽은 값"
+    },
+    {
+     "id": "s3",
+     "title": "단일판매ㆍ공급계약체결",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261218800369",
+     "date": "2026-12-18",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 본문 요지(계약 상대·금액·기간)를 수집기가 읽은 값. 원문 미열람"
+    },
+    {
+     "id": "s4",
+     "title": "현금ㆍ현물배당을위한주주명부폐쇄(기준일)결정",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216800515",
+     "date": "2026-12-16",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s5",
+     "title": "단일판매ㆍ공급계약체결",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203800226",
+     "date": "2026-12-03",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 본문 요지(계약 상대·금액·기간)를 수집기가 읽은 값. 원문 미열람"
+    },
+    {
+     "id": "s6",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261106000060",
+     "date": "2026-11-06",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s7",
+     "title": "연결재무제표기준영업(잠정)실적(공정공시)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261104800393",
+     "date": "2026-11-04",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s8",
+     "title": "영업(잠정)실적(공정공시)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261104800392",
+     "date": "2026-11-04",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s9",
+     "title": "단일판매ㆍ공급계약체결",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261029800777",
+     "date": "2026-10-29",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 본문 요지(계약 상대·금액·기간)를 수집기가 읽은 값. 원문 미열람"
+    },
+    {
+     "id": "s10",
+     "title": "단일판매ㆍ공급계약체결",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261006800320",
+     "date": "2026-10-06",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 본문 요지(계약 상대·금액·기간)를 수집기가 읽은 값. 원문 미열람"
+    },
+    {
+     "id": "s11",
+     "title": "주식등의대량보유상황보고서(약식)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261002000427",
+     "date": "2026-10-02",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s12",
+     "title": "주요사항보고서(유형자산양수결정)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260826000660",
+     "date": "2026-08-26",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 본문 요지(계약 상대·금액·기간)를 수집기가 읽은 값. 원문 미열람"
+    },
+    {
+     "id": "s13",
+     "title": "단일판매ㆍ공급계약체결",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260820800341",
+     "date": "2026-08-20",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 본문 요지(계약 상대·금액·기간)를 수집기가 읽은 값. 원문 미열람"
+    },
+    {
+     "id": "s14",
+     "title": "주식등의대량보유상황보고서(일반)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260813000040",
+     "date": "2026-08-13",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s15",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260813000024",
+     "date": "2026-08-13",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s16",
+     "title": "연결재무제표기준영업(잠정)실적(공정공시)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260807800200",
+     "date": "2026-08-07",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s17",
+     "title": "영업(잠정)실적(공정공시)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260807800198",
+     "date": "2026-08-07",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s18",
+     "title": "주식등의대량보유상황보고서(일반)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260729000427",
+     "date": "2026-07-29",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s19",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260729000399",
+     "date": "2026-07-29",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s20",
+     "title": "주식등의대량보유상황보고서(약식)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260701000271",
+     "date": "2026-07-01",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s21",
+     "title": "단일판매ㆍ공급계약체결",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260622800670",
+     "date": "2026-06-22",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 본문 요지(계약 상대·금액·기간)를 수집기가 읽은 값. 원문 미열람"
+    },
+    {
+     "id": "s22",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260512000735",
+     "date": "2026-05-12",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s23",
+     "title": "연결재무제표기준영업(잠정)실적(공정공시)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260430800965",
+     "date": "2026-04-30",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s24",
+     "title": "영업(잠정)실적(공정공시)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260430800951",
+     "date": "2026-04-30",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s25",
+     "title": "단일판매ㆍ공급계약체결",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260430800407",
+     "date": "2026-04-30",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 본문 요지(계약 상대·금액·기간)를 수집기가 읽은 값. 원문 미열람"
+    },
+    {
+     "id": "s26",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260417000523",
+     "date": "2026-04-17",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s27",
+     "title": "[기재정정] 주식등의대량보유상황보고서(일반)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260403003569",
+     "date": "2026-04-03",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s28",
+     "title": "주식등의대량보유상황보고서(일반)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260327001317",
+     "date": "2026-03-27",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s29",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260327000016",
+     "date": "2026-03-27",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s30",
+     "title": "최대주주등소유주식변동신고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260813800079",
+     "date": "2026-08-13",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "지분 공시 목록으로 확인"
+    },
+    {
+     "id": "s31",
+     "title": "최대주주등소유주식변동신고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260729800772",
+     "date": "2026-07-29",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "지분 공시 목록으로 확인"
+    },
+    {
+     "id": "s32",
+     "title": "최대주주등소유주식변동신고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260327801727",
+     "date": "2026-03-27",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "지분 공시 목록으로 확인"
+    },
+    {
+     "id": "s33",
+     "title": "최대주주등소유주식변동신고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250704800798",
+     "date": "2025-07-04",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "지분 공시 목록으로 확인"
+    },
+    {
+     "id": "s34",
+     "title": "최대주주등소유주식변동신고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250417800706",
+     "date": "2025-04-17",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "지분 공시 목록으로 확인"
+    },
+    {
+     "id": "s35",
+     "title": "임원ㆍ주요주주특정증권등거래계획보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260210000890",
+     "date": "2026-02-10",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "지분 공시 목록으로 확인"
+    },
+    {
+     "id": "s36",
+     "title": "산업통상부 2026-11 수출입 동향",
+     "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/172476/view",
+     "date": "2026-11-01",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "관세청 통관 잠정치 보도자료"
+    },
+    {
+     "id": "s37",
+     "title": "단일판매ㆍ공급계약체결 (EPC Power, 미국 데이터센터용 Pad Mount 변압기)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20251224800181",
+     "date": "2025-12-24",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "437.8억 원(USD 29,542,752), 2025-12-17~2027-07-14. 수집기 값, 원문 미열람"
+    },
+    {
+     "id": "s38",
+     "title": "단일판매ㆍ공급계약체결 (유럽 신재생용 변압기)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260210801295",
+     "date": "2026-02-10",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "249.4억 원, 2026-02-04~2031-12-06. 수집기 값, 원문 미열람"
+    },
+    {
+     "id": "s39",
+     "title": "타법인주식및출자증권취득결정 (디티에스제1호 사모투자합자회사)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260113800443",
+     "date": "2026-01-13",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "취득금액 29,500,000,000원(약 295억 원), 운용사 에스제이엘파트너스. 수집기 값, 원문 미열람"
+    },
+    {
+     "id": "s40",
+     "title": "금융소비자뉴스: 산일전기, 'Bloom Energy향' 반복 발주...'리액터' 수주 확대",
+     "url": "https://newsfc.co.kr/news/articleView.html?idxno=82255",
+     "date": "2026-11-06",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "3분기 미인식 출고 약 780억 원(미래에셋), 3분기 신규수주 2,789억 원·수주잔고 6,897억 원(유안타) 인용"
+    },
+    {
+     "id": "s41",
+     "title": "파이낸스스코프: 산일전기 '1조 원 캐파' 로드맵… 초고압 글로벌 고객 퀄테스트",
+     "url": "https://www.finance-scope.com/article/view/scp202604020023",
+     "date": "2026-04-14",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "현 캐파 전력망 변압기 연 3,000억 원+몰드·건식·유입식 연 5,000억 원, 2028년 초고압 캐파 1,500억 원(SK증권 전망), 154kV 퀄테스트 마무리(회사 관계자, 고객 비공개)"
+    },
+    {
+     "id": "s42",
+     "title": "IB토마토: 산일전기, 수익성은 탄탄…초고압 변압기 확보 과제",
+     "url": "https://newstomato.com/ReadNews.aspx?no=1307723",
+     "date": "2026-07-23",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "현금성자산 1,286억 원·단기차입금 13억 원·부채비율 23.1%(2026년 1분기), 초고압 캐파 없음, 2028년 출하 계획, 경쟁사 초고압 캐파 비교"
+    },
+    {
+     "id": "s43",
+     "title": "비즈니스워치: [거버넌스워치] 산일전기 상장 前 가족 이사회 체제",
+     "url": "https://news.bizwatch.co.kr/article/governance/2026/02/23/0005",
+     "date": "2026-02-24",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "2025-09 말 차입금 0·현금성자산 1,190억 원, 2024-07 공모자금 2,280억 원, 오너 일가 지분 합 55.17%"
+    },
+    {
+     "id": "s44",
+     "title": "이투데이: 산일전기, M&A 큰손 되나…'임석정 펀드' 출자 이어 사모펀드 설립",
+     "url": "https://www.etoday.co.kr/news/view/2552882",
+     "date": "2026-02-04",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "PEF 출자 295억 원(펀드 총 444억 원 중 약 66%), 목적 '투자수익 확보'. DART s39·비즈니스워치 s43과 금액 일치"
+    },
+    {
+     "id": "s45",
+     "title": "보이토스 확인 보고(공시 본문 읽기): 유형자산양수 잔금 일정",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260826000660",
+     "date": "2026-08-26",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "양수금액 692.5억 원, 잔금(60%) 415.5억 원 2027-02-19, 자기자금. 보이토스 일일 점검이 읽은 값, 원문 미열람"
+    }
+   ],
+   "model_disagreements": [
+    {
+     "topic": "3분기 실적 꺾임이 일시적인가",
+     "claude": "공시로 확인된 건 3분기 매출 1,460억·영업이익 445억 원으로 2분기보다 줄었다는 것뿐이에요. '선적 지연 780억 원'은 증권사 설명이라 4분기 실적으로 확인해야 해요.",
+     "gemini": "",
+     "other": "미래에셋·유안타는 태풍·항로 우회에 따른 선적 지연과 원화 강세로 보고 4분기 회복을 예상(한 곳 보도)",
+     "resolved": false,
+     "pending": "2027년 2월 4분기 잠정실적과 사업보고서의 수주잔고·매출 인식 확인",
+     "src": [
+      "s2",
+      "s7",
+      "s40"
+     ]
+    },
+    {
+     "topic": "초고압 변압기 진출 시점과 규모",
+     "claude": "토지·건물 양수(692.5억 원)는 공시로 확인됐지만, 신공장 투자액·캐파·가동 시점은 공시가 없어요.",
+     "gemini": "",
+     "other": "증권사는 2028년 초고압 캐파 1,500억 원, 총 캐파 최대 1조 1,000억 원을 전망. 회사는 '검토 중'이라고 신중(한 곳 보도)",
+     "resolved": false,
+     "pending": "신규시설투자 공시(금액·기간)와 154kV 퀄테스트 고객 확인",
+     "src": [
+      "s12",
+      "s41",
+      "s42"
+     ]
+    }
+   ],
+   "aux": {
+    "competition": [
+     {
+      "who": "HD현대일렉트릭·효성중공업·LS ELECTRIC",
+      "position": "초고압 변압기 캐파를 가진 대형사(2025년 기준 1조 5,900억·1조 5,000억·4,250억 원). 산일전기는 배전·특수 변압기 중심이라 직접 경쟁 품목은 일부만 겹침 (한 곳 보도)",
+      "src": [
+       "s42"
+      ]
+     }
+    ],
+    "financial_buffer": [
+     {
+      "item": "현금성 자산",
+      "value": "1,286억 원(기타유동금융자산 포함)",
+      "asof": "2026-03-31",
+      "note": "한 곳 보도. 2025-09 말은 1,190억 원(차입금 0)",
+      "src": [
+       "s42",
+       "s43"
+      ]
+     },
+     {
+      "item": "차입금",
+      "value": "단기차입금 13억 원, 부채비율 23.1%",
+      "asof": "2026-03-31",
+      "note": "한 곳 보도. 2026년 9월 말 값은 미확인",
+      "src": [
+       "s42"
+      ]
+     },
+     {
+      "item": "큰 현금 지출",
+      "value": "토지·건물 잔금 415.5억 원(2027-02-19), PEF 출자 295억 원(2026-01)",
+      "asof": "2026-12-19",
+      "note": "자기자금. CB·유상증자 이력은 확인 안 됨",
+      "src": [
+       "s39",
+       "s44",
+       "s45"
+      ]
+     }
+    ],
+    "catalysts": [
+     {
+      "when": "2026-12-31",
+      "what": "결산배당 기준일",
+      "kind": "촉매",
+      "note": "배당액은 추후 결정",
+      "src": [
+       "s4"
+      ]
+     },
+     {
+      "when": "2027년 2월 초(예상)",
+      "what": "4분기 잠정실적",
+      "kind": "둘 다",
+      "note": "780억 원 미인식 물량이 잡히는지 확인",
+      "src": [
+       "s7",
+       "s40"
+      ]
+     },
+     {
+      "when": "2027-02-19",
+      "what": "토지·건물 잔금 415.5억 원 지급",
+      "kind": "위험",
+      "note": "현금 흐름 부담, 초고압 공장 진행 신호이기도 해요",
+      "src": [
+       "s45"
+      ]
+     }
+    ]
+   },
+   "deep_dive": {
+    "1_customer_utility": {
+     "problem_solved": "데이터센터·BESS·신재생 설비를 전력망에 연결할 때 전압을 맞추는 배전·특수 변압기와 리액터를 공급해요. 미국 변압기 공급이 부족한 상황에서 납기를 맞춰 주는 것이 고객 가치예요.",
+     "quantified_benefit": "미확인",
+     "real_world_efficacy": "같은 고객의 반복 발주(Bloom Energy 등)와 가동률 90.85%로 수요는 확인. 고객 쪽 효익 수치는 미확인",
+     "src": [
+      "s2",
+      "s25",
+      "s40"
+     ]
+    },
+    "2_market_sizing": {
+     "tam": {
+      "kr": "미확인",
+      "global": "미확인",
+      "status": "ESTIMATE"
+     },
+     "sam_and_penetration": "업종 흐름: 전기기기 수출 2026-11 19.6억 달러(1년 전보다 +53.0%). 이 회사 점유율은 미확인",
+     "src": [
+      "s36"
+     ]
+    },
+    "3_monetization_unit_econ": {
+     "model": "판매(수주 생산)",
+     "upfront_milestone_royalty": "해당 없음. 계약 금액은 공급계약 공시 기준, 선수금 비율은 미확인",
+     "partners": [
+      {
+       "name": "Bloom Energy",
+       "item": "미국 데이터센터용 변압기 502.8억 원",
+       "stage": "상용화",
+       "expiry": "2027-03-29",
+       "src": [
+        "s25"
+       ]
+      },
+      {
+       "name": "TMEIC USA",
+       "item": "리액터 512.0억 원",
+       "stage": "상용화",
+       "expiry": "2027-08-26",
+       "src": [
+        "s13"
+       ]
+      },
+      {
+       "name": "EPC Power Corporation",
+       "item": "데이터센터용 Pad Mount 변압기 437.8억 원",
+       "stage": "상용화",
+       "expiry": "2027-07-14",
+       "src": [
+        "s37"
+       ]
+      }
+     ],
+     "src": [
+      "s2"
+     ]
+    },
+    "4_competitive_landscape": [
+     {
+      "competitor": "HD현대일렉트릭",
+      "region": "국내",
+      "stage": "상용화",
+      "edge_vs_gap": "초고압 캐파 1조 5,900억 원 보유. 산일전기는 초고압 없음 (한 곳 보도)",
+      "src": [
+       "s42"
+      ]
+     },
+     {
+      "competitor": "효성중공업",
+      "region": "국내",
+      "stage": "상용화",
+      "edge_vs_gap": "초고압 캐파 1조 5,000억 원 (한 곳 보도)",
+      "src": [
+       "s42"
+      ]
+     },
+     {
+      "competitor": "LS ELECTRIC",
+      "region": "국내",
+      "stage": "상용화",
+      "edge_vs_gap": "초고압 캐파 4,250억 원 (한 곳 보도)",
+      "src": [
+       "s42"
+      ]
+     }
+    ],
+    "5_ip_and_disputes": {
+     "exclusivity": "특허보다 미국 고객 승인·납기·원가가 장벽. 고객 인증 목록은 미확인",
+     "patent_expiry": "해당 없음",
+     "active_disputes": "확인된 소송 공시 없음",
+     "src": [
+      "s2"
+     ]
+    },
+    "6_production_margin_bridge": {
+     "current_mode": "자체생산(안산공장), 일부 외주가공",
+     "plant_plan": "토지·건물 양수 692.5억 원(잔금 2027-02-19), 초고압 2028년 출하 목표 (한 곳 보도)",
+     "margin_impact": "영업이익률 2025년 35.6% → 2026년 3분기 30.5%. 증설 뒤 마진 변화는 미확인",
+     "src": [
+      "s1",
+      "s2",
+      "s12",
+      "s42"
+     ]
+    },
+    "7_deal_quality": {
+     "headline_vs_cash": "최근 1년 공급계약 7건 2,707.3억 원(2025년 매출의 약 53.9%) + 그 뒤 공시 2건(10-06 미국 BESS 350.7억·12-18 유럽 395.1억 원) 745.8억 원. 계약 기간이 최장 2032년까지라 연도별 매출 인식 금액은 미확인",
+     "option_and_termination": "공시상 상대 비공개(경영상 비밀유지) 건이 많고 해지·위약 조건은 미확인",
+     "src": [
+      "s2",
+      "s3",
+      "s10"
+     ]
+    },
+    "8_patent_cliff_and_loe": {
+     "loe_timeline": "해당 없음",
+     "royalty_stepdown": "해당 없음",
+     "src": []
+    },
+    "9_litigation_map": [
+     {
+      "jurisdiction": "KR",
+      "issue": "확인된 소송 없음",
+      "status": "공시 목록 기준",
+      "cmo_exposed": false,
+      "src": [
+       "s2"
+      ]
+     }
+    ],
+    "10_reimbursement_and_workflow": {
+     "payer_and_pricing": "해당 없음(보험급여 아님). 미국 관세(알루미늄 50% 등)가 원가·가격 협상 변수",
+     "adoption_friction": "고객 인증(퀄테스트) 기간. 154kV는 한 고객 퀄테스트 마무리 (한 곳 보도)",
+     "src": [
+      "s2",
+      "s41"
+     ]
+    },
+    "11_supply_chain_redundancy": {
+     "spof": "생산이 안산공장 한 곳. 전기강판은 포스코 등 소수 공급사",
+     "backup_option": "새 토지·건물 확보로 부지는 늘었지만 대체 생산지는 없음",
+     "src": [
+      "s2",
+      "s12"
+     ]
+    },
+    "12_capital_allocation_dilution": {
+     "cash_runway": "현금성 자산 1,286억 원(2026-03, 한 곳 보도) 대비 2027-02 잔금 415.5억 원·PEF 295억 원. 연구개발비는 2026년 3분기 누적 47.35억 원(매출 대비 1.02%)",
+     "dilution_overhang": "CB·유상증자 이력 확인 안 됨. 2026-03 강은숙 시간외매매 3,054,520주 매도, 2026-08 공동대표 25,000주 매도(스톡옵션 행사 뒤)",
+     "src": [
+      "s2",
+      "s29",
+      "s15",
+      "s39",
+      "s42",
+      "s45"
+     ]
+    },
+    "13_implied_expectations": {
+     "market_cap_note": "시가총액 약 4조 3,268억 원(수집값), 2026-12-18 종가 141,200원",
+     "required_assumptions": "2026년 1~3분기 영업이익 1,620억 원을 단순 연환산하면 약 2,160억 원으로 시총은 그 약 20배예요. 이 값을 정당화하려면 수주잔고(6,897억 원, 한 곳 보도)가 2027년에 매출로 바뀌고 30%대 이익률이 유지되며, 초고압 진출로 성장이 이어진다는 가정이 필요해요",
+     "src": [
+      "s2",
+      "s40"
+     ],
+     "status": "ESTIMATE",
+     "audit": [
+      "확정 출처 없는 추정치(required_assumptions)"
+     ]
+    },
+    "14_disclosure_and_alignment": {
+     "undisclosed_contract_ratio": "최근 공급계약 9건 중 6건이 상대 비공개(경영상 비밀유지), 주요 매출처 4곳 이름도 가림",
+     "restatement_and_insider": "2025년 사업보고서 기재정정(2026-04-03). 5% 이상 주주: 박동석 45.37%, 국민연금공단 7.27%(2026-09-30). 최근 1년 임원·주주 매도 2명(합 3,079,520주), 매수 0",
+     "src": [
+      "s1",
+      "s2",
+      "s3",
+      "s5",
+      "s11"
+     ]
+    },
+    "15_macro_sensitivity": {
+     "fx_rate_policy": "매출 97%가 수출, 미국 72%라 원·달러 환율에 민감(3분기 원화 강세로 스프레드 축소, 한 곳 보도). 미국 알루미늄 관세 50%·구리 가격이 원가 변수",
+     "src": [
+      "s1",
+      "s2",
+      "s40"
+     ]
+    },
+    "16_scenario_matrix": {
+     "bull": {
+      "trigger": "4분기에 780억 원 미인식 물량이 잡히고 신규 수주가 분기 2,000억 원 이상 이어지며 초고압 공장 투자 공시",
+      "financial_effect": "추정: 증권사 2027년 전망 매출 9,355억·영업이익 3,520억 원(유안타, 한 곳 보도) 수준"
+     },
+     "base": {
+      "trigger": "수주잔고가 순차적으로 매출로 바뀌고 이익률 30%대 유지",
+      "financial_effect": "추정: 2026년 1~3분기 연환산 매출 약 6,140억·영업이익 약 2,160억 원 근처"
+     },
+     "bear": {
+      "trigger": "4분기도 매출이 1,460억 원 안팎에 머물고 관세·환율로 이익률이 20%대로 내려감",
+      "financial_effect": "추정: 영업이익이 2025년(1,786억 원) 수준 아래로"
+     },
+     "status": "ESTIMATE"
+    },
+    "17_ai_blind_spots": [
+     {
+      "category": "단일품목 집중도",
+      "finding": "매출 97.8%가 변압기·리액터, 상위 4개 고객 82.70%",
+      "check_next": "분기보고서 주요 매출처 비중 변화",
+      "src": [
+       "s2"
+      ]
+     },
+     {
+      "category": "데이터 부재",
+      "finding": "고객 A~D 실명, 비공개 계약 상대, 2026년 9월 말 현금·차입금을 원문으로 확인하지 못했어요",
+      "check_next": "분기보고서(2026.09) 재무상태표·주석 원문",
+      "src": [
+       "s2"
+      ]
+     },
+     {
+      "category": "데이터 부재",
+      "finding": "경쟁사·개발 단계: 근거가 단일 출처(한 곳 보도·확인 전)뿐이에요",
+      "check_next": "공시·IR 원문 또는 다른 매체로 교차 확인",
+      "src": [
+       "s42"
+      ],
+      "by": "pass2"
+     },
+     {
+      "category": "분쟁",
+      "finding": "진행 중인 분쟁 1건(KR) — 결과에 따라 매출 가정이 바뀌어요",
+      "check_next": "다음 판결·항소 일정과 회사·파트너 공시",
+      "src": [
+       "s2"
+      ],
+      "by": "pass2"
+     }
+    ],
+    "18_open_questions": [
+     "2026년 9월 말 현금성 자산·차입금(분기보고서 원문)",
+     "주요 매출처 A~D 실명(특히 A사 31.98%)",
+     "초고압 신공장 투자액·착공·가동 일정(신규시설투자 공시 여부)",
+     "3분기 말 수주잔고 6,897억 원의 공시 확인(분기보고서 수주상황 표)",
+     "디티에스제1호 PEF(295억 원)의 투자 대상",
+     "[자동] 고객 효용: quantified_benefit 칸이 비었거나 미확인이에요",
+     "[자동] 고객 효용: real_world_efficacy 칸에 미확인 부분이 있어요",
+     "[자동] 시장 규모·채택률: tam.kr, tam.global 칸이 비었거나 미확인이에요",
+     "[자동] 시장 규모·채택률: sam_and_penetration 칸에 미확인 부분이 있어요",
+     "[자동] 기술 해자·분쟁: exclusivity 칸에 미확인 부분이 있어요",
+     "[자동] 자체 생산·마진 브릿지: margin_impact 칸에 미확인 부분이 있어요",
+     "[자동] 계약의 질·옵션 함정: headline_vs_cash, option_and_termination 칸에 미확인 부분이 있어요",
+     "[자동] 현금 소진·희석 물량: dilution_overhang 칸에 미확인 부분이 있어요",
+     "[자동] 현금 부담·희석: 잔여 전환 가능 물량·신주 상장일·자금 사용처를 원문(증권신고서·주요사항보고서)으로 확인",
+     "[자동] 아직 안 정한 이견: 3분기 실적 꺾임이 일시적인가 — 2027년 2월 4분기 잠정실적과 사업보고서의 수주잔고·매출 인식 확인",
+     "[자동] 아직 안 정한 이견: 초고압 변압기 진출 시점과 규모 — 신규시설투자 공시(금액·기간)와 154kV 퀄테스트 고객 확인"
+    ]
+   }
+  },
+  "140410": {
+   "schema_version": "2.0",
+   "ticker": "140410",
+   "name": "메지온",
+   "sector": "바이오",
+   "t": "2026-12-20T22:10:00+09:00",
+   "updated_at": "2026-12-20T22:10:00+09:00",
+   "data_cutoff": "2026-12-19",
+   "by": "Claude 예약 작업",
+   "core_moat": {
+    "text": "발기부전 치료제였던 유데나필(PDE5 억제제)을 단심실 수술(폰탄) 환자의 운동능력 개선 약으로 개발하는 회사예요. 허가된 치료제가 없는 희귀 질환이라 성공하면 첫 치료제가 될 수 있다는 점이 핵심이지만, 첫 3상(FUEL-1)은 통계 기준(p<0.05)을 넘지 못했고 확증 3상(FUEL-2, 436명) 결과에 회사 가치가 거의 다 걸려 있어요. 지금 매출은 사료 관련 상품 판매(BNF사업부)뿐이에요.",
+    "src": [
+     "s1",
+     "s2",
+     "s35",
+     "s36"
+    ],
+    "points": [
+     {
+      "t": "FUEL-1(약 400명): 최대산소섭취량 유데나필 +2.8% vs 위약 -0.2%, p=0.071로 기준 미달 (보도)",
+      "src": [
+       "s35"
+      ]
+     },
+     {
+      "t": "FUEL-2: 목표 436명, 26주 투약, 2026-06 독립 맹검 검토에서 표본 늘릴 필요 없음",
+      "src": [
+       "s35",
+       "s36"
+      ]
+     },
+     {
+      "t": "2021-03 FDA 신약승인신청 → 2022년 철회 → 추가 임상(FUEL-2) 진행",
+      "src": [
+       "s1"
+      ]
+     },
+     {
+      "t": "매출은 BNF사업부 상품뿐: 2025년 79.1억 원, 2026년 3분기 누적 66.4억 원",
+      "src": [
+       "s1",
+       "s2"
+      ]
+     }
+    ]
+   },
+   "value_chain": [
+    {
+     "stage": "원료",
+     "who": "동아ST(유데나필 제품 제조, 과거 러시아 수출품)",
+     "note": "폰탄 임상약 생산처는 확인 안 됨",
+     "src": [
+      "s1"
+     ]
+    },
+    {
+     "stage": "이 회사",
+     "who": "메지온(직원 18명, 생산 설비 없음)",
+     "note": "신약 개발·라이선스, BNF사업부 상품 판매",
+     "src": [
+      "s1",
+      "s2"
+     ]
+    },
+    {
+     "stage": "고객",
+     "who": "BNF사업부 국내 판매처(이름 미기재)",
+     "note": "2025년 매출 전부 국내 79.1억 원. 폰탄 치료제 판매 파트너는 확인 안 됨",
+     "src": [
+      "s1"
+     ]
+    },
+    {
+     "stage": "최종 시장",
+     "who": "미국·한국·영국 등 폰탄 수술 환자",
+     "note": "환자 수·시장 규모 미확인",
+     "src": [
+      "s35"
+     ]
+    }
+   ],
+   "capex_timeline": [
+    {
+     "when": "2026-06 (50% 환자 26주 완료 시점)",
+     "what": "FUEL-2 독립 맹검 표본 검토",
+     "amount": "표본 436명 유지",
+     "status": "완료",
+     "src": [
+      "s36"
+     ]
+    },
+    {
+     "when": "2026년 말 목표",
+     "what": "FUEL-2 환자 모집 완료",
+     "amount": "436명",
+     "status": "진행",
+     "src": [
+      "s35",
+      "s36"
+     ]
+    },
+    {
+     "when": "미확인",
+     "what": "FUEL-2 결과 발표·FDA 재신청",
+     "amount": "미확인",
+     "status": "계획",
+     "src": [
+      "s36"
+     ]
+    }
+   ],
+   "revenue_eta": [
+    {
+     "what": "유데나필 호주 특허권 양도 대금",
+     "when": "2026-12-31까지 200만 달러, 2027-02-28까지 200만 달러",
+     "size": "400만 달러(약 53.6억 원)",
+     "confidence": "보통",
+     "basis": "공시확정",
+     "src": [
+      "s6"
+     ]
+    },
+    {
+     "what": "폰탄 치료제(유데나필) 판매",
+     "when": "미확인(FUEL-2 결과·허가 뒤)",
+     "size": "미확인",
+     "confidence": "낮음",
+     "basis": "추정",
+     "src": [
+      "s1",
+      "s36"
+     ]
+    },
+    {
+     "what": "BNF사업부 상품 판매",
+     "when": "이미 매출",
+     "size": "2026년 3분기 누적 66.4억 원",
+     "confidence": "높음",
+     "basis": "공시확정",
+     "src": [
+      "s2"
+     ]
+    }
+   ],
+   "kill_switches": [
+    {
+     "if": "FUEL-2 1차 평가변수(최대산소섭취량 변화)가 통계적으로 유의하지 않으면",
+     "why": "FUEL-1에 이어 두 번째 실패라 허가 경로가 사실상 막혀요",
+     "check": "회사 결과 발표·DART 투자판단관련주요경영사항",
+     "severity": "HIGH",
+     "src": [
+      "s35",
+      "s36"
+     ]
+    },
+    {
+     "if": "환자 모집 완료가 2027년으로 미뤄지면",
+     "why": "결과 발표가 늦어지고 그동안 CB 같은 외부 자금이 더 필요해요",
+     "check": "회사 보도자료, 임상 등록 정보",
+     "severity": "MEDIUM",
+     "src": [
+      "s35"
+     ]
+    },
+    {
+     "if": "2026년 결산에서 법차손 비율이 다시 50%를 넘으면",
+     "why": "코스닥 관리종목 요건(최근 3년 중 2번)에 걸려요(2025년 조정 비율 75.4%, 한 곳 보도)",
+     "check": "2026년 감사보고서(2027년 3월), 거래소 조치 공시",
+     "severity": "HIGH",
+     "src": [
+      "s37"
+     ]
+    },
+    {
+     "if": "CB 전환 청구·추가 상장이 잇따르거나 새 CB·유상증자가 나오면",
+     "why": "전환가(39,284원·67,411원)가 주가보다 낮거나 비슷해 희석·매물 부담이 커요",
+     "check": "전환청구권 행사·추가상장 공시, 전환사채권발행결정 공시",
+     "severity": "MEDIUM",
+     "src": [
+      "s3",
+      "s4",
+      "s5",
+      "s22"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "id": "s1",
+     "title": "사업보고서 (2025.12)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260320001282",
+     "date": "2026-03-20",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "사업·분기보고서 표(제품별 매출·재무·계약)를 수집기가 읽은 값"
+    },
+    {
+     "id": "s2",
+     "title": "분기보고서 (2026.09)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000781",
+     "date": "2026-11-16",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "사업·분기보고서 표(제품별 매출·재무·계약)를 수집기가 읽은 값"
+    },
+    {
+     "id": "s3",
+     "title": "주요사항보고서(자기전환사채매도결정)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216000436",
+     "date": "2026-12-16",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 본문 요지(금액·전환가·일정)를 수집기·보이토스 점검이 읽은 값. 원문 미열람"
+    },
+    {
+     "id": "s4",
+     "title": "주요사항보고서(자기전환사채매도결정)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216000426",
+     "date": "2026-12-16",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 본문 요지(금액·전환가·일정)를 수집기·보이토스 점검이 읽은 값. 원문 미열람"
+    },
+    {
+     "id": "s5",
+     "title": "전환가액의조정 (제6회차)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261214900125",
+     "date": "2026-12-14",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 본문 요지(금액·전환가·일정)를 수집기·보이토스 점검이 읽은 값. 원문 미열람"
+    },
+    {
+     "id": "s6",
+     "title": "투자판단관련주요경영사항 (유데나필의 호주 특허권 양도 계약 체결)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261104900242",
+     "date": "2026-11-04",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 본문 요지(금액·전환가·일정)를 수집기·보이토스 점검이 읽은 값. 원문 미열람"
+    },
+    {
+     "id": "s7",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261029000091",
+     "date": "2026-10-29",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s8",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261020000123",
+     "date": "2026-10-20",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s9",
+     "title": "주식등의대량보유상황보고서(일반)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261008000606",
+     "date": "2026-10-08",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s10",
+     "title": "주식등의대량보유상황보고서(일반)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261002000671",
+     "date": "2026-10-02",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s11",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260806000165",
+     "date": "2026-08-06",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s12",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260806000154",
+     "date": "2026-08-06",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s13",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260806000133",
+     "date": "2026-08-06",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s14",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260728000168",
+     "date": "2026-07-28",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s15",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260721000034",
+     "date": "2026-07-21",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s16",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260714000223",
+     "date": "2026-07-14",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s17",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260630000409",
+     "date": "2026-06-30",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s18",
+     "title": "주요사항보고서(자기전환사채만기전취득결정)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260522000126",
+     "date": "2026-05-22",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s19",
+     "title": "주요사항보고서(자기전환사채만기전취득결정)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260522000124",
+     "date": "2026-05-22",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s20",
+     "title": "소송등의제기ㆍ신청(일정금액이상의청구)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260521900930",
+     "date": "2026-05-21",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)만 확인. 원문 미열람 — 소송 상대·금액 미확인"
+    },
+    {
+     "id": "s21",
+     "title": "증권발행결과(자율공시) (제6회차 CB)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260512900499",
+     "date": "2026-05-12",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 본문 요지(금액·전환가·일정)를 수집기·보이토스 점검이 읽은 값. 원문 미열람"
+    },
+    {
+     "id": "s22",
+     "title": "주요사항보고서(전환사채권발행결정)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260430000109",
+     "date": "2026-04-30",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 본문 요지(금액·전환가·일정)를 수집기·보이토스 점검이 읽은 값. 원문 미열람"
+    },
+    {
+     "id": "s23",
+     "title": "소송등의판결ㆍ결정(일정금액이상의청구)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260417900402",
+     "date": "2026-04-17",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)만 확인. 원문 미열람 — 소송 상대·금액 미확인"
+    },
+    {
+     "id": "s24",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318000137",
+     "date": "2026-03-18",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s25",
+     "title": "주식등의대량보유상황보고서(일반)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260206002087",
+     "date": "2026-02-06",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s26",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260206002079",
+     "date": "2026-02-06",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s27",
+     "title": "주식등의대량보유상황보고서(일반)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260202001279",
+     "date": "2026-02-02",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s28",
+     "title": "[기재정정]주요사항보고서(전환사채권발행결정)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250613000447",
+     "date": "2025-06-13",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "지분 공시 목록으로 확인"
+    },
+    {
+     "id": "s29",
+     "title": "[기재정정]주요사항보고서(전환사채권발행결정)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250613000445",
+     "date": "2025-06-13",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "지분 공시 목록으로 확인"
+    },
+    {
+     "id": "s30",
+     "title": "주요사항보고서(전환사채권발행결정)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250610000308",
+     "date": "2025-06-10",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "지분 공시 목록으로 확인"
+    },
+    {
+     "id": "s31",
+     "title": "주요사항보고서(전환사채권발행결정)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250610000306",
+     "date": "2025-06-10",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "지분 공시 목록으로 확인"
+    },
+    {
+     "id": "s32",
+     "title": "주식매수선택권부여에관한신고",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20251010000365",
+     "date": "2025-10-10",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "지분 공시 목록으로 확인"
+    },
+    {
+     "id": "s33",
+     "title": "주식매수선택권부여에관한신고",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250917000366",
+     "date": "2025-09-17",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "지분 공시 목록으로 확인"
+    },
+    {
+     "id": "s34",
+     "title": "산업통상부 2026-11 수출입 동향",
+     "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/172476/view",
+     "date": "2026-11-01",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "관세청 통관 잠정치 보도자료"
+    },
+    {
+     "id": "s35",
+     "title": "이데일리(영문): Mezzion FUEL-2 UK 병원 추가, 연말 모집 완료 목표",
+     "url": "https://en.edaily.co.kr/news/eda202609075066/",
+     "date": "2026-09-07",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "목표 436명, 26주 투약, 1차 평가변수 최대산소섭취량(peak VO2) 변화, 영국 3개 병원 추가, 2026년 말 모집 완료 목표. 회사 보도자료 s36과 일치"
+    },
+    {
+     "id": "s36",
+     "title": "PR Newswire(회사 보도자료): Mezzion Pharma Completes FUEL-2 Phase 3 Regulatory Milestone",
+     "url": "https://www.prnewswire.com/news-releases/mezzion-pharma-completes-fuel-2-phase-3-regulatory-milestone-302792125.html",
+     "date": "2026-06-05",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "50% 환자 26주 완료 뒤 독립 맹검 검토: 표본 436명 유지, 설계·평가변수 변경 없음, '2026년 모집 완료 예정'"
+    },
+    {
+     "id": "s37",
+     "title": "IB토마토: 메지온, 관리종목 피할까…법차손 리스크에 자본확충 '초읽기'",
+     "url": "https://www.ibtomato.com/View.aspx?no=17911&type=1",
+     "date": "2026-04-06",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "2025년 조정 법차손 비율 75.4%(2024년 31.5%), 법차손 388억 원 중 파생상품평가손실 259억 원, 자본총계 172억 원, CB 발행한도 2,000억 원으로 정관 변경"
+    },
+    {
+     "id": "s38",
+     "title": "데일리팜: R&D 성과 멀었는데...K-바이오, '소송의 덫'에 신뢰 흔들",
+     "url": "https://dailypharm.com/user/news/1350",
+     "date": "2025-10-28",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "전 미국 자회사 임원 에릭 에머슨의 스톡옵션 관련 손해배상 청구 47억 원(자기자본 대비 10.2%)"
+    },
+    {
+     "id": "s39",
+     "title": "이데일리: 메지온, 46억원 규모의 CB 재매각",
+     "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNU1ZvLUN2OV9Iem15c0Q4aGJQNzFLRFA0cERiO",
+     "date": "2026-12-16",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "DART s3·s4와 같은 내용(비건뉴스 '67억9479만원에 매도'도 같은 날 보도)"
+    }
+   ],
+   "model_disagreements": [
+    {
+     "topic": "FUEL-1 사후 분석이 FUEL-2 성공 가능성을 높이나",
+     "claude": "FUEL-2는 예측 최대산소섭취량 45~80% 환자로 대상을 좁혔고 2026-06 검토에서 표본을 유지했어요. 다만 맹검 검토는 효과 크기를 알려 주지 않아요.",
+     "gemini": "",
+     "other": "2025년 사후 분석에서 80% 미만 환자 p=0.021(보도)",
+     "resolved": false,
+     "pending": "FUEL-2 결과 발표(1차 평가변수 p값·효과 크기)",
+     "src": [
+      "s35",
+      "s36"
+     ]
+    },
+    {
+     "topic": "4·5회차 CB 금액 배분",
+     "claude": "합계 230억 원(2025-06 발행)은 같지만 회차별 금액이 자료마다 달라요(4회차 210억·5회차 20억 vs 4회차 20억·5회차 210억).",
+     "gemini": "",
+     "other": "IB토마토는 4회차 20억·5회차 210억 원으로 보도",
+     "resolved": false,
+     "pending": "2025-06-13 정정 전환사채권발행결정 원문 대조",
+     "src": [
+      "s28",
+      "s29",
+      "s37"
+     ]
+    }
+   ],
+   "aux": {
+    "competition": [
+     {
+      "who": "허가된 폰탄 전용 치료제",
+      "position": "확인된 허가 약 없음. 경쟁 파이프라인 확인 안 됨",
+      "src": [
+       "s36"
+      ]
+     }
+    ],
+    "financial_buffer": [
+     {
+      "item": "자본총계",
+      "value": "172억 원",
+      "asof": "2025-12-31",
+      "note": "2024년 461억 원에서 감소, 부채총계 808억 원(CB·파생상품 평가손실)",
+      "src": [
+       "s1",
+       "s37"
+      ]
+     },
+     {
+      "item": "CB(4·5회차)",
+      "value": "230억 원, 전환가 39,284원",
+      "asof": "2026-12-16",
+      "note": "회사가 2026-05 되사 둔 권면 46억 원어치(117,095주)를 2026-12-16 67.9억 원에 재매각",
+      "src": [
+       "s3",
+       "s4",
+       "s18",
+       "s19",
+       "s28",
+       "s29"
+      ]
+     },
+     {
+      "item": "CB(6회차)",
+      "value": "365억 원, 전환가 96,301원 → 67,411원(최저 조정가)",
+      "asof": "2026-12-14",
+      "note": "전환 가능 주식 379,019주 → 541,454주, 전환 청구 2027-05-12부터",
+      "src": [
+       "s5",
+       "s21",
+       "s22"
+      ]
+     },
+     {
+      "item": "현금성 자산",
+      "value": "미확인",
+      "asof": "2026-09-30",
+      "note": "분기보고서 원문 미열람",
+      "src": [
+       "s2"
+      ]
+     }
+    ],
+    "catalysts": [
+     {
+      "when": "2026-12-31",
+      "what": "FUEL-2 모집 완료 목표 시한, 호주 특허 대금 1차 200만 달러",
+      "kind": "촉매",
+      "note": "모집 완료 발표가 결과 일정의 출발점",
+      "src": [
+       "s6",
+       "s35"
+      ]
+     },
+     {
+      "when": "2027년 3월",
+      "what": "2026년 감사보고서(법차손 비율)",
+      "kind": "위험",
+      "note": "관리종목 지정 여부 (한 곳 보도)",
+      "src": [
+       "s37"
+      ]
+     },
+     {
+      "when": "2027-05-12",
+      "what": "6회차 CB 전환 청구 시작",
+      "kind": "위험",
+      "note": "541,454주",
+      "src": [
+       "s5"
+      ]
+     }
+    ]
+   },
+   "deep_dive": {
+    "1_customer_utility": {
+     "problem_solved": "폰탄 수술 뒤 환자의 운동능력(최대산소섭취량)을 높이는 첫 치료제를 목표로 해요",
+     "quantified_benefit": "FUEL-1에서 +2.8% vs 위약 -0.2%(p=0.071, 기준 미달) (보도)",
+     "real_world_efficacy": "허가 전이라 실제 사용 결과 없음",
+     "src": [
+      "s35"
+     ]
+    },
+    "2_market_sizing": {
+     "tam": {
+      "kr": "미확인",
+      "global": "미확인",
+      "status": "ESTIMATE"
+     },
+     "sam_and_penetration": "미확인(환자 수·약가 자료 없음)",
+     "src": []
+    },
+    "3_monetization_unit_econ": {
+     "model": "허가 뒤 판매 또는 라이선스. 지금은 상품 판매",
+     "upfront_milestone_royalty": "폰탄 치료제 판매 파트너·로열티 조건 미확인. 발기부전 치료제는 러시아 발렌타에 고정가 공급 구조였으나 2023~2025년 라이센싱 매출 없음",
+     "partners": [
+      {
+       "name": "미확인",
+       "item": "유데나필 폰탄 치료제",
+       "stage": "3상",
+       "expiry": "미확인",
+       "src": [
+        "s1"
+       ]
+      }
+     ],
+     "src": [
+      "s1"
+     ]
+    },
+    "4_competitive_landscape": [
+     {
+      "competitor": "허가된 치료제 없음",
+      "region": "해외",
+      "stage": "미확인",
+      "edge_vs_gap": "성공하면 첫 치료제. 다른 개발 약은 확인 안 됨",
+      "src": [
+       "s36"
+      ]
+     }
+    ],
+    "5_ip_and_disputes": {
+     "exclusivity": "유데나필 물질 자체는 오래된 약이라 독점은 용도 특허·희귀의약품 지정에 달림(세부 미확인)",
+     "patent_expiry": "미확인",
+     "active_disputes": "2026-11 호주 특허권 400만 달러 양도(주력 권리 영향 없다고 공시). 2026-04 판결·2026-05 제기 소송 공시는 원문 미열람(2025-10 보도된 전 임원 47억 원 청구와 같은 건인지 미확인)",
+     "src": [
+      "s6",
+      "s20",
+      "s23",
+      "s38"
+     ]
+    },
+    "6_production_margin_bridge": {
+     "current_mode": "생산 설비 없음(위탁)",
+     "plant_plan": "해당 없음",
+     "margin_impact": "미확인",
+     "src": [
+      "s1"
+     ]
+    },
+    "7_deal_quality": {
+     "headline_vs_cash": "호주 특허 양도 400만 달러는 확정 대금(2회 분할). 폰탄 치료제 라이선스 계약은 없음",
+     "option_and_termination": "미확인",
+     "src": [
+      "s6"
+     ]
+    },
+    "8_patent_cliff_and_loe": {
+     "loe_timeline": "미확인",
+     "royalty_stepdown": "해당 없음",
+     "src": []
+    },
+    "9_litigation_map": [
+     {
+      "jurisdiction": "KR",
+      "issue": "전 미국 자회사 임원 스톡옵션 손해배상(청구 47억 원, 한 곳 보도)",
+      "status": "2026-04-17 판결 공시·2026-05-21 제기 공시 있음, 내용 원문 미열람",
+      "cmo_exposed": false,
+      "src": [
+       "s20",
+       "s23",
+       "s38"
+      ]
+     }
+    ],
+    "10_reimbursement_and_workflow": {
+     "payer_and_pricing": "미확인(허가 전)",
+     "adoption_friction": "소아·청소년 심장 전문 병원 중심 처방이 예상되나 근거 미확인",
+     "src": []
+    },
+    "11_supply_chain_redundancy": {
+     "spof": "자체 생산 없음, 임상약 위탁 생산처 미확인",
+     "backup_option": "미확인",
+     "src": [
+      "s1"
+     ]
+    },
+    "12_capital_allocation_dilution": {
+     "cash_runway": "연구개발비 2026년 3분기 누적 124억 원(매출 대비 186.8%), 분기 영업손실 42~51억 원. 현금 잔액 미확인",
+     "dilution_overhang": "4·5회차 CB 230억 원(전환가 39,284원), 6회차 CB 365억 원(전환가 67,411원, 541,454주), 2025-09·10 스톡옵션 부여, 정관상 CB 한도 2,000억 원",
+     "src": [
+      "s2",
+      "s5",
+      "s22",
+      "s28",
+      "s32",
+      "s33",
+      "s37"
+     ]
+    },
+    "13_implied_expectations": {
+     "market_cap_note": "시가총액 약 2조 262억 원(수집값), 2026-12-18 종가 65,600원",
+     "required_assumptions": "매출 79억 원·영업손실 168억 원(2025년) 회사라 시총은 거의 전부 FUEL-2 성공과 미국 허가·판매를 전제로 해요. 환자 수·약가가 미확인이라 정량 역산은 못 해요",
+     "src": [
+      "s1"
+     ]
+    },
+    "14_disclosure_and_alignment": {
+     "undisclosed_contract_ratio": "해당 없음(큰 계약 없음)",
+     "restatement_and_insider": "2025-06 CB 결정 기재정정 2건. 5% 이상 주주: CCE Investment 9.59%, Kayne Holdings L.P. 6.58%, 박동현 6.09%(2026-09-30). 대표 박동현 지분 변동 보고 2026년 7회",
+     "src": [
+      "s2",
+      "s7",
+      "s8",
+      "s28",
+      "s29"
+     ]
+    },
+    "15_macro_sensitivity": {
+     "fx_rate_policy": "임상 비용이 미국 중심이라 달러 강세 때 비용 부담. FDA 정책·희귀의약품 제도가 규제 변수. 업종 흐름: 바이오헬스 수출 2026-11 13.3억 달러(-9.2%)",
+     "src": [
+      "s34"
+     ]
+    },
+    "16_scenario_matrix": {
+     "bull": {
+      "trigger": "FUEL-2 1차 평가변수 유의, FDA 신청 일정 발표",
+      "financial_effect": "추정: 매출 규모는 약가·환자 수 미확인이라 계산 못 함"
+     },
+     "base": {
+      "trigger": "모집 완료 뒤 결과 대기, CB로 자금 조달 계속",
+      "financial_effect": "추정: 분기 영업손실 40억 원대 지속"
+     },
+     "bear": {
+      "trigger": "FUEL-2 실패 또는 관리종목 지정",
+      "financial_effect": "추정: 개발 가치 대부분 소멸, 추가 희석 조달"
+     },
+     "status": "ESTIMATE"
+    },
+    "17_ai_blind_spots": [
+     {
+      "category": "단일품목 집중도",
+      "finding": "회사 가치가 유데나필 폰탄 적응증 하나에 걸려 있어요",
+      "check_next": "FUEL-2 결과 발표",
+      "src": [
+       "s1"
+      ]
+     },
+     {
+      "category": "회계 처리",
+      "finding": "연구개발비 대부분을 개발비(무형자산)로 잡아요(2026년 3분기 113억 원). 임상 실패 때 손상 처리로 자본이 크게 줄 수 있어요",
+      "check_next": "감사보고서 무형자산 손상 주석",
+      "src": [
+       "s2"
+      ]
+     },
+     {
+      "category": "분쟁",
+      "finding": "진행 중인 분쟁 1건(KR) — 결과에 따라 매출 가정이 바뀌어요",
+      "check_next": "다음 판결·항소 일정과 회사·파트너 공시",
+      "src": [
+       "s20",
+       "s23",
+       "s38"
+      ],
+      "by": "pass2"
+     },
+     {
+      "category": "단일품목 집중도",
+      "finding": "매출·수익이 한 품목·한 파트너에 몰린 정도를 수치로 확인해야 해요",
+      "check_next": "정기보고서 주요 매출처·품목별 매출 비중",
+      "src": [
+       "s1"
+      ],
+      "by": "pass2"
+     }
+    ],
+    "18_open_questions": [
+     "2026년 9월 말 현금성 자산(분기보고서 원문)",
+     "FUEL-2 모집 완료 발표 여부와 결과 발표 예정 시기",
+     "2026-04-17 판결·2026-05-21 소송 제기 공시의 상대·금액",
+     "2024-12-16 타법인주식취득결정(1,635억 원, 자기자본 대비 266.05%)의 내용",
+     "4·5회차 CB 회차별 금액(정정 공시 원문)",
+     "[자동] 시장 규모·채택률: tam.kr, tam.global 칸이 비었거나 미확인이에요",
+     "[자동] 시장 규모·채택률: sam_and_penetration 칸에 미확인 부분이 있어요",
+     "[자동] 수익화·단위 경제학: partners[0].name, partners[0].expiry 칸이 비었거나 미확인이에요",
+     "[자동] 수익화·단위 경제학: upfront_milestone_royalty 칸에 미확인 부분이 있어요",
+     "[자동] 경쟁사·개발 단계: [0].stage 칸이 비었거나 미확인이에요",
+     "[자동] 경쟁사·개발 단계: [0].edge_vs_gap 칸에 미확인 부분이 있어요",
+     "[자동] 기술 해자·분쟁: patent_expiry 칸이 비었거나 미확인이에요",
+     "[자동] 기술 해자·분쟁: exclusivity, active_disputes 칸에 미확인 부분이 있어요",
+     "[자동] 자체 생산·마진 브릿지: margin_impact 칸이 비었거나 미확인이에요",
+     "[자동] 계약의 질·옵션 함정: option_and_termination 칸이 비었거나 미확인이에요",
+     "[자동] 특허 절벽·독점 만료: loe_timeline 칸이 비었거나 미확인이에요",
+     "[자동] 보험·도입 마찰: payer_and_pricing, adoption_friction 칸에 미확인 부분이 있어요",
+     "[자동] 공급망 단일 장애점: backup_option 칸이 비었거나 미확인이에요",
+     "[자동] 공급망 단일 장애점: spof 칸에 미확인 부분이 있어요",
+     "[자동] 현금 소진·희석 물량: cash_runway 칸에 미확인 부분이 있어요",
+     "[자동] 시총 역산 가정: required_assumptions 칸에 미확인 부분이 있어요",
+     "[자동] Bull/Base/Bear 시나리오: bull.financial_effect 칸에 미확인 부분이 있어요",
+     "[자동] 현금 부담·희석: 잔여 전환 가능 물량·신주 상장일·자금 사용처를 원문(증권신고서·주요사항보고서)으로 확인",
+     "[자동] 현금 소진: 현금성 자산과 연간 설비투자·연구개발비를 같은 기준일로 맞춰 확인",
+     "[자동] 아직 안 정한 이견: FUEL-1 사후 분석이 FUEL-2 성공 가능성을 높이나 — FUEL-2 결과 발표(1차 평가변수 p값·효과 크기)",
+     "[자동] 아직 안 정한 이견: 4·5회차 CB 금액 배분 — 2025-06-13 정정 전환사채권발행결정 원문 대조"
     ]
    }
   }
