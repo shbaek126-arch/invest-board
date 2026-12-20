@@ -1,6 +1,6 @@
 {
  "schema_version": "2.0",
- "updated": "2026-12-20T23:29:55+09:00",
+ "updated": "2026-12-21T05:58:29+09:00",
  "note": "🔬 종목 딥리서치·교차검증 (2026-12-18, 스키마 2.0 = 20단계 엔진 2026-12-19). 일곱 칸 + deep_dive 18블록. 사람·보이토스·다른 모델(Gemini 등)이 종목별로 채우는 파일이에요. main 에 커밋해요. 점검: python collector/watchresearch.py --check (경고·resolved:false 보호 포함), Pass 2·3: --passes <id> --write",
  "schema": {
   "t": "정리한 시각 (ISO, 한국 시간)",
@@ -3716,6 +3716,1907 @@
      "[자동] 현금 소진: 현금성 자산과 연간 설비투자·연구개발비를 같은 기준일로 맞춰 확인",
      "[자동] 아직 안 정한 이견: FUEL-1 사후 분석이 FUEL-2 성공 가능성을 높이나 — FUEL-2 결과 발표(1차 평가변수 p값·효과 크기)",
      "[자동] 아직 안 정한 이견: 4·5회차 CB 금액 배분 — 2025-06-13 정정 전환사채권발행결정 원문 대조"
+    ]
+   }
+  },
+  "476830": {
+   "schema_version": "2.0",
+   "ticker": "476830",
+   "name": "알지노믹스",
+   "sector": "바이오",
+   "t": "2026-12-21T06:10:00+09:00",
+   "updated_at": "2026-12-21T06:10:00+09:00",
+   "data_cutoff": "2026-12-19",
+   "by": "Claude 예약 작업",
+   "core_moat": {
+    "text": "RNA 치환효소(라이보자임)로 병든 RNA를 자르고 그 자리에 치료용 유전자를 이어 붙이는 플랫폼 회사예요. DNA를 건드리지 않고 표적 RNA가 있는 세포에서만 치료 유전자가 나오게 하는 설계가 핵심이고, 이 기술로 2025년 일라이 릴리와 총 13.34억 달러(로열티·연구비 별도) 유전성 난청 계약을 맺었어요. 다만 아직 허가된 제품이 없고 매출은 릴리 계약금·연구용역뿐이라, 가치는 간암 후보 RZ-001 임상과 릴리 마일스톤에 걸려 있어요.",
+    "src": [
+     "s1",
+     "s2",
+     "s35",
+     "s36"
+    ],
+    "points": [
+     {
+      "t": "릴리 계약: 총 USD 1,334,000,000(로열티·연구개발비 별도), 2025-05-13 ~ 로열티 기간 종료",
+      "src": [
+       "s2"
+      ]
+     },
+     {
+      "t": "매출: 2025년 7,920백만 원(기술이전 7,002 + 연구용역 830 + RZ-003 88), 2026년 3분기 누적 1,623백만 원(전부 릴리 연구용역)",
+      "src": [
+       "s1",
+       "s2"
+      ]
+     },
+     {
+      "t": "RZ-001 간암 1b/2a상 중간결과(아테졸리주맙·베바시주맙 병용): RECIST 확정 객관적 반응률 38.5% (두 매체 보도, 환자 수 미표기)",
+      "src": [
+       "s35",
+       "s36"
+      ]
+     },
+     {
+      "t": "RZ-001 간암 FDA 희귀의약품(2024)·패스트트랙(2025)·첨단재생의학치료제 RMAT(2026-05) 지정 (한 곳 보도)",
+      "src": [
+       "s33"
+      ]
+     },
+     {
+      "t": "연구개발비 2026년 3분기 누적 17,636,577천 원(매출 대비 992.55%), 대부분 위탁용역비 13,624,487천 원",
+      "src": [
+       "s2"
+      ]
+     }
+    ]
+   },
+   "value_chain": [
+    {
+     "stage": "원료",
+     "who": "Cytiva(CEVEC Pharmaceuticals GmbH)",
+     "note": "CAP 아데노바이러스 생산세포주 사용 계약(경영상 주요계약). 임상약 위탁 생산처 이름은 확인 안 됨",
+     "src": [
+      "s1"
+     ]
+    },
+    {
+     "stage": "부품",
+     "who": "로슈(티쎈트릭)·셀트리온(베그젤마)",
+     "note": "간암 병용 임상에 약을 무상 공급(로슈 2023-11-04~2028-11-03, 셀트리온 2024-05-14~별도 해지 시). 금액 비공개",
+     "src": [
+      "s2"
+     ]
+    },
+    {
+     "stage": "이 회사",
+     "who": "알지노믹스(직원 39명, 2025-12)",
+     "note": "RNA 치환효소 플랫폼 연구·임상, 생산 설비 없음",
+     "src": [
+      "s1",
+      "s2"
+     ]
+    },
+    {
+     "stage": "고객",
+     "who": "Eli Lilly and Company(미국)",
+     "note": "2025년 매출 7,920백만 원 중 7,832백만 원(약 98.9%), 2026년 3분기 누적 100%",
+     "src": [
+      "s1",
+      "s2"
+     ]
+    },
+    {
+     "stage": "최종 시장",
+     "who": "간암(1차 치료)·재발성 교모세포종 환자, 유전성 난청(릴리)",
+     "note": "환자 수·시장 규모는 확인 안 됨 (한 곳 보도)",
+     "src": [
+      "s34",
+      "s37"
+     ]
+    }
+   ],
+   "capex_timeline": [
+    {
+     "when": "2026-04-19",
+     "what": "RZ-001 간암 1b/2a상 중간결과 AACR 2026 구두 발표",
+     "amount": "국내 9개 기관, 환자 수 미확인",
+     "status": "완료(발표)",
+     "src": [
+      "s34",
+      "s35",
+      "s36"
+     ]
+    },
+    {
+     "when": "2026-06-13",
+     "what": "RZ-001 재발성 교모세포종 1/2a상 중간결과 ASNO 2026 발표 (한 곳 보도)",
+     "amount": "10명 등록",
+     "status": "완료(발표)",
+     "src": [
+      "s37"
+     ]
+    },
+    {
+     "when": "미확인",
+     "what": "RZ-001 간암 다음 임상(FDA와 설계·생산·상업화 논의 중, 한 곳 보도)",
+     "amount": "미확인",
+     "status": "계획",
+     "src": [
+      "s33"
+     ]
+    },
+    {
+     "when": "2026-12 (보도)",
+     "what": "미국 릴리 게이트웨이 랩스 연구 거점 입주 마무리 (한 곳 보도)",
+     "amount": "미확인",
+     "status": "진행",
+     "src": [
+      "s44"
+     ]
+    },
+    {
+     "when": "2026년 3분기 누적",
+     "what": "국내 설비·기기 매입(연구용)",
+     "amount": "1,182백만 원(2025년 41백만 원)",
+     "status": "진행",
+     "src": [
+      "s2"
+     ]
+    }
+   ],
+   "revenue_eta": [
+    {
+     "what": "릴리 공동연구 연구용역비",
+     "when": "이미 매출",
+     "size": "2026년 3분기 누적 1,623백만 원",
+     "confidence": "높음",
+     "basis": "공시확정",
+     "src": [
+      "s2"
+     ]
+    },
+    {
+     "what": "릴리 계약 개발·허가·판매 마일스톤",
+     "when": "미확인(후보물질 도출·임상 진입 시점 미공개)",
+     "size": "총 USD 1,334,000,000 안에서, 단계별 금액 미확인",
+     "confidence": "낮음",
+     "basis": "추정",
+     "src": [
+      "s2",
+      "s40"
+     ]
+    },
+    {
+     "what": "RZ-001 기술이전(간암·교모세포종)",
+     "when": "미확인(회사는 파트너십 추진을 말함, 한 곳 보도)",
+     "size": "미확인",
+     "confidence": "낮음",
+     "basis": "추정",
+     "src": [
+      "s33"
+     ]
+    }
+   ],
+   "kill_switches": [
+    {
+     "if": "RZ-001 간암 임상 최종·추가 자료에서 반응률이 중간결과(RECIST 확정 38.5%)보다 크게 낮아지거나 RZ-001 관련 안전성 문제가 나오면",
+     "why": "플랫폼 가치의 첫 사람 대상 근거가 약해져 기술이전 기대가 꺾여요",
+     "check": "학회 발표·회사 보도자료, DART 투자판단관련주요경영사항",
+     "severity": "HIGH",
+     "src": [
+      "s35",
+      "s36"
+     ]
+    },
+    {
+     "if": "릴리가 계약을 해지하거나 공동연구를 축소하면",
+     "why": "매출의 사실상 전부(2026년 3분기 누적 100%)와 마일스톤 기대가 한꺼번에 사라져요",
+     "check": "DART 기술이전계약 해지 공시, 분기보고서 경영상 주요계약",
+     "severity": "HIGH",
+     "src": [
+      "s2"
+     ]
+    },
+    {
+     "if": "전환사채·유상증자 같은 큰 외부 조달이 결정되면",
+     "why": "분기 영업손실 69~81억 원이 이어져 희석이 생겨요(CB 검토 보도는 한 곳)",
+     "check": "DART 전환사채권발행결정·유상증자결정 공시",
+     "severity": "MEDIUM",
+     "src": [
+      "s2",
+      "s42"
+     ]
+    },
+    {
+     "if": "상장 1년(2026-12-18) 뒤 대량보유·임원 매도 공시가 잇따르면",
+     "why": "확약 해제 물량이 시장에 나와 수급이 무너질 수 있어요(1년 확약 물량 숫자는 미확인) (한 곳 보도)",
+     "check": "DART 주식등의대량보유상황보고서·임원ㆍ주요주주특정증권등소유상황보고서",
+     "severity": "MEDIUM",
+     "src": [
+      "s38",
+      "s39"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "id": "s1",
+     "title": "사업보고서 (2025.12)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260323001381",
+     "date": "2026-03-23",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "사업·분기보고서 표(제품별 매출·재무·계약)를 수집기가 읽은 값"
+    },
+    {
+     "id": "s2",
+     "title": "분기보고서 (2026.09)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116002085",
+     "date": "2026-11-16",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "사업·분기보고서 표(제품별 매출·재무·계약)를 수집기가 읽은 값"
+    },
+    {
+     "id": "s3",
+     "title": "주식등의대량보유상황보고서(약식)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261110000368",
+     "date": "2026-11-10",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s4",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261023000483",
+     "date": "2026-10-23",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s5",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261023000482",
+     "date": "2026-10-23",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s6",
+     "title": "주식등의대량보유상황보고서(일반)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261015000166",
+     "date": "2026-10-15",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s7",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261008000731",
+     "date": "2026-10-08",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s8",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261008000727",
+     "date": "2026-10-08",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s9",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261008000717",
+     "date": "2026-10-08",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s10",
+     "title": "주식등의대량보유상황보고서(약식)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260909000435",
+     "date": "2026-09-09",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s11",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260716000807",
+     "date": "2026-07-16",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s12",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260710000410",
+     "date": "2026-07-10",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s13",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260710000407",
+     "date": "2026-07-10",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s14",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260710000404",
+     "date": "2026-07-10",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s15",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260710000396",
+     "date": "2026-07-10",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s16",
+     "title": "주식등의대량보유상황보고서(일반)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260710000342",
+     "date": "2026-07-10",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s17",
+     "title": "주식등의대량보유상황보고서(약식)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260701000599",
+     "date": "2026-07-01",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s18",
+     "title": "권리락 (무상증자)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260626901004",
+     "date": "2026-06-26",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s19",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260619000061",
+     "date": "2026-06-19",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s20",
+     "title": "주권매매거래정지 (무상증자)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260615900752",
+     "date": "2026-06-15",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s21",
+     "title": "주요사항보고서(무상증자결정)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260615000321",
+     "date": "2026-06-15",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s22",
+     "title": "주식등의대량보유상황보고서(약식)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260609000504",
+     "date": "2026-06-09",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s23",
+     "title": "주식등의대량보유상황보고서(일반)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260410003658",
+     "date": "2026-04-10",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s24",
+     "title": "주식등의대량보유상황보고서(약식)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260409002178",
+     "date": "2026-04-09",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s25",
+     "title": "주식등의대량보유상황보고서(약식)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260401002645",
+     "date": "2026-04-01",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s26",
+     "title": "주식등의대량보유상황보고서(약식)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260304001495",
+     "date": "2026-03-04",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s27",
+     "title": "[기재정정]주요사항보고서(유상증자결정)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20251205000226",
+     "date": "2025-12-05",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "지분 공시 목록으로 확인"
+    },
+    {
+     "id": "s28",
+     "title": "[기재정정]주요사항보고서(유상증자결정)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20251111000355",
+     "date": "2025-11-11",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "지분 공시 목록으로 확인"
+    },
+    {
+     "id": "s29",
+     "title": "주요사항보고서(유상증자결정)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250930000670",
+     "date": "2025-09-30",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "지분 공시 목록으로 확인"
+    },
+    {
+     "id": "s30",
+     "title": "주식매수선택권행사",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20251218900655",
+     "date": "2025-12-18",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "지분 공시 목록으로 확인"
+    },
+    {
+     "id": "s31",
+     "title": "산업통상부 2026-11 수출입 동향",
+     "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/172476/view",
+     "date": "2026-11-01",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "관세청 통관 잠정치 보도자료"
+    },
+    {
+     "id": "s32",
+     "title": "파생상품거래손실발생",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260323902616",
+     "date": "2026-03-23",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)만 확인. 원문 미열람 — 손실 금액 미확인"
+    },
+    {
+     "id": "s33",
+     "title": "알지노믹스, 간암 치료제 RZ-001 FDA 첨단재생의학치료제 지정 (한국경제)",
+     "url": "https://www.hankyung.com/article/202605083861i",
+     "date": "2026-05-08",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "RMAT 지정(2026-05-08 발표), 2024 희귀의약품·2025 패스트트랙 지정. 한 곳 보도"
+    },
+    {
+     "id": "s34",
+     "title": "[BioS]알지노믹스, 유전자치료제 간암 임상 AACR 구두발표 (이투데이)",
+     "url": "https://www.etoday.co.kr/news/view/2562040",
+     "date": "2026-03-05",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "1b/2a상 설계: 국내 9개 기관, 아테졸리주맙+베바시주맙 병용"
+    },
+    {
+     "id": "s35",
+     "title": "RZ-001 간암 1b/2a 중간결과 ORR 38.5% (바이오스펙테이터)",
+     "url": "https://www.biospectator.com/news/view/28452",
+     "date": "2026-04-18",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "RECIST 확정 ORR 38.5%는 아시아경제(s36)와 같음. mRECIST ORR은 53.8%로 적어 s36(61.5%)과 다름. 유료 기사, 환자 수 미표기"
+    },
+    {
+     "id": "s36",
+     "title": "Algenomics RZ-001 Interim Results: No Safety Issues (아시아경제)",
+     "url": "https://view.asiae.co.kr/en/article/2026042009051551215",
+     "date": "2026-04-20",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "RECIST 확정 38.5%·미확정 46.2%, mRECIST 61.5%, 완전관해 23%, 3등급 이상 이상반응 5건(병용약 관련). 환자 수 미표기. AI 번역 기사"
+    },
+    {
+     "id": "s37",
+     "title": "RZ-001 재발성 교모세포종 1/2a상 중간결과 ASNO 2026 (뉴시스)",
+     "url": "https://mobile.newsis.com/view/NISX20260615_0003669902",
+     "date": "2026-06-15",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "10명 등록, 용량 제한 독성 없음, 일부 환자 6개월 이상 질병 조절. 효능 수치 없음"
+    },
+    {
+     "id": "s38",
+     "title": "알지노믹스, 오버행 앞두고 무증 승부수 (머니투데이)",
+     "url": "https://www.mt.co.kr/article/2026061616272391317",
+     "date": "2026-06-16",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "1주당 1주 무상증자(기준일 6-30, 신주 상장 7-21 예정), 6개월 확약 해제 2026-06-18 상장주식의 5.37%, 공모가 22,500원"
+    },
+    {
+     "id": "s39",
+     "title": "알지노믹스, 주식 24% 락업 해제…오버행 주의보 (데일리팜)",
+     "url": "https://www.dailypharm.com/user/news/334923",
+     "date": "2026-01-19",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "1개월 확약 해제 3,384,453주(24%). 1년 확약 물량은 기사에 없음"
+    },
+    {
+     "id": "s40",
+     "title": "알지노믹스, 릴리서 연구비 추가 수령 (데일리팜)",
+     "url": "https://m.dailypharm.com/user/news/335794",
+     "date": "2026-02-19",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "연구비 금액 비공개, 계약금 반환 의무 없음, 2025년 개별 매출 70억9,024만 원(잠정치로 보임)"
+    },
+    {
+     "id": "s41",
+     "title": "알지노믹스, 공모가 최상단 확정 (이투데이)",
+     "url": "https://etoday.co.kr/news/view/2533285",
+     "date": "2025-12-05",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "공모가 22,500원, 공모 금액 464억 원, 기관 확약 비율 74.3%, 상장 2025-12-18"
+    },
+    {
+     "id": "s42",
+     "title": "알지노믹스, 상장 1년 만에 CB 발행하나[바이오 맥짚기] (이데일리)",
+     "url": "https://n.news.naver.com/mnews/article/018/0006428085",
+     "date": "2026-12-19",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "제목만 확인(본문 접속 막힘). CB 발행 결정 공시는 아직 없음"
+    },
+    {
+     "id": "s43",
+     "title": "알지노믹스, MSCI 한국 스몰캡 지수 편입 (약업신문)",
+     "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxQZVVwcG9UVGJLWVl2RmpZTUx4YTlISWZVeEF1NlpqNGQ1Mi1DUEEySjRMUHpyc0lhbDZfeTQxbzFYeFdpTTdzSEhVYTVmWnc5R3FBd0k1VTBKMHJEY0FFZlptUDdtSkJRYldNdGN6YTNESU02TmYxTk9uRVR4b1hiOTI0ZjhzVkY2bTFXQi12cG9OMThoZkp2RUFfd0gyVE1QNlFLZl9QbDV0NHRiamtVWk5hZDdQZnBxN29UOHhHUGdiMTV2aXlDSVhn?oc=5",
+     "date": "2026-12-12",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "수집기 뉴스 목록 제목으로 확인"
+    },
+    {
+     "id": "s44",
+     "title": "알지노믹스 이성욱 대표 “릴리 게이트웨이 랩스 입주 마무리, 200개 타깃 유전자뱅크” (아이알팜)",
+     "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE1NM1FpRmxEaElUNTk5VnhlMWR4RHBNd2Y3ZWI4LTZVa0Q5NlhNZERZSG8yQ3JSTERaV2xQU3JaUFNUTlNFUmZBUlhNSkVwbmF3azdqQnZ5LXdvY29PdFZ4bW1KZWNvRGM?oc=5",
+     "date": "2026-12-13",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "수집기 뉴스 목록 제목으로 확인"
+    },
+    {
+     "id": "s45",
+     "title": "[BioS]알지노믹스, 아론티어와 RNA 치료제 협약 (이투데이)",
+     "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE1ON3ppb3FuMUhuTDBaR0VCd0lJNkVmQmdsU2ViOFhzMlV0OWM5N1BjWmlsRDgxdU5Md0NQUGRNVXJXOFZvOURJNkFyazN2SHZIc2MzLVUxcU1ETzZkM2o0REMwZlVoSklp?oc=5",
+     "date": "2026-12-18",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "수집기 뉴스 목록 제목으로 확인. 금액 없는 연구 협약"
+    }
+   ],
+   "model_disagreements": [
+    {
+     "topic": "RZ-001 간암 중간결과의 mRECIST 반응률",
+     "claude": "RECIST 확정 38.5%는 두 매체가 같아요. mRECIST 값은 53.8%(바이오스펙테이터 부제)와 61.5%(아시아경제)로 달라 확정·미확정 기준 차이로 보이지만 확인 못 했어요.",
+     "gemini": "",
+     "other": "바이오스펙테이터 53.8%, 아시아경제 61.5%",
+     "resolved": false,
+     "pending": "AACR 2026 초록·발표 자료 원문(환자 수와 확정/미확정 구분)",
+     "src": [
+      "s35",
+      "s36"
+     ]
+    },
+    {
+     "topic": "2025년 매출액",
+     "claude": "사업보고서 매출실적 표 합계는 7,920백만 원이에요.",
+     "gemini": "",
+     "other": "데일리팜은 2025년 개별 매출 70억9,024만 원으로 보도(잠정 실적 공시 값으로 보임)",
+     "resolved": false,
+     "pending": "2026-01-20 매출액또는손익구조30%이상변동 공시와 사업보고서 손익계산서 원문 대조",
+     "src": [
+      "s1",
+      "s40"
+     ]
+    },
+    {
+     "topic": "상장 1년 만의 CB 발행",
+     "claude": "제목만 확인했고 DART에 결정 공시는 없어요. 메인 근거로 쓰지 않아요.",
+     "gemini": "",
+     "other": "이데일리 '상장 1년 만에 CB 발행하나'(2026-12-19)",
+     "resolved": false,
+     "pending": "DART 전환사채권발행결정 공시 여부",
+     "src": [
+      "s42"
+     ]
+    }
+   ],
+   "aux": {
+    "competition": [
+     {
+      "who": "RNA 편집·유전자 치료 개발사(이름 미확인)",
+      "position": "RNA 치환효소 방식 상용화 경쟁사는 확인 안 됨. 간암 1차 표준치료(아테졸리주맙+베바시주맙)에 더하는 병용 전략 (한 곳 보도)",
+      "src": [
+       "s34"
+      ]
+     }
+    ],
+    "financial_buffer": [
+     {
+      "item": "현금성 자산 + 장·단기금융상품",
+      "value": "585억 원",
+      "asof": "2025-12-31",
+      "note": "코스닥 공모자금 포함(공모 금액 464억 원)",
+      "src": [
+       "s1",
+       "s41"
+      ]
+     },
+     {
+      "item": "현금성 자산",
+      "value": "미확인",
+      "asof": "2026-09-30",
+      "note": "분기보고서 원문 미열람. 2026년 1~3분기 영업손실 합계 219억 원",
+      "src": [
+       "s2"
+      ]
+     },
+     {
+      "item": "유상증자(상장 전)",
+      "value": "금액 미확인",
+      "asof": "2025-09-30 ~ 2025-12-05",
+      "note": "결정·기재정정 공시 3건(공모 관련)",
+      "src": [
+       "s27",
+       "s28",
+       "s29"
+      ]
+     },
+     {
+      "item": "무상증자",
+      "value": "1주당 1주",
+      "asof": "2026-06-15",
+      "note": "주식 수만 늘고 현금 유입 없음. 2년 희석률 17.7%(수집값)",
+      "src": [
+       "s21",
+       "s38"
+      ]
+     },
+     {
+      "item": "CB",
+      "value": "발행 공시 없음",
+      "asof": "2026-12-19",
+      "note": "발행 검토 보도 한 곳 (한 곳 보도)",
+      "src": [
+       "s42"
+      ]
+     }
+    ],
+    "catalysts": [
+     {
+      "when": "2026-12-18 이후",
+      "what": "상장 1년 의무보유 확약 해제",
+      "kind": "위험",
+      "note": "물량 미확인 (한 곳 보도)",
+      "src": [
+       "s38",
+       "s39"
+      ]
+     },
+     {
+      "when": "미확인",
+      "what": "RZ-001 간암 다음 임상 계획·FDA 협의 결과",
+      "kind": "촉매",
+      "note": "RMAT 지정으로 FDA 협의 기회가 늘어요(한 곳 보도)",
+      "src": [
+       "s33"
+      ]
+     },
+     {
+      "when": "미확인",
+      "what": "릴리 공동연구 첫 후보물질 도출(마일스톤)",
+      "kind": "촉매",
+      "note": "계약 금액이 실제 현금으로 바뀌는 첫 단계",
+      "src": [
+       "s2"
+      ]
+     },
+     {
+      "when": "2027년 3월",
+      "what": "2026년 사업보고서",
+      "kind": "둘 다",
+      "note": "연간 현금 소진과 릴리 매출 확인",
+      "src": [
+       "s1"
+      ]
+     }
+    ]
+   },
+   "deep_dive": {
+    "1_customer_utility": {
+     "problem_solved": "표적 RNA가 있는 암세포에서만 치료 유전자를 켜서, 기존 면역항암 병용요법에 효과를 더하는 것을 목표로 해요",
+     "quantified_benefit": "간암 병용 RECIST 확정 객관적 반응률 38.5%(보도, 대조군 없는 중간결과)",
+     "real_world_efficacy": "허가 전. 교모세포종 10명에서 용량 제한 독성 없음(한 곳 보도)",
+     "src": [
+      "s35",
+      "s36",
+      "s37"
+     ],
+     "status": "ESTIMATE",
+     "audit": [
+      "확정 출처 없는 추정치(quantified_benefit)"
+     ]
+    },
+    "2_market_sizing": {
+     "tam": {
+      "kr": "미확인",
+      "global": "미확인",
+      "status": "ESTIMATE"
+     },
+     "sam_and_penetration": "간암 1차 치료에서 아테졸리주맙+베바시주맙 처방이 약 70%(한 곳 보도). 환자 수 미확인",
+     "src": [
+      "s34"
+     ]
+    },
+    "3_monetization_unit_econ": {
+     "model": "기술이전(계약금·마일스톤·로열티) + 공동연구 용역",
+     "upfront_milestone_royalty": "릴리 총 USD 1,334,000,000, 계약금 금액 비공개(2025년 기술이전 매출 7,002백만 원 인식), 로열티율 미확인",
+     "partners": [
+      {
+       "name": "Eli Lilly and Company",
+       "item": "유전성 난청 치료제",
+       "stage": "공동연구(후보물질 도출 전 추정)",
+       "expiry": "로열티 기간 종료까지",
+       "src": [
+        "s2"
+       ]
+      },
+      {
+       "name": "로슈",
+       "item": "티쎈트릭 무상 공급(간암 병용 임상)",
+       "stage": "1b/2a상",
+       "expiry": "2028-11-03",
+       "src": [
+        "s2"
+       ]
+      },
+      {
+       "name": "셀트리온",
+       "item": "베그젤마 무상 공급(간암 병용 임상)",
+       "stage": "1b/2a상",
+       "expiry": "별도 해지 시",
+       "src": [
+        "s2"
+       ]
+      }
+     ],
+     "src": [
+      "s1",
+      "s2"
+     ]
+    },
+    "4_competitive_landscape": [
+     {
+      "competitor": "간암 1차 표준치료(아테졸리주맙+베바시주맙)",
+      "region": "해외",
+      "stage": "허가",
+      "edge_vs_gap": "경쟁이 아니라 병용 대상. 표준치료 단독 대비 우위는 대조군 비교가 없어 미확인",
+      "src": [
+       "s34",
+       "s36"
+      ]
+     }
+    ],
+    "5_ip_and_disputes": {
+     "exclusivity": "RNA 치환효소 작동 기전과 모듈형 설계(회사 설명). 특허 등록 2026년 3분기 36건(회사 프로필 수집값)",
+     "patent_expiry": "미확인",
+     "active_disputes": "확인된 분쟁 없음",
+     "src": [
+      "s1",
+      "s2"
+     ]
+    },
+    "6_production_margin_bridge": {
+     "current_mode": "자체 생산 설비 없음(위탁)",
+     "plant_plan": "해당 없음",
+     "margin_impact": "미확인",
+     "src": [
+      "s1"
+     ]
+    },
+    "7_deal_quality": {
+     "headline_vs_cash": "릴리 총 13.34억 달러 중 확정 수취는 계약금(금액 비공개, 2025년 매출 7,002백만 원)과 연구비. 나머지는 성공 조건부 마일스톤",
+     "option_and_termination": "미확인(계약서 원문·해지 조건 비공개)",
+     "src": [
+      "s1",
+      "s40"
+     ]
+    },
+    "8_patent_cliff_and_loe": {
+     "loe_timeline": "미확인",
+     "royalty_stepdown": "미확인",
+     "src": []
+    },
+    "9_litigation_map": [
+     {
+      "jurisdiction": "KR",
+      "issue": "확인된 소송 없음(2026-03-23 파생상품거래손실 공시는 원문 미열람)",
+      "status": "해당 없음",
+      "cmo_exposed": false,
+      "src": [
+       "s32"
+      ]
+     }
+    ],
+    "10_reimbursement_and_workflow": {
+     "payer_and_pricing": "미확인(허가 전)",
+     "adoption_friction": "아데노바이러스 전달 유전자치료제라 투여·생산 품질관리가 필요(회사 설명), 수가 미확인",
+     "src": [
+      "s1"
+     ]
+    },
+    "11_supply_chain_redundancy": {
+     "spof": "CAP 생산세포주(Cytiva) 계약, 임상 병용약은 로슈·셀트리온 무상 공급",
+     "backup_option": "미확인",
+     "src": [
+      "s1",
+      "s2"
+     ]
+    },
+    "12_capital_allocation_dilution": {
+     "cash_runway": "2025년 말 현금·금융상품 585억 원, 2026년 1~3분기 영업손실 219억 원. 2026-09-30 현금 미확인",
+     "dilution_overhang": "상장 전 유상증자 3건, 2025-12 스톡옵션 행사, 2026-06 1:1 무상증자, 임원 스톡옵션 행사(2026-10-02 3명). CB는 검토 보도만(한 곳)",
+     "src": [
+      "s1",
+      "s2",
+      "s21",
+      "s27",
+      "s30",
+      "s42"
+     ]
+    },
+    "13_implied_expectations": {
+     "market_cap_note": "시가총액 약 1조 160억 원(수집값), 2026-12-18 종가 36,050원",
+     "required_assumptions": "연 매출 79억 원·영업손실 146억 원(2025년) 회사라 시총은 릴리 마일스톤과 RZ-001 기술이전을 전제로 해요. 마일스톤 단계·로열티율이 비공개라 정량 역산은 못 해요",
+     "src": [
+      "s1",
+      "s2"
+     ]
+    },
+    "14_disclosure_and_alignment": {
+     "undisclosed_contract_ratio": "릴리 계약금·연구비·로슈·셀트리온 협력 금액 모두 비공개",
+     "restatement_and_insider": "유상증자 결정 기재정정 2건(2025-11·12). 5% 이상 주주: 이성욱 16.0%, 한국산업은행 7.32%(2026-09-30). 임원 장내매수(2026-07·10)만 있고 매도 보고 없음",
+     "src": [
+      "s2",
+      "s4",
+      "s5",
+      "s11",
+      "s27",
+      "s28"
+     ]
+    },
+    "15_macro_sensitivity": {
+     "fx_rate_policy": "릴리 수입은 달러, 위탁연구비도 해외 비중이 커 환율 양쪽 영향. 업종 흐름: 바이오헬스 수출 2026-11 13.3억 달러(-9.2%)",
+     "src": [
+      "s2",
+      "s31"
+     ]
+    },
+    "16_scenario_matrix": {
+     "bull": {
+      "trigger": "릴리 첫 마일스톤 + RZ-001 간암 기술이전",
+      "financial_effect": "추정: 마일스톤 금액 미공개라 계산 못 함"
+     },
+     "base": {
+      "trigger": "임상 진행·릴리 연구비만 들어옴",
+      "financial_effect": "추정: 분기 영업손실 70억 원 안팎 지속(2026년 2·3분기 69억 원 기준)"
+     },
+     "bear": {
+      "trigger": "RZ-001 후속 자료 부진 또는 릴리 축소",
+      "financial_effect": "추정: 매출 대부분 소멸, 외부 조달 의존"
+     },
+     "status": "ESTIMATE"
+    },
+    "17_ai_blind_spots": [
+     {
+      "category": "파트너 이탈",
+      "finding": "매출이 릴리 한 곳(2026년 3분기 누적 100%)에 몰려 있어요",
+      "check_next": "분기보고서 매출실적·경영상 주요계약",
+      "src": [
+       "s2"
+      ]
+     },
+     {
+      "category": "데이터 부재",
+      "finding": "RZ-001 환자 수·대조군이 기사에 없어 반응률을 표준치료와 비교할 수 없어요",
+      "check_next": "AACR 초록 원문",
+      "src": [
+       "s35",
+       "s36"
+      ]
+     },
+     {
+      "category": "데이터 부재",
+      "finding": "시장 규모·채택률: 근거가 단일 출처(한 곳 보도·확인 전)뿐이에요",
+      "check_next": "공시·IR 원문 또는 다른 매체로 교차 확인",
+      "src": [
+       "s34"
+      ],
+      "by": "pass2"
+     },
+     {
+      "category": "분쟁",
+      "finding": "진행 중인 분쟁 1건(KR) — 결과에 따라 매출 가정이 바뀌어요",
+      "check_next": "다음 판결·항소 일정과 회사·파트너 공시",
+      "src": [
+       "s32"
+      ],
+      "by": "pass2"
+     }
+    ],
+    "18_open_questions": [
+     "2026-09-30 현금성 자산(분기보고서 원문)",
+     "상장 1년 확약 해제 물량(증권발행실적보고서)",
+     "RZ-001 간암 다음 임상 단계·일정",
+     "릴리 마일스톤 첫 단계 조건",
+     "2026-03-23 파생상품거래손실 금액",
+     "[자동] 시장 규모·채택률: tam.kr, tam.global 칸이 비었거나 미확인이에요",
+     "[자동] 시장 규모·채택률: sam_and_penetration 칸에 미확인 부분이 있어요",
+     "[자동] 수익화·단위 경제학: upfront_milestone_royalty 칸에 미확인 부분이 있어요",
+     "[자동] 경쟁사·개발 단계: [0].edge_vs_gap 칸에 미확인 부분이 있어요",
+     "[자동] 기술 해자·분쟁: patent_expiry 칸이 비었거나 미확인이에요",
+     "[자동] 자체 생산·마진 브릿지: margin_impact 칸이 비었거나 미확인이에요",
+     "[자동] 계약의 질·옵션 함정: option_and_termination 칸에 미확인 부분이 있어요",
+     "[자동] 특허 절벽·독점 만료: loe_timeline, royalty_stepdown 칸이 비었거나 미확인이에요",
+     "[자동] 보험·도입 마찰: payer_and_pricing, adoption_friction 칸에 미확인 부분이 있어요",
+     "[자동] 공급망 단일 장애점: backup_option 칸이 비었거나 미확인이에요",
+     "[자동] 현금 소진·희석 물량: cash_runway 칸에 미확인 부분이 있어요",
+     "[자동] 현금 부담·희석: 잔여 전환 가능 물량·신주 상장일·자금 사용처를 원문(증권신고서·주요사항보고서)으로 확인",
+     "[자동] 현금 소진: 현금성 자산과 연간 설비투자·연구개발비를 같은 기준일로 맞춰 확인",
+     "[자동] 아직 안 정한 이견: RZ-001 간암 중간결과의 mRECIST 반응률 — AACR 2026 초록·발표 자료 원문(환자 수와 확정/미확정 구분)",
+     "[자동] 아직 안 정한 이견: 2025년 매출액 — 2026-01-20 매출액또는손익구조30%이상변동 공시와 사업보고서 손익계산서 원문 대조",
+     "[자동] 아직 안 정한 이견: 상장 1년 만의 CB 발행 — DART 전환사채권발행결정 공시 여부"
+    ]
+   }
+  },
+  "PLUG.O": {
+   "schema_version": "2.0",
+   "ticker": "PLUG.O",
+   "name": "플러그 파워",
+   "sector": "수소·연료전지",
+   "t": "2026-12-21T06:40:00+09:00",
+   "updated_at": "2026-12-21T06:40:00+09:00",
+   "data_cutoff": "2026-12-19",
+   "by": "Claude 예약 작업",
+   "core_moat": {
+    "text": "물류창고 지게차용 수소 연료전지(GenDrive)를 연료 수소 공급·충전소·정비와 묶어 파는 회사예요. 월마트 같은 대형 고객의 창고에 설비와 연료를 함께 깔아 두는 구조가 바꾸기 어려운 점이고, 테네시·조지아·루이지애나에 자체 액화수소 공장이 있어요. 다만 2025년 매출총손실 2억4,204만 달러로 아직 팔수록 손해였고, 2026년 3분기에야 매출총이익률이 약 -3%까지 올라왔어요.",
+    "src": [
+     "s25",
+     "s28",
+     "s29"
+    ],
+    "points": [
+     {
+      "t": "2025년 매출 7억990만 달러: 장비 3억7,108만, 수소 연료 1억3,341만, 전력 구매 계약 1억757만, 서비스 9,446만 달러",
+      "src": [
+       "s25"
+      ]
+     },
+     {
+      "t": "고객 집중: 월마트 24.2%, 둘째 고객 14.3%(2025년)",
+      "src": [
+       "s25"
+      ]
+     },
+     {
+      "t": "분기 영업손실 2025년 4분기 7억6,320만 달러 → 2026년 3분기 7,530만 달러",
+      "src": [
+       "s6",
+       "s25"
+      ]
+     },
+     {
+      "t": "2026년 3분기 매출 2억60만 달러(+13%), 매출총이익률 약 -3%(1년 전 -68%), 순현금 사용 약 2,800만 달러",
+      "src": [
+       "s28",
+       "s29"
+      ]
+     },
+     {
+      "t": "누적 설치 연료전지 74,000대 이상, 충전소 275곳 이상",
+      "src": [
+       "s25"
+      ]
+     }
+    ]
+   },
+   "value_chain": [
+    {
+     "stage": "원료",
+     "who": "자체 액화수소 공장(테네시·조지아·루이지애나 St. Gabriel) + 이름 미기재 외부 수소 공급사",
+     "note": "외부 공급사 이름 확인 안 됨",
+     "src": [
+      "s25"
+     ]
+    },
+    {
+     "stage": "이 회사",
+     "who": "플러그 파워(직원 2,582명, 2025년 말)",
+     "note": "연료전지·수전해 장치·액화기 생산(뉴욕 Slingerlands·Rochester, 텍사스 Houston, 인디애나 Lafayette), 수소 공급·정비",
+     "src": [
+      "s25"
+     ]
+    },
+    {
+     "stage": "고객",
+     "who": "Walmart Inc.",
+     "note": "2025년 매출의 24.2%, 둘째 고객(이름 미기재) 14.3%",
+     "src": [
+      "s25"
+     ]
+    },
+    {
+     "stage": "고객",
+     "who": "Stream US Data Centers(부지 매각 상대), 이름 비공개 산업용 가스 회사(액화기 구매)",
+     "note": "부지 매각 1억3,250만~1억4,200만 달러, 액화기 금액 비공개",
+     "src": [
+      "s17",
+      "s27",
+      "s30",
+      "s31"
+     ]
+    },
+    {
+     "stage": "최종 시장",
+     "who": "북미·유럽 물류(자재 운반), 수전해·e-연료 프로젝트",
+     "note": "시장 규모 미확인",
+     "src": [
+      "s25",
+      "s28"
+     ]
+    }
+   ],
+   "capex_timeline": [
+    {
+     "when": "2023~2025",
+     "what": "설비투자 축소",
+     "amount": "6억6,520만 → 2억8,710만 → 1억1,120만 달러",
+     "status": "완료",
+     "src": [
+      "s25"
+     ]
+    },
+    {
+     "when": "2025-04",
+     "what": "루이지애나 St. Gabriel 액화수소 공장 생산 시작",
+     "amount": "미확인",
+     "status": "완료(가동 시작)",
+     "src": [
+      "s25"
+     ]
+    },
+    {
+     "when": "2026-02-24 계약, 2026-07 개정",
+     "what": "뉴욕 Genesee 카운티 부지·변전설비를 Stream에 매각",
+     "amount": "1억3,250만~1억4,200만 달러",
+     "status": "진행",
+     "src": [
+      "s17",
+      "s27"
+     ]
+    },
+    {
+     "when": "2027년 목표",
+     "what": "하루 15톤 수소 액화기 납품",
+     "amount": "미확인",
+     "status": "계획",
+     "src": [
+      "s30",
+      "s31"
+     ]
+    },
+    {
+     "when": "2025-11 중단 뒤 미확인",
+     "what": "DOE 대출보증(약 17억 달러) 대상 뉴욕·텍사스 수소 공장 (한 곳 보도)",
+     "amount": "텍사스 사업비 8억 달러 중 약 2.5억 달러 집행(한 곳 보도)",
+     "status": "지연",
+     "src": [
+      "s32"
+     ]
+    }
+   ],
+   "revenue_eta": [
+    {
+     "what": "연료전지·수소·서비스(기존 사업)",
+     "when": "이미 매출",
+     "size": "2026년 3분기 2억60만 달러",
+     "confidence": "높음",
+     "basis": "공시확정",
+     "src": [
+      "s6",
+      "s28"
+     ]
+    },
+    {
+     "what": "2026년 매출 성장(회사 전망)",
+     "when": "2026년",
+     "size": "15~16% 성장(회사 가이던스)",
+     "confidence": "보통",
+     "basis": "가이던스",
+     "src": [
+      "s28",
+      "s29"
+     ]
+    },
+    {
+     "what": "하루 15톤 액화기 판매",
+     "when": "2027년 납품 목표",
+     "size": "미확인(금액 비공개)",
+     "confidence": "낮음",
+     "basis": "가이던스",
+     "src": [
+      "s30",
+      "s31"
+     ]
+    },
+    {
+     "what": "수전해 장치(Arcadia eFuels 280MW, Orica 50MW, Galp 100MW 등)",
+     "when": "미확인(일부 진행 중)",
+     "size": "미확인",
+     "confidence": "낮음",
+     "basis": "가이던스",
+     "src": [
+      "s28"
+     ]
+    }
+   ],
+   "kill_switches": [
+    {
+     "if": "4분기(2027년 2~3월 발표)에 EBITDAS 흑자를 못 내거나 순현금 사용이 다시 늘면",
+     "why": "회사가 내세운 '현금 소진 전환' 가설이 꺾여요",
+     "check": "4분기 실적 8-K 2.02·10-K",
+     "severity": "HIGH",
+     "src": [
+      "s28",
+      "s29"
+     ]
+    },
+    {
+     "if": "제한 없는 현금(2026-09-30 1억3,410만 달러)을 메우려 ATM 주식 발행·전환사채가 크게 나오면",
+     "why": "10년간 이어진 희석이 다시 커져요",
+     "check": "8-K 1.01·증권신고서(S-3)·424B 보충서, 10-Q 주식 수",
+     "severity": "HIGH",
+     "src": [
+      "s25",
+      "s28",
+      "s33"
+     ]
+    },
+    {
+     "if": "주가가 1달러 아래에서 오래 마감해 나스닥 최저가 기준 통지가 오면",
+     "why": "상장 유지를 위해 주식 병합·추가 조치가 필요해져요 (주식 병합을 피한 수권 주식 확대는 한 곳 보도)",
+     "check": "8-K 3.01(상장 기준 미달 통지)",
+     "severity": "MEDIUM",
+     "src": [
+      "s33"
+     ]
+    },
+    {
+     "if": "월마트가 계약을 줄이거나 끊으면",
+     "why": "매출의 24.2%가 한 고객이라 바로 매출이 흔들려요",
+     "check": "10-K 고객 집중 항목, 8-K 1.02(계약 종료)",
+     "severity": "MEDIUM",
+     "src": [
+      "s25"
+     ]
+    },
+    {
+     "if": "Stream 부지 매각이 무산되면",
+     "why": "1억3,250만 달러 이상 들어올 현금이 빠져요",
+     "check": "8-K 1.01·1.02, 10-Q 후속 사건",
+     "severity": "MEDIUM",
+     "src": [
+      "s17",
+      "s27"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "id": "s1",
+     "title": "144 내부자 주식 매도 예정 신고",
+     "url": "https://www.sec.gov/Archives/edgar/data/1093691/000195004726012309/xsl144X01/primary_doc.xml",
+     "date": "2026-12-15",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s2",
+     "title": "8-K 수시 보고: 임원 변경, 공정공시",
+     "url": "https://www.sec.gov/Archives/edgar/data/1093691/000110465926136747/tm2631813d1_8k.htm",
+     "date": "2026-12-14",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s3",
+     "title": "144 내부자 주식 매도 예정 신고",
+     "url": "https://www.sec.gov/Archives/edgar/data/1093691/000100027526000134/xsl144X01/primary_doc.xml",
+     "date": "2026-11-24",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s4",
+     "title": "8-K 수시 보고: 공정공시",
+     "url": "https://www.sec.gov/Archives/edgar/data/1093691/000110465926129950/tm2630222d1_8k.htm",
+     "date": "2026-11-19",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s5",
+     "title": "144 내부자 주식 매도 예정 신고",
+     "url": "https://www.sec.gov/Archives/edgar/data/1093691/000100027526000132/xsl144X01/primary_doc.xml",
+     "date": "2026-11-16",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s6",
+     "title": "10-Q 분기 보고서",
+     "url": "https://www.sec.gov/Archives/edgar/data/1093691/000110465926124578/plug-20260930x10q.htm",
+     "date": "2026-11-09",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s7",
+     "title": "8-K 수시 보고: 실적 발표",
+     "url": "https://www.sec.gov/Archives/edgar/data/1093691/000110465926124487/tm2629363d1_8k.htm",
+     "date": "2026-11-09",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s8",
+     "title": "144 내부자 주식 매도 예정 신고",
+     "url": "https://www.sec.gov/Archives/edgar/data/1093691/000100027526000116/xsl144X01/primary_doc.xml",
+     "date": "2026-10-15",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s9",
+     "title": "8-K 수시 보고: 실적 발표",
+     "url": "https://www.sec.gov/Archives/edgar/data/1093691/000110465926115964/tm2627628d1_8k.htm",
+     "date": "2026-10-15",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s10",
+     "title": "8-K 수시 보고: 임원 변경",
+     "url": "https://www.sec.gov/Archives/edgar/data/1093691/000110465926110021/tm2626024d1_8k.htm",
+     "date": "2026-09-23",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s11",
+     "title": "144 내부자 주식 매도 예정 신고",
+     "url": "https://www.sec.gov/Archives/edgar/data/1093691/000100027526000113/xsl144X01/primary_doc.xml",
+     "date": "2026-09-18",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s12",
+     "title": "144 내부자 주식 매도 예정 신고",
+     "url": "https://www.sec.gov/Archives/edgar/data/1093691/000100027526000112/xsl144X01/primary_doc.xml",
+     "date": "2026-09-15",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s13",
+     "title": "144 내부자 주식 매도 예정 신고",
+     "url": "https://www.sec.gov/Archives/edgar/data/1093691/000100027526000107/xsl144X01/primary_doc.xml",
+     "date": "2026-09-11",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s14",
+     "title": "144 내부자 주식 매도 예정 신고",
+     "url": "https://www.sec.gov/Archives/edgar/data/1093691/000195004726009242/xsl144X01/primary_doc.xml",
+     "date": "2026-09-09",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s15",
+     "title": "10-Q 분기 보고서",
+     "url": "https://www.sec.gov/Archives/edgar/data/1093691/000110465926093454/plug-20260630x10q.htm",
+     "date": "2026-08-10",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s16",
+     "title": "8-K 수시 보고: 실적 발표",
+     "url": "https://www.sec.gov/Archives/edgar/data/1093691/000110465926093339/tm2622713d1_8k.htm",
+     "date": "2026-08-10",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s17",
+     "title": "8-K 수시 보고: 계약 체결, 실적 발표, 공정공시",
+     "url": "https://www.sec.gov/Archives/edgar/data/1093691/000110465926082854/tm2620282d1_8k.htm",
+     "date": "2026-07-13",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "8-K 1.01 본문 요지(Stream 부지 매각 1억3,250만~1억4,200만 달러)를 수집기가 읽은 값"
+    },
+    {
+     "id": "s18",
+     "title": "8-K 수시 보고: 주총 결과, 기타 중요사항",
+     "url": "https://www.sec.gov/Archives/edgar/data/1093691/000110465926074022/tm2617557d2_8k.htm",
+     "date": "2026-06-15",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s19",
+     "title": "8-K 수시 보고: 공정공시",
+     "url": "https://www.sec.gov/Archives/edgar/data/1093691/000110465926072652/tm2617557d1_8k.htm",
+     "date": "2026-06-11",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s20",
+     "title": "144 내부자 주식 매도 예정 신고",
+     "url": "https://www.sec.gov/Archives/edgar/data/1093691/000195004726005772/xsl144X01/primary_doc.xml",
+     "date": "2026-06-08",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s21",
+     "title": "8-K 수시 보고: 임원 변경",
+     "url": "https://www.sec.gov/Archives/edgar/data/1093691/000110465926070504/tm2616928d1_8k.htm",
+     "date": "2026-06-04",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s22",
+     "title": "10-Q 분기 보고서",
+     "url": "https://www.sec.gov/Archives/edgar/data/1093691/000110465926058712/plug-20260331x10q.htm",
+     "date": "2026-05-11",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s23",
+     "title": "8-K 수시 보고: 실적 발표",
+     "url": "https://www.sec.gov/Archives/edgar/data/1093691/000110465926058615/tm2614034d1_8k.htm",
+     "date": "2026-05-11",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s24",
+     "title": "8-K 수시 보고: 임원 변경",
+     "url": "https://www.sec.gov/Archives/edgar/data/1093691/000110465926025805/tm268422d1_8k.htm",
+     "date": "2026-03-10",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s25",
+     "title": "10-K 연간 보고서",
+     "url": "https://www.sec.gov/Archives/edgar/data/1093691/000110465926022286/plug-20251231x10k.htm",
+     "date": "2026-03-02",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "10-K 표·본문을 수집기가 읽은 값(매출 구성·고객 집중·직원·설비투자·현금). SEC 원문은 이 환경에서 미열람"
+    },
+    {
+     "id": "s26",
+     "title": "8-K 수시 보고: 실적 발표",
+     "url": "https://www.sec.gov/Archives/edgar/data/1093691/000110465926022247/tm267677d1_8k.htm",
+     "date": "2026-03-02",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s27",
+     "title": "8-K 수시 보고: 계약 체결, 기타 중요사항",
+     "url": "https://www.sec.gov/Archives/edgar/data/1093691/000110465926020476/tm267395d1_8k.htm",
+     "date": "2026-02-26",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "8-K 1.01 본문 요지(Stream 부지 매각 1억3,250만~1억4,200만 달러)를 수집기가 읽은 값"
+    },
+    {
+     "id": "s28",
+     "title": "Plug Reports Third Quarter Revenue of $201 Million (회사 실적 보도자료, finviz 사본)",
+     "url": "https://finviz.com/news/419409/plug-reports-third-quarter-revenue-of-201-million-65-percentage-point-yoy-gross-margin-improvement-record-low-net-cash-usage-with-54-reduction-sequentially",
+     "date": "2026-11-09",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "매출 2억60만 달러, 매출총이익률 약 -3%, 순현금 사용 약 2,800만 달러(-54%), 제한 없는 현금 1억3,410만 달러·제한 현금 4억6,890만 달러(2026-09-30), 4분기 EBITDAS 흑자 목표, 2026 매출 성장 15~16% 전망, 3분기 ATM·증자 없음. s29와 같은 숫자"
+    },
+    {
+     "id": "s29",
+     "title": "Plug Power Q3 Results: Revenue Up, Cash Use Falls (InsiderFinance)",
+     "url": "https://www.insiderfinance.io/news/plug-power-q3-results-revenue-up-cash-use-falls",
+     "date": "2026-11-09",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "매출 약 2억60만 달러, 매출총이익률 -2.7%, 순현금 사용 약 2,800만 달러, 현금 약 1억3,400만 달러, 4분기 EBITDAS 흑자 목표 유지"
+    },
+    {
+     "id": "s30",
+     "title": "Plug Power Announces Sale of 15 Tonne-per-Day Hydrogen Liquefier (회사 보도자료, finviz)",
+     "url": "https://finviz.com/news/434326/plug-power-announces-sale-of-15-tonne-per-day-hydrogen-liquefier-for-us-industrial-gas-project",
+     "date": "2026-12-16",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "미국 산업용 가스 회사(이름 비공개)에 하루 15톤 액화기 판매, 납품 목표 2027년, 금액 비공개. s31과 같은 내용"
+    },
+    {
+     "id": "s31",
+     "title": "Plug Power sells 15 tpd hydrogen liquefier to industrial gas customer (gasworld)",
+     "url": "https://www.gasworld.com/story/plug-power-sells-15-tpd-hydrogen-liquefier-to-industrial-gas-customer/2266660.article/",
+     "date": "2026-12-16",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "상대 이름·금액 비공개, 납품 목표 2027년. 기사 날짜 표기 없음(보도자료 날짜로 적음)"
+    },
+    {
+     "id": "s32",
+     "title": "Plug Power warns pausing DOE activities risks loan (Argus)",
+     "url": "https://www.argusmedia.com/news-and-insights/latest-market-news/2753810-plug-power-warns-pausing-doe-activities-risks-loan",
+     "date": "2025-11-13",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "2025-11 DOE 대출보증(약 17억 달러) 관련 활동 일시 중단, 10-Q에 보증 해지·변경 위험 경고. 텍사스 사업비 8억 달러 중 약 2.5억 달러 집행"
+    },
+    {
+     "id": "s33",
+     "title": "Plug Power Stock Edges Higher As Shareholders Approve Share Increase, Avoid Reverse Split (finviz)",
+     "url": "https://finviz.com/news/310413/plug-power-stock-edges-higher-as-shareholders-approve-share-increase-avoid-reverse-split",
+     "date": "2026-02-13",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "주주가 수권 주식 수 확대를 승인해 주식 병합을 피함. 늘어난 주식 수는 기사에 없음"
+    }
+   ],
+   "model_disagreements": [
+    {
+     "topic": "DOE 대출보증의 지금 상태",
+     "claude": "2025-11 활동을 멈췄다는 보도만 확인했고, 그 뒤 해지·재개 여부는 못 찾았어요.",
+     "gemini": "",
+     "other": "Argus: 보증 해지·변경 위험 경고(2025-11)",
+     "resolved": false,
+     "pending": "2025년 10-K·2026년 10-Q 위험 요인과 DOE 대출사무소(LPO) 공지 원문",
+     "src": [
+      "s32"
+     ]
+    },
+    {
+     "topic": "Stream 부지 매각 완료 여부",
+     "claude": "2026-07 개정 계약까지 확인했고 거래 종결·대금 입금 공시는 못 찾았어요.",
+     "gemini": "",
+     "other": "",
+     "resolved": false,
+     "pending": "8-K 2.01(자산 처분 완료) 또는 2026년 3분기 10-Q 후속 사건 주석",
+     "src": [
+      "s17",
+      "s27",
+      "s28"
+     ]
+    }
+   ],
+   "aux": {
+    "competition": [
+     {
+      "who": "Linde·Air Liquide·Air Products 등 산업용 가스 회사",
+      "position": "수소 공급에서는 경쟁, 액화기 판매에서는 고객(2026-12 산업용 가스 회사에 액화기 판매). 점유율 미확인",
+      "src": [
+       "s30",
+       "s31"
+      ]
+     }
+    ],
+    "financial_buffer": [
+     {
+      "item": "현금성 자산(제한 없음)",
+      "value": "1억3,410만 달러",
+      "asof": "2026-09-30",
+      "note": "2025-12-31 3억6,850만 달러에서 감소",
+      "src": [
+       "s25",
+       "s28",
+       "s29"
+      ]
+     },
+     {
+      "item": "제한 현금",
+      "value": "4억6,890만 달러(유동 1억4,630만 + 비유동 3억2,260만)",
+      "asof": "2026-09-30",
+      "note": "마음대로 쓸 수 없는 돈",
+      "src": [
+       "s28",
+       "s29"
+      ]
+     },
+     {
+      "item": "ATM 주식 발행 프로그램",
+      "value": "최대 10억 달러(B. Riley)",
+      "asof": "2025-12-31",
+      "note": "2026년 3분기에는 ATM·증자 없음",
+      "src": [
+       "s25",
+       "s28"
+      ]
+     },
+     {
+      "item": "워런트 행사 유도",
+      "value": "행사가 2.00달러",
+      "asof": "2025-10-08",
+      "note": "희석 요인, 남은 물량 미확인",
+      "src": [
+       "s25"
+      ]
+     },
+     {
+      "item": "수권 주식 수 확대",
+      "value": "늘어난 주식 수 미확인",
+      "asof": "2026-02",
+      "note": "주식 병합 대신 승인 (한 곳 보도)",
+      "src": [
+       "s33"
+      ]
+     }
+    ],
+    "catalysts": [
+     {
+      "when": "2027년 2~3월",
+      "what": "4분기·2026년 실적(EBITDAS 흑자 목표)",
+      "kind": "둘 다",
+      "note": "현금 소진 전환의 첫 확인",
+      "src": [
+       "s28"
+      ]
+     },
+     {
+      "when": "미확인",
+      "what": "Stream 부지 매각 종결",
+      "kind": "촉매",
+      "note": "1억3,250만 달러 이상 현금 유입",
+      "src": [
+       "s17",
+       "s27"
+      ]
+     },
+     {
+      "when": "2027년",
+      "what": "15톤 액화기 납품",
+      "kind": "촉매",
+      "note": "금액 비공개",
+      "src": [
+       "s30",
+       "s31"
+      ]
+     },
+     {
+      "when": "수시",
+      "what": "내부자 Form 144 매도 예정 신고(2026-09~12 여러 건)",
+      "kind": "위험",
+      "note": "자동 매도 계획 물량이 대부분, 규모는 작음",
+      "src": [
+       "s1",
+       "s3",
+       "s5",
+       "s8"
+      ]
+     }
+    ]
+   },
+   "deep_dive": {
+    "1_customer_utility": {
+     "problem_solved": "납축전지 지게차보다 충전 시간을 줄이고 창고 공간을 덜 쓰는 수소 연료전지 동력(회사 설명)",
+     "quantified_benefit": "미확인",
+     "real_world_efficacy": "누적 74,000대 이상 설치, 월마트 등 대형 물류 고객",
+     "src": [
+      "s25"
+     ]
+    },
+    "2_market_sizing": {
+     "tam": {
+      "kr": "해당 없음",
+      "global": "미확인",
+      "status": "ESTIMATE"
+     },
+     "sam_and_penetration": "미확인",
+     "src": []
+    },
+    "3_monetization_unit_econ": {
+     "model": "장비 판매 + 수소 연료 공급 + 전력 구매 계약(PPA) + 정비 서비스",
+     "upfront_milestone_royalty": "해당 없음(로열티 사업 아님). 2025년 매출총손실 2억4,204만 달러, 2026년 3분기 매출총손실 540만 달러",
+     "partners": [
+      {
+       "name": "Walmart Inc.",
+       "item": "물류센터 연료전지·수소",
+       "stage": "상용화",
+       "expiry": "미확인",
+       "src": [
+        "s25"
+       ]
+      },
+      {
+       "name": "Stream US Data Centers",
+       "item": "Genesee 부지 매각",
+       "stage": "계약(종결 미확인)",
+       "expiry": "미확인",
+       "src": [
+        "s17",
+        "s27"
+       ]
+      }
+     ],
+     "src": [
+      "s25",
+      "s28"
+     ]
+    },
+    "4_competitive_landscape": [
+     {
+      "competitor": "산업용 가스 대기업(Linde·Air Liquide·Air Products)",
+      "region": "해외",
+      "stage": "상용화",
+      "edge_vs_gap": "플러그는 연료전지+연료 묶음이 강점, 대기업은 수소 생산 규모·원가 우위로 보임(수치 미확인)",
+      "src": [
+       "s30"
+      ]
+     }
+    ],
+    "5_ip_and_disputes": {
+     "exclusivity": "연료전지·충전 묶음 운영 경험, GenKey 시스템(월마트 조건부 라이선스 2025-12-30)",
+     "patent_expiry": "미확인",
+     "active_disputes": "미확인",
+     "src": [
+      "s25"
+     ]
+    },
+    "6_production_margin_bridge": {
+     "current_mode": "자체 생산(연료전지·수전해·액화기) + 자체·외부 수소",
+     "plant_plan": "설비투자 2023년 6억6,520만 → 2025년 1억1,120만 달러로 축소, 비핵심 부지 매각",
+     "margin_impact": "매출총이익률 2025년 3분기 -68% → 2026년 3분기 약 -3%",
+     "src": [
+      "s25",
+      "s28"
+     ]
+    },
+    "7_deal_quality": {
+     "headline_vs_cash": "액화기 판매·수전해 프로젝트는 금액 비공개. 확정 현금은 Stream 매각(1억3,250만 달러 이상, 종결 미확인)",
+     "option_and_termination": "Stream 대금은 종결 시점·조건에 따라 1억3,250만~1억4,200만 달러",
+     "src": [
+      "s17",
+      "s27",
+      "s30"
+     ]
+    },
+    "8_patent_cliff_and_loe": {
+     "loe_timeline": "해당 없음",
+     "royalty_stepdown": "해당 없음",
+     "src": []
+    },
+    "9_litigation_map": [
+     {
+      "jurisdiction": "US",
+      "issue": "미확인(10-K 소송 항목 원문 미열람)",
+      "status": "미확인",
+      "cmo_exposed": false,
+      "src": [
+       "s25"
+      ]
+     }
+    ],
+    "10_reimbursement_and_workflow": {
+     "payer_and_pricing": "수소 가격·정부 세액공제(액화 공장 ITC 등)에 수익성이 달려 있음, 세부 미확인",
+     "adoption_friction": "고객 창고에 충전소·수소 저장 설비가 필요",
+     "src": [
+      "s25"
+     ]
+    },
+    "11_supply_chain_redundancy": {
+     "spof": "수소 공급(자체 공장 3곳 + 이름 미기재 외부 공급사)",
+     "backup_option": "외부 수소 공급 계약",
+     "src": [
+      "s25"
+     ]
+    },
+    "12_capital_allocation_dilution": {
+     "cash_runway": "제한 없는 현금 1억3,410만 달러(2026-09-30), 3분기 순현금 사용 약 2,800만 달러, 4분기도 비슷하다고 회사 전망",
+     "dilution_overhang": "ATM 최대 10억 달러 프로그램, 워런트(행사가 2.00달러), 2026-02 수권 주식 확대 승인(한 곳 보도)",
+     "src": [
+      "s25",
+      "s28",
+      "s29",
+      "s33"
+     ]
+    },
+    "13_implied_expectations": {
+     "market_cap_note": "2026-12-18 종가 1.13달러, 시가총액 미확인(주식 수 미확인)",
+     "required_assumptions": "2025년 매출 7억990만 달러·영업손실 14억6,740만 달러라, 지금 가치는 매출총이익 흑자 전환과 추가 희석 없는 현금 소진 종료를 전제로 해요",
+     "src": [
+      "s25"
+     ]
+    },
+    "14_disclosure_and_alignment": {
+     "undisclosed_contract_ratio": "액화기·수전해 주문 금액 대부분 비공개",
+     "restatement_and_insider": "Form 144 매도 예정 신고 2026년 9건(s1·s3·s5·s8·s11~s14·s20), 임원 변경 8-K 4건, 2026-11-30 임원 장내 매수 100,000주(1.08달러, 수집값)",
+     "src": [
+      "s1",
+      "s2",
+      "s3",
+      "s5",
+      "s8",
+      "s10",
+      "s21",
+      "s24"
+     ]
+    },
+    "15_macro_sensitivity": {
+     "fx_rate_policy": "미국 수소 세액공제·DOE 지원 같은 정책에 민감(2025-11 DOE 활동 중단, 한 곳 보도), 유럽 수전해 프로젝트는 유로 매출",
+     "src": [
+      "s25",
+      "s32"
+     ]
+    },
+    "16_scenario_matrix": {
+     "bull": {
+      "trigger": "4분기 EBITDAS 흑자 + Stream 대금 입금 + 증자 없음",
+      "financial_effect": "추정: 현금 1억3,410만 달러에 매각 대금 1억3,250만 달러 이상이 더해짐"
+     },
+     "base": {
+      "trigger": "분기 순현금 사용 2,800만 달러 안팎 유지",
+      "financial_effect": "추정: 제한 없는 현금으로 4~5분기(1억3,410만 ÷ 2,800만)"
+     },
+     "bear": {
+      "trigger": "현금 사용 재확대, 1달러 아래 장기화",
+      "financial_effect": "추정: ATM 대량 발행·주식 병합"
+     },
+     "status": "ESTIMATE"
+    },
+    "17_ai_blind_spots": [
+     {
+      "category": "회계 처리",
+      "finding": "EBITDAS는 주식보상 등을 뺀 회사 지표라 GAAP 영업이익과 다르고 조정표가 없어요",
+      "check_next": "4분기 실적 보도자료의 조정표",
+      "src": [
+       "s28"
+      ]
+     },
+     {
+      "category": "데이터 부재",
+      "finding": "수주잔고·사업별 이익이 자료에 없어요",
+      "check_next": "10-K MD&A",
+      "src": [
+       "s25"
+      ]
+     },
+     {
+      "category": "분쟁",
+      "finding": "진행 중인 분쟁 1건(US) — 결과에 따라 매출 가정이 바뀌어요",
+      "check_next": "다음 판결·항소 일정과 회사·파트너 공시",
+      "src": [
+       "s25"
+      ],
+      "by": "pass2"
+     }
+    ],
+    "18_open_questions": [
+     "Stream 부지 매각 종결·대금 입금 여부",
+     "DOE 대출보증 해지·재개 여부",
+     "2026-09-30 발행 주식 수와 남은 워런트",
+     "액화기·수전해 주문 금액",
+     "10-K 소송 항목",
+     "[자동] 고객 효용: quantified_benefit 칸이 비었거나 미확인이에요",
+     "[자동] 시장 규모·채택률: tam.global, sam_and_penetration 칸이 비었거나 미확인이에요",
+     "[자동] 수익화·단위 경제학: partners[0].expiry, partners[1].expiry 칸이 비었거나 미확인이에요",
+     "[자동] 수익화·단위 경제학: partners[1].stage 칸에 미확인 부분이 있어요",
+     "[자동] 경쟁사·개발 단계: [0].edge_vs_gap 칸에 미확인 부분이 있어요",
+     "[자동] 기술 해자·분쟁: patent_expiry, active_disputes 칸이 비었거나 미확인이에요",
+     "[자동] 계약의 질·옵션 함정: headline_vs_cash 칸에 미확인 부분이 있어요",
+     "[자동] 국가별 소송 지도: [0].status 칸이 비었거나 미확인이에요",
+     "[자동] 국가별 소송 지도: [0].issue 칸에 미확인 부분이 있어요",
+     "[자동] 보험·도입 마찰: payer_and_pricing 칸에 미확인 부분이 있어요",
+     "[자동] 시총 역산 가정: market_cap_note 칸에 미확인 부분이 있어요",
+     "[자동] 아직 안 정한 이견: DOE 대출보증의 지금 상태 — 2025년 10-K·2026년 10-Q 위험 요인과 DOE 대출사무소(LPO) 공지 원문",
+     "[자동] 아직 안 정한 이견: Stream 부지 매각 완료 여부 — 8-K 2.01(자산 처분 완료) 또는 2026년 3분기 10-Q 후속 사건 주석"
     ]
    }
   }
