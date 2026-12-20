@@ -648,6 +648,16 @@ th.spkh,td.spkc{width:56px;text-align:center;white-space:nowrap}td.spkc .spk{mar
 .cry .up{color:var(--up)}.cry .down{color:var(--down)}.cyart{list-style:none;margin:0;padding:0}.cyart li{padding:6px 0;border-bottom:1px solid var(--rule);font-size:13.5px}.cyart li small{display:block;color:var(--mute);font-size:12px}
 .cry .xsig li small{display:inline;margin-left:6px}
 .cycore{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media (max-width:1560px){.cycore{grid-template-columns:1fr 1fr}}@media (max-width:560px){.cycore{grid-template-columns:1fr}}
+/* 🛡️ 가상자산 가드레일 v2 (2026-12-21) */
+.cyg3{border:1px solid var(--rule2);border-top:3px solid var(--gold);padding:8px 10px;margin-bottom:10px}
+.cyg3 h3{margin:0 0 6px}.cygrow{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.cygb{display:inline-block;border:1px solid var(--rule2);padding:1px 7px;font-size:12.5px;font-weight:700}
+.cygb.ok{color:var(--teal);border-color:var(--teal)}.cygb.warn{color:var(--up);border-color:var(--up)}.cygb.pend{color:var(--gold);border-color:var(--gold)}
+.cygbar{position:relative;height:10px;border:1px solid var(--rule2);margin:6px 0 2px;max-width:420px}.cygbar i{position:absolute;top:0;bottom:0;left:0;background:var(--teal)}.cygbar i.over{background:var(--up)}
+.cygbar b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--gold)}.cygbar u{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--gold) 18%,transparent)}
+.cygf{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 12px;margin-top:6px}.cygf label{display:flex;flex-direction:column;font-size:12.5px;color:var(--mute)}
+.cygf input[type=number]{font:inherit;padding:3px 5px;border:1px solid var(--rule2);background:transparent;color:inherit}
+.cygchain{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12.5px}.cygchain span{border:1px solid var(--rule2);padding:0 6px}
 .cyc4{border:1px solid var(--rule2);border-top:3px solid var(--gold);padding:8px 10px;display:flex;flex-direction:column;gap:4px;min-width:0}
 .cyc4h{display:flex;justify-content:space-between;align-items:baseline}.cyc4h b{font-size:15px;color:var(--gold)}.cyc4h small{color:var(--mute);font-size:12px}
 .cyc4p{display:flex;justify-content:space-between;align-items:baseline}.cyc4p b{font-size:19px}.cyc4p span{font-size:14px;font-weight:700}
@@ -3375,7 +3385,7 @@ const cyP=v=>v==null?"-":(v>0?"+":"")+v.toFixed(Math.abs(v)<10?2:1)+"%";
 const cyPx=v=>v==null?"-":v>=1000?"$"+Math.round(v).toLocaleString():v>=1?"$"+v.toFixed(2):"$"+v.toPrecision(3);
 const CY_FNG={"Extreme Fear":"극단적 공포","Fear":"공포","Neutral":"중립","Greed":"탐욕","Extreme Greed":"극단적 탐욕"};
 const CY_KINDS=[["법안·규제","⚖️"],["ETF","📈"],["운영사 동향","🏢"],["기관·기업","🏦"],["스테이블코인","💵"],["상장·상장폐지","🔔"],["해킹·사고","🚨"],["업그레이드·일정","🗓️"],["고래·온체인","🐋"],["거시","🌐"],["시장 흐름","📉"]];
-const CY_VIEWS=[["sum","한눈에"],["mkt","시장 흐름"],["etf","ETF 흐름"],["ops","운영사 동향"],["law","법안·규제"],["evt","이벤트"],["corp","기업 보유"],["news","기사 전체"]];
+const CY_VIEWS=[["sum","한눈에"],["mkt","시장 흐름"],["etf","ETF 흐름"],["ops","운영사 동향"],["law","법안·규제"],["evt","이벤트"],["corp","기업 보유"],["grd","🛡️ 가드레일"],["news","기사 전체"]];
 function cyNews(days,all){const N=(CRY&&CRY.news)||[];const f=new Date(Date.now()-days*864e5).toISOString();return N.filter(x=>x.time>=f&&(all||!cyCoin||(x.coin||[]).includes(cyCoin)))}
 function cyPrev(days,all){const N=(CRY&&CRY.news)||[];const f=new Date(Date.now()-2*days*864e5).toISOString(),t=new Date(Date.now()-days*864e5).toISOString();return N.filter(x=>x.time>=f&&x.time<t&&(all||!cyCoin||(x.coin||[]).includes(cyCoin)))}
 function cyCnt(arr,f){const c={};for(const x of arr)for(const t of x[f]||[])c[t]=(c[t]||0)+1;return c}
@@ -3390,13 +3400,75 @@ function cyEtfStat(e){const R=(e.rows||[]).filter(r=>r[1]!=null);if(!R.length)re
 function cyEtfBars(R,n=40){const L=R.slice(-n);const mx=Math.max(1,...L.map(r=>Math.abs(r[1]||0)));
   return `<div class="bars cyeb">${L.map(r=>`<i class="${(r[1]||0)>=0?"p":"m"}" style="--h:${Math.abs(r[1]||0)/mx*50}%" title="${r[0]} ${cyM(r[1])}"></i>`).join("")}</div><div class="cydl"><span>${L[0][0].slice(2).replace(/-/g,".")}</span><span>막대 = 하루 순유입(위)·순유출(아래), 가장 큰 날 ${cyM(mx)}</span><span>${L[L.length-1][0].slice(2).replace(/-/g,".")}</span></div>`}
 function cryptoLines(){const s=CRY&&CRY.summary;if(!s)return[];return ["가상자산 동향 브리핑입니다.",...s.lines.map(x=>x.replace(/\$/g,"").replace(/BTC/g,"비트코인")),"참고용 정보예요."]}
+/* 🛡️ 가드레일 v2: 워커 /api/crypto-board (src/lib/cryptoBoardV2.js 규칙). 내 레짐 입력은 워커 KV 에만 저장(공개 저장소 X) */
+let CYG=null,cygBusy=false,cygEdit=false,cygErr="";
+async function cygLoad(body){if(cygBusy)return;cygBusy=true;cygErr="";
+  try{const r=await fetch("/api/crypto-board",body?{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify(body)}:{credentials:"same-origin",cache:"no-store"});
+    const j=await r.json().catch(()=>null);
+    if(!r.ok){cygErr=j&&j.issues?j.issues.map(i=>i.path+" "+i.message).join(" · "):(j&&(j.message||j.error))||("오류 "+r.status)}else{CYG=j;if(body)cygEdit=false}}
+  catch(e){cygErr="워커에 연결하지 못했어요 (새 워커 붙여 넣기 전이면 정상이에요)."}
+  cygBusy=false;renderCrypto()}
+const CYG_VK={KEEP:["유지","ok"],VERIFY_FURTHER:["추가 확인 필요","pend"],REVIEW_CAP:["상한 점검","warn"]};
+const CYG_FLAG={STALE_DATA_WARNING:"만료 지표",REGIME_TIGHTENING:"긴축 레짐",DECOUPLING_WIDENING:"괴리 확대",VALUE_CAPTURE_IMPROVING:"가치 귀속 개선",CAP_BREACH_REBALANCE:"상한 초과",BUFFER_LOW_WARNING:"현금 완충 부족"};
+const CYG_MK={coupling_gap_pp:"괴리",net_supply_pressure_delta_pct:"순공급 압력 변화",regulatory_coupling_risk:"규제 연동 위험"};
+const CYG_TIER={primary_filing_onchain:"공시·온체인",aggregator_api:"집계 API",media_summary:"언론 요약(판정 제외)"};
+function cygForm(g){g=g||{high_vol_cap_pct:"",rebalance_band_pp:2,min_cash_buffer_months:6,rates_tightening:false};const f=(k,l,st)=>`<label>${l}<input type="number" name="${k}" step="${st||0.1}" min="0" value="${g[k]??""}" required></label>`;
+  return `<form id="cygf" class="cygf">${f("high_vol_weight_pct","고변동성 비중 (%)")}${f("high_vol_cap_pct","상한 (%)")}${f("rebalance_band_pp","밴드 (%p)")}${f("cash_buffer_months","현금 완충 (개월)")}${f("min_cash_buffer_months","현금 완충 기준 (개월)")}
+    <label style="flex-direction:row;gap:6px;align-items:center"><input type="checkbox" name="rates_tightening"${g.rates_tightening?" checked":""}>금리·유동성 긴축 중</label>
+    <div><button type="submit">저장하고 점검</button> ${CYG&&CYG.regime?'<button type="button" data-cyg="cancel">취소</button>':""}</div></form>
+    <p class="note">이 값은 내 로그인 계정에만 저장돼요(워커 보관함). 공개 저장소·보드 자료에는 쓰지 않아요.</p>`}
+function cygRegime(){const R=CYG.regime,v=CYG.verdict&&CYG_VK[CYG.verdict],lock=!CYG.allow_weight_increase;
+  const head=`<div class="cygrow">${v?`<span class="cygb ${v[1]}">판정: ${v[0]}</span>`:'<span class="cygb pend">판정 불가</span>'}<span class="cygb ${lock?"warn":"ok"}">${lock?"🔒 비중 확대 잠금":"비중 확대 잠금 없음"}</span>${(CYG.flags||[]).map(f=>`<span class="stag">${esc(CYG_FLAG[f]||f)}</span>`).join("")}</div>`;
+  if(!R||cygEdit)return head+(R?"":`<p class="note">${esc(CYG.message||"레짐 입력이 아직 없어요.")}</p>`)+cygForm(R);
+  const th=R.high_vol_cap_pct+R.rebalance_band_pp,mx=Math.max(100,R.high_vol_weight_pct),pc=x=>Math.min(100,x/mx*100);
+  return head+`<div class="cygrow"><span>금리·유동성 <b class="${R.rates_tightening?"up":""}">${R.rates_tightening?"긴축":"긴축 아님"}</b></span>
+    <span>현금 완충 <b class="mono ${R.cash_buffer_months<R.min_cash_buffer_months?"up":""}">${R.cash_buffer_months}개월</b> <small>(기준 ${R.min_cash_buffer_months}개월)</small></span>
+    <span>고변동성 비중 <b class="mono ${R.high_vol_weight_pct>th?"up":""}">${R.high_vol_weight_pct}%</b> <small>vs 상한 ${R.high_vol_cap_pct}% + 밴드 ${R.rebalance_band_pp}%p = ${th}%</small></span>
+    <button class="lnk" data-cyg="edit">입력 바꾸기</button></div>
+    <div class="cygbar" title="비중 막대 · 금색 선 = 상한, 옅은 칸 = 밴드"><u style="left:${pc(R.high_vol_cap_pct)}%;width:${pc(th)-pc(R.high_vol_cap_pct)}%"></u><i class="${R.high_vol_weight_pct>th?"over":""}" style="width:${pc(R.high_vol_weight_pct)}%"></i><b style="left:${pc(R.high_vol_cap_pct)}%"></b></div>
+    ${(CYG.reasons||[]).length?`<ul class="cyl">${CYG.reasons.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}`}
+function cygMatrix(){const A=Object.fromEntries((CYG.assets||[]).map(a=>[a.asset,a])),U=(CYG.cache_meta||{}).used_metrics||[],M=(CYG.cache_meta||{}).missing_metrics||{},al=CYG.per_asset_decoupling_alert||{};
+  const src=(a,k)=>{const u=U.find(x=>x.asset===a&&x.metric_key===k);return u?`<br><small><a href="${esc(/^https?:/.test(u.source_url)?u.source_url:"#")}" target="_blank" rel="noopener">${esc(CYG_TIER[u.source_tier]||u.source_tier)}</a> · ${ymdhm(u.as_of_timestamp)}${u.stale?' · <b class="up">만료</b>':""}</small>`:""};
+  const cell=(a,k,f)=>A[a]?`<td class="r mono">${f(A[a][k])}${src(a,k)}</td>`:"";
+  const sg=x=>(x>0?"+":"")+x;
+  return `<div style="overflow-x:auto"><table class="dt" style="min-width:560px"><thead><tr><th>코인</th><th class="r">괴리 (coupling_gap, %p)</th><th class="r">순공급 압력 변화 (%)</th><th class="r">규제 연동 위험 (0~100)</th><th>괴리 경보</th></tr></thead><tbody>
+    ${["XRP","SOL","XLM"].map(a=>`<tr><td><b>${a}</b></td>${A[a]?cell(a,"coupling_gap_pp",x=>`<span class="${x<=-10?"up":""}">${sg(x)}</span>`)+cell(a,"net_supply_pressure_delta_pct",x=>`<span class="${x>0?"down":""}">${sg(x)}</span>`)+cell(a,"regulatory_coupling_risk",x=>`<span class="${x>=70?"up":""}">${x}</span>`)+`<td>${al[a]?'<span class="cygb warn">경보</span>':'<span class="cygb ok">없음</span>'}</td>`
+      :`<td colspan="4"><small class="note">근거 지표 없음${M[a]?" — 빠진 것: "+esc(M[a].map(k=>CYG_MK[k]||k).join(", ")):""}</small></td>`}</tr>`).join("")}</tbody></table></div>
+    <p class="note">판정에는 공시·온체인·집계 API 지표만 써요. 언론 요약은 ${(CYG.cache_meta||{}).excluded_media_summary||0}건 받아 두었지만 판정에서 뺐어요. 기준: 괴리 −10%p 이하 또는 규제 연동 위험 70 이상이면 경보.</p>`}
+function cygBottom(){const E=CYG.regulatory_events||[],K=CYG.kill_criteria_status||{},R=CYG.regime,stale=(CYG.cache_meta||{}).stale_metrics||[];
+  const ev=E.map(e=>`<div style="margin-bottom:8px"><div class="cygrow"><b>${esc(e.label)}</b><span class="cygb ${e.date?"pend":""}">${esc(e.d_day_label)}</span>${e.date?`<small>${esc(e.date)} (발효·규칙 전환 마일스톤)</small>`:`<small>${esc(e.track||"")}</small>`}</div><p class="note">${esc(e.note)}</p>
+    ${(e.agencies||[]).length?`<table class="dt"><thead><tr><th>기관</th><th>규칙 단계</th><th>근거</th></tr></thead><tbody>${e.agencies.map(a=>`<tr><td>${esc(a.agency)}</td><td><span class="cygb ${a.stage==="FINAL"?"ok":"pend"}">${esc(a.label)}</span></td><td><small><a href="${esc(a.source_url)}" target="_blank" rel="noopener">${esc(CYG_TIER[a.source_tier]||a.source_tier)}</a> · ${esc(a.as_of)}</small></td></tr>`).join("")}</tbody></table>`:""}
+    ${(e.sources||[]).map(x=>`<small><a href="${esc(x.source_url)}" target="_blank" rel="noopener">${esc(CYG_TIER[x.source_tier]||x.source_tier)}</a></small>`).join(" ")}</div>`).join("");
+  const kc=["XRP","SOL","XLM"].map(a=>{const k=K[a];if(!k)return"";return `<tr><td><b>${a}</b></td>${k.criteria.map(c=>`<td>${c.status==="PENDING_SOURCE"?'<span class="cygb pend">근거 대기</span>':`<span class="cygb ok">${esc(String(c.threshold))}</span> <small><a href="${esc(c.source_url)}" target="_blank" rel="noopener">근거</a></small>`}</td>`).join("")}</tr>`}).join("");
+  const kh=((K.XRP||{}).criteria||[]).map(c=>`<th>${esc(c.label)}</th>`).join("");
+  const sc=R?R.stale_metrics_count:stale.length;
+  return `<div class="cygrow" style="margin-bottom:8px"><span class="cygb ${sc>0?"warn":"ok"}">${sc>0?`🔒 만료 지표 ${sc}건 — 비중 확대 잠금`:"만료 지표 없음"}</span>${stale.slice(0,6).map(x=>`<span class="stag">${esc(x.asset+" "+(CYG_MK[x.metric_key]||x.metric_key))} · ${ymdhm(x.as_of_timestamp)} (최대 ${x.max_age_hours}시간)</span>`).join("")}</div>
+    <h4>🗓️ 규제 이벤트</h4>${ev}
+    <h4>🧪 분기 리뷰 킬 크라이테리아</h4><table class="dt"><thead><tr><th>코인</th>${kh}</tr></thead><tbody>${kc}</tbody></table>
+    <p class="note">기준표 원문 근거가 확정되기 전에는 임계치를 추측해 넣지 않고 '근거 대기(PENDING_SOURCE)'로 둬요.</p>`}
+function cyGrd(){if(!CYG&&!cygBusy&&!cygErr)setTimeout(()=>cygLoad(),0);
+  if(!CYG)return `<div class="wide"><p class="note">${cygErr?esc(cygErr)+' <button class="lnk" data-cyg="reload">다시 시도</button>':"가드레일 점검을 불러오는 중이에요."}</p></div>`;
+  const ch=(CYG.causal_chain||[]).map(x=>`<span>${esc(x)}</span>`).join("<i>→</i>");
+  return `<div class="wide"><div class="cygrow" style="margin-bottom:6px"><b>🛡️ XRP · SOL · XLM 가드레일 v2</b><small>${CYG.evaluated_at?ymdhm(CYG.evaluated_at)+" 점검":""}</small><button class="lnk" data-cyg="speak">🔊 듣기</button><button class="lnk" data-cyg="reload">새로 점검</button></div>
+    ${cygErr?`<p class="note up">${esc(cygErr)}</p>`:""}
+    <div class="cygchain" style="margin-bottom:8px"><small>인과 사슬</small>${ch}</div>
+    <div class="cyg3"><h3>① 레짐 <small class="sm">긴축 여부 · 현금 완충 · 고변동성 비중 vs 상한+밴드</small></h3>${cygRegime()}</div>
+    <div class="cyg3"><h3>② 괴리 매트릭스 <small class="sm">인프라·스테이블코인 성장이 토큰 가치로 이어지는지</small></h3>${cygMatrix()}</div>
+    <div class="cyg3"><h3>③ 이벤트 D-day · 킬 크라이테리아 · 만료 잠금</h3>${cygBottom()}</div>
+    <p class="insnote">매수·매도 추천이나 목표가가 아니라, 정해 둔 규칙(상한·밴드·현금 완충·자료 신선도)을 지키는지 보는 점검표예요. 시세는 추정하지 않아요.</p></div>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-cyg]");if(!b||!$("cry").contains(b))return;const a=b.dataset.cyg;
+  if(a==="edit"){cygEdit=true;renderCrypto()}else if(a==="cancel"){cygEdit=false;renderCrypto()}else if(a==="reload"){cygErr="";cygLoad()}
+  else if(a==="speak"&&CYG&&CYG.briefing_lines){sbAudio(CYG.briefing_lines).then(u=>{const au=new Audio(u);au.playbackRate=brRate;au.play()}).catch(()=>{cygErr="음성을 만들지 못했어요.";renderCrypto()})}});
+document.addEventListener("submit",e=>{if(e.target.id!=="cygf")return;e.preventDefault();const f=new FormData(e.target),st={};
+  for(const k of ["high_vol_weight_pct","high_vol_cap_pct","rebalance_band_pp","cash_buffer_months","min_cash_buffer_months"])st[k]=+f.get(k);
+  st.rates_tightening=f.get("rates_tightening")==="on";cygLoad({state:st,save:true})});
 function renderCrypto(){const box=$("cry");if(box.hidden)return;$("cnt").textContent="";
   if(!CRY){box.innerHTML='<p class="empty">불러오는 중이에요.</p>';return}
   if(!CRY.updated){box.innerHTML='<p class="empty">가상자산 자료를 처음 모으고 있어요. 10~20분 뒤 다시 열어 주세요.</p>';return}
   if(!CY_VIEWS.some(v=>v[0]===cyView))cyView="sum";
   const upd=ymdhm(CRY.updated);
   const nav=`<div class="wide perbar cynav"><span class="seg2">${CY_VIEWS.map(([k,l])=>`<button data-cyv="${k}" aria-pressed="${cyView===k}">${l}</button>`).join("")}</span><small>${upd} 업데이트 (30분마다)</small></div>`;
-  const body={sum:cySum,mkt:cyMkt,etf:cyEtfV,ops:cyOps,law:cyLaw,evt:cyEvt,corp:cyCorp,news:cyAll}[cyView]();
+  const body={sum:cySum,mkt:cyMkt,etf:cyEtfV,ops:cyOps,law:cyLaw,evt:cyEvt,corp:cyCorp,grd:cyGrd,news:cyAll}[cyView]();
   const err=Object.keys(CRY.errors||{});
   box.innerHTML=nav+body+`<p class="insnote wide">자료: ${esc(Object.entries(CRY.sources||{}).map(([k,v])=>k+" "+v).join(" · "))}.${err.length?` 이번 수집에서 못 받은 자료: ${esc(err.join(", "))} (다음 수집 때 다시 시도해요).`:""} 투자 판단을 돕는 참고 정보예요.</p>`}
 const cyMs=v=>v==null?"-":(v>0?"+":v<0?"-":"")+(Math.abs(v)/100).toFixed(Math.abs(v)>=1000?0:1)+"억$";
