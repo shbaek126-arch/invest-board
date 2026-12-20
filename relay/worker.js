@@ -250,7 +250,7 @@ const TTS_VOICE = "ko-KR-SunHiNeural";
 const TTS_BASE_RATE = 6; // 다른 브리핑과 같은 +6%
 // 발음 정규화 판 (2026-12-18). 화면이 보낸 판(norm)과 함께 보관 열쇠에 넣어, 규칙이 바뀌면 옛 음성(예: '악재 0건'을 '공건'으로 읽은 것)을 다시 쓰지 않아요.
 // 규칙은 화면(docs/index.html normalizeKoreanTTS)과 collector/ttsnorm.py, 낱말은 docs/tts_lexicon.json 에 있어요.
-const TTS_NORM_VER = "2";
+const TTS_NORM_VER = "3"; // 2026-12-21: 부호 붙은 %를 '마이너스 3.01퍼센트'로 읽게 바뀜
 // 예전 화면이 고치지 않은 글을 보내도 '0건' 이 '공건' 으로 읽히지 않게 마지막으로 한 번 더 (홀로 선 0 + 한글 -> 영)
 const ttsSafe = (t) => t.replace(/(?<![\d.,])0(?![\d.,])(?=\s?[가-힣])/g, "영");
 // 24kHz·48kbps·모노 mp3 의 조용한 프레임 하나(0.024초)
