@@ -935,7 +935,7 @@ def one(it, status, cache, bench_cache):
             key = [{"d": x["d"], "t": x.get("t", ""), "u": x.get("u", ""), "lv": x.get("lv", 0)} for x in disc if x.get("key") and x.get("d", "") >= cut5]
             c7 = (NOW - timedelta(days=7)).isoformat()
             bad7 = sum(1 for n in reps if n.get("subj", 1) and n["time"] >= c7 and n["sent"] < 0) + sum(1 for x in key if x["lv"] < 0)
-            tr["tech"] = techins.analyze(rows, it["type"], tr.get("pos52"), src, partial, {"key": key, "bad": bad7, "since": cut5})
+            tr["tech"] = techins.analyze(rows, it["type"], tr.get("pos52"), src, partial, {"key": key, "bad": bad7, "since": cut5}, tr.get("label"))
         except Exception as e:  # noqa: BLE001
             print("RSI·OBV 인사이트 실패", iid, e, file=sys.stderr)
     sig = signals(rows, tr, reps, disc, flows, moves, extra, it["type"])

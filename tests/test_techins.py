@@ -94,7 +94,7 @@ check("약세 다이버전스 → 상승 함정·분산", t3["read"]["k"] == "tr
 check("스파이크 반전(가격 상승 중) → 상승 함정·분산", t4["read"]["k"] == "trap" and "빼면" in t4["read"]["line"], str(t4["read"]))
 check("확인 트리거 한 줄(매매 낱말 없음)", all(x["trigger"]["line"] and "매수" not in x["trigger"]["line"] and "매도" not in x["trigger"]["line"] for x in (t, t2, t3, t4)))
 tt = t4["tts"]
-check("음성 순서: 판독 → 스파이크 이유 → 확인 트리거", tt[0].startswith("한 줄 판독은 상승 함정") and "빼면" in tt[1] and any(x.startswith("다음으로 확인할 것은") for x in tt[2:4]), str(tt))
+check("음성 순서: 판독 → 스파이크 이유 → 핵심 리스크 → 확인 조건", tt[0].startswith("한 줄 판독은 상승 함정") and "빼면" in tt[1] and tt[2].startswith("핵심 리스크는") and tt[3].startswith("확인 조건은"), str(tt))
 check("음성 끝에 참고용 한계", "참고용" in tt[-1])
 
 # 이벤트 드리븐: 최근 중요 공시가 있으면 차트보다 원문 확인 먼저
@@ -122,10 +122,34 @@ check("상승 추세 + OBV 동행 → 추세 동행·매집", tq["read"]["k"] ==
 # 거래 공백은 국면이 아니라 신뢰도 표시 + 트리거 맨 앞 + 음성 경고
 thin_rows = mk([100 + 0.1 * math.sin(i) for i in range(200)], [1000] * 199 + [50])
 th = techins.analyze(thin_rows, "kr", 50, "u")
-check("거래 공백 → thin 표시(국면은 4개 중 하나)", th["read"]["thin"] and th["read"]["k"] in P4)
-check("거래 공백이면 트리거 맨 앞이 거래대금 회복", th["trigger"]["line"].startswith("거래대금 1.0배 회복"), th["trigger"]["line"])
-check("거래 공백 음성 경고", any("믿기 어려워요" in x for x in th["tts"]))
+check("거래 공백 → thin 표시", th["read"]["thin"] and th["read"]["k"] in P4 + ("thin",))
+check("거래 공백이면 핵심 리스크나 확인 조건에 유동성", th["risk"]["k"] == "thin" or "거래대금 1.0배" in th["trigger"]["line"], str(th["risk"]))
+check("거래 공백 음성 경고", any("유동성 공백" in x or "믿기 어려워요" in x for x in th["tts"]))
 check("장중(partial)이면 마지막 날 거래대금은 빼고 봄", not techins.analyze(thin_rows, "kr", 50, "u", partial=True)["read"]["thin"])
+
+# 2차 고도화: 저유동성 하향 · 레짐 충돌 · 스파이크 방향
+lo_rows = mk([100 + i * 0.4 + (0.6 if i % 2 else -0.5) for i in range(279)] + [100 + 279 * 0.4 + 0.6], [2000 if i % 2 else 1000 for i in range(279)] + [150])
+tl = techins.analyze(lo_rows, "kr", 70, "u", False, {"key": [], "bad": 0}, "상승 추세")
+check("저유동성(RVOL<0.5)이면 '추세 동행'을 '유동성 공백'으로 하향", tl["read"]["k"] == "thin" and "유동성 공백" in tl["read"]["label"], str(tl["read"]))
+check("저유동성 플래그 + 확인 조건은 거래대금 1.0배 회복", "LOW_LIQUIDITY" in tl["flags"] and "거래대금 1.0배" in tl["trigger"]["line"], tl["trigger"]["line"])
+check("저유동성 경고가 음성에 남음", any("유동성 공백" in x for x in tl["tts"]), str(tl["tts"]))
+tr2 = techins.analyze(lo_rows[:-1], "kr", 70, "u", False, {"key": [], "bad": 0}, "상승 추세")
+check("거래가 정상이면 같은 모양은 추세 동행 유지", tr2["read"]["k"] == "trend", str(tr2["read"]))
+
+# 레짐 충돌: 배지는 '하락 쪽 기울기'인데 20일 급반등
+rb = [200 - i * 0.4 for i in range(260)] + [96 * (1.02 ** k) for k in range(1, 21)]
+tg = techins.analyze(mk(rb), "kr", 30, "u", False, {"key": [], "bad": 0}, "하락 쪽 기울기")
+check("하락 배지 + 20일 급반등 → 레짐 충돌", tg["regime"] is not None and "REGIME_CONFLICT" in tg["flags"], str(tg.get("regime")))
+check("레짐 충돌이 핵심 리스크 1순위", tg["risk"]["k"] == "regime", str(tg["risk"]))
+check("레짐 충돌 경고가 음성에 남음(토큰 없이)", any("레짐 충돌" in x for x in tg["tts"]) and not any("REGIME_CONFLICT" in x for x in tg["tts"]))
+tn = techins.analyze(tr_rows, "kr", 70, "u", False, {"key": [], "bad": 0}, "상승 추세")
+check("배지와 방향이 맞으면 레짐 충돌 없음", tn["regime"] is None)
+
+# 스파이크 방향: 상위 거래량 날의 등락·장대봉 여부
+sd = t4["spike_days"]
+check("스파이크 날 방향·장대봉 요약", bool(sd) and sd[0]["ret"] > 5 and sd[0]["kind"] == "장대양봉", str(sd))
+check("장대양봉 스파이크면 확인 조건은 그날 저가 유지", "장대양봉 저가" in t4["trigger"]["line"], t4["trigger"]["line"])
+check("핵심 리스크는 1개, 확인 조건도 1개", isinstance(t4["risk"], dict) and " · " not in t4["trigger"]["line"])
 
 # 표본 부족 각주화: 큰 경고 대신 n=4(참고용)
 sm = t["badges"]["sample"]
