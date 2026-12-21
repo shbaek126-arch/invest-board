@@ -925,7 +925,11 @@ def one(it, status, cache, bench_cache):
         try:  # 📈 RSI·OBV 정량 인사이트 (collector/techins.py)
             src = {"kr": f"https://m.stock.naver.com/domestic/stock/{it['id']}/total", "us": f"https://m.stock.naver.com/worldstock/stock/{it['id']}/total"}.get(
                 it["type"], f"https://api.exchange.coinbase.com/products/{it['id']}-USD/candles?granularity=86400")
-            tr["tech"] = techins.analyze(rows, it["type"], tr.get("pos52"), src)
+            nk = datetime.now(KST)
+            ny = datetime.now(timezone(timedelta(hours=-5)))  # 뉴욕(겨울 기준, 여름엔 한 시간 일찍 닫혀도 정규장 끝난 뒤라 문제없음)
+            partial = bool(rows) and ((it["type"] == "kr" and rows[-1][0] == nk.strftime("%Y-%m-%d") and nk.hour * 60 + nk.minute < 15 * 60 + 40)
+                                      or (it["type"] == "us" and rows[-1][0] == ny.strftime("%Y-%m-%d") and ny.hour * 60 + ny.minute < 16 * 60 + 10))
+            tr["tech"] = techins.analyze(rows, it["type"], tr.get("pos52"), src, partial)
         except Exception as e:  # noqa: BLE001
             print("RSI·OBV 인사이트 실패", iid, e, file=sys.stderr)
     moves = big_moves(rows, bench, news, disc, flows, it["type"], it["name"].split(" (")[0], it.get("q_ko", []) + it.get("q_en", []) + (["XRP", "리플", "Ripple"] if it["type"] == "coin" else []))
