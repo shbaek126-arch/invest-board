@@ -73,27 +73,64 @@ t3 = techins.analyze(mk(p), "us", 90, "u")
 check("RSI 약세 다이버전스 감지", t3["div"] is not None and t3["div"]["kind"] == "bear", str(t3["div"]))
 check("DIVERGENCE_WATCH 플래그", "DIVERGENCE_WATCH" in t3["flags"])
 
-# 4) 하루 큰 거래량 상승이 20일 순유입을 다 만든 경우 → 단발 거래 왜곡(flip)
-pr = [100 + (0.3 if i % 2 else -0.32) * (i % 3) for i in range(280)]
-vol = [1000] * 280
-pr[-5] = pr[-6] + 5
-vol[-5] = 8000
+# 4) 하루 큰 거래량 상승이 20일 순유입을 다 만든 경우 → 단발 거래 왜곡
+pr = [100 + 0.2 * math.sin(i) for i in range(260)]
+vol = [1000] * 260
+for k in range(20):
+    if k == 10:
+        pr.append(pr[-1] * 1.07); vol.append(15000)          # 스파이크 하루
+    elif k % 2:
+        pr.append(pr[-1] * 0.995); vol.append(1200)          # 내린 날 거래가 조금 더 많음
+    else:
+        pr.append(pr[-1] * 1.004); vol.append(800)
 t4 = techins.analyze(mk(pr, vol), "kr", 50, "u")
-check("상위 1~2일 빼면 OBV 방향 바뀜(flip)", t4["obv"]["spike"] in ("flip", "weak"), str(t4["obv"]))
+check("상위 1~2일 빼면 OBV 방향 바뀜(flip)", t4["obv"]["spike"] == "flip", str(t4["obv"]))
 check("거래량 상위 2일 비중 계산", t4["obv"]["top2_share"] is not None and t4["obv"]["top2_share"] > 25)
 
-# 4-2) 한 줄 판독: 네 가지 중 하나, 단발 거래면 '스파이크 주의', 음성은 [판독 → 괴리·스파이크 → 확인 트리거] 순서
-check("한 줄 판독은 네 가지 중 하나", all(x["read"]["k"] in ("sync", "spike", "gap", "thin") for x in (t, t2, t3, t4)))
-check("단발 거래 → 스파이크 주의", t4["read"]["k"] == "spike", str(t4["read"]))
-check("다이버전스 → 괴리 경계", t3["read"]["k"] == "gap", str(t3["read"]))
+# 4-2) 4국면 판정 + 확인 트리거 + 음성 순서
+P4 = ("trend", "shake", "trap", "event")
+check("판정은 4국면 중 하나", all(x["read"]["k"] in P4 for x in (t, t2, t3, t4)), str([x["read"]["k"] for x in (t, t2, t3, t4)]))
+check("약세 다이버전스 → 상승 함정·분산", t3["read"]["k"] == "trap", str(t3["read"]))
+check("스파이크 반전(가격 상승 중) → 상승 함정·분산", t4["read"]["k"] == "trap" and "빼면" in t4["read"]["line"], str(t4["read"]))
 check("확인 트리거 한 줄(매매 낱말 없음)", all(x["trigger"]["line"] and "매수" not in x["trigger"]["line"] and "매도" not in x["trigger"]["line"] for x in (t, t2, t3, t4)))
 tt = t4["tts"]
-check("음성 순서: 판독이 먼저", tt[0].startswith("한 줄 판독은 스파이크 주의"), str(tt))
-check("음성 순서: 판독 → 스파이크 이유 → 확인 트리거", len(tt) >= 3 and "빼면" in tt[1] and tt[2].startswith("다음으로 확인할 것은"), str(tt))
+check("음성 순서: 판독 → 스파이크 이유 → 확인 트리거", tt[0].startswith("한 줄 판독은 상승 함정") and "빼면" in tt[1] and any(x.startswith("다음으로 확인할 것은") for x in tt[2:4]), str(tt))
 check("음성 끝에 참고용 한계", "참고용" in tt[-1])
+
+# 이벤트 드리븐: 최근 중요 공시가 있으면 차트보다 원문 확인 먼저
+cat = {"key": [{"d": "2026-12-18", "t": "단일판매ㆍ공급계약체결", "u": "https://dart.fss.or.kr/x", "lv": 1}], "bad": 0}
+te = techins.analyze(mk(calm), "kr", 50, "u", False, cat)
+check("중요 공시 → 이벤트 드리븐", te["read"]["k"] == "event", str(te["read"]))
+check("이벤트 트리거는 공시 원문 확인", te["trigger"]["line"].startswith("공시 원문 확인"), te["trigger"]["line"])
+surge = mk(calm[:-1] + [calm[-1]], [1000] * 299 + [5000])
+check("거래대금 3배 이상 급등 → 이벤트 드리븐", techins.analyze(surge, "kr", 50, "u")["read"]["k"] == "event")
+
+# 개미털기·흔들기: 상승 추세 중 급락·장중 이탈 뒤 회복, OBV 저점 방어, 악재 없음
+up = [100 + i * 0.3 for i in range(260)]
+dip = [up[-1] * x for x in (0.97, 0.93, 0.90, 0.89, 0.92, 0.94, 0.95, 0.96, 0.97, 0.975)]
+sv = [1000] * 260 + [600, 700, 800, 600, 1500, 1600, 1700, 1500, 1400, 1300]
+ts = techins.analyze(mk(up + dip, sv), "kr", 80, "u", False, {"key": [], "bad": 0})
+check("급락 뒤 회복·OBV 방어·악재 없음 → 개미털기·흔들기", ts["read"]["k"] == "shake", str(ts["read"]))
+tb = techins.analyze(mk(up + dip, sv), "kr", 80, "u", False, {"key": [], "bad": 2})
+check("같은 모양이라도 악재가 있으면 개미털기 아님", tb["read"]["k"] != "shake", str(tb["read"]))
+
+# 추세 동행·매집: 20·60일선 위 상승 + OBV 같은 방향 + 스파이크 없음
+tr_rows = mk([100 + i * 0.4 + (0.6 if i % 2 else -0.5) for i in range(280)], [2000 if i % 2 else 1000 for i in range(280)])
+tq = techins.analyze(tr_rows, "kr", 70, "u", False, {"key": [], "bad": 0})
+check("상승 추세 + OBV 동행 → 추세 동행·매집", tq["read"]["k"] == "trend", str(tq["read"]))
+
+# 거래 공백은 국면이 아니라 신뢰도 표시 + 트리거 맨 앞 + 음성 경고
 thin_rows = mk([100 + 0.1 * math.sin(i) for i in range(200)], [1000] * 199 + [50])
-check("거래대금 급감 → 거래 공백", techins.analyze(thin_rows, "kr", 50, "u")["read"]["k"] == "thin")
-check("장중(partial)이면 마지막 날 거래대금은 빼고 봄", techins.analyze(thin_rows, "kr", 50, "u", partial=True)["read"]["k"] != "thin")
+th = techins.analyze(thin_rows, "kr", 50, "u")
+check("거래 공백 → thin 표시(국면은 4개 중 하나)", th["read"]["thin"] and th["read"]["k"] in P4)
+check("거래 공백이면 트리거 맨 앞이 거래대금 회복", th["trigger"]["line"].startswith("거래대금 1.0배 회복"), th["trigger"]["line"])
+check("거래 공백 음성 경고", any("믿기 어려워요" in x for x in th["tts"]))
+check("장중(partial)이면 마지막 날 거래대금은 빼고 봄", not techins.analyze(thin_rows, "kr", 50, "u", partial=True)["read"]["thin"])
+
+# 표본 부족 각주화: 큰 경고 대신 n=4(참고용)
+sm = t["badges"]["sample"]
+check("표본 부족 표기 n=…(참고용)", sm["label"] == f"n={sm['n']}(참고용)", sm["label"])
+check("표본 10건 이상이면 (참고용) 없음", techins.MIN_N == 10 and not sm["ok"])
 
 # 5) 표본 0건이면 음성에 '0건' → 영건, 그리고 화면 정규화도 같게
 zero = [s for s in techins.analyze(mk([100 + 0.01 * i for i in range(200)]), "kr", 99, "u")["tts"] if "0건" in s]
