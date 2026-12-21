@@ -34,6 +34,7 @@ docs/watch_research.json(main 전용) 의 items[종목 id] 에
 """
 import copy
 import json
+import os
 import re
 import subprocess
 import sys
@@ -119,6 +120,7 @@ def save(doc):
     st = doc.get("settings")
     if isinstance(st, dict) and st.get("queue"):  # 초안이 들어온 종목은 대기열에서 빼요
         st["queue"] = [q for q in st["queue"] if q not in (doc.get("items") or {})]
+        st["requested"] = {k: v for k, v in (st.get("requested") or {}).items() if k in st["queue"]}
     doc["schema_version"] = SCHEMA_VERSION
     doc["updated"] = datetime.now(KST).isoformat(timespec="seconds")
     OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
@@ -922,6 +924,27 @@ def main():
             for sid, x in (doc.get("items") or {}).items():
                 print(report(sid, x))
         sys.exit(1 if probs else 0)
+    elif "--request" in a:
+        # 보드 '📝 초안 요청'(research_req.yml): WRS_REQ='{"id":"340570","name":"티앤엘"}' → settings.queue 에만 넣어요 (덤프·초안은 예약 정리가)
+        try:
+            r = json.loads(os.environ.get("WRS_REQ") or "{}")
+        except ValueError:
+            sys.exit("요청 JSON 을 못 읽었어요")
+        sid = str(r.get("id") or "").strip()
+        if not re.fullmatch(r"[0-9A-Z][0-9A-Z.\-]{0,11}", sid):
+            sys.exit(f"잘못된 종목 코드: {sid!r}")
+        doc = load(OUT, {}) or {}
+        st = doc.setdefault("settings", {"auto_new": False, "queue": []})
+        q = st.setdefault("queue", [])
+        if sid in (doc.get("items") or {}):
+            print(f"{sid} 는 이미 딥리서치가 있어요 (대기열에 안 넣음)")
+        elif sid in q:
+            print(f"{sid} 는 이미 요청돼 있어요")
+        else:
+            q.append(sid)
+            st.setdefault("requested", {})[sid] = {"name": re.sub(r"[<>\"'\\]", "", str(r.get("name") or ""))[:40], "d": datetime.now(KST).strftime("%Y-%m-%d"), "by": "보드 초안 요청"}
+            OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+            print(f"{sid} 초안 요청을 대기열에 넣었어요 (다음 딥리서치 정리 때 만들어요)")
     elif "--new" in a:
         # 새 종목 딥리서치 초안: 사람이 종목 코드를 지정할 때만. queue 에 넣고 그 종목만 덤프
         sid = a[a.index("--new") + 1]
