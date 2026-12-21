@@ -45,6 +45,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "collector"))
 import evidence  # noqa: E402
+import biopress  # noqa: E402
 
 D = ROOT / "docs"
 OUT = D / "watch_research.json"
@@ -150,6 +151,9 @@ SYSTEM = """너는 '보이토스'(인베스트 보드의 투자 비서)다. 감�
    tier: TIER_1_FILING_TRADE(DART·SEC 공시, 사업보고서, 산업통상부 통계) / TIER_2_PRESS(언론·증권사 리포트·회사 IR 자료) / TIER_3_TELEGRAM(텔레그램)
    status: VERIFIED(공시·통계 원문) / CORROBORATED(서로 다른 매체 2곳 이상) / SINGLE_SOURCE(언론 한 곳) / RUMOR(텔레그램 단독·미확인)
    덤프 evidence 의 항목은 이미 tier·status 가 붙어 있으니 그대로 옮긴다(url 을 출처 url 로).
+   덤프 data.bio_press 는 세계·국내 바이오·제약 전문 언론사(Endpoints·Fierce·STAT·BioSpace·약업신문·데일리팜 등) 기사다.
+   바이오·의약 종목의 임상·허가·기술이전·경쟁 약물·업계 흐름의 기초 자료로 먼저 읽고, 쓸 때는 tier TIER_2_PRESS, url 은 source_url,
+   status 는 SINGLE_SOURCE(서로 다른 매체 2곳 이상이 같은 내용이면 CORROBORATED). 공시로 확인되기 전 금액·결과는 '보도 기준'으로만 쓴다.
 3. core_moat·capex_timeline·revenue_eta·kill_switches 의 근거는 VERIFIED·CORROBORATED 를 우선한다. SINGLE_SOURCE 만 있으면 문장에 '(한 곳 보도)'를 붙인다
    (화면에서는 '보조 참고'로 흐리게 보여요. Gemini 가 준 '확인 전' 출처도 같아요).
    RUMOR 만 있는 내용은 메인 칸에 쓰지 않는다(--check 가 실패로 잡아요). 꼭 필요하면 model_disagreements 에 '확인 안 된 단서'로만 둔다.
@@ -623,6 +627,7 @@ def dump(path, n=2, only=None):
     fil = (load(D / "filings.json", {}) or {}).get("items") or {}
     trade = load(D / "trade.json", {}) or {}
     ev_items = evidence.build(*(evidence.load(f) for f in ("news.json", "watch.json", "ownership.json", "trade.json")))
+    bio = biopress.load()  # 🧬 바이오·제약 전문 언론사 기사 (2026-12-21)
     cur = [it for it in W.get("items", []) if it.get("status") == "current"]
     st = doc.get("settings") or {}
     auto_new, queue = bool(st.get("auto_new")), set(st.get("queue") or [])
@@ -662,6 +667,8 @@ def dump(path, n=2, only=None):
                 "disclosures_1y": [d for d in it.get("disc") or [] if (d.get("d") or "") >= (datetime.now(KST) - timedelta(days=365)).strftime("%Y-%m-%d")],
                 "reports": it.get("reports"), "extra": it.get("extra"), "links": it.get("links"),
                 "evidence": ev_pack(ev_items, it),
+                "bio_press": biopress.pack(((it.get("cfg") or {}).get("q_ko") or []) + ((it.get("cfg") or {}).get("q_en") or []) + [it["name"].split(" (")[0]],
+                                           bio, sector) if it["type"] != "coin" else None,
                 "capex_filings": [{k: v for k, v in f.items() if k not in ("lines", "head")} | {"rcp": r}
                                   for r, f in fil.items() if f.get("stock") == it["id"]] or None,
                 "boitos_daily_check": {k: a.get(k) for k in ("t", "headline", "good", "bad", "watch", "risk")} if a else None,

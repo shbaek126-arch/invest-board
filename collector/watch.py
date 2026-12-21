@@ -9,6 +9,7 @@
 - 공시: DART(국내, 키 없음) / SEC EDGAR(미국)
 - 수급: 외국인·기관·개인(국내, 네이버), ETF·거래소 흐름(XRP, xrp.json)
 - 증권사 리포트: docs/research.json
+- 바이오·제약 전문 언론사 기사: docs/bio_news.json (biopress.py, 종목 이름이 나오는 기사만)
 - 감시 신호: 추세 전환, 이동평균 돌파·이탈, 신고가·신저가, 거래량 급증, 악재 공시, 연속 매도 등
 """
 import sys as _sys, pathlib as _pl
@@ -394,6 +395,14 @@ def news_for(it, old):
                 rows += naver_news(it["id"], it["name"])
             except Exception as e:  # noqa: BLE001
                 print("네이버 뉴스 실패", it["name"], e, file=sys.stderr)
+        # 🧬 바이오·제약 전문 언론사(biopress.py, 2026-12-21): 종목 이름이 나오는 기사를 더해요
+        try:
+            import biopress  # noqa: PLC0415
+            bn = (it.get("q_ko") or []) + (it.get("q_en") or []) + [it["name"].split(" (")[0]]
+            rows += [{"title": b["title"], "url": b["source_url"], "source": b["source"], "time": b["time"], "sum": b.get("summary", "")}
+                     for b in biopress.mentions(bn, days=KEEP)]
+        except Exception as e:  # noqa: BLE001
+            print("바이오 전문지 기사 읽기 실패", it["name"], e, file=sys.stderr)
     for r in rows:
         title = re.sub(r"\s+", " ", r["title"]).strip()
         if not title or re.search(r"\.(jpe?g|png|gif|pdf)$", title, re.I):
