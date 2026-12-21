@@ -151,6 +151,30 @@ check("스파이크 날 방향·장대봉 요약", bool(sd) and sd[0]["ret"] > 5
 check("장대양봉 스파이크면 확인 조건은 그날 저가 유지", "장대양봉 저가" in t4["trigger"]["line"], t4["trigger"]["line"])
 check("핵심 리스크는 1개, 확인 조건도 1개", isinstance(t4["risk"], dict) and " · " not in t4["trigger"]["line"])
 
+# 3차: 얇은 거래 단서(RVOL 0.5~1.0), 스파이크 성격(등락·거래 배수·매집/반전), 핵심 체크 슬롯, 라벨 사전
+mid_rows = lo_rows[:-1] + [lo_rows[-1][:2] + [1050] + list(lo_rows[-1][3:])]
+tm = techins.analyze(mid_rows, "kr", 70, "u", False, {"key": [], "bad": 0}, "상승 추세")
+check("RVOL<1.0 동행은 라벨 유지 + '얇은 거래 속 동행(확인 필요)' 단서", tm["read"]["k"] == "trend" and "얇은 거래 속 동행(확인 필요)" in (tm["read"].get("caveat") or ""), f"{tm['read']['k']} {tm['tv_ratio']} {tm['read'].get('caveat')}")
+check("얇은 거래 단서가 음성에 들어감", any("얇은 거래" in x for x in tm["tts"]))
+check("RVOL≥1.0 동행엔 단서 없음", not tr2["read"].get("caveat") or tr2["tv_ratio"] < 1.0, str(tr2["tv_ratio"]))
+check("스파이크 날에 거래 배수·성격", sd[0].get("vx") is not None and sd[0]["vx"] >= 1.5 and bool(sd[0].get("char")), str(sd[0]))
+up_hold = [["2025-01-01", 100, 1, 101, 99], ["2025-01-02", 110, 5, 110.5, 100], ["2025-01-03", 111, 1, 112, 109]]
+check("고가권 마감 양봉·저가 유지 → 매집성", techins.spike_char(up_hold, 1, 10, True, 100, 110.5).startswith("매집성"))
+up_rev = up_hold[:2] + [["2025-01-03", 97, 1, 101, 96]]
+check("양봉 뒤 저가 이탈 → 반전", techins.spike_char(up_rev, 1, 10, True, 100, 110.5).startswith("반전"))
+dn = [["2025-01-01", 100, 1, 101, 99], ["2025-01-02", 88, 5, 99, 87.5], ["2025-01-03", 87, 1, 89, 86]]
+check("장대음봉·회복 없음 → 투매성", techins.spike_char(dn, 1, -12, True, 87.5, 99).startswith("투매성"))
+check("핵심 체크: 급반등 레짐 충돌 → 추격 자제", tg["check"]["label"] == "추격 자제", str(tg["check"]))
+check("핵심 체크: 유동성 공백 → 거래 회복 확인", tl["check"]["k"] == "liquidity", str(tl["check"]))
+check("핵심 체크: 깨끗한 동행 → 추세 유지 확인", tr2["check"]["k"] in ("hold", "chase"), str(tr2["check"]))
+check("핵심 체크 문구가 리스크·조건 문장과 겹치지 않음", all(x["check"]["label"] not in x["risk"]["line"] + x["trigger"]["line"] for x in (tg, tl, tr2, t4)))
+check("핵심 체크가 음성에 '…이에요/예요'로", any(x.startswith("핵심 체크는 ") and x.endswith("요.") for x in tl["tts"]), str(tl["tts"]))
+html = (ROOT / "docs/index.html").read_text(encoding="utf-8")
+gl = html[html.index("const TGLOSS="):html.index("const TGL=")]
+need = list(techins.PHASES.values()) + ["유동성 공백(신뢰도 낮음)", "얇은 거래 속 동행", "레짐 충돌", "변동성 극단", "괴리 주의"]
+check("라벨 사전이 지금 화면 라벨을 모두 설명", all(f'["{w}"' in gl for w in need), str([w for w in need if f'["{w}"' not in gl]))
+check("라벨 사전에 옛 이름(수급 동행·스파이크 주의·괴리 경계·거래 공백) 대응", all(w in gl for w in ("수급 동행", "스파이크 주의", "괴리 경계", "거래 공백")))
+
 # 표본 부족 각주화: 큰 경고 대신 n=4(참고용)
 sm = t["badges"]["sample"]
 check("표본 부족 표기 n=…(참고용)", sm["label"] == f"n={sm['n']}(참고용)", sm["label"])
