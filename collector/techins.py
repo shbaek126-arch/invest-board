@@ -10,6 +10,7 @@
 매수·매도 추천이나 목표가는 만들지 않는다. 입력 rows = [날짜, 종가, 거래량, (고가, 저가, ...)] 오래된 순.
 """
 from __future__ import annotations
+import re
 
 import statistics as st
 
@@ -402,6 +403,67 @@ def check_slot(read, reg, ret20, ob, div, thin):
     return {"k": c, "label": CHECKS[c][0], "line": CHECKS[c][1]}
 
 
+def _josa(w, a="이에요", b="예요"):
+    c = w.rstrip(")").split("(")[0].strip()[-1:]
+    return a if c and "가" <= c <= "힣" and (ord(c) - 0xAC00) % 28 else b
+
+
+def _spoken(t):
+    """화면 문장 → 말하는 문장: 12/08 → 12월 8일, 괄호·가운뎃점은 쉼표로."""
+    t = re.sub(r"(\d{1,2})/(\d{2})", lambda m: f"{int(m.group(1))}월 {int(m.group(2))}일", t)
+    t = t.replace("·", ", ").replace("(", ", ").replace(")", "")
+    return re.sub(r"\s*,\s*,", ",", re.sub(r"\s+", " ", t)).replace(" ,", ",").strip()
+
+
+def practical_brief(read, stage, pos52, ret20, reg, thin, tv_ratio, flags, ob, sp_days, div, cond, chk, focus, focus_k):
+    """종목별 실전 해석 3문장: ① 국면·위치 ② 수급 질·스파이크 함정 ③ 확인 트리거. 각 {k, title, line, say}."""
+    lab = read["label"]
+    pos = f"1년 범위 {pos52}% 자리" if pos52 is not None else "1년 범위 위치 미확인"
+    extra = []
+    if reg:
+        extra.append("레짐 충돌(단기 급등락 주의)")
+    if "HIGH_VOL_EXTREME" in flags:
+        extra.append("변동성 극단")
+    if thin and read["k"] != "thin":
+        extra.append(f"거래대금 {tv_ratio}배의 유동성 공백(신뢰도 낮음)")
+    if read.get("caveat"):
+        extra.append(f"거래대금 {tv_ratio}배의 얇은 거래 속 동행(확인 필요)")
+    s1 = f"{lab} 국면이에요. {pos}에서 20일 {ret20:+.1f}% 움직였어요."
+    if read["k"] == "thin":
+        s1 = f"{lab}이라 판정을 낮췄어요(거래대금 {tv_ratio}배). {pos}에서 20일 {ret20:+.1f}% 움직였어요."
+    if extra:
+        s1 += " " + "·".join(extra) + (_josa(extra[-1], "이 겹쳐요.", "가 겹쳐요.") if len(extra) > 1 else _josa(extra[0], "이 붙어요.", "가 붙어요."))
+    side = "위" if ob.get("above") else "아래"
+    fl = ob.get("flow")
+    s2 = f"OBV는 20일 평균선 {side} {ob.get('run') or '-'}일째, 20일 순유입 {fl:+.1f}%" if fl is not None else f"OBV는 20일 평균선 {side}"
+    def _days(n):
+        return ", ".join(f"{_md(d['d'])} {d['ret']:+.1f}% {d.get('char', d['kind']).split('(')[0]}" for d in sp_days[:n])
+    sp = ob.get("spike")
+    if sp in ("flip", "weak") and fl is not None:
+        cand = [(i + 1, e) for i, e in enumerate((ob.get("flow_ex1"), ob.get("flow_ex2"))) if e is not None]
+        flips = [c for c in cand if (c[1] > 0) != (fl > 0)]
+        n_, ex = (flips[0] if flips else max(cand, key=lambda c: abs(c[1] - fl))) if cand else (1, fl)
+        how = "부호가 바뀌어" if (ex > 0) != (fl > 0) else ("크게 줄어" if abs(ex) < abs(fl) else "오히려 커져")
+        s2 += f"인데 상위 {n_}일({_days(n_)}) 거래를 빼면 {ex:+.1f}%로 {how} 단발 스파이크 영향이 커요."
+    elif sp == "steady":
+        s2 += f"이고 거래량 큰 날({_days(2)})을 빼도 같은 방향이라 스파이크 왜곡은 작아요."
+    else:
+        s2 += "로 들어오고 나간 게 거의 없어 수급 판정은 보류해요."
+    if div:
+        s2 += f" 가격과 RSI 꼭지도 엇갈려요({'약세' if div.get('kind') == 'bear' else '강세'} 다이버전스)."
+    cl = chk["label"]
+    s3 = f"{cond['line']}. 핵심 체크: {cl}."
+    s3s = f"확인 트리거는 {cond['say']} 핵심 체크는 {cl.split('(')[0]}{_josa(cl)}."
+    if focus["n"] == 0:
+        note = f" 과거에 RSI가 {'70을 넘은' if focus_k == 'hi' else '30 아래로 내려간'} 사례는 0건이라 통계는 참고용이에요."
+        s3s += note
+    elif focus["low_sample"]:
+        s3s += f" 과거 사례가 {focus['n']}건뿐이라 통계는 참고용이에요."
+    return [{"k": "phase", "title": "국면·위치", "line": s1, "say": _spoken(s1)},
+            {"k": "flow", "title": "수급 질", "line": s2, "say": _spoken(s2)},
+            {"k": "trigger", "title": "확인 트리거", "line": s3, "say": s3s}]
+
+
 def regime_conflict(label, ret20, last, ma60, pos52):
     """추세 배지(상승/하락)와 중기 위치·20일 수익률이 반대면 설명 문자열."""
     if not label or ret20 is None:
@@ -604,28 +666,10 @@ def analyze(rows, typ="kr", pos52=None, as_of_url=None, partial=False, catalyst=
                  "flow": ob["flow"], "flow_ex1": ob["flow_ex1"], "flow_ex2": ob["flow_ex2"], "spike": ob["spike"], "top_days": ob["top_days"],
                  "spike_days": sp_days},
     }
-    # 음성: [국면] → [핵심 리스크] → [확인 조건] → 유동성 공백·레짐 충돌 경고(빠지지 않게) → 소표본·참고용
-    tts = [read["say"]]
-    if read.get("caveat_say"):
-        tts.append(read["caveat_say"])
-    if read.get("why") and read["k"] != "thin":
-        tts.append(read["why"])
-    tts.append("핵심 리스크 신호는 따로 없어요." if risk["k"] == "sample" else "핵심 리스크는 " + risk["say"])
-    tts.append("확인 조건은 " + cond["say"])
-    _l = chk["label"].split("(")[0]
-    tts.append(f"핵심 체크는 {_l}{'이에요' if (ord(_l[-1]) - 0xAC00) % 28 else '예요'}.")
-    if thin and "유동성" not in " ".join(tts):
-        tts.append(f"거래대금이 평소의 {tv_ratio}배로 적어 유동성 공백, 신뢰도 낮음이에요.")
-    if "HIGH_VOL_EXTREME" in flags and risk["k"] != "vol":
-        tts.append(f"20일 동안 {ret20:+.1f}% 움직였고 하루 흔들림이 평균 {vr['vol20']:.1f}%라 변동성 극단 경고도 있어요.")
-    if reg and "레짐" not in " ".join(tts):
-        tts.append("추세 배지와 최근 수익률이 엇갈리는 레짐 충돌이 있어 단기 급등락에 주의해야 해요.")
-    if focus["n"] == 0:
-        tts.append(f"과거에 RSI가 {'70을 넘은' if focus_k == 'hi' else '30 아래로 내려간'} 사례는 0건이라 통계는 참고용이에요.")
-    elif focus["low_sample"]:
-        tts.append(f"과거 사례가 {focus['n']}건뿐이라 통계는 참고용이에요.")
-    tts.append("기술 지표는 참고용이고, 매매 판단은 공시와 수급을 함께 봐 주세요.")
-    return {"read": read, "stage": stage, "risk": risk, "check": chk, "trigger": trig, "regime": reg, "spike_days": sp_days,
+    brief = practical_brief(read, stage, pos52, ret20, reg, thin, tv_ratio, flags, ob, sp_days, div, cond, chk, focus, focus_k)
+    # 음성: 실전 해석 3문장만(국면·위치 → 수급 질·스파이크 함정 → 확인 트리거). 용어 설명은 읽지 않음.
+    tts = [b["say"] for b in brief]
+    return {"read": read, "brief": brief, "stage": stage, "risk": risk, "check": chk, "trigger": trig, "regime": reg, "spike_days": sp_days,
             "panels": panels, "catalyst": catalyst or {},
             "flags": flags, "flag_why": why, "badges": badges, "items": items, "tts": tts,
             "rsi": _r1(r), "zone": zone, "div": div, "zone_runs": zr, "events": {"hi": ev_hi, "lo": ev_lo},
