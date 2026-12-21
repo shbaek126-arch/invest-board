@@ -1,0 +1,42 @@
+name: 딥리서치 초안 요청
+
+# 보드 🔬 딥리서치 탭의 'DRAFT · 미정리' 옆 '📝 초안 요청'(관리자)을 누르면 워커가 이 작업을 불러요 (2026-12-21).
+# docs/watch_research.json(main)의 settings.queue 에만 넣어요. 초안은 다음 딥리서치 예약 정리(매일 05:53)가 만들어요.
+on:
+  workflow_dispatch:
+    inputs:
+      req:
+        description: '요청 JSON (예: {"id":"340570","name":"티앤엘"})'
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: research-req
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: 대기열에 넣고 저장
+        env:
+          WRS_REQ: ${{ inputs.req }}
+        run: |
+          git config user.name "news-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python collector/watchresearch.py --request
+            git diff --quiet docs/watch_research.json && { echo "바뀐 것 없음"; exit 0; }
+            git add docs/watch_research.json && git commit -q -m "딥리서치 초안 요청 (보드에서)"
+            git push -q origin HEAD:main && exit 0
+            echo "저장 다시 시도 $i"; sleep $((i * 5))
+          done
+          exit 1
