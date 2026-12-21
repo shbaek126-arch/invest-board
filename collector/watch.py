@@ -27,6 +27,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import techins
 import feedparser
 import requests
 
@@ -920,6 +921,13 @@ def one(it, status, cache, bench_cache):
     cache[iid] = {"rows": rows, "news": news, "disc": disc, "flows": flows, "disc_body": body}
     bkey, bench = bench_for(it, info, bench_cache)
     tr = trend(rows)
+    if tr:
+        try:  # 📈 RSI·OBV 정량 인사이트 (collector/techins.py)
+            src = {"kr": f"https://m.stock.naver.com/domestic/stock/{it['id']}/total", "us": f"https://m.stock.naver.com/worldstock/stock/{it['id']}/total"}.get(
+                it["type"], f"https://api.exchange.coinbase.com/products/{it['id']}-USD/candles?granularity=86400")
+            tr["tech"] = techins.analyze(rows, it["type"], tr.get("pos52"), src)
+        except Exception as e:  # noqa: BLE001
+            print("RSI·OBV 인사이트 실패", iid, e, file=sys.stderr)
     moves = big_moves(rows, bench, news, disc, flows, it["type"], it["name"].split(" (")[0], it.get("q_ko", []) + it.get("q_en", []) + (["XRP", "리플", "Ripple"] if it["type"] == "coin" else []))
     reps = cluster_news(news, subject_names(it))
     sig = signals(rows, tr, reps, disc, flows, moves, extra, it["type"])
