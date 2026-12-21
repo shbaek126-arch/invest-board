@@ -258,3 +258,24 @@ test("브리핑 프롬프트에 같은 인과 사슬이 들어 있음", () => {
   assert.ok(py.includes(V2.CAUSAL_CHAIN.join(" → ")), "briefing.py EXTRA 의 인과 사슬이 CAUSAL_CHAIN 과 다름");
   assert.match(py, /CLARITY 는 확정 시행 D-day 가 아니라 입법 재추진\(리셋\)/);
 });
+
+test("D-day 는 한국 날짜 기준 (자정 전후)", () => {
+  const at = (u) => V2.regulatoryEvents(Date.parse(u)).find((e) => e.id === "GENIUS");
+  assert.equal(at("2026-12-20T14:59:59Z").d_day, 29); // 한국 12-20 23:59
+  assert.equal(at("2026-12-20T15:00:00Z").d_day, 28); // 한국 12-21 00:00
+  assert.equal(at("2026-12-21T14:59:59Z").d_day, 28); // 한국 12-21 23:59
+  assert.equal(at("2027-01-17T15:00:00Z").d_day_label, "D-day"); // 한국 01-18 00:00
+  assert.equal(at("2027-01-18T15:00:00Z").d_day_label, "D+1");
+  assert.equal(at("2026-12-21T00:00:00Z").d_day_basis, "KST");
+});
+
+test("briefing_lines: 내부 상태 낱말이 읽히지 않음 (화면 재생 경로 sbPieces 와 같은 정규화)", () => {
+  for (const r of [V2.buildCryptoBoardResponse({ state: null, observations: [] }, { nowMs: NOW }),
+    V2.buildCryptoBoardResponse({ state: regime, observations: asset3("XRP", -12, 1, 80) }, { nowMs: NOW })]) {
+    const t = V2.cryptoBoardBriefingLines(r).join(" ");
+    assert.ok(!/PENDING|SOURCED|STALE|CAP_BREACH|REVIEW_CAP|VERIFY_FURTHER|KEEP|media_summary|aggregator|primary_filing|_/.test(t), t);
+  }
+  const html = fs.readFileSync(path.join(ROOT, "docs/index.html"), "utf8");
+  assert.match(html, /function sbPieces\(lines\)\{[^\n]*normalizeKoreanTTS\(l\)/, "sbPieces 가 정규화를 거쳐야 함");
+  assert.match(html, /sbAudio\(CYG\.briefing_lines\)/, "가드레일 🔊 는 sbAudio(정규화 경로)로 재생");
+});
