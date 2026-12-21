@@ -309,7 +309,7 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .wmvb{display:flex;gap:4px;margin-top:4px}.wmvb button{flex:1;border:1px solid var(--rule2);background:transparent;color:var(--mute);font:inherit;font-size:12px;padding:3px 0;border-radius:4px;cursor:pointer}.wmvb button:not(:disabled):hover{color:var(--teal);border-color:var(--teal)}.wmvb button:disabled{opacity:.35;cursor:default}
 .wre{margin-top:4px;border:1px solid var(--teal);background:transparent;color:var(--teal);font:inherit;font-size:12px;font-weight:700;padding:5px 8px;border-radius:4px;cursor:pointer}.wre:hover{background:color-mix(in srgb,var(--teal) 14%,transparent)}
 .wdelq{position:absolute;inset:0;background:color-mix(in srgb,var(--sheet) 94%,transparent);border:1px solid var(--down);border-radius:3px;display:flex;flex-wrap:wrap;align-content:center;gap:6px;padding:10px;font-size:12px}
-.wdelq span{width:100%}.wdelq button{border:1px solid var(--rule2);background:transparent;color:var(--ink);font:inherit;font-size:12px;padding:4px 12px;border-radius:4px;cursor:pointer}.wdelq button[data-wdelok]{border-color:var(--down);color:var(--down);font-weight:700}
+.wrsreq{border:1px solid var(--rule2);background:transparent;color:var(--ink);font:inherit;font-size:12px;padding:2px 10px;border-radius:4px;cursor:pointer;margin:0 6px}.wdelq span{width:100%}.wdelq button{border:1px solid var(--rule2);background:transparent;color:var(--ink);font:inherit;font-size:12px;padding:4px 12px;border-radius:4px;cursor:pointer}.wdelq button[data-wdelok]{border-color:var(--down);color:var(--down);font-weight:700}
 .wcardb.pend{cursor:default;border-left-color:var(--rule2);opacity:.85}
 .wcardb .wn{padding-right:52px}.wcardb,.wcardb *{word-break:keep-all;overflow-wrap:anywhere}.wcardb .wn .mkb,.wcardb .tbadge,.wcardb .nw,.newb{white-space:nowrap}
 .wcardb .wn .newb{display:table;margin:3px 0 0}.wcardb .wn.lg{font-size:14px}
@@ -2248,7 +2248,7 @@ function pensionView(){
 
 /* ---------- 🔭 종목 감시 ---------- */
 let WT=null,wtSel=store.get("wtsel",null),wtNews="all",TRK=null,wtAdd=false,wtDel=null,wtMsg="",VPF=null,vpMsg="";
-async function loadWatch(){try{WT=await getJSON("watch.json")}catch{}try{WAI=(await getJSON("watch_ai.json")).items||{}}catch{}try{WRS=(await getJSON("watch_research.json")).items||{}}catch{}try{EVV=await getJSON("evidence_view.json")}catch{}try{const j=await getJSON("news_why.json");NWT=new Map();for(const L of Object.values(j.items||{}))for(const x of L)NWT.set(x.t,x)}catch{}await loadTrk();await loadVpf();if(cat==="track")renderTrack();if(cat==="vinv")renderVinv();if(cat==="xrp"&&xrp)renderXrp()}
+async function loadWatch(){try{WT=await getJSON("watch.json")}catch{}try{WAI=(await getJSON("watch_ai.json")).items||{}}catch{}try{const j=await getJSON("watch_research.json");WRS=j.items||{};WRSQ=(j.settings&&j.settings.queue)||[]}catch{}try{EVV=await getJSON("evidence_view.json")}catch{}try{const j=await getJSON("news_why.json");NWT=new Map();for(const L of Object.values(j.items||{}))for(const x of L)NWT.set(x.t,x)}catch{}await loadTrk();await loadVpf();if(cat==="track")renderTrack();if(cat==="vinv")renderVinv();if(cat==="xrp"&&xrp)renderXrp()}
 const TCOL={"상승 추세":"var(--up)","상승 쪽 기울기":"var(--up)","하락 추세":"var(--down)","하락 쪽 기울기":"var(--down)"};
 const TWORD={"상승":"오르는 중","하락":"내리는 중","반등 시도":"반등 시도","눌림":"잠시 눌림"};
 const wpx=(it,v)=>v==null?"-":it.type==="kr"?Math.round(v).toLocaleString()+"원":"$"+(v<10?v.toFixed(4).replace(/0+$/,"").replace(/\.$/,""):v.toLocaleString(undefined,{maximumFractionDigits:2}));
@@ -2444,7 +2444,16 @@ document.addEventListener("toggle",e=>{const d=e.target;if(!d.dataset||d.dataset
 /* ---------- 🔬 딥리서치 · 교차검증 (watch_research.json, 2026-12-18) ----------
    핵심 경쟁력 · 가치사슬 · 설비투자 일정 · 매출 시점 · 손절 조건(가설이 깨지는 신호) · 출처 · 모델 간 의견 차이.
    출처마다 근거 등급(공시·통계 / 언론 / 텔레그램)과 확인 단계(확정·교차 확인·단독 보도·단서)를 함께 보여 줘요. */
-let WRS={};
+let WRS={},WRSQ=[],wrsMsg={};
+/* 📝 초안 요청 (2026-12-21): 관리자가 DRAFT 종목의 딥리서치 초안을 요청 → 워커 POST /api/research-req → research_req.yml 이
+   watch_research.json settings.queue 에 넣어요(1~2분). 다음 딥리서치 예약 정리(05:53)가 그 종목 초안을 만들어요. */
+const wrsReqOps=()=>{const t=Date.now();return (store.get("wrsreq",[])||[]).filter(o=>o&&t-o.ts<20*60e3)};
+const wrsQueued=id=>WRSQ.some(q=>q===id)||wrsReqOps().some(o=>o.id===id);
+async function wrsReq(id,name){wrsMsg[id]="보내는 중…";renderTrack();
+  try{const r=await fetch("api/research-req",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,name})});const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.ok)throw new Error(j.error||(r.status===404?"중계 서버(워커) 업데이트가 필요해요":"보내기 실패 "+r.status));
+    store.set("wrsreq",[...wrsReqOps().filter(o=>o.id!==id),{id,ts:Date.now()}]);wrsMsg[id]="요청했어요. 다음 딥리서치 정리(매일 05:53) 때 초안을 만들어요."}catch(e){wrsMsg[id]="⚠ "+e.message}
+  renderTrack();if(cat==="xrp"&&xrp)renderXrp()}
 const RS_TIER={TIER_1_FILING_TRADE:"공시·통계",TIER_2_PRESS:"언론",TIER_3_TELEGRAM:"텔레그램"};
 const RS_ST={VERIFIED:["확정","v"],CORROBORATED:["교차 확인","v"],SINGLE_SOURCE:["단독 보도 · 보조 참고",""],RUMOR:["확인 안 된 단서","r"]};
 let EVV=null;const WRS_CYC="딥리서치는 하루 2종목씩, 매일 05:53(베트남 03:53)에 보이토스가 정리해요. 이미 정리한 종목을 오래된 순(7일 지났거나 새 중요 공시가 나오면 다시)으로 갱신하고, 새 종목 초안은 관리자가 종목을 지정할 때만 만들어요(＋ 종목 추가는 감시 목록에만 넣어요). 딥리서치는 종목마다 하나라서 모든 계정이 같은 내용을 봐요(계정마다 다른 건 감시 종목 목록뿐). 정리 대상은 모든 계정의 감시 종목을 합친 목록(최대 30개)이고 관리자 종목이 먼저예요. 종목을 뺐다가 다시 넣어도 정리한 내용은 그대로 남아요.";
@@ -2489,7 +2498,7 @@ function wtDeepDive(x,refs){const dd=x.deep_dive;if(!dd||typeof dd!=="object")re
     return `<details class="wrsdd"${empty?' data-empty="1"':""}><summary><span class="ddn">${n}</span>${esc(DD_T[k])}<span class="ddbs">${k==="18_open_questions"?"":g.map(badge).join("")||(empty?"":`<span class="ddb r" title="출처가 안 달렸어요">출처 없음</span>`)}${unk?`<span class="ddb u" title="${k==="18_open_questions"?"아직 답을 못 찾은 질문":"'미확인'으로 남은 칸"}">${k==="18_open_questions"?"질문":"미확인"} ${unk}</span>`:""}</span></summary>${body||'<p class="wrsemp">아직 비어 있어요.</p>'}</details>`}).join("");
   return `<h4>바텀업 딥다이브 18블록 (deep dive)</h4><p class="note">${x.data_cutoff?`자료 기준일 ${esc(x.data_cutoff)} · `:""}${x.sector?`업종 ${esc(x.sector)} · `:""}카드를 누르면 펼쳐져요. 배지는 그 블록이 기대는 출처의 확인 단계예요 — <b>VERIFIED</b> 공시·통계 원문, <b>CORROBORATED</b> 두 매체 이상, <b>SINGLE_SOURCE</b> 한 곳 보도, <b>ESTIMATE</b> 출처 없는 추정(격리), <b>RUMOR</b> 단서. '미확인' 칸 ${nUnk}개, 추정으로 격리한 블록 ${nEst}개.</p><div class="wrsddw">${cards}</div>`}
 function wtResearch(it){const x=WRS[it.id];const L=a=>(Array.isArray(a)?a:[]).filter(Boolean);const ev=wtEvView(it);
-  if(!x)return `<div class="wrs">${ev}<p class="wrsemp"><span class="rtag r" title="감시 목록에만 들어 있고 딥리서치(스키마 2.0) 초안은 아직 없어요">DRAFT · 미정리</span> 아직 이 종목의 딥리서치를 정리하지 않았어요. 정리되면 핵심 경쟁력 · 가치사슬 · 설비투자 일정 · 매출 시점 · 가설이 깨지는 신호 · 출처 · 모델 간 의견 차이가 여기에 나와요.</p><p class="note">🗓 ${WRS_CYC}</p></div>`;
+  if(!x)return `<div class="wrs">${ev}<p class="wrsemp"><span class="rtag r" title="감시 목록에만 들어 있고 딥리서치(스키마 2.0) 초안은 아직 없어요">DRAFT · 미정리</span>${wrsQueued(it.id)?`<span class="rtag v" title="관리자가 초안을 요청했어요. 다음 딥리서치 정리 때 만들어요">초안 요청됨</span>`:((acct&&acct.admin)||location.hostname==="localhost")?`<button type="button" class="wrsreq" data-wrsreq="${esc(it.id)}" data-wrsnm="${esc(it.name||it.id)}">📝 초안 요청</button>`:""}${wrsMsg[it.id]?` <small>${esc(wrsMsg[it.id])}</small>`:""} 아직 이 종목의 딥리서치를 정리하지 않았어요. 정리되면 핵심 경쟁력 · 가치사슬 · 설비투자 일정 · 매출 시점 · 가설이 깨지는 신호 · 출처 · 모델 간 의견 차이가 여기에 나와요.</p><p class="note">🗓 ${WRS_CYC}</p></div>`;
   const S=new Map(L(x.sources).map(r=>[r.id,r]));
   const isSup=r=>r&&(r.status==="SINGLE_SOURCE"||/교차검증에서 온 출처|아직 확인 전/.test(r.note||""));
   const tag=r=>{const st=RS_ST[r.status]||["",""];return `${RS_TIER[r.tier]?`<span class="rtag">${RS_TIER[r.tier]}</span>`:""}${st[0]?`<span class="rtag ${st[1]}">${st[0]}</span>`:""}${r.status!=="SINGLE_SOURCE"&&isSup(r)?`<span class="rtag">보조 참고</span>`:""}`};
@@ -3925,6 +3934,7 @@ document.addEventListener("click",e=>{
   const xs=e.target.closest("[data-xsel]");if(xs){xsel=xs.dataset.xsel||null;if(xsel&&xsel===window._xlast)xsel=null;window._xlast=xsel;renderXrp();return}
   const tsb=e.target.closest("[data-tso]");if(tsb){tsort=tsb.dataset.tso;store.set("tsort",tsort);renderThemes();return}
   const tgb=e.target.closest("[data-tg],[data-tt]");if(tgb&&cat==="theme"){if(tgb.dataset.tg!==undefined){tgrp=tgb.dataset.tg||null;store.set("tgrp",tgrp);tth=null}if(tgb.dataset.tt)tth=+tgb.dataset.tt;if(tgb.dataset.tg!==undefined&&tqv){tqv="";$("tqi").value=""}renderThemes();if(tgb.dataset.tt&&innerWidth<=760)$("tst")?.scrollIntoView({behavior:"smooth"});else if(tgb.dataset.tg!==undefined)$("newsgrid").scrollTop=0;return}
+  const wrq=e.target.closest("[data-wrsreq]");if(wrq){wrsReq(wrq.dataset.wrsreq,wrq.dataset.wrsnm);return}
   if(e.target.closest("[data-wtadd]")){wtAdd=!wtAdd;wtMsg="";renderTrack();if(wtAdd)setTimeout(()=>$("wtq")?.focus(),50);return}
   const wpk=e.target.closest("[data-wpick]");if(wpk){trkAdd(wpk.dataset.wpick);return}
   const wdl=e.target.closest("[data-wdel]");if(wdl){wtDel=wdl.dataset.wdel;renderTrack();return}
