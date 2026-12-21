@@ -314,7 +314,7 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .wrsnone{border:1px dashed var(--tapline);border-radius:6px;padding:12px 14px;margin:0 0 10px;background:var(--tapbg)}.wrsnh{margin:0 0 6px;font-size:15px}
 .tapnote{font-size:12px;color:var(--mute);margin:4px 0 0;line-height:1.5}
 .wrsb{display:inline-block;font-style:normal;font-size:12px;font-weight:600;border-radius:4px;padding:1px 7px;margin:4px 0 2px;border:1px solid}
-.wrsb{align-self:flex-start}.wrsb.done{color:var(--ink);border-color:var(--rule2)}.wrsb.done::after{content:" ✓";color:var(--gold)}.wrsb.part,.wrsb.req{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 55%,transparent)}.wrsb.none{color:var(--mute);border-color:var(--rule2);border-style:dashed}.wdelq span{width:100%}.wdelq button{border:1px solid var(--rule2);background:transparent;color:var(--ink);font:inherit;font-size:12px;padding:4px 12px;border-radius:4px;cursor:pointer}.wdelq button[data-wdelok]{border-color:var(--down);color:var(--down);font-weight:700}
+.wrsb{align-self:flex-start}td.nm .wrsb,.rvch .wrsb{margin:0 4px;font-size:12px;padding:0 6px}.wrsx{margin-top:12px;border-top:1px solid var(--rule2);padding-top:8px}.wrsx>summary b{font-size:15px}.wrsb.done{color:var(--ink);border-color:var(--rule2)}.wrsb.done::after{content:" ✓";color:var(--gold)}.wrsb.part,.wrsb.req{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 55%,transparent)}.wrsb.none{color:var(--mute);border-color:var(--rule2);border-style:dashed}.wdelq span{width:100%}.wdelq button{border:1px solid var(--rule2);background:transparent;color:var(--ink);font:inherit;font-size:12px;padding:4px 12px;border-radius:4px;cursor:pointer}.wdelq button[data-wdelok]{border-color:var(--down);color:var(--down);font-weight:700}
 .wcardb.pend{cursor:default;border-left-color:var(--rule2);opacity:.85}
 .wcardb .wn{padding-right:52px}.wcardb,.wcardb *{word-break:keep-all;overflow-wrap:anywhere}.wcardb .wn .mkb,.wcardb .tbadge,.wcardb .nw,.newb{white-space:nowrap}
 .wcardb .wn .newb{display:table;margin:3px 0 0}.wcardb .wn.lg{font-size:14px}
@@ -2253,7 +2253,7 @@ function pensionView(){
 
 /* ---------- 🔭 종목 감시 ---------- */
 let WT=null,wtSel=store.get("wtsel",null),wtNews="all",TRK=null,wtAdd=false,wtDel=null,wtMsg="",VPF=null,vpMsg="";
-async function loadWatch(){try{WT=await getJSON("watch.json")}catch{}try{WAI=(await getJSON("watch_ai.json")).items||{}}catch{}try{const j=await getJSON("watch_research.json");WRS=j.items||{};WRSQ=(j.settings&&j.settings.queue)||[]}catch{}try{EVV=await getJSON("evidence_view.json")}catch{}try{const j=await getJSON("news_why.json");NWT=new Map();for(const L of Object.values(j.items||{}))for(const x of L)NWT.set(x.t,x)}catch{}await loadTrk();await loadVpf();if(cat==="track")renderTrack();if(cat==="vinv")renderVinv();if(cat==="xrp"&&xrp)renderXrp()}
+async function loadWatch(){try{WT=await getJSON("watch.json")}catch{}try{WAI=(await getJSON("watch_ai.json")).items||{}}catch{}await loadWRS();try{const j=await getJSON("news_why.json");NWT=new Map();for(const L of Object.values(j.items||{}))for(const x of L)NWT.set(x.t,x)}catch{}await loadTrk();await loadVpf();if(cat==="track")renderTrack();if(cat==="vinv")renderVinv();if(cat==="xrp"&&xrp)renderXrp()}
 const TCOL={"상승 추세":"var(--up)","상승 쪽 기울기":"var(--up)","하락 추세":"var(--down)","하락 쪽 기울기":"var(--down)"};
 const TWORD={"상승":"오르는 중","하락":"내리는 중","반등 시도":"반등 시도","눌림":"잠시 눌림"};
 const wpx=(it,v)=>v==null?"-":it.type==="kr"?Math.round(v).toLocaleString()+"원":"$"+(v<10?v.toFixed(4).replace(/0+$/,"").replace(/\.$/,""):v.toLocaleString(undefined,{maximumFractionDigits:2}));
@@ -2449,7 +2449,14 @@ document.addEventListener("toggle",e=>{const d=e.target;if(!d.dataset||d.dataset
 /* ---------- 🔬 딥리서치 · 교차검증 (watch_research.json, 2026-12-18) ----------
    핵심 경쟁력 · 가치사슬 · 설비투자 일정 · 매출 시점 · 손절 조건(가설이 깨지는 신호) · 출처 · 모델 간 의견 차이.
    출처마다 근거 등급(공시·통계 / 언론 / 텔레그램)과 확인 단계(확정·교차 확인·단독 보도·단서)를 함께 보여 줘요. */
-let WRS={},WRSQ=[],wrsMsg={};
+let WRS={},WRSQ=[],wrsMsg={},WRSL=false;
+async function loadWRS(){WRSL=true;try{const j=await getJSON("watch_research.json");WRS=j.items||{};WRSQ=(j.settings&&j.settings.queue)||[]}catch{}try{EVV=EVV||await getJSON("evidence_view.json")}catch{}WRSL=true}
+/* 감시 목록 밖(🔎 종목 발굴·🌱 투자검토) 종목의 딥리서치 id: kr:033100 → 033100, us:RKLB → RKLB(감시의 PLUG.O 처럼 꼬리표가 있으면 그 키) */
+function wrsKey(x){const c=String(x||"").replace(/^(kr|us):/,"");if(WRS[c])return c;const k=Object.keys(WRS).find(k=>k.split(".")[0]===c);return k||c}
+function wrsRerender(){if(cat==="track")renderTrack();else if(cat==="discover")renderDiscover();else if(cat==="review")renderReview();else if(cat==="xrp"&&xrp)renderXrp()}
+/* 종목 발굴·투자검토 상세의 🔬 딥리서치 칸: 상태 + (있으면) 내용 / (없으면) 초안 요청 버튼 */
+function wrsSection(xid,name){const id=wrsKey(xid),s=wrsState(id);
+  return `<details class="wide wrsx"${s.k==="done"?"":" open"}><summary><b>🔬 딥리서치</b> ${wrsBadge(id)}</summary><p class="tapnote">감시 목록에 넣지 않아도 이 종목 딥리서치를 볼 수 있어요. 없으면 아래 버튼으로 초안을 요청해요.</p>${wtResearch({id,name})}</details>`}
 /* 📝 초안 요청 (2026-12-21): 관리자가 DRAFT 종목의 딥리서치 초안을 요청 → 워커 POST /api/research-req → research_req.yml 이
    watch_research.json settings.queue 에 넣어요(1~2분). 다음 딥리서치 예약 정리(05:53)가 그 종목 초안을 만들어요. */
 const wrsReqOps=()=>{const t=Date.now();return (store.get("wrsreq",[])||[]).filter(o=>o&&t-o.ts<20*60e3)};
@@ -2458,13 +2465,13 @@ const wrsQueued=id=>WRSQ.some(q=>q===id)||wrsReqOps().some(o=>o.id===id);
 function wrsState(id){const x=WRS[id];if(x&&x.deep_dive)return{k:"done",lb:"🔬 딥리서치 완료",tip:`18블록 딥리서치가 있어요${x.updated_at||x.t?` · ${String(x.updated_at||x.t).slice(0,10)} 정리`:""}`};
   if(x)return{k:"part",lb:"🔬 초안만 · 딥리서치 안 됨",tip:"일곱 칸 초안만 있고 18블록 딥리서치는 아직이에요. 다음 정기 갱신 때 18블록으로 채워요"};
   if(wrsQueued(id))return{k:"req",lb:"🔬 딥리서치 안 됨 · 초안 요청됨",tip:"관리자가 초안을 요청했어요. 다음 딥리서치 정리(매일 05:53) 때 만들어요"};
-  return{k:"none",lb:"🔬 딥리서치 안 됨",tip:"아직 딥리서치가 없어요. 종목을 눌러 🔬 딥리서치 탭에서 초안을 요청할 수 있어요(관리자)"}}
+  return{k:"none",lb:"🔬 딥리서치 안 됨",tip:"아직 딥리서치가 없어요. 종목을 눌러 열리는 🔬 딥리서치 칸에서 초안을 요청할 수 있어요(관리자)"}}
 const wrsBadge=id=>{const s=wrsState(id);return `<em class="wrsb ${s.k}" title="${esc(s.tip)}">${s.lb}</em>`};
-async function wrsReq(id,name){wrsMsg[id]="보내는 중…";renderTrack();
+async function wrsReq(id,name){wrsMsg[id]="보내는 중…";wrsRerender();
   try{const r=await fetch("api/research-req",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,name})});const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.ok)throw new Error(j.error||(r.status===404?"중계 서버(워커) 업데이트가 필요해요":"보내기 실패 "+r.status));
     store.set("wrsreq",[...wrsReqOps().filter(o=>o.id!==id),{id,ts:Date.now()}]);wrsMsg[id]="요청했어요. 다음 딥리서치 정리(매일 05:53) 때 초안을 만들어요."}catch(e){wrsMsg[id]="⚠ "+e.message}
-  renderTrack();if(cat==="xrp"&&xrp)renderXrp()}
+  wrsRerender()}
 const RS_TIER={TIER_1_FILING_TRADE:"공시·통계",TIER_2_PRESS:"언론",TIER_3_TELEGRAM:"텔레그램"};
 const RS_ST={VERIFIED:["확정","v"],CORROBORATED:["교차 확인","v"],SINGLE_SOURCE:["단독 보도 · 보조 참고",""],RUMOR:["확인 안 된 단서","r"]};
 let EVV=null;const WRS_CYC="딥리서치는 하루 2종목씩, 매일 05:53(베트남 03:53)에 보이토스가 정리해요. 이미 정리한 종목을 오래된 순(7일 지났거나 새 중요 공시가 나오면 다시)으로 갱신하고, 새 종목 초안은 관리자가 종목을 지정할 때만 만들어요(＋ 종목 추가는 감시 목록에만 넣어요). 딥리서치는 종목마다 하나라서 모든 계정이 같은 내용을 봐요(계정마다 다른 건 감시 종목 목록뿐). 정리 대상은 모든 계정의 감시 종목을 합친 목록(최대 30개)이고 관리자 종목이 먼저예요. 종목을 뺐다가 다시 넣어도 정리한 내용은 그대로 남아요.";
@@ -2906,10 +2913,10 @@ function dsDetail(c){const m=c.metrics,a=dsAI(c),f=c.fin;const yrs=f.years||[];
     ${dsQual(c)}
     <h3 style="margin-top:10px">조건 점검표 <small class="sm">✓ 통과 · ✕ 못 넘음 · △ 점검 표시 · ? 자료 없음</small></h3>${dsChecks(c)}
     ${risk.length?`<details class="sigbox"><summary><b>눈여겨볼 공시</b> <small class="sm">${risk.length}건</small></summary><ul>${risk.slice(0,12).map(e=>`<li>${esc(e.d)} ${e.u?`<a href="${esc(e.u)}" target="_blank" rel="noopener">${esc(e.t)}</a>`:esc(e.t)}</li>`).join("")}</ul></details>`:""}
-    <p class="note">${(c.links||[]).map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(" · ")}</p></div>`}
+    <p class="note">${(c.links||[]).map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(" · ")}</p>${wrsSection(c.id,c.mk==="us"&&c.name_kr?c.name_kr:c.name)}</div>`}
 /* 📌 읽어볼 것 상자: 종목 발굴 '조건 한눈에 보기'·투자검토 '찾는 기준'이 같은 모양을 써요 */
 function mustRead(title,ask,body,key){const o=store.get("mr_"+key,0);return `<details class="mustread" data-mr="${key}"${o?" open":""}><summary><span class="mrtag">📌 읽어볼 것</span><span class="mrhead"><b>${title}</b><small>${ask}</small></span><span class="mrgo">${o?"접기":"기준 펼쳐 보기"}</span></summary><div class="mrbody">${body}</div></details>`}
-function renderDiscover(){const box=$("dsc");if(box.hidden)return;
+function renderDiscover(){const box=$("dsc");if(box.hidden)return;if(!WRSL){WRSL=true;loadWRS().then(wrsRerender)}
   if(!DSC){box.innerHTML='<p class="empty">불러오는 중이에요.</p>';return}
   if(!DSC.funnel){box.innerHTML='<div class="wide"><h3>🔎 새 종목 발굴</h3><p class="empty">첫 스크리닝을 돌리는 중이에요. 한국·미국 상장사 전체를 살펴서 30분쯤 걸려요. 끝나면 여기에 나와요.</p></div>';return}
   const P=DSC.passed||[],N=DSC.near||[];const cnt=(L,mk)=>L.filter(c=>mk==="all"||c.mk===mk).length;
@@ -2923,7 +2930,7 @@ function renderDiscover(){const box=$("dsc");if(box.hidden)return;
       return `<div class="wide"><h3>${mk==="kr"?"국내주식":"미국주식"} 단계별 통과 수</h3><table class="dt"><tbody>${F.map(([l,n],i)=>`<tr><td>${esc(l)}</td><td class="r mono" style="white-space:nowrap">${n.toLocaleString()}곳</td><td class="hide-s" style="width:38%"><span class="dsbar"><i style="width:${Math.max(n?1:0,Math.sqrt(n/mx)*100)}%"></i></span></td><td class="r"><small class="sm">${i&&F[i-1][1]>n?"−"+(F[i-1][1]-n).toLocaleString():""}</small></td></tr>`).join("")}</tbody></table>
       <p class="note">자료를 받는 비용 때문에 재무 숫자로 먼저 거르고, 남은 회사만 공시·시세를 자세히 봐요. 모든 조건을 다 보는 것은 같아요.</p></div>`}).join("")}
   else{const L=dsList();const sel=L.find(c=>c.id===dsSel)||(dsSel&&[...P,...N].find(c=>c.id===dsSel));
-    const rows=L.map(c=>{const a=dsAI(c),m=c.metrics;return `<tr class="wsr${dsSel===c.id?" on":""}" data-dsi="${esc(c.id)}"><td class="nm"><b>${dsName(c)}</b>${sbBtn(c.id,c.mk==="us"&&c.name_kr?c.name_kr:c.name)}<small>${c.mk==="kr"?"국내":"미국"} · ${esc((c.sector||"").slice(0,24))}</small></td><td class="r mono">${dMoney(c.cap,c.mk)}</td><td class="r mono">${dPct(m.rev_cagr)}</td><td class="r mono hide-s">${dPct(m.opm)}</td><td class="r mono hide-s">${dPct((m.roe_list||[]).slice(-1)[0])}</td><td class="r mono hide-s">${dX(m.per)}</td><td class="r mono">${c.score}</td><td class="r mono">${a?a.total:'<small class="sm">채점 전</small>'}</td><td class="hide-s">${dsView==="near"?`<small class="down">${esc((c.fails||[]).join(", "))}</small>`:(c.tags||[]).slice(0,2).map(t=>`<small class="trtag up">${esc(t)}</small>`).join(" ")}</td></tr>`}).join("");
+    const rows=L.map(c=>{const a=dsAI(c),m=c.metrics;return `<tr class="wsr${dsSel===c.id?" on":""}" data-dsi="${esc(c.id)}"><td class="nm"><b>${dsName(c)}</b>${sbBtn(c.id,c.mk==="us"&&c.name_kr?c.name_kr:c.name)}${wrsBadge(wrsKey(c.id))}<small>${c.mk==="kr"?"국내":"미국"} · ${esc((c.sector||"").slice(0,24))}</small></td><td class="r mono">${dMoney(c.cap,c.mk)}</td><td class="r mono">${dPct(m.rev_cagr)}</td><td class="r mono hide-s">${dPct(m.opm)}</td><td class="r mono hide-s">${dPct((m.roe_list||[]).slice(-1)[0])}</td><td class="r mono hide-s">${dX(m.per)}</td><td class="r mono">${c.score}</td><td class="r mono">${a?a.total:'<small class="sm">채점 전</small>'}</td><td class="hide-s">${dsView==="near"?`<small class="down">${esc((c.fails||[]).join(", "))}</small>`:(c.tags||[]).slice(0,2).map(t=>`<small class="trtag up">${esc(t)}</small>`).join(" ")}</td></tr>`}).join("");
     body=`${sel?dsDetail(sel):""}<div class="wide"><h3>${dsView==="near"?"조건 하나만 아깝게 못 넘은 회사":"모든 조건을 통과한 회사"} <small class="sm">행을 누르면 회사 정보·인사이트</small></h3>
       <div class="wctl"><span class="seg2">${[["score","정량 점수 순"],["ai","정성 점수 순"],["cap","회사 크기 순"],["per","PER 낮은 순"]].map(([k,l])=>`<button data-dss="${k}" aria-pressed="${dsSort===k}">${l}</button>`).join("")}</span></div>
       ${L.length?`<table class="dt wst"><thead><tr><th>회사</th><th class="r">시가총액</th><th class="r">매출 성장</th><th class="r hide-s">영업이익률</th><th class="r hide-s">ROE</th><th class="r hide-s">PER</th><th class="r">정량 점수</th><th class="r">정성 점수</th><th class="hide-s">${dsView==="near"?"못 넘은 조건":"우대"}</th></tr></thead><tbody>${rows}</tbody></table>`:`<p class="empty">${dsView==="near"?"아깝게 빠진 회사가 없어요.":"이번 주에는 모든 조건을 통과한 회사가 없어요. '아깝게 빠진 곳'을 눌러 보세요."}</p>`}
@@ -2966,7 +2973,7 @@ function reviewLines(){const C=Object.values(rvCards());if(!C.length)return[];co
   const n=(RVW&&RVW.items||[]).length;if(n)L.push(`이번 주 새싹 후보는 ${n}곳이에요.`);return L}
 function rvCond(L,quit){return `<ul class="rvcond">${(L||[]).map(x=>{const m=x.met;const cls=m===true?(quit?"down":"up"):m===false?(quit?"sm":"sm"):"sm";const ic=m===true?(quit?"⚠":"✓"):m===false?"○":"?";return `<li><i class="${cls}">${ic}</i><span>${esc(x.t)}${x.note?` <small class="sm">· ${esc(x.note)}</small>`:""}</span></li>`}).join("")}</ul>`}
 function rvCard(id,c,full){const th=rvTheme(c.theme);const lg=(c.log||[])[0];const dd=rvData(id);const dr=dd&&(dd.drop||[]).length?dd.drop:null;
-  return `<div class="rvcard${rvSel===id?" on":""}"${full?"":` data-rvi="${esc(id)}"`}><div class="rvch"><b>${rvNm(c,id)}</b>${sbBtn(id,c.name)}<span class="trtag ${RSTC[c.status]||""}">${esc(c.status)}</span>${th?`<small class="sm">${th.icon||""} ${esc(th.name)}</small>`:""}${dr?`<span class="trtag down">⛔ ${esc(dr[0])}${dr.length>1?` 외 ${dr.length-1}`:""}</span>`:""}${rvAdm()?(rvDel===id?`<span class="rvdq">정말 뺄까요? <button class="lnk down" data-rvdo="${esc(id)}" data-nm="${esc(c.name||id)}">예, 빼기</button><button class="lnk" data-rvdn>아니요</button></span>`:`<button class="lnk rvx" data-rvdel="${esc(id)}" title="관찰 카드에서 빼기">✕ 빼기</button>`):""}</div>
+  return `<div class="rvcard${rvSel===id?" on":""}"${full?"":` data-rvi="${esc(id)}"`}><div class="rvch"><b>${rvNm(c,id)}</b>${sbBtn(id,c.name)}${wrsBadge(wrsKey(id))}<span class="trtag ${RSTC[c.status]||""}">${esc(c.status)}</span>${th?`<small class="sm">${th.icon||""} ${esc(th.name)}</small>`:""}${dr?`<span class="trtag down">⛔ ${esc(dr[0])}${dr.length>1?` 외 ${dr.length-1}`:""}</span>`:""}${rvAdm()?(rvDel===id?`<span class="rvdq">정말 뺄까요? <button class="lnk down" data-rvdo="${esc(id)}" data-nm="${esc(c.name||id)}">예, 빼기</button><button class="lnk" data-rvdn>아니요</button></span>`:`<button class="lnk rvx" data-rvdel="${esc(id)}" title="관찰 카드에서 빼기">✕ 빼기</button>`):""}</div>
     <p><b class="sm">왜 가능성이 있나</b> ${esc(c.why)}</p><p><b class="sm">지금</b> ${esc(c.now)}</p>
     <div class="rvcc"><div><h4 class="dsg up">이게 확인되면 투자 검토</h4>${rvCond(c.buy_if,false)}</div><div><h4 class="dsg down">이게 생기면 포기</h4>${rvCond(c.quit_if,true)}</div></div>
     ${full&&(c.log||[]).length?`<h4 class="dsg">보이토스 기록</h4><ul class="rvlog">${c.log.map(x=>`<li><span class="mono sm">${esc(x.d)}</span> ${esc(x.note)}</li>`).join("")}</ul>`:lg?`<p class="note">${esc(lg.d)} · ${esc(lg.note)}</p>`:""}</div>`}
@@ -2987,8 +2994,8 @@ function rvDetail(id){const c=rvCards()[id],d=rvData(id);const th=c?rvTheme(c.th
     if((d.risk||[]).length)h+=`<details class="sigbox"><summary><b>위험·자금 조달 공시</b> <small class="sm">${d.risk.length}건</small></summary><ul>${d.risk.map(e=>`<li>${esc(e.d)} <a href="${esc(e.u)}" target="_blank" rel="noopener">${esc(e.t)}</a></li>`).join("")}</ul></details>`;
     h+=`<p class="note">${(d.links||[]).map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(" · ")}</p>`}
   else h+=`<p class="note">숫자·공시는 다음 자동 수집(일요일 아침) 뒤에 여기 나와요.</p>`;
-  return h+`</div>`}
-function renderReview(){const box=$("rvw");if(box.hidden)return;
+  return h+wrsSection(id,(c&&c.name)||(d&&(d.name_kr||d.name))||id)+`</div>`}
+function renderReview(){const box=$("rvw");if(box.hidden)return;if(!WRSL){WRSL=true;loadWRS().then(wrsRerender)}
   if(!RAI&&!RVW){box.innerHTML='<p class="empty">불러오는 중이에요.</p>';return}
   const C=rvCards(),T=(RAI&&RAI.themes)||[],I=(RVW&&RVW.items)||[];const nC=Object.keys(C).length;
   const R=(RVW&&RVW.rules)||[],F=(RVW&&RVW.funnel)||{};
