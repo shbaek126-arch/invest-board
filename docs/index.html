@@ -341,6 +341,8 @@ details.sigbox>summary{cursor:pointer;list-style:none;padding:6px 0}details.sigb
 .wnews li a{color:var(--ink);text-decoration:none}.wnews li a:hover{text-decoration:underline;text-underline-offset:3px}.wnews li small{display:block;font-size:12px;color:var(--mute)}
 .wlinks{display:flex;flex-wrap:wrap;gap:6px}.wlinks a{border:1px solid var(--rule2);border-radius:3px;padding:5px 10px;font-size:13px;color:var(--ink);text-decoration:none}.wlinks a:hover{border-color:var(--teal)}
 .wst8 .kpis{margin-top:6px}
+.wst8 .kpis .wind1 .band{margin-top:4px;padding-top:4px;border-top:1px dashed var(--rule2);color:var(--ink)}.wst8 .kpis .wind1 .band b{font-size:12px;color:var(--gold,#d4b25a)}.wst8 .kpis .wind1 .band2{color:var(--mute);font-size:11px}
+.windh{margin-top:10px;border:1px solid var(--rule2);padding:10px 12px;font-size:13px;line-height:1.65}.windh p{margin:0 0 8px}.windh small{color:var(--mute)}
 .wverd{margin-top:12px;border:1px solid var(--rule2);border-left:4px solid var(--gold,#d9b25a);border-radius:3px;padding:10px 12px;max-width:640px}.wverd.g{border-left-color:var(--up)}.wverd.b{border-left-color:var(--down)}
 .wvh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.wvh em{font-style:normal;font-weight:700;font-size:16px;color:var(--gold,#d9b25a)}.wverd.g .wvh em{color:var(--up)}.wverd.b .wvh em{color:var(--down)}
 .wverd p{margin:6px 0;font-size:14px;line-height:1.6}.wverd ul{margin:4px 0 0;padding-left:18px;font-size:13.5px;line-height:1.6}.wverd li{margin:3px 0}
@@ -2339,7 +2341,30 @@ function wtState(it){const t=it.trend||{};if(!t.label)return"";const ma=t.ma||{}
   if(t.from_hi!=null)say.push(`1년 최고가보다 ${Math.abs(t.from_hi).toFixed(1)}% ${t.from_hi<0?"낮고":"높고"}, 최저가보다 ${t.from_lo.toFixed(1)}% 높아요.`);
   return `<div class="wst8"><p class="wsay">${say.map(x=>`<span class="sn">${x}</span>`).join("")}</p>
     <div class="kpis"><div><span>20일선(한 달 평균)</span><b class="mono">${wpx(it,ma[20])}</b><small>가격이 ${rel(20)}</small></div><div><span>60일선(석 달 평균)</span><b class="mono">${wpx(it,ma[60])}</b><small>가격이 ${rel(60)}</small></div><div><span>120일선(반년 평균)</span><b class="mono">${wpx(it,ma[120])}</b><small>가격이 ${rel(120)}</small></div>
-    <div><span>1년 중 위치</span><b class="mono">${t.pos52!=null?t.pos52+"%":"-"}</b><small>0% 최저 · 100% 최고</small></div><div><span>RSI(14일)</span><b class="mono">${t.rsi!=null?t.rsi.toFixed(0):"-"}</b><small>${t.rsi>=70?"과열 쪽":t.rsi<=30?"과매도 쪽":"보통"}</small></div><div><span>하루 평균 흔들림</span><b class="mono">${t.vol20!=null?"±"+t.vol20.toFixed(1)+"%":"-"}</b><small>최근 20일</small></div></div></div>`}
+    <div><span>1년 중 위치</span><b class="mono">${t.pos52!=null?t.pos52+"%":"-"}</b><small>0% 최저 · 100% 최고</small></div>${wtRsiCard(it)}${wtObvCard(it)}<div><span>하루 평균 흔들림</span><b class="mono">${t.vol20!=null?"±"+t.vol20.toFixed(1)+"%":"-"}</b><small>최근 20일</small></div></div>${wtIndHelp(it)}</div>`}
+/* RSI 상한·하한: 실무 표준(Wilder) 70·30 + 강한 신호선 80·25(사용자 기준). collector/watch.py RSI_HI·RSI_LO·RSI_HI2·RSI_LO2 와 같은 값 */
+const RSI_BAND={hi:70,lo:30,hi2:80,lo2:25};
+function wtRsiCalc(v,n=14){if(v.length<=n)return null;const d=v.slice(1).map((x,i)=>x-v[i]);let g=0,l=0;for(let i=0;i<n;i++){g+=Math.max(d[i],0);l+=Math.max(-d[i],0)}g/=n;l/=n;
+  for(let i=n;i<d.length;i++){g=(g*(n-1)+Math.max(d[i],0))/n;l=(l*(n-1)+Math.max(-d[i],0))/n}return l===0?100:Math.round((100-100/(1+g/l))*10)/10}
+function wtObvCalc(rows,n=20){const r=rows.filter(x=>x[1]!=null&&x[2]!=null);if(r.length<n+2)return null;const o=[0];for(let i=1;i<r.length;i++)o.push(o[i-1]+(r[i][1]>r[i-1][1]?r[i][2]:r[i][1]<r[i-1][1]?-r[i][2]:0));
+  const L=o.length-1,base=o.slice(-n).reduce((a,b)=>a+b,0)/n,vs=r.slice(-n).reduce((a,x)=>a+x[2],0),flow=vs?Math.round((o[L]-o[L-n])/vs*1000)/10:null,px=(r[r.length-1][1]/r[r.length-1-n][1]-1)*100;
+  return{above:o[L]>base,flow,px20:Math.round(px*100)/100,div:px>3&&flow<-5?"bear":px<-3&&flow>5?"bull":null,n,as_of:r[r.length-1][0]}}
+function wtRsiZone(r,B){return r==null?"-":r>=B.hi2?"강한 과열":r>=B.hi?"과열 쪽":r<=B.lo2?"강한 과매도":r<=B.lo?"과매도 쪽":"보통"}
+function wtRsiCard(it){const t=it.trend||{},B=t.rsi_band||RSI_BAND;const r=t.rsi_band?t.rsi:wtRsiCalc((it.chart||[]).map(x=>x[1]));const z=wtRsiZone(r,B);
+  const col=r==null?"":r>=B.hi?"var(--up)":r<=B.lo?"var(--down)":"";
+  return `<div class="wind1"><span>RSI(14일)</span><b class="mono"${col?` style="color:${col}"`:""}>${r!=null?r.toFixed(0):"-"}</b><small>${z}</small><small class="band">상한 : <b>${B.hi}</b> / 하한 : <b>${B.lo}</b></small><small class="band2">강한 신호 ${B.hi2} 이상 · ${B.lo2} 이하</small></div>`}
+function wtObvCard(it){const t=it.trend||{};const o=t.obv||wtObvCalc(it.chart||[]);if(!o)return`<div class="wind1"><span>OBV(거래량 흐름)</span><b class="mono">-</b><small>거래량 자료 없음</small></div>`;
+  const w=o.above?"매수 쪽 우세":"매도 쪽 우세",col=o.above?"var(--up)":"var(--down)";
+  const dv=o.div==="bear"?"가격과 엇갈림(주의)":o.div==="bull"?"가격과 엇갈림(바닥 매집?)":"가격과 같은 방향";
+  return `<div class="wind1"><span>OBV(거래량 흐름)</span><b class="mono" style="color:${col}">${w}</b><small>${dv}</small><small class="band">상한 : <b>없음</b> / 하한 : <b>없음</b></small><small class="band2">기준선 OBV ${o.n}일 평균 · ${o.n}일 순유입 ${o.flow!=null?(o.flow>0?"+":"")+o.flow.toFixed(1)+"%":"-"}</small></div>`}
+function wtIndHelp(it){const B=(it.trend||{}).rsi_band||RSI_BAND;return `<div class="windh">
+  <p><b>RSI란</b> 최근 14일 동안 오른 날의 상승 폭과 내린 날의 하락 폭을 견줘서, 사려는 힘과 팔려는 힘 중 어느 쪽이 센지를 0~100 숫자로 나타낸 지표예요. 50보다 높으면 최근 오르는 힘이, 낮으면 내리는 힘이 더 센 거예요.
+  <br><b>이렇게 해석해요.</b> 상한 ${B.hi} 이상은 짧은 기간 너무 많이 올라 <b>과열</b>, 하한 ${B.lo} 이하는 너무 많이 빠져 <b>과매도</b> 구간이에요(1978년 RSI를 만든 와일더의 기준으로, 증권사 차트도 대부분 이 값을 써요). ${B.hi2} 이상·${B.lo2} 이하는 더 강한 신호로 따로 표시해요.
+  다만 강한 상승 추세에서는 RSI가 ${B.hi} 위에 오래 머물 수 있어서, 상한을 넘었다고 바로 팔 신호는 아니에요. 실무에서는 <b>${B.hi} 위에 있다가 다시 ${B.hi} 아래로 내려올 때</b>(힘이 빠짐), <b>${B.lo} 아래에 있다가 다시 ${B.lo} 위로 올라올 때</b>(반등 시작)를 신호로 많이 봐요. 가격은 새 고점인데 RSI는 전 고점보다 낮으면(다이버전스) 오름세 힘이 약해지는 신호예요.</p>
+  <p><b>OBV란</b> On-Balance Volume, 가격이 오른 날의 거래량은 더하고 내린 날의 거래량은 빼서 계속 쌓아 간 값이에요. 거래량이 가격보다 먼저 움직인다는 생각에서 나온 지표로, 돈이 들어오는지(매집) 빠져나가는지(분산)를 봐요.
+  <br><b>이렇게 해석해요.</b> OBV는 숫자 크기 자체가 아니라 <b>방향</b>을 보는 지표라서 RSI처럼 정해진 상한·하한이 없어요. 그래서 이 보드는 <b>OBV 20일 평균선</b>을 기준선으로 써서, 위면 매수 쪽 거래량 우세, 아래면 매도 쪽 우세로 표시해요. '20일 순유입'은 최근 20일 OBV 변화를 같은 기간 거래량 합으로 나눈 비율이에요.
+  가격과 OBV가 같은 방향으로 가면 그 추세를 믿을 만하고, <b>가격은 오르는데 OBV가 내리면</b> 오름세 힘이 약할 수 있고, <b>가격은 내리는데 OBV가 오르면</b> 아래에서 사 모으는 움직임일 수 있어요. 코인은 거래소마다 거래량이 달라 참고만 해 주세요.</p>
+  <small>두 지표 모두 하루 종가·거래량으로 계산한 참고용이에요. 매매 결정은 추세·뉴스·공시와 함께 봐 주세요.</small></div>`}
 function wtSig(it){const S=it.signals||[];if(!S.length)return '<p class="note">지금 특별히 걸리는 신호는 없어요.</p>';
   return `<ul class="wsig">${S.map(([lv,t])=>`<li class="${lv>0?"g":lv<0?"b":"n"}"><i>${lv>0?"좋음":lv<0?"주의":"참고"}</i><span>${esc(t)}</span></li>`).join("")}</ul>`}
 function wtMoves(it,n){const M=(it.moves||[]).slice(0,n||8);if(!M.length)return '<p class="note">최근 6개월 동안 평소보다 크게 오르내린 날이 없어요.</p>';

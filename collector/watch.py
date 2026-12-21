@@ -272,15 +272,53 @@ def ma(v, n, i=None):
     return sum(v[i + 1 - n:i + 1]) / n
 
 
+# RSI 기준선(실무 표준 Wilder 70·30) + 강한 신호선(사용자 기준 80·25). 화면 index.html RSI_BAND 와 같은 값.
+RSI_HI, RSI_LO, RSI_HI2, RSI_LO2 = 70, 30, 80, 25
+
+
 def rsi(v, n=14):
+    """Wilder RSI(증권사 HTS·네이버 차트와 같은 지수 평활). 처음 n일은 단순 평균, 그 뒤로 (이전×(n-1)+오늘)/n."""
     if len(v) <= n:
         return None
-    g = l = 0.0
-    for a, b in zip(v[-n - 1:-1], v[-n:]):
-        d = b - a
-        g += max(d, 0)
-        l += max(-d, 0)
+    d = [b - a for a, b in zip(v[:-1], v[1:])]
+    g = sum(max(x, 0) for x in d[:n]) / n
+    l = sum(max(-x, 0) for x in d[:n]) / n
+    for x in d[n:]:
+        g = (g * (n - 1) + max(x, 0)) / n
+        l = (l * (n - 1) + max(-x, 0)) / n
     return 100.0 if l == 0 else round(100 - 100 / (1 + g / l), 1)
+
+
+def rsi_zone(r):
+    if r is None:
+        return None
+    return ("강한 과열" if r >= RSI_HI2 else "과열" if r >= RSI_HI else "강한 과매도" if r <= RSI_LO2
+            else "과매도" if r <= RSI_LO else "보통")
+
+
+def obv(rows, n=20):
+    """OBV(On-Balance Volume): 오른 날 거래량 +, 내린 날 −로 쌓은 값.
+    정해진 상한·하한이 없어서 기준선 = OBV n일 평균. 위면 매수 쪽 거래량 우세, 아래면 매도 쪽 우세.
+    flow = 최근 n일 OBV 변화 ÷ 같은 기간 거래량 합(−100~+100%), div = 가격과 엇갈림."""
+    r = [x for x in rows if len(x) > 2 and x[2] is not None and x[1] is not None]
+    if len(r) < n + 2:
+        return None
+    o = [0.0]
+    for a, b in zip(r[:-1], r[1:]):
+        o.append(o[-1] + (b[2] if b[1] > a[1] else -b[2] if b[1] < a[1] else 0))
+    base = sum(o[-n:]) / n
+    vs = sum(x[2] for x in r[-n:])
+    flow = round((o[-1] - o[-1 - n]) / vs * 100, 1) if vs else None
+    pr = pct(r[-1][1], r[-1 - n][1])
+    div = None
+    if pr is not None and flow is not None:
+        if pr > 3 and flow < -5:
+            div = "bear"  # 가격은 오르는데 거래량은 빠져나감
+        elif pr < -3 and flow > 5:
+            div = "bull"  # 가격은 내리는데 거래량은 들어옴
+    yr = o[-250:]
+    return {"above": o[-1] > base, "flow": flow, "px20": pr, "div": div, "n": n, "as_of": r[-1][0],
+            "new_hi": o[-1] >= max(yr), "new_lo": o[-1] <= min(yr)}
 
 
 def pct(a, b):
@@ -323,7 +361,8 @@ def trend(rows):
     rets = [b / a - 1 for a, b in zip(c[-21:-1], c[-20:])]
     vol20 = round(math.sqrt(sum(x * x for x in rets) / len(rets)) * 100, 2) if rets else None
     return {"label": label, "score": score, "short": short, "mid": mid, "long": long_, "ma": {k: round(v, 4) if v else None for k, v in m.items()},
-            "slope": slope, "rsi": rsi(c), "hi52": hi, "lo52": lo, "from_hi": pct(last, hi), "from_lo": pct(last, lo), "vol20": vol20,
+            "slope": slope, "rsi": rsi(c), "rsi_zone": rsi_zone(rsi(c)),
+            "rsi_band": {"hi": RSI_HI, "lo": RSI_LO, "hi2": RSI_HI2, "lo2": RSI_LO2}, "obv": obv(rows), "hi52": hi, "lo52": lo, "from_hi": pct(last, hi), "from_lo": pct(last, lo), "vol20": vol20,
             "pos52": round((last - lo) / (hi - lo) * 100) if hi > lo else None}
 
 
@@ -721,10 +760,20 @@ def signals(rows, tr, news, disc, flows, moves, extra, typ):
     if tr.get("from_lo") is not None and tr["from_lo"] <= 3:
         s.append([-1, "1년 중 가장 낮은 가격 근처예요(신저가 부근)."])
     if tr.get("rsi") is not None:
-        if tr["rsi"] >= 75:
-            s.append([0, f"RSI {tr['rsi']:.0f}: 짧은 기간 많이 올라 과열 구간이에요. 쉬어 갈 수 있어요."])
-        elif tr["rsi"] <= 25:
-            s.append([0, f"RSI {tr['rsi']:.0f}: 짧은 기간 많이 빠져 과매도 구간이에요. 반등이 나오기도 해요."])
+        r_ = tr["rsi"]
+        if r_ >= RSI_HI2:
+            s.append([0, f"RSI {r_:.0f}: 강한 과열 신호선({RSI_HI2})을 넘었어요. 짧은 기간 많이 올라 쉬어 가거나 되돌림이 나오기 쉬워요."])
+        elif r_ >= RSI_HI:
+            s.append([0, f"RSI {r_:.0f}: 상한({RSI_HI}) 위 과열 구간이에요. 다시 {RSI_HI} 아래로 내려오면 힘이 빠지는 신호로 많이 봐요."])
+        elif r_ <= RSI_LO2:
+            s.append([0, f"RSI {r_:.0f}: 강한 과매도 신호선({RSI_LO2}) 아래예요. 짧은 기간 많이 빠져 반등이 나오기도 해요."])
+        elif r_ <= RSI_LO:
+            s.append([0, f"RSI {r_:.0f}: 하한({RSI_LO}) 아래 과매도 구간이에요. 다시 {RSI_LO} 위로 올라오면 반등 신호로 많이 봐요."])
+    ob = tr.get("obv") or {}
+    if ob.get("div") == "bear":
+        s.append([-1, f"OBV: 최근 {ob['n']}일 가격은 {ob['px20']:+.1f}% 올랐는데 거래량 흐름은 빠져나가는 쪽이에요(엇갈림). 오름세 힘이 약할 수 있어요."])
+    elif ob.get("div") == "bull":
+        s.append([1, f"OBV: 최근 {ob['n']}일 가격은 {ob['px20']:+.1f}% 내렸는데 거래량 흐름은 들어오는 쪽이에요(엇갈림). 아래에서 사 모으는 움직임일 수 있어요."])
     vols = [r[2] or 0 for r in rows]
     if len(vols) > 21 and sum(vols[-21:-1]):
         vr = vols[-1] / (sum(vols[-21:-1]) / 20)
