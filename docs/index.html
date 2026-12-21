@@ -309,7 +309,12 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .wmvb{display:flex;gap:4px;margin-top:4px}.wmvb button{flex:1;border:1px solid var(--rule2);background:transparent;color:var(--mute);font:inherit;font-size:12px;padding:3px 0;border-radius:4px;cursor:pointer}.wmvb button:not(:disabled):hover{color:var(--teal);border-color:var(--teal)}.wmvb button:disabled{opacity:.35;cursor:default}
 .wre{margin-top:4px;border:1px solid var(--teal);background:transparent;color:var(--teal);font:inherit;font-size:12px;font-weight:700;padding:5px 8px;border-radius:4px;cursor:pointer}.wre:hover{background:color-mix(in srgb,var(--teal) 14%,transparent)}
 .wdelq{position:absolute;inset:0;background:color-mix(in srgb,var(--sheet) 94%,transparent);border:1px solid var(--down);border-radius:3px;display:flex;flex-wrap:wrap;align-content:center;gap:6px;padding:10px;font-size:12px}
-.wrsreq{border:1px solid var(--rule2);background:transparent;color:var(--ink);font:inherit;font-size:12px;padding:2px 10px;border-radius:4px;cursor:pointer;margin:0 6px}.wdelq span{width:100%}.wdelq button{border:1px solid var(--rule2);background:transparent;color:var(--ink);font:inherit;font-size:12px;padding:4px 12px;border-radius:4px;cursor:pointer}.wdelq button[data-wdelok]{border-color:var(--down);color:var(--down);font-weight:700}
+.wrsreq{border:1px solid var(--teal);background:var(--teal);color:var(--sheet);font:inherit;font-size:14px;font-weight:700;padding:8px 16px;border-radius:6px;cursor:pointer;margin:4px 0 0}
+.wrsreq:hover{background:color-mix(in srgb,var(--teal) 85%,var(--sheet))}
+.wrsnone{border:1px dashed var(--tapline);border-radius:6px;padding:12px 14px;margin:0 0 10px;background:var(--tapbg)}.wrsnh{margin:0 0 6px;font-size:15px}
+.tapnote{font-size:12px;color:var(--mute);margin:4px 0 0;line-height:1.5}
+.wrsb{display:inline-block;font-style:normal;font-size:12px;font-weight:600;border-radius:4px;padding:1px 7px;margin:4px 0 2px;border:1px solid}
+.wrsb{align-self:flex-start}.wrsb.done{color:var(--ink);border-color:var(--rule2)}.wrsb.done::after{content:" ✓";color:var(--gold)}.wrsb.part,.wrsb.req{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 55%,transparent)}.wrsb.none{color:var(--mute);border-color:var(--rule2);border-style:dashed}.wdelq span{width:100%}.wdelq button{border:1px solid var(--rule2);background:transparent;color:var(--ink);font:inherit;font-size:12px;padding:4px 12px;border-radius:4px;cursor:pointer}.wdelq button[data-wdelok]{border-color:var(--down);color:var(--down);font-weight:700}
 .wcardb.pend{cursor:default;border-left-color:var(--rule2);opacity:.85}
 .wcardb .wn{padding-right:52px}.wcardb,.wcardb *{word-break:keep-all;overflow-wrap:anywhere}.wcardb .wn .mkb,.wcardb .tbadge,.wcardb .nw,.newb{white-space:nowrap}
 .wcardb .wn .newb{display:table;margin:3px 0 0}.wcardb .wn.lg{font-size:14px}
@@ -355,7 +360,7 @@ details.sigbox>summary{cursor:pointer;list-style:none;padding:6px 0}details.sigb
 .dt td.r.mono{white-space:nowrap}.wcard small{display:block}.nps5 td.r small span{font-weight:700}
 @media(max-width:760px){.wcards{grid-template-columns:1fr 1fr}.wcard b{font-size:16px}.wsec td,.wst td,.nps5 td{padding:6px 4px;font-size:12px}.wst td.nm b,.wsec td.nm b{font-size:13px}}
 .seg2{display:inline-flex;border:1px solid var(--rule2);margin:0 6px 6px 0}
-.seg2 button{border:0;background:transparent;padding:4px 10px;cursor:pointer;font-size:12px}.seg2 button[aria-pressed=true]{background:var(--teal);color:var(--sheet)}
+.seg2 button{border:0;background:transparent;padding:4px 10px;cursor:pointer;font-size:13px;color:var(--tap)}.seg2{border-color:var(--tapline)!important}.seg2 button+button{border-left:1px solid var(--tapline)}.seg2 button[aria-pressed=true]{background:var(--teal);color:var(--sheet)}
 @media(max-width:760px){.two{grid-template-columns:1fr}.dt .hide-s{display:none}}
 .src{display:none;color:var(--mute);font-size:12px;font-weight:400;margin-left:6px}
 @media(max-width:1100px){.news td.s,.news th.s{display:none}.src{display:inline}.mk td.vol,.mk th.vol{display:none}}
@@ -2414,7 +2419,7 @@ function wtCard(it,c){const t=it.trend||{};const b=it.bal&&it.bal.d7||[0,0,0];co
   const isNew=!(c&&c.until)&&since&&since>((TRK&&TRK.start)||WT.start||"")&&(Date.now()-new Date(since))<30*864e5;
   return `<button class="wcardb${wtSel===it.id?" on":""}" data-wt="${esc(it.id)}" style="--tc:${TCOL[t.label]||"var(--rule2)"}"><span class="wn${it.name.length>=8?" lg":""}">${esc(it.name)}${it.type!=="coin"?mkb(it.id,it.name,null,true):""}${memo?`<small>${esc(memo)}</small>`:""}${isNew?'<em class="newb">새 종목</em>':""}</span>
     <b class="mono">${wpx(it,it.last)}</b><span class="mono wchg" title="${it.date?wday(it.date)+" 기준 · ":""}당일 = 바로 전 거래일 종가 대비, 1개월 = 약 20거래일 전 대비"><small>당일</small> <span class="${sgn(it.chg&&it.chg["1d"])}">${wpc(it.chg&&it.chg["1d"])}</span> <small>· 1개월</small> <span class="${sgn(it.chg&&it.chg["20d"])}">${wpc(it.chg&&it.chg["20d"])}</span></span><span class="spk wspk" title="최근 한 달 주가 흐름">${spkSvg((it.chart||[]).slice(-22).map(x=>x[1]))}</span>
-    ${wtBadge(t)}<small class="wsm"><span class="nw">신호 ${ns}개</span> · <span class="nw">7일 기사 <span class="up">호재 ${b[0]}</span> / <span class="down">악재 ${b[1]}</span></span></small></button>`}
+    ${wtBadge(t)}${wrsBadge(it.id)}<small class="wsm"><span class="nw">신호 ${ns}개</span> · <span class="nw">7일 기사 <span class="up">호재 ${b[0]}</span> / <span class="down">악재 ${b[1]}</span></span></small></button>`}
 let wtTab=store.get("wttab","sig");
 const wCur=it=>`<br><span class="wcur">가격 기준: ${it.type==="coin"?"코인베이스 미국 달러(USD) 하루 종가 · 원화 시세는 왼쪽 시세판(업비트)에서":it.type==="us"?"미국 달러(USD) · 네이버 증권 종가":"원화(KRW) · 네이버 증권 종가"}</span>`;
 document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("sigbox"))store.set("sigopen",e.target.open)},true);
@@ -2449,6 +2454,12 @@ let WRS={},WRSQ=[],wrsMsg={};
    watch_research.json settings.queue 에 넣어요(1~2분). 다음 딥리서치 예약 정리(05:53)가 그 종목 초안을 만들어요. */
 const wrsReqOps=()=>{const t=Date.now();return (store.get("wrsreq",[])||[]).filter(o=>o&&t-o.ts<20*60e3)};
 const wrsQueued=id=>WRSQ.some(q=>q===id)||wrsReqOps().some(o=>o.id===id);
+/* 딥리서치 상태 (2026-12-21 요청): 완료(18블록) · 초안만(일곱 칸, 18블록 안 됨) · 안 됨(초안 요청됨) · 안 됨 */
+function wrsState(id){const x=WRS[id];if(x&&x.deep_dive)return{k:"done",lb:"🔬 딥리서치 완료",tip:`18블록 딥리서치가 있어요${x.updated_at||x.t?` · ${String(x.updated_at||x.t).slice(0,10)} 정리`:""}`};
+  if(x)return{k:"part",lb:"🔬 초안만 · 딥리서치 안 됨",tip:"일곱 칸 초안만 있고 18블록 딥리서치는 아직이에요. 다음 정기 갱신 때 18블록으로 채워요"};
+  if(wrsQueued(id))return{k:"req",lb:"🔬 딥리서치 안 됨 · 초안 요청됨",tip:"관리자가 초안을 요청했어요. 다음 딥리서치 정리(매일 05:53) 때 만들어요"};
+  return{k:"none",lb:"🔬 딥리서치 안 됨",tip:"아직 딥리서치가 없어요. 종목을 눌러 🔬 딥리서치 탭에서 초안을 요청할 수 있어요(관리자)"}}
+const wrsBadge=id=>{const s=wrsState(id);return `<em class="wrsb ${s.k}" title="${esc(s.tip)}">${s.lb}</em>`};
 async function wrsReq(id,name){wrsMsg[id]="보내는 중…";renderTrack();
   try{const r=await fetch("api/research-req",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,name})});const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.ok)throw new Error(j.error||(r.status===404?"중계 서버(워커) 업데이트가 필요해요":"보내기 실패 "+r.status));
@@ -2498,7 +2509,13 @@ function wtDeepDive(x,refs){const dd=x.deep_dive;if(!dd||typeof dd!=="object")re
     return `<details class="wrsdd"${empty?' data-empty="1"':""}><summary><span class="ddn">${n}</span>${esc(DD_T[k])}<span class="ddbs">${k==="18_open_questions"?"":g.map(badge).join("")||(empty?"":`<span class="ddb r" title="출처가 안 달렸어요">출처 없음</span>`)}${unk?`<span class="ddb u" title="${k==="18_open_questions"?"아직 답을 못 찾은 질문":"'미확인'으로 남은 칸"}">${k==="18_open_questions"?"질문":"미확인"} ${unk}</span>`:""}</span></summary>${body||'<p class="wrsemp">아직 비어 있어요.</p>'}</details>`}).join("");
   return `<h4>바텀업 딥다이브 18블록 (deep dive)</h4><p class="note">${x.data_cutoff?`자료 기준일 ${esc(x.data_cutoff)} · `:""}${x.sector?`업종 ${esc(x.sector)} · `:""}카드를 누르면 펼쳐져요. 배지는 그 블록이 기대는 출처의 확인 단계예요 — <b>VERIFIED</b> 공시·통계 원문, <b>CORROBORATED</b> 두 매체 이상, <b>SINGLE_SOURCE</b> 한 곳 보도, <b>ESTIMATE</b> 출처 없는 추정(격리), <b>RUMOR</b> 단서. '미확인' 칸 ${nUnk}개, 추정으로 격리한 블록 ${nEst}개.</p><div class="wrsddw">${cards}</div>`}
 function wtResearch(it){const x=WRS[it.id];const L=a=>(Array.isArray(a)?a:[]).filter(Boolean);const ev=wtEvView(it);
-  if(!x)return `<div class="wrs">${ev}<p class="wrsemp"><span class="rtag r" title="감시 목록에만 들어 있고 딥리서치(스키마 2.0) 초안은 아직 없어요">DRAFT · 미정리</span>${wrsQueued(it.id)?`<span class="rtag v" title="관리자가 초안을 요청했어요. 다음 딥리서치 정리 때 만들어요">초안 요청됨</span>`:((acct&&acct.admin)||location.hostname==="localhost")?`<button type="button" class="wrsreq" data-wrsreq="${esc(it.id)}" data-wrsnm="${esc(it.name||it.id)}">📝 초안 요청</button>`:""}${wrsMsg[it.id]?` <small>${esc(wrsMsg[it.id])}</small>`:""} 아직 이 종목의 딥리서치를 정리하지 않았어요. 정리되면 핵심 경쟁력 · 가치사슬 · 설비투자 일정 · 매출 시점 · 가설이 깨지는 신호 · 출처 · 모델 간 의견 차이가 여기에 나와요.</p><p class="note">🗓 ${WRS_CYC}</p></div>`;
+  if(!x){const q=wrsQueued(it.id),adm=(acct&&acct.admin)||location.hostname==="localhost";
+    return `<div class="wrs"><div class="wrsnone"><p class="wrsnh"><b>🔬 딥리서치 안 됨</b>${q?' <span class="rtag v">초안 요청됨</span>':""}</p>
+      ${q?`<p class="tapnote">초안 요청이 들어가 있어요. 다음 딥리서치 정리(매일 05:53, 베트남 03:53) 때 보이토스가 18블록 초안을 만들어 여기에 채워요.</p>`
+        :adm?`<button type="button" class="wrsreq" data-wrsreq="${esc(it.id)}" data-wrsnm="${esc(it.name||it.id)}">📝 이 종목 딥리서치 초안 만들어 달라고 요청하기</button>
+      <p class="tapnote">누르면 요청만 저장돼요(1~2분). 다음 날 새벽 예약 정리(05:53) 때 보이토스가 핵심 경쟁력·가치사슬·18블록 초안을 만들어 이 자리에 채워요. 관리자에게만 보이는 버튼이에요.</p>`
+        :`<p class="tapnote">관리자가 초안을 요청하면 다음 날 새벽 정리 때 만들어져요.</p>`}
+      ${wrsMsg[it.id]?`<p class="wmsg">${esc(wrsMsg[it.id])}</p>`:""}</div>${ev}<p class="note">정리되면 핵심 경쟁력 · 가치사슬 · 설비투자 일정 · 매출 시점 · 가설이 깨지는 신호 · 출처 · 모델 간 의견 차이와 18블록 딥다이브가 여기에 나와요.</p><p class="note">🗓 ${WRS_CYC}</p></div>`}
   const S=new Map(L(x.sources).map(r=>[r.id,r]));
   const isSup=r=>r&&(r.status==="SINGLE_SOURCE"||/교차검증에서 온 출처|아직 확인 전/.test(r.note||""));
   const tag=r=>{const st=RS_ST[r.status]||["",""];return `${RS_TIER[r.tier]?`<span class="rtag">${RS_TIER[r.tier]}</span>`:""}${st[0]?`<span class="rtag ${st[1]}">${st[0]}</span>`:""}${r.status!=="SINGLE_SOURCE"&&isSup(r)?`<span class="rtag">보조 참고</span>`:""}`};
@@ -2535,12 +2552,13 @@ function wtDetail(it,compact){
     ["nw","호재·악재",()=>wtNewsList(it,compact?8:25)]];
   if(!compact){if((it.disc||[]).length)T.push(["ds","공시",()=>wtDisc(it)]);if((it.flows||[]).length)T.push(["fl","수급",()=>wtFlows(it)]);
     if(it.reports&&it.reports.length)T.push(["rp","리포트",()=>`<ul class="wnews">${it.reports.map(r=>`<li><i>리포트</i><div>${esc(r.t)}<small>${esc(r.s)} · ${esc(r.d)}</small></div></li>`).join("")}</ul>`])
-    T.push(["rs","🔬 딥리서치",()=>wtResearch(it)])}
+    T.push(["rs",{done:"🔬 딥리서치 ✓",part:"🔬 딥리서치 (초안만)"}[wrsState(it.id).k]||"🔬 딥리서치 (안 됨)",()=>wtResearch(it)])}
   T.push(["ln","바로가기",()=>wtLinks(it)]);
   const cur=T.find(t=>t[0]===wtTab)||T[0];
   return `<div class="wide wdet"><div class="wdh"><h3>${esc(it.name)}${it.type!=="coin"?mkb(it.id,it.name):""} ${sbBtn(it.type+":"+it.id,it.name.replace(/\s*\(.*\)/,""))} ${wtBadge(it.trend)}${it.type!=="coin"?` <button class="lnk" data-ogo="${esc(it.type+":"+String(it.id).replace(/\.[A-Z]$/,""))}" title="이 종목의 대주주·5% 주주·임원 매매 보기">👥 지분 구조</button> <button class="lnk" data-pgo="${esc(it.type+":"+String(it.id).replace(/\.[A-Z]$/,""))}" title="이 회사가 무엇을 팔고, 잘 팔리는지, 직원·연구개발·공장 흐름 보기">🏢 회사 프로필</button>`:""}</h3><span class="mono">${wpx(it,it.last)} <span class="${sgn(it.chg["1d"])}">${wpc(it.chg["1d"])}</span></span><small class="sm">${it.date?wday(it.date)+" 기준":""} · 1주 ${wpc(it.chg["5d"])} · 1개월 ${wpc(it.chg["20d"])} · 3개월 ${wpc(it.chg["60d"])} · 1년 ${wpc(it.chg["250d"])}${wCur(it)}</small></div>
     ${wtState(it)}${wtChart(it)}${wtExtra(it)}</div>
     ${wtAI(it)}
+    <p class="wide tapnote">아래 탭을 누르면 그 내용으로 바뀌어요.</p>
     <div class="wide wtabs" role="tablist">${T.map(([k,l])=>`<button role="tab" data-wttab="${k}" aria-selected="${k===cur[0]}">${l}</button>`).join("")}</div>
     <div class="wide wtpane">${cur[2]()}</div>`}
 const canEdit=()=>!!acct||location.hostname==="localhost"; // 아이디가 있는 사람은 누구나 자기 목록을 바꿔요 (2026-12-14)
@@ -2564,7 +2582,7 @@ function wtWrap(c,past){const it=wtFind(c);const h=it&&myHold(it,c);const inner=
   const mv=`<div class="wmvb"><button data-wmv="${esc(c.id)}" data-d="-1" ${ix<=0?"disabled":""} title="앞으로(위로) 옮기기">▲ 위로</button><button data-wmv="${esc(c.id)}" data-d="1" ${ix>=L.length-1?"disabled":""} title="뒤로(아래로) 옮기기">▼ 아래로</button></div>`;
   return `<div class="wcw">${inner}${mv}${wtDel===c.id?`<div class="wdelq"><span>${esc(c.name)}을(를) 감시에서 뺄까요? 삭제 종목으로 옮겨서 기록은 남아요.${(()=>{const r=WRS[c.id];if(!r)return"";const md=(r.model_disagreements||[]),op=md.filter(d=>d.resolved===false).length;return ` 🔬 딥리서치${md.length?`(의견 차이 ${md.length}건${op?`, 미정 ${op}건`:""})`:""}는 지우지 않고 보관해요(다시 감시하면 그대로 보여요).`})()}</span><button data-wdelok="${esc(c.id)}">삭제</button><button data-wdelno>취소</button></div>`:`<button class="wdel" data-wdel="${esc(c.id)}" title="감시에서 빼기">✕<span class="wdt"> 삭제</span></button>`}</div>`}
 function wtBar(L){const n=L.current.length;
-  return `<div class="wide wtbar"><b>${acct?`<span class="wme">👤 ${esc(acct.id)}</span> `:""}내 감시 종목 ${n}/${TRK_MAX}</b>${canEdit()?`<button class="wadd" data-wtadd ${n>=TRK_MAX?"disabled":""}>${wtAdd?"닫기":"＋ 종목 추가"}</button><small class="sm">내 목록은 나만 보고 바꿀 수 있어요</small>`:'<small class="sm">로그인하면 나만의 종목을 넣을 수 있어요</small>'}${wtMsg?`<small class="wmsg">${esc(wtMsg)}</small>`:""}</div>
+  return `<div class="wide wtbar"><b>${acct?`<span class="wme">👤 ${esc(acct.id)}</span> `:""}내 감시 종목 ${n}/${TRK_MAX}</b>${canEdit()?`<button class="wadd" data-wtadd ${n>=TRK_MAX?"disabled":""}>${wtAdd?"닫기":"＋ 종목 추가"}</button><small class="sm">내 목록은 나만 보고 바꿀 수 있어요</small><p class="tapnote" style="flex-basis:100%;margin:2px 0 0">종목 카드를 누르면 아래에 신호·차트·🔬 딥리서치가 열려요. 카드의 <b>🔬 딥리서치 완료 / 안 됨</b> 표시로 정리 여부를 바로 볼 수 있어요.</p>`:'<small class="sm">로그인하면 나만의 종목을 넣을 수 있어요</small>'}${wtMsg?`<small class="wmsg">${esc(wtMsg)}</small>`:""}</div>
   ${wtAdd&&canEdit()?`<div class="wide wsrch"><input id="wtq" placeholder="👆 종목 이름이나 코드 (예: 삼성전자, 005930, 테슬라, TSLA, 비트코인)" autocomplete="off"><div id="wtres"><p class="note">국내주식·미국주식·코인에서 찾아요. 눌러서 추가하세요.</p></div></div>`:""}`}
 function wtSearch(q){const box=$("wtres");if(!box)return;q=q.trim().toLowerCase();if(!q){box.innerHTML='<p class="note">국내주식·미국주식·코인에서 찾아요. 눌러서 추가하세요.</p>';return}
   const L=trkList(),have=new Set(L.current.map(c=>c.id));const out=[];
