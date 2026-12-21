@@ -50,7 +50,7 @@ def price_pack(it):
     C = it.get("chart") or []
     t = it.get("trend") or {}
     out = {"last": it.get("last"), "date": it.get("date"), "unit": "원" if it["type"] == "kr" else "달러",
-           "chg_pct": it.get("chg"), "trend": {k: t.get(k) for k in ("label", "short", "mid", "long", "rsi", "hi52", "lo52", "from_hi", "from_lo", "pos52", "vol20")},
+           "chg_pct": it.get("chg"), "trend": {k: t.get(k) for k in ("label", "short", "mid", "long", "rsi", "rsi_zone", "rsi_band", "obv", "hi52", "lo52", "from_hi", "from_lo", "pos52", "vol20")},
            "ma": t.get("ma"), "note": "가격은 하루 종가 기준(장중 최고·최저는 아님). hi52·lo52 = 최근 1년 종가 최고·최저, pos52 = 1년 중 위치(0 최저·100 최고)"}
     if C:
         Y = C[-250:]
