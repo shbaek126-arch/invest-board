@@ -94,8 +94,11 @@ check("약세 다이버전스 → 상승 함정·분산", t3["read"]["k"] == "tr
 check("스파이크 반전(가격 상승 중) → 상승 함정·분산", t4["read"]["k"] == "trap" and "빼면" in t4["read"]["line"], str(t4["read"]))
 check("확인 트리거 한 줄(매매 낱말 없음)", all(x["trigger"]["line"] and "매수" not in x["trigger"]["line"] and "매도" not in x["trigger"]["line"] for x in (t, t2, t3, t4)))
 tt = t4["tts"]
-check("음성 순서: 판독 → 스파이크 이유 → 핵심 리스크 → 확인 조건", tt[0].startswith("한 줄 판독은 상승 함정") and "빼면" in tt[1] and tt[2].startswith("핵심 리스크는") and tt[3].startswith("확인 조건은"), str(tt))
+check("음성은 실전 해석 3문장만: 국면·위치 → 수급 질·스파이크 → 확인 트리거", len(tt) == 3 and tt[0].startswith("상승 함정") and "빼면" in tt[1] and tt[2].startswith("확인 트리거는"), str(tt))
 check("음성 끝에 참고용 한계", "참고용" in tt[-1])
+check("화면 실전 해석도 3칸(국면·위치/수급 질/확인 트리거)", [b["title"] for b in t4["brief"]] == ["국면·위치", "수급 질", "확인 트리거"])
+check("음성에 용어 설명(…란, 뜻)이 없음", all(x["tts"] and not any(("이란" in l or "RSI란" in l or "OBV란" in l) for l in x["tts"]) for x in (t, t2, t3, t4)))
+check("음성 날짜는 '12월 8일'꼴(슬래시 없음)", not any("/" in l for x in (t, t2, t3, t4) for l in x["tts"]))
 
 # 이벤트 드리븐: 최근 중요 공시가 있으면 차트보다 원문 확인 먼저
 cat = {"key": [{"d": "2026-12-18", "t": "단일판매ㆍ공급계약체결", "u": "https://dart.fss.or.kr/x", "lv": 1}], "bad": 0}
@@ -168,11 +171,15 @@ check("핵심 체크: 급반등 레짐 충돌 → 추격 자제", tg["check"]["l
 check("핵심 체크: 유동성 공백 → 거래 회복 확인", tl["check"]["k"] == "liquidity", str(tl["check"]))
 check("핵심 체크: 깨끗한 동행 → 추세 유지 확인", tr2["check"]["k"] in ("hold", "chase"), str(tr2["check"]))
 check("핵심 체크 문구가 리스크·조건 문장과 겹치지 않음", all(x["check"]["label"] not in x["risk"]["line"] + x["trigger"]["line"] for x in (tg, tl, tr2, t4)))
-check("핵심 체크가 음성에 '…이에요/예요'로", any(x.startswith("핵심 체크는 ") and x.endswith("요.") for x in tl["tts"]), str(tl["tts"]))
+check("핵심 체크가 음성 3번째 문장에 '…이에요/예요'로", "핵심 체크는 거래 회복 확인이에요." in tl["tts"][2], str(tl["tts"]))
 html = (ROOT / "docs/index.html").read_text(encoding="utf-8")
 gl = html[html.index("const TGLOSS="):html.index("const TGL=")]
 need = list(techins.PHASES.values()) + ["유동성 공백(신뢰도 낮음)", "얇은 거래 속 동행", "레짐 충돌", "변동성 극단", "괴리 주의"]
 check("라벨 사전이 지금 화면 라벨을 모두 설명", all(f'["{w}"' in gl for w in need), str([w for w in need if f'["{w}"' not in gl]))
+tt2 = html[html.index("const TTERMS="):html.index("function wtTerms")]
+check("용어 사전에 RVOL·상위 1~2일·1년 범위 위치·레짐 충돌·판정 라벨", all(w in tt2 for w in ("RVOL(상대 거래대금)", "상위 1~2일 제외 민감도·성격", "1년 범위 위치·레짐 충돌", "판정 라벨")))
+check("판정 라벨 설명에 옛 이름 4종 대응", all(f"'{w}'" in tt2 for w in ("수급 동행", "스파이크 주의", "괴리 경계", "거래 공백")))
+check("RSI란·OBV란 설명 유지", "RSI란</b>" in html and "OBV란</b>" in html)
 check("라벨 사전에 옛 이름(수급 동행·스파이크 주의·괴리 경계·거래 공백) 대응", all(w in gl for w in ("수급 동행", "스파이크 주의", "괴리 경계", "거래 공백")))
 
 # 표본 부족 각주화: 큰 경고 대신 n=4(참고용)
