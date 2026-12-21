@@ -1,0 +1,24 @@
+# 바이오·제약 전문 언론사 (2026-12-21 사용자 요청: 바이오·의약 종목 리서치·동향 파악의 기초 자료)
+# 한 줄에 하나: 표시이름|RSS주소|지역(해외/국내)|사이트 도메인
+#  - 자체 RSS 를 먼저 받고, 실패하면 구글 뉴스 'site:도메인' 으로 대신 받아요(collector/biopress.py).
+#  - 국내 전문지는 자체 RSS 주소가 일정하지 않아 처음부터 구글 뉴스 경유로 받아요.
+#  - 출처 등급은 모두 TIER_2_PRESS(언론). 한 매체 보도는 '한 곳 보도(SINGLE_SOURCE)'라서
+#    확정 수취액·판결·구조적 추세로 올리지 않아요(CLAUDE.md 필수 원칙 1).
+#  - 줄 앞에 # 을 붙이면 꺼져요.
+
+# 해외 (세계 바이오·제약 업계 전문 매체)
+Endpoints News|https://endpts.com/feed/|해외|endpts.com
+Fierce Biotech|https://www.fiercebiotech.com/rss/xml|해외|fiercebiotech.com
+Fierce Pharma|https://www.fiercepharma.com/rss/xml|해외|fiercepharma.com
+STAT 제약·바이오|https://www.statnews.com/category/pharma/feed/|해외|statnews.com
+BioSpace|https://www.biospace.com/articlesrss/|해외|biospace.com
+BioPharma Dive|https://www.biopharmadive.com/feeds/news/|해외|biopharmadive.com
+로이터 헬스케어·제약|https://news.google.com/rss/search?q=site:reuters.com/business/healthcare-pharmaceuticals+when:3d&hl=en-US&gl=US&ceid=US:en|해외|reuters.com
+
+# 국내 (제약·바이오 전문지)
+약업신문|https://news.google.com/rss/search?q=site:yakup.com+when:3d&hl=ko&gl=KR&ceid=KR:ko|국내|yakup.com
+데일리팜|https://news.google.com/rss/search?q=site:dailypharm.com+when:3d&hl=ko&gl=KR&ceid=KR:ko|국내|dailypharm.com
+히트뉴스|https://news.google.com/rss/search?q=site:hitnews.co.kr+when:3d&hl=ko&gl=KR&ceid=KR:ko|국내|hitnews.co.kr
+바이오스펙테이터|https://news.google.com/rss/search?q=site:biospectator.com+when:3d&hl=ko&gl=KR&ceid=KR:ko|국내|biospectator.com
+더바이오|https://news.google.com/rss/search?q=site:thebionews.net+when:3d&hl=ko&gl=KR&ceid=KR:ko|국내|thebionews.net
+메디파나뉴스|https://news.google.com/rss/search?q=site:medipana.com+when:3d&hl=ko&gl=KR&ceid=KR:ko|국내|medipana.com
