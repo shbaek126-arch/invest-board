@@ -247,10 +247,14 @@ const REGULATORY_EVENTS = Object.freeze([
     sources: [{ source_tier: "media_summary", source_url: "https://www.altcoinbuzz.io/did-the-clarity-act-pass-senate-refused-debate" }],
   },
 ]);
+// D-day 는 서버·화면 모두 '한국 시간(KST) 날짜' 기준 달력 일수 차이로 셈 (자정 전후 하루 어긋남 방지, 2026-12-21)
+const CB_DDAY_TZ = "KST";
+function cbKstDate(nowMs) { return new Date(nowMs + 9 * 3600e3).toISOString().slice(0, 10); }
 function regulatoryEvents(nowMs = Date.now()) {
+  const today = cbKstDate(nowMs);
   return REGULATORY_EVENTS.map((e) => {
-    const d = e.date ? Math.ceil((Date.parse(e.date + "T00:00:00Z") - nowMs) / 864e5) : null;
-    return { ...e, d_day: d, d_day_label: d == null ? "D-day 없음(입법 트랙)" : d > 0 ? `D-${d}` : d === 0 ? "D-day" : `D+${-d}` };
+    const d = e.date ? Math.round((Date.parse(e.date + "T00:00:00Z") - Date.parse(today + "T00:00:00Z")) / 864e5) : null;
+    return { ...e, d_day: d, d_day_basis: CB_DDAY_TZ, d_day_today: today, d_day_label: d == null ? "D-day 없음(입법 트랙)" : d > 0 ? `D-${d}` : d === 0 ? "D-day" : `D+${-d}` };
   });
 }
 
@@ -370,6 +374,6 @@ export const evaluateCryptoBoard = evaluateCryptoBoardV2;
 export {
   CB_ASSETS, CB_TIERS, CB_LAYERS, CB_UNITS, CACHE_POLICY, CryptoBoardValidationError,
   parseMetricObservationV2, parseGuardrailStateV2, isObservationStale, evaluateCryptoBoardV2,
-  summarizeObservations, CB_REGIME_KEYS, cbValidateRegime, KILL_CRITERIA_CATEGORIES, killCriteriaStatus, REGULATORY_EVENTS, regulatoryEvents,
+  summarizeObservations, CB_REGIME_KEYS, cbValidateRegime, KILL_CRITERIA_CATEGORIES, killCriteriaStatus, REGULATORY_EVENTS, regulatoryEvents, cbKstDate, CB_DDAY_TZ,
   CAUSAL_CHAIN, buildCryptoBoardResponse, cryptoBoardBriefingLines,
 };
