@@ -196,7 +196,22 @@ mx_dn = techins.trend_obv_mix("하락 쪽 기울기", {"above": True, "run": 18}
 check("추세 배지 vs OBV 충돌 사유 한 줄(단기 조정 vs 중기 수급 유지)", mx_dn and mx_dn["line"].startswith("단기 조정 vs 중기 수급 유지") and mx_up and "단기 수급 이탈" in mx_up["line"])
 check("배지와 OBV가 같은 방향이면 충돌 사유 없음", techins.trend_obv_mix("상승 추세", {"above": True, "run": 3}) is None)
 tt3 = html[html.index("const TTERMS="):html.index("function wtTerms")]
-check("용어 사전: 이벤트 드리븐·국면·위치·수급 질·확인 트리거·n=N·스탠스·RSI 49/OBV 18일 예시", all(w in tt3 for w in ("이벤트 드리븐", "국면·위치", "수급 질", "확인 트리거", "n=N(참고용)", "판단 스탠스·무효화 조건", "RSI 49")))
+check("용어 사전: 인사이트/국면·위치·이벤트 드리븐·수급 질·확인 트리거·RVOL·상위 1~2일·추세 배지·n=N·스탠스", all(f'["{w}"' in tt3 for w in ("RSI·OBV로 본 인사이트 / 국면·위치", "이벤트 드리븐", "수급 질", "확인 트리거", "RVOL(상대 거래대금)", "상위 1~2일 제외 민감도·성격", "추세 배지", "n=N(참고용)", "판단 스탠스·무효화 조건")))
+check("n=N 설명: 표본 수·유의성 낮음·보조 참고", "n=3(참고용)" in tt3 and "유의성" in tt3 and "보조 참고" in tt3)
+# 칩 풀이(종목 자료로 생성)·판단 기준 3단계
+BAN = ("매수", "매도", "진입", "비중", "추격", "팔", "사세요")
+gs = [x["guides"][k] for x in (t, t2, t3, t4, te, tl, tm, tg) for k in ("rsi", "obv")]
+check("칩 풀이는 해석·볼 것·스탠스 방향 3칸", all(g["what"] and g["look"] and g["stance"] for g in gs))
+check("칩 풀이에 매매 지시 낱말 없음", not any(w in g[f] for g in gs for f in ("what", "look", "stance") for w in BAN), str([g for g in gs if any(w in g["stance"] for w in BAN)][:1]))
+check("칩 풀이 스탠스 방향은 관망/조건부 재평가/이탈 경계로 말함", all(any(w in g["stance"] for w in techins.STANCES) for g in gs))
+check("RSI 풀이는 종목 RSI 값마다 달라짐", len({x["guides"]["rsi"]["what"] for x in (t, t2, t3, t4, te, tl, tm, tg)}) >= 2)
+r50 = techins.rsi_guide(49, {"event": [{"d": "2026-12-16", "t": "[기재정정] 증권신고서(합병)"}]}, 0.6)
+check("RSI 49 + 공시 → 중립·전환 대기, 공시 원문 확인, 관망 먼저", "중립" in r50["what"] and "공시 원문" in r50["look"] and r50["stance"].startswith("공시 원문 확인 전엔 판정 보류(관망)"), str(r50))
+og = techins.obv_guide({"above": True, "run": 18, "run_avg": 9.2}, 0.6, [{"d": "2026-11-24", "ret": -6.4, "kind": "하락", "char": "하락 뒤 회복(이후 고가 돌파)"}])
+check("OBV 위 18일째 → 과거 평균보다 길게, 흔들림 뒤 평균선 사수·RVOL 회복 확인", "18거래일째" in og["what"] and "9.2일" in og["what"] and "11/24" in og["look"] and "1.0배" in og["look"], str(og))
+check("판단 기준 3단계 (a) 이벤트 우선 (b) 수급 신뢰도 (c) 스탠스", [s_["title"] for s_ in te["steps"]] == ["이벤트 우선", "수급 신뢰도", "판단 스탠스"] and "원문" in te["steps"][0]["line"])
+check("수급 신뢰도: OBV 위라도 RVOL<1.0이면 약한 동행(확인 필요)", "약한 동행(확인 필요)" in tm["steps"][1]["line"], tm["steps"][1]["line"])
+check("판단 스탠스 단계에 무효화 조건 포함", all("무효화:" in x["steps"][2]["line"] for x in (t, t4, te, tl, tm)))
 
 # 표본 부족 각주화: 큰 경고 대신 n=4(참고용)
 sm = t["badges"]["sample"]
