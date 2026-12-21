@@ -168,6 +168,24 @@ async function reviewReq(request, env, me) {
   return json({ ok: true });
 }
 
+// 🔬 딥리서치 초안 요청 (2026-12-21): DRAFT 종목의 '📝 초안 요청' — 관리자만. research_req.yml 이
+// docs/watch_research.json settings.queue 에 넣고, 다음 딥리서치 예약 정리가 그 종목 초안을 만들어요.
+async function researchReq(request, env, me) {
+  if (!me.admin) return json({ error: "딥리서치 초안 요청은 관리자만 할 수 있어요" }, 403);
+  const b = await request.json().catch(() => null);
+  const id = String((b && b.id) || "").trim();
+  if (!/^[0-9A-Z][0-9A-Z.\-]{0,11}$/.test(id)) return json({ error: "잘못된 종목 코드" }, 400);
+  const name = String((b && b.name) || "").replace(/[<>"'\\]/g, "").trim().slice(0, 40);
+  if (!env.GH_TOKEN) return json({ error: "GH_TOKEN 이 없어요" }, 500);
+  const r = await fetch("https://api.github.com/repos/shbaek126-arch/invest-board/actions/workflows/research_req.yml/dispatches", {
+    method: "POST",
+    headers: { "Authorization": "Bearer " + env.GH_TOKEN, "Accept": "application/vnd.github+json", "User-Agent": "invest-relay" },
+    body: JSON.stringify({ ref: "main", inputs: { req: JSON.stringify({ id, name }) } }),
+  });
+  if (!r.ok) return json({ error: "요청을 못 보냈어요 (" + r.status + ")" }, 502);
+  return json({ ok: true });
+}
+
 // 💼 가상투자: 사용자마다 종목별 수량(q)·평단가(a)를 KV "vpf:<아이디>" 에만 저장 (저장소·수집에는 절대 보내지 않음)
 function cleanVpf(b) {
   const pos = {};
@@ -1102,6 +1120,7 @@ async function handleAuth(request, env, here) {
     if (m === "POST") return saveTrack(request, env, me);
   }
   if (p === "/api/review" && m === "POST") return reviewReq(request, env, me);
+  if (p === "/api/research-req" && m === "POST") return researchReq(request, env, me);
   if (p === "/api/vpf") { // 내 가상투자 (수량·평단가) — 본인만
     if (m === "GET") return json((await env.USERS.get("vpf:" + me.id, "json")) || { ok: false, pos: {} });
     if (m === "PUT") {
