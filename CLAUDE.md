@@ -12,3 +12,25 @@
 - 수집 workflow 는 `python collector/datasync.py pull` → 수집 → `python collector/datasync.py push "메시지" 파일...` 순서로 돌아요.
 - 화면은 Cloudflare 워커(relay/worker.js)가 raw.githubusercontent.com 의 data 브랜치 → main 순서로 찾아서 보여 줘요.
   수집 상태 점검은 `git fetch origin data` 뒤 `git show origin/data:docs/news.json` 처럼 data 브랜치에서 보세요.
+
+## 필수 원칙 (2026-12-21 사용자 고정 규칙 — 모든 수정·PR·핸드오프에 적용)
+PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채우고, 머지 전에 `bash tests/gate.sh` 를 통과시켜요.
+
+1. **데이터 무결성·출처 (주식·가상자산 공통)**
+   - 모든 지표·서술에 `as_of_timestamp`, `max_age_hours`, `source_tier`, `source_url` 필수.
+   - 미확정·추정치는 `PENDING_SOURCE` / `resolved: false` / `ESTIMATE` 로 격리.
+   - 미열람 공시, 한 매체 제목·보도를 확정 수취액·판결·구조적 추세로 올리지 않기(기존 `s#` 출처 체계 유지).
+   - Gemini 교차검증 이견(`model_disagreements`)은 반영한 뒤에도 지우지 않고 남기기.
+2. **가상자산 v2 엔진 (`src/lib/cryptoBoardV2.js` ↔ `relay/worker.js` CRYPTO-BOARD-V2 묶음, 기준 명세 `cryptoBoardV2.zod.ts`)**
+   - v1 이름은 `@deprecated` 별칭만. 검증 실패는 `400` + 명시적 에러.
+   - 판정에는 `primary_filing_onchain`(KV 6h / D1 365d)·`aggregator_api`(1h / 90d)만. `media_summary`(24h / 30d)는 값·만료 건수 모두 verdict 에서 뺌.
+   - 만료 지표 1건 이상 → `STALE_DATA_WARNING` + `allow_weight_increase: false` (입력값으로 상쇄 불가). 상한+밴드 초과 → `CAP_BREACH_REBALANCE`.
+   - XRP/SOL/XLM 킬 크라이테리아는 원문 근거 확정 전 `PENDING_SOURCE`, `threshold: null`.
+   - GENIUS(2027-01-18)는 기관별 상태 분리(OCC·FDIC 최종 / 연준·FinCEN 검토·제안), CLARITY 는 날짜 없는 입법 재추진 트랙.
+3. **TTS 브리핑**
+   - 화면 글은 그대로 두고 음성 직전에만 `collector/ttsnorm.py` / 화면 `normalizeKoreanTTS` + `docs/tts_lexicon.json` 적용. 규칙·사전이 바뀌면 `TTS_NORM_VER`(lexicon version, 워커 상수)를 올려 옛 캐시를 무효화.
+   - `0건`→`영건` 계열, `%p`·`bp`·부호·티커 예외 사전 유지.
+   - `/api/crypto-board` 의 `briefing_lines` 도 화면 `sbAudio`→`sbPieces`(같은 정규화)로 재생하고, `PENDING_SOURCE` 같은 내부 상태 낱말이 문장에 들어가지 않게.
+4. **운영·머지 게이트**
+   - D-day 는 서버·화면 모두 **한국 시간(KST) 날짜** 기준 달력 일수 차이로 셈(`regulatoryEvents`, 자정 전후 오차 방지).
+   - 머지 전 회귀 게이트: `python3 collector/watchresearch.py --check`(주식), `node --test tests/test_crypto_board_v2.mjs`(가상자산 Zod·단위), `python3 tests/test_ttsnorm.py`(TTS). 한 번에: `bash tests/gate.sh`.
