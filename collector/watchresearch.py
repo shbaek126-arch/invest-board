@@ -15,6 +15,9 @@ docs/watch_research.json(main 전용) 의 items[종목 id] 에
        python collector/watchresearch.py --dump /tmp/wrs.json [--n 2] [--only 196170,PLUG.O]
      덤프의 system·schema·pass1(이미 적재한 TIER_1 사실) 대로 종목마다 JSON 을 써서 items[id] 에 넣고
        python collector/watchresearch.py --passes 196170 --write   (Pass 2·3 자동 적용)
+     새 종목 초안은 사람이 지정할 때만: python collector/watchresearch.py --new 457190 [--out /tmp/wrs.json]
+       (settings.queue 에 넣고 그 종목만 덤프. settings.auto_new=false 면 예약 --dump 는 딥리서치가 없는 종목을 새로 고르지 않아요.
+        보드 ＋/✕ 는 감시 목록만 바꾸고 딥리서치는 만들지도 지우지도 않아요.)
   2) 점검: python collector/watchresearch.py --check
      미확정 대기열: python collector/watchresearch.py --open  (resolved:false 줄의 watch_for 공시가 새로 나왔는지. 나오면 --dump 가 그 종목을 다시 골라요)
      (칸·출처 연결·RUMOR 단독·src 누락·공시일 역전·금액/규모 공백인데 단정·투자 권유 문구·resolved:false 보호)
@@ -81,6 +84,11 @@ def guard_open(prev, doc, fix=False):
     for sid, px in ((prev or {}).get("items") or {}).items():
         x = ((doc or {}).get("items") or {}).get(sid)
         if x is None:
+            # 종목 딥리서치 통째 삭제 방지: 감시 목록에서 빼도 딥리서치(이견·resolved:false 이력)는 남겨요
+            if px.get("model_disagreements"):
+                probs.append(f"{sid}: 의견 차이 이력이 있는 딥리서치가 통째로 지워졌어요 (감시 목록에서 빼도 딥리서치는 보관해요)")
+                if fix:
+                    doc.setdefault("items", {})[sid] = copy.deepcopy(px)
             continue
         S = {r.get("id"): r for r in x.get("sources") or []}
         md = x.setdefault("model_disagreements", [])
@@ -108,6 +116,9 @@ def guard_open(prev, doc, fix=False):
 
 def save(doc):
     guard_open(load(OUT, {}) or {}, doc, fix=True)
+    st = doc.get("settings")
+    if isinstance(st, dict) and st.get("queue"):  # 초안이 들어온 종목은 대기열에서 빼요
+        st["queue"] = [q for q in st["queue"] if q not in (doc.get("items") or {})]
     doc["schema_version"] = SCHEMA_VERSION
     doc["updated"] = datetime.now(KST).isoformat(timespec="seconds")
     OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
@@ -559,9 +570,13 @@ def dump(path, n=2, only=None):
     if only:
         cur = [it for it in cur if it["id"] in only]
     old = (datetime.now(KST) - timedelta(days=REFRESH_DAYS)).isoformat()
+    st = doc.get("settings") or {}
+    auto_new, queue = bool(st.get("auto_new")), set(st.get("queue") or [])
 
     def need(it):
         x = have.get(it["id"])
+        if not x and only is None and not auto_new and it["id"] not in queue:
+            return False  # 새 종목 초안은 사람이 종목 코드를 지정할 때만 (settings.auto_new, 2026-12-21)
         return (only is not None or not x or (x.get("t") or "") < old or key_disc_since(it, x.get("t"))
                 or any(q["new_filings"] for q in open_queue(it, x)))
     # 아직 없는 종목 → 관리자 종목 → 오래된 순
@@ -907,6 +922,18 @@ def main():
             for sid, x in (doc.get("items") or {}).items():
                 print(report(sid, x))
         sys.exit(1 if probs else 0)
+    elif "--new" in a:
+        # 새 종목 딥리서치 초안: 사람이 종목 코드를 지정할 때만. queue 에 넣고 그 종목만 덤프
+        sid = a[a.index("--new") + 1]
+        W = load(D / "watch.json", {}) or {}
+        if not any(it.get("id") == sid and it.get("status") == "current" for it in W.get("items", [])):
+            sys.exit(f"{sid} 는 지금 감시 목록(watch.json)에 없어요. 보드 🔭 종목 감시에서 ＋ 로 먼저 넣고, 수집(2~3분) 뒤 다시 돌려 주세요.")
+        doc = load(OUT, {}) or {}
+        st = doc.setdefault("settings", {"auto_new": False, "queue": []})
+        if sid not in st.setdefault("queue", []) and sid not in (doc.get("items") or {}):
+            st["queue"].append(sid)
+            OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        dump(a[a.index("--out") + 1] if "--out" in a else "/tmp/wrs_new.json", 1, {sid})
     elif "--open" in a:
         doc = load(OUT, {}) or {}
         W = {it["id"]: it for it in (load(D / "watch.json", {}) or {}).get("items", [])}
