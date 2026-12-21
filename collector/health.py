@@ -297,6 +297,16 @@ def check_analysis():
         prob("ai:evidence", "warn", "분석", "근거 확인 단계 목록(evidence.json)이 3시간 넘게 안 바뀌었어요", f"마지막 {kst(ev.get('updated'))}",
              "'뉴스 음성 브리핑·종합 분석' 작업을 다시 돌려요", auto=True)
 
+    # 🧬 바이오·제약 전문 언론사 기사 (bio_news.json, 2026-12-21): watch.yml 이 1시간마다 biopress.py 로 모아요
+    bn = factbase.load("bio_news.json") or {}
+    if bn and (hours_since(bn.get("updated")) or 99) > 6:
+        prob("collect:bio_news", "warn", "수집", "바이오 전문지 기사(bio_news.json)가 6시간 넘게 안 바뀌었어요", f"마지막 {kst(bn.get('updated'))}",
+             "'보유 종목 감시' 작업이 도는지 확인해야 해요")
+    bad = [s["source"] for s in bn.get("sources") or [] if not s.get("ok") and (s.get("fails") or 0) >= 6]
+    if bad:
+        prob("collect:bio_news_src", "info", "수집", f"바이오 전문지 {len(bad)}곳을 6번 넘게 못 받았어요", ", ".join(bad),
+             "자체 RSS·구글 뉴스 둘 다 막힌 곳이에요. collector/bio_feeds.txt 주소를 확인해야 해요")
+
     # 🧭 종목별 종합 점검 (watch_ai.json, 매일 02:37 베트남 예약 작업)
     wa = (factbase.load("watch_ai.json") or {}).get("items") or {}
     wt = max((ts(x.get("t")) for x in wa.values() if ts(x.get("t"))), default=None)

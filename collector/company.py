@@ -1516,6 +1516,8 @@ SYSTEM = ("너는 투자 보드의 비서 '보이토스'다. 아래 자료(DART 
           "새 품목은 올해 표에 처음 나온 품목, 사업 개요·연구개발 실적·공시에 나온 신제품·신사업을 찾는다. "
           "거래 관계(links)는 data.links 의 주요 매출처·매입처·주요 계약·대주주 거래·특수관계자 거래 표, 공급 계약 공시(contracts: 금액 억원·매출 대비 %), "
           "연결된 보드 종목(out·in), 미국은 10-K 고객·공급사 문장과 8-K 계약으로 쓴다. 비중·금액은 표에 있는 숫자만, 합·비율을 직접 계산했으면 계산식을 적는다. "
+          "bio_press(바이오·제약 전문 언론사 기사, TIER_2_PRESS·한 곳 보도)가 있으면 파이프라인·임상·기술이전 흐름의 참고로만 읽고, "
+          "프로필 숫자는 보고서 숫자만 쓴다. 기사 내용을 쓰면 '보도 기준'과 매체 이름·source_url 을 적는다. "
           "쉬운 우리말, 존댓말 아닌 짧은 평서문. 매수·매도 권유는 하지 않는다.")
 
 
@@ -1535,6 +1537,8 @@ def ai_dump(path, n=12):
     d = load("docs/profile.json", {}) or {}
     tx = load("data/profile_texts.json", {}) or {}
     ai = (load("docs/profile_ai.json", {}) or {}).get("items") or {}
+    import biopress  # noqa: PLC0415  🧬 바이오·제약 전문 언론사 기사 (2026-12-21)
+    bio = biopress.load()
     pri = lambda o: (0 if "감시" in o.get("tags", []) else 1 if set(o.get("tags", [])) & {"발굴", "검토"} else 2, -(o.get("cap") or 0))  # noqa: E731
     todo = []
     for o in sorted(d.get("items", []), key=pri):
@@ -1546,7 +1550,8 @@ def ai_dump(path, n=12):
         if cur and cur.get("sig") == sig:
             continue
         slim = {k: v for k, v in o.items() if k not in ("tags", "sum")}
-        todo.append({"id": key, "name": o["name"], "sig": sig, "lsig": lsig_of(o), "data": slim, "texts": tx_of(tx, key)})
+        todo.append({"id": key, "name": o["name"], "sig": sig, "lsig": lsig_of(o), "data": slim, "texts": tx_of(tx, key),
+                     "bio_press": biopress.pack([o["name"]], bio) if bio.get("items") else None})
         if len(todo) >= n:
             break
     # 이미 정리된 회사 중 거래 관계(links)가 아직 없거나, 거래 자료가 새로 읽힌 회사: links 만 따로 채워요(가벼운 자료만)
