@@ -348,8 +348,58 @@ def spike_days(rows, days, vol20):
         kind = ("장대양봉" if ret > 0 else "장대음봉") if big else ("상승" if ret > 0 else "하락" if ret < 0 else "보합")
         lo = rows[i][4] if len(rows[i]) > 4 and rows[i][4] else rows[i][1]
         hi = rows[i][3] if len(rows[i]) > 3 and rows[i][3] else rows[i][1]
-        out.append({"d": d, "ret": _r1(ret), "kind": kind, "big": big, "low": lo, "high": hi, "close": rows[i][1]})
+        prev = [r[2] for r in rows[max(0, i - 20):i] if r[2]]
+        vx = round(rows[i][2] / (sum(prev) / len(prev)), 1) if prev and sum(prev) > 0 else None
+        out.append({"d": d, "ret": _r1(ret), "kind": kind, "big": big, "low": lo, "high": hi, "close": rows[i][1],
+                    "vx": vx, "char": spike_char(rows, i, ret, big, lo, hi)})
     return out
+
+
+def spike_char(rows, i, ret, big, lo, hi):
+    """스파이크 성격: 그날 종가 위치(꼬리)와 그 뒤 저가·고가 이탈로 매집성인지 반전·투매성인지 가름."""
+    c = rows[i][1]
+    rng = (hi - lo) if hi and lo and hi > lo else 0
+    pos = (c - lo) / rng if rng else 0.5
+    after = [r[1] for r in rows[i + 1:]]
+    if ret > 0:
+        if after and min(after) < lo:
+            return "반전(이후 저가 이탈)"
+        if rng and pos < 0.4:
+            return "반전 경계(긴 윗꼬리)"
+        return "매집성(고가권 마감)"
+    if ret < 0:
+        if after and max(after) > hi:
+            return "투매 뒤 회복(이후 고가 돌파)" if big else "하락 뒤 회복(이후 고가 돌파)"
+        if big:
+            return "투매성(장대음봉)"
+        if rng and pos > 0.6:
+            return "저가 매수 유입(아래꼬리)"
+        return "매도 우위"
+    return "방향 없음"
+
+
+CHECKS = {  # 종목별 핵심 체크 한 칸(리스크·조건 문장과 겹치지 않게 따로 둠). 매매 지시가 아니라 볼 점.
+    "event": ("이벤트 확인", "공시·뉴스 원문을 먼저 확인할 구간이에요."),
+    "chase": ("추격 자제", "급등 뒤라 따라붙기보다 눌림과 거래 지속을 확인할 구간이에요."),
+    "recover": ("전고점·OBV 회복 확인", "직전 고점과 OBV 평균선을 되찾는지 확인할 구간이에요."),
+    "liquidity": ("거래 회복 확인", "거래대금이 평소 수준으로 돌아오는지 확인할 구간이에요."),
+    "hold": ("추세 유지 확인", "지금 흐름이 20일선과 OBV 평균선 위에서 이어지는지 확인할 구간이에요."),
+}
+
+
+def check_slot(read, reg, ret20, ob, div, thin):
+    k = read["k"]
+    if k == "event":
+        c = "event"
+    elif k == "thin" or thin:
+        c = "liquidity"
+    elif ret20 is not None and (ret20 >= 20 or (ret20 >= 10 and reg) or (k == "trap" and ret20 >= 0)):
+        c = "chase"
+    elif k == "shake" or not ob.get("above") or (div and div.get("kind") == "bear") or (ret20 is not None and ret20 < 0):
+        c = "recover"
+    else:
+        c = "hold"
+    return {"k": c, "label": CHECKS[c][0], "line": CHECKS[c][1]}
 
 
 def regime_conflict(label, ret20, last, ma60, pos52):
@@ -527,6 +577,10 @@ def analyze(rows, typ="kr", pos52=None, as_of_url=None, partial=False, catalyst=
         read = {"k": "thin", "label": FLAG_WORDS["LOW_LIQUIDITY"], "thin": True, "was": read["line"],
                 "line": f"거래대금이 20일 평균의 {tv_ratio}배라 동행 판정을 낮췄어요. (원래 판독: {read['line']})",
                 "say": f"한 줄 판독은 유동성 공백이에요. 거래대금이 평소의 {tv_ratio}배라 신호를 믿기 어려워요."}
+    # ①-2 얇은 거래 단서: 0.5~1.0배 동행은 라벨은 두되 '얇은 거래 속 동행(확인 필요)' 단서를 붙임
+    if read["k"] == "trend" and tv_ratio is not None and tv_ratio < 1.0 and not thin:
+        read["caveat"] = f"얇은 거래 속 동행(확인 필요) · 거래대금 {tv_ratio}배"
+        read["caveat_say"] = f"다만 거래대금이 평소의 {tv_ratio}배라 얇은 거래 속 동행이어서 확인이 필요해요."
     if thin:
         flags.append("LOW_LIQUIDITY")
         why["LOW_LIQUIDITY"] = f"거래대금 20일 평균의 {tv_ratio}배"
@@ -543,6 +597,7 @@ def analyze(rows, typ="kr", pos52=None, as_of_url=None, partial=False, catalyst=
     risk = key_risk(read, reg, thin, tv_ratio, sp_days, ob, div, flags, why, focus)
     cond = check_condition(read, ob, div, tv_ratio, sp_days, rows, ma20, typ)
     trig = {"line": cond["line"], "say": cond["say"]}
+    chk = check_slot(read, reg, ret20, ob, div, thin)
     panels = {
         "momentum": {"rsi": _r1(r), "zone": zone, "ret20": _r1(ret20), "pos52": pos52, "tv_ratio": tv_ratio, "trend_label": trend_label},
         "flow": {"above": ob["above"], "run": ob["run"], "run_avg": ob["run_avg"], "run_pctile": ob["run_pctile"],
@@ -551,10 +606,14 @@ def analyze(rows, typ="kr", pos52=None, as_of_url=None, partial=False, catalyst=
     }
     # 음성: [국면] → [핵심 리스크] → [확인 조건] → 유동성 공백·레짐 충돌 경고(빠지지 않게) → 소표본·참고용
     tts = [read["say"]]
+    if read.get("caveat_say"):
+        tts.append(read["caveat_say"])
     if read.get("why") and read["k"] != "thin":
         tts.append(read["why"])
-    tts.append("핵심 리스크는 " + risk["say"])
+    tts.append("핵심 리스크 신호는 따로 없어요." if risk["k"] == "sample" else "핵심 리스크는 " + risk["say"])
     tts.append("확인 조건은 " + cond["say"])
+    _l = chk["label"].split("(")[0]
+    tts.append(f"핵심 체크는 {_l}{'이에요' if (ord(_l[-1]) - 0xAC00) % 28 else '예요'}.")
     if thin and "유동성" not in " ".join(tts):
         tts.append(f"거래대금이 평소의 {tv_ratio}배로 적어 유동성 공백, 신뢰도 낮음이에요.")
     if "HIGH_VOL_EXTREME" in flags and risk["k"] != "vol":
@@ -566,7 +625,7 @@ def analyze(rows, typ="kr", pos52=None, as_of_url=None, partial=False, catalyst=
     elif focus["low_sample"]:
         tts.append(f"과거 사례가 {focus['n']}건뿐이라 통계는 참고용이에요.")
     tts.append("기술 지표는 참고용이고, 매매 판단은 공시와 수급을 함께 봐 주세요.")
-    return {"read": read, "stage": stage, "risk": risk, "trigger": trig, "regime": reg, "spike_days": sp_days,
+    return {"read": read, "stage": stage, "risk": risk, "check": chk, "trigger": trig, "regime": reg, "spike_days": sp_days,
             "panels": panels, "catalyst": catalyst or {},
             "flags": flags, "flag_why": why, "badges": badges, "items": items, "tts": tts,
             "rsi": _r1(r), "zone": zone, "div": div, "zone_runs": zr, "events": {"hi": ev_hi, "lo": ev_lo},
