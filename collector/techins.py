@@ -20,7 +20,12 @@ FLAG_WORDS = {      # 화면 배지·음성에서 쓰는 자연어 (내부 토�
     "HIGH_VOL_EXTREME": "변동성 극단",
     "DIVERGENCE_WATCH": "괴리 주의",
     "LOW_SAMPLE_CAUTION": "표본 부족",
+    "REGIME_CONFLICT": "레짐 충돌(단기 급등락 주의)",
+    "LOW_LIQUIDITY": "유동성 공백(신뢰도 낮음)",
 }
+UP_LABELS = ("상승 추세", "상승 쪽 기울기")
+DOWN_LABELS = ("하락 추세", "하락 쪽 기울기")
+STAGE = {"trend": "동행", "trap": "과열·분산", "thin": "공백", "shake": "흔들기", "event": "이벤트"}
 
 
 def rsi_series(v, n=14):
@@ -322,36 +327,112 @@ def phase_state(rows, v, ob, div, tv_ratio, ret20, pos52, cat, typ):
     return {"k": "trend", "label": PHASES["trend"], "line": w, "say": "한 줄 판독은 추세 동행 쪽이에요. " + w}
 
 
-def trigger(read, ob, tv_ratio, typ, thin=False):
-    """다음 확인 항목 한 줄 (매매가 아니라 확인). line = 화면, say = 음성."""
+def _money(x, typ):
+    if x is None:
+        return "-"
+    if typ == "kr":
+        return f"{x / 1e8:,.0f}억 원" if x >= 1e8 else f"{x / 1e4:,.0f}만 원"
+    return f"{x / 1e6:,.1f}백만 달러"
+
+
+def spike_days(rows, days, vol20):
+    """상위 거래량 날마다 그날 등락·장대봉 여부. 장대봉 = 그날 등락이 평소 흔들림의 2배 이상(최소 5%)."""
+    idx = {r[0]: i for i, r in enumerate(rows)}
+    out = []
+    for d in days:
+        i = idx.get(d)
+        if not i:
+            continue
+        ret = (rows[i][1] / rows[i - 1][1] - 1) * 100
+        big = abs(ret) >= max(5.0, 2 * (vol20 or 0))
+        kind = ("장대양봉" if ret > 0 else "장대음봉") if big else ("상승" if ret > 0 else "하락" if ret < 0 else "보합")
+        lo = rows[i][4] if len(rows[i]) > 4 and rows[i][4] else rows[i][1]
+        hi = rows[i][3] if len(rows[i]) > 3 and rows[i][3] else rows[i][1]
+        out.append({"d": d, "ret": _r1(ret), "kind": kind, "big": big, "low": lo, "high": hi, "close": rows[i][1]})
+    return out
+
+
+def regime_conflict(label, ret20, last, ma60, pos52):
+    """추세 배지(상승/하락)와 중기 위치·20일 수익률이 반대면 설명 문자열."""
+    if not label or ret20 is None:
+        return None
+    if label in UP_LABELS and (ret20 <= -10 or last < ma60 * 0.95):
+        return {"line": f"배지는 '{label}'인데 20일 {ret20:+.1f}%{', 60일선 아래' if last < ma60 else ''}",
+                "say": f"추세 배지는 {label}인데 20일 동안 {ret20:+.1f}% 움직여서 단기 급등락에 주의해야 해요."}
+    if label in DOWN_LABELS and (ret20 >= 15 or (ret20 >= 10 and last > ma60)):
+        return {"line": f"배지는 '{label}'인데 20일 {ret20:+.1f}%{', 60일선 위' if last > ma60 else ' 급반등'}",
+                "say": f"추세 배지는 {label}인데 20일 동안 {ret20:+.1f}% 급반등해서 단기 급등락에 주의해야 해요."}
+    if label in UP_LABELS and ret20 >= 30:
+        return {"line": f"배지는 '{label}'이지만 20일 {ret20:+.1f}% 급등이라 추세보다 단기 과열 구간",
+                "say": f"추세 배지는 {label}이지만 20일 동안 {ret20:+.1f}% 급등해서 단기 급등락에 주의해야 해요."}
+    return None
+
+
+def key_risk(read, reg, thin, tv_ratio, sp_days, ob, div, flags, why, focus):
+    """종목별 핵심 리스크 1개 (우선순위: 레짐 충돌 > 유동성 공백 > 스파이크 성격 > 다이버전스 > 변동성 > OBV 지속 과열 > 표본)."""
+    fl = ob.get("flow") or 0
+    big = [x for x in sp_days if x["big"] and (x["ret"] > 0) == (fl > 0)]   # 순유입 방향을 만든 장대봉
+    if reg:
+        return {"k": "regime", "line": f"레짐 충돌(단기 급등락 주의): {reg['line']}.", "say": "레짐 충돌이에요. " + reg["say"]}
+    if thin and read["k"] != "thin":
+        return {"k": "thin", "line": f"유동성 공백: 거래대금 20일 평균의 {tv_ratio}배라 지금 판정의 신뢰도가 낮아요.",
+                "say": f"유동성 공백이에요. 거래대금이 평소의 {tv_ratio}배라 판정 신뢰도가 낮아요."}
+    if big or _spike(ob):
+        s_ = ", ".join(f"{_md(x['d'])} {x['ret']:+.1f}% {x['kind']}" for x in sp_days)
+        one = "단발 장대봉" if big else "몇몇 날"
+        return {"k": "spike", "line": f"거래량 상위일 성격: {s_}. 순유입이 {one}에 기대요.",
+                "say": "거래량 큰 날이 " + ", ".join(_md_say(x["d"]) + " " + x["kind"] for x in sp_days) + "이라 순유입이 그날에 기대고 있어요."}
+    if div:
+        k = "약세" if div["kind"] == "bear" else "강세"
+        return {"k": "div", "line": f"{k} 다이버전스: 가격 {div['p1']:,g}→{div['p2']:,g}, RSI {div['r1']}→{div['r2']}.",
+                "say": f"가격과 RSI의 {k} 다이버전스예요."}
+    if "HIGH_VOL_EXTREME" in flags:
+        return {"k": "vol", "line": f"변동성 극단: {why['HIGH_VOL_EXTREME']}.", "say": "변동성 극단 경고예요. 하루 흔들림이 평소보다 크게 커졌어요."}
+    if (ob.get("run_pctile") or 0) >= 90:
+        return {"k": "run", "line": f"OBV 평균선 {'위' if ob['above'] else '아래'} {ob['run']}일째로 과거의 {ob['run_pctile']}% 자리(지속 과열).",
+                "say": "OBV 한쪽 흐름이 과거보다 오래 이어져 꺾일 때를 봐야 해요."}
+    return {"k": "sample", "line": f"뚜렷한 리스크 신호는 없고, 과거 통계는 n={focus['n']}{'(참고용)' if focus['low_sample'] else ''}이에요.",
+            "say": "뚜렷한 리스크 신호는 없어요."}
+
+
+def check_condition(read, ob, div, tv_ratio, sp_days, rows, ma20, typ):
+    """구체적 무효화·확인 조건 1개 (숫자 포함)."""
     k = read["k"]
-    low = tv_ratio is not None and tv_ratio < 1
-    tv = f"거래대금 1.0배 회복 여부(지금 {tv_ratio}배)" if low else f"거래대금 1.0배 이상 유지 여부(지금 {tv_ratio}배)"
-    tv_s = "거래대금이 20일 평균만큼 회복되는지" if low else "거래대금이 20일 평균 이상 유지되는지"
-    up = ob.get("above")
-    ob_t, ob_s = f"OBV 20일선 {'유지' if up else '복귀'} 여부", f"OBV가 20일선 {'위를 지키는지' if up else '위로 돌아오는지'}"
-    co = "DART 공시·외국인·기관 수급" if typ == "kr" else "SEC 공시·기관 보유 변화" if typ == "us" else "ETF·거래소 입출금"
-    co_t, co_s = f"{co} 동반 여부", f"{co}이 함께 움직이는지"
+    tvs = [r[1] * r[2] for r in rows[-21:-1]]
+    avg_tv = sum(tvs) / len(tvs) if tvs else None
     if k == "event":
         ev = read.get("event") or []
-        P = [((f"공시 원문 확인({_md(ev[0]['d'])} {ev[0]['t'][:20]})" if ev else "급등 이유(공시·뉴스) 원문 확인"),
-              ("공시 원문 내용" if ev else "거래대금이 급등한 이유")), (tv, tv_s), (co_t, co_s)]
-    elif k == "trap":
-        d = read.get("days") or []
-        P = ([(f"{', '.join(_md(x) for x in d)} 거래 이유 확인", f"{'과 '.join(_md_say(x) for x in d)} 거래 이유")] if d else []) + [(ob_t, ob_s), (tv, tv_s)]
-        if not d:
-            P.append((co_t, co_s))
-    elif k == "shake":
+        if ev:
+            return {"line": f"공시 원문 확인: {_md(ev[0]['d'])} {ev[0]['t'][:30]} (차트 판정은 그 뒤)", "say": "공시 원문 내용을 먼저 확인하는 거예요."}
+        return {"line": f"거래대금이 {tv_ratio}배로 뛴 이유(공시·뉴스) 확인, 다음 날도 1.0배 이상이면 이벤트 지속",
+                "say": "거래대금이 갑자기 늘어난 이유를 확인하는 거예요."}
+    if k == "thin":
+        return {"line": f"거래대금 1.0배(20일 평균 {_money(avg_tv, typ)}) 회복 전까지 판정 보류", "say": "거래대금이 20일 평균만큼 회복되는지예요."}
+    if k == "trap":
+        rd = read.get("days") or []
+        big = sorted([x for x in sp_days if x["big"] and x["ret"] > 0], key=lambda x: x["d"] not in rd)
+        if big:
+            x = big[0]
+            return {"line": f"{_md(x['d'])} 장대양봉 저가 {x['low']:,g} 유지 여부 (깨지면 단발 거래 확인)",
+                    "say": f"{_md_say(x['d'])} 장대양봉의 저가를 지키는지예요."}
+        if div and div["kind"] == "bear":
+            return {"line": f"전고점 {div['p2']:,g} 돌파와 RSI {div['r1']} 이상 회복 시 다이버전스 해소",
+                    "say": "전고점을 넘으면서 RSI도 예전 고점을 회복하는지예요."}
+        return {"line": f"OBV 20일 평균선 {'이탈' if ob.get('above') else '복귀'} 여부 (지금 {'위' if ob.get('above') else '아래'} {ob.get('run')}일째)",
+                "say": f"OBV가 20일 평균선 {'아래로 내려가는지' if ob.get('above') else '위로 돌아오는지'}예요."}
+    if k == "shake":
         lo = read.get("low") or {}
-        P = [(f"{_md(lo.get('d', ''))} 저점 {lo.get('low', 0):,g} 재이탈 여부", "그 저점을 다시 깨지 않는지"), (ob_t, ob_s), ("악재 공시 유무", "악재 공시가 나오지 않는지")]
-    else:
-        P = [(ob_t + f"(지금 {ob.get('run')}일째)", ob_s), (tv, tv_s), (co_t, co_s)]
-    if thin and k != "event" and not any(p[0].startswith("거래대금") for p in P[:1]):
-        P = [(tv, tv_s)] + [p for p in P if not p[0].startswith("거래대금")]
-    return {"line": " · ".join(a for a, _ in P), "say": ", ".join(b for _, b in P)}
+        return {"line": f"{_md(lo.get('d', '0000-00-00'))} 저점 {lo.get('low', 0):,g} 재이탈 시 흔들기 판정 무효", "say": "그 저점을 다시 깨지 않는지예요."}
+    # trend (동행·탐색)
+    if "탐색" in read.get("line", ""):
+        return {"line": f"20일선 {ma20:,.4g} {'지지' if rows[-1][1] >= ma20 else '회복'} 여부로 방향 확인",
+                "say": f"20일선을 {'지키는지' if rows[-1][1] >= ma20 else '되찾는지'}예요."}
+    if ob.get("above"):
+        return {"line": f"OBV 20일 평균선 이탈 시 동행 판정 무효 (지금 위 {ob.get('run')}일째)", "say": "OBV가 20일 평균선 아래로 내려가지 않는지예요."}
+    return {"line": f"OBV 20일 평균선 복귀 전까지 하락 동행 (지금 아래 {ob.get('run')}일째)", "say": "OBV가 20일 평균선 위로 돌아오는지예요."}
 
 
-def analyze(rows, typ="kr", pos52=None, as_of_url=None, partial=False, catalyst=None):
+def analyze(rows, typ="kr", pos52=None, as_of_url=None, partial=False, catalyst=None, trend_label=None):
     rows = [r for r in rows if r and r[1] is not None and len(r) > 2 and r[2] is not None]
     if len(rows) < 60:
         return None
@@ -440,29 +521,53 @@ def analyze(rows, typ="kr", pos52=None, as_of_url=None, partial=False, catalyst=
     thin = tv_ratio is not None and tv_ratio < THIN_TV
     read = phase_state(rows, v, ob, div, tv_ratio, ret20, pos52, catalyst, typ)
     read["thin"] = thin
-    trig = trigger(read, ob, tv_ratio, typ, thin)
-    panels = {
-        "momentum": {"rsi": _r1(r), "zone": zone, "ret20": _r1(ret20), "pos52": pos52, "tv_ratio": tv_ratio},
-        "flow": {"above": ob["above"], "run": ob["run"], "run_avg": ob["run_avg"], "run_pctile": ob["run_pctile"],
-                 "flow": ob["flow"], "flow_ex1": ob["flow_ex1"], "flow_ex2": ob["flow_ex2"], "spike": ob["spike"], "top_days": ob["top_days"]},
-    }
-    # 음성 문장: [한 줄 판독] → [핵심 괴리·스파이크] → [확인 트리거] → 소표본·참고용 한계. 내부 토큰 없음
-    tts = [read["say"]]
-    if read.get("why"):
-        tts.append(read["why"])
-    if "HIGH_VOL_EXTREME" in flags:
-        tts.append(f"20일 동안 {ret20:+.1f}% 움직였고 하루 흔들림이 평균 {vr['vol20']:.1f}%라, 변동성 극단 경고도 함께 있어요.")
+    ma20, ma60 = sum(v[-20:]) / 20, sum(v[-60:]) / 60
+    # ① 저유동성 하향: 거래대금 0.5배 미만이면 '동행' 판정을 '유동성 공백'으로 낮춤
+    if thin and read["k"] == "trend":
+        read = {"k": "thin", "label": FLAG_WORDS["LOW_LIQUIDITY"], "thin": True, "was": read["line"],
+                "line": f"거래대금이 20일 평균의 {tv_ratio}배라 동행 판정을 낮췄어요. (원래 판독: {read['line']})",
+                "say": f"한 줄 판독은 유동성 공백이에요. 거래대금이 평소의 {tv_ratio}배라 신호를 믿기 어려워요."}
     if thin:
-        tts.append(f"다만 거래대금이 평소의 {tv_ratio}배로 적어 신호를 믿기 어려워요.")
-    if div and read["k"] != "trap":
-        tts.append(f"가격과 RSI 사이에 {'약세' if div['kind'] == 'bear' else '강세'} 다이버전스도 보여요.")
-    tts.append("다음으로 확인할 것은 " + trig["say"] + "예요.")
+        flags.append("LOW_LIQUIDITY")
+        why["LOW_LIQUIDITY"] = f"거래대금 20일 평균의 {tv_ratio}배"
+    # ② 스파이크 성격: 상위 거래량 날의 방향·장대봉 여부
+    sp_days = spike_days(rows, ob.get("top_days") or [], vr.get("vol20"))
+    # ③ 레짐 충돌: 추세 배지와 중기 위치·수익률이 반대
+    reg = regime_conflict(trend_label, ret20, v[-1], ma60, pos52)
+    if reg:
+        flags.append("REGIME_CONFLICT")
+        why["REGIME_CONFLICT"] = reg["line"]
+    stage = STAGE.get(read["k"], "")
+    if read["k"] == "trend" and "탐색" in read["line"]:
+        stage = "탐색"
+    risk = key_risk(read, reg, thin, tv_ratio, sp_days, ob, div, flags, why, focus)
+    cond = check_condition(read, ob, div, tv_ratio, sp_days, rows, ma20, typ)
+    trig = {"line": cond["line"], "say": cond["say"]}
+    panels = {
+        "momentum": {"rsi": _r1(r), "zone": zone, "ret20": _r1(ret20), "pos52": pos52, "tv_ratio": tv_ratio, "trend_label": trend_label},
+        "flow": {"above": ob["above"], "run": ob["run"], "run_avg": ob["run_avg"], "run_pctile": ob["run_pctile"],
+                 "flow": ob["flow"], "flow_ex1": ob["flow_ex1"], "flow_ex2": ob["flow_ex2"], "spike": ob["spike"], "top_days": ob["top_days"],
+                 "spike_days": sp_days},
+    }
+    # 음성: [국면] → [핵심 리스크] → [확인 조건] → 유동성 공백·레짐 충돌 경고(빠지지 않게) → 소표본·참고용
+    tts = [read["say"]]
+    if read.get("why") and read["k"] != "thin":
+        tts.append(read["why"])
+    tts.append("핵심 리스크는 " + risk["say"])
+    tts.append("확인 조건은 " + cond["say"])
+    if thin and "유동성" not in " ".join(tts):
+        tts.append(f"거래대금이 평소의 {tv_ratio}배로 적어 유동성 공백, 신뢰도 낮음이에요.")
+    if "HIGH_VOL_EXTREME" in flags and risk["k"] != "vol":
+        tts.append(f"20일 동안 {ret20:+.1f}% 움직였고 하루 흔들림이 평균 {vr['vol20']:.1f}%라 변동성 극단 경고도 있어요.")
+    if reg and "레짐" not in " ".join(tts):
+        tts.append("추세 배지와 최근 수익률이 엇갈리는 레짐 충돌이 있어 단기 급등락에 주의해야 해요.")
     if focus["n"] == 0:
         tts.append(f"과거에 RSI가 {'70을 넘은' if focus_k == 'hi' else '30 아래로 내려간'} 사례는 0건이라 통계는 참고용이에요.")
     elif focus["low_sample"]:
         tts.append(f"과거 사례가 {focus['n']}건뿐이라 통계는 참고용이에요.")
     tts.append("기술 지표는 참고용이고, 매매 판단은 공시와 수급을 함께 봐 주세요.")
-    return {"read": read, "trigger": trig, "panels": panels, "catalyst": catalyst or {},
+    return {"read": read, "stage": stage, "risk": risk, "trigger": trig, "regime": reg, "spike_days": sp_days,
+            "panels": panels, "catalyst": catalyst or {},
             "flags": flags, "flag_why": why, "badges": badges, "items": items, "tts": tts,
             "rsi": _r1(r), "zone": zone, "div": div, "zone_runs": zr, "events": {"hi": ev_hi, "lo": ev_lo},
             "obv": ob, "vol": vr, "ret20": _r1(ret20), "tv_ratio": tv_ratio, "min_n": MIN_N,
