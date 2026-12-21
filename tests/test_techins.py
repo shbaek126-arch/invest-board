@@ -1,0 +1,100 @@
+"""📈 RSI·OBV 정량 인사이트(collector/techins.py) 단위 테스트 (2026-12-21).
+
+    python3 tests/test_techins.py
+
+- 플래그: HIGH_VOL_EXTREME(저점권 급등·큰 흔들림), DIVERGENCE_WATCH(RSI 다이버전스·OBV 엇갈림·단발 거래 왜곡), LOW_SAMPLE_CAUTION(n<10)
+- 표본 경고: n<10 이면 '통계 유의성 부족, 참고 불가' 문구가 꼭 붙는지
+- 출력 형식: 항목마다 fact/trap/next 세 줄, 줄마다 짧게
+- 음성: 내부 상태 낱말(HIGH_VOL_EXTREME 등) 없음, 소표본 경고·참고용 한계 포함, 0건→영건 (서버 ttsnorm + 화면 normalizeKoreanTTS)
+"""
+import json
+import math
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "collector"))
+import techins  # noqa: E402
+from ttsnorm import speak  # noqa: E402
+
+TOKENS = ("HIGH_VOL_EXTREME", "DIVERGENCE_WATCH", "LOW_SAMPLE_CAUTION", "PENDING_SOURCE", "ESTIMATE", "aggregator_api")
+fails = []
+
+
+def check(name, ok, extra=""):
+    print(("✓ " if ok else "✗ ") + name + (f"  ({extra})" if extra and not ok else ""))
+    if not ok:
+        fails.append(name)
+
+
+def mk(prices, vols=None, start=(2025, 1, 1)):
+    rows = []
+    for i, p in enumerate(prices):
+        d = f"2025-{1 + i // 28 % 12:02d}-{1 + i % 28:02d}" if i < 336 else f"2026-{1 + (i - 336) // 28 % 12:02d}-{1 + (i - 336) % 28:02d}"
+        v = vols[i] if vols else 1000
+        rows.append([d, round(p, 4), v, round(p * 1.01, 4), round(p * 0.99, 4)])
+    return rows
+
+
+# 1) 잔잔한 사인파: 과매도 진입이 적어 LOW_SAMPLE_CAUTION, 음성에 소표본 경고
+calm = [100 + 3 * math.sin(i / 9) for i in range(300)]
+t = techins.analyze(mk(calm), "kr", 50, "https://example.com")
+check("결과가 나온다", t is not None)
+check("LOW_SAMPLE_CAUTION (n<10)", "LOW_SAMPLE_CAUTION" in t["flags"] and t["badges"]["sample"]["n"] < 10)
+rsi_item = t["items"][1]
+check("소표본이면 '통계 유의성 부족, 참고 불가' 문구", "통계 유의성 부족" in rsi_item["trap"] and "참고 불가" in rsi_item["trap"], rsi_item["trap"])
+check("항목은 fact/trap/next 세 줄", all(set(x) >= {"k", "fact", "trap", "next"} for x in t["items"]))
+check("줄마다 짧게(160자 이하)", all(len(x[k]) <= 160 for x in t["items"] for k in ("fact", "trap", "next")),
+      max((len(x[k]), x[k]) for x in t["items"] for k in ("fact", "trap", "next"))[1])
+check("근거 네 칸(as_of·max_age·source_tier·source_url)", all(t.get(k) for k in ("as_of_timestamp", "max_age_hours", "source_tier", "source_url")))
+check("음성 문장에 내부 상태 낱말 없음", not any(tok in s for s in t["tts"] for tok in TOKENS), str(t["tts"]))
+check("음성에 소표본 경고", any("통계로" in s for s in t["tts"]), str(t["tts"]))
+check("음성에 참고용 한계", any("참고용" in s for s in t["tts"]))
+check("매수·매도 추천·목표가 낱말 없음", not any(w in json.dumps(t, ensure_ascii=False) for w in ("매수 추천", "매도 추천", "목표가", "사세요", "파세요")))
+
+# 2) 저점권(1년 하단)에서 20일 급등 + 큰 흔들림 → HIGH_VOL_EXTREME 가 평탄한 요약보다 먼저
+down = [200 - i * 0.5 for i in range(260)]
+jump = [down[-1] * (1 + 0.02 * k + (0.06 if k % 2 else -0.05)) for k in range(1, 21)]
+t2 = techins.analyze(mk(down + jump), "kr", 20, "u")
+check("HIGH_VOL_EXTREME (저점권 급등)", "HIGH_VOL_EXTREME" in t2["flags"], f"{t2['flags']} {t2['vol']} ret20={t2['ret20']}")
+check("HIGH_VOL_EXTREME 이유에 20일 수익률·흔들림", "20일" in t2["flag_why"].get("HIGH_VOL_EXTREME", "") and "흔들림" in t2["flag_why"].get("HIGH_VOL_EXTREME", ""))
+check("음성에선 '변동성 극단'으로 풀어 말함", any("변동성 극단" in s for s in t2["tts"]))
+
+# 3) 가격은 더 높은 고점, RSI 고점은 낮아짐 → DIVERGENCE_WATCH
+base = [100 + i * 0.05 for i in range(220)]
+p = base[:]
+p += [p[-1] + 6 * k for k in range(1, 6)]           # 가파르게 올라 첫 고점 (RSI 높음)
+p += [p[-1] - 2 * k for k in range(1, 8)]           # 되돌림
+p += [p[-1] + 1.3 * k for k in range(1, 12)]        # 천천히 더 높은 고점 (RSI 낮음)
+p += [p[-1] - 1.0, p[-1] - 1.5, p[-1] - 2.0, p[-1] - 2.6]
+t3 = techins.analyze(mk(p), "us", 90, "u")
+check("RSI 약세 다이버전스 감지", t3["div"] is not None and t3["div"]["kind"] == "bear", str(t3["div"]))
+check("DIVERGENCE_WATCH 플래그", "DIVERGENCE_WATCH" in t3["flags"])
+
+# 4) 하루 큰 거래량 상승이 20일 순유입을 다 만든 경우 → 단발 거래 왜곡(flip)
+pr = [100 + (0.3 if i % 2 else -0.32) * (i % 3) for i in range(280)]
+vol = [1000] * 280
+pr[-5] = pr[-6] + 5
+vol[-5] = 40000
+t4 = techins.analyze(mk(pr, vol), "kr", 50, "u")
+check("상위 1~2일 빼면 OBV 방향 바뀜(flip)", t4["obv"]["spike"] in ("flip", "weak"), str(t4["obv"]))
+check("거래량 상위 2일 비중 계산", t4["obv"]["top2_share"] is not None and t4["obv"]["top2_share"] > 50)
+
+# 5) 표본 0건이면 음성에 '0건' → 영건, 그리고 화면 정규화도 같게
+zero = [s for s in techins.analyze(mk([100 + 0.01 * i for i in range(200)]), "kr", 99, "u")["tts"] if "0건" in s]
+check("0건 문장이 있다(사례 없음)", bool(zero), "단조 상승이면 30 아래 사례 0건")
+if zero:
+    check("서버 정규화: 0건 → 영건", "영건" in speak(zero[0]), speak(zero[0]))
+    if shutil.which("node"):
+        js = r"""const fs=require("fs"),path=require("path");const root=process.argv[1];const html=fs.readFileSync(path.join(root,"docs/index.html"),"utf8");
+const m=html.match(/\/\* TTSNORM-BEGIN[\s\S]*?\/\* TTSNORM-END \*\//);const lex=JSON.parse(fs.readFileSync(path.join(root,"docs/tts_lexicon.json"),"utf8"));
+const lines=JSON.parse(fs.readFileSync(0,"utf8"));const run=new Function("lex","lines",m[0]+"\nttsLexSet(lex);return lines.map(l=>normalizeKoreanTTS(l));");
+process.stdout.write(JSON.stringify(run(lex,lines)));"""
+        r = subprocess.run(["node", "-e", js, str(ROOT)], input=json.dumps(zero), capture_output=True, text=True)
+        out = json.loads(r.stdout) if r.returncode == 0 else []
+        check("화면 정규화: 0건 → 영건", bool(out) and "영건" in out[0], r.stderr[:200] or str(out))
+
+print(f"\n{len(fails)}개 실패" if fails else "\n모두 통과")
+sys.exit(1 if fails else 0)

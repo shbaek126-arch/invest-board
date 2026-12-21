@@ -345,7 +345,9 @@ details.sigbox>summary{cursor:pointer;list-style:none;padding:6px 0}details.sigb
 .wst8 .kpis{margin-top:6px}
 .wst8 .kpis .wind1 .band{margin-top:4px;padding-top:4px;border-top:1px dashed var(--rule2);color:var(--ink)}.wst8 .kpis .wind1 .band b{font-size:12px;color:var(--gold,#d4b25a)}.wst8 .kpis .wind1 .band2{color:var(--mute);font-size:11px}
 .windh .windd{border-top:1px dashed var(--rule2);padding:6px 0}.windh .windd:first-child{border-top:0;padding-top:0}.windh summary,.wtin>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px}.windh summary::-webkit-details-marker,.wtin>summary::-webkit-details-marker{display:none}
-.windh .windt{color:var(--gold);font-size:15px}.windh details>p{margin:6px 0 4px}.wtin>summary .one{margin:0;flex:1}.windh summary::after,.wtin>summary::after{flex-shrink:0;white-space:nowrap}.wtin[open]>summary{margin-bottom:8px}
+.windh .windt{color:var(--gold);font-size:15px}.windh details>p{margin:6px 0 4px}.wtin>summary .one{margin:0;flex:1;color:var(--gold)}.wtfl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.wtfl span{border:1px solid var(--rule2);padding:2px 8px;font-size:12px;border-radius:3px}
+.wtfl .tfl.b{border-color:var(--up);color:var(--up);font-weight:700}.wtfl .tfl.n{border-color:var(--gold);color:var(--gold);font-weight:700}.wtfl .tbd.warn{color:var(--gold)}.wtfl small{display:block;font-weight:400;color:var(--ink);font-size:11.5px}
+.wtin .tit{border-top:1px dashed var(--rule2);padding-top:6px}.wtin .tit h4{font-size:13px}.wtin .tit p{margin:3px 0;font-size:12.5px;line-height:1.5}.wtin .tit i{font-style:normal;display:inline-block;min-width:84px;color:var(--mute);font-size:11.5px}.windh summary::after,.wtin>summary::after{flex-shrink:0;white-space:nowrap}.wtin[open]>summary{margin-bottom:8px}
 .wtin{border:1px solid var(--rule2);border-left:3px solid var(--gold);padding:10px 12px;margin:10px 0}.wtin h4{margin:0 0 4px;color:var(--gold)}.wtin .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}.wtin ul{margin:4px 0 0;padding-left:18px}.wtin li{margin:3px 0;line-height:1.55}.wtin .one{margin:0 0 8px;font-weight:600}.wtin .src{display:block;margin-top:8px;color:var(--mute);font-size:11.5px;line-height:1.5}.wtin .src a{color:var(--mute)}
 .windh{margin-top:10px;border:1px solid var(--rule2);padding:10px 12px;font-size:13px;line-height:1.65}.windh p{margin:0 0 8px}.windh small{color:var(--mute)}
 .wverd{margin-top:12px;border:1px solid var(--rule2);border-left:4px solid var(--gold,#d9b25a);border-radius:3px;padding:10px 12px;max-width:640px}.wverd.g{border-left-color:var(--up)}.wverd.b{border-left-color:var(--down)}
@@ -1964,7 +1966,8 @@ function stockBriefLines(key,given,live){const [type,id]=sbNorm(key).split(":");
   const per3=P=>P.length?P.map(([n,v],i)=>`${n} ${sbV(v,i<P.length-1?"고":"요")}`).join(", ")+".":null;
   if(it&&it.chg){const c=it.chg;const t=per3([["5d","일주일 동안"],["20d","한 달로는"],["250d","1년으로는"]].filter(([k])=>c[k]!=null).map(([k,n])=>[n,c[k]]));if(t)L.push(t)}
   else if(S&&perf&&perf.stocks&&perf.stocks[id]){const r=perf.stocks[id],ps=perf.periods;const t=per3([["1개월","한 달 동안"],["3개월","석 달로는"],["1년","1년으로는"]].map(([p,n])=>[n,r[ps.indexOf(p)]]).filter(x=>x[1]!=null));if(t)L.push(t)}
-  if(it&&it.trend&&it.trend.label){const t=it.trend;L.push(`흐름은 ${t.label}예요.${t.rsi!=null&&t.rsi<=30?" 짧은 기간 많이 빠져 과매도 구간이에요.":t.rsi!=null&&t.rsi>=70?" 짧은 기간 많이 올라 과열 구간이에요.":""}`)}
+  if(it&&it.trend&&it.trend.label){const t=it.trend;L.push(`흐름은 ${t.label}예요.${t.rsi!=null&&t.rsi<=30?" 짧은 기간 많이 빠져 과매도 구간이에요.":t.rsi!=null&&t.rsi>=70?" 짧은 기간 많이 올라 과열 구간이에요.":""}`);
+    if(t.tech&&Array.isArray(t.tech.tts))L.push(...t.tech.tts)}
   if(S&&S[4])L.push(`회사 크기는 시가총액 ${eok(S[4])} 원${S[3]?`, 오늘 거래대금은 ${eok(S[3])} 원`:""}이에요.`);
   // 2) 테마
   if(type==="kr"&&themes&&themes.byCode&&themes.byCode[id]){const tn=new Set();const T=themes.byCode[id].map(([,t])=>t).filter(t=>t.chg!=null&&!tn.has(sbTn(t.name))&&tn.add(sbTn(t.name))).sort((a,b)=>b.chg-a.chg);
@@ -2348,7 +2351,7 @@ function wtState(it){const t=it.trend||{};if(!t.label)return"";const ma=t.ma||{}
   say.push(`단기(한 달)는 ${TWORD[t.short]||"-"}, 중기(석 달)는 ${TWORD[t.mid]||"-"}, 장기(반년)는 ${TWORD[t.long]||"-"}이에요.`);
   if(t.from_hi!=null)say.push(`1년 최고가보다 ${Math.abs(t.from_hi).toFixed(1)}% ${t.from_hi<0?"낮고":"높고"}, 최저가보다 ${t.from_lo.toFixed(1)}% 높아요.`);
   return `<div class="wst8"><p class="wsay">${say.map(x=>`<span class="sn">${x}</span>`).join("")}</p>
-    <div class="kpis"><div><span>20일선(한 달 평균)</span><b class="mono">${wpx(it,ma[20])}</b><small>가격이 ${rel(20)}</small></div><div><span>60일선(석 달 평균)</span><b class="mono">${wpx(it,ma[60])}</b><small>가격이 ${rel(60)}</small></div><div><span>120일선(반년 평균)</span><b class="mono">${wpx(it,ma[120])}</b><small>가격이 ${rel(120)}</small></div>
+    ${wtTechFlags(it)}<div class="kpis"><div><span>20일선(한 달 평균)</span><b class="mono">${wpx(it,ma[20])}</b><small>가격이 ${rel(20)}</small></div><div><span>60일선(석 달 평균)</span><b class="mono">${wpx(it,ma[60])}</b><small>가격이 ${rel(60)}</small></div><div><span>120일선(반년 평균)</span><b class="mono">${wpx(it,ma[120])}</b><small>가격이 ${rel(120)}</small></div>
     <div><span>1년 중 위치</span><b class="mono">${t.pos52!=null?t.pos52+"%":"-"}</b><small>0% 최저 · 100% 최고</small></div>${wtRsiCard(it)}${wtObvCard(it)}<div><span>하루 평균 흔들림</span><b class="mono">${t.vol20!=null?"±"+t.vol20.toFixed(1)+"%":"-"}</b><small>최근 20일</small></div></div>${wtIndHelp(it)}</div>`}
 /* RSI 상한·하한: 실무 표준(Wilder) 70·30 + 강한 신호선 80·25(사용자 기준). collector/watch.py RSI_HI·RSI_LO·RSI_HI2·RSI_LO2 와 같은 값 */
 const RSI_BAND={hi:70,lo:30,hi2:80,lo2:25};
@@ -2364,60 +2367,19 @@ function wtRsiCard(it){const t=it.trend||{},B=t.rsi_band||RSI_BAND;const r=t.rsi
 function wtObvCard(it){const t=it.trend||{};const o=t.obv||wtObvCalc(it.chart||[]);if(!o)return`<div class="wind1"><span>OBV(거래량 흐름)</span><b class="mono">-</b><small>거래량 자료 없음</small></div>`;
   const w=o.above?"매수 쪽 우세":"매도 쪽 우세",col=o.above?"var(--up)":"var(--down)";
   const dv=o.div==="bear"?"가격과 엇갈림(주의)":o.div==="bull"?"가격과 엇갈림(바닥 매집?)":"가격과 같은 방향";
-  return `<div class="wind1"><span>OBV(거래량 흐름)</span><b class="mono" style="color:${col}">${w}</b><small>${dv}</small><small class="band">상한 : <b>없음</b> / 하한 : <b>없음</b></small><small class="band2">기준선 OBV ${o.n}일 평균 · ${o.n}일 순유입 ${o.flow!=null?(o.flow>0?"+":"")+o.flow.toFixed(1)+"%":"-"}</small></div>`}
-/* 📈 RSI·OBV로 본 인사이트 (2026-12-21 사용자 요청): 감시 자료 chart(종가·거래량)로 규칙 계산 → 🧭 종합 점검·🔬 딥리서치에 같이 보여 줌.
-   계산값이라 추정치(ESTIMATE) 아님. 근거: as_of_timestamp(마지막 거래일)·max_age_hours·source_tier(aggregator_api)·source_url 을 아래에 적어요. */
-function wtRsiSeries(v,n=14){const out=v.map(()=>null);if(v.length<=n)return out;const d=v.slice(1).map((x,i)=>x-v[i]);let g=0,l=0;for(let i=0;i<n;i++){g+=Math.max(d[i],0);l+=Math.max(-d[i],0)}g/=n;l/=n;
-  const r=()=>l===0?100:100-100/(1+g/l);out[n]=r();for(let i=n;i<d.length;i++){g=(g*(n-1)+Math.max(d[i],0))/n;l=(l*(n-1)+Math.max(-d[i],0))/n;out[i+1]=r()}return out}
-function wtTechSrc(it){const C=it.chart||[];const d=C.length?C[C.length-1][0]:"";const id=String(it.id||"");
-  const u=it.type==="kr"?`https://m.stock.naver.com/domestic/stock/${encodeURIComponent(id)}/total`:it.type==="us"?`https://m.stock.naver.com/worldstock/stock/${encodeURIComponent(id)}/total`:`https://api.exchange.coinbase.com/products/${encodeURIComponent(id)}-USD/candles?granularity=86400`;
-  return{as_of_timestamp:d,max_age_hours:it.type==="coin"?24:72,source_tier:"aggregator_api",source_url:u,src_name:it.type==="coin"?"코인베이스 일봉(달러)":"네이버 증권 일봉"}}
-function wtTechIns(it){const C=(it.chart||[]).filter(r=>r[1]!=null);if(C.length<40)return null;const v=C.map(r=>r[1]),n=v.length,B=(it.trend||{}).rsi_band||RSI_BAND;
-  const R=wtRsiSeries(v),r=R[n-1];if(r==null)return null;const f=x=>x.toFixed(0),pc=x=>(x>0?"+":"")+x.toFixed(1)+"%",dd=i=>C[i][0].slice(5).replace("-","/");
-  const rs=[];const z=wtRsiZone(r,B);
-  rs.push(`지금 RSI ${f(r)}: ${z==="보통"?`상한 ${B.hi}·하한 ${B.lo} 사이 '보통' 구간이에요. ${r>=50?"50보다 높아 최근엔 사려는 힘이 조금 더 세요.":"50보다 낮아 최근엔 팔려는 힘이 조금 더 세요."}`:z.includes("과열")?`상한 ${B.hi} 위 '${z}' 구간이에요. 짧은 기간 많이 올랐어요.`:`하한 ${B.lo} 아래 '${z}' 구간이에요. 짧은 기간 많이 빠졌어요.`}`);
-  /* 최근 20거래일 안에 상한·하한을 오간 일 */
-  let ev=null;for(let i=n-1;i>Math.max(15,n-21);i--){const a=R[i-1],b=R[i];if(a==null||b==null)continue;
-    if(a>=B.hi&&b<B.hi){ev=`${dd(i)}에 RSI가 상한 ${B.hi} 위에서 아래로 내려왔어요. 실무에서 '오름세 힘이 빠지는' 신호로 많이 봐요.`;break}
-    if(a<=B.lo&&b>B.lo){ev=`${dd(i)}에 RSI가 하한 ${B.lo} 아래에서 위로 올라왔어요. 실무에서 '반등이 시작되는' 신호로 많이 봐요.`;break}
-    if(a<B.hi&&b>=B.hi){ev=`${dd(i)}에 RSI가 상한 ${B.hi}를 넘었어요(과열 진입).`;break}
-    if(a>B.lo&&b<=B.lo){ev=`${dd(i)}에 RSI가 하한 ${B.lo} 아래로 내려갔어요(과매도 진입).`;break}}
-  rs.push(ev||`최근 20거래일 동안 상한 ${B.hi}·하한 ${B.lo}를 넘나든 적이 없어요.`);
-  /* 이 종목의 지난 1년 버릇: 하한·상한 진입 뒤 20거래일 가격 */
-  const after=(test)=>{const out=[];let last=-99;for(let i=Math.max(15,n-250);i<n-20;i++){if(R[i]!=null&&test(R[i])&&i-last>10){out.push((v[i+20]/v[i]-1)*100);last=i}}return out};
-  const lo=after(x=>x<=B.lo),hi=after(x=>x>=B.hi);const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
-  if(lo.length)rs.push(`지난 1년 이 종목은 RSI가 하한 ${B.lo} 아래로 ${lo.length}번 내려갔고, 그 뒤 20거래일 가격은 평균 ${pc(avg(lo))}(오른 경우 ${lo.filter(x=>x>0).length}번)였어요.`);
-  if(hi.length)rs.push(`지난 1년 RSI가 상한 ${B.hi} 위로 ${hi.length}번 올라갔고, 그 뒤 20거래일 가격은 평균 ${pc(avg(hi))}(내린 경우 ${hi.filter(x=>x<0).length}번)였어요.`);
-  if(!lo.length&&!hi.length)rs.push(`지난 1년 동안 RSI가 상한·하한을 넘은 적이 거의 없는, 비교적 고르게 움직인 종목이에요.`);
-  /* 다이버전스: 60일 새 고점·새 저점인데 RSI는 못 따라감 */
-  const w=v.slice(-60),wr=R.slice(-60).filter(x=>x!=null);
-  if(v[n-1]>=Math.max(...w)*0.995&&wr.length&&r<Math.max(...wr)-5)rs.push(`가격은 최근 석 달 중 가장 높은 쪽인데 RSI(${f(r)})는 석 달 최고(${f(Math.max(...wr))})보다 낮아요. 오름세 힘이 약해지는 '다이버전스'일 수 있어요.`);
-  else if(v[n-1]<=Math.min(...w)*1.005&&wr.length&&r>Math.min(...wr)+5)rs.push(`가격은 최근 석 달 중 가장 낮은 쪽인데 RSI(${f(r)})는 석 달 최저(${f(Math.min(...wr))})보다 높아요. 내림세 힘이 약해지는 '다이버전스'일 수 있어요.`);
-  /* OBV */
-  const ob=[];const V=C.filter(x=>x[2]!=null);let o=null;
-  if(V.length>=40){const S=[0];for(let i=1;i<V.length;i++)S.push(S[i-1]+(V[i][1]>V[i-1][1]?V[i][2]:V[i][1]<V[i-1][1]?-V[i][2]:0));const m=S.length,ma=i=>S.slice(i-19,i+1).reduce((a,b)=>a+b,0)/20;
-    o=wtObvCalc(V);const fl=(k)=>{const vs=V.slice(-k).reduce((a,x)=>a+x[2],0);return vs?(S[m-1]-S[m-1-k])/vs*100:null};
-    ob.push(`OBV가 20일 평균선 ${o.above?"위":"아래"}에 있어요 → ${o.above?"최근엔 오른 날 거래량이 더 많은 '매수 쪽 우세'":"최근엔 내린 날 거래량이 더 많은 '매도 쪽 우세'"}예요.`);
-    let k=0;for(let i=m-1;i>=19&&k<120;i--,k++){if((S[i]>ma(i))!==o.above)break}
-    ob.push(k>=60?`평균선 ${o.above?"위":"아래"}에 ${k}거래일 넘게 머물러, 한쪽 흐름이 오래 이어지고 있어요.`:`평균선 ${o.above?"위로":"아래로"} 바뀐 지 ${k}거래일째예요${k<=5?" (막 방향이 바뀌었어요)":""}.`);
-    const f20=fl(20),f60=fl(60);if(f20!=null&&f60!=null)ob.push(`거래량 순유입: 최근 20일 ${pc(f20)}, 60일 ${pc(f60)}. ${f20>0&&f60>0?"짧게도 길게도 사 모으는 쪽이에요.":f20<0&&f60<0?"짧게도 길게도 빠져나가는 쪽이에요.":f20>0?"길게는 빠졌지만 최근엔 다시 들어오고 있어요.":"길게는 들어왔지만 최근엔 빠지고 있어요."}`);
-    if(o.div==="bear")ob.push(`최근 20일 가격은 ${pc(o.px20)} 올랐는데 OBV는 빠져나가는 쪽이에요. 거래량이 받쳐 주지 않는 오름세라 힘이 약할 수 있어요.`);
-    else if(o.div==="bull")ob.push(`최근 20일 가격은 ${pc(o.px20)} 내렸는데 OBV는 들어오는 쪽이에요. 아래에서 사 모으는 움직임일 수 있어요.`);
-    else ob.push(`가격(최근 20일 ${pc(o.px20)})과 OBV가 같은 방향이라, 지금 흐름을 거래량이 뒷받침하고 있어요.`);
-    const y=S.slice(-250),pos=(it.trend||{}).pos52;
-    if(S[m-1]>=Math.max(...y))ob.push(`OBV가 1년 중 가장 높아요${pos!=null&&pos<80?` (가격은 1년 범위의 ${pos}% 자리). 가격보다 거래량이 먼저 올라오는 '선행 매집'으로 보기도 해요`:""}.`);
-    else if(S[m-1]<=Math.min(...y))ob.push(`OBV가 1년 중 가장 낮아요${pos!=null&&pos>20?` (가격은 1년 범위의 ${pos}% 자리). 가격보다 거래량이 먼저 빠지는 신호로 보기도 해요`:""}.`);
-    if(it.type==="coin")ob.push("코인은 거래소마다 거래량이 달라(여기는 코인베이스 기준) 참고로만 봐 주세요.")}
-  else ob.push("거래량 자료가 부족해 OBV를 계산하지 못했어요.");
-  /* 한 줄 종합 */
-  const hot=r>=B.hi,cold=r<=B.lo,up=o&&o.above;
-  const one=hot&&o&&o.div==="bear"?"RSI는 과열인데 거래량은 빠지고 있어, 쉬어 갈 가능성을 살펴볼 때예요.":hot&&up?"RSI는 과열이지만 거래량도 들어오고 있어, 강한 오름세가 이어지는 중이에요(과열이 오래 갈 수 있어요).":cold&&up?"RSI는 과매도인데 거래량은 들어오고 있어, 바닥을 다지는지 살펴볼 때예요.":cold?"RSI는 과매도이고 거래량도 빠지고 있어, 하락 힘이 아직 남아 있어요.":up?`RSI ${f(r)} 보통 구간에 거래량은 매수 쪽 우세예요.`:o?`RSI ${f(r)} 보통 구간에 거래량은 매도 쪽 우세예요.`:`RSI ${f(r)} 보통 구간이에요.`;
-  return{one,rsi:rs,obv:ob,...wtTechSrc(it)}}
-function wtTechBox(it,title){const x=wtTechIns(it);if(!x)return"";
+  return `<div class="wind1"><span>OBV(거래량 흐름)</span><b class="mono" style="color:${col}">${w}</b><small>${dv}</small><small class="band">상한 : <b>없음</b> / 하한 : <b>없음</b></small><small class="band2">기준선 OBV ${o.n}일 평균</small></div>`}
+/* 📈 RSI·OBV 정량 인사이트: collector/techins.py 가 trend.tech 로 계산(플래그·표본 n·상승 비율·중앙값·MDD·OBV 민감도).
+   플래그를 맨 앞에, 항목은 [사실·괴리]/[표본·왜곡 함정]/[다음 확인] 세 줄만. 매수·매도 추천·목표가 없음. */
+const TFLAG={HIGH_VOL_EXTREME:["⚡ 변동성 극단","b"],DIVERGENCE_WATCH:["↯ 괴리 주의","b"],LOW_SAMPLE_CAUTION:["⚠ 표본 부족","n"]};
+function wtTechFlags(it,wide){const x=(it.trend||{}).tech;if(!x)return"";const b=x.badges||{},sm=b.sample||{};
+  return `<div class="wtfl">${(x.flags||[]).map(f=>`<span class="tfl ${(TFLAG[f]||[])[1]||""}" title="${esc(f)}: ${esc((x.flag_why||{})[f]||"")}">${(TFLAG[f]||[f])[0]}${wide&&(x.flag_why||{})[f]?`<small>${esc(x.flag_why[f])}</small>`:""}</span>`).join("")}
+    <span class="tbd">${esc(b.rsi||"")}</span><span class="tbd">${esc(b.obv||"")}</span>${(x.flags||[]).includes("LOW_SAMPLE_CAUTION")?"":`<span class="tbd" title="지금 RSI와 가까운 쪽(${esc(sm.of||"")}) 과거 사례 수">표본 ${sm.n??"-"}건 · 참고 가능</span>`}</div>`}
+function wtTechBox(it,title){const x=(it.trend||{}).tech;
+  if(!x)return `<div class="wtin"><p class="note">📈 ${esc(title||"RSI·OBV로 본 인사이트")}: 다음 수집(매시간) 때 채워져요.</p></div>`;
   const op=store.get("wind_ins",1);
-  return `<details class="wtin" data-wind="ins"${op?" open":""}><summary><p class="one">📈 ${esc(title||"기술 지표로 본 인사이트")} · ${esc(x.one)}</p></summary><div class="g2"><div><h4>RSI로 본 인사이트</h4><ul>${x.rsi.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div><div><h4>OBV로 본 인사이트</h4><ul>${x.obv.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div></div>
-    <small class="src">기준 ${esc(x.as_of_timestamp)} 종가·거래량 (as_of_timestamp) · 자료 수명 ${x.max_age_hours}시간 (max_age_hours) · 출처 등급 시세 집계 API (source_tier: ${x.source_tier}) · 출처 <a href="${esc(x.source_url)}" target="_blank" rel="noopener">${esc(x.src_name)} ↗</a> (source_url). 정해진 규칙으로 계산한 값이고, 사라·팔아라가 아니라 참고용이에요.</small></details>`}
-document.addEventListener("toggle",e=>{const d=e.target;if(!d.dataset||d.dataset.wind===undefined)return;store.set("wind_"+d.dataset.wind,d.open?1:0);const g=d.querySelector(":scope>summary .mrgo");if(g)g.textContent=d.open?"접기":"펼쳐 보기"},true);
+  return `<details class="wtin" data-wind="ins"${op?" open":""}><summary><b class="one">📈 ${esc(title||"RSI·OBV로 본 인사이트")}</b></summary>${wtTechFlags(it,true)}
+    <div class="g2">${(x.items||[]).map(t=>`<div class="tit"><h4>${esc(t.k)}</h4><p><i>사실·괴리</i>${esc(t.fact)}</p><p><i>표본·왜곡 함정</i>${esc(t.trap)}</p><p><i>다음 확인</i>${esc(t.next)}</p></div>`).join("")}</div>
+    <small class="src">as_of_timestamp ${esc(x.as_of_timestamp||"")} 종가 · max_age_hours ${esc(String(x.max_age_hours||""))} · source_tier ${esc(x.source_tier||"")} · source_url ${/^https:/.test(x.source_url||"")?`<a href="${esc(x.source_url)}" target="_blank" rel="noopener">${it.type==="coin"?"코인베이스 일봉":"네이버 증권 일봉"} ↗</a>`:"-"} · 일봉 ${x.rows_used||"-"}개로 규칙 계산. 표본 ${x.min_n||10}건 미만 통계는 참고 불가. 매수·매도 추천이 아니에요.</small></details>`}
 function wtIndHelp(it){const B=(it.trend||{}).rsi_band||RSI_BAND;const op=k=>store.get("wind_"+k,0)?" open":"";return `<div class="windh">
   <details class="windd" data-wind="rsi"${op("rsi")}><summary><b class="windt">RSI란</b></summary><p>최근 14일 동안 오른 날의 상승 폭과 내린 날의 하락 폭을 견줘서, 사려는 힘과 팔려는 힘 중 어느 쪽이 센지를 0~100 숫자로 나타낸 지표예요. 50보다 높으면 최근 오르는 힘이, 낮으면 내리는 힘이 더 센 거예요.
   <br><b>이렇게 해석해요.</b> 상한 ${B.hi} 이상은 짧은 기간 너무 많이 올라 <b>과열</b>, 하한 ${B.lo} 이하는 너무 많이 빠져 <b>과매도</b> 구간이에요(1978년 RSI를 만든 와일더의 기준으로, 증권사 차트도 대부분 이 값을 써요). ${B.hi2} 이상·${B.lo2} 이하는 더 강한 신호로 따로 표시해요.
