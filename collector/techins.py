@@ -472,6 +472,75 @@ def invalidation(read, ob, sp_days, rows):
     return {"line": t, "say": _spoken(t) + "예요."}
 
 
+def rsi_guide(r, read, tv_ratio):
+    """RSI 칩(예: 'RSI 49 보통') 해석·볼 것·스탠스 방향 — 종목 자료로 만듦. 매수·매도 지시 낱말 없음."""
+    ev = read.get("event") or []
+    if r >= 80:
+        what, look, st = "강한 과열(80 이상)이에요. 짧은 기간 매우 많이 오른 상태예요.", "다시 70 아래로 내려오는지(힘 빠짐), 되돌림 폭", "급등 뒤라 되돌림 폭을 확인하는 이탈 경계"
+    elif r >= 70:
+        what, look, st = "과열 구간(70 이상)이에요. 오르는 힘이 강하지만 쉬어 갈 수 있어요.", "70 위 체류가 이어지는지, 70 아래로 내려오는지", "70 아래로 내려오면 힘 빠짐으로 보고 이탈 경계"
+    elif r >= 55:
+        what, look, st = "50 위로 오르는 힘이 우세한 구간이에요(과열 전).", "60~70 쪽으로 이어지는지, 50 아래로 밀리는지", "50 위 유지와 거래대금 동반 여부를 조건으로 조건부 재평가"
+    elif r >= 45:
+        what, look, st = "최근 14일 오르는 힘과 내리는 힘의 균형점(50) 부근이에요. 과열도 과매도도 아닌 중립·전환 대기예요.", "50 위 안착 뒤 55~60대로 올라서는지", "50 위에서 거래대금 1.0배 이상이 붙으면 조건부 재평가"
+    elif r >= 30:
+        what, look, st = "50 아래로 내리는 힘이 우세한 구간이에요(과매도 전).", "45~50을 되찾는지, 30 쪽으로 더 밀리는지", "50 회복 전까지 관망, 30 쪽으로 밀리면 이탈 경계"
+    elif r >= 25:
+        what, look, st = "과매도 구간(30 이하)이에요. 짧은 기간 많이 빠진 상태예요.", "30 위로 다시 올라오는지(반등 시작)", "30 재돌파 전까지 관망"
+    else:
+        what, look, st = "강한 과매도(25 이하)예요. 투매가 나온 상태일 수 있어요.", "30 위로 다시 올라오는지, 거래대금이 줄며 바닥을 다지는지", "30 재돌파 전까지 관망"
+    if ev:
+        look += f", 공시 원문({_md(ev[0]['d'])} {ev[0]['t'][:24]})의 조건·일정·희석 여부"
+        st = "공시 원문 확인 전엔 판정 보류(관망), 확인 뒤 " + st
+    if tv_ratio is not None and tv_ratio < 1.0 and "거래대금" not in st:
+        st += f" (지금 거래대금 {tv_ratio}배라 신호 약함)"
+    return {"chip": f"RSI {r:.0f}", "what": what, "look": look, "stance": st}
+
+
+def obv_guide(ob, tv_ratio, sp_days):
+    """OBV 칩(예: 'OBV 평균선 위 18일째') 해석·볼 것·스탠스 방향."""
+    side = "위" if ob.get("above") else "아래"
+    run, avg = ob.get("run"), ob.get("run_avg")
+    cmp_ = (f"과거 평균({avg}일)보다 {'길게' if run > avg else '짧게'} 이어진" if avg is not None and run is not None else "비교할 과거 구간 없이")
+    what = f"20일 OBV 평균선 {side} 체류 {run}거래일째로, {cmp_} 수급 {'우위' if ob.get('above') else '약세'} 구간이에요."
+    looks = []
+    dip = [d for d in sp_days if d["ret"] < 0]
+    if ob.get("above") and dip:
+        d = dip[0]
+        looks.append(f"흔들림({_md(d['d'])} {d['ret']:+.1f}% {d.get('char', d['kind']).split('(')[0]}) 뒤에도 평균선을 지키는지")
+    else:
+        looks.append("평균선 " + ("사수 여부" if ob.get("above") else "종가 회복 여부"))
+    if tv_ratio is not None and tv_ratio < 1.0:
+        looks.append(f"RVOL {tv_ratio}배가 1.0배 이상으로 회복되는지")
+    if ob.get("above"):
+        st = "추세 유지 여부를 조건으로 보는 조건부 재평가, 평균선 종가 이탈 시 수급 둔화로 이탈 경계"
+    else:
+        st = "평균선 종가 회복 전까지 수급 약세로 보고 관망"
+    return {"chip": f"OBV 평균선 {side} {run}일째", "what": what, "look": ", ".join(looks), "stance": st}
+
+
+def decision_steps(read, ob, tv_ratio, thin, stance, inv):
+    """판단 기준 3단계: (a) 이벤트 우선 (b) 수급 신뢰도 (c) 스탠스 + 무효화 조건."""
+    ev = read.get("event") or []
+    if ev:
+        a = f"최근 공시 {len(ev)}건({_md(ev[0]['d'])} {ev[0]['t'][:24]}) — 원문·정정 내용 확인 전엔 차트 낙관 보류"
+    else:
+        a = "최근 5거래일 중요 공시·악재 없음 — 차트 판정을 그대로 참고"
+    side = "위" if ob.get("above") else "아래"
+    if thin:
+        q = "유동성 공백(신뢰도 낮음)"
+    elif not ob.get("above"):
+        q = "수급 약세(평균선 아래)"
+    elif tv_ratio is not None and tv_ratio < 1.0:
+        q = "약한 동행(확인 필요)"
+    else:
+        q = "동행(신뢰 가능)"
+    b = f"OBV 평균선 {side} {ob.get('run')}일째 + RVOL {tv_ratio if tv_ratio is not None else '-'}배 → {q}"
+    c = f"{stance['label']} · 무효화: {inv['line']}"
+    return [{"k": "a", "title": "이벤트 우선", "line": a}, {"k": "b", "title": "수급 신뢰도", "line": b},
+            {"k": "c", "title": "판단 스탠스", "line": c}]
+
+
 def practical_brief(read, stage, pos52, ret20, reg, thin, tv_ratio, flags, ob, sp_days, div, cond, chk, focus, focus_k,
                     stance=None, inv=None, mix=None):
     """종목별 실전 해석 3문장: ① 국면·위치 ② 수급 질·스파이크 함정 ③ 확인 트리거. 각 {k, title, line, say}."""
@@ -737,11 +806,13 @@ def analyze(rows, typ="kr", pos52=None, as_of_url=None, partial=False, catalyst=
     mix = trend_obv_mix(trend_label, ob)
     stance = stance_of(read, reg, thin, div, ob, mix, ret20)
     inv = invalidation(read, ob, sp_days, rows)
+    guides = {"rsi": rsi_guide(r, read, tv_ratio), "obv": obv_guide(ob, tv_ratio, sp_days)}
+    steps = decision_steps(read, ob, tv_ratio, thin, stance, inv)
     brief = practical_brief(read, stage, pos52, ret20, reg, thin, tv_ratio, flags, ob, sp_days, div, cond, chk, focus, focus_k,
                             stance, inv, mix)
     # 음성: 실전 해석 3문장만(국면·위치 → 수급 질·스파이크 함정 → 확인 트리거). 용어 설명은 읽지 않음.
     tts = [b["say"] for b in brief]
-    return {"read": read, "brief": brief, "stance": stance, "invalid": inv, "mix": mix, "stage": stage, "risk": risk, "check": chk, "trigger": trig, "regime": reg, "spike_days": sp_days,
+    return {"read": read, "brief": brief, "guides": guides, "steps": steps, "stance": stance, "invalid": inv, "mix": mix, "stage": stage, "risk": risk, "check": chk, "trigger": trig, "regime": reg, "spike_days": sp_days,
             "panels": panels, "catalyst": catalyst or {},
             "flags": flags, "flag_why": why, "badges": badges, "items": items, "tts": tts,
             "rsi": _r1(r), "zone": zone, "div": div, "zone_runs": zr, "events": {"hi": ev_hi, "lo": ev_lo},
