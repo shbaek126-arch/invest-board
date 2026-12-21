@@ -661,7 +661,7 @@ def dump(path, n=2, only=None):
             "outside_watch": it.get("note") if it.get("status") == "outside" else None,
             "data": {
                 "price": {"last": it.get("last"), "date": it.get("date"), "chg_pct": it.get("chg"),
-                          "trend": {k: (it.get("trend") or {}).get(k) for k in ("label", "hi52", "lo52", "from_hi", "pos52")}},
+                          "trend": {k: (it.get("trend") or {}).get(k) for k in ("label", "hi52", "lo52", "from_hi", "pos52", "rsi", "rsi_zone", "rsi_band", "obv")}},
                 "profile": prof,
                 "ownership": own_pack(code, own) if it["type"] != "coin" else None,
                 "disclosures_1y": [d for d in it.get("disc") or [] if (d.get("d") or "") >= (datetime.now(KST) - timedelta(days=365)).strftime("%Y-%m-%d")],
