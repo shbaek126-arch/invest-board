@@ -21,6 +21,11 @@
   "data_cutoff": "자료 기준일 YYYY-MM-DD",
   "deep_dive": "바텀업 18블록 1_customer_utility … 18_open_questions (모양은 collector/watchresearch.py SCHEMA['deep_dive']). 블록마다 src, 추정은 status ESTIMATE, 자동 줄은 by: pass2"
  },
+ "settings": {
+  "auto_new": false,
+  "queue": [],
+  "note": "auto_new=false: 예약 정리는 딥리서치가 이미 있는 종목만 갱신하고, 새 종목 초안은 사람이 --new 코드로 지정할 때만 만들어요. 보드 ＋/✕ 는 감시 목록만 바꿔요."
+ },
  "items": {
   "457190": {
    "schema_version": "2.0",

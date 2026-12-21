@@ -2447,7 +2447,7 @@ document.addEventListener("toggle",e=>{const d=e.target;if(!d.dataset||d.dataset
 let WRS={};
 const RS_TIER={TIER_1_FILING_TRADE:"공시·통계",TIER_2_PRESS:"언론",TIER_3_TELEGRAM:"텔레그램"};
 const RS_ST={VERIFIED:["확정","v"],CORROBORATED:["교차 확인","v"],SINGLE_SOURCE:["단독 보도 · 보조 참고",""],RUMOR:["확인 안 된 단서","r"]};
-let EVV=null;const WRS_CYC="딥리서치는 하루 2종목씩, 매일 05:53(베트남 03:53)에 보이토스가 정리해요. 아직 안 한 종목부터, 그다음 오래된 순(7일 지났거나 새 중요 공시가 나오면 다시)이에요. 딥리서치는 종목마다 하나라서 모든 계정이 같은 내용을 봐요(계정마다 다른 건 감시 종목 목록뿐). 정리 대상은 모든 계정의 감시 종목을 합친 목록(최대 30개)이고 관리자 종목이 먼저예요. 종목을 뺐다가 다시 넣어도 정리한 내용은 그대로 남아요.";
+let EVV=null;const WRS_CYC="딥리서치는 하루 2종목씩, 매일 05:53(베트남 03:53)에 보이토스가 정리해요. 이미 정리한 종목을 오래된 순(7일 지났거나 새 중요 공시가 나오면 다시)으로 갱신하고, 새 종목 초안은 관리자가 종목을 지정할 때만 만들어요(＋ 종목 추가는 감시 목록에만 넣어요). 딥리서치는 종목마다 하나라서 모든 계정이 같은 내용을 봐요(계정마다 다른 건 감시 종목 목록뿐). 정리 대상은 모든 계정의 감시 종목을 합친 목록(최대 30개)이고 관리자 종목이 먼저예요. 종목을 뺐다가 다시 넣어도 정리한 내용은 그대로 남아요.";
 /* 📎 근거 현황: evidence_view.json (evidence.py 가 1시간마다) — 종목·이슈별 단계 건수와 최근 원문 링크 */
 function wtEvView(it){const v=EVV&&EVV.stocks&&EVV.stocks[it.id];if(!v)return"";
   const c=v.counts||{},n=k=>(c[k]||0).toLocaleString("ko-KR");
@@ -2489,7 +2489,7 @@ function wtDeepDive(x,refs){const dd=x.deep_dive;if(!dd||typeof dd!=="object")re
     return `<details class="wrsdd"${empty?' data-empty="1"':""}><summary><span class="ddn">${n}</span>${esc(DD_T[k])}<span class="ddbs">${k==="18_open_questions"?"":g.map(badge).join("")||(empty?"":`<span class="ddb r" title="출처가 안 달렸어요">출처 없음</span>`)}${unk?`<span class="ddb u" title="${k==="18_open_questions"?"아직 답을 못 찾은 질문":"'미확인'으로 남은 칸"}">${k==="18_open_questions"?"질문":"미확인"} ${unk}</span>`:""}</span></summary>${body||'<p class="wrsemp">아직 비어 있어요.</p>'}</details>`}).join("");
   return `<h4>바텀업 딥다이브 18블록 (deep dive)</h4><p class="note">${x.data_cutoff?`자료 기준일 ${esc(x.data_cutoff)} · `:""}${x.sector?`업종 ${esc(x.sector)} · `:""}카드를 누르면 펼쳐져요. 배지는 그 블록이 기대는 출처의 확인 단계예요 — <b>VERIFIED</b> 공시·통계 원문, <b>CORROBORATED</b> 두 매체 이상, <b>SINGLE_SOURCE</b> 한 곳 보도, <b>ESTIMATE</b> 출처 없는 추정(격리), <b>RUMOR</b> 단서. '미확인' 칸 ${nUnk}개, 추정으로 격리한 블록 ${nEst}개.</p><div class="wrsddw">${cards}</div>`}
 function wtResearch(it){const x=WRS[it.id];const L=a=>(Array.isArray(a)?a:[]).filter(Boolean);const ev=wtEvView(it);
-  if(!x)return `<div class="wrs">${ev}<p class="wrsemp">아직 이 종목의 딥리서치를 정리하지 않았어요. 정리되면 핵심 경쟁력 · 가치사슬 · 설비투자 일정 · 매출 시점 · 가설이 깨지는 신호 · 출처 · 모델 간 의견 차이가 여기에 나와요.</p><p class="note">🗓 ${WRS_CYC}</p></div>`;
+  if(!x)return `<div class="wrs">${ev}<p class="wrsemp"><span class="rtag r" title="감시 목록에만 들어 있고 딥리서치(스키마 2.0) 초안은 아직 없어요">DRAFT · 미정리</span> 아직 이 종목의 딥리서치를 정리하지 않았어요. 정리되면 핵심 경쟁력 · 가치사슬 · 설비투자 일정 · 매출 시점 · 가설이 깨지는 신호 · 출처 · 모델 간 의견 차이가 여기에 나와요.</p><p class="note">🗓 ${WRS_CYC}</p></div>`;
   const S=new Map(L(x.sources).map(r=>[r.id,r]));
   const isSup=r=>r&&(r.status==="SINGLE_SOURCE"||/교차검증에서 온 출처|아직 확인 전/.test(r.note||""));
   const tag=r=>{const st=RS_ST[r.status]||["",""];return `${RS_TIER[r.tier]?`<span class="rtag">${RS_TIER[r.tier]}</span>`:""}${st[0]?`<span class="rtag ${st[1]}">${st[0]}</span>`:""}${r.status!=="SINGLE_SOURCE"&&isSup(r)?`<span class="rtag">보조 참고</span>`:""}`};
@@ -2553,7 +2553,7 @@ function wtWrap(c,past){const it=wtFind(c);const h=it&&myHold(it,c);const inner=
   if(past)return `<div class="wcw">${inner}<button class="wre" data-wre="${esc(c.id)}">↺ 다시 감시</button></div>`;
   const L=trkList().current,ix=L.findIndex(x=>x.id===c.id);
   const mv=`<div class="wmvb"><button data-wmv="${esc(c.id)}" data-d="-1" ${ix<=0?"disabled":""} title="앞으로(위로) 옮기기">▲ 위로</button><button data-wmv="${esc(c.id)}" data-d="1" ${ix>=L.length-1?"disabled":""} title="뒤로(아래로) 옮기기">▼ 아래로</button></div>`;
-  return `<div class="wcw">${inner}${mv}${wtDel===c.id?`<div class="wdelq"><span>${esc(c.name)}을(를) 감시에서 뺄까요? 삭제 종목으로 옮겨서 기록은 남아요.</span><button data-wdelok="${esc(c.id)}">삭제</button><button data-wdelno>취소</button></div>`:`<button class="wdel" data-wdel="${esc(c.id)}" title="감시에서 빼기">✕<span class="wdt"> 삭제</span></button>`}</div>`}
+  return `<div class="wcw">${inner}${mv}${wtDel===c.id?`<div class="wdelq"><span>${esc(c.name)}을(를) 감시에서 뺄까요? 삭제 종목으로 옮겨서 기록은 남아요.${(()=>{const r=WRS[c.id];if(!r)return"";const md=(r.model_disagreements||[]),op=md.filter(d=>d.resolved===false).length;return ` 🔬 딥리서치${md.length?`(의견 차이 ${md.length}건${op?`, 미정 ${op}건`:""})`:""}는 지우지 않고 보관해요(다시 감시하면 그대로 보여요).`})()}</span><button data-wdelok="${esc(c.id)}">삭제</button><button data-wdelno>취소</button></div>`:`<button class="wdel" data-wdel="${esc(c.id)}" title="감시에서 빼기">✕<span class="wdt"> 삭제</span></button>`}</div>`}
 function wtBar(L){const n=L.current.length;
   return `<div class="wide wtbar"><b>${acct?`<span class="wme">👤 ${esc(acct.id)}</span> `:""}내 감시 종목 ${n}/${TRK_MAX}</b>${canEdit()?`<button class="wadd" data-wtadd ${n>=TRK_MAX?"disabled":""}>${wtAdd?"닫기":"＋ 종목 추가"}</button><small class="sm">내 목록은 나만 보고 바꿀 수 있어요</small>`:'<small class="sm">로그인하면 나만의 종목을 넣을 수 있어요</small>'}${wtMsg?`<small class="wmsg">${esc(wtMsg)}</small>`:""}</div>
   ${wtAdd&&canEdit()?`<div class="wide wsrch"><input id="wtq" placeholder="👆 종목 이름이나 코드 (예: 삼성전자, 005930, 테슬라, TSLA, 비트코인)" autocomplete="off"><div id="wtres"><p class="note">국내주식·미국주식·코인에서 찾아요. 눌러서 추가하세요.</p></div></div>`:""}`}
