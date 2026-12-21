@@ -16,6 +16,7 @@ docs/watch_research.json(main 전용) 의 items[종목 id] 에
      덤프의 system·schema·pass1(이미 적재한 TIER_1 사실) 대로 종목마다 JSON 을 써서 items[id] 에 넣고
        python collector/watchresearch.py --passes 196170 --write   (Pass 2·3 자동 적용)
      새 종목 초안은 사람이 지정할 때만: python collector/watchresearch.py --new 457190 [--out /tmp/wrs.json]
+       (감시 목록 밖 🔎 종목 발굴·🌱 투자검토·회사 프로필 종목도 돼요. 국내는 6자리, 미국은 티커. 덤프의 outside_watch 칸에 표시)
        (settings.queue 에 넣고 그 종목만 덤프. settings.auto_new=false 면 예약 --dump 는 딥리서치가 없는 종목을 새로 고르지 않아요.
         보드 ＋/✕ 는 감시 목록만 바꾸고 딥리서치는 만들지도 지우지도 않아요.)
   2) 점검: python collector/watchresearch.py --check
@@ -265,6 +266,60 @@ def own_pack(code, own):
     if not o:
         return None
     return {k: o.get(k) for k in ("boss", "major_pct", "five", "dil_2y", "overhang", "events", "insider", "src", "asof")}
+
+
+def universe():
+    """감시 목록 밖에서 딥리서치를 할 수 있는 종목 (2026-12-21): 🔎 종목 발굴(통과·아깝게 빠짐)·🌱 투자검토(관찰 카드·새싹 후보)·회사 프로필.
+    키는 딥리서치 id — 국내 6자리 코드, 미국 티커(거래소 꼬리표 없이)."""
+    U = {}
+    def put(xid, name, frm, **kw):
+        xid = str(xid or "")
+        if ":" in xid:
+            mk, code = xid.split(":", 1)
+        else:
+            mk, code = ("kr" if xid.isdigit() else "us"), xid
+        if not re.fullmatch(r"[0-9A-Z][0-9A-Z.\-]{0,11}", code):
+            return
+        u = U.setdefault(code, {"id": code, "type": mk if mk in ("kr", "us") else "us", "name": name or code, "from": []})
+        if name and u["name"] == code:
+            u["name"] = name
+        if frm not in u["from"]:
+            u["from"].append(frm)
+        for k, v in kw.items():
+            if v is not None and u.get(k) is None:
+                u[k] = v
+    ds = load(D / "discover.json", {}) or {}
+    for grp, lb in (("passed", "종목 발굴"), ("near", "종목 발굴(아깝게 빠짐)")):
+        for c in ds.get(grp) or []:
+            put(c.get("id"), c.get("name_kr") or c.get("name"), lb, last=c.get("price"), mk=c.get("market"), summary=c.get("summary"))
+    rv = load(D / "review.json", {}) or {}
+    for c in rv.get("items") or []:
+        put(c.get("id"), c.get("name_kr") or c.get("name"), "투자검토(새싹 후보)", last=c.get("price"), mk=c.get("market"))
+    rai = load(ROOT / "docs" / "review_ai.json", {}) or {}
+    for cid, c in (rai.get("cards") or {}).items():
+        put(cid, c.get("name"), "투자검토(관찰 카드)")
+    for c in (load(D / "profile.json", {}) or {}).get("items") or []:
+        if c.get("code"):
+            put(f"{c.get('mk') or ''}:{c['code']}" if c.get("mk") else c["code"], c.get("name"), "회사 프로필")
+    return U
+
+
+def pseudo_item(u, prf, own):
+    """감시 목록 밖 종목을 덤프용 감시 항목 모양으로 (공시 목록은 회사 프로필·지분구조 수집 공시에서)"""
+    code = u["id"]
+    o = next((x for x in prf.get("items", []) if x.get("code") == code), None) or {}
+    w = next((x for x in own.get("items", []) if x.get("code") == code), None) or {}
+    dart = "https://dart.fss.or.kr/dsaf001/main.do?rcpNo="
+    disc = [{"d": e.get("d"), "t": e.get("t"), "u": dart + e["rcp"], "who": u["name"], "lv": 0, "key": 0}
+            for e in (o.get("events") or []) + (w.get("events") or []) if e.get("rcp")]
+    seen, dd = set(), []
+    for d in sorted(disc, key=lambda d: d.get("d") or "", reverse=True):
+        if d["u"] not in seen:
+            seen.add(d["u"])
+            dd.append(d)
+    return {"id": code, "name": u["name"], "type": u["type"], "mk": u.get("mk"), "status": "outside", "last": u.get("last"),
+            "disc": dd, "links": [["DART 전자공시", o["dart"]]] if o.get("dart") else None, "from": u.get("from"),
+            "note": "감시 목록 밖 종목(" + ", ".join(u.get("from") or []) + ") — 시세 추세·수급·호재 기사 분류는 없어요"}
 
 
 def key_disc_since(it, t):
@@ -569,11 +624,17 @@ def dump(path, n=2, only=None):
     trade = load(D / "trade.json", {}) or {}
     ev_items = evidence.build(*(evidence.load(f) for f in ("news.json", "watch.json", "ownership.json", "trade.json")))
     cur = [it for it in W.get("items", []) if it.get("status") == "current"]
+    st = doc.get("settings") or {}
+    auto_new, queue = bool(st.get("auto_new")), set(st.get("queue") or [])
+    # 감시 목록 밖(🔎 종목 발굴·🌱 투자검토) 종목: 요청된 것(queue)과 이미 딥리서치가 있는 것만 (2026-12-21)
+    wid = {str(it["id"]) for it in W.get("items", [])} | {str(it["id"]).split(".")[0] for it in W.get("items", [])}
+    U = universe()
+    for sid in sorted((queue | set(have)) - wid):
+        if sid in U:
+            cur.append(pseudo_item(U[sid], prf, own))
     if only:
         cur = [it for it in cur if it["id"] in only]
     old = (datetime.now(KST) - timedelta(days=REFRESH_DAYS)).isoformat()
-    st = doc.get("settings") or {}
-    auto_new, queue = bool(st.get("auto_new")), set(st.get("queue") or [])
 
     def need(it):
         x = have.get(it["id"])
@@ -582,7 +643,7 @@ def dump(path, n=2, only=None):
         return (only is not None or not x or (x.get("t") or "") < old or key_disc_since(it, x.get("t"))
                 or any(q["new_filings"] for q in open_queue(it, x)))
     # 아직 없는 종목 → 관리자 종목 → 오래된 순
-    pri = lambda it: (1 if have.get(it["id"]) else 0, 0 if (it.get("cfg") or {}).get("adm") else 1, (have.get(it["id"]) or {}).get("t") or "")  # noqa: E731
+    pri = lambda it: (1 if have.get(it["id"]) else 0, 1 if it.get("status") == "outside" else 0, 0 if (it.get("cfg") or {}).get("adm") else 1, (have.get(it["id"]) or {}).get("t") or "")  # noqa: E731
     todo = []
     for it in sorted([x for x in cur if need(x)], key=pri)[:n]:
         code = str(it["id"]).split(".")[0]
@@ -592,6 +653,7 @@ def dump(path, n=2, only=None):
         todo.append({
             "sector_guess": sector,
             "id": it["id"], "name": it["name"], "type": it["type"], "market": it.get("mk") or it.get("bench"),
+            "outside_watch": it.get("note") if it.get("status") == "outside" else None,
             "data": {
                 "price": {"last": it.get("last"), "date": it.get("date"), "chg_pct": it.get("chg"),
                           "trend": {k: (it.get("trend") or {}).get(k) for k in ("label", "hi52", "lo52", "from_hi", "pos52")}},
@@ -949,8 +1011,8 @@ def main():
         # 새 종목 딥리서치 초안: 사람이 종목 코드를 지정할 때만. queue 에 넣고 그 종목만 덤프
         sid = a[a.index("--new") + 1]
         W = load(D / "watch.json", {}) or {}
-        if not any(it.get("id") == sid and it.get("status") == "current" for it in W.get("items", [])):
-            sys.exit(f"{sid} 는 지금 감시 목록(watch.json)에 없어요. 보드 🔭 종목 감시에서 ＋ 로 먼저 넣고, 수집(2~3분) 뒤 다시 돌려 주세요.")
+        if not any(it.get("id") == sid and it.get("status") == "current" for it in W.get("items", [])) and sid not in universe():
+            sys.exit(f"{sid} 는 감시 목록에도, 🔎 종목 발굴·🌱 투자검토·회사 프로필에도 없어요. 보드에서 먼저 넣고 수집 뒤 다시 돌려 주세요.")
         doc = load(OUT, {}) or {}
         st = doc.setdefault("settings", {"auto_new": False, "queue": []})
         if sid not in st.setdefault("queue", []) and sid not in (doc.get("items") or {}):
