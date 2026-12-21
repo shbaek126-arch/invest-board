@@ -1,6 +1,6 @@
 {
  "schema_version": "2.0",
- "updated": "2026-12-21T07:36:11+09:00",
+ "updated": "2026-12-22T05:57:33+09:00",
  "note": "🔬 종목 딥리서치·교차검증 (2026-12-18, 스키마 2.0 = 20단계 엔진 2026-12-19). 일곱 칸 + deep_dive 18블록. 사람·보이토스·다른 모델(Gemini 등)이 종목별로 채우는 파일이에요. main 에 커밋해요. 점검: python collector/watchresearch.py --check (경고·resolved:false 보호 포함), Pass 2·3: --passes <id> --write",
  "schema": {
   "t": "정리한 시각 (ISO, 한국 시간)",
@@ -23,17 +23,9 @@
  },
  "settings": {
   "auto_new": false,
-  "queue": [
-   "340570"
-  ],
+  "queue": [],
   "note": "auto_new=false: 예약 정리는 딥리서치가 이미 있는 종목만 갱신하고, 새 종목 초안은 사람이 지정할 때만 만들어요(보드 '📝 초안 요청' 또는 --new 코드 → queue). 보드 ＋/✕ 는 감시 목록만 바꿔요.",
-  "requested": {
-   "340570": {
-    "name": "티앤엘",
-    "d": "2026-12-21",
-    "by": "보드 초안 요청"
-   }
-  }
+  "requested": {}
  },
  "items": {
   "457190": {
@@ -6150,6 +6142,1112 @@
      "[자동] 시총 역산 가정: market_cap_note 칸에 미확인 부분이 있어요",
      "[자동] 아직 안 정한 이견: DOE 대출보증의 지금 상태 — 2025년 10-K·2026년 10-Q 위험 요인과 DOE 대출사무소(LPO) 공지 원문",
      "[자동] 아직 안 정한 이견: Stream 부지 매각 완료 여부 — 8-K 2.01(자산 처분 완료) 또는 2026년 3분기 10-Q 후속 사건 주석"
+    ]
+   }
+  },
+  "340570": {
+   "schema_version": "2.0",
+   "ticker": "340570",
+   "name": "티앤엘",
+   "sector": "의료기기·의료 소재",
+   "t": "2026-12-22T05:57:45+09:00",
+   "updated_at": "2026-12-22T05:57:45+09:00",
+   "data_cutoff": "2026-12-21",
+   "by": "Claude 예약 작업",
+   "core_moat": {
+    "text": "상처에 붙이는 습윤 패치 소재(하이드로콜로이드)를 직접 배합·가공해 완제품까지 주문자 개발 생산(ODM)으로 만드는 회사예요. 미국 1위 여드름 패치 브랜드로 소개되는 히어로의 '마이티 패치'를 2018년부터 공급해 온 관계와 대량 생산 경험이 핵심이에요. 다만 하이드로콜로이드는 다른 회사도 만들 수 있고 특허로 막힌 독점은 확인되지 않아서, 경쟁력은 기술 독점보다 품질·원가·오래된 납품 관계에 가까워요.",
+    "src": [
+     "s1",
+     "s2",
+     "s40",
+     "s44",
+     "s45"
+    ],
+    "points": [
+     {
+      "t": "하이드로콜로이드 매출 2023년 768억 → 2025년 1,236억 → 2026년 1~3분기 1,206억 원(전체의 78.51%)",
+      "src": [
+       "s1",
+       "s2"
+      ]
+     },
+     {
+      "t": "2026년 분기 영업이익 183억 → 250억 → 217억 원. 3분기 영업이익률 약 41%(217÷525)",
+      "src": [
+       "s2"
+      ]
+     },
+     {
+      "t": "고객사 처치앤드와이트(C&D): 3분기 히어로 소비가 패치 시장보다 빠르게 늘어 점유율이 올랐다고 발언",
+      "src": [
+       "s41",
+       "s34"
+      ]
+     },
+     {
+      "t": "약점: 최대 고객 C사 한 곳이 매출의 71.6%(2025년 66.1%)로 의존이 더 커졌어요",
+      "src": [
+       "s1",
+       "s2"
+      ]
+     }
+    ]
+   },
+   "value_chain": [
+    {
+     "stage": "원료",
+     "who": "확인 안 됨(보고서에 가·나·다로만 표기)",
+     "note": "원재료 매입처 이름은 영업기밀. 창상피복재 원재료 등 매입 2026년 1~3분기 175억 원",
+     "src": [
+      "s2"
+     ]
+    },
+    {
+     "stage": "외주가공",
+     "who": "코스메디텍(기타특수관계자)",
+     "note": "2025년 외주가공 등 매입 77.5억 원(2024년 102.7억 원). 같은 해 자산 58억 원을 코스메디텍에 매각",
+     "src": [
+      "s1"
+     ]
+    },
+    {
+     "stage": "이 회사",
+     "who": "티앤엘(직원 237명, 2025년 말)",
+     "note": "하이드로콜로이드·폴리우레탄 폼·마이크로니들·정형외과 고정재 제조. 매출의 91.79%가 창상피복재",
+     "src": [
+      "s1",
+      "s2"
+     ]
+    },
+    {
+     "stage": "고객",
+     "who": "C사 71.6%, 한국 N사 5.7% (보고서에는 이름 비공개)",
+     "note": "증권사·언론은 C사를 처치앤드와이트(히어로 브랜드)로 설명해요. 공시로 이름이 확인된 것은 아니에요",
+     "src": [
+      "s2",
+      "s34",
+      "s37",
+      "s45"
+     ]
+    },
+    {
+     "stage": "최종 시장",
+     "who": "미국 온라인·매장의 여드름 패치 소비자, 국내 병원·약국 상처 치료재",
+     "note": "하이드로콜로이드 매출의 약 86%가 수출(2026년 1~3분기 1,039억 원)",
+     "src": [
+      "s2",
+      "s41"
+     ]
+    }
+   ],
+   "capex_timeline": [
+    {
+     "when": "2025년",
+     "what": "건물·기계 등 유형자산 취득",
+     "amount": "175.5억 원(건물 64.1억, 건설중인자산 56.8억 원 포함)",
+     "status": "완료",
+     "src": [
+      "s1"
+     ]
+    },
+    {
+     "when": "2025년 말 기준",
+     "what": "아직 완공 전인 자산(건설중인자산)",
+     "amount": "100.2억 원(연초 48.7억 원)",
+     "status": "진행",
+     "src": [
+      "s1"
+     ]
+    },
+    {
+     "when": "2027년 가동 목표",
+     "what": "생산라인 6개 → 8개 증설 (한 곳 보도, 하나증권 인용)",
+     "amount": "생산능력 약 30%(생산금액 약 500억 원) 증가 전망. 투자금액 미확인, 시설투자 공시 없음",
+     "status": "계획",
+     "src": [
+      "s36"
+     ]
+    },
+    {
+     "when": "시점 미확인",
+     "what": "마이크로니들 유럽 화장품사 생산 계약 논의 (한 곳 보도)",
+     "amount": "미확인",
+     "status": "계획",
+     "src": [
+      "s38"
+     ]
+    }
+   ],
+   "revenue_eta": [
+    {
+     "what": "히어로 등 미국향 하이드로콜로이드 패치",
+     "when": "이미 매출",
+     "size": "수출 2026년 1~3분기 1,039억 원으로 2025년 한 해 1,028억 원을 넘었어요",
+     "confidence": "높음",
+     "basis": "공시확정",
+     "src": [
+      "s1",
+      "s2"
+     ]
+    },
+    {
+     "what": "2026년 4분기 매출",
+     "when": "2027년 2~3월 실적 공시",
+     "size": "시장 전망 합계(연 1,945억 원)에서 1~3분기 1,536억 원을 빼면 약 409억 원, 키움증권은 435억 원 (증권사 추정)",
+     "confidence": "보통",
+     "basis": "추정",
+     "src": [
+      "s2",
+      "s34",
+      "s49"
+     ]
+    },
+    {
+     "what": "3M(넥스케어)용 하이드로콜로이드 원단",
+     "when": "2027년 초부터 단계적으로 (한 곳 보도)",
+     "size": "미확인. 계약 체결 공시 없음",
+     "confidence": "낮음",
+     "basis": "추정",
+     "src": [
+      "s36"
+     ]
+    },
+    {
+     "what": "마이크로니들",
+     "when": "이미 매출(새 고객 계약은 논의 단계)",
+     "size": "2026년 1~3분기 73.1억 원(2024년 121.5억 → 2025년 72.3억 원)",
+     "confidence": "보통",
+     "basis": "공시확정",
+     "src": [
+      "s1",
+      "s2"
+     ]
+    }
+   ],
+   "kill_switches": [
+    {
+     "if": "최대 고객 C사가 주문을 줄이거나 다른 공장에 나눠 맡기면",
+     "why": "매출의 71.6%가 한 곳이라 바로 실적이 꺾여요. 고객사 재고 조정과 관세가 겹친 2025년 2분기에는 영업이익이 1년 전의 절반 아래(-52.0%, 한 곳 보도)로 줄었어요",
+     "check": "분기·사업보고서 주요매출처 비중과 하이드로콜로이드 수출액, C&D 분기 실적 발표",
+     "severity": "HIGH",
+     "src": [
+      "s2",
+      "s43"
+     ]
+    },
+    {
+     "if": "2026년 4분기와 2027년 1분기 연속으로 하이드로콜로이드 매출이 1년 전보다 줄면",
+     "why": "2분기 증가가 수요가 아니라 행사 물량을 앞당겨 받은 효과였다는 뜻이에요",
+     "check": "2026년 사업보고서(2027년 3월), 2027년 1분기보고서(5월)",
+     "severity": "HIGH",
+     "src": [
+      "s2",
+      "s34"
+     ]
+    },
+    {
+     "if": "영업이익률이 30% 아래로 내려가면",
+     "why": "2025년 28.3%에서 2026년 3분기 약 41%로 오른 이익률이 생산 효율이 아니라 환율·물량 덕이었다고 볼 수 있어요",
+     "check": "분기보고서 손익계산서, 원·달러 환율",
+     "severity": "MEDIUM",
+     "src": [
+      "s1",
+      "s2"
+     ]
+    },
+    {
+     "if": "미국의 한국산 관세가 15% 이상으로 확정되면 (한 곳 보도)",
+     "why": "고객사가 관세를 부담하더라도 납품가 인하나 주문 축소로 돌아올 수 있어요",
+     "check": "미국 무역대표부(USTR) 관보, 2027-01-25 공청회 뒤 결정",
+     "severity": "MEDIUM",
+     "src": [
+      "s47"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "id": "s1",
+     "title": "사업보고서 (2025.12)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318001498",
+     "date": "2026-03-18",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "사업·분기보고서 표(제품별 매출·재무·계약)를 수집기가 읽은 값"
+    },
+    {
+     "id": "s2",
+     "title": "분기보고서 (2026.09)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113000647",
+     "date": "2026-11-13",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "사업·분기보고서 표(제품별 매출·재무·계약)를 수집기가 읽은 값"
+    },
+    {
+     "id": "s3",
+     "title": "[기재정정] 반기보고서 (2026.06)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260821000408",
+     "date": "2026-08-21",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s4",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810000173",
+     "date": "2026-08-10",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s5",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810000171",
+     "date": "2026-08-10",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s6",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810000169",
+     "date": "2026-08-10",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s7",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810000166",
+     "date": "2026-08-10",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s8",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810000164",
+     "date": "2026-08-10",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s9",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810000156",
+     "date": "2026-08-10",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s10",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810000151",
+     "date": "2026-08-10",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s11",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810000146",
+     "date": "2026-08-10",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s12",
+     "title": "권리락 (무상증자)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260805900756",
+     "date": "2026-08-05",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s13",
+     "title": "[기재정정] 주요사항보고서(무상증자결정)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260728000192",
+     "date": "2026-07-28",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s14",
+     "title": "주권매매거래정지 (무상증자)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260723900157",
+     "date": "2026-07-23",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s15",
+     "title": "주요사항보고서(무상증자결정)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260723000062",
+     "date": "2026-07-23",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s16",
+     "title": "주식등의대량보유상황보고서(일반)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260611000662",
+     "date": "2026-06-11",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s17",
+     "title": "주식등의대량보유상황보고서(일반)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260408003466",
+     "date": "2026-04-09",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s18",
+     "title": "[기재정정] 주주총회소집결의",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260303901148",
+     "date": "2026-03-03",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s19",
+     "title": "주식등의대량보유상황보고서(일반)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260102000452",
+     "date": "2026-01-02",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s20",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260102000418",
+     "date": "2026-01-02",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s21",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260102000401",
+     "date": "2026-01-02",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s22",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260102000304",
+     "date": "2026-01-02",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s23",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20251224000626",
+     "date": "2025-12-24",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s24",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20251224000617",
+     "date": "2025-12-24",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s25",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20251224000606",
+     "date": "2025-12-24",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s26",
+     "title": "현금ㆍ현물배당결정",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20251223900626",
+     "date": "2025-12-23",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s27",
+     "title": "주요사항보고서(자기주식처분결정)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20251222000342",
+     "date": "2025-12-22",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s28",
+     "title": "주요사항보고서(자기주식취득신탁계약체결결정)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250923000355",
+     "date": "2025-09-23",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "지분 공시 목록으로 확인"
+    },
+    {
+     "id": "s29",
+     "title": "자기주식처분결과보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20251223000594",
+     "date": "2025-12-23",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "지분 공시 목록으로 확인"
+    },
+    {
+     "id": "s30",
+     "title": "임원ㆍ주요주주특정증권등거래계획보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20251201000532",
+     "date": "2025-12-01",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "지분 공시 목록으로 확인"
+    },
+    {
+     "id": "s31",
+     "title": "신탁계약해지결과보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260923000461",
+     "date": "2026-09-23",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인. 원문 미열람 — 남은 자기주식 수·처리 방법 미확인"
+    },
+    {
+     "id": "s32",
+     "title": "기업가치제고계획(자율공시)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260327900738",
+     "date": "2026-03-27",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인. 원문 미열람 — 배당·자사주 목표 숫자 미확인"
+    },
+    {
+     "id": "s33",
+     "title": "신탁계약에의한취득상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260623000355",
+     "date": "2026-06-23",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인. 원문 미열람"
+    },
+    {
+     "id": "s34",
+     "title": "키움증권: 티앤엘 — 아마존에서 살아남기",
+     "url": "https://bbn.kiwoom.com/rfCR12499",
+     "date": "2026-11-18",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "3분기 하이드로콜로이드 409억 원(+38.8%), 매출총이익률 51.4%, 미국 고객사 4분기 행사 물량 2분기 선주문, 2025년 말 현금 737억·단기금융자산 169억·차입금 6억 원, 발행주식 1,607만 주. 증권사 추정치 포함"
+    },
+    {
+     "id": "s35",
+     "title": "아주경제: 키움증권 \"티앤엘, 관세 환급 없이도 수익성 개선\"",
+     "url": "https://www.ajunews.com/view/20260819080850489",
+     "date": "2026-08-19",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "2분기 매출총이익률 53.4%, 관세는 미국 고객사 부담이라 환급 일회성 이익 없음. 키움증권 한 곳의 설명(s34와 같은 증권사)"
+    },
+    {
+     "id": "s36",
+     "title": "데일리인베스트: 티앤엘, 3M과의 신규 계약 효과 등",
+     "url": "http://www.dailyinvest.kr/news/articleView.html?idxno=72131",
+     "date": "2026-09-28",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "하나증권(9/23) 인용: 6개 라인·가동률 70%, 2개 라인 증설 2027년 가동 목표, 생산능력 약 30%(금액 약 500억 원) 증가. 3M 원단 공급은 \"성사될 경우\"로 표현"
+    },
+    {
+     "id": "s37",
+     "title": "대한데일리: '트러블 패치' 뒤의 소재기업 티앤엘",
+     "url": "https://www.dhdaily.co.kr/news/articleView.html?idxno=27403",
+     "date": "2026-09-26",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "반기보고서 최대 고객 C사 70.5%를 처치앤드와이트(C&D)로 설명. 증설·3M 내용은 s36과 같은 하나증권 자료라 교차 확인으로 치지 않음"
+    },
+    {
+     "id": "s38",
+     "title": "하나증권: 티앤엘 1분기 실적 리뷰",
+     "url": "https://file.hanaw.com/download/research/FileServer/WEB/info/small_cap/2026/05/17/TnL_260518.pdf",
+     "date": "2026-05-18",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "H사 재고조정 2분기 마무리 전망, 경쟁 브랜드 대만 생산 물량 이관·3월 아시아향 약 59만 달러 선적, 유럽 화장품사 마이크로니들 계약 논의 중"
+    },
+    {
+     "id": "s39",
+     "title": "Church & Dwight 2026년 3분기 실적 보도자료",
+     "url": "https://s203.q4cdn.com/233583214/files/doc_news/Church--Dwight-Delivers-Strong-Third-Quarter-Results-2026.pdf",
+     "date": "2026-10-30",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "히어로(HERO) 세안제 출시, 관세 환급이 회사 매출총이익률에 도움, 4분기 자체성장(organic) 약 4.0% 전망. 고객사 공식 자료"
+    },
+    {
+     "id": "s40",
+     "title": "Church & Dwight 2025년 연차보고서",
+     "url": "https://s203.q4cdn.com/233583214/files/doc_financials/2025/ar/Final-Annual-Report-740f0f.pdf",
+     "date": "2026-02-12",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "히어로를 미국 1위 여드름·여드름 패치 브랜드로 소개, 7대 핵심 브랜드. 여드름 경쟁사로 Panoxyl·Starface 표기. 뒷부분(위험 요인)은 미열람, 티앤엘 이름은 확인 못 함"
+    },
+    {
+     "id": "s41",
+     "title": "Church & Dwight 2026년 3분기 실적 발표 녹취(야후 파이낸스)",
+     "url": "https://finance.yahoo.com/markets/stocks/articles/church-dwight-chd-q3-2026-164309581.html",
+     "date": "2026-10-30",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "히어로 소비 증가율이 패치 시장보다 높음, 미국 매출은 프라임데이가 7월→6월로 옮겨 소폭 감소, 가구 침투율 10%(여드름 전체 30%). 키움증권 s34가 같은 발언을 인용"
+    },
+    {
+     "id": "s42",
+     "title": "비즈워치: '여드름 패치' 티앤엘 2세 임원 승진 선물…420억 주식 증여",
+     "url": "https://news.bizwatch.co.kr/article/governance/2026/01/10/0001",
+     "date": "2026-01-10",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "85만 주 증여(당시 약 417억 원), 증여세 약 190억 원은 기사 추산. 증여 사실은 DART s22, 세금 추산은 키움증권 s34(약 195억 원)와 비슷"
+    },
+    {
+     "id": "s43",
+     "title": "아시아경제: 상상인증권 \"티앤엘, 관세·美소비부진에 2분기부터 성장 둔화\"",
+     "url": "https://view.asiae.co.kr/article/2025091707505545855",
+     "date": "2025-09-17",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "2025년 2분기 매출 388억 원(-29.3%)·영업이익 100억 원(-52.0%), 관세로 줄어든 마진을 미국 유통사와 나누기로 했다는 설명"
+    },
+    {
+     "id": "s44",
+     "title": "이베스트투자증권: 티앤엘 기업분석",
+     "url": "https://ssl.pstatic.net/imgstock/upload/research/company/1640743116875.pdf",
+     "date": "2021-12-29",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "1위 고객 히어로 코스메틱스(s45·s46과 일치). 경쟁 제품 듀오덤·메디터치·메디폼, 안성 공장. 5년 전 자료"
+    },
+    {
+     "id": "s45",
+     "title": "상상인증권: 티앤엘 기업분석",
+     "url": "https://file.alphasquare.co.kr/media/pdfs/company-report/%EC%83%81%EC%83%8120240415%ED%8B%B0%EC%95%A4%EC%97%98.pdf",
+     "date": "2024-04-15",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "히어로 코스메틱스를 통해 '마이티 패치'를 2018년부터 공급, C&D가 히어로를 인수(s34·s44와 일치). 2024-06 250억 원 규모 증설 예정은 이 자료 한 곳"
+    },
+    {
+     "id": "s46",
+     "title": "데일리팜: 습윤밴드 제조 빅3기업, 성장세 뚜렷",
+     "url": "https://www.dailypharm.com/user/news/34480",
+     "date": "2022-11-11",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "당시 주요 매출처 히어로코스메틱 42%·니코메디칼 9%·JW중외제약 5%·시지바이오 4%. 제네웰 2021년 매출 303억 원, 원바이오젠 주요 제품 177억 원"
+    },
+    {
+     "id": "s47",
+     "title": "Korea Import Desk: 한국산 제품 미국 관세 현황",
+     "url": "https://koreaimportdesk.com/us-tariffs-on-korea/",
+     "date": "2026-12-03",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "2026-07-24부터 한국산 대부분 합계 12.5%(무역법 301조), 12월 최고 15%(불만족 시 25%) 제안, 의견 마감 2027-01-05·공청회 2027-01-25. 2차 정리 사이트라 원문(연방관보) 미열람"
+    },
+    {
+     "id": "s48",
+     "title": "비건뉴스: 티앤엘, 3분기 매출 525억원·영업이익 217억원",
+     "url": "https://www.vegannews.co.kr/news/article.html?no=405526",
+     "date": "2026-11-16",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "순이익 129.2억 원(+14.0%). 매출·영업이익은 분기보고서 s2, 순이익은 키움증권 s34(130억 원)와 일치"
+    },
+    {
+     "id": "s49",
+     "title": "네이버 증권: 티앤엘 재무·실적 전망(시장 전망 합계)",
+     "url": "https://m.stock.naver.com/domestic/stock/340570/finance/quarter",
+     "date": "2026-12-21",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "2026년 매출 1,945억·영업이익 747억 원 전망(수집기가 읽은 값). 증권사 추정치라 실제와 다를 수 있음"
+    }
+   ],
+   "model_disagreements": [
+    {
+     "topic": "최대 고객 C사는 누구이고 어느 나라 회사인가",
+     "claude": "보고서의 'C社 (미국 외)'는 '미국 등'이라는 뜻일 수도, '미국이 아닌 곳'이라는 뜻일 수도 있어요. 히어로에 공급하는 사실은 여러 자료가 일치하지만 C사와 같은 곳인지는 공시 문구만으로 확정하지 않았어요.",
+     "gemini": "",
+     "other": "대한데일리는 C사를 처치앤드와이트(C&D)로 단정",
+     "resolved": false,
+     "pending": "사업보고서 '주요매출처' 표 원문의 '외' 표기와 지역별 매출 주석 대조",
+     "watch_for": [
+      "사업보고서"
+     ],
+     "watch_since": "2026-12-22",
+     "src": [
+      "s1",
+      "s2",
+      "s37",
+      "s45"
+     ]
+    },
+    {
+     "topic": "3M 공급은 확정된 계약인가",
+     "claude": "단일판매·공급계약 공시가 없고 근거가 증권사 설명뿐이라 확정으로 보지 않았어요.",
+     "gemini": "",
+     "other": "언론 제목은 '신규 계약'이지만 하나증권 문구는 '성사될 경우'",
+     "resolved": false,
+     "pending": "계약 공시 또는 분기보고서 주요 고객·계약 항목에 새 고객이 나타나는지",
+     "watch_for": [
+      "공급계약",
+      "분기보고서"
+     ],
+     "watch_since": "2026-12-22",
+     "src": [
+      "s36",
+      "s37"
+     ]
+    },
+    {
+     "topic": "미국 관세를 누가 부담하나",
+     "claude": "두 증권사의 설명이 달라요. 관세가 바뀌는 시기와 조건도 달라 하나로 고르지 않았어요.",
+     "gemini": "",
+     "other": "키움증권(2026-08)은 고객사가 부담, 상상인증권(2025-09)은 줄어든 마진을 미국 유통사와 나누기로 했다고 설명",
+     "resolved": false,
+     "pending": "회사 IR 답변 또는 보고서의 수출 조건·납품 단가 설명",
+     "watch_for": [
+      "기업설명회",
+      "사업보고서"
+     ],
+     "watch_since": "2026-12-22",
+     "src": [
+      "s35",
+      "s43"
+     ]
+    }
+   ],
+   "aux": {
+    "competition": [
+     {
+      "who": "원바이오젠(메디터치)·제네웰(메디폼)",
+      "position": "국내 상처 치료재 경쟁사. 2021년 매출은 티앤엘 718억, 제네웰 303억, 원바이오젠 주요 제품 177억 원 (오래된 수치)",
+      "src": [
+       "s44",
+       "s46"
+      ]
+     },
+     {
+      "who": "Starface·Panoxyl",
+      "position": "고객 브랜드 히어로가 미국 여드름 제품 시장에서 겨루는 상대. 이들의 제조사는 확인 안 됨 (한 곳 보도)",
+      "src": [
+       "s40"
+      ]
+     },
+     {
+      "who": "국내 다른 패치 ODM(와이앤케이헬스케어 등)",
+      "position": "2021년 자료에서 Avarelle·Rael 패치의 제조사로 소개. 지금 생산 규모는 미확인",
+      "src": [
+       "s44"
+      ]
+     }
+    ],
+    "financial_buffer": [
+     {
+      "item": "현금성 자산",
+      "value": "737억 원 + 단기금융자산 169억 원",
+      "asof": "2025-12-31",
+      "note": "증권사 재무표 기준. 2026년 9월 말 잔액은 미확인 (한 곳 보도)",
+      "src": [
+       "s34"
+      ]
+     },
+     {
+      "item": "차입금",
+      "value": "6억 원",
+      "asof": "2025-12-31",
+      "note": "순현금 약 899억 원 (한 곳 보도)",
+      "src": [
+       "s34"
+      ]
+     },
+     {
+      "item": "CB·유상증자",
+      "value": "최근 1년 공시에 없음",
+      "asof": "2026-12-21",
+      "note": "2026년 8월 1주당 1주 무상증자로 주식 수가 약 2배(회사로 들어온 돈은 없음)",
+      "src": [
+       "s13",
+       "s15",
+       "s12"
+      ]
+     },
+     {
+      "item": "자기주식",
+      "value": "미확인",
+      "asof": "2026-09-23",
+      "note": "2025-09 취득 신탁 체결 → 2025-12 일부 처분 → 2026-09-23 신탁 해지. 소각 여부 원문 미열람",
+      "src": [
+       "s28",
+       "s29",
+       "s31"
+      ]
+     }
+    ],
+    "catalysts": [
+     {
+      "when": "2027-01-25",
+      "what": "미국의 한국산 관세 인상안 공청회 (한 곳 보도)",
+      "kind": "위험",
+      "note": "현재 합계 12.5%에서 최고 15%, 불만족 때 25% 제안",
+      "src": [
+       "s47"
+      ]
+     },
+     {
+      "when": "2027년 1월 말~2월 초(예상)",
+      "what": "고객사 C&D 4분기 실적 발표",
+      "kind": "둘 다",
+      "note": "히어로 소비·재고 언급이 티앤엘 주문의 앞선 신호예요",
+      "src": [
+       "s39",
+       "s41"
+      ]
+     },
+     {
+      "when": "2027년 3월",
+      "what": "2026년 사업보고서",
+      "kind": "둘 다",
+      "note": "4분기 실적, C사 비중, 증설 금액을 한 번에 확인",
+      "src": [
+       "s1"
+      ]
+     },
+     {
+      "when": "2027년",
+      "what": "증설 2개 라인 가동 목표 (한 곳 보도)",
+      "kind": "둘 다",
+      "note": "주문이 따라오지 않으면 고정비 부담이 돼요",
+      "src": [
+       "s36"
+      ]
+     }
+    ]
+   },
+   "deep_dive": {
+    "1_customer_utility": {
+     "problem_solved": "여드름·상처의 진물을 흡수하고 손이 닿지 않게 덮는 붙이는 패치예요. 짜거나 바르는 방식 대신 붙이고 떼는 소모품이에요",
+     "quantified_benefit": "미확인(기존 방식 대비 임상 수치를 찾지 못함)",
+     "real_world_efficacy": "고객 브랜드 히어로는 미국 1위 여드름 패치 브랜드로 소개되고, 3분기 소비가 패치 시장보다 빠르게 늘었어요",
+     "src": [
+      "s1",
+      "s40",
+      "s41"
+     ]
+    },
+    "2_market_sizing": {
+     "tam": {
+      "kr": "미확인",
+      "global": "하이드로콜로이드 상처 치료재 2025년 10.1억 달러 전망(2021년 증권사 자료, 여드름 패치 시장과 범위가 다름)",
+      "status": "ESTIMATE"
+     },
+     "sam_and_penetration": "미국 가구 침투율: 히어로 10%, 여드름 제품 전체 30%(C&D 3분기 발표)",
+     "src": [
+      "s41",
+      "s44"
+     ]
+    },
+    "3_monetization_unit_econ": {
+     "model": "판매(완제품 ODM + 반제품 원단). 하이드로콜로이드 평균 판매값 2025년 2,046원 → 2026년 3분기 2,041원",
+     "upfront_milestone_royalty": "해당 없음(로열티 사업 아님)",
+     "partners": [
+      {
+       "name": "처치앤드와이트(히어로)",
+       "item": "여드름 패치 완제품 ODM",
+       "stage": "상용화",
+       "expiry": "미확인",
+       "src": [
+        "s34",
+        "s45"
+       ]
+      },
+      {
+       "name": "3M(넥스케어)",
+       "item": "하이드로콜로이드 원단 (한 곳 보도)",
+       "stage": "협의·준비, 계약 공시 없음",
+       "expiry": "미확인",
+       "src": [
+        "s36"
+       ]
+      }
+     ],
+     "src": [
+      "s1",
+      "s2",
+      "s34",
+      "s45"
+     ]
+    },
+    "4_competitive_landscape": [
+     {
+      "competitor": "원바이오젠",
+      "region": "국내",
+      "stage": "상용화",
+      "edge_vs_gap": "폼·하이드로콜로이드 상처 치료재. 2021년 기준 매출 규모가 티앤엘보다 작음",
+      "src": [
+       "s44",
+       "s46"
+      ]
+     },
+     {
+      "competitor": "제네웰(메디폼)",
+      "region": "국내",
+      "stage": "상용화",
+      "edge_vs_gap": "폴리우레탄 폼 상처 치료재 경쟁. 2021년 매출 303억 원",
+      "src": [
+       "s44",
+       "s46"
+      ]
+     },
+     {
+      "competitor": "콘바텍(듀오덤)",
+      "region": "해외",
+      "stage": "상용화",
+      "edge_vs_gap": "병원·약국 하이드로콜로이드 상처 치료재 브랜드. 견준 점유율 미확인",
+      "src": [
+       "s44"
+      ]
+     }
+    ],
+    "5_ip_and_disputes": {
+     "exclusivity": "소재 배합·코팅 기술과 품질 인증(KGMP·ISO 13485, 유럽 CE·미국 FDA 관련 인증은 한 곳 보도)이 바탕. 소재 자체는 대체 제조사가 있어요",
+     "patent_expiry": "미확인",
+     "active_disputes": "최근 1년 소송 공시는 목록에 없어요. 특허 분쟁 여부는 미확인",
+     "src": [
+      "s1",
+      "s37"
+     ]
+    },
+    "6_production_margin_bridge": {
+     "current_mode": "자체생산 + 일부 외주가공(코스메디텍)",
+     "plant_plan": "안성 등에서 생산. 6개 라인에 2개를 더해 2027년 가동 목표 (한 곳 보도). 보고서는 생산능력·가동률을 제시하지 않아요",
+     "margin_impact": "매출총이익률 2026년 3분기 51.4%(1년 전보다 +5.5%p). 증권사는 생산 효율 개선으로 설명하며, 환율·물량 효과와의 구분은 미확인",
+     "src": [
+      "s1",
+      "s2",
+      "s34",
+      "s36",
+      "s44"
+     ]
+    },
+    "7_deal_quality": {
+     "headline_vs_cash": "최근 3년 공급계약 공시 0건. 매출은 주문을 받아 출하하는 만큼 잡혀요",
+     "option_and_termination": "최소 주문량·독점·해지 조건 미확인",
+     "src": [
+      "s2",
+      "s36"
+     ]
+    },
+    "8_patent_cliff_and_loe": {
+     "loe_timeline": "해당 없음(특허 독점 제품이 아님)",
+     "royalty_stepdown": "해당 없음",
+     "src": []
+    },
+    "9_litigation_map": [],
+    "10_reimbursement_and_workflow": {
+     "payer_and_pricing": "미국 여드름 패치는 소비자가 직접 사는 제품이라 보험과 무관. 국내 병원용 상처 치료재의 급여 조건은 미확인",
+     "adoption_friction": "미국에서 히어로 패치는 1등급 또는 미분류 의료기기로 보통 시판 전 신고(510(k))가 면제돼요. 진입 장벽이 낮다는 뜻이기도 해요",
+     "src": [
+      "s1",
+      "s40"
+     ]
+    },
+    "11_supply_chain_redundancy": {
+     "spof": "원재료 매입처 비공개, 외주가공은 특수관계사 코스메디텍에 의존. 고객 쪽도 C사 한 곳 71.6%",
+     "backup_option": "미확인",
+     "src": [
+      "s1",
+      "s2"
+     ]
+    },
+    "12_capital_allocation_dilution": {
+     "cash_runway": "2025년 말 현금·단기금융자산 약 906억 원, 2025년 유형자산 투자 175.5억 원·연구개발비 59.9억 원이라 당장 자금 부담은 작아요. 2026년 9월 말 현금은 미확인",
+     "dilution_overhang": "CB·유상증자 공시 없음(최근 1년). 2026-08 무상증자(신주 794.2만 주)는 지분율을 희석하지 않아요. 자사주 신탁 해지분 처리 미확인",
+     "src": [
+      "s1",
+      "s2",
+      "s13",
+      "s28",
+      "s29",
+      "s31",
+      "s34"
+     ]
+    },
+    "13_implied_expectations": {
+     "market_cap_note": "약 5,022억 원(2026-12-21 종가 31,250원 × 1,607만 주로 계산)",
+     "required_assumptions": "최근 네 분기 영업이익 합은 690억 원(40+183+250+217)이라 시가총액은 그 약 7.3배예요. 이 수준이 유지되려면 C사 주문이 2025년 4분기(영업이익 40억 원)처럼 꺾이지 않고 영업이익률 30%대 이상이 이어져야 해요",
+     "src": [
+      "s2",
+      "s34"
+     ],
+     "status": "ESTIMATE",
+     "audit": [
+      "확정 출처 없는 추정치(required_assumptions)"
+     ]
+    },
+    "14_disclosure_and_alignment": {
+     "undisclosed_contract_ratio": "최대 고객 71.6%와 원재료 매입처 이름을 공개하지 않아요",
+     "restatement_and_insider": "최근 1년 기재정정 3건(반기보고서 주석 착오, 무상증자 상장일 8/25→8/28, 주주총회 소집 결의). 금감원 정정요구는 확인된 것 없음. 2025-12-31 최윤소 대표가 장남 최현준 상무에게 85만 주 증여 → 최윤소 23.7%, 최현준 11.23%",
+     "src": [
+      "s2",
+      "s3",
+      "s13",
+      "s18",
+      "s22",
+      "s37"
+     ]
+    },
+    "15_macro_sensitivity": {
+     "fx_rate_policy": "하이드로콜로이드 매출의 약 86%가 수출이라 원화 강세가 불리해요. 미국의 한국산 관세는 합계 12.5%, 최고 15% 인상안이 검토 중 (한 곳 보도)",
+     "src": [
+      "s2",
+      "s36",
+      "s47"
+     ]
+    },
+    "16_scenario_matrix": {
+     "bull": {
+      "trigger": "4분기에도 하이드로콜로이드가 1년 전보다 늘고 새 고객(3M·유럽)이 보고서로 확인",
+      "financial_effect": "추정: 키움증권 2027년 매출 2,415억·영업이익 1,022억 원 전망 경로"
+     },
+     "base": {
+      "trigger": "4분기 비수기 뒤 C사 주문이 평년 수준 유지",
+      "financial_effect": "추정: 2026년 매출 1,945억·영업이익 747억 원(시장 전망), 4분기 영업이익은 약 97억 원"
+     },
+     "bear": {
+      "trigger": "C사 재고 조정 재발 또는 공급처 분산, 관세 인상",
+      "financial_effect": "추정: 분기 영업이익이 2025년 4분기 40억 원 수준으로 후퇴"
+     },
+     "status": "ESTIMATE",
+     "src": [
+      "s2",
+      "s34",
+      "s49"
+     ]
+    },
+    "17_ai_blind_spots": [
+     {
+      "category": "단일품목 집중도",
+      "finding": "한 품목(78.51%)과 한 고객(71.6%)이 겹쳐 있고, 실적이 좋아질수록 의존도도 올라갔어요",
+      "check_next": "2026년 사업보고서 주요매출처",
+      "src": [
+       "s2"
+      ]
+     },
+     {
+      "category": "회계 처리",
+      "finding": "3분기 영업이익은 78.9% 늘었는데 순이익은 129.2억 원으로 14.0%만 늘었어요. 환율·세금 등 영업 밖 원인을 원문으로 확인하지 못했어요",
+      "check_next": "분기보고서 금융손익·법인세 주석",
+      "src": [
+       "s48",
+       "s34"
+      ]
+     },
+     {
+      "category": "특수관계 거래",
+      "finding": "특수관계사 코스메디텍과 외주가공 77.5억 원, 자산 매각 58억 원 거래가 있어요. 가격 조건과 지분 관계는 미확인이에요",
+      "check_next": "사업보고서 특수관계자 거래 주석",
+      "src": [
+       "s1"
+      ]
+     },
+     {
+      "category": "지배구조",
+      "finding": "증여세가 약 190억 원으로 추산돼요. 납부 재원(배당·담보대출·매도)은 확인되지 않았어요",
+      "check_next": "대량보유상황보고서의 담보·매도 내역, 배당 결정 공시",
+      "src": [
+       "s42",
+       "s34"
+      ]
+     },
+     {
+      "category": "데이터 부재",
+      "finding": "증설·3M·가동률 이야기는 모두 하나증권 한 곳에서 나왔어요. 기사 여러 개가 있어도 교차 확인이 아니에요 (한 곳 보도)",
+      "check_next": "신규시설투자 공시, 사업보고서 설비 항목",
+      "src": [
+       "s36",
+       "s37"
+      ]
+     },
+     {
+      "category": "연구개발",
+      "finding": "연구개발비가 2025년 59.9억 원(매출의 3.65%)에서 2026년 1~3분기 21.7억 원(1.41%)으로 줄었어요. 지금 이익률에 이 절감 효과가 섞여 있어요",
+      "check_next": "2026년 사업보고서 연구개발비",
+      "src": [
+       "s1",
+       "s2"
+      ]
+     }
+    ],
+    "18_open_questions": [
+     "C사와의 최소 주문량·독점·계약 기간",
+     "2026년 9월 말 현금·금융자산 잔액",
+     "증설 2개 라인의 투자금액과 완공일",
+     "3분기 순이익 증가율이 영업이익보다 크게 낮은 이유",
+     "신탁 해지로 돌아온 자기주식을 소각할지 여부",
+     "히어로 패치를 만드는 다른 제조사가 있는지",
+     "[자동] 고객 효용: quantified_benefit 칸에 미확인 부분이 있어요",
+     "[자동] 시장 규모·채택률: tam.kr 칸이 비었거나 미확인이에요",
+     "[자동] 수익화·단위 경제학: partners[0].expiry, partners[1].expiry 칸이 비었거나 미확인이에요",
+     "[자동] 경쟁사·개발 단계: [2].edge_vs_gap 칸에 미확인 부분이 있어요",
+     "[자동] 기술 해자·분쟁: patent_expiry 칸이 비었거나 미확인이에요",
+     "[자동] 기술 해자·분쟁: active_disputes 칸에 미확인 부분이 있어요",
+     "[자동] 자체 생산·마진 브릿지: margin_impact 칸에 미확인 부분이 있어요",
+     "[자동] 계약의 질·옵션 함정: option_and_termination 칸에 미확인 부분이 있어요",
+     "[자동] 국가별 소송 지도: 블록이 비었어요 — 공시·IR 원문으로 채우거나 '해당 없음'",
+     "[자동] 보험·도입 마찰: payer_and_pricing 칸에 미확인 부분이 있어요",
+     "[자동] 공급망 단일 장애점: backup_option 칸이 비었거나 미확인이에요",
+     "[자동] 현금 소진·희석 물량: cash_runway, dilution_overhang 칸에 미확인 부분이 있어요",
+     "[자동] 현금 부담·희석: 잔여 전환 가능 물량·신주 상장일·자금 사용처를 원문(증권신고서·주요사항보고서)으로 확인",
+     "[자동] 현금 소진: 현금성 자산과 연간 설비투자·연구개발비를 같은 기준일로 맞춰 확인",
+     "[자동] 아직 안 정한 이견: 최대 고객 C사는 누구이고 어느 나라 회사인가 — 사업보고서 '주요매출처' 표 원문의 '외' 표기와 지역별 매출 주석 대조",
+     "[자동] 아직 안 정한 이견: 3M 공급은 확정된 계약인가 — 계약 공시 또는 분기보고서 주요 고객·계약 항목에 새 고객이 나타나는지",
+     "[자동] 아직 안 정한 이견: 미국 관세를 누가 부담하나 — 회사 IR 답변 또는 보고서의 수출 조건·납품 단가 설명"
     ]
    }
   }
