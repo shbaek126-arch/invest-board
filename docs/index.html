@@ -315,7 +315,8 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .wrsnone{border:1px dashed var(--tapline);border-radius:6px;padding:12px 14px;margin:0 0 10px;background:var(--tapbg)}.wrsnh{margin:0 0 6px;font-size:15px}
 .tapnote{font-size:12px;color:var(--mute);margin:4px 0 0;line-height:1.5}
 .wrsb{display:inline-block;font-style:normal;font-size:12px;font-weight:600;border-radius:4px;padding:1px 7px;margin:4px 0 2px;border:1px solid}
-.wrsb{align-self:flex-start}td.nm .wrsb,.rvch .wrsb{margin:0 4px;font-size:12px;padding:0 6px}.wrsx{margin-top:12px;border-top:1px solid var(--rule2);padding-top:8px}.wrsx>summary b{font-size:15px}.wrsb.done{color:var(--ink);border-color:var(--rule2)}.wrsb.done::after{content:" ✓";color:var(--gold)}.wrsb.part,.wrsb.req{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 55%,transparent)}.wrsb.none{color:var(--mute);border-color:var(--rule2);border-style:dashed}.wdelq span{width:100%}.wdelq button{border:1px solid var(--rule2);background:transparent;color:var(--ink);font:inherit;font-size:12px;padding:4px 12px;border-radius:4px;cursor:pointer}.wdelq button[data-wdelok]{border-color:var(--down);color:var(--down);font-weight:700}
+.wrsb{align-self:flex-start}td.nm .wrsb,.rvch .wrsb{margin:0 4px;font-size:12px;padding:0 6px}.wrsord{margin:8px 0;padding:8px 10px;border:1px solid var(--rule2);border-radius:6px;font-size:13px;line-height:1.6}.wrsord small{color:var(--mute);margin-left:6px;font-size:12px}.wrsord ol{margin:4px 0;padding-left:4px;list-style:none}.wrsord li{margin:2px 0}.wrsord p{margin:4px 0 0;font-size:12px;opacity:.85}
+.wrsx{margin-top:12px;border-top:1px solid var(--rule2);padding-top:8px}.wrsx>summary b{font-size:15px}.wrsb.done{color:var(--ink);border-color:var(--rule2)}.wrsb.done::after{content:" ✓";color:var(--gold)}.wrsb.part,.wrsb.req{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 55%,transparent)}.wrsb.none{color:var(--mute);border-color:var(--rule2);border-style:dashed}.wdelq span{width:100%}.wdelq button{border:1px solid var(--rule2);background:transparent;color:var(--ink);font:inherit;font-size:12px;padding:4px 12px;border-radius:4px;cursor:pointer}.wdelq button[data-wdelok]{border-color:var(--down);color:var(--down);font-weight:700}
 .wcardb.pend{cursor:default;border-left-color:var(--rule2);opacity:.85}
 .wcardb .wn{padding-right:52px}.wcardb,.wcardb *{word-break:keep-all;overflow-wrap:anywhere}.wcardb .wn .mkb,.wcardb .tbadge,.wcardb .nw,.newb{white-space:nowrap}
 .wcardb .wn .newb{display:table;margin:3px 0 0}.wcardb .wn.lg{font-size:14px}
@@ -2511,7 +2512,7 @@ function wrsKey(x){const c=String(x||"").replace(/^(kr|us):/,"");if(WRS[c])retur
 function wrsRerender(){if(cat==="track")renderTrack();else if(cat==="discover")renderDiscover();else if(cat==="review")renderReview();else if(cat==="xrp"&&xrp)renderXrp()}
 /* 종목 발굴·투자검토 상세의 🔬 딥리서치 칸: 상태 + (있으면) 내용 / (없으면) 초안 요청 버튼 */
 function wrsSection(xid,name){const id=wrsKey(xid),s=wrsState(id);
-  return `<details class="wide wrsx"${s.k==="done"?"":" open"}><summary><b>🔬 딥리서치</b> ${wrsBadge(id)}</summary><p class="tapnote">감시 목록에 넣지 않아도 이 종목 딥리서치를 볼 수 있어요. 없으면 아래 버튼으로 초안을 요청해요.</p>${wtResearch({id,name})}</details>`}
+  return `<details class="wide wrsx"${s.k==="done"?"":" open"}><summary><b>🔬 딥리서치</b> ${wrsBadge(id)}</summary><p class="tapnote">감시 목록에 넣지 않아도 이 종목 딥리서치를 볼 수 있어요. 없으면 아래 버튼으로 초안을 요청해요. 안에 딥리서치를 어떤 순서로 하는지 설명도 있어요.</p>${wtResearch({id,name})}</details>`}
 /* 📝 초안 요청 (2026-12-21): 관리자가 DRAFT 종목의 딥리서치 초안을 요청 → 워커 POST /api/research-req → research_req.yml 이
    watch_research.json settings.queue 에 넣어요(1~2분). 다음 딥리서치 예약 정리(05:53)가 그 종목 초안을 만들어요. */
 const wrsReqOps=()=>{const t=Date.now();return (store.get("wrsreq",[])||[]).filter(o=>o&&t-o.ts<20*60e3)};
@@ -2529,7 +2530,12 @@ async function wrsReq(id,name){wrsMsg[id]="보내는 중…";wrsRerender();
   wrsRerender()}
 const RS_TIER={TIER_1_FILING_TRADE:"공시·통계",TIER_2_PRESS:"언론",TIER_3_TELEGRAM:"텔레그램"};
 const RS_ST={VERIFIED:["확정","v"],CORROBORATED:["교차 확인","v"],SINGLE_SOURCE:["단독 보도 · 보조 참고",""],RUMOR:["확인 안 된 단서","r"]};
-let EVV=null;const WRS_CYC="딥리서치는 하루 2종목씩, 매일 05:53(베트남 03:53)에 보이토스가 정리해요. 이미 정리한 종목을 오래된 순(7일 지났거나 새 중요 공시가 나오면 다시)으로 갱신하고, 새 종목 초안은 관리자가 종목을 지정할 때만 만들어요(＋ 종목 추가는 감시 목록에만 넣어요). 딥리서치는 종목마다 하나라서 모든 계정이 같은 내용을 봐요(계정마다 다른 건 감시 종목 목록뿐). 정리 대상은 모든 계정의 감시 종목을 합친 목록(최대 30개)이고 관리자 종목이 먼저예요. 종목을 뺐다가 다시 넣어도 정리한 내용은 그대로 남아요.";
+let EVV=null;/* 딥리서치 정리 순서 (2026-12-21 사용자 질문: 감시·발굴·투자검토 종목 순서) — watchresearch.py dump 의 need()·pri 와 같게 유지 */
+const WRS_ORD=`<div class="wrsord"><b>🗓 딥리서치는 이런 순서로 해요</b> <small>하루 2종목 · 매일 05:53(베트남 03:53) 보이토스 정리</small><ol>
+<li><b>① 📝 초안 요청한 종목</b> — 감시 목록 종목 먼저, 그다음 🔎 종목 발굴·🌱 투자검토 종목</li>
+<li><b>② 이미 딥리서치가 있는 🔭 감시 종목</b> — 갱신할 때가 된 것만(7일 지남 · 새 중요 공시 · 미확정 항목의 새 원문), 오래된 순, 관리자 종목 먼저</li>
+<li><b>③ 이미 딥리서치가 있는 🔎 종목 발굴·🌱 투자검토 종목</b> — ①·② 하고 자리가 남을 때, 같은 갱신 기준</li></ol>
+<p>요청하지 않은 새 종목은 자동으로 만들지 않아요. 갱신할 때가 된 종목이 없으면 그날은 2개보다 적게 해요. 딥리서치는 종목마다 하나라서 모든 계정이 같은 내용을 보고, 감시 목록에서 빼도 내용은 남아요.</p></div>`;
 /* 📎 근거 현황: evidence_view.json (evidence.py 가 1시간마다) — 종목·이슈별 단계 건수와 최근 원문 링크 */
 function wtEvView(it){const v=EVV&&EVV.stocks&&EVV.stocks[it.id];if(!v)return"";
   const c=v.counts||{},n=k=>(c[k]||0).toLocaleString("ko-KR");
@@ -2577,7 +2583,7 @@ function wtResearch(it){const x=WRS[it.id];const L=a=>(Array.isArray(a)?a:[]).fi
         :adm?`<button type="button" class="wrsreq" data-wrsreq="${esc(it.id)}" data-wrsnm="${esc(it.name||it.id)}">📝 이 종목 딥리서치 초안 만들어 달라고 요청하기</button>
       <p class="tapnote">누르면 요청만 저장돼요(1~2분). 다음 날 새벽 예약 정리(05:53) 때 보이토스가 핵심 경쟁력·가치사슬·18블록 초안을 만들어 이 자리에 채워요. 관리자에게만 보이는 버튼이에요.</p>`
         :`<p class="tapnote">관리자가 초안을 요청하면 다음 날 새벽 정리 때 만들어져요.</p>`}
-      ${wrsMsg[it.id]?`<p class="wmsg">${esc(wrsMsg[it.id])}</p>`:""}</div>${ev}<p class="note">정리되면 핵심 경쟁력 · 가치사슬 · 설비투자 일정 · 매출 시점 · 가설이 깨지는 신호 · 출처 · 모델 간 의견 차이와 18블록 딥다이브가 여기에 나와요.</p><p class="note">🗓 ${WRS_CYC}</p></div>`}
+      ${wrsMsg[it.id]?`<p class="wmsg">${esc(wrsMsg[it.id])}</p>`:""}${WRS_ORD}</div>${ev}<p class="note">정리되면 핵심 경쟁력 · 가치사슬 · 설비투자 일정 · 매출 시점 · 가설이 깨지는 신호 · 출처 · 모델 간 의견 차이와 18블록 딥다이브가 여기에 나와요.</p></div>`}
   const S=new Map(L(x.sources).map(r=>[r.id,r]));
   const isSup=r=>r&&(r.status==="SINGLE_SOURCE"||/교차검증에서 온 출처|아직 확인 전/.test(r.note||""));
   const tag=r=>{const st=RS_ST[r.status]||["",""];return `${RS_TIER[r.tier]?`<span class="rtag">${RS_TIER[r.tier]}</span>`:""}${st[0]?`<span class="rtag ${st[1]}">${st[0]}</span>`:""}${r.status!=="SINGLE_SOURCE"&&isSup(r)?`<span class="rtag">보조 참고</span>`:""}`};
@@ -2603,7 +2609,7 @@ function wtResearch(it){const x=WRS[it.id];const L=a=>(Array.isArray(a)?a:[]).fi
   return `<div class="wrs">${ev}
     <h3 class="wrsh">🔬 딥 리서치 <small>${esc(it.name||it.id)}</small></h3>
     ${x.t?`<p class="note">${wday(String(x.t).slice(0,10))} ${String(x.t).slice(11,16)} 정리 (${waiAgo(x.t)})${x.by?` · ${esc(x.by)}`:""}. 메인 판단에는 확정·교차 확인 출처만 쓰고, 단독 보도·단서는 따로 표시했어요.</p>`:""}
-    <p class="note">🗓 ${WRS_CYC}</p>
+    ${WRS_ORD}
     ${body}${cut?`<p class="note">확인 안 된 단서(텔레그램 단독)만 근거인 줄 ${cut}개는 메인 칸에서 뺐어요.</p>`:""}
     ${sec("모델 간 의견 차이 (model disagreements)",md.length?(()=>{const oth=md.some(r=>r.other);const w=oth?[13,21,26,15,25]:[15,24,31,0,30];return `<div class="tblw"><table class="dt wrsmd"><colgroup>${w.filter(x=>x).map(x=>`<col style="width:${x}%">`).join("")}</colgroup><thead><tr><th>주제</th><th>Claude</th><th>Gemini</th>${oth?"<th>다른 의견</th>":""}<th>정리</th></tr></thead><tbody>${md.map(r=>`<tr><td class="tp">${esc(r.topic||"")}</td><td>${esc(r.claude||"")}</td><td>${r.gemini?esc(r.gemini):'<span class="wrsemp">의견 없음</span>'}</td>${oth?`<td>${r.other?esc(r.other):'<span class="wrsemp">—</span>'}</td>`:""}<td>${res(r)}<span class="rrefs">${refs(r.src)}</span></td></tr>`).join("")}</tbody></table></div>`})():"")}
     ${wtDeepDive(x,refs)}
