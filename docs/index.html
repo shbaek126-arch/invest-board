@@ -305,6 +305,13 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 #wtres,#rvres{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.wpick{display:flex;flex-direction:column;align-items:flex-start;border:1px solid var(--rule2);border-radius:5px;background:transparent;color:var(--ink);font:inherit;padding:6px 10px;cursor:pointer;min-width:150px;text-align:left}
 .wpick small{font-size:12px;color:var(--mute)}.wpick i{font-style:normal;font-size:12px;font-weight:700;color:var(--teal);margin-top:2px}.wpick:hover:not(:disabled){border-color:var(--teal);background:color-mix(in srgb,var(--teal) 12%,transparent)}.wpick:disabled{opacity:.5;cursor:default}
 .sbr{border:0;background:transparent;color:var(--mute);cursor:pointer;font-size:13px;line-height:1;padding:2px 4px;margin-left:4px;border-radius:3px;vertical-align:1px}.sbr:hover{color:var(--gold)}.sbr.on{color:var(--gold)}.tops li .sbr{margin:0 2px}.nm>a:has(+.sbr),.nm>a:has(+.sbr) b,.nm>b:has(+.sbr){display:inline}.nm .sbr+small{display:block}h3 .sbr{font-size:15px}
+/* 공시 다중 정정 경고 (2026-12-21): 보드의 빨강=좋음·파랑=주의와 헷갈리지 않게 주황 테두리 + ⚠ */
+.amdb{display:inline-block;font-style:normal;font-size:11.5px;font-weight:700;color:var(--ma120);border:1px solid var(--ma120);border-radius:3px;padding:0 5px;margin:0 0 3px;white-space:nowrap}
+.wcardb .amdb{align-self:flex-start;margin-right:62px;white-space:normal}
+.amwarn{border:1px solid var(--ma120);border-left-width:3px;padding:6px 10px;margin:6px 0;font-size:13px;line-height:1.6}.amwarn b.h{color:var(--ma120)}.amwarn ul{margin:2px 0 0;padding-left:18px}
+.amd{margin:4px 0 2px;font-size:12.5px}.amd summary{cursor:pointer;color:var(--mute)}.amd dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:4px 0}.amd dt{color:var(--mute);white-space:nowrap}.amd dd{margin:0}
+.amd .need{color:var(--ma120);font-weight:700}.amd .red{font-weight:700}.amch{margin:0;padding-left:16px}.amd .amch li{display:block;border:0;padding:0;margin-bottom:6px;line-height:1.55}
+@media (max-width:700px){.amd dl{grid-template-columns:1fr}.amd dt{margin-top:4px}}
 .wcw{position:relative;display:flex;flex-direction:column}.wcw>.wcardb{flex:1}
 .wdel{position:absolute;top:6px;right:6px;border:1px solid var(--rule2);background:var(--sheet);color:var(--mute);font:inherit;font-size:12px;padding:2px 7px;border-radius:4px;cursor:pointer}.wdel:hover{color:var(--down);border-color:var(--down)}
 .wmvb{display:flex;gap:4px;margin-top:4px}.wmvb button{flex:1;border:1px solid var(--rule2);background:transparent;color:var(--mute);font:inherit;font-size:12px;padding:3px 0;border-radius:4px;cursor:pointer}.wmvb button:not(:disabled):hover{color:var(--teal);border-color:var(--teal)}.wmvb button:disabled{opacity:.35;cursor:default}
@@ -2469,8 +2476,28 @@ function wtNewsList(it,n){const N=(it.news||[]).filter(x=>wtNews==="all"||(wtNew
   return `<div class="two"><div><small class="sm">최근 7일 · 기사 ${b7[2]}건 · <span class="up">호재 ${b7[0]}</span> · <span class="down">악재 ${b7[1]}</span></small>${bar(b7)}</div><div><small class="sm">최근 30일 · 기사 ${b30[2]}건 · <span class="up">호재 ${b30[0]}</span> · <span class="down">악재 ${b30[1]}</span></small>${bar(b30)}</div></div>
     <div class="wctl" style="margin-top:6px"><span class="seg2">${[["all","전체"],["g","호재만"],["b","악재만"]].map(([k,l])=>`<button data-wtn="${k}" aria-pressed="${wtNews===k}">${l}</button>`).join("")}</span><small class="sm" style="margin-left:8px">같은 소식은 한 건으로 묶고, 종목 이름이 제목에 없는 '간접' 기사는 호재·악재 개수에서 빼요. 금색 '보이토스' 설명은 매일 저녁 보이토스가 주요 기사를 읽고 쓴 거예요. 나머지는 제목 낱말로 나눈 거라 틀릴 수 있어요.</small></div>
     <ul class="wnews">${N.map(x=>`<li${x.subj===0?' class="ind"':""}><i class="${wSent(x)>0?"up":wSent(x)<0?"down":""}" ${x.subj===0?'title="제목에 이 종목 이름이 없는 간접 기사예요. 호재·악재 개수에는 넣지 않아요."':""}>${x.subj===0&&!NWT.get(x.t)?"간접":wSent(x)>0?"호재":wSent(x)<0?"악재":"중립"}</i><div><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a><small title="${tAgo(x.time)}">${esc(x.s)} · ${ymdhm(x.time)}</small>${wtWhy(x)}${x.reln?`<details class="wrel"><summary>같은 소식 다른 기사 ${x.reln}건</summary><ul>${(x.rel||[]).map(r=>`<li><a href="${esc(r.u)}" target="_blank" rel="noopener">${esc(r.t)}</a> <small>${esc(r.s)}</small></li>`).join("")}${x.reln>(x.rel||[]).length?`<li><small>외 ${x.reln-(x.rel||[]).length}건</small></li>`:""}</ul></details>`:""}</div></li>`).join("")||'<li class="note">해당하는 기사가 없어요.</li>'}</ul>`}
+/* 공시 다중 정정 경고 (2026-12-21 사용자 요청): collector/amend.py 가 붙인 x.am(정정 차수·정정요구·정정사항·굵은 빨간색)과 it.amend_alert.
+   본문을 못 읽은 칸은 추정하지 않고 '원문 확인 필요'로 보여요. */
+const AM_NEED='<span class="need">원문 확인 필요</span>';
+function amB(it){const A=(it.amend_alert||[]).filter(a=>a.high||a.demand);if(!A.length)return"";const a=A[0];
+  return `<em class="amdb" title="${esc(a.d+" "+a.t)}${a.demand?" · 금감원 정정요구·명령 이력 있음":""}">⚠ 고위험 정정${a.round?" "+a.round+"차":""}</em>`}
+function amFacts(x){const a=x.am;if(!a)return"";const yn=v=>v===true?"예":v===false?"아니오":AM_NEED;
+  const hist=(a.history||[]).filter(h=>/정정/.test(h.doc||""));const last=hist[hist.length-1];
+  const dem=(a.demands||[]).map(d=>`<a href="${esc(d.u)}" target="_blank" rel="noopener">${esc(d.d)} ${d.self?"공시 제목에 [정정제출요구] 표시":esc(d.by||"금융감독원")+" 정정신고서 제출요구"}</a>`).join(" · ");
+  const red=a.red_bold===true?`<b>예</b>${a.round_color?` (이번 차수 표시: ${esc(a.round_color)})`:""}`:a.red_bold===false?`아니오${a.round_color?` (이번 차수 표시: ${esc(a.round_color)})`:""}`:AM_NEED;
+  const ch=(a.changes||[]);
+  const tbl=ch.length?`<ul class="amch">${ch.map(c=>`<li>${c.section?`<small class="sm">${esc(c.section)}</small><br>`:""}<b>${esc(c.item||"")}</b><br><span class="sm">정정요구ㆍ명령 관련 ${esc(c.demand||"-")} · 사유 ${esc(c.why||"-")}</span><br>${esc(c.before||"-")} → <span class="${c.after_red?"red":""}">${esc(c.after||"-")}</span>${/^\(주\d+\)/.test(c.after||"")?' <small class="sm">(본문 각주에 내용)</small>':""}</li>`).join("")}</ul>${a.changes_total>ch.length?`<small class="sm">외 ${a.changes_total-ch.length}개 항목은 원문에서 보세요.</small>`:""}`:AM_NEED;
+  return `<details class="amd"><summary>정정 근거 보기 · ${a.kind}${a.amendment_round?" "+a.amendment_round+"차":a.attach_round?" (첨부 "+a.attach_round+"번째)":""}</summary><dl>
+    <dt>(a) 정정 차수</dt><dd>${a.amendment_round?`기재정정 ${a.amendment_round}차`:a.kind}${a.chain_rounds&&a.chain_rounds!==a.amendment_round?` · 이 서류는 지금까지 ${a.chain_rounds}차`:""}${a.original_date?` · 최초 제출 ${esc(a.original_date)}`:""}${a.multi_amend_warning?' · <b class="need">2회 이상 정정</b>':""}</dd>
+    <dt>(b) 정정요구·명령</dt><dd>${a.correction_demand?`<b>이 서류에 정정요구·명령 이력 있음</b> — ${dem}`:a.parsed?"없음(이 목록 기간 안)":"목록에는 없음 · 원문 연혁 "+AM_NEED}${a.demand_items!=null?` · 이번 정정에서 정정요구 관련 항목 ${a.demand_items}개`:""}${last&&last.note?` · 이번 정정(연혁 비고): ${esc(last.note)}`:""}</dd>
+    <dt>(c) 정정 전→후</dt><dd>${tbl}</dd>
+    <dt>(d) 굵은 빨간색 추가 기재</dt><dd>${red}</dd>
+    ${a.core_risk_note?`<dt>핵심투자위험</dt><dd>${esc(a.core_risk_note)}</dd>`:""}
+    <dt>출처</dt><dd><a href="${esc(a.source_url)}" target="_blank" rel="noopener">DART 원문 ↗</a> · 공시 원문(1차 자료) · ${esc((a.as_of_timestamp||"").slice(0,10))} 접수${a.parsed?"":" · 정정사항 본문은 아직 못 읽음(resolved: false)"}</dd></dl></details>`}
+function wtAmendBox(it){const A=(it.amend_alert||[]).filter(a=>a.high||a.demand);if(!A.length)return"";
+  return `<div class="wide amwarn"><b class="h">⚠ 고위험 정정 공시</b> <small class="sm">최근 90일 · 같은 서류의 기재정정 2회 이상 또는 금감원 정정요구·명령 이력</small><ul>${A.map(a=>`<li><a href="${esc(a.u)}" target="_blank" rel="noopener">${esc(a.d)} ${esc(a.base)}</a> — ${a.round?`기재정정 ${a.round}차`:"정정"}${a.demand?" · 정정요구·명령 이력 있음":""}${a.red_bold===true?" · 굵은 빨간색 추가 기재 있음":a.red_bold==null?" · 굵은 빨간색 여부 원문 확인 필요":""}</li>`).join("")}</ul><small class="sm">정정 전→후 항목은 '공시' 탭의 '정정 근거 보기'에 있어요. 정정이 거듭되면 거래 조건·일정이 바뀔 수 있으니 원문을 먼저 확인하세요.</small></div>`}
 function wtDisc(it){const X=(it.disc||[]).slice(0,15);if(!X.length)return"";
-  return `<div class="wide"><h3>${it.type==="us"?"SEC 공시":"공시 (DART)"} <small class="sm">빨강 = 좋은 쪽 · 파랑 = 주의 · 회색 = 참고</small></h3><ul class="wnews">${X.map(x=>`<li><i class="${x.lv>0?"up":x.lv<0?"down":""}">${x.lv>0?"좋음":x.lv<0?"주의":x.key?"중요":"참고"}</i><div><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a><small>${esc(x.d)}${x.who&&x.who!==it.name&&x.who!=="SEC"?" · "+esc(x.who):""}</small></div></li>`).join("")}</ul></div>`}
+  return `<div class="wide"><h3>${it.type==="us"?"SEC 공시":"공시 (DART)"} <small class="sm">빨강 = 좋은 쪽 · 파랑 = 주의 · 회색 = 참고</small></h3><ul class="wnews">${X.map(x=>`<li><i class="${x.lv>0?"up":x.lv<0?"down":""}">${x.lv>0?"좋음":x.lv<0?"주의":x.key?"중요":"참고"}</i><div>${x.am&&(x.am.chain_rounds>=2||x.am.chain_demand)?`<em class="amdb">⚠ ${x.am.amendment_round?x.am.amendment_round+"차 정정":"정정"}${x.am.correction_demand?" · 정정요구 이력":""}</em> `:""}<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a><small>${esc(x.d)}${x.who&&x.who!==it.name&&x.who!=="SEC"?" · "+esc(x.who):""}</small>${amFacts(x)}</div></li>`).join("")}</ul></div>`}
 /* 주가 흐름과 수급을 함께 읽기 (2026-12-15 사용자 요청): 기간을 셋으로 나눠 투자자별 매매 + 그 기간 주가 등락,
    그리고 지금 가격 자리(1년 중 위치·앞선 하락/상승)에서 외국인·기관이 사는지 파는지로 '저점 매수 유입'·'고점 물량 넘기기'를 가린다. 규칙 기반 */
 function wtFlowStory(it,F,est){const N=F.length;if(N<25)return {verdict:"",table:""};
@@ -2553,7 +2580,7 @@ function wtLinks(it){return `<div class="wlinks">${(it.links||[]).map(([l,u])=>`
 function wtCard(it,c){const t=it.trend||{};const b=it.bal&&it.bal.d7||[0,0,0];const ns=(it.signals||[]).filter(x=>x[0]).length;
   const since=c&&c.since||(it.hold&&it.hold.since),memo=c?c.memo:it.memo;
   const isNew=!(c&&c.until)&&since&&since>((TRK&&TRK.start)||WT.start||"")&&(Date.now()-new Date(since))<30*864e5;
-  return `<button class="wcardb${wtSel===it.id?" on":""}" data-wt="${esc(it.id)}" style="--tc:${TCOL[t.label]||"var(--rule2)"}"><span class="wn${it.name.length>=8?" lg":""}">${esc(it.name)}${it.type!=="coin"?mkb(it.id,it.name,null,true):""}${memo?`<small>${esc(memo)}</small>`:""}${isNew?'<em class="newb">새 종목</em>':""}</span>
+  return `<button class="wcardb${wtSel===it.id?" on":""}" data-wt="${esc(it.id)}" style="--tc:${TCOL[t.label]||"var(--rule2)"}">${amB(it)}<span class="wn${it.name.length>=8?" lg":""}">${esc(it.name)}${it.type!=="coin"?mkb(it.id,it.name,null,true):""}${memo?`<small>${esc(memo)}</small>`:""}${isNew?'<em class="newb">새 종목</em>':""}</span>
     <b class="mono">${wpx(it,it.last)}</b><span class="mono wchg" title="${it.date?wday(it.date)+" 기준 · ":""}당일 = 바로 전 거래일 종가 대비, 1개월 = 약 20거래일 전 대비"><small>당일</small> <span class="${sgn(it.chg&&it.chg["1d"])}">${wpc(it.chg&&it.chg["1d"])}</span> <small>· 1개월</small> <span class="${sgn(it.chg&&it.chg["20d"])}">${wpc(it.chg&&it.chg["20d"])}</span></span><span class="spk wspk" title="최근 한 달 주가 흐름">${spkSvg((it.chart||[]).slice(-22).map(x=>x[1]))}</span>
     ${wtBadge(t)}${wrsBadge(it.id)}<small class="wsm"><span class="nw">신호 ${ns}개</span> · <span class="nw">7일 기사 <span class="up">호재 ${b[0]}</span> / <span class="down">악재 ${b[1]}</span></span></small></button>`}
 let wtTab=store.get("wttab","sig");
@@ -2709,7 +2736,7 @@ function wtDetail(it,compact){
   const cur=T.find(t=>t[0]===wtTab)||T[0];
   return `<div class="wide wdet"><div class="wdh"><h3>${esc(it.name)}${it.type!=="coin"?mkb(it.id,it.name):""} ${sbBtn(it.type+":"+it.id,it.name.replace(/\s*\(.*\)/,""))} ${wtBadge(it.trend)}${it.type!=="coin"?` <button class="lnk" data-ogo="${esc(it.type+":"+String(it.id).replace(/\.[A-Z]$/,""))}" title="이 종목의 대주주·5% 주주·임원 매매 보기">👥 지분 구조</button> <button class="lnk" data-pgo="${esc(it.type+":"+String(it.id).replace(/\.[A-Z]$/,""))}" title="이 회사가 무엇을 팔고, 잘 팔리는지, 직원·연구개발·공장 흐름 보기">🏢 회사 프로필</button>`:""}</h3><span class="mono">${wpx(it,it.last)} <span class="${sgn(it.chg["1d"])}">${wpc(it.chg["1d"])}</span></span><small class="sm">${it.date?wday(it.date)+" 기준":""} · 1주 ${wpc(it.chg["5d"])} · 1개월 ${wpc(it.chg["20d"])} · 3개월 ${wpc(it.chg["60d"])} · 1년 ${wpc(it.chg["250d"])}${wCur(it)}</small></div>
     ${wtState(it)}${wtChart(it)}${wtExtra(it)}</div>
-    ${wtAI(it)}
+    ${wtAmendBox(it)}${wtAI(it)}
     <p class="wide tapnote">아래 탭을 누르면 그 내용으로 바뀌어요.</p>
     <div class="wide wtabs" role="tablist">${T.map(([k,l])=>`<button role="tab" data-wttab="${k}" aria-selected="${k===cur[0]}">${l}</button>`).join("")}</div>
     <div class="wide wtpane">${cur[2]()}</div>`}
