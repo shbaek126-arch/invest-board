@@ -16,6 +16,7 @@ docs/watch_research.json(main 전용) 의 items[종목 id] 에
      덤프의 system·schema·pass1(이미 적재한 TIER_1 사실) 대로 종목마다 JSON 을 써서 items[id] 에 넣고
        python collector/watchresearch.py --passes 196170 --write   (Pass 2·3 자동 적용)
   2) 점검: python collector/watchresearch.py --check
+     미확정 대기열: python collector/watchresearch.py --open  (resolved:false 줄의 watch_for 공시가 새로 나왔는지. 나오면 --dump 가 그 종목을 다시 골라요)
      (칸·출처 연결·RUMOR 단독·src 누락·공시일 역전·금액/규모 공백인데 단정·투자 권유 문구·resolved:false 보호)
   3) 드라이런: python collector/watchresearch.py --dryrun 196170 [--out /tmp/dry.json]
      Pass 1 로 사실을 모으고(지난 정리가 있으면 그 위에) Pass 2·3 을 돌려 요약 리포트만 보여 줘요. docs 는 안 바꿔요.
@@ -257,6 +258,21 @@ def key_disc_since(it, t):
     """정리 뒤 새로 나온 중요 공시가 있나"""
     day = (t or "")[:10]
     return any((d.get("key") or abs(d.get("lv") or 0) > 0) and (d.get("d") or "") > day for d in it.get("disc") or [])
+
+
+def open_queue(it, x):
+    """미확정 이견 대기열: resolved:false 줄 중 watch_for(공시 제목 낱말)에 맞는 새 원문이 watch_since 뒤에 나왔나.
+    새 원문이 있을 때만 그 종목을 다시 정리해요(없으면 그대로 보류)."""
+    out = []
+    for r in (x or {}).get("model_disagreements") or []:
+        if r.get("resolved") is not False:
+            continue
+        kw = [k for k in r.get("watch_for") or [] if k]
+        since = str(r.get("watch_since") or (x.get("t") or ""))[:10]
+        hits = [{"d": d.get("d"), "t": d.get("t"), "u": d.get("u")} for d in (it or {}).get("disc") or []
+                if kw and (d.get("d") or "") > since and any(k in (d.get("t") or "") for k in kw)]
+        out.append({"topic": r.get("topic"), "pending": r.get("pending"), "watch_for": kw, "since": since, "new_filings": hits})
+    return out
 
 
 # ---------------------------------------------------------------- Pass 1: 사실 적재 (TIER_1 만)
@@ -546,7 +562,8 @@ def dump(path, n=2, only=None):
 
     def need(it):
         x = have.get(it["id"])
-        return only is not None or not x or (x.get("t") or "") < old or key_disc_since(it, x.get("t"))
+        return (only is not None or not x or (x.get("t") or "") < old or key_disc_since(it, x.get("t"))
+                or any(q["new_filings"] for q in open_queue(it, x)))
     # 아직 없는 종목 → 관리자 종목 → 오래된 순
     pri = lambda it: (1 if have.get(it["id"]) else 0, 0 if (it.get("cfg") or {}).get("adm") else 1, (have.get(it["id"]) or {}).get("t") or "")  # noqa: E731
     todo = []
@@ -571,6 +588,7 @@ def dump(path, n=2, only=None):
                 "boitos_daily_check": {k: a.get(k) for k in ("t", "headline", "good", "bad", "watch", "risk")} if a else None,
             },
             "prev": have.get(it["id"]),
+            "open_queue": open_queue(it, have.get(it["id"])),
         })
         todo[-1]["pass1"] = pass1(it, todo[-1]["data"] | {"_sector": sector}, trade)
     out = {"how": "todo 의 종목마다 Pass 1(pass1 의 TIER_1 사실·출처를 먼저) → data 를 system 대로 읽고(모자라면 웹으로 DART·SEC·회사 IR·언론 확인) "
@@ -889,6 +907,17 @@ def main():
             for sid, x in (doc.get("items") or {}).items():
                 print(report(sid, x))
         sys.exit(1 if probs else 0)
+    elif "--open" in a:
+        doc = load(OUT, {}) or {}
+        W = {it["id"]: it for it in (load(D / "watch.json", {}) or {}).get("items", [])}
+        for sid, x in (doc.get("items") or {}).items():
+            for q in open_queue(W.get(sid), x):
+                if not q["watch_for"]:
+                    continue
+                st = f"새 원문 {len(q['new_filings'])}건 → 다시 정리" if q["new_filings"] else "새 원문 없음 → 보류 유지"
+                print(f"{sid} · {q['topic']} · {q['since']} 이후 [{', '.join(q['watch_for'])}] · {st}")
+                for f in q["new_filings"]:
+                    print(f"    {f['d']} {f['t']} {f['u'] or ''}")
     elif "--gemini" in a:
         print(gemini_prompt(a[a.index("--gemini") + 1]))
     elif "--merge-gemini" in a:
