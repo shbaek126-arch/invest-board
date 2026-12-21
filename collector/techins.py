@@ -168,6 +168,7 @@ def obv_block(rows, n=20):
         s_v = sum(c[1] for c in rest)
         ex.append(_r1(sum(c[0] for c in rest) / s_v * 100) if s_v else None)
     top_share = _r1(sum(c[1] for c in top[:2]) / vs * 100) if vs else None
+    top_days = [rows[c[2]][0] for c in top[:2]]
     spike = None
     if flow is not None and None not in ex:
         if abs(flow) < 5 and all(abs(x) < 5 for x in ex):
@@ -195,7 +196,7 @@ def obv_block(rows, n=20):
     pctile = round(sum(1 for x in past if x < now_run) / len(past) * 100) if past else None
     return {"above": now_side, "run": now_run, "run_avg": avg_run, "run_pctile": pctile, "run_n": len(past),
             "flow": _r1(flow), "px": _r1(px), "slope": _r1(slope), "gap": gap,
-            "flow_ex1": ex[0], "flow_ex2": ex[1], "top2_share": top_share, "spike": spike, "n": n}
+            "flow_ex1": ex[0], "flow_ex2": ex[1], "top2_share": top_share, "top_days": top_days, "spike": spike, "n": n}
 
 
 def _vol_regime(rows):
@@ -213,7 +214,73 @@ def _vol_regime(rows):
     return {"vol20": _r1(now), "vol_med": _r1(med), "range20": _r1(rng)}
 
 
-def analyze(rows, typ="kr", pos52=None, as_of_url=None):
+READS = {  # 한 줄 판독 네 가지 (우선순위: 거래 공백 > 스파이크 주의 > 괴리 경계 > 수급 동행)
+    "thin": "거래 공백", "spike": "스파이크 주의", "gap": "괴리 경계", "sync": "수급 동행"}
+THIN_TV = 0.5   # 거래대금이 20일 평균의 이 배수 미만이면 '거래 공백'
+
+
+def _md(d):
+    return d[5:].replace("-", "/")
+
+
+def _md_say(d):
+    return f"{int(d[5:7])}월 {int(d[8:10])}일"
+
+
+def read_state(ob, div, tv_ratio, ret20):
+    px, fl = ob.get("px") or 0, ob.get("flow") or 0
+    exs = [(k, x) for k, x in ((1, ob.get("flow_ex1")), (2, ob.get("flow_ex2"))) if x is not None]
+    if tv_ratio is not None and tv_ratio < THIN_TV:
+        return {"k": "thin", "label": READS["thin"], "line": f"거래대금이 20일 평균의 {tv_ratio}배로 낮아 지표 신호를 믿기 어려워요.",
+                "say": f"한 줄 판독은 거래 공백이에요. 거래대금이 20일 평균의 {tv_ratio}배로 낮아 신호를 믿기 어려워요."}
+    flip = [(k, x) for k, x in exs if (x > 0) != (fl > 0) and abs(x) >= 3 and abs(fl) >= 3]
+    drop = [(k, x) for k, x in exs if abs(fl) >= 5 and abs(x) < abs(fl) * 0.5]
+    if flip or drop:
+        k, x = (flip or sorted(drop, key=lambda t: abs(t[1])))[0]
+        days = (ob.get("top_days") or [])[:k]
+        how = "부호가 바뀌어요" if flip else "거의 0으로 줄어요" if abs(x) < 3 else "크게 줄어요"
+        line = f"거래량 상위 {k}일({', '.join(_md(d) for d in days)})을 빼면 20일 순유입 {fl:+.1f}%가 {x:+.1f}%로 {how}."
+        say = f"{'과 '.join(_md_say(d) for d in days)} 거래를 빼면 20일 순유입 {fl:+.1f}%가 {x:+.1f}%로 {how}."
+        return {"k": "spike", "label": READS["spike"], "line": line, "say": "한 줄 판독은 스파이크 주의예요.", "why": say, "days": days}
+    hot_run = (ob.get("run_pctile") or 0) >= 90 and ob.get("run_n", 0) >= 5
+    if (px > 3 and (not ob.get("above") or fl < 0)) or ob.get("gap") or (div and div.get("kind") == "bear") or (hot_run and ob.get("above") and px > 0):
+        if px > 3 and not ob.get("above"):
+            w = f"가격은 20일 {px:+.1f}%인데 OBV는 20일 평균선 아래예요."
+        elif ob.get("gap") or (px > 3 and fl < 0):
+            w = f"가격은 20일 {px:+.1f}%인데 OBV 순유입은 {fl:+.1f}%예요."
+        elif hot_run:
+            w = f"OBV가 평균선 위 {ob['run']}일째로 과거의 {ob['run_pctile']}% 자리까지 길어졌어요(지속일 과열)."
+        else:
+            w = "가격은 새 고점인데 RSI 고점은 낮아졌어요(약세 다이버전스)."
+        return {"k": "gap", "label": READS["gap"], "line": w, "say": "한 줄 판독은 괴리 경계예요.", "why": w}
+    w = f"가격 20일 {px:+.1f}%와 OBV 순유입 {fl:+.1f}%가 같은 방향이고, 거래량 큰 날을 빼도 유지돼요."
+    return {"k": "sync", "label": READS["sync"], "line": w, "say": "한 줄 판독은 수급 동행이에요. " + w}
+
+
+def trigger(read, ob, tv_ratio, typ):
+    """다음 확인 항목 한 줄 (매매가 아니라 확인). line = 화면, say = 음성."""
+    k = read["k"]
+    low = tv_ratio is not None and tv_ratio < 1
+    tv = (f"거래대금 1.0배 회복 여부(지금 {tv_ratio}배)" if low else f"거래대금 1.0배 이상 유지 여부(지금 {tv_ratio}배)")
+    tv_s = (f"거래대금이 20일 평균만큼 회복되는지" if low else f"거래대금이 20일 평균 이상 유지되는지")
+    up = ob.get("above")
+    ob_t, ob_s = f"OBV 20일선 {'유지' if up else '회복'} 여부", f"OBV가 20일선 {'위를 지키는지' if up else '위로 올라서는지'}"
+    co = "공시·외국인·기관 수급" if typ == "kr" else "공시·기관 보유 변화" if typ == "us" else "ETF·거래소 입출금"
+    co_t, co_s = f"{co} 동반 여부", f"{co}이 함께 움직이는지"
+    if k == "thin":
+        P = [(tv, tv_s), (ob_t, ob_s), (co_t, co_s)]
+    elif k == "spike":
+        d = read.get("days") or []
+        P = [(f"{', '.join(_md(x) for x in d)} 거래 이유({co}) 확인", f"{'과 '.join(_md_say(x) for x in d)} 거래 이유가 {co}에서 확인되는지"),
+             (ob_t, ob_s), (tv, tv_s)]
+    elif k == "gap":
+        P = [(ob_t, ob_s), (tv, tv_s), (co_t, co_s)]
+    else:
+        P = [(ob_t + f"(지금 {ob.get('run')}일째)", ob_s), (tv, tv_s), (co_t, co_s)]
+    return {"line": " · ".join(a for a, _ in P), "say": ", ".join(b for _, b in P)}
+
+
+def analyze(rows, typ="kr", pos52=None, as_of_url=None, partial=False):
     rows = [r for r in rows if r and r[1] is not None and len(r) > 2 and r[2] is not None]
     if len(rows) < 60:
         return None
@@ -228,7 +295,7 @@ def analyze(rows, typ="kr", pos52=None, as_of_url=None):
     ob = obv_block(rows)
     vr = _vol_regime(rows)
     ret20 = _pct(v[-1], v[-21])
-    tvr = rows[:-1] if typ == "coin" else rows      # 코인 마지막 날은 아직 진행 중
+    tvr = rows[:-1] if (typ == "coin" or partial) else rows      # 장중(코인은 늘) 마지막 날은 아직 진행 중
     tv = [r_[1] * r_[2] for r_ in tvr[-21:]]
     tv_ratio = _r1(tv[-1] / (sum(tv[:-1]) / 20)) if sum(tv[:-1]) else None
     zone = "과열" if r >= RSI_HI else "과매도" if r <= RSI_LO else "보통"
@@ -298,21 +365,29 @@ def analyze(rows, typ="kr", pos52=None, as_of_url=None):
 
     badges = {"rsi": f"RSI {r:.0f} {zone}", "obv": f"OBV 평균선 {side} {ob['run']}일째",
               "sample": {"n": focus["n"], "of": "70 위 진입" if focus_k == "hi" else "30 아래 진입", "ok": not focus["low_sample"]}}
-    # 음성 문장: 내부 토큰 없이, 소표본 경고·참고용 한계 반드시 포함
-    tts = []
-    if flags:
-        tts.append("기술 지표 경고는 " + ", ".join(FLAG_WORDS[f] for f in flags) + "이에요.")
-    tts.append(f"RSI는 {r:.0f}로 {zone} 쪽이고, OBV는 20일 평균선 {side}에 {ob['run']}일째 있어요.")
-    if div:
-        tts.append(f"가격과 RSI 사이에 {'약세' if div['kind'] == 'bear' else '강세'} 다이버전스가 보여요.")
+    read = read_state(ob, div, tv_ratio, ret20)
+    trig = trigger(read, ob, tv_ratio, typ)
+    panels = {
+        "momentum": {"rsi": _r1(r), "zone": zone, "ret20": _r1(ret20), "pos52": pos52, "tv_ratio": tv_ratio},
+        "flow": {"above": ob["above"], "run": ob["run"], "run_avg": ob["run_avg"], "run_pctile": ob["run_pctile"],
+                 "flow": ob["flow"], "flow_ex1": ob["flow_ex1"], "flow_ex2": ob["flow_ex2"], "spike": ob["spike"], "top_days": ob["top_days"]},
+    }
+    # 음성 문장: [한 줄 판독] → [핵심 괴리·스파이크] → [확인 트리거] → 소표본·참고용 한계. 내부 토큰 없음
+    tts = [read["say"]]
+    if read.get("why"):
+        tts.append(read["why"])
+    if "HIGH_VOL_EXTREME" in flags:
+        tts.append(f"20일 동안 {ret20:+.1f}% 움직였고 하루 흔들림이 평균 {vr['vol20']:.1f}%라, 변동성 극단 경고도 함께 있어요.")
+    if div and read["k"] != "gap":
+        tts.append(f"가격과 RSI 사이에 {'약세' if div['kind'] == 'bear' else '강세'} 다이버전스도 보여요.")
+    tts.append("다음으로 확인할 것은 " + trig["say"] + "예요.")
     if focus["n"] == 0:
-        tts.append(f"지난 기간 RSI가 {'70을 넘은' if focus_k == 'hi' else '30 아래로 내려간'} 사례는 0건이라 통계로 볼 수 없어요.")
+        tts.append(f"과거에 RSI가 {'70을 넘은' if focus_k == 'hi' else '30 아래로 내려간'} 사례는 0건이라 통계는 참고용이에요.")
     elif focus["low_sample"]:
-        tts.append(f"과거 사례가 {focus['n']}건뿐이라 통계로 믿기 어려워요.")
-    if ob["spike"] == "flip":
-        tts.append("거래량이 큰 하루이틀을 빼면 OBV 방향이 바뀌어, 단발 거래에 흔들린 모습이에요.")
+        tts.append(f"과거 사례가 {focus['n']}건뿐이라 통계는 참고용이에요.")
     tts.append("기술 지표는 참고용이고, 매매 판단은 공시와 수급을 함께 봐 주세요.")
-    return {"flags": flags, "flag_why": why, "badges": badges, "items": items, "tts": tts,
+    return {"read": read, "trigger": trig, "panels": panels,
+            "flags": flags, "flag_why": why, "badges": badges, "items": items, "tts": tts,
             "rsi": _r1(r), "zone": zone, "div": div, "zone_runs": zr, "events": {"hi": ev_hi, "lo": ev_lo},
             "obv": ob, "vol": vr, "ret20": _r1(ret20), "tv_ratio": tv_ratio, "min_n": MIN_N,
             "as_of_timestamp": dates[-1], "max_age_hours": 24 if typ == "coin" else 72, "source_tier": "aggregator_api",
