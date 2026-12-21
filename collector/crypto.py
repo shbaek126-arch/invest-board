@@ -404,7 +404,7 @@ def upbit(old_kr):
     px = {t["market"][4:]: [t["trade_price"], round(t["signed_change_rate"] * 100, 2), round(t["acc_trade_price_24h"] / 1e8)] for t in tick}
     return {"top": top, "up": mv(up), "down": mv(up[::-1]), "total": round(total / 1e8), "n": len(tick), "px": px,
             "warn": sorted(warn), "warn_n": {s: nm.get(s, s) for s in warn}, "caution": caut[:40],
-            "events": events[:80], "all": sorted(nm)}
+            "events": events[:80], "all": sorted(nm), "names": nm}
 
 
 def kimchi():
@@ -596,6 +596,42 @@ CORE = [("BTC", "비트코인", r"비트코인|\bBTC\b|bitcoin|IBIT\b|FBTC\b|GBT
         ("XRP", "XRP", r"\bXRP\b|리플|Ripple|RLUSD|XRPL"),
         ("SOL", "솔라나", r"솔라나|\bSOL\b|solana")]
 CORE_RX = [(k, re.compile(r, re.I)) for k, _, r in CORE]
+# 화면 '코인 고르기'에서 사용자가 아무 코인이나 더할 수 있게, 핵심 4코인 밖의 코인도 기사 제목에서 꼬리표를 단다.
+# 업비트 원화 코인(한글 이름·기호) + CoinGecko 상위 코인(영문 이름). 흔한 낱말과 겹치는 기호·이름은 뺀다.
+# 여기 없는 코인(해외 코인 등)은 화면 cyRx 가 제목에서 직접 찾는다
+TAG_SKIP_SYM = {"ETF", "SEC", "USD", "CEO", "CFO", "API", "NFT", "DAO", "IPO", "CPI", "GDP", "FED", "FOMC", "KRW", "EUR", "JPY",
+                "AI", "ONE", "ALL", "NOT", "NEW", "BIG", "TOP", "HOT", "MOVE", "META", "OPEN", "GAS", "DEEP", "TRUMP", "HUNT",
+                "CHZ2", "BOUNTY", "ZRO", "IQ", "UP", "OM", "ATH", "KITE", "SAFE", "SIGN", "LAYER", "WAVES", "STORJ", "PUNDIX", "SUN"}
+TAG_SKIP_NAME = {"Near", "Gram", "Sign", "Safe", "Layer", "Move", "Open", "Hunt", "Kite", "Sun", "Deep", "Story", "Flow", "World",
+                 "체인", "코인", "토큰", "사이버", "웨이브", "스토리", "메타", "오픈", "플로우", "에너지", "무브", "레이어", "사인", "세이프",
+                 "썬", "트럼프", "헌트", "엘프", "아이", "파이", "디지털", "그래프", "비트", "골드", "실버", "월드", "스카이", "베이스", "카이토"}
+
+
+def coin_rx(sym, ko="", en=""):
+    """기사 제목에서 코인 하나를 찾는 정규식 (없으면 None). 기호는 대문자 그대로·3글자 이상, 한글 이름은 앞에 한글이 붙지 않을 때만"""
+    parts = []
+    if len(sym) >= 3 and sym not in TAG_SKIP_SYM and re.fullmatch(r"[0-9A-Z]+", sym):
+        parts.append(r"(?<![0-9A-Za-z])" + re.escape(sym) + r"(?![0-9A-Za-z])")
+    if ko and len(ko) >= 2 and ko not in TAG_SKIP_NAME and re.search("[가-힣]", ko):
+        parts.append(r"(?<![가-힣])" + re.escape(ko))
+    if en and len(en) >= 4 and en not in TAG_SKIP_NAME and en.upper() != sym:
+        parts.append(r"(?<![0-9A-Za-z])" + re.escape(en) + r"(?![0-9A-Za-z])")
+    return re.compile("|".join(parts)) if parts else None
+
+
+def coin_tags(kr, coins):
+    """[(기호, 한글 이름, 정규식)] — 핵심 4코인은 원래 넓은 규칙, 나머지는 coin_rx"""
+    core_s = {k for k, _, _ in CORE}
+    names = dict((kr or {}).get("names") or {})
+    en = {c["s"]: c["n"] for c in coins or [] if c.get("s") and c.get("n")}
+    out = [(k, nm, rx) for (k, nm, _), (_, rx) in zip(CORE, CORE_RX)]
+    for s in sorted(set(names) | set(en)):
+        if s in core_s:
+            continue
+        rx = coin_rx(s, names.get(s, ""), en.get(s, ""))
+        if rx:
+            out.append((s, names.get(s) or en.get(s) or s, rx))
+    return out
 
 Q_KO = ["가상자산 법안", "디지털자산기본법", "스테이블코인 법안", "가상자산 금융위", "가상자산 거래소 제재", "비트코인 ETF 순유입",
         "코인 상장폐지 유의종목", "가상자산 해킹", "업비트 빗썸", "비트코인 매입 기업", "가상자산 과세"]
@@ -646,7 +682,7 @@ def classify(text):
     return k, nat, ops, laws
 
 
-def collect_news(old):
+def collect_news(old, tags=None):
     items = {i["id"]: i for i in old}
     keys = {norm_key(i["title"]) for i in old}
     got = fails = 0
@@ -694,7 +730,7 @@ def collect_news(old):
         # 제목으로 나눈다 (요약은 여러 소식을 묶은 글이 많아 엉뚱한 갈래가 붙음). 제목이 아주 짧을 때만 요약 앞부분을 더한다
         txt = it["title"] if len(it["title"]) >= 25 else it["title"] + " " + it.get("sum", "")[:80]
         it["k"], it["nat"], it["ops"], it["law"] = classify(txt)
-        it["coin"] = [k for k, rx in CORE_RX if rx.search(txt)]
+        it["coin"] = [k for k, _, rx in tags or [(k, "", rx) for k, rx in CORE_RX] if rx.search(txt)]
         if not it["k"]:
             continue
         if it["k"] == ["시장 흐름"] and it["time"] < cut_mkt:  # 단순 시세 기사는 4일만
@@ -917,7 +953,9 @@ def main():
     o["kr"] = run("upbit", lambda: upbit(old.get("kr")), old.get("kr"))
     # 업비트 공지 API 는 GitHub Actions 에서 403(차단)이라 쓰지 않는다. 유의 종목·원화 마켓 변화는 upbit() 가 30분마다 비교해 잡는다
     o["etf"] = run("etf", lambda: etf_all(old.get("etf")), old.get("etf"))
-    o["news"] = run("news", lambda: collect_news(old.get("news") or []), old.get("news") or [])
+    tags = coin_tags(o.get("kr"), o.get("coins"))
+    o["coin_tags"] = {k: nm for k, nm, _ in tags}  # 화면이 '이 코인은 수집기가 꼬리표를 단다'를 알 수 있게
+    o["news"] = run("news", lambda: collect_news(old.get("news") or [], tags), old.get("news") or [])
     # 날마다 쌓기 (도미넌스·시가총액·김프처럼 과거값을 주지 않는 것 + 기사 수)
     days = old.get("days") or {}
     d = today()
