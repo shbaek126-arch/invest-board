@@ -229,6 +229,7 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .wrs h4{margin:12px 0 5px;font-size:13.5px;color:var(--gold)}.wrs h4:first-of-type{margin-top:4px}.wrs p{margin:0 0 5px;font-size:13.5px;line-height:1.65}.wrs ul{margin:0;padding-left:16px;font-size:13.5px;line-height:1.65}.wrs li{margin:2px 0}.wrs li small,.wrs td small{display:block;color:var(--mute);font-size:12px}
 .wrs .rsrc{display:inline-block;margin-left:4px;font-size:11.5px;color:var(--teal);white-space:nowrap}.wrs .rsrc.r{color:var(--mute)}.wrs .rtag{display:inline-block;border:1px solid var(--rule2);padding:0 5px;margin-right:4px;font-size:11.5px;color:var(--mute);white-space:nowrap}.wrs .rtag.v{color:var(--teal);border-color:var(--teal)}.wrs .rtag.r{color:var(--mute);border-style:dashed}
 .wrs .wrsemp{color:var(--mute);font-size:13px}
+.wrs h3.wrsh{margin:12px 0 6px;padding:0 0 5px;border-bottom:1px solid var(--gold);font-size:15px;color:var(--gold);font-weight:700}.wrs h3.wrsh:first-child{margin-top:2px}.wrs h3.wrsh small{margin-left:6px;font-size:12.5px;color:var(--mute);font-weight:400}
 .wrs tr.sup td,.wrs li.sup{opacity:.72}.wrs .wrsopen{color:var(--gold);font-weight:600}.wrs .wrsmd td small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
 .wrs .dt th{white-space:nowrap}.wrs .dt td{word-break:keep-all;overflow-wrap:anywhere}
 .wrs .wrsl{margin:10px 0 4px;font-size:12.5px;color:var(--mute);font-weight:600}
@@ -2575,6 +2576,7 @@ function wtResearch(it){const x=WRS[it.id];const L=a=>(Array.isArray(a)?a:[]).fi
     ${sec("가설이 깨지는 신호 (kill switches)",kills.length?`<ul>${kills.map(k=>`<li class="${role(k.src)}">${supTag(k.src)}<b>${esc(k.if||"")}</b>${refs(k.src)}<small>${esc(k.why||"")}${k.check?` · 확인 방법: ${esc(k.check)}`:""}</small></li>`).join("")}</ul>`:"")}
     ${sec("보조 블록: 경쟁 · 재무 완충력 · 촉매 일정",auxB)}`;
   return `<div class="wrs">${ev}
+    <h3 class="wrsh">🔬 딥 리서치 <small>${esc(it.name||it.id)}</small></h3>
     ${x.t?`<p class="note">${wday(String(x.t).slice(0,10))} ${String(x.t).slice(11,16)} 정리 (${waiAgo(x.t)})${x.by?` · ${esc(x.by)}`:""}. 메인 판단에는 확정·교차 확인 출처만 쓰고, 단독 보도·단서는 따로 표시했어요.</p>`:""}
     <p class="note">🗓 ${WRS_CYC}</p>
     ${body}${cut?`<p class="note">확인 안 된 단서(텔레그램 단독)만 근거인 줄 ${cut}개는 메인 칸에서 뺐어요.</p>`:""}
