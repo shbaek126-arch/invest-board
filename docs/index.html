@@ -345,7 +345,7 @@ details.sigbox>summary{cursor:pointer;list-style:none;padding:6px 0}details.sigb
 .wst8 .kpis{margin-top:6px}
 .wst8 .kpis .wind1 .band{margin-top:4px;padding-top:4px;border-top:1px dashed var(--rule2);color:var(--ink)}.wst8 .kpis .wind1 .band b{font-size:12px;color:var(--gold,#d4b25a)}.wst8 .kpis .wind1 .band2{color:var(--mute);font-size:11px}
 .windh .windd{border-top:1px dashed var(--rule2);padding:6px 0}.windh .windd:first-child{border-top:0;padding-top:0}.windh summary,.wtin>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px}.windh summary::-webkit-details-marker,.wtin>summary::-webkit-details-marker{display:none}
-.windh .windt{color:var(--gold);font-size:15px}.windh details>p{margin:6px 0 4px}.wtin>summary .one{margin:0;flex:1;color:var(--gold)}.wtrd{border:1px solid var(--rule2);border-left:4px solid var(--mute);padding:8px 10px;margin:6px 0 8px}.wtrd.r-sync{border-left-color:var(--teal)}.wtrd.r-spike{border-left-color:var(--gold)}.wtrd.r-gap{border-left-color:var(--up)}.wtrd.r-thin{border-left-color:var(--mute)}
+.windh .windt{color:var(--gold);font-size:15px}.windh details>p{margin:6px 0 4px}.wtin>summary .one{margin:0;flex:1;color:var(--gold)}.wtrd{border:1px solid var(--rule2);border-left:4px solid var(--mute);padding:8px 10px;margin:6px 0 8px}.wtrd.r-sync{border-left-color:var(--teal)}.wtrd.r-spike{border-left-color:var(--gold)}.wtrd.r-gap{border-left-color:var(--up)}.wtrd.r-event{border-left-color:#8b7cf6}.r-event .rk{background:#8b7cf6;color:#fff}.wtrd .rev{display:block;font-size:12px;margin-top:3px}
 .wtrd .rl{margin:0;font-size:14px;line-height:1.55}.wtrd .rk{display:inline-block;margin-right:8px;padding:1px 8px;border-radius:3px;font-size:13px;color:#0b1424;background:var(--mute)}.r-sync .rk{background:var(--teal)}.r-spike .rk{background:var(--gold)}.r-gap .rk{background:var(--up);color:#fff}
 .wtrd .wtfl{margin:6px 0 4px}.wtrd .rt{margin:0;font-size:12.5px}.wtrd .rt i{font-style:normal;color:var(--gold);font-weight:700;margin-right:8px}
 .wtfl .tfl{color:var(--up);border-color:var(--up)}.wtfl .tsm{font-size:11px;padding:1px 6px;color:var(--mute)}.wtfl .tsm.w{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 50%,transparent)}
@@ -2372,19 +2372,19 @@ function wtRsiCard(it){const t=it.trend||{},B=t.rsi_band||RSI_BAND;const r=t.rsi
   return `<div class="wind1"><span>RSI(14일)</span><b class="mono"${col?` style="color:${col}"`:""}>${r!=null?r.toFixed(0):"-"}</b><small>${z}</small><small class="band">상한 : <b>${B.hi}</b> / 하한 : <b>${B.lo}</b></small><small class="band2">강한 신호 ${B.hi2} 이상 · ${B.lo2} 이하</small></div>`}
 function wtObvCard(it){const t=it.trend||{};const o=t.obv||wtObvCalc(it.chart||[]);if(!o)return`<div class="wind1"><span>OBV(거래량 흐름)</span><b class="mono">-</b><small>거래량 자료 없음</small></div>`;
   const w=o.above?"매수 쪽 우세":"매도 쪽 우세",col=o.above?"var(--up)":"var(--down)";
-  const rd=(t.tech||{}).read;const dv=rd&&rd.k!=="sync"?`판독: ${rd.label}`:o.div==="bear"?"가격과 엇갈림(주의)":o.div==="bull"?"가격과 엇갈림(바닥 매집?)":"가격과 같은 방향";
+  const rd=(t.tech||{}).read;const dv=rd&&rd.k!=="trend"?`판독: ${rd.label}`:o.div==="bear"?"가격과 엇갈림(주의)":o.div==="bull"?"가격과 엇갈림(바닥 매집?)":"가격과 같은 방향";
   return `<div class="wind1"><span>OBV(거래량 흐름)</span><b class="mono" style="color:${col}">${w}</b><small>${dv}</small><small class="band">상한 : <b>없음</b> / 하한 : <b>없음</b></small><small class="band2">기준선 OBV ${o.n}일 평균</small></div>`}
 /* 📈 RSI·OBV 정량 인사이트: collector/techins.py 가 trend.tech 로 계산(플래그·표본 n·상승 비율·중앙값·MDD·OBV 민감도).
    플래그를 맨 앞에, 항목은 [사실·괴리]/[표본·왜곡 함정]/[다음 확인] 세 줄만. 매수·매도 추천·목표가 없음. */
 const TFLAG={HIGH_VOL_EXTREME:["⚡ 변동성 극단","b"],DIVERGENCE_WATCH:["↯ 괴리 주의","b"],LOW_SAMPLE_CAUTION:["⚠ 표본 부족","n"]};
-/* 5초 판독 (2026-12-21 사용자 요청): 맨 위 한 줄 판독(수급 동행·스파이크 주의·괴리 경계·거래 공백) → 작은 배지 → 다음 확인 한 줄.
+/* 5초 판독 (2026-12-21 사용자 요청): 맨 위 한 줄 판독 = 4국면(추세 동행·매집·개미털기·흔들기·상승 함정·분산·이벤트 드리븐, 거래 공백은 신뢰도 배지) → 작은 배지 → 다음 확인 한 줄.
    상세(2단: 모멘텀·위치 / 수급 질)와 과거 70/30 통계·다이버전스 로그(접힘)는 인사이트 상자에서. 매수·매도 추천 아님. */
-const TREAD={sync:"r-sync",spike:"r-spike",gap:"r-gap",thin:"r-thin"};
+const TREAD={trend:"r-sync",shake:"r-spike",trap:"r-gap",event:"r-event"};
 function wtTechRead(it,lvl){const x=(it.trend||{}).tech;if(!x||!x.read)return"";const b=x.badges||{},sm=b.sample||{},rd=x.read;
   const fl=(x.flags||[]).filter(f=>f!=="LOW_SAMPLE_CAUTION").map(f=>`<span class="tfl" title="${esc((x.flag_why||{})[f]||"")}">${(TFLAG[f]||[f])[0]}</span>`).join("");
   return `<div class="wtrd ${TREAD[rd.k]||""}"><p class="rl"><b class="rk">${esc(rd.label)}</b><span>${esc(rd.line)}</span></p>
-    <div class="wtfl"><span class="tbd">${esc(b.rsi||"")}</span><span class="tbd">${esc(b.obv||"")}</span>${fl}<span class="tsm${sm.ok?"":" w"}" title="${esc(sm.of||"")} 과거 사례 수. ${x.min_n||10}건 미만은 통계로 쓰지 않아요">n=${sm.n??"-"}${sm.ok?"":"(참고용)"}</span></div>
-    ${x.trigger?`<p class="rt"><i>다음 확인</i>${esc(x.trigger.line)}</p>`:""}</div>`}
+    <div class="wtfl"><span class="tbd">${esc(b.rsi||"")}</span><span class="tbd">${esc(b.obv||"")}</span>${fl}${rd.thin?`<span class="tsm w" title="거래대금이 20일 평균의 ${esc(String((x.panels&&x.panels.momentum||{}).tv_ratio??""))}배라 신호 신뢰도가 낮아요">거래 공백 · 신뢰도↓</span>`:""}<span class="tsm${sm.ok?"":" w"}" title="${esc(sm.of||"")} 과거 사례 수. ${x.min_n||10}건 미만은 통계로 쓰지 않아요">${esc(sm.label||("n="+(sm.n??"-")))}</span></div>
+    ${x.trigger?`<p class="rt"><i>다음 확인</i>${esc(x.trigger.line)}</p>`:""}${(rd.event||[]).filter(e=>/^https:/.test(e.u||"")).map(e=>`<a class="rev" href="${esc(e.u)}" target="_blank" rel="noopener">📄 ${esc(e.d.slice(5))} ${esc(e.t)} ↗</a>`).join("")}</div>`}
 function wtTechBox(it,title){const x=(it.trend||{}).tech;
   if(!x||!x.read)return `<div class="wtin"><p class="note">📈 ${esc(title||"RSI·OBV로 본 인사이트")}: 다음 수집(매시간) 때 채워져요.</p></div>`;
   const op=store.get("wind_ins",1),ops=store.get("wind_stat",0),P=x.panels||{},m=P.momentum||{},f=P.flow||{},E=x.events||{},Z=x.zone_runs||{},N=x.min_n||10;
