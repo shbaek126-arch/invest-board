@@ -415,7 +415,65 @@ def _spoken(t):
     return re.sub(r"\s*,\s*,", ",", re.sub(r"\s+", " ", t)).replace(" ,", ",").strip()
 
 
-def practical_brief(read, stage, pos52, ret20, reg, thin, tv_ratio, flags, ob, sp_days, div, cond, chk, focus, focus_k):
+STANCES = ("관망", "조건부 재평가", "이탈 경계")  # 판단 스탠스(매매 지시 아님)
+
+
+def trend_obv_mix(label, ob):
+    """상단 추세 배지와 OBV 평균선 위치가 엇갈릴 때 '단기 vs 중기' 사유 한 줄."""
+    if not label:
+        return None
+    run = ob.get("run") or "-"
+    if label in DOWN_LABELS and ob.get("above"):
+        return {"line": f"단기 조정 vs 중기 수급 유지: 가격 배지는 '{label}'이지만 OBV는 20일 평균선 위 {run}일째",
+                "say": f"가격은 {label}지만 OBV는 평균선 위 {run}일째라, 단기 조정 속 중기 수급은 유지되는 모양이에요."}
+    if label in UP_LABELS and not ob.get("above"):
+        return {"line": f"중기 추세 vs 단기 수급 이탈: 가격 배지는 '{label}'이지만 OBV는 20일 평균선 아래 {run}일째",
+                "say": f"가격은 {label}지만 OBV는 평균선 아래 {run}일째라, 중기 추세에 비해 단기 수급이 빠지는 모양이에요."}
+    return None
+
+
+def stance_of(read, reg, thin, div, ob, mix, ret20):
+    """판단 스탠스 1줄: 관망 / 조건부 재평가 / 이탈 경계. 매수·매도 지시가 아니라 지금 판정을 얼마나 믿을지."""
+    k = read["k"]
+    down = k == "trend" and "하락" in read.get("line", "")
+    if k == "event":
+        lab, why = "관망", "공시 원문 확인 전까지 차트 판정을 보류하는 구간"
+    elif k == "thin" or thin:
+        lab, why = "관망", "거래가 평소 수준으로 붙기 전까지 판정을 보류하는 구간"
+    elif k == "trap" or (div and div.get("kind") == "bear") or (reg and (ret20 or 0) > 0) or down or (mix and mix["line"].startswith("중기 추세")):
+        lab, why = "이탈 경계", ("가격·RSI 꼭지가 엇갈리는 다이버전스 상태" if div and div.get("kind") == "bear" else
+                              "상승 근거가 거래량 큰 하루이틀에 기대 있는 상태" if k == "trap" else
+                              "하락 동행 중인 상태" if down else "추세와 수급·수익률이 엇갈린 상태")
+    else:
+        lab, why = "조건부 재평가", ("흔들기 구간이라 저점을 지키는지 보고 다시 판단하는 구간" if k == "shake" else
+                                 "거래가 얇아 동행을 확인한 뒤 다시 판단하는 구간" if read.get("caveat") else
+                                 "단기 조정이지만 수급이 유지돼 평균선을 지키는지 보고 다시 판단하는 구간" if mix else "동행이 이어지는지를 조건으로 다시 판단하는 구간")
+    return {"label": lab, "line": f"{lab}: {why}", "say": f"판단 스탠스는 {lab}{_josa(lab)}. {why}{_josa(why)}."}
+
+
+def invalidation(read, ob, sp_days, rows):
+    """무효화 조건 1줄(숫자 포함). 이 조건이 나오면 지금 판정을 버림."""
+    k = read["k"]
+    if k == "event":
+        t = "원문 확인 뒤에도 OBV가 20일 평균선을 종가로 이탈하면 수급 근거 무효"
+    elif k == "thin":
+        t = "RVOL 1.0배 미달이 이어지면 판정 보류 유지(신호 무효)"
+    elif k == "trap":
+        big = [d for d in sp_days if d.get("big") and d["ret"] > 0]
+        t = (f"{_md(big[0]['d'])} 장대양봉 저가 {big[0]['low']:,g} 종가 이탈 시 상승 근거 무효" if big
+             else "OBV 20일 평균선 종가 이탈 시 상승 근거 무효")
+    elif k == "shake":
+        lo = min(r[1] for r in rows[-20:])
+        t = f"20일 최저 종가 {lo:,g} 이탈 시 흔들기 판정 무효(하락 전환)"
+    elif ob.get("above"):
+        t = "OBV 20일 평균선 종가 이탈 또는 RVOL 1.0배 미달 시 동행 판정 무효"
+    else:
+        t = "OBV 20일 평균선 종가 회복 시 하락 동행 판정 무효"
+    return {"line": t, "say": _spoken(t) + "예요."}
+
+
+def practical_brief(read, stage, pos52, ret20, reg, thin, tv_ratio, flags, ob, sp_days, div, cond, chk, focus, focus_k,
+                    stance=None, inv=None, mix=None):
     """종목별 실전 해석 3문장: ① 국면·위치 ② 수급 질·스파이크 함정 ③ 확인 트리거. 각 {k, title, line, say}."""
     lab = read["label"]
     pos = f"1년 범위 {pos52}% 자리" if pos52 is not None else "1년 범위 위치 미확인"
@@ -454,13 +512,19 @@ def practical_brief(read, stage, pos52, ret20, reg, thin, tv_ratio, flags, ob, s
     cl = chk["label"]
     s3 = f"{cond['line']}. 핵심 체크: {cl}."
     s3s = f"확인 트리거는 {cond['say']} 핵심 체크는 {cl.split('(')[0]}{_josa(cl)}."
+    if read["k"] == "event":
+        s3s = "차트보다 공시 원문 확인이 먼저예요. " + s3s
+    if stance:
+        s3s += " " + stance["say"]
+    if inv:
+        s3s += f" 무효화 조건은 {inv['say']}"
     if focus["n"] == 0:
         note = f" 과거에 RSI가 {'70을 넘은' if focus_k == 'hi' else '30 아래로 내려간'} 사례는 0건이라 통계는 참고용이에요."
         s3s += note
     elif focus["low_sample"]:
         s3s += f" 과거 사례가 {focus['n']}건뿐이라 통계는 참고용이에요."
     return [{"k": "phase", "title": "국면·위치", "line": s1, "say": _spoken(s1)},
-            {"k": "flow", "title": "수급 질", "line": s2, "say": _spoken(s2)},
+            {"k": "flow", "title": "수급 질", "line": s2, "say": _spoken(s2) + (" " + mix["say"] if mix else "")},
             {"k": "trigger", "title": "확인 트리거", "line": s3, "say": s3s}]
 
 
@@ -643,6 +707,8 @@ def analyze(rows, typ="kr", pos52=None, as_of_url=None, partial=False, catalyst=
     if read["k"] == "trend" and tv_ratio is not None and tv_ratio < 1.0 and not thin:
         read["caveat"] = f"얇은 거래 속 동행(확인 필요) · 거래대금 {tv_ratio}배"
         read["caveat_say"] = f"다만 거래대금이 평소의 {tv_ratio}배라 얇은 거래 속 동행이어서 확인이 필요해요."
+        read["was_label"] = read["label"]
+        read["label"] = "약한 동행(확인 필요)"
     if thin:
         flags.append("LOW_LIQUIDITY")
         why["LOW_LIQUIDITY"] = f"거래대금 20일 평균의 {tv_ratio}배"
@@ -656,6 +722,8 @@ def analyze(rows, typ="kr", pos52=None, as_of_url=None, partial=False, catalyst=
     stage = STAGE.get(read["k"], "")
     if read["k"] == "trend" and "탐색" in read["line"]:
         stage = "탐색"
+    elif read.get("caveat"):
+        stage = "약한 동행"
     risk = key_risk(read, reg, thin, tv_ratio, sp_days, ob, div, flags, why, focus)
     cond = check_condition(read, ob, div, tv_ratio, sp_days, rows, ma20, typ)
     trig = {"line": cond["line"], "say": cond["say"]}
@@ -666,10 +734,14 @@ def analyze(rows, typ="kr", pos52=None, as_of_url=None, partial=False, catalyst=
                  "flow": ob["flow"], "flow_ex1": ob["flow_ex1"], "flow_ex2": ob["flow_ex2"], "spike": ob["spike"], "top_days": ob["top_days"],
                  "spike_days": sp_days},
     }
-    brief = practical_brief(read, stage, pos52, ret20, reg, thin, tv_ratio, flags, ob, sp_days, div, cond, chk, focus, focus_k)
+    mix = trend_obv_mix(trend_label, ob)
+    stance = stance_of(read, reg, thin, div, ob, mix, ret20)
+    inv = invalidation(read, ob, sp_days, rows)
+    brief = practical_brief(read, stage, pos52, ret20, reg, thin, tv_ratio, flags, ob, sp_days, div, cond, chk, focus, focus_k,
+                            stance, inv, mix)
     # 음성: 실전 해석 3문장만(국면·위치 → 수급 질·스파이크 함정 → 확인 트리거). 용어 설명은 읽지 않음.
     tts = [b["say"] for b in brief]
-    return {"read": read, "brief": brief, "stage": stage, "risk": risk, "check": chk, "trigger": trig, "regime": reg, "spike_days": sp_days,
+    return {"read": read, "brief": brief, "stance": stance, "invalid": inv, "mix": mix, "stage": stage, "risk": risk, "check": chk, "trigger": trig, "regime": reg, "spike_days": sp_days,
             "panels": panels, "catalyst": catalyst or {},
             "flags": flags, "flag_why": why, "badges": badges, "items": items, "tts": tts,
             "rsi": _r1(r), "zone": zone, "div": div, "zone_runs": zr, "events": {"hi": ev_hi, "lo": ev_lo},
