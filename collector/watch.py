@@ -15,6 +15,7 @@
 import sys as _sys, pathlib as _pl
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
 from ttsnorm import speak  # noqa: E402
+import amend  # noqa: E402  (공시 정정 묶음·다중 정정 경고, 2026-12-21)
 import calendar
 import hashlib
 import html
@@ -541,6 +542,49 @@ def disc_bodies(disc, old):
     return {k: v for k, v in body.items() if k in keep}
 
 
+# 정정 공시 원문(정정신고 첫 쪽: 제출·정정 연혁 + 정정사항 표)을 읽어 둬요 (2026-12-21 사용자 요청).
+# 예전에는 위 disc_bodies 가 제목에 '정정'이 있으면 건너뛰어서 정정 차수·정정요구·정정 전→후를 볼 수 없었어요.
+AMEND_DAYS, AMEND_PER_ITEM, AMEND_MAX = 180, 4, [12]
+
+
+def amend_html(rcp):
+    """DART 웹 뷰어의 첫 쪽(정정신고(보고)) 원문. 색·굵기 style 이 남아 있어야 해서 OpenDART document.xml 대신 웹 화면을 써요."""
+    from ownership import dart_req  # noqa: PLC0415
+    t = dart_req("GET", f"https://dart.fss.or.kr/dsaf001/main.do?rcpNo={rcp}").text
+    m = re.search(r"viewDoc\(\s*[\"'](\d+)[\"']\s*,\s*[\"'](\d+)[\"']\s*,\s*[\"']?(\d+)[\"']?\s*,\s*[\"']?(\d+)[\"']?\s*,\s*[\"']?(\d+)[\"']?\s*,\s*[\"']([^\"']+)[\"']", t)
+    if not m:
+        return ""
+    return dart_req("GET", f"https://dart.fss.or.kr/report/viewer.do?rcpNo={m.group(1)}&dcmNo={m.group(2)}&eleId={m.group(3)}"
+                           f"&offset={m.group(4)}&length={m.group(5)}&dtd={m.group(6)}").text
+
+
+def amend_bodies(disc, old):
+    """[기재정정]·[첨부정정] 공시 중 최근 AMEND_DAYS 일 것의 정정사항을 읽어 {rcp: parse_amend 결과} 로 둬요. 한 번 읽은 것은 다시 받지 않아요."""
+    got = dict(old or {})
+    cut = (datetime.now(KST) - timedelta(days=AMEND_DAYS)).strftime("%Y-%m-%d")
+    n = 0
+    for x in disc:
+        if AMEND_MAX[0] <= 0 or n >= AMEND_PER_ITEM:
+            break
+        rcp = amend._rcp(x.get("u"))
+        if not rcp or x.get("d", "") < cut or rcp in got or not re.search(r"\[(기재|첨부)정정\]", x.get("t", "")):
+            continue
+        n += 1
+        AMEND_MAX[0] -= 1
+        try:
+            h = amend_html(rcp)
+            if not h:
+                continue  # 화면을 못 받았으면 다음 실행 때 다시
+            p = amend.parse_amend(h)
+            p["t"] = datetime.now(KST).isoformat(timespec="minutes")
+            got[rcp] = p
+        except Exception as e:  # noqa: BLE001
+            print("  정정 원문 실패", x.get("t"), str(e)[:80], file=sys.stderr)
+        time.sleep(1)
+    keep = {amend._rcp(x.get("u")) for x in disc if x.get("d", "") >= cut}
+    return {k: v for k, v in got.items() if k in keep}
+
+
 def sec(cik):
     j = get(f"https://data.sec.gov/submissions/CIK{cik:010d}.json", SEC).json()
     rec = j["filings"]["recent"]
@@ -795,6 +839,9 @@ def signals(rows, tr, news, disc, flows, moves, extra, typ):
     for x in disc:
         if x["d"] >= cut14 and x["lv"]:
             s.append([x["lv"], f"{x['d'][5:].replace('-', '/')} 공시: {x['t'][:50]}"])
+    for a in amend.alerts(disc, (datetime.now(KST) - timedelta(days=90)).strftime("%Y-%m-%d")):
+        s.append([-1, f"{a['d'][5:].replace('-', '/')} {a['base']} " + (f"{a['round']}차 기재정정" if a["round"] else "정정")
+                  + (" · 금감원 정정요구·명령 이력" if a["demand"] else "") + " — 고위험 정정이라 정정 전후 내용을 원문에서 먼저 확인하세요."])
     if flows:
         for k, nm in ((1, "외국인"), (2, "기관")):
             st = streak([f[k] for f in flows])
@@ -918,7 +965,15 @@ def one(it, status, cache, bench_cache):
             body = disc_bodies(disc, body)
         except Exception as e:  # noqa: BLE001
             print("공시 본문 실패", iid, e, file=sys.stderr)
-    cache[iid] = {"rows": rows, "news": news, "disc": disc, "flows": flows, "disc_body": body}
+    am_body = old.get("disc_amend", {})
+    if it["type"] == "kr" and status == "current":
+        try:
+            am_body = amend_bodies(disc, am_body)
+        except Exception as e:  # noqa: BLE001
+            print("정정 원문 실패", iid, e, file=sys.stderr)
+    cache[iid] = {"rows": rows, "news": news, "disc": disc, "flows": flows, "disc_body": body, "disc_amend": am_body}
+    if it["type"] == "kr":
+        disc = amend.chains(disc, am_body)  # 각 줄에 'am'(정정 차수·정정요구·정정사항) 칸, 캐시에는 원래 목록만
     bkey, bench = bench_for(it, info, bench_cache)
     tr = trend(rows)
     moves = big_moves(rows, bench, news, disc, flows, it["type"], it["name"].split(" (")[0], it.get("q_ko", []) + it.get("q_en", []) + (["XRP", "리플", "Ripple"] if it["type"] == "coin" else []))
@@ -977,6 +1032,7 @@ def one(it, status, cache, bench_cache):
            "news": [dict({k: n.get(k) for k in ("t", "u", "s", "time", "sent", "g", "b", "subj", "mix")},
                          rel=[{"t": x["t"], "u": x["u"], "s": x["s"]} for x in n["_rel"][:8]], reln=len(n["_rel"])) for n in reps[:120]],
            "bal": bal, "disc": disc[:40], "reports": rep,
+           "amend_alert": amend.alerts(disc, (datetime.now(KST) - timedelta(days=90)).strftime("%Y-%m-%d")) if it["type"] == "kr" else [],
            "flows": flows[-260:], "nps": nps_of(iid) if it["type"] == "kr" else None, "extra": extra, "links": LINKS[it["type"]](it)}
     print(it["name"], "시세", len(rows), "뉴스", len(news), "공시", len(disc), "급등락", len(moves), "신호", len(sig), tr.get("label"), flush=True)
     return out
