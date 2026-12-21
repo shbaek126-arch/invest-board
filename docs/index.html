@@ -3485,6 +3485,16 @@ function cyGrd(){if(!CYG&&!cygBusy&&!cygErr)setTimeout(()=>cygLoad(),0);
   const ch=(CYG.causal_chain||[]).map(x=>`<span>${esc(x)}</span>`).join("<i>→</i>");
   return `<div class="wide"><div class="cygrow" style="margin-bottom:6px"><b>🛡️ XRP · SOL · XLM 가드레일 v2</b><small>${CYG.evaluated_at?ymdhm(CYG.evaluated_at)+" 점검":""}</small><button class="lnk" data-cyg="speak">🔊 듣기</button><button class="lnk" data-cyg="reload">새로 점검</button></div>
     ${cygErr?`<p class="note up">${esc(cygErr)}</p>`:""}
+    <details class="sigbox" style="margin-bottom:8px"${store.get("cyghelp",true)?" open":""} data-cyghelp><summary><b>❓ 가드레일이 뭔가요?</b> <small class="sm">눌러서 접기·펴기</small></summary>
+      <p>도로 가장자리의 <b>가드레일</b>처럼, 시장이 흔들릴 때 내 코인 투자가 <b>미리 정해 둔 선</b>을 넘지 않게 지켜 주는 점검표예요. 사라·팔라는 추천이나 목표가는 주지 않고, '지금 정해 둔 규칙을 지키고 있는지'만 알려 줘요.</p>
+      <ul class="cyl">
+        <li><b>① 레짐</b>: 내가 넣은 값으로 지금 상태를 봐요. 변동이 큰 코인 비중이 상한(+여유 폭 밴드)을 넘었는지, 생활비 비상금(현금 완충)이 몇 개월치 남았는지, 금리·돈줄이 조이는 시기인지.</li>
+        <li><b>② 괴리 매트릭스</b>: XRP·SOL·XLM 의 쓰임(결제망·스테이블코인)이 늘어도 코인 값으로 이어지지 않는 '따로 노는' 정도를 봐요. 따로 노는 폭이 크거나 규제 영향이 크면 경보가 켜져요.</li>
+        <li><b>③ 이벤트·킬 크라이테리아·만료 잠금</b>: 다가오는 법·규제 일정, 분기마다 '이 조건이면 다시 생각한다'는 기준(근거가 확인되기 전에는 '근거 대기'), 그리고 자료가 오래됐는지.</li>
+      </ul>
+      <p><b>판정</b>은 세 가지예요. <b>유지</b> = 정한 선 안에 있어요 · <b>추가 확인 필요</b> = 자료가 오래됐거나 신호가 엇갈려요 · <b>상한 점검</b> = 비중이 선을 넘었거나 비상금이 모자라요.
+      <b>🔒 비중 확대 잠금</b>은 오래된 자료가 하나라도 있거나 판정이 '유지'가 아니면 켜져요 — 확인 안 된 자료로 비중을 늘리지 않게 막는 장치예요. 뉴스 요약은 참고만 하고 판정에는 쓰지 않아요.</p>
+    </details>
     <div class="cygchain" style="margin-bottom:8px"><small>인과 사슬</small>${ch}</div>
     <div class="cyg3"><h3>① 레짐 <small class="sm">긴축 여부 · 현금 완충 · 고변동성 비중 vs 상한+밴드</small></h3>${cygRegime()}</div>
     <div class="cyg3"><h3>② 괴리 매트릭스 <small class="sm">인프라·스테이블코인 성장이 토큰 가치로 이어지는지</small></h3>${cygMatrix()}</div>
@@ -3493,6 +3503,7 @@ function cyGrd(){if(!CYG&&!cygBusy&&!cygErr)setTimeout(()=>cygLoad(),0);
 document.addEventListener("click",e=>{const b=e.target.closest("[data-cyg]");if(!b||!$("cry").contains(b))return;const a=b.dataset.cyg;
   if(a==="edit"){cygEdit=true;renderCrypto()}else if(a==="cancel"){cygEdit=false;renderCrypto()}else if(a==="reload"){cygErr="";cygLoad()}
   else if(a==="speak"&&CYG&&CYG.briefing_lines){sbAudio(CYG.briefing_lines).then(u=>{const au=new Audio(u);au.playbackRate=brRate;au.play()}).catch(()=>{cygErr="음성을 만들지 못했어요.";renderCrypto()})}});
+document.addEventListener("toggle",e=>{if(e.target.matches&&e.target.matches("[data-cyghelp]"))store.set("cyghelp",e.target.open)},true);
 document.addEventListener("submit",e=>{if(e.target.id!=="cygf")return;e.preventDefault();const f=new FormData(e.target),st={};
   for(const k of ["high_vol_weight_pct","high_vol_cap_pct","rebalance_band_pp","cash_buffer_months","min_cash_buffer_months"])st[k]=+f.get(k);
   st.rates_tightening=f.get("rates_tightening")==="on";cygLoad({state:st,save:true})});
