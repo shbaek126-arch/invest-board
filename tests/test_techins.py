@@ -182,6 +182,22 @@ check("판정 라벨 설명에 옛 이름 4종 대응", all(f"'{w}'" in tt2 for 
 check("RSI란·OBV란 설명 유지", "RSI란</b>" in html and "OBV란</b>" in html)
 check("라벨 사전에 옛 이름(수급 동행·스파이크 주의·괴리 경계·거래 공백) 대응", all(w in gl for w in ("수급 동행", "스파이크 주의", "괴리 경계", "거래 공백")))
 
+# 판단 스탠스·무효화 조건·충돌 병기 (2026-12-21)
+check("스탠스는 관망/조건부 재평가/이탈 경계 중 하나", all(x["stance"]["label"] in techins.STANCES for x in (t, t2, t3, t4, te, tl, tm, tg)))
+check("이벤트 드리븐 → 스탠스 관망 + 음성 원문 우선 경고", te["stance"]["label"] == "관망" and any("원문 확인이 먼저" in l for l in te["tts"]), str(te["tts"]))
+check("유동성 공백 → 스탠스 관망", tl["stance"]["label"] == "관망")
+check("상승 함정 → 스탠스 이탈 경계", t4["stance"]["label"] == "이탈 경계", str(t4["stance"]))
+check("RVOL<1.0 동행은 '약한 동행(확인 필요)'으로 격하", tm["read"]["label"] == "약한 동행(확인 필요)" and tm["stage"] == "약한 동행", tm["read"]["label"])
+check("무효화 조건은 숫자·기준 포함 1줄", all(x["invalid"]["line"] and "무효" in x["invalid"]["line"] for x in (t, t4, te, tl, tm)))
+check("음성에 스탠스·무효화 조건이 빠지지 않음", all(any("판단 스탠스는" in l for l in x["tts"]) and any("무효화 조건은" in l for l in x["tts"]) for x in (t, t2, t3, t4, te, tl, tm, tg)))
+check("음성은 여전히 3문장", all(len(x["tts"]) == 3 for x in (t, t4, te, tl, tm)))
+mx_up = techins.trend_obv_mix("상승 추세", {"above": False, "run": 4})
+mx_dn = techins.trend_obv_mix("하락 쪽 기울기", {"above": True, "run": 18})
+check("추세 배지 vs OBV 충돌 사유 한 줄(단기 조정 vs 중기 수급 유지)", mx_dn and mx_dn["line"].startswith("단기 조정 vs 중기 수급 유지") and mx_up and "단기 수급 이탈" in mx_up["line"])
+check("배지와 OBV가 같은 방향이면 충돌 사유 없음", techins.trend_obv_mix("상승 추세", {"above": True, "run": 3}) is None)
+tt3 = html[html.index("const TTERMS="):html.index("function wtTerms")]
+check("용어 사전: 이벤트 드리븐·국면·위치·수급 질·확인 트리거·n=N·스탠스·RSI 49/OBV 18일 예시", all(w in tt3 for w in ("이벤트 드리븐", "국면·위치", "수급 질", "확인 트리거", "n=N(참고용)", "판단 스탠스·무효화 조건", "RSI 49")))
+
 # 표본 부족 각주화: 큰 경고 대신 n=4(참고용)
 sm = t["badges"]["sample"]
 check("표본 부족 표기 n=…(참고용)", sm["label"] == f"n={sm['n']}(참고용)", sm["label"])
