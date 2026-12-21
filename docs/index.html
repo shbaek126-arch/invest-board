@@ -1460,6 +1460,32 @@ function syncNav(){const nav=$("mnav");if(!nav||getComputedStyle(nav).display===
   const on=n<window.innerHeight*.4?(cat==="advisor"?"hg":"news"):"mkt";nav.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.go===on))}
 window.addEventListener("scroll",()=>{$("totop").hidden=window.scrollY<1200||getComputedStyle($("mnav")).display!=="none";syncNav()},{passive:true});
 $("newsgrid").addEventListener("scroll",()=>{$("ngtop").hidden=$("newsgrid").scrollTop<400},{passive:true});
+/* ---------- 읽던 자리 지키기 (2026-12-21) ----------
+   뉴스 3분·가상자산 3분·종목 10분 등 자동 갱신이 화면을 통째로 다시 그리면, 읽던 줄이 밀리거나
+   펼쳐 둔 '펼치기 ▾'가 접혀서 화면이 다른 곳으로 튀었어요. 사람이 누르지 않았는데 #newsgrid 안이 바뀌면
+   ① 펼쳐 두었던 칸을 다시 펼치고 ② 화면 위쪽에 보이던 줄이 같은 자리에 오도록 스크롤을 되돌려요. */
+const KV={a:null,open:new Set(),userT:0,scrT:0,busy:false};
+const kvSig=el=>(el.tagName+"|"+(el.textContent||"").replace(/\d[\d,.]*/g,"#").replace(/\s+/g," ").trim().slice(0,160));
+function kvBox(){const g=$("newsgrid");return g&&g.scrollHeight>g.clientHeight+2&&/(auto|scroll)/.test(getComputedStyle(g).overflowY)?g:null}
+function kvTop(){const g=kvBox();if(g)return g.getBoundingClientRect().top;return parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--mastH"))||0}
+function kvPick(){const g=$("newsgrid");if(!g)return null;const r=g.getBoundingClientRect(),y=Math.max(kvTop(),r.top)+48;if(y>Math.min(r.bottom,innerHeight)-10)return null;
+  const stuck=el=>{for(let e=el;e&&e!==g;e=e.parentElement)if(/sticky|fixed/.test(getComputedStyle(e).position))return true;return false};
+  for(const fx of [.25,.5,.75]){let el=document.elementsFromPoint(r.left+r.width*fx,y).find(e=>e!==g&&g.contains(e)&&!stuck(e));
+    while(el&&el!==g&&g.contains(el)){const t=(el.textContent||"").trim(),w=t.replace(/[\d\s.,:;·%()+\-#년월일시분]/g,"").length;if(w>=6&&t.length<=600&&!/^(SPAN|B|I|SMALL|A|EM|STRONG|SVG|PATH|RECT|TEXT)$/i.test(el.tagName))return{sig:kvSig(el),tag:el.tagName,top:el.getBoundingClientRect().top};el=el.parentElement}}
+  return null}
+function kvSave(){const g=$("newsgrid");if(!g)return;KV.a=kvPick();KV.open=new Set([...g.querySelectorAll("details[open]>summary")].map(kvSig))}
+function kvRestore(){const g=$("newsgrid");if(!g)return;KV.busy=true;
+  try{if(KV.open.size)g.querySelectorAll("details:not([open])>summary").forEach(s=>{if(KV.open.has(kvSig(s)))s.parentElement.open=true});
+    const a=KV.a;if(a){let best=null,bd=1e9;for(const el of g.getElementsByTagName(a.tag)){if(kvSig(el)!==a.sig)continue;const d=Math.abs(el.getBoundingClientRect().top-a.top);if(d<bd){bd=d;best=el}}
+      if(best){const dy=best.getBoundingClientRect().top-a.top;if(Math.abs(dy)>1){const b=kvBox();if(b)b.scrollTop+=dy;else window.scrollBy(0,dy)}}}}
+  finally{KV.busy=false}}
+["pointerdown","keydown","wheel","touchstart"].forEach(t=>addEventListener(t,()=>{KV.userT=Date.now()},{capture:true,passive:true}));
+addEventListener("scroll",()=>{KV.scrT=Date.now();clearTimeout(KV.st);KV.st=setTimeout(kvSave,150)},{capture:true,passive:true});
+document.addEventListener("toggle",()=>{if(!KV.busy)setTimeout(kvSave,0)},true);
+new MutationObserver(()=>{if(KV.busy)return;const now=Date.now();
+  if(now-KV.userT>1500&&now-KV.scrT>400)kvRestore();   // 사람이 누른 직후의 다시 그리기는 그대로 둬요(탭·종목 바꾸기 등)
+  kvSave()}).observe($("newsgrid"),{childList:true,subtree:true});
+setTimeout(kvSave,1500);
 /* ---------- 보이토스 종합 분석 ---------- */
 const sg=v=>v==null?"":v>0?"+"+v:String(v);
 const sents=t=>String(t||"").split(/(?<=[.!?])\s+(?=\S)/).filter(x=>x.trim()).map(x=>`<span class="sn">${esc(x)}</span>`).join("");
