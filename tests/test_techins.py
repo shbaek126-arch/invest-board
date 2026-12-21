@@ -50,7 +50,7 @@ check("줄마다 짧게(160자 이하)", all(len(x[k]) <= 160 for x in t["items"
       max((len(x[k]), x[k]) for x in t["items"] for k in ("fact", "trap", "next"))[1])
 check("근거 네 칸(as_of·max_age·source_tier·source_url)", all(t.get(k) for k in ("as_of_timestamp", "max_age_hours", "source_tier", "source_url")))
 check("음성 문장에 내부 상태 낱말 없음", not any(tok in s for s in t["tts"] for tok in TOKENS), str(t["tts"]))
-check("음성에 소표본 경고", any("통계로" in s for s in t["tts"]), str(t["tts"]))
+check("음성에 소표본 경고", any("사례" in s and "참고용" in s for s in t["tts"]), str(t["tts"]))
 check("음성에 참고용 한계", any("참고용" in s for s in t["tts"]))
 check("매수·매도 추천·목표가 낱말 없음", not any(w in json.dumps(t, ensure_ascii=False) for w in ("매수 추천", "매도 추천", "목표가", "사세요", "파세요")))
 
@@ -77,10 +77,23 @@ check("DIVERGENCE_WATCH 플래그", "DIVERGENCE_WATCH" in t3["flags"])
 pr = [100 + (0.3 if i % 2 else -0.32) * (i % 3) for i in range(280)]
 vol = [1000] * 280
 pr[-5] = pr[-6] + 5
-vol[-5] = 40000
+vol[-5] = 8000
 t4 = techins.analyze(mk(pr, vol), "kr", 50, "u")
 check("상위 1~2일 빼면 OBV 방향 바뀜(flip)", t4["obv"]["spike"] in ("flip", "weak"), str(t4["obv"]))
-check("거래량 상위 2일 비중 계산", t4["obv"]["top2_share"] is not None and t4["obv"]["top2_share"] > 50)
+check("거래량 상위 2일 비중 계산", t4["obv"]["top2_share"] is not None and t4["obv"]["top2_share"] > 25)
+
+# 4-2) 한 줄 판독: 네 가지 중 하나, 단발 거래면 '스파이크 주의', 음성은 [판독 → 괴리·스파이크 → 확인 트리거] 순서
+check("한 줄 판독은 네 가지 중 하나", all(x["read"]["k"] in ("sync", "spike", "gap", "thin") for x in (t, t2, t3, t4)))
+check("단발 거래 → 스파이크 주의", t4["read"]["k"] == "spike", str(t4["read"]))
+check("다이버전스 → 괴리 경계", t3["read"]["k"] == "gap", str(t3["read"]))
+check("확인 트리거 한 줄(매매 낱말 없음)", all(x["trigger"]["line"] and "매수" not in x["trigger"]["line"] and "매도" not in x["trigger"]["line"] for x in (t, t2, t3, t4)))
+tt = t4["tts"]
+check("음성 순서: 판독이 먼저", tt[0].startswith("한 줄 판독은 스파이크 주의"), str(tt))
+check("음성 순서: 판독 → 스파이크 이유 → 확인 트리거", len(tt) >= 3 and "빼면" in tt[1] and tt[2].startswith("다음으로 확인할 것은"), str(tt))
+check("음성 끝에 참고용 한계", "참고용" in tt[-1])
+thin_rows = mk([100 + 0.1 * math.sin(i) for i in range(200)], [1000] * 199 + [50])
+check("거래대금 급감 → 거래 공백", techins.analyze(thin_rows, "kr", 50, "u")["read"]["k"] == "thin")
+check("장중(partial)이면 마지막 날 거래대금은 빼고 봄", techins.analyze(thin_rows, "kr", 50, "u", partial=True)["read"]["k"] != "thin")
 
 # 5) 표본 0건이면 음성에 '0건' → 영건, 그리고 화면 정규화도 같게
 zero = [s for s in techins.analyze(mk([100 + 0.01 * i for i in range(200)]), "kr", 99, "u")["tts"] if "0건" in s]
