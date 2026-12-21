@@ -347,6 +347,7 @@ details.sigbox>summary{cursor:pointer;list-style:none;padding:6px 0}details.sigb
 .windh .windd{border-top:1px dashed var(--rule2);padding:6px 0}.windh .windd:first-child{border-top:0;padding-top:0}.windh summary,.wtin>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px}.windh summary::-webkit-details-marker,.wtin>summary::-webkit-details-marker{display:none}
 .windh .windt{color:var(--gold);font-size:15px}.windh details>p{margin:6px 0 4px}.wtin>summary .one{margin:0;flex:1;color:var(--gold)}.wtrd{border:1px solid var(--rule2);border-left:4px solid var(--mute);padding:8px 10px;margin:6px 0 8px}.wtrd.r-sync{border-left-color:var(--teal)}.wtrd.r-spike{border-left-color:var(--gold)}.wtrd.r-gap{border-left-color:var(--up)}.wtrd.r-event{border-left-color:#8b7cf6}.r-event .rk{background:#8b7cf6;color:#fff}.wtrd .rev{display:block;font-size:12px;margin-top:3px}.wtrd .stg{display:block;color:var(--mute);font-size:11px;margin-bottom:2px}.wtrd .rr i{color:var(--up)}
 .wtrd .rl{margin:0;font-size:14px;line-height:1.55}.wtrd .rk{display:inline-block;margin-right:8px;padding:1px 8px;border-radius:3px;font-size:13px;color:#0b1424;background:var(--mute)}.r-sync .rk{background:var(--teal)}.r-spike .rk{background:var(--gold)}.r-gap .rk{background:var(--up);color:#fff}
+.wtrd .cav{display:inline-block;margin-right:8px;padding:0 7px;border:1px solid var(--gold);border-radius:3px;font-size:12px;color:var(--gold);font-weight:600}.wtrd .chk{color:var(--teal);font-weight:700}.wtgl{margin-top:6px}.wtgl>summary{cursor:pointer;font-size:12px;color:var(--mute)}.wtgl dl{margin:4px 0 0;font-size:12px;display:grid;grid-template-columns:max-content 1fr;gap:3px 10px}.wtgl dt{color:var(--gold);font-weight:600}.wtgl dd{margin:0;color:var(--ink)}@media(max-width:640px){.wtgl dl{grid-template-columns:1fr}.wtgl dd{margin-bottom:4px}}
 .wtrd .wtfl{margin:6px 0 4px}.wtrd .rt{margin:0;font-size:12.5px}.wtrd .rt i{font-style:normal;color:var(--gold);font-weight:700;margin-right:8px}
 .wtfl .tfl{color:var(--up);border-color:var(--up)}.wtfl .tsm{font-size:11px;padding:1px 6px;color:var(--mute)}.wtfl .tsm.w{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 50%,transparent)}
 .wtin .tp dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:4px 0 0;font-size:13px}.wtin .tp dt{color:var(--mute)}.wtin .tp dd{margin:0}.wtin .tp dd small{color:var(--mute)}
@@ -2381,11 +2382,24 @@ const TFLAG={REGIME_CONFLICT:["⇅ 레짐 충돌(단기 급등락 주의)","b"],
 /* 5초 판독 (2026-12-21 사용자 요청): 맨 위 한 줄 판독 = 4국면(추세 동행·매집·개미털기·흔들기·상승 함정·분산·이벤트 드리븐, 거래 공백은 신뢰도 배지) → 작은 배지 → 다음 확인 한 줄.
    상세(2단: 모멘텀·위치 / 수급 질)와 과거 70/30 통계·다이버전스 로그(접힘)는 인사이트 상자에서. 매수·매도 추천 아님. */
 const TREAD={trend:"r-sync",shake:"r-spike",trap:"r-gap",event:"r-event",thin:"r-thin"};
+/* 라벨 용어 사전: 지금 화면에 나오는 판독·배지 이름의 실전 뜻 한 줄씩(옛 이름은 괄호). */
+const TGLOSS=[["추세 동행·매집","가격 방향과 OBV(거래량 흐름)가 같은 쪽으로 가요. 거래량 큰 하루를 빼도 유지되면 흐름을 믿을 만해요. (예전 이름: 수급 동행)"],
+ ["얇은 거래 속 동행","동행이지만 거래대금이 20일 평균의 1.0배에 못 미쳐요. 거래가 붙는지 확인이 필요해요."],
+ ["유동성 공백(신뢰도 낮음)","거래대금이 평소의 0.5배 미만이라 어떤 판독도 믿기 어려워요. 동행 판정을 여기로 낮춰요. (예전 이름: 거래 공백)"],
+ ["개미털기·흔들기","OBV 평균선 위를 지키는데 가격만 짧게 출렁여요. 저점을 다시 깨는지가 갈림길이에요. (예전 '스파이크 주의' 일부)"],
+ ["상승 함정·분산","가격은 오르는데 순유입이 거래량 큰 하루이틀에 기대거나 RSI가 따라오지 못해요. 고점에서 물량이 넘어가는 모양일 수 있어요. (예전 '스파이크 주의'·'괴리 경계')"],
+ ["이벤트 드리븐","최근 5거래일 안 중요 공시·악재 기사나 거래대금 3배 급증이 있어요. 차트보다 원문 확인이 먼저예요."],
+ ["레짐 충돌","위쪽 추세 배지와 20일 수익률·60일선 위치가 반대예요. 짧은 기간 급등락이 섞인 구간이라 배지를 그대로 믿지 않아요."],
+ ["변동성 극단","20일 움직임이 하루 평균 흔들림에 비해 지나치게 커요. 같은 신호도 틀릴 폭이 커요."],
+ ["괴리 주의","가격 꼭지와 RSI 꼭지가 반대로 가요(다이버전스). 오름세·내림세 힘이 약해지는 신호예요."],
+ ["표본 부족 n<10","과거 같은 사례가 10건이 안 돼서 통계는 참고용이에요."]];
+const TGL=Object.fromEntries(TGLOSS.map(([k,v])=>[k,v]));
+function wtGloss(){const op=store.get("wind_gl",0)?" open":"";return `<details class="wtgl" data-wind="gl"${op}><summary>라벨 뜻 보기</summary><dl>${TGLOSS.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl></details>`}
 function wtTechRead(it,lvl){const x=(it.trend||{}).tech;if(!x||!x.read)return"";const b=x.badges||{},sm=b.sample||{},rd=x.read;
-  const fl=(x.flags||[]).filter(f=>f!=="LOW_SAMPLE_CAUTION").map(f=>`<span class="tfl" title="${esc((x.flag_why||{})[f]||"")}">${(TFLAG[f]||[f])[0]}</span>`).join("");
-  return `<div class="wtrd ${TREAD[rd.k]||""}"><p class="rl">${x.stage?`<small class="stg">국면 · ${esc(x.stage)}</small>`:""}<b class="rk">${esc(rd.label)}</b><span>${esc(rd.line)}</span></p>
+  const fl=(x.flags||[]).filter(f=>f!=="LOW_SAMPLE_CAUTION").map(f=>`<span class="tfl" title="${esc(((x.flag_why||{})[f]||"")+" · "+({REGIME_CONFLICT:TGL["레짐 충돌"],LOW_LIQUIDITY:TGL["유동성 공백(신뢰도 낮음)"],HIGH_VOL_EXTREME:TGL["변동성 극단"],DIVERGENCE_WATCH:TGL["괴리 주의"]}[f]||""))}">${(TFLAG[f]||[f])[0]}</span>`).join("");
+  return `<div class="wtrd ${TREAD[rd.k]||""}"><p class="rl">${x.stage?`<small class="stg">국면 · ${esc(x.stage)}</small>`:""}<b class="rk" title="${esc(TGL[rd.label]||TGL[(rd.label||"").split("(")[0]]||"")}">${esc(rd.label)}</b>${rd.caveat?`<b class="cav" title="${esc(TGL["얇은 거래 속 동행"])}">${esc(rd.caveat)}</b>`:""}<span>${esc(rd.line)}</span></p>
     <div class="wtfl"><span class="tbd">${esc(b.rsi||"")}</span><span class="tbd">${esc(b.obv||"")}</span>${fl}<span class="tsm${sm.ok?"":" w"}" title="${esc(sm.of||"")} 과거 사례 수. ${x.min_n||10}건 미만은 통계로 쓰지 않아요">${esc(sm.label||("n="+(sm.n??"-")))}</span></div>
-    ${x.risk?`<p class="rt rr"><i>핵심 리스크</i>${esc(x.risk.line)}</p>`:""}${x.trigger?`<p class="rt"><i>${x.risk?"확인 조건":"다음 확인"}</i>${esc(x.trigger.line)}</p>`:""}${(rd.event||[]).filter(e=>/^https:/.test(e.u||"")).map(e=>`<a class="rev" href="${esc(e.u)}" target="_blank" rel="noopener">📄 ${esc(e.d.slice(5))} ${esc(e.t)} ↗</a>`).join("")}</div>`}
+    ${x.risk?`<p class="rt rr"><i>핵심 리스크</i>${esc(x.risk.line)}</p>`:""}${x.trigger?`<p class="rt"><i>${x.risk?"확인 조건":"다음 확인"}</i>${esc(x.trigger.line)}</p>`:""}${x.check?`<p class="rt"><i>핵심 체크</i><b class="chk">${esc(x.check.label)}</b></p>`:""}${(rd.event||[]).filter(e=>/^https:/.test(e.u||"")).map(e=>`<a class="rev" href="${esc(e.u)}" target="_blank" rel="noopener">📄 ${esc(e.d.slice(5))} ${esc(e.t)} ↗</a>`).join("")}${wtGloss()}</div>`}
 function wtTechBox(it,title){const x=(it.trend||{}).tech;
   if(!x||!x.read)return `<div class="wtin"><p class="note">📈 ${esc(title||"RSI·OBV로 본 인사이트")}: 다음 수집(매시간) 때 채워져요.</p></div>`;
   const op=store.get("wind_ins",1),ops=store.get("wind_stat",0),P=x.panels||{},m=P.momentum||{},f=P.flow||{},E=x.events||{},Z=x.zone_runs||{},N=x.min_n||10;
@@ -2395,7 +2409,7 @@ function wtTechBox(it,title){const x=(it.trend||{}).tech;
   const spk={flip:"상위 1~2일 빼면 방향 바뀜",weak:"상위 1~2일 빼면 크기 크게 바뀜",steady:"빼도 같은 방향·비슷한 크기",flat:"들어오고 나간 게 거의 없음"}[f.spike]||"-";
   return `<details class="wtin" data-wind="ins"${op?" open":""}><summary><b class="one">📈 ${esc(title||"RSI·OBV로 본 인사이트")}</b></summary>${wtTechRead(it)}
     <div class="g2"><div class="tp"><h4>모멘텀·위치</h4><dl><dt>RSI(14일)</dt><dd>${m.rsi!=null?Number(m.rsi).toFixed(0):"-"} <small>${esc(m.zone||"")}</small></dd><dt>20일 수익률</dt><dd>${pc(m.ret20)}</dd><dt>1년 범위 위치</dt><dd>${m.pos52!=null?m.pos52+"%":"-"} <small>0% 최저 · 100% 최고</small></dd><dt>거래대금(RVOL)</dt><dd>${m.tv_ratio!=null?m.tv_ratio+"배":"-"} <small>20일 평균 대비${m.tv_ratio!=null&&m.tv_ratio<0.5?" · 0.5배 미만 = 유동성 공백":""}</small></dd>${m.trend_label?`<dt>추세 배지</dt><dd>${esc(m.trend_label)}${x.regime?` <small class="down">레짐 충돌</small>`:""}</dd>`:""}</dl></div>
-      <div class="tp"><h4>수급 질 (OBV)</h4><dl><dt>추세</dt><dd>평균선 ${f.above?"위":"아래"} ${f.run??"-"}일째 <small>${f.run_avg!=null?`과거 평균 ${f.run_avg}일 · ${f.run_pctile}% 자리`:""}</small></dd><dt>20일 순유입</dt><dd>${pc(f.flow)}</dd><dt>상위 1·2일 제외</dt><dd>${pc(f.flow_ex1)} · ${pc(f.flow_ex2)}</dd><dt>민감도</dt><dd>${esc(spk)}</dd><dt>상위일 성격</dt><dd>${(f.spike_days||[]).length?f.spike_days.map(d=>`${esc(d.d.slice(5))} <span class="${d.ret>0?"up":d.ret<0?"down":""}">${d.ret>0?"+":""}${d.ret}%</span> ${esc(d.kind)}`).join(" · "):(f.top_days||[]).map(d=>esc(d.slice(5))).join(", ")||"-"}</dd></dl></div></div>
+      <div class="tp"><h4>수급 질 (OBV)</h4><dl><dt>추세</dt><dd>평균선 ${f.above?"위":"아래"} ${f.run??"-"}일째 <small>${f.run_avg!=null?`과거 평균 ${f.run_avg}일 · ${f.run_pctile}% 자리`:""}</small></dd><dt>20일 순유입</dt><dd>${pc(f.flow)}</dd><dt>상위 1·2일 제외</dt><dd>${pc(f.flow_ex1)} · ${pc(f.flow_ex2)}</dd><dt>민감도</dt><dd>${esc(spk)}</dd><dt>상위일 성격</dt><dd>${(f.spike_days||[]).length?f.spike_days.map(d=>`${esc(d.d.slice(5))}(<span class="${d.ret>0?"up":d.ret<0?"down":""}">${d.ret>0?"+":""}${d.ret}%</span>${d.vx!=null?`, 거래 ${d.vx}배`:""}) ${esc(d.kind)}${d.char?` · ${esc(d.char)}`:""}`).join("<br>"):(f.top_days||[]).map(d=>esc(d.slice(5))).join(", ")||"-"}</dd></dl></div></div>
     <details class="wtst" data-wind="stat"${ops?" open":""}><summary>과거 70/30 통계 · 다이버전스 로그</summary>
       <div class="tblw"><table class="dt"><thead><tr><th>이벤트</th><th>n</th><th>20일 뒤 상승 비율</th><th>중앙값</th><th>MDD 중앙 / 최악</th><th>1년 진입·최장</th></tr></thead><tbody>${ev("hi","RSI 70 위로 진입")}${ev("lo","RSI 30 아래로 진입")}</tbody></table></div>
       <p class="fn">* n&lt;${N}: 표본이 적어 통계 유의성이 없어요(참고용). 20거래일 뒤 수익률과 그 사이 최대 낙폭(MDD)이에요.</p>
@@ -2522,6 +2536,7 @@ let wtTab=store.get("wttab","sig");
 const wCur=it=>`<br><span class="wcur">가격 기준: ${it.type==="coin"?"코인베이스 미국 달러(USD) 하루 종가 · 원화 시세는 왼쪽 시세판(업비트)에서":it.type==="us"?"미국 달러(USD) · 네이버 증권 종가":"원화(KRW) · 네이버 증권 종가"}</span>`;
 document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("sigbox"))store.set("sigopen",e.target.open)},true);
 document.addEventListener("toggle",e=>{const d=e.target;if(!d.dataset||!d.dataset.mr)return;store.set("mr_"+d.dataset.mr,d.open?1:0);const g=d.querySelector(".mrgo");if(g)g.textContent=d.open?"접기":"기준 펼쳐 보기"},true);
+document.addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.wind)store.set("wind_"+d.dataset.wind,d.open?1:0)},true);
 /* ---------- 🧭 보이토스 종합 점검 (watch_ai.json, 2026-12-15) ----------
    주가 위치 · 수급 흐름 · 호재와 악재 · 핵심 가격 · 요약표. collector/watchai.py 덤프로 보이토스가 매일 정리해요. */
 let WAI={};
