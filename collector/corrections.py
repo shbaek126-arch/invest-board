@@ -379,7 +379,7 @@ def all_amend_rows(D, seen, now, watched):
                 continue  # 새로 들어온 종목의 옛 정정도 여기서 걸러요. 처음에는 기준만 잡아요(지난 정정은 '전체 종목 정정 현황'에 건수로 보여요)
             a = al.get(r["u"]) or {}
             done = bool(r.get("parsed")) and not a.get("unread")
-            row = _row(cat, "공시 정정", x["name"], r["t"], r["d"], None, None, (a.get("why") or "정정 공시가 새로 나옴") + ("" if done else " · " + amend.NEED_SRC),
+            row = _row(cat, "공시 정정", x["name"], r["t"], r["d"], None, None, (a.get("why") or "정정 공시가 새로 나옴") + (f" · 계약 구분: {r['deal']}" if r.get("deal") else "") + ("" if done else " · " + amend.NEED_SRC),
                        f"{r['d']}T00:00:00+09:00", x["max_age_hours"], x["source_tier"], r["u"], done, now)
             out.append(dict(row, round=r.get("round"), by=r.get("by"), parsed=bool(r.get("parsed")), prev_ref=r.get("prev")))
     return out

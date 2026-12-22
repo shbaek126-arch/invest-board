@@ -1,0 +1,32 @@
+name: tmp obs check
+on:
+  push:
+    branches: ["claude/project-thread-l9zn8m"]
+    paths: [".github/workflows/tmp-obs-check.yml"]
+permissions:
+  contents: read
+jobs:
+  obs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - run: |
+          python collector/datasync.py pull
+          python -u collector/cryptoobs.py --force
+          echo BEGIN; cat docs/crypto_obs.json; echo; echo END
+  amend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - run: |
+          python collector/datasync.py pull
+          python -u collector/amend_all.py --budget 30
+          echo BEGIN; xz -9 -c docs/amend.json | base64 -w 4000; echo END
