@@ -326,10 +326,26 @@ def pseudo_item(u, prf, own):
             "note": "감시 목록 밖 종목(" + ", ".join(u.get("from") or []) + ") — 시세 추세·수급·호재 기사 분류는 없어요"}
 
 
-def key_disc_since(it, t):
+def _disc_key(u):
+    """공시 주소에서 서류 번호(DART 접수번호)만. 미국 공시처럼 번호가 따로 없으면 주소 그대로"""
+    m = re.search(r"rcpNo=(\d+)", u or "")
+    return m.group(1) if m else (u or "").strip()
+
+
+def is_new_disc(d, day, x):
+    """기준일(day) 뒤에 나온 공시인가. 기준일과 같은 날 것은 딥리서치 출처에 아직 없을 때만 새 공시로 봐요.
+    (공시 자료에는 날짜만 있고 시각이 없어, 아침에 정리한 뒤 그날 나온 공시를 놓치던 것을 막아요, 2026-12-23)"""
+    dd = (d.get("d") or "")[:10]
+    if not dd or dd != day:
+        return dd > day
+    k = _disc_key(d.get("u"))
+    return bool(k) and k not in {_disc_key(s.get("url")) for s in (x or {}).get("sources") or []}
+
+
+def key_disc_since(it, x):
     """정리 뒤 새로 나온 중요 공시가 있나"""
-    day = (t or "")[:10]
-    return any((d.get("key") or abs(d.get("lv") or 0) > 0) and (d.get("d") or "") > day for d in it.get("disc") or [])
+    day = ((x or {}).get("t") or "")[:10]
+    return any((d.get("key") or abs(d.get("lv") or 0) > 0) and is_new_disc(d, day, x) for d in it.get("disc") or [])
 
 
 def open_queue(it, x):
@@ -341,8 +357,10 @@ def open_queue(it, x):
             continue
         kw = [k for k in r.get("watch_for") or [] if k]
         since = str(r.get("watch_since") or (x.get("t") or ""))[:10]
+        # watch_since 가 정리한 날이 아니면 '이미 본 서류의 날짜'로 적은 것이라 같은 날 것은 새 원문으로 보지 않아요
+        written = since == ((x or {}).get("t") or "")[:10]
         hits = [{"d": d.get("d"), "t": d.get("t"), "u": d.get("u")} for d in (it or {}).get("disc") or []
-                if kw and (d.get("d") or "") > since and any(k in (d.get("t") or "") for k in kw)]
+                if kw and (is_new_disc(d, since, x) if written else (d.get("d") or "") > since) and any(k in (d.get("t") or "") for k in kw)]
         out.append({"topic": r.get("topic"), "pending": r.get("pending"), "watch_for": kw, "since": since, "new_filings": hits})
     return out
 
@@ -648,7 +666,7 @@ def dump(path, n=2, only=None):
         x = have.get(it["id"])
         if not x and only is None and not auto_new and it["id"] not in queue:
             return False  # 새 종목 초안은 사람이 종목 코드를 지정할 때만 (settings.auto_new, 2026-12-21)
-        return (only is not None or not x or (x.get("t") or "") < old or key_disc_since(it, x.get("t"))
+        return (only is not None or not x or (x.get("t") or "") < old or key_disc_since(it, x)
                 or any(q["new_filings"] for q in open_queue(it, x)))
     # 아직 없는 종목 → 관리자 종목 → 오래된 순
     pri = lambda it: (1 if have.get(it["id"]) else 0, 1 if it.get("status") == "outside" else 0, 0 if (it.get("cfg") or {}).get("adm") else 1, (have.get(it["id"]) or {}).get("t") or "")  # noqa: E731
