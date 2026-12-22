@@ -268,9 +268,10 @@ async function serveSite(url, request) {
 // 음성 서버 입장권은 GitHub Actions 가 최신 edge-tts 로 48시간치를 미리 계산해 둔 docs/tts_token.json 을 씁니다(1시간마다 갱신).
 const TTS_VOICE = "ko-KR-SunHiNeural";
 const TTS_RATE = "+3%"; // 모든 브리핑과 같은 빠르기 (collector/ttsnorm.py RATE)
+const ttsRate = (t) => (t.length > 55 ? "-2%" : TTS_RATE); // 긴 문장은 조금 천천히 (ttsnorm.py RATE_LONG·EASE_LEN, 2026-12-24)
 // 발음 정규화 판 (2026-12-18). 화면이 보낸 판(norm)과 함께 보관 열쇠에 넣어, 규칙이 바뀌면 옛 음성(예: '악재 0건'을 '공건'으로 읽은 것)을 다시 쓰지 않아요.
 // 규칙은 화면(docs/index.html normalizeKoreanTTS)과 collector/ttsnorm.py, 낱말은 docs/tts_lexicon.json 에 있어요.
-const TTS_NORM_VER = "6"; // 2026-12-22: 공시 뜻풀이 표(disc) 추가. 화면이 보내는 norm 값에 사전 판이 들어 있어 배포 전에도 옛 음성은 다시 쓰지 않아요
+const TTS_NORM_VER = "7"; // 2026-12-24: 긴 문장 나누기·천천히 읽기. 화면이 보내는 norm 값에 사전 판이 들어 있어 배포 전에도 옛 음성은 다시 쓰지 않아요
 // 예전 화면이 고치지 않은 글을 보내도 '0건' 이 '공건' 으로 읽히지 않게 마지막으로 한 번 더 (홀로 선 0 + 한글 -> 영)
 const ttsSafe = (t) => t.replace(/(?<![\d.,])0(?![\d.,])(?=\s?[가-힣])/g, "영");
 // 24kHz·48kbps·모노 mp3 의 조용한 프레임 하나(0.024초)
@@ -352,7 +353,7 @@ async function azSpeak(group) {
   const ep = await azEndpoint();
   const body = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="http://www.w3.org/2001/mstts" xml:lang="ko-KR"><voice name="${TTS_VOICE}">` +
     (azSil ? '<mstts:silence type="Sentenceboundary-exact" value="500ms"/><mstts:silence type="Comma-exact" value="260ms"/><mstts:silence type="Leading-exact" value="100ms"/><mstts:silence type="Tailing-exact" value="400ms"/>' : "") +
-    group.map(([t, gap]) => `<prosody rate="${TTS_RATE}">${xmlEsc(t)}</prosody>${azBreak(gap)}`).join("") + "</voice></speak>";
+    group.map(([t, gap]) => `<prosody rate="${ttsRate(t)}">${xmlEsc(t)}</prosody>${azBreak(gap)}`).join("") + "</voice></speak>";
   const r = await fetch(`https://${ep.r}.tts.speech.microsoft.com/cognitiveservices/v1`, { method: "POST", headers: {
     "Authorization": ep.t, "Content-Type": "application/ssml+xml", "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3",
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36 Edg/127.0.0.0" }, body });
