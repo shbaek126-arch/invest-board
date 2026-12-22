@@ -52,7 +52,7 @@ def test_pieces():
     assert pieces("코스피는 5,173으로 내렸고, 코스닥은 올랐어요. 환율은 그대로예요.") == [
         ("코스피는 5,173으로 내렸고, 코스닥은 올랐어요.", 0.5), ("환율은 그대로예요.", 0.42)]
     long = pieces("가나다라마바사, " * 40 + "끝이에요.")
-    assert len(long) > 1 and all(len(t) <= 200 for t, _ in long)
+    assert len(long) > 1 and all(len(t) <= 110 for t, _ in long)
     js = _js()
     if js is None:
         return
@@ -72,6 +72,7 @@ def test_smooth():
     assert abs(sec(0, 400) - (0.2 + 0.26)) < 0.001
     assert abs(sec(0, 80) - (0.2 + 0.08)) < 0.001  # 짧은 닫힘소리는 그대로
     assert abs(sec(60, 0) - (0.2 + 0.06)) < 0.001
+    assert abs(len(smooth((voice + hush(400) + voice).tobytes(), True)) / 48000 - 0.52) < 0.001  # 긴 문장은 숨 쉴 틈을 더
     out = array("h", smooth((voice + hush(400) + voice).tobytes()))
     assert sum(1 for v in out if v) == 2 * len(voice)
 
