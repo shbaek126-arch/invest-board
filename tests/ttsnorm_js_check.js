@@ -7,5 +7,7 @@ const m = html.match(/\/\* TTSNORM-BEGIN[\s\S]*?\/\* TTSNORM-END \*\//);
 if (!m) { console.error("TTSNORM 표시를 index.html 에서 못 찾음"); process.exit(2); }
 const lex = JSON.parse(fs.readFileSync(path.join(root, "docs/tts_lexicon.json"), "utf8"));
 const cases = JSON.parse(fs.readFileSync(path.join(root, "tests/tts_cases.json"), "utf8")).cases;
-const run = new Function("lex", "cases", m[0] + "\nttsLexSet(lex);return {ver:TTS_NORM_VER,out:cases.map(c=>normalizeKoreanTTS(c.in))};");
+const sp = html.match(/\/\* SBPIECES-BEGIN[\s\S]*?\/\* SBPIECES-END \*\//);
+if (!sp) { console.error("SBPIECES 표시를 index.html 에서 못 찾음"); process.exit(2); }
+const run = new Function("lex", "cases", m[0] + "\n" + sp[0] + "\nttsLexSet(lex);return {ver:TTS_NORM_VER,out:cases.map(c=>normalizeKoreanTTS(c.in)),pieces:cases.map(c=>sbPieces([c.in,c.in]))};");
 process.stdout.write(JSON.stringify(run(lex, cases)));
