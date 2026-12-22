@@ -43,3 +43,22 @@ jobs:
           python collector/corrections.py
           python collector/corrections.py --verify
           python collector/datasync.py push "정정 이력 업데이트" docs/corrections.json docs/corrections data/corrections_snap.json
+      - name: 전체 종목 정정 현황 (하루 한 번, 못 읽은 종목이 남으면 2시간마다 이어서)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for w in ownership profile; do   # 다른 작업이 DART 를 읽는 중이면 다음 차례에
+            busy=$(gh api "repos/${{ github.repository }}/actions/workflows/$w.yml/runs?per_page=10" --jq '[.workflow_runs[] | select(.status != "completed" and ((.created_at | fromdateiso8601) > (now - 5400)))] | length' 2>/dev/null || echo 0)
+            [ "$busy" -gt 0 ] && { echo "$w 가 DART 를 읽는 중 — 다음 차례에"; exit 0; }
+          done
+          python - <<'PY' && gh api -X POST repos/${{ github.repository }}/actions/workflows/amend.yml/dispatches -f ref=main || true
+          import json, sys
+          from datetime import datetime, timedelta, timezone
+          try:
+              w = json.load(open("docs/amend.json"))
+              age = datetime.now(timezone.utc) - datetime.fromisoformat(w["updated"])
+              more = [k for k in w["pending"] if w["items"][k].get("reason") == "아직 차례가 오지 않음"]
+              sys.exit(0 if age > timedelta(hours=22) or (more and age > timedelta(hours=2)) else 1)
+          except Exception:
+              sys.exit(0)
+          PY
