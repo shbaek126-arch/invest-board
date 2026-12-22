@@ -159,5 +159,16 @@ else:
     check("읽고 판단한 결과가 낱말 규칙보다 먼저, 규칙 값은 남김", (n["sent"], n["sent_rule"]) == (-1, 1))
     watch.MISS.clear()
 
+# 8) 전체 종목 정정 → 장부 (감시 종목은 watch.json 쪽에서 한 번만)
+mk = lambda u: {"d": "2026-12-22", "t": "[기재정정] 증권신고서", "u": u, "round": 2, "by": "당국 요구", "parsed": True, "prev": "https://dart.fss.or.kr/p"}  # noqa: E731
+U1, U2 = ("https://dart.fss.or.kr/dsaf001/main.do?rcpNo=2026122200000" + n for n in "12")
+allj = lambda *us: {"items": {c: {"name": c, "mk": "kr", "tags": ["발굴"], "alerts": [], "list": [mk(u) for u in us], "max_age_hours": 48, "source_tier": "primary_filing"} for c in ("000001", "196170")}}  # noqa: E731
+seen = set()
+check("처음에는 기준만", C.all_amend_rows(allj(U1), seen, NOW, {"196170"}) == [])
+rows = C.all_amend_rows(allj(U2, U1), seen, NOW, {"196170"})
+check("새 정정만 한 줄, 감시 종목은 중복 없음", len(rows) == 1 and rows[0]["cat"] == "discover")
+check("차수·주체·본문·이전 서류", (rows[0]["round"], rows[0]["by"], rows[0]["parsed"], rows[0]["prev_ref"]) == (2, "당국 요구", True, "https://dart.fss.or.kr/p"))
+check("값 정정은 이전 값 지문을 남김", str(r.get("prev_ref")).startswith("sha256:") and r.get("v") == 2)
+
 print(f"\n{len(fails)}개 실패" if fails else "\n모두 통과")
 sys.exit(1 if fails else 0)

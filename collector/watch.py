@@ -607,17 +607,6 @@ def disc_bodies(disc, old):
 AMEND_DAYS, AMEND_PER_ITEM, AMEND_MAX = 180, 4, [12]
 
 
-def amend_html(rcp):
-    """DART 웹 뷰어의 첫 쪽(정정신고(보고)) 원문. 색·굵기 style 이 남아 있어야 해서 OpenDART document.xml 대신 웹 화면을 써요."""
-    from ownership import dart_req  # noqa: PLC0415
-    t = dart_req("GET", f"https://dart.fss.or.kr/dsaf001/main.do?rcpNo={rcp}").text
-    m = re.search(r"viewDoc\(\s*[\"'](\d+)[\"']\s*,\s*[\"'](\d+)[\"']\s*,\s*[\"']?(\d+)[\"']?\s*,\s*[\"']?(\d+)[\"']?\s*,\s*[\"']?(\d+)[\"']?\s*,\s*[\"']([^\"']+)[\"']", t)
-    if not m:
-        return ""
-    return dart_req("GET", f"https://dart.fss.or.kr/report/viewer.do?rcpNo={m.group(1)}&dcmNo={m.group(2)}&eleId={m.group(3)}"
-                           f"&offset={m.group(4)}&length={m.group(5)}&dtd={m.group(6)}").text
-
-
 def amend_bodies(disc, old):
     """[기재정정]·[첨부정정] 공시 중 최근 AMEND_DAYS 일 것의 정정사항을 읽어 {rcp: parse_amend 결과} 로 둬요. 한 번 읽은 것은 다시 받지 않아요."""
     got = dict(old or {})
@@ -627,17 +616,14 @@ def amend_bodies(disc, old):
         if AMEND_MAX[0] <= 0 or n >= AMEND_PER_ITEM:
             break
         rcp = amend._rcp(x.get("u"))
-        if not rcp or x.get("d", "") < cut or rcp in got or not re.search(r"\[(기재|첨부)정정\]", x.get("t", "")):
+        if not rcp or x.get("d", "") < cut or (got.get(rcp) or {}).get("v") == amend.PARSE_VER or not re.search(r"\[(기재|첨부)정정\]", x.get("t", "")):
             continue
         n += 1
         AMEND_MAX[0] -= 1
         try:
-            h = amend_html(rcp)
-            if not h:
-                continue  # 화면을 못 받았으면 다음 실행 때 다시
-            p = amend.parse_amend(h)
-            p["t"] = datetime.now(KST).isoformat(timespec="minutes")
-            got[rcp] = p
+            p = amend.fetch_one(disc, x)
+            if p:  # 화면을 못 받았으면 다음 실행 때 다시
+                got[rcp] = p
         except Exception as e:  # noqa: BLE001
             print("  정정 원문 실패", x.get("t"), str(e)[:80], file=sys.stderr)
         time.sleep(1)
@@ -900,8 +886,8 @@ def signals(rows, tr, news, disc, flows, moves, extra, typ):
         if x["d"] >= cut14 and x["lv"]:
             s.append([x["lv"], f"{x['d'][5:].replace('-', '/')} 공시: {x['t'][:50]}"])
     for a in amend.alerts(disc, (datetime.now(KST) - timedelta(days=90)).strftime("%Y-%m-%d")):
-        s.append([-1, f"{a['d'][5:].replace('-', '/')} {a['base']} " + (f"{a['round']}차 기재정정" if a["round"] else "정정")
-                  + (" · 금감원 정정요구·명령 이력" if a["demand"] else "") + " — 고위험 정정이라 정정 전후 내용을 원문에서 먼저 확인하세요."])
+        s.append([-1 if a["high"] else 0, f"{a['d'][5:].replace('-', '/')} {a['base']} " + (f"{a['round']}차 기재정정" if a["round"] else "정정")
+                  + (" · 금감원 정정요구·명령 이력" if a["demand"] else "") + f" — {a['label']}({a['why']}). 정정 전후 내용을 원문에서 먼저 확인하세요."])
     if flows:
         for k, nm in ((1, "외국인"), (2, "기관")):
             st = streak([f[k] for f in flows])
@@ -1184,7 +1170,7 @@ def brief_script(items):
         for z in x.get("signals") or []:
             if not z or not z[0] or ("호재 기사" in z[1] or "호재 소식" in z[1] or "악재 소식" in z[1]):
                 continue
-            if x.get("briefing_lines") and "고위험 정정" in z[1]:
+            if x.get("briefing_lines") and any(w in z[1] for w in amend.GRADE_KO.values()):
                 continue  # 바로 뒤 briefing_lines 가 항목까지 자세히 읽어요
             t2 = z[1].split(" (")[0] if "공시:" in z[1] else z[1]
             t2 = re.sub(r"\s*아래 [^.]*\.?$", "", t2).replace("공시:", "공시,").strip()
