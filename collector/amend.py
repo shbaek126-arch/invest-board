@@ -113,28 +113,92 @@ def item_names(changes):
     return out
 
 
-MATERIAL = re.compile(r"공모개요|모집\s*또는\s*매출|가액|가격|공모가|비율|일정|기일|수량|주식\s*수|신주의|금액|기간|종료일|납입|청약|상장\s*예정|위험|자금\s*(조달|의\s*사용|사용)|이자율|만기|소송|담보|해지|취소|철회")
 FORM = re.compile(r"서식|오탈자|오타|오기|띄어쓰기|단순|문구\s*수정|기재\s*(오류|누락)|표기")
+# 고위험으로 보는 변경은 여기 적은 것뿐이에요(2026-12-22 사용자 확정). 위에서부터 먼저 맞는 것 하나로 봐요.
+CORE = (
+    ("위험", re.compile(r"위험")),
+    ("납입일", re.compile(r"납입\s*(예정)?\s*(일|기일)|대금\s*지급|배당\s*기산일|신주(권|의)?\s*(상장|교부)|교부\s*예정일")),  # 돈 넣는 날과 그에 따라 움직이는 날. 이것만 바뀌면 고위험이 아님
+    ("일정", re.compile(r"일정|기일|예정일|종료일|만기|청약|행사\s*기간|청구\s*기간|(주주총회|효력|상장|공고|양도|양수|교환|이전|분할|합병)\s*(일|일자)\b")),
+    ("합병·분할비율", re.compile(r"비율")),
+    ("발행가액", re.compile(r"발행가|공모가|전환가|교환가|행사가|모집가|신주\s*발행가액")),
+    ("모집규모", re.compile(r"공모\s*개요|모집\s*또는\s*매출|증자\s*방식|신주의\s*종류와\s*수|권면\s*(총액)?|발행\s*(예정)?\s*(수량|주식|금액)|모집\s*(총액|금액|수량)|인수인")),
+)
+PAYIN = "납입일"
+NOT_CORE = re.compile(r"기타\s*투자\s*판단|참고할?\s*사항|조정에\s*관한|관련\s*공시")  # 글로 된 참고·조항 칸. 숫자가 바뀌면 그 숫자의 항목 줄이 따로 있어요
+CANCEL = re.compile(r"해지|철회|취소")
+NUM = re.compile(r"\d[\d,.]*\d|\d")
 
 
-def material(p):
-    """발행·합병 조건이나 위험요소를 고친 항목 이름들. 사유가 서식·오탈자인 줄은 빼요."""
+def same_numbers(bf, af):
+    """글은 바뀌었어도 숫자가 모두 그대로인가('(예정)' 삭제, 예정가 그대로 확정 등). 잘린 글이면 알 수 없어 False."""
+    if "…" in bf + af or max(len(bf), len(af)) >= 200:
+        return False
+    f = lambda t: {x.replace(",", "") for x in NUM.findall(DATE.sub(" ", t))}  # noqa: E731
+    return bool(f(bf)) and f(bf) == f(af)
+
+
+DATE = re.compile(r"(20\d{2})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})")
+# 조건이 바뀌면 고위험으로 볼 수 있는 서류: 증자·사채·합병·분할처럼 주주에게 바로 영향을 주는 결정. 그 밖의 서류는 숫자가 바뀌어도 '주의'까지만.
+MAJOR = re.compile(r"증권신고서|투자설명서|주요사항보고서|합병|분할|주식교환|증자|감자|사채권?발행|전환가액|공개매수|영업양[수도]|회생|상장폐지|거래정지")
+
+
+def _dates(t):
     out = []
-    for c in (p or {}).get("changes") or []:
-        if broken(c) or FORM.search(c.get("why") or ""):
-            continue
-        if MATERIAL.search(" ".join((c.get("section") or "", c.get("item") or "", c.get("why") or ""))):
-            n = _short_item(c.get("section") or "", c.get("item") or "")
-            if n and n not in out:
-                out.append(n)
-    rk = (p or {}).get("risk") or {}
-    if rk.get("read") and (rk.get("n_add") or rk.get("n_del")) and "핵심투자위험" not in out:
-        out.append("핵심투자위험")
+    for y, m, d in DATE.findall(t or ""):
+        try:
+            out.append(datetime(int(y), int(m), int(d)))
+        except ValueError:
+            pass
     return out
 
 
-# 조건이 바뀌면 고위험으로 보는 서류: 증자·사채·합병·분할처럼 주주에게 바로 영향을 주는 결정. 스톡옵션 신고·보유 보고·정기보고서 같은 서류는 숫자가 바뀌어도 '주의'까지만.
-MAJOR = re.compile(r"증권신고서|투자설명서|주요사항보고서|합병|분할|주식교환|증자|감자|사채권?발행|전환가액|공개매수|영업양[수도]|회생|상장폐지|거래정지|공급계약")
+def shift(before, after):
+    """날짜가 며칠 늦춰졌나(+)·당겨졌나(-). 날짜를 못 읽거나 짝이 안 맞으면 None(짐작하지 않아요)."""
+    a, b = _dates(before), _dates(after)
+    if not a or not b:
+        return None
+    if len(a) != len(b):
+        a, b = [max(a)], [max(b)]
+    D = [(y - x).days for x, y in zip(a, b)]
+    return max(D) if max(D) > 0 else min(D)
+
+
+def core(p):
+    """정정사항을 갈래로 나눠요. [{k: 갈래, item, days, seen}]: seen 이 False 면 정정 전후 값을 못 읽어 바뀐 내용을 모르는 것."""
+    out = []
+    for c in (p or {}).get("changes") or []:
+        if FORM.search(c.get("why") or ""):
+            continue
+        item = c.get("item") or ""
+        if CANCEL.search(c.get("why") or ""):
+            out.append({"k": "해지·철회", "item": _short_item("", item), "seen": True, "days": None})
+            continue
+        if NOT_CORE.search(item):
+            continue
+        k = next((k for k, rx in CORE if rx.search(item)), None) or ("발행가액" if re.search(r"표지|공통\s*사항|요약", item) and re.search(r"(모집|매출|발행)\S*가액\s*:?\s*\d", c.get("before") or "") else None) or next((k for k, rx in CORE if rx.search(c.get("section") or "")), None)
+        if not k:
+            continue
+        bf, af = c.get("before") or "", c.get("after") or ""
+        nt = ((p or {}).get("notes") or {}).get(_foot(c)) if _foot(c) else None
+        if nt:
+            bf, af = " ".join(nt["del"]), " ".join(nt["add"])
+        elif _foot(c):
+            bf = af = ""  # '(주1)' 표시뿐이고 각주 본문을 못 읽음
+        seen = bool(bf or af)
+        if seen and k in ("발행가액", "모집규모", "합병·분할비율") and (not nt or max(nt["n_del"], nt["n_add"]) <= 2) and same_numbers(bf, af):
+            continue
+        if k == "일정" and seen and (bf.strip() in ("", "-") or af.strip() in ("", "-")):
+            out.append({"k": PAYIN if k == PAYIN else "일정", "item": _short_item(c.get("section") or "", item) or k, "seen": True, "days": 0})
+            continue  # 없던 날짜를 적거나 지운 것이라 늦춤·당김이 아님
+        if seen and re.sub(r"\s", "", bf) == re.sub(r"\s", "", af):
+            continue  # 띄어쓰기만 다름
+        out.append({"k": k, "item": _short_item(c.get("section") or "", item) or k, "seen": seen, "days": shift(bf, af) if k in ("일정", PAYIN) else None})
+    rk = (p or {}).get("risk") or {}
+    if rk.get("read") and (rk.get("n_add") or rk.get("n_del")):
+        out.append({"k": "위험", "item": "핵심투자위험", "seen": True, "days": None})
+    return out
+
+
 # 같은 이름의 서류를 여러 번 따로 내는 공시. 제목만으로는 어느 서류의 정정인지 몰라 차수를 세지 않아요(원문 연혁 표가 있을 때만 그 차수를 씀).
 REPEAT = re.compile(r"공급계약|주식매수선택권|소유상황보고|대량보유|거래계획보고|특수관계인|투자판단\s*관련|기타\s*경영사항|수시공시|채무보증|담보제공|단기차입금|증권발행결과|자기주식|타법인|유형자산|기업설명회|배당|풍문|소송|특허|임상|품목허가|일괄신고추가")
 ROUND_NOTE = "같은 이름의 서류를 여러 번 내는 공시라 차수를 세지 않음"
@@ -142,17 +206,42 @@ ROUND_NOTE = "같은 이름의 서류를 여러 번 내는 공시라 차수를 �
 GRADE_KO = {"high": "고위험 정정", "caution": "다중 정정 주의", "unknown": "다중 정정(내용 확인 전)"}
 
 
-def grade_of(demand, parsed_any, mats, base="증권신고서"):
-    """(등급, 이유 한 줄). demand: 이 서류에 금감원 정정요구·명령 이력, mats: 조건·위험이 바뀐 항목."""
+def _names(L, n=3):
+    N = list(dict.fromkeys(L))
+    return ", ".join(N[:n]) + (f" 외 {len(N) - n}개" if len(N) > n else "")
+
+
+def _late(x):
+    return f"{x['item']} {x['days']}일 늦춤" if (x["days"] or 0) > 0 else f"{x['item']} {-x['days']}일 당김" if x["days"] else x["item"]
+
+
+def grade_of(demand, parsed_any, found, base="증권신고서"):
+    """(등급, 이유 한 줄). demand: 이 서류에 금감원 정정요구·명령 이력, found: core() 결과를 모은 것.
+    고위험 = 정정요구·명령 이력, 또는 큰 결정 서류의 합병·분할비율 / 발행가액 / 모집규모 / 일정 지연 / 핵심 투자위험 변경. 납입일만 바뀐 것은 주의(2026-12-22 사용자 확정)."""
     major = bool(MAJOR.search(base or ""))
-    soft = [] if major else mats
-    mats = mats if major else []
-    why = (["금감원 정정요구·명령 이력"] if demand else []) + (["조건·위험 항목이 바뀜: " + ", ".join(mats[:3]) + (f" 외 {len(mats) - 3}개" if len(mats) > 3 else "")] if mats else [])
+    hit = [x for x in found if major and x["k"] not in (PAYIN, "해지·철회") and x["seen"] and (x["k"] != "일정" or (x["days"] or 0) > 0)]
+    why = ["금감원 정정요구·명령 이력"] if demand else []
+    if hit:
+        g = {}
+        for x in hit:
+            g.setdefault("일정 지연" if x["k"] == "일정" else x["k"], []).append(_late(x) if x["k"] == "일정" else x["item"])
+        why.append(" · ".join(f"{k} 관련 정정({_names(v)})" if k != "일정 지연" else f"일정 지연({_names(v)})" for k, v in g.items()))
     if why:
         return "high", " · ".join(why)
-    if soft:
-        return "caution", "바뀐 항목이 있지만 증자·합병 같은 큰 결정 서류는 아님: " + ", ".join(soft[:3])
-    return ("caution", "서식·기재 보완 정정이 거듭됨") if parsed_any else ("unknown", "정정이 거듭됐지만 본문을 아직 못 읽음")
+    dim = [x for x in found if major and x["k"] not in (PAYIN, "해지·철회") and (not x["seen"] or (x["k"] == "일정" and x["days"] is None))]
+    if dim:
+        return "unknown", "바뀐 내용을 원문에서 확인해야 함: " + _names([x["item"] for x in dim])
+    if not parsed_any:
+        return "unknown", "정정이 거듭됐지만 본문을 아직 못 읽음"
+    if any(x["k"] == "해지·철회" for x in found):
+        return "caution", "계약·결정이 해지되거나 철회됨(고위험 기준에는 없음, 원문 먼저 확인): " + _names([x["item"] for x in found if x["k"] == "해지·철회"])
+    if found and major and all(x["k"] == PAYIN for x in found):
+        return "caution", "납입일과 그에 따른 날짜만 바뀜: " + _names([_late(x) for x in found])
+    if found and major:
+        return "caution", "일정이 당겨졌거나 날짜를 더 적음: " + _names([_late(x) for x in found])
+    if found:
+        return "caution", "바뀐 항목이 있지만 증자·합병 같은 큰 결정 서류는 아님: " + _names([_late(x) for x in found])
+    return "caution", "서식·기재 보완이거나 고위험 기준에 없는 항목의 정정이 거듭됨"
 
 
 def initiator(p, demand_since_prev):
@@ -247,7 +336,8 @@ def chains(disc, parsed=None):
             "by": initiator(p, since_prev),
             "prev": {"d": pv["d"], "u": pv["u"], "t": pv["t"]} if pv else None,
             "risk": p.get("risk"),
-            "material": material(p)[:8],
+            "deal": p.get("deal"),
+            "core": core(p)[:12],
             "changes_total": len(p.get("changes") or []),
             "red_bold": p.get("red_bold") if p.get("parsed") else None,
             "round_color": p.get("round_color"),
@@ -269,7 +359,7 @@ def chains(disc, parsed=None):
         if not A:
             continue
         dem = bool(st["demands"]) or any(a["correction_demand"] for a in A)
-        mats = list(dict.fromkeys(m for a in reversed(A) for m in a["material"]))
+        mats = [m for a in reversed(A) for m in a["core"]]
         g, why = grade_of(dem, any(a["parsed"] for a in A), mats, b)
         for a in A:
             a.update(chain_rounds=st["round"], chain_demand=dem)
@@ -318,7 +408,7 @@ def _day(d):
     return f"{int(d[5:7])}월 {int(d[8:10])}일"
 
 
-def voice(alert, out):
+def voice(alert, out, deal=()):
     """정정 공시를 읽어 주는 문장. 못 읽은 것이 있으면 '원문 미확인'을 꼭 말해요(내부 상태 낱말은 쓰지 않음)."""
     L = []
     for a in alert[:3]:
@@ -328,7 +418,7 @@ def voice(alert, out):
         if a["grade"] == "high":
             s += " 고위험 정정으로 분류했어요."
         elif a["grade"] == "caution":
-            s += " 서식이나 기재 보완 정정이 거듭된 거라 주의로만 분류했어요."
+            s += " 고위험 기준에는 들지 않아 주의로만 분류했어요."
         if a["items"]:
             more = a["items_total"] - min(3, len(a["items"]))
             s += f" 정정된 핵심 항목은 {', '.join(_say(i) for i in a['items'][:3])}{f' 등 {a['items_total']}개' if more > 0 else ''}입니다."
@@ -339,6 +429,9 @@ def voice(alert, out):
         if a["unread"]:
             s += f" {', '.join(re.sub(r'[(].*', '', u) for u in a['unread'])}{'은' if _final(re.sub(r'[(].*', '', a['unread'][-1])) else '는'} 원문 미확인이라, 알림문과 각주를 따로 확인해야 해요."
         L.append(s)
+    for g in [g for g in deal if g["changed"]][:3]:
+        K = list(dict.fromkeys(c["k"] for c in g["changes"]))
+        L.append(f"{_day(g['d'])} 공급계약 정정에서 {', '.join(_say(k) for k in K)} 내용이 바뀌었어요." + (f" 계약 상대방은 {_say(g['party'])}입니다." if g["party"] else " 계약 상대방은 원문 확인이 필요해요."))
     if out and out["n"]:
         L.append(f"조회 기간 밖에도 정정 공시가 {out['n']}건 있어요. 별도로 확인이 필요해요.")
     return L
@@ -373,6 +466,25 @@ def _tables(h):
     return re.findall(r"(?is)<table[^>]*>.*?</table>", h)
 
 
+def flat_nested(h):
+    """칸 안에 또 표가 있으면(주요사항보고서의 신주 발행가액 등) 안쪽 표를 글로 풀어요. 그대로 두면 줄이 어긋나 정정 전후를 잘못 읽어요."""
+    while True:
+        depth, start, hit = 0, None, None
+        for m in re.finditer(r"(?i)<(/?)table\b[^>]*>", h):
+            if m.group(1):
+                if depth >= 2 and start is not None:
+                    hit = (start, m.end())
+                    break
+                depth, start = max(0, depth - 1), None
+            else:
+                depth += 1
+                start = m.start() if depth >= 2 else None
+        if not hit:
+            return h
+        inner = re.sub(r"(?i)</tr>", " / ", h[hit[0]:hit[1]])
+        h = h[:hit[0]] + " " + re.sub(r"<[^>]+>", " ", inner) + " " + h[hit[1]:]
+
+
 COLOR_WORD = re.compile(r"굵은\s*(빨간|붉은|파란|초록|녹|보라|주황|남|검정|갈)\S*색")
 
 
@@ -381,7 +493,7 @@ def parse_amend(h):
     out = {"parsed": False}
     if not h or "정정" not in h:
         return out
-    body = h[h.upper().find("<BODY"):] if "<BODY" in h.upper() else h
+    body = flat_nested(h[h.upper().find("<BODY"):] if "<BODY" in h.upper() else h)
     flat = re.sub(r"\s+", " ", _html.unescape(re.sub(r"<[^>]+>", " ", body)))
     m = re.search(r"최초\s*제출일\s*:?\s*(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일", flat)
     if m:
@@ -459,8 +571,97 @@ def parse_amend(h):
     return out
 
 
+# ---------------------------------------------------------------- 같은 제목으로 여러 번 내는 계약 공시 (2026-12-22)
+# 제목이 같은 공급계약 공시가 여러 건이면 차수만으로는 어느 계약이 바뀌었는지 몰라요. 그래서 본문에서 계약을 가르는 값을 읽어 계약별로 묶어요.
+# DART 양식에는 계약번호 칸이 없어서 contract_no 는 늘 None(지어내지 않음)이고, 계약명·상대방·계약(수주)일자·금액이 그 자리를 대신해요.
+DEAL = re.compile(r"단일판매.*공급계약")
+NO_PARTY = "공시에 적지 않음"  # 영업 비밀 등으로 상대방을 비워 둔 공시
+DEAL_ROW = (("name", re.compile(r"체결계약명|공급계약\s*(내용|구분)")), ("party", re.compile(r"^3\.?\s*계약\s*상대방?$|^계약\s*상대방?$")),
+            ("amount", re.compile(r"계약금액\s*(총액)?\s*\(원\)")), ("start", re.compile(r"시작일")), ("end", re.compile(r"종료일")), ("signed", re.compile(r"계약\s*\(수주\)\s*일자")))
+ENDED = re.compile(r"해지|취소|철회|계약\s*(기간\s*)?(종료|만료)(?!\s*일)")  # '계약 종료일 변경'은 끝난 것이 아님
+DEAL_CHANGE = (("해지·종료", ENDED), ("상대방", re.compile(r"상대")), ("계약기간", re.compile(r"기간|종료일|시작일|납기")),
+               ("금액", re.compile(r"계약\s*금액")), ("대금 조건", re.compile(r"계약금|선급금|대금")))
+
+
+def parse_deal(h):
+    """단일판매·공급계약 공시 본문 표 → 계약을 가르는 값. 못 읽은 칸은 None."""
+    d = {k: None for k, _ in DEAL_ROW}
+    for tb in _tables(h or ""):
+        for r in _rows(tb):
+            if len(r) < 2 or any(re.sub(r"\s", "", c[0]) in ("정정전", "정정후") for c in r):
+                continue
+            lab, v = r[-2][0].strip(" -"), r[-1][0].strip()
+            for k, rx in DEAL_ROW:
+                if k == "party" and rx.search(lab) and v in ("", "-"):
+                    d[k] = d[k] or NO_PARTY
+                elif rx.search(lab) and v not in ("", "-"):
+                    d[k] = v[:80] if k != "name" or "체결계약명" in lab or not d[k] else d[k]
+                    break
+    if d["amount"]:
+        n = re.sub(r"[^\d]", "", d["amount"])
+        d["amount"] = int(n) if n else None
+    return {**d, "contract_no": None}
+
+
+def deal_changes(p):
+    """계약 내용이 실제로 바뀐 칸만. [{k, before, after, days}]. 매출액 대비처럼 따라 바뀌는 값과 참고 글은 빼요."""
+    out = []
+    end = next((c.get("why") for c in p.get("changes") or [] if ENDED.search(c.get("why") or "")), None)
+    if end:
+        out.append({"k": "해지·종료", "item": end[:60], "before": None, "after": None, "days": None})
+    for c in p.get("changes") or []:
+        t = c.get("item") or ""
+        if re.search(r"매출액\s*대비|기타\s*투자판단", t) or FORM.search(c.get("why") or ""):
+            continue
+        k = next((k for k, rx in DEAL_CHANGE if rx.search(t)), None)
+        bf, af = (c.get("before") or "").strip(), (c.get("after") or "").strip()
+        k = "금액 공개" if k == "금액" and bf in ("", "-") and af else k
+        if not k or (bf or af) and re.sub(r"\s", "", bf) == re.sub(r"\s", "", af) or any(x["k"] == k and (x["before"], x["after"]) == (bf[:80] or None, af[:80] or None) for x in out):
+            continue
+        out.append({"k": k, "item": t[:60], "before": bf[:80] or None, "after": af[:80] or None, "days": shift(bf, af) if k == "계약기간" else None})
+    return out
+
+
+def _nk(t):
+    return re.sub(r"\(주\)|㈜|주식회사|[^0-9A-Za-z가-힣]", "", t or "").lower()
+
+
+def deals(rows, parsed, since=""):
+    """같은 제목의 계약 공시 정정을 계약별로 묶어요. 최신순 목록을 돌려줘요.
+    같은 계약으로 보는 조건: 계약일자가 같고 계약명이 같으며, 금액이 이어짐(앞 정정의 금액 = 뒤 정정의 '정정 전' 금액). 하나라도 못 읽거나 어긋나면 묶지 않고 따로 둬요(다른 계약의 변경이 숨지 않게)."""
+    G = []
+    for x in sorted((x for x in rows if DEAL.search(base_title(x.get("t"))) and "기재정정" in tags_of(x.get("t"))), key=lambda x: (x["d"], _rcp(x["u"]))):
+        p = parsed.get(_rcp(x["u"])) or {}
+        k = p.get("deal") or {}
+        ch = deal_changes(p)
+        am = next((c for c in ch if c["k"] == "금액"), None)
+        n0 = re.sub(r"[^\d]", "", re.split(r"\s/\s|\.\d", am["before"] or "")[0]) if am else ""
+        was = int(n0) if n0 else None if am else k.get("amount")
+        g = next((g for g in G if k.get("signed") and k.get("name") and g["signed"] == k["signed"] and _nk(g["name"]) == _nk(k["name"]) and g["amount"] and g["amount"] == was), None)
+        if not g:
+            g = {"n": 0, "changes": []}
+            G.append(g)
+        g.update({f: k.get(f) for f in ("contract_no", "name", "party", "amount", "start", "end", "signed")})
+        g.update(n=g["n"] + 1, d=x["d"], t=x["t"], u=x["u"], original_date=p.get("original_date"), parsed=bool(p.get("parsed") and k.get("party")),
+                 changes=[dict(c, d=x["d"]) for c in ch] + g["changes"])
+    for g in G:
+        g["key"] = " / ".join(str(v) for v in (g["signed"], g["party"], g["name"]) if v) or None
+        g["changed"] = bool(g["changes"])
+        g["resolved"] = g["parsed"]
+        g["changes"] = g["changes"][:6]
+        g.update(as_of_timestamp=f"{g['d']}T00:00:00+09:00", max_age_hours=MAX_AGE_H, source_tier="primary_filing", source_url=g["u"])
+    return sorted((g for g in G if g["d"] >= since), key=lambda g: g["d"], reverse=True)
+
+
 # ---------------------------------------------------------------- 각주 본문·핵심투자위험 (2026-12-22)
-PARSE_VER = 3  # 읽는 방법이 바뀌면 올려요(예전 판으로 읽어 둔 것은 다시 읽음)
+PARSE_VER = 4  # 읽는 방법이 바뀌면 올려요(예전 판으로 읽어 둔 것은 다시 읽음)
+
+
+def have(p, x):
+    """이 공시를 지금 판으로 읽어 뒀나. 계약 공시는 계약을 가르는 값(deal)까지 읽었어야 해요."""
+    return bool(p) and p.get("v") == PARSE_VER and (not DEAL.search(base_title(x.get("t"))) or "deal" in p)
+
+
 MARK = re.compile(r"\(\s*주\s*(\d+)\s*\)\s*(정정\s*전|정정\s*후|추가\s*기재|신규\s*기재|삭제)")
 
 
@@ -550,6 +751,8 @@ def fetch_one(rows, x):
     if not h:
         return None
     p = parse_amend(h)
+    if DEAL.search(base_title(x.get("t"))):
+        p["deal"] = parse_deal(h)
     if RISK_DOC.search(base_title(x.get("t"))):
         try:
             p["risk"] = fetch_risk(rcp, prev_full(rows, x))

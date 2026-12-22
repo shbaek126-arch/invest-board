@@ -190,6 +190,7 @@ test("D1 마이그레이션 + /api/crypto-board 응답 키", async () => {
     const idx = env.CRYPTO_DB.db.prepare("SELECT name FROM sqlite_master WHERE type='index' AND name='idx_crypto_metrics_lookup'").all();
     assert.equal(idx.length, 1);
   }
+  globalThis.fetch = async () => new Response("", { status: 404 }); // 수집기 파일 없이
   // 1) 처음: 레짐 입력 없음
   let r = await W.handleCryptoBoard(req("GET"), env, "u1", false), j = await r.json();
   assert.equal(r.status, 200); assert.equal(j.error, "NO_STATE");
@@ -226,6 +227,27 @@ test("D1 마이그레이션 + /api/crypto-board 응답 키", async () => {
   // 다른 사람은 내 레짐을 못 봄
   assert.equal((await (await W.handleCryptoBoard(req("GET"), env, "u2", false)).json()).error, "NO_STATE");
   console.log("샘플 응답 키:", Object.keys(j).join(", "));
+});
+
+test("수집기 파일(crypto_obs.json) → D1: 틀린 줄은 건너뛰고, 규제 위험이 없으면 판정하지 않음", async () => {
+  let sqlite = true; try { await import("node:sqlite"); } catch { sqlite = false; }
+  const W = await loadWorker(), real = globalThis.fetch;
+  const at = new Date(Date.now() - 3600e3).toISOString().replace(/\.\d+Z$/, "Z");
+  const rows = [...["XRP", "SOL", "XLM"].flatMap((a) => asset3(a, -3, 1, 20).slice(0, 2)), obs({ unit: "pp" })].map((o) => ({ ...o, as_of_timestamp: at, stage: 3 }));
+  globalThis.fetch = async (u) => (String(u).includes("/data/docs/crypto_obs.json") ? Response.json({ observations: rows }) : new Response("", { status: 404 }));
+  try {
+    const env = { USERS: fakeKV(), CRYPTO_DB: sqlite ? await fakeD1() : null };
+    env.USERS.m.set("cbstate:u1", JSON.stringify(regime));
+    const j = await (await W.handleCryptoBoard(req("GET"), env, "u1", false)).json();
+    assert.equal(j.cache_meta.synced, 6); assert.equal(j.cache_meta.observations_total, 6);
+    assert.equal(j.verdict, null); assert.equal(j.allow_weight_increase, false);
+    assert.deepEqual(j.cache_meta.missing_metrics.XRP, ["regulatory_coupling_risk"]);
+    if (sqlite) assert.equal(env.CRYPTO_DB.db.prepare("SELECT COUNT(*) n FROM crypto_metrics").get().n, 6);
+    const none = await (await W.handleCryptoBoard(req("GET"), { USERS: env.USERS }, "u1", false)).json();
+    assert.equal(none.cache_meta.kv_hit, sqlite);
+    const nod1 = await (await W.handleCryptoBoard(req("GET"), { USERS: fakeKV() }, "u1", false)).json();
+    assert.equal(nod1.cache_meta.observations_total, 6);
+  } finally { globalThis.fetch = real; }
 });
 
 // ---- 브리핑 문장 ↔ 음성 정규화 ----
