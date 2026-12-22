@@ -2563,12 +2563,12 @@ function amdPanel(c){const x=amdOf(c);if(!x)return amdBad?'<div class="wide amwa
     ${x.n_out?`<p><b class="need">조회 기간 외 정정 ${x.n_out}건 존재(별도 확인 필요)</b> <small class="sm">${esc(x.out_from)} ~ ${esc(x.out_to)}</small></p>`:""}
     <ul class="amch">${x.list.map(l=>`<li><a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.d)} ${esc(l.t)} ↗</a> <small class="sm">${l.round?l.round+"차 · ":""}${l.parsed?"본문 읽음":"본문 미확인"}${l.prev?` · <a href="${esc(l.prev)}" target="_blank" rel="noopener">바로 앞 서류 ↗</a>`:""}</small></li>`).join("")}</ul>${x.n_amend>x.list.length?`<small class="sm">외 ${x.n_amend-x.list.length}건은 공시 목록에서 보세요.</small><br>`:""}${src}</details>`}
 /* 같은 제목으로 여러 번 내는 공급계약 정정을 계약별로 (collector/amend.py deals) */
-const won=n=>n==null?"금액 미확인":Number(n).toLocaleString("ko-KR")+"원";
-function dealList(L){return L&&L.length?`<p><b>공급계약 정정 ${L.length}건(계약별)</b> <small class="sm">최근 90일 · 제목이 같아도 계약일자·계약명·상대방·금액으로 나눠요. 공시 양식에 계약번호 칸이 없어 번호는 비워 둬요.</small></p><ul>${L.map(g=>`<li><a href="${esc(g.u)}" target="_blank" rel="noopener">${esc(g.d)} ${esc(g.name||"계약명 미확인")}</a> — 상대방 <b>${esc(g.party||"미확인")}</b> · ${won(g.amount)} · 계약일 ${esc(g.signed||"미확인")}${g.n>1?` · 이 계약의 정정 ${g.n}번`:""}<br><small>${!g.parsed?`<b class="need">원문 미확인</b> 계약을 가르는 값을 못 읽었어요.`:g.changed?`바뀐 내용: ${g.changes.map(c=>`<b>${esc(c.k)}</b> ${c.before||c.after?`${esc(c.before||"-")} → ${esc(c.after||"-")}`:esc(c.item)}${c.days?` (${c.days>0?c.days+"일 늦춤":-c.days+"일 당김"})`:""}`).join(" · ")}`:"계약 상대방·금액·기간은 그대로예요(그 밖의 기재 정정)."}</small></li>`).join("")}</ul>`:""}
+const dealWon=n=>n==null?"금액 미확인":Number(n).toLocaleString("ko-KR")+"원";
+function dealList(L){return L&&L.length?`<p><b>공급계약 정정 ${L.length}건(계약별)</b> <small class="sm">최근 90일 · 제목이 같아도 계약일자·계약명·상대방·금액으로 나눠요. 공시 양식에 계약번호 칸이 없어 번호는 비워 둬요.</small></p><ul>${L.map(g=>`<li><a href="${esc(g.u)}" target="_blank" rel="noopener">${esc(g.d)} ${esc(g.name||"계약명 미확인")}</a> — 상대방 <b>${esc(g.party||"미확인")}</b> · ${dealWon(g.amount)} · 계약일 ${esc(g.signed||"미확인")}${g.n>1?` · 이 계약의 정정 ${g.n}번`:""}<br><small>${!g.parsed?`<b class="need">원문 미확인</b> 계약을 가르는 값을 못 읽었어요.`:g.changed?`바뀐 내용: ${g.changes.map(c=>`<b>${esc(c.k)}</b> ${c.before||c.after?`${esc(c.before||"-")} → ${esc(c.after||"-")}`:esc(c.item)}${c.days?` (${c.days>0?c.days+"일 늦춤":-c.days+"일 당김"})`:""}`).join(" · ")}`:"계약 상대방·금액·기간은 그대로예요(그 밖의 기재 정정)."}</small></li>`).join("")}</ul>`:""}
 function amdAll(){if(!AMD)return `<h4>전체 종목 정정 현황</h4><p class="note">${amdBad?'<b class="need">미확인</b> — 현황 파일을 아직 못 받았어요.':"불러오는 중이에요."}</p>`;
   const s=AMD.summary,I=Object.values(AMD.items),nm=f=>{const L=I.filter(f);return L.length?`<details class="amd"><summary>종목 보기 ${L.length}곳</summary><p>${L.map(x=>`<span class="nw">${x.alerts.length?`<a href="${esc(x.alerts[0].u)}" target="_blank" rel="noopener">${esc(x.name)}</a>`:esc(x.name)}${x.status!=="확인"&&x.reason?` <small class="sm">(${esc(x.reason)})</small>`:""}</span>`).join(" · ")}</p></details>`:""};
   return `<h4>전체 종목 정정 현황 <small class="sm">국내 ${s.kr} · 미국 ${s.us} · 가상자산 ${s.coin} = ${s.all}곳 · ${ymdhm(AMD.updated)} 확인</small></h4>
-    ${AMD.crypto?`<p class="note"><b class="need">가상자산 가드레일: 수집기 ${esc(AMD.crypto.collector)} · 저장소(D1) 연결 ${esc(AMD.crypto.d1)} · 관측값 ${s.crypto_obs}건</b><br>${esc(AMD.crypto.note)} 앞으로 ${AMD.crypto.pipeline.map(p=>esc(p.name)).join(", ")} 순서로 연결할 자리만 마련해 뒀어요.</p>`:""}
+    ${AMD.crypto?`<p class="note"><b class="need">가상자산 가드레일: 수집기 ${esc(AMD.crypto.collector)} · 관측값 ${s.crypto_obs}건 · 규제 연동 위험은 근거 대기</b><br>${esc(AMD.crypto.note)} 연결 상태: ${AMD.crypto.pipeline.map(p=>esc(p.name)+" "+(p.n?p.n+"건":"근거 대기")).join(", ")}. 값과 저장소(D1) 연결은 가상자산 동향의 🛡️ 가드레일에서 볼 수 있어요.</p>`:""}
     <ul><li>확인 ${s.ok}곳 · <b class="need">보류 ${s.hold}곳 · 미확인 ${s.unknown}곳</b> · 대상 아님 ${s.na}곳(가상자산)${nm(x=>x.status==="보류"||x.status==="미확인")}</li>
     <li><b>고위험 정정 ${s.high}곳</b> <small class="sm">최근 ${AMD.near}일, 금감원 정정요구·명령 이력, 또는 합병·분할비율·발행가액·모집규모·일정 지연·핵심 투자위험 변경</small>${nm(x=>x.grade==="high")}</li>
     <li>다중 정정 주의 ${s.caution}곳 <small class="sm">납입일만 바뀌었거나 그 밖의 정정이 거듭됨</small>${nm(x=>x.grade==="caution")}</li>
@@ -2589,7 +2589,7 @@ function amFacts(x){const a=x.am;if(!a)return"";const yn=v=>v===true?"예":v===f
     <dt>(c) 정정 전→후</dt><dd>${tbl}</dd>
     <dt>(d) 굵은 빨간색 추가 기재</dt><dd>${red}</dd>
     <dt>정정 주체</dt><dd>${BY_KO(a.by)}${a.prev?` · 바로 앞 서류 <a href="${esc(a.prev.u)}" target="_blank" rel="noopener">${esc(a.prev.d)} ↗</a>`:""} · 본문 ${a.parsed?"읽음":AM_NEED}</dd>
-    ${a.deal?`<dt>계약 구분</dt><dd>상대방 <b>${esc(a.deal.party||"미확인")}</b> · ${esc(a.deal.name||"계약명 미확인")} · ${won(a.deal.amount)} · 계약일 ${esc(a.deal.signed||"미확인")} · 계약번호 칸 없음(공시 양식)</dd>`:""}
+    ${a.deal?`<dt>계약 구분</dt><dd>상대방 <b>${esc(a.deal.party||"미확인")}</b> · ${esc(a.deal.name||"계약명 미확인")} · ${dealWon(a.deal.amount)} · 계약일 ${esc(a.deal.signed||"미확인")} · 계약번호 칸 없음(공시 양식)</dd>`:""}
     ${a.grade?`<dt>등급</dt><dd><b>${amG(a)[0].replace("⚠ ","")}</b> — ${esc(a.grade_why||"")}</dd>`:""}
     ${a.risk&&a.risk.read&&!a.risk.absent?`<dt>핵심투자위험 비교</dt><dd>${a.risk.n_add||a.risk.n_del?`바로 앞 서류와 견줘 새 줄 ${a.risk.n_add}개, 빠진 줄 ${a.risk.n_del}개${a.risk.del.map(t=>`<span class="nt">− ${esc(t)}</span>`).join("")}${a.risk.add.map(t=>`<span class="nt">+ ${esc(t)}</span>`).join("")}`:`바로 앞 서류와 같은 글이에요(${a.risk.n}줄 비교).`}</dd>`:""}
     ${a.core_risk_note||(a.unread||[]).includes("핵심투자위험 알림문")?`<dt>핵심투자위험</dt><dd>${a.core_risk_note?esc(a.core_risk_note)+" ":""}${(a.unread||[]).includes("핵심투자위험 알림문")?AM_SRC:""}</dd>`:""}
@@ -3709,7 +3709,8 @@ function cyEdBox(){if(!cyEd)return"";const wc=cyWatchCoins().filter(c=>!cyCoins.
     <div class="wsrch"><input id="cyq" placeholder="추가할 코인 검색 (예: 도지코인, DOGE, 스텔라루멘, XLM)" autocomplete="off"${cyCoins.length>=CY_MAX?" disabled":""}><div id="cyres"><p class="note">${cyCoins.length>=CY_MAX?`이미 ${CY_MAX}개예요. 하나를 빼면 더할 수 있어요.`:"업비트 원화 코인과 해외 코인에서 찾아요."}</p></div></div>
     <p class="cyedb">${wc.length?`<button class="lnk" data-cyimp>★ 코인 관심에서 가져오기 (${wc.length}개: ${esc(wc.slice(0,4).map(c=>c[1]).join(", "))}${wc.length>4?" 등":""})</button>`:""}<button class="lnk" data-cyreset>기본 4종으로 되돌리기</button><button class="lnk" data-cyed>닫기</button></p></div>`}
 let CRY=null,cyView=store.get("cyview","sum"),cyPer=store.get("cyper",7),cyK=null,cyOp=null,cyNat=null,cyLw=null,cyEtf=store.get("cyetf","BTC");
-async function loadCrypto(){try{CRY=await getJSON("crypto.json")}catch{CRY=CRY||{}}if(cat==="crypto")renderCrypto()}
+let CYO=null;
+async function loadCrypto(){getJSON("crypto_obs.json").then(j=>{CYO=j;if(cat==="crypto"&&cyView==="grd")renderCrypto()}).catch(()=>{});try{CRY=await getJSON("crypto.json")}catch{CRY=CRY||{}}if(cat==="crypto")renderCrypto()}
 const cyU=v=>{if(v==null)return"-";const a=Math.abs(v),s=v<0?"-":"";return a>=1e12?s+(a/1e12).toFixed(2)+"조 달러":a>=1e8?s+Math.round(a/1e8).toLocaleString()+"억 달러":a>=1e4?s+Math.round(a/1e4).toLocaleString()+"만 달러":s+a.toLocaleString()+"달러"};
 const cyM=v=>v==null?"-":(v>0?"+":v<0?"-":"")+(Math.abs(v)>=100?Math.round(Math.abs(v)).toLocaleString():Math.abs(v).toFixed(1))+"백만 달러";
 const cyP=v=>v==null?"-":(v>0?"+":"")+v.toFixed(Math.abs(v)<10?2:1)+"%";
@@ -3777,12 +3778,22 @@ function cygBottom(){const E=CYG.regulatory_events||[],K=CYG.kill_criteria_statu
     <h4>🗓️ 규제 이벤트</h4>${ev}
     <h4>🧪 분기 리뷰 킬 크라이테리아</h4><table class="dt"><thead><tr><th>코인</th>${kh}</tr></thead><tbody>${kc}</tbody></table>
     <p class="note">기준표 원문 근거가 확정되기 전에는 임계치를 추측해 넣지 않고 '근거 대기(PENDING_SOURCE)'로 둬요.</p>`}
+/* 수집기(collector/cryptoobs.py)가 모은 관측값: 출처 단계·계산식과 함께 */
+const CYO_K={circulating_ratio:"유통 비율",net_supply_pressure_delta_pct:"순공급 압력 변화",stablecoin_final_rule_age_days:"스테이블코인 최종 규칙 뒤 지난 날",upbit_warning_flag:"업비트 유의 표시",price_usd:"가격",market_cap_usd:"시가총액",chain_stablecoin_usd:"그 체인의 스테이블코인",coupling_gap_pp:"괴리"};
+function cyoV(o){const v=o.value,k=o.metric_key;return k==="upbit_warning_flag"?(v?"표시 있음":"없음"):k==="circulating_ratio"?(v*100).toFixed(1)+"%":k==="price_usd"?"$"+(v<10?v.toFixed(4):v.toFixed(2)):o.unit==="usd"?(v/1e8).toFixed(1)+"억 달러":o.unit==="days"?v+"일":(v>0?"+":"")+v+(k==="coupling_gap_pp"?"%p":"%")}
+function cygObs(){if(!CYO||!(CYO.observations||[]).length)return '<p class="note"><b class="need">관측값 미확인</b> — 수집기 파일을 아직 못 받았어요. 값을 추정해 채우지 않아요.</p>';
+  const now=Date.now(),O=CYO.observations,K=Object.keys(CYO_K).filter(k=>O.some(o=>o.metric_key===k));
+  const cell=(a,k)=>{const L=O.filter(o=>o.asset===a&&o.metric_key===k).sort((x,y)=>x.stage-y.stage),o=L[0];if(!o)return"<td>미확인</td>";const old=now-Date.parse(o.as_of_timestamp)>o.max_age_hours*36e5;
+    return `<td class="r mono">${esc(cyoV(o))}<br><small><a href="${esc(/^https:/.test(o.source_url)?o.source_url:"#")}" target="_blank" rel="noopener"${o.note?` title="${esc(o.note)}"`:""}>${esc(CYG_TIER[o.source_tier]||"")}</a> · ${ymdhm(o.as_of_timestamp)}${old?' · <b class="up">만료</b>':""}</small></td>`};
+  return `<div style="overflow-x:auto"><table class="dt" style="min-width:560px"><thead><tr><th>관측값</th><th class="r">XRP</th><th class="r">SOL</th><th class="r">XLM</th></tr></thead><tbody>${K.map(k=>`<tr><td><b>${CYO_K[k]}</b></td>${["XRP","SOL","XLM"].map(a=>cell(a,k)).join("")}</tr>`).join("")}<tr><td><b>규제 연동 위험</b></td><td colspan="3"><span class="cygb pend">근거 대기</span> <small>점수를 매길 공식 기준이 없어 값을 만들지 않았어요. 세 값이 모두 있어야 코인별 판정이 나와요.</small></td></tr></tbody></table></div>
+    <details class="amd"><summary>계산식 보기</summary><p class="note"><b>순공급 압력 변화</b> = ${esc(CYO.formula.net_supply_pressure_delta_pct)}<br><b>괴리</b> = ${esc(CYO.formula.coupling_gap_pp)}<br><b>유통 비율</b> = ${esc(CYO.formula.circulating_ratio)}<br>보드가 정한 식이에요. 공식 지표가 아니에요.</p></details>
+    ${Object.keys(CYO.errors||{}).length?`<p class="note"><b class="need">이번에 못 받은 것</b> ${esc(Object.entries(CYO.errors).map(([k,v])=>k+"("+v+")").join(", "))}</p>`:""}`}
 function cyGrd(){if(!CYG&&!cygBusy&&!cygErr)setTimeout(()=>cygLoad(),0);
   if(!CYG)return `<div class="wide"><p class="note">${cygErr?esc(cygErr)+' <button class="lnk" data-cyg="reload">다시 시도</button>':"가드레일 점검을 불러오는 중이에요."}</p></div>`;
   const ch=(CYG.causal_chain||[]).map(x=>`<span>${esc(x)}</span>`).join("<i>→</i>");
   return `<div class="wide"><div class="cygrow" style="margin-bottom:6px"><b>🛡️ XRP · SOL · XLM 가드레일 v2</b><small>${CYG.evaluated_at?ymdhm(CYG.evaluated_at)+" 점검":""}</small><button class="lnk" data-cyg="speak">🔊 듣기</button><button class="lnk" data-cyg="reload">새로 점검</button></div>
     ${cygErr?`<p class="note up">${esc(cygErr)}</p>`:""}
-    <p class="note"><b class="need">관측값 수집기 미연결 · 저장소(D1) ${((CYG.cache_meta||{}).d1_bound)===undefined?"연결 미확인":CYG.cache_meta.d1_bound?"연결됨":"연결 안 됨"}</b> — 괴리·순공급·규제 위험 값을 모으는 수집기가 아직 없어요. 공식 발행사·재단 공시, 규제기관·거래소 공지, 현물 집계 순서로 연결할 자리만 마련해 뒀고, 그 전에는 값을 추정해 넣지 않아요.</p>
+    <p class="note"><b class="need">관측값 ${CYO&&(CYO.observations||[]).length?CYO.observations.length+"건 수집":"미확인"} · 저장소(D1) ${((CYG.cache_meta||{}).d1_bound)===undefined?"연결 미확인":CYG.cache_meta.d1_bound?"연결됨":"연결 안 됨"}</b> — 공식 발행사·재단 자료, 규제기관·거래소 공지, 현물 집계 순서로 모아요. 못 받은 값은 추정하지 않아요.</p>
     <details class="sigbox" style="margin-bottom:8px"${store.get("cyghelp",true)?" open":""} data-cyghelp><summary><b>❓ 가드레일이 뭔가요?</b> <small class="sm">눌러서 접기·펴기</small></summary>
       <p>도로 가장자리의 <b>가드레일</b>처럼, 시장이 흔들릴 때 내 코인 투자가 <b>미리 정해 둔 선</b>을 넘지 않게 지켜 주는 점검표예요. 사라·팔라는 추천이나 목표가는 주지 않고, '지금 정해 둔 규칙을 지키고 있는지'만 알려 줘요.</p>
       <ul class="cyl">
@@ -3795,7 +3806,7 @@ function cyGrd(){if(!CYG&&!cygBusy&&!cygErr)setTimeout(()=>cygLoad(),0);
     </details>
     <div class="cygchain" style="margin-bottom:8px"><small>인과 사슬</small>${ch}</div>
     <div class="cyg3"><h3>① 레짐 <small class="sm">긴축 여부 · 현금 완충 · 고변동성 비중 vs 상한+밴드</small></h3>${cygRegime()}</div>
-    <div class="cyg3"><h3>② 괴리 매트릭스 <small class="sm">인프라·스테이블코인 성장이 토큰 가치로 이어지는지</small></h3>${cygMatrix()}</div>
+    <div class="cyg3"><h3>② 괴리 매트릭스 <small class="sm">인프라·스테이블코인 성장이 토큰 가치로 이어지는지</small></h3>${cygMatrix()}<h4>모은 관측값</h4>${cygObs()}</div>
     <div class="cyg3"><h3>③ 이벤트 D-day · 킬 크라이테리아 · 만료 잠금</h3>${cygBottom()}</div>
     <p class="insnote">매수·매도 추천이나 목표가가 아니라, 정해 둔 규칙(상한·밴드·현금 완충·자료 신선도)을 지키는지 보는 점검표예요. 시세는 추정하지 않아요.</p></div>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-cyg]");if(!b||!$("cry").contains(b))return;const a=b.dataset.cyg;

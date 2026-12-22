@@ -117,7 +117,7 @@ FORM = re.compile(r"서식|오탈자|오타|오기|띄어쓰기|단순|문구\s*
 # 고위험으로 보는 변경은 여기 적은 것뿐이에요(2026-12-22 사용자 확정). 위에서부터 먼저 맞는 것 하나로 봐요.
 CORE = (
     ("위험", re.compile(r"위험")),
-    ("납입일", re.compile(r"납입\s*(예정)?\s*(일|기일)|대금\s*지급|배당\s*기산일|신주권?\s*(상장|교부)|교부\s*예정일")),  # 돈 넣는 날과 그에 따라 움직이는 날. 이것만 바뀌면 고위험이 아님
+    ("납입일", re.compile(r"납입\s*(예정)?\s*(일|기일)|대금\s*지급|배당\s*기산일|신주(권|의)?\s*(상장|교부)|교부\s*예정일")),  # 돈 넣는 날과 그에 따라 움직이는 날. 이것만 바뀌면 고위험이 아님
     ("일정", re.compile(r"일정|기일|예정일|종료일|만기|청약|행사\s*기간|청구\s*기간|(주주총회|효력|상장|공고|양도|양수|교환|이전|분할|합병)\s*(일|일자)\b")),
     ("합병·분할비율", re.compile(r"비율")),
     ("발행가액", re.compile(r"발행가|공모가|전환가|교환가|행사가|모집가|신주\s*발행가액")),
@@ -175,7 +175,7 @@ def core(p):
             continue
         if NOT_CORE.search(item):
             continue
-        k = next((k for k, rx in CORE if rx.search(item)), None) or ("발행가액" if re.search(r"(모집|매출|발행)\S*가액\s*:?", c.get("before") or "") else None) or next((k for k, rx in CORE if rx.search(c.get("section") or "")), None)
+        k = next((k for k, rx in CORE if rx.search(item)), None) or ("발행가액" if re.search(r"표지|공통\s*사항|요약", item) and re.search(r"(모집|매출|발행)\S*가액\s*:?\s*\d", c.get("before") or "") else None) or next((k for k, rx in CORE if rx.search(c.get("section") or "")), None)
         if not k:
             continue
         bf, af = c.get("before") or "", c.get("after") or ""
@@ -225,7 +225,7 @@ def grade_of(demand, parsed_any, found, base="증권신고서"):
         g = {}
         for x in hit:
             g.setdefault("일정 지연" if x["k"] == "일정" else x["k"], []).append(_late(x) if x["k"] == "일정" else x["item"])
-        why.append(" · ".join(f"{k} 변경({_names(v)})" if k != "일정 지연" else f"일정 지연({_names(v)})" for k, v in g.items()))
+        why.append(" · ".join(f"{k} 관련 정정({_names(v)})" if k != "일정 지연" else f"일정 지연({_names(v)})" for k, v in g.items()))
     if why:
         return "high", " · ".join(why)
     dim = [x for x in found if major and x["k"] not in (PAYIN, "해지·철회") and (not x["seen"] or (x["k"] == "일정" and x["days"] is None))]
@@ -574,10 +574,12 @@ def parse_amend(h):
 # ---------------------------------------------------------------- 같은 제목으로 여러 번 내는 계약 공시 (2026-12-22)
 # 제목이 같은 공급계약 공시가 여러 건이면 차수만으로는 어느 계약이 바뀌었는지 몰라요. 그래서 본문에서 계약을 가르는 값을 읽어 계약별로 묶어요.
 # DART 양식에는 계약번호 칸이 없어서 contract_no 는 늘 None(지어내지 않음)이고, 계약명·상대방·계약(수주)일자·금액이 그 자리를 대신해요.
-DEAL = re.compile(r"공급계약")
+DEAL = re.compile(r"단일판매.*공급계약")
+NO_PARTY = "공시에 적지 않음"  # 영업 비밀 등으로 상대방을 비워 둔 공시
 DEAL_ROW = (("name", re.compile(r"체결계약명|공급계약\s*(내용|구분)")), ("party", re.compile(r"^3\.?\s*계약\s*상대방?$|^계약\s*상대방?$")),
             ("amount", re.compile(r"계약금액\s*(총액)?\s*\(원\)")), ("start", re.compile(r"시작일")), ("end", re.compile(r"종료일")), ("signed", re.compile(r"계약\s*\(수주\)\s*일자")))
-DEAL_CHANGE = (("해지·종료", re.compile(r"해지|취소|철회|계약\s*종료")), ("상대방", re.compile(r"상대")), ("계약기간", re.compile(r"기간|종료일|시작일|납기")),
+ENDED = re.compile(r"해지|취소|철회|계약\s*(기간\s*)?(종료|만료)(?!\s*일)")  # '계약 종료일 변경'은 끝난 것이 아님
+DEAL_CHANGE = (("해지·종료", ENDED), ("상대방", re.compile(r"상대")), ("계약기간", re.compile(r"기간|종료일|시작일|납기")),
                ("금액", re.compile(r"계약\s*금액")), ("대금 조건", re.compile(r"계약금|선급금|대금")))
 
 
@@ -590,7 +592,9 @@ def parse_deal(h):
                 continue
             lab, v = r[-2][0].strip(" -"), r[-1][0].strip()
             for k, rx in DEAL_ROW:
-                if rx.search(lab) and v not in ("", "-"):
+                if k == "party" and rx.search(lab) and v in ("", "-"):
+                    d[k] = d[k] or NO_PARTY
+                elif rx.search(lab) and v not in ("", "-"):
                     d[k] = v[:80] if k != "name" or "체결계약명" in lab or not d[k] else d[k]
                     break
     if d["amount"]:
@@ -602,7 +606,7 @@ def parse_deal(h):
 def deal_changes(p):
     """계약 내용이 실제로 바뀐 칸만. [{k, before, after, days}]. 매출액 대비처럼 따라 바뀌는 값과 참고 글은 빼요."""
     out = []
-    end = next((c.get("why") for c in p.get("changes") or [] if re.search(r"해지|취소|철회|계약\s*종료", c.get("why") or "")), None)
+    end = next((c.get("why") for c in p.get("changes") or [] if ENDED.search(c.get("why") or "")), None)
     if end:
         out.append({"k": "해지·종료", "item": end[:60], "before": None, "after": None, "days": None})
     for c in p.get("changes") or []:
@@ -611,9 +615,10 @@ def deal_changes(p):
             continue
         k = next((k for k, rx in DEAL_CHANGE if rx.search(t)), None)
         bf, af = (c.get("before") or "").strip(), (c.get("after") or "").strip()
-        if not k or (bf or af) and re.sub(r"\s", "", bf) == re.sub(r"\s", "", af) or any(x["k"] == k and (x["before"], x["after"]) == (bf, af) for x in out):
+        k = "금액 공개" if k == "금액" and bf in ("", "-") and af else k
+        if not k or (bf or af) and re.sub(r"\s", "", bf) == re.sub(r"\s", "", af) or any(x["k"] == k and (x["before"], x["after"]) == (bf[:80] or None, af[:80] or None) for x in out):
             continue
-        out.append({"k": "금액 공개" if k == "금액" and bf in ("", "-") and af else k, "item": t[:60], "before": bf[:80] or None, "after": af[:80] or None, "days": shift(bf, af) if k == "계약기간" else None})
+        out.append({"k": k, "item": t[:60], "before": bf[:80] or None, "after": af[:80] or None, "days": shift(bf, af) if k == "계약기간" else None})
     return out
 
 
