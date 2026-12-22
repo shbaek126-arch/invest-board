@@ -178,6 +178,22 @@ SECTION_SOURCES = {
 }
 
 
+def evening_lag(key, d, now=None):
+    """네이버는 기관 종목별 값을 저녁 20시 30~40분대(KST)에 그날 값으로 바꾼다. 20:45 뒤에도 앞 거래일 값이면 '늦음'(다시 모을 작업에 들어감)."""
+    if key not in ("수급", "종목수급"):
+        return None
+    F = d if key == "수급" else load("flows.json", {}) or {}
+    last = str(F.get("top_last") or "")
+    if not re.fullmatch(r"\d{8}", last):
+        return None
+    due = datetime.strptime(last + "2045", "%Y%m%d%H%M").replace(tzinfo=KST)
+    if (now or NOW) < due:
+        return None
+    have = [str(d.get("asof") or "")] if key == "종목수급" else [str(t.get("asof") or "") for k, t in (F.get("top") or {}).items() if k.endswith("-DAY")]
+    old = [x for x in have if x < last]
+    return f"종목별 순매수가 아직 {min(old) or '기준일 미확인'} 값이에요(최근 거래일 {last})" if old else None
+
+
 def source_info(key):
     s = SOURCES[key]
     d = load(s["file"])
@@ -205,13 +221,16 @@ def source_info(key):
     if key == "지표":
         nm = {c["id"]: c["name"] for c in d.get("cards", [])}
         probs = [re.sub(r"수집 오류 · (\w+):", lambda m: f"수집 오류 · {nm.get(m.group(1), m.group(1))}[{m.group(1)}]:", x) for x in probs]
+    lag = evening_lag(key, d) if isinstance(d, dict) else None
+    if lag:
+        probs.append(lag)
     asof = None
     try:
         asof = s["asof"](d) if s.get("asof") else None
     except Exception:
         pass
     row.update(갱신=u.astimezone(KST).strftime("%m-%d %H:%M") if u else None, 기준=asof,
-               상태="늦음" if any("시간 전 자료" in p for p in probs) else ("일부 오류" if probs else "정상"), 문제=probs)
+               상태="늦음" if lag or any("시간 전 자료" in p for p in probs) else ("일부 오류" if probs else "정상"), 문제=probs)
     return row
 
 
