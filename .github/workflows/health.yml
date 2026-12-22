@@ -36,3 +36,10 @@ jobs:
           python collector/datasync.py pull
           python collector/health.py
           python collector/datasync.py push "보이토스 점검" docs/health.json
+      # 정정 이력 장부(2026-12-22): 15개 항목의 지난 값이 바뀌었는지 견줘 뒤에만 더해요. AI 를 쓰지 않아요.
+      - name: 정정 이력 더하기
+        run: |
+          python collector/datasync.py pull
+          python collector/corrections.py
+          python collector/corrections.py --verify
+          python collector/datasync.py push "정정 이력 업데이트" docs/corrections.json docs/corrections data/corrections_snap.json

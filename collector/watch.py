@@ -43,6 +43,7 @@ UA = {"User-Agent": "Mozilla/5.0 (compatible; invest-board/1.0)"}
 SEC = {"User-Agent": "InvestBoard research bot admin@investboard-bot.org"}
 DART = {"User-Agent": "Mozilla/5.0", "Referer": "https://dart.fss.or.kr/dsab007/main.do"}
 KEEP = 400
+DISC_SHOW = 40  # 화면에 보내는 최근 공시 수. 그보다 앞선 정정은 amend_out(조회 기간 외 정정)으로 알려요
 
 # ---------------- 호재·악재 낱말 ----------------
 GOOD = [
@@ -57,7 +58,7 @@ GOOD = [
 ]
 BAD = [
     ("증자·희석", r"유상\s?증자|전환\s?사채|\bCB\b|신주인수권|\bBW\b|교환\s?사채|주식\s?발행|증권\s?발행|오버행|보호\s?예수 해제|락업 해제|블록딜|offering|dilut|convertible|at-the-market|ATM program|shelf registration|share sale|reverse split|unlock"),
-    ("임상·허가 차질", r"임상.{0,8}(실패|중단|지연|미충족|보류|철회)|허가.{0,4}(거절|반려|불발|지연)|보완\s?요구|\bCRL\b|complete response letter|fail(s|ed|ure)? to meet|halt(s|ed)? (trial|study)|clinical hold|reject"),
+    ("임상·허가 차질", r"임상.{0,8}(실패|중단|지연|미충족|보류|철회)|허가.{0,4}(거절|반려|불발|지연)|보완\s?요구|\bCRL\b|complete response letter|withdr[ae]w\w*.{0,60}(application|filing|submission|MAA|BLA|NDA)|puts? (the )?brakes? on|(신청|허가)\s?(자진\s?)?취하|자진\s?취하|fail(s|ed|ure)? to meet|halt(s|ed)? (trial|study)|clinical hold|reject"),
     ("실적 부진", r"적자\s?(전환|확대|지속)|어닝\s?쇼크|실적\s?(부진|악화|감소)|매출\s?(감소|급감)|영업\s?손실|손실\s?확대|miss(es|ed)? (estimates|expectations)|\bmiss(es|ed)?\b|loss(es)? widen|cuts? (guidance|outlook)|going concern|impairment"),
     ("목표가 하향", r"목표\s?(주가|가)\s?(하향|낮춰|내려)|투자\s?의견\s?(하향|매도|중립)|downgrade[sd]?|price target (cut|lowered)|cuts? (price )?target|underperform|sell rating"),
     ("소송·규제·사고", r"소송|피소|횡령|배임|압수수색|검찰|기소|과징금|제재|불성실\s?공시|관리\s?종목|거래\s?정지|상장\s?폐지|감사의견|해킹|lawsuit|sued|probe|investigation|SEC (charges|sues|lawsuit)|subpoena|fraud|delist|bankrupt|default|hack|exploit|recall|warning letter"),
@@ -153,6 +154,57 @@ def sentiment_ctx(title, summ, names):
         s += 1
     sent = 1 if s > 0 else -1 if s < 0 else 0
     return sent, g, b, subj, (1 if g and b else 0)
+
+
+# 보이토스가 기사를 직접 읽고 판단한 결과(docs/news_why.json)가 있으면 낱말 규칙보다 먼저 써요 (2026-12-22).
+# 화면 목록·신호·음성이 모두 이 값을 써서 호재·악재 개수가 서로 어긋나지 않게 해요.
+def read_sent():
+    try:
+        j = json.loads((D / "news_why.json").read_text(encoding="utf-8"))
+        return {x["t"]: x["sent"] for L in (j.get("items") or {}).values() for x in L if x.get("sent") in (-1, 0, 1)}
+    except Exception as e:  # noqa: BLE001
+        print("news_why.json 읽기 실패(낱말 규칙으로 계속)", e, file=sys.stderr)
+        return {}
+
+
+READ = {}  # main() 에서 채움
+
+
+def apply_read(reps):
+    """묶음 대표 기사 제목이 news_why.json 에 있으면 그 판단으로 바꾸고 원래 규칙 값은 sent_rule 에 남겨요."""
+    for n in reps:
+        v = READ.get(n["t"])
+        if v is not None and v != n["sent"]:
+            n["sent_rule"], n["sent"] = n["sent"], v
+    return reps
+
+
+# ---------------- 못 받은 자료 표시 (2026-12-22): 조용히 지난 자료를 쓰지 않고 '보류'로 남겨요 ----------------
+MISS = []  # 지금 모으는 종목에서 실패한 것 [(칸, 이유)]
+
+
+def why_of(e):
+    """화면에 보일 이유. 주소·열쇠 값이 섞일 수 있는 원래 오류 글은 싣지 않고 종류만 적어요."""
+    return str(e)[:120] if isinstance(e, (str, RuntimeError)) else f"수집 오류({type(e).__name__})"
+
+
+def miss(field, why):
+    MISS.append((field, why_of(why)))
+
+
+def holds(it, ok_at, used):
+    """실패한 칸마다 한 줄: 무엇을 왜 못 받았고 지금 화면 값이 언제 것인지. used: {칸: 지난 자료를 쓰는지}."""
+    out, now = {}, datetime.now(KST).isoformat(timespec="minutes")
+    L = dict(LINKS[it["type"]](it))
+    first, filing = next(iter(L.values())), L.get("DART 전자공시") or L.get("SEC 공시(EDGAR)")
+    for f, why in MISS:
+        if f in out:
+            out[f]["reason"] = (out[f]["reason"] + " · " + why)[:240]
+            continue
+        out[f] = {"field": f, "status": "보류" if used.get(f) else "미확인", "reason": why, "last_ok": ok_at.get(f), "resolved": False,
+                  "as_of_timestamp": now, "max_age_hours": 2, "source_tier": "primary_filing" if f.startswith(("공시", "정정")) else "aggregator_api",
+                  "source_url": filing if filing and f.startswith(("공시", "정정")) else first}
+    return list(out.values())
 
 
 # ---------------- 같은 사건 기사 묶기 (2026-12-04) ----------------
@@ -418,24 +470,28 @@ def news_for(it, old):
                      for n in x.get("news", []) if n["time"] >= cut and "시세·전망" not in (n.get("t") or [])]
         except Exception as e:  # noqa: BLE001
             print("xrp.json 읽기 실패", e, file=sys.stderr)
+            miss("뉴스", "XRP 기사 자료를 읽지 못함")
     else:
         for q in (it.get("q_ko") or [it["name"]]):
             try:
                 rows += google(q, "ko")
             except Exception as e:  # noqa: BLE001
                 print("구글 뉴스 실패", q, e, file=sys.stderr)
+                miss("뉴스", "구글 뉴스 응답 없음")
             time.sleep(1)
         for q in it.get("q_en", []):
             try:
                 rows += google(q, "en")
             except Exception as e:  # noqa: BLE001
                 print("구글 뉴스 실패", q, e, file=sys.stderr)
+                miss("뉴스", "구글 뉴스 응답 없음")
             time.sleep(1)
         if it["type"] == "kr":
             try:
                 rows += naver_news(it["id"], it["name"])
             except Exception as e:  # noqa: BLE001
                 print("네이버 뉴스 실패", it["name"], e, file=sys.stderr)
+                miss("뉴스", "네이버 뉴스 응답 없음")
         # 🧬 바이오·제약 전문 언론사(biopress.py, 2026-12-21): 종목 이름이 나오는 기사를 더해요
         try:
             import biopress  # noqa: PLC0415
@@ -474,7 +530,11 @@ def dart(name, start):
                 break
             except Exception:  # noqa: BLE001
                 time.sleep(5)
-        if r is None:
+        if r is None or r.status_code != 200:
+            why = "DART 응답 없음" if r is None else f"DART 응답 오류({r.status_code})"
+            if page == 1:
+                raise RuntimeError(why)
+            miss("공시", f"{why} — {page}쪽부터 못 받아 목록이 일부일 수 있음")
             break
         got = 0
         for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", r.text, re.S):
@@ -921,15 +981,21 @@ def bench_for(it, info, cache):
 def one(it, status, cache, bench_cache):
     iid = it["id"]
     old = cache.get(iid, {})
+    MISS.clear()
+    ok_at = dict(old.get("ok") or {})
     info = {}
     try:
         info = basic(it)
     except Exception as e:  # noqa: BLE001
         print("기본 정보 실패", iid, e, file=sys.stderr)
+        miss("기본 정보", e)
     try:
         rows = prices(it)
+        if not rows and old.get("rows"):
+            raise RuntimeError("시세 응답이 비어 있음")
     except Exception as e:  # noqa: BLE001
         print("시세 실패", iid, e, file=sys.stderr)
+        miss("시세", e)
         rows = old.get("rows", [])
     news = news_for(it, old.get("news", [])) if status == "current" else old.get("news", [])
     disc = old.get("disc", [])
@@ -937,6 +1003,8 @@ def one(it, status, cache, bench_cache):
         if it["type"] == "kr":
             start = (datetime.now(KST) - timedelta(days=KEEP if not disc else 60)).strftime("%Y%m%d")
             got = dart(it["name"], start)
+            if not got and any(x["d"].replace("-", "") >= start for x in disc):
+                raise RuntimeError("DART 가 빈 목록을 보냄(지난번에는 있던 공시가 안 옴)")
             seen = {x["u"] for x in got}
             disc = sorted(got + [x for x in disc if x["u"] not in seen], key=lambda x: x["d"], reverse=True)
         elif it["type"] == "us":
@@ -946,12 +1014,14 @@ def one(it, status, cache, bench_cache):
                 disc = sec(int(it["cik"]))
     except Exception as e:  # noqa: BLE001
         print("공시 실패", iid, e, file=sys.stderr)
+        miss("공시", e)
     flows = []
     if it["type"] == "kr":
         try:
             flows = flows_kr(iid, old.get("flows"))
         except Exception as e:  # noqa: BLE001
             print("수급 실패", iid, e, file=sys.stderr)
+            miss("수급", e)
             flows = old.get("flows", [])
     extra = None
     if it["id"] == "XRP":
@@ -959,25 +1029,36 @@ def one(it, status, cache, bench_cache):
             extra = xrp_extra()
         except Exception as e:  # noqa: BLE001
             print("XRP 추가 지표 실패", e, file=sys.stderr)
+            miss("XRP 추가 지표", e)
     body = old.get("disc_body", {})
     if it["type"] == "kr" and status == "current":
         try:
             body = disc_bodies(disc, body)
         except Exception as e:  # noqa: BLE001
             print("공시 본문 실패", iid, e, file=sys.stderr)
+            miss("공시 본문", e)
     am_body = old.get("disc_amend", {})
     if it["type"] == "kr" and status == "current":
         try:
             am_body = amend_bodies(disc, am_body)
         except Exception as e:  # noqa: BLE001
             print("정정 원문 실패", iid, e, file=sys.stderr)
-    cache[iid] = {"rows": rows, "news": news, "disc": disc, "flows": flows, "disc_body": body, "disc_amend": am_body}
+            miss("정정 원문", e)
+    used = {"시세": bool(rows), "뉴스": bool(news), "공시": bool(disc), "수급": bool(flows), "공시 본문": bool(body), "정정 원문": bool(am_body)}
+    hold = holds(it, ok_at, used)
+    now_ = datetime.now(KST).isoformat(timespec="minutes")
+    ok_at.update({f: now_ for f in ("기본 정보", "시세", "뉴스", "공시", "수급") if f not in {m[0] for m in MISS}})
+    cache[iid] = {"rows": rows, "news": news, "disc": disc, "flows": flows, "disc_body": body, "disc_amend": am_body, "ok": ok_at}
+    am_alert, am_out = [], None
     if it["type"] == "kr":
         disc = amend.chains(disc, am_body)  # 각 줄에 'am'(정정 차수·정정요구·정정사항) 칸, 캐시에는 원래 목록만
+        am_alert = amend.alerts(disc, (datetime.now(KST) - timedelta(days=90)).strftime("%Y-%m-%d"))
+        if disc:
+            am_out = amend.outside(disc, DISC_SHOW, dict(LINKS["kr"](it))["DART 전자공시"])
     bkey, bench = bench_for(it, info, bench_cache)
     tr = trend(rows)
     moves = big_moves(rows, bench, news, disc, flows, it["type"], it["name"].split(" (")[0], it.get("q_ko", []) + it.get("q_en", []) + (["XRP", "리플", "Ripple"] if it["type"] == "coin" else []))
-    reps = cluster_news(news, subject_names(it))
+    reps = apply_read(cluster_news(news, subject_names(it)))
     if tr:
         try:  # 📈 RSI·OBV 정량 인사이트 (collector/techins.py)
             src = {"kr": f"https://m.stock.naver.com/domestic/stock/{it['id']}/total", "us": f"https://m.stock.naver.com/worldstock/stock/{it['id']}/total"}.get(
@@ -1018,21 +1099,21 @@ def one(it, status, cache, bench_cache):
     core = [r for r in reps if r.get("subj", 1)]
     bal = {k: [sum(1 for n in core if n["time"] >= cut and n["sent"] > 0), sum(1 for n in core if n["time"] >= cut and n["sent"] < 0),
                sum(1 for n in reps if n["time"] >= cut)] for k, cut in (("d7", cut7), ("d30", cut30))}
-    hold = None
+    hold_ret = None
     if it.get("since") and c:
         base = next((r[1] for r in rows if r[0] >= it["since"]), None)
         endp = next((r[1] for r in reversed(rows) if r[0] <= it["until"]), None) if it.get("until") else None
-        hold = {"since": it["since"], "until": it.get("until"), "from_since": pct(endp or c[-1], base) if base else None,
+        hold_ret = {"since": it["since"], "until": it.get("until"), "from_since": pct(endp or c[-1], base) if base else None,
                 "after": pct(c[-1], endp) if endp else None}
     out = {"id": iid, "type": it["type"], "name": it["name"], "status": status, "cfg": it, "memo": it.get("memo", ""), "mk": info.get("mk"), "bench": bkey,
            "last": c[-1] if c else None, "date": rows[-1][0] if rows else None,
            "chg": {"1d": chg(1), "5d": chg(5), "20d": chg(20), "60d": chg(60), "250d": chg(250)},
-           "trend": tr, "signals": sig, "moves": moves[:25], "hold": hold,
+           "trend": tr, "signals": sig, "moves": moves[:25], "hold": hold_ret, "missing": hold,
            "chart": [[r[0], r[1], r[2]] for r in rows[-260:]],
-           "news": [dict({k: n.get(k) for k in ("t", "u", "s", "time", "sent", "g", "b", "subj", "mix")},
+           "news": [dict({k: n.get(k) for k in ("t", "u", "s", "time", "sent", "g", "b", "subj", "mix", "sent_rule")},
                          rel=[{"t": x["t"], "u": x["u"], "s": x["s"]} for x in n["_rel"][:8]], reln=len(n["_rel"])) for n in reps[:120]],
-           "bal": bal, "disc": disc[:40], "reports": rep,
-           "amend_alert": amend.alerts(disc, (datetime.now(KST) - timedelta(days=90)).strftime("%Y-%m-%d")) if it["type"] == "kr" else [],
+           "bal": bal, "disc": disc[:DISC_SHOW], "reports": rep,
+           "amend_alert": am_alert, "amend_out": am_out, "briefing_lines": amend.voice(am_alert, am_out),
            "flows": flows[-260:], "nps": nps_of(iid) if it["type"] == "kr" else None, "extra": extra, "links": LINKS[it["type"]](it)}
     print(it["name"], "시세", len(rows), "뉴스", len(news), "공시", len(disc), "급등락", len(moves), "신호", len(sig), tr.get("label"), flush=True)
     return out
@@ -1103,6 +1184,8 @@ def brief_script(items):
         for z in x.get("signals") or []:
             if not z or not z[0] or ("호재 기사" in z[1] or "호재 소식" in z[1] or "악재 소식" in z[1]):
                 continue
+            if x.get("briefing_lines") and "고위험 정정" in z[1]:
+                continue  # 바로 뒤 briefing_lines 가 항목까지 자세히 읽어요
             t2 = z[1].split(" (")[0] if "공시:" in z[1] else z[1]
             t2 = re.sub(r"\s*아래 [^.]*\.?$", "", t2).replace("공시:", "공시,").strip()
             # '12/04 급락 -13.5%.' -> '12월 4일에 13.5% 급락했어요.' (숫자를 말로 풀어 쓰기, 2026-12-07)
@@ -1111,6 +1194,7 @@ def brief_script(items):
             sg.append(t2 if t2.endswith((".", "요", "다")) else t2 + ".")
         if sg:
             L.append(" ".join(sg[:2]))
+        L += x.get("briefing_lines") or []  # 정정된 핵심 항목·원문 미확인·조회 기간 외 정정
         b = (x.get("bal") or {}).get("d7") or [0, 0]
         if b[0] or b[1]:
             L.append(f"최근 일주일 호재 기사는 {b[0]}건, 악재 기사는 {b[1]}건이에요.")
@@ -1146,6 +1230,8 @@ def main():
         cache = json.loads(CACHE.read_text(encoding="utf-8"))
     except Exception:  # noqa: BLE001
         cache = {}
+    READ.update(read_sent())
+    failed = []
     bench_cache = {}
     items = []
     for status in ("current", "past"):
@@ -1154,6 +1240,8 @@ def main():
                 items.append(one(it, status, cache, bench_cache))
             except Exception as e:  # noqa: BLE001
                 print("[실패]", it.get("name"), e, file=sys.stderr)
+                failed.append({"id": it.get("id"), "name": it.get("name"), "status": "미확인", "reason": why_of(e), "resolved": False,
+                               "as_of_timestamp": NOW.isoformat(timespec="seconds"), "max_age_hours": 2, "source_tier": "aggregator_api", "source_url": None})
     (D / "watch_list.json").write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
     keep = {it["id"] for s in ("current", "past") for it in cfg.get(s, [])}
     cache = {k: v for k, v in cache.items() if k in keep}
@@ -1161,7 +1249,7 @@ def main():
     script = brief_script(items)
     kst = NOW.astimezone(timezone(timedelta(hours=9)))
     brief = {"script": script, "date": kst.strftime("%Y-%m-%d"), "time": kst.strftime("%H:%M"), "audio": brief_audio(script)}
-    OUT.write_text(json.dumps({"updated": NOW.isoformat(timespec="seconds"), "start": cfg.get("start", ""), "items": items, "brief": brief}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    OUT.write_text(json.dumps({"updated": NOW.isoformat(timespec="seconds"), "start": cfg.get("start", ""), "items": items, "failed": failed, "brief": brief}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("저장", len(items))
 
 
