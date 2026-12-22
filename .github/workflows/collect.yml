@@ -102,7 +102,10 @@ jobs:
               age = datetime.now(timezone.utc) - datetime.fromisoformat(w["updated"])
               # 못 읽은 공시가 남았으면 2시간마다 이어서, 아니면 장 마감 뒤 하루 한 번.
               # 평일 18시 뒤에 오늘 자료가 아직 없으면(낮에 손으로 돌린 경우 등) 2시간 간격으로 다시 받는다
-              stale = kst.weekday() < 5 and str(w.get("asof") or "") < kst.strftime("%Y%m%d") and age > timedelta(hours=2)
+              # 네이버가 종목별 확정값을 20시 30~40분대에 올려서, 20시 45분이 지나면 2시간을 기다리지 않고 한 번 더 받는다
+              cut = kst.replace(hour=20, minute=45, second=0, microsecond=0)
+              stale = (kst.weekday() < 5 and str(w.get("asof") or "") < kst.strftime("%Y%m%d")
+                       and (age > timedelta(hours=2) or (kst >= cut and datetime.fromisoformat(w["updated"]) < cut)))
               sys.exit(0 if (w.get("pending") and age > timedelta(hours=2)) or (kst.hour >= 18 and (age > timedelta(hours=12) or stale)) else 1)
           except Exception:
               sys.exit(0)
