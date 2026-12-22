@@ -1703,7 +1703,8 @@ const seqP={};async function playSeq(list){/* 분야 mp3를 차례로: 첫 파�
 /* ---------- 이 기기 음성 (무료 브라우저 음성) ---------- */
 /* TTSNORM-BEGIN 음성 발음 정규화 (2026-12-18). collector/ttsnorm.py speak() 와 같은 규칙·같은 순서, 낱말은 tts_lexicon.json.
    화면 글은 그대로 두고 음성으로 바꾸기 직전에만 써요. 고치면 python3 tests/test_ttsnorm.py 로 두 쪽을 함께 확인. */
-const TTS_RULES_VER="6",TTS_NAME_MIN=7;
+const TTS_LEADS="먼저|이어서|다음은|또|또한|그리고|마지막으로|끝으로|특히|그래서|그런데|하지만|다만|반면";
+const TTS_RULES_VER="7",TTS_NAME_MIN=7;
 let TTSLEX={},TTS_NORM_VER=TTS_RULES_VER+":0",ttsLexP=null;
 const TTS_FALLBACK={XRP:"엑스알피",BTC:"비트코인",ETH:"이더리움",SEC:"미국 증권거래위원회",KOSPI:"코스피",KOSDAQ:"코스닥",YoY:"전년 대비",QoQ:"전 분기 대비",MoM:"전월 대비"};
 function ttsLexSet(j){TTSLEX=j||{};TTS_NORM_VER=TTS_RULES_VER+":"+(TTSLEX.version||"0");
@@ -1751,8 +1752,9 @@ function normalizeKoreanTTS(t=""){const L=TTSLEX;t=String(t??"");
   // 2. 이름 정리
   t=t.replace(/,?\s*(?<![A-Za-z])(Inc|Corp|Ltd|Co|Corporation|Holdings? Ltd|plc|N\.V|S\.A\. de C\.V|S\.A)\.?(?=[\s,)은는이가을를의와과도]|$)/g,"")
    .replace(/\s*(?<![A-Za-z])(Class [A-C] )?(Common [Ss]tock|Ordinary Shares?|common stock)(?![A-Za-z])/g,"")
-   .replace(new RegExp("(?<=[A-Za-z.])\\s+(?="+KO_JOSA+")","g"),"").replace(new RegExp("(?<=[A-Za-z])(?=[가-힣]{2})(?!"+KO_JOSA+")","g")," ")
-   .replace(/[가-힣]{5,}/g,ttsSplitName);
+   .replace(new RegExp("(?<=[A-Za-z.])\\s+(?="+KO_JOSA+")","g"),"").replace(new RegExp("(?<=[a-z])(?=[가-힣]{2})(?!"+KO_JOSA+")","g")," ")
+   .replace(/[가-힣]{5,}/g,ttsSplitName)
+   .replace(/(?<![가-힣])([가-힣])[·ㆍ]([가-힣])(?![가-힣])/g,"$1$2").replace(new RegExp("(^|[.?!]\\s+)("+TTS_LEADS+"),\\s+","g"),"$1$2 ");
   // 3. 사전 낱말
   for(const [k,v] of Object.entries(L.phrases||{}))t=t.split(k).join(v);
   for(const [r,v] of L._w)t=t.replace(r,v);for(const [r,v] of L._u)t=t.replace(r,(_,d)=>d+v);
@@ -1773,8 +1775,8 @@ function normalizeKoreanTTS(t=""){const L=TTSLEX;t=String(t??"");
   t=(L.signed_style!=="sign")?t.replace(/(?<![0-9A-Za-z_가-힣.])([+-])(\d[\d.,]*)\s*%/g,(_,s,n)=>tN(n)+(s==="+"?"퍼센트 상승":"퍼센트 하락"))
    :t.replace(/(?<![0-9A-Za-z_가-힣.])([+-])(\d[\d.,]*)\s*%/g,(_,s,n)=>ttsSg(s)+tN(n)+"퍼센트");
   t=t.replace(/(\d[\d.,]*)\s*%/g,(_,n)=>tN(n)+"퍼센트").replace(/(?<![0-9A-Za-z_가-힣.~])([+-])(?=\d)/g,(_,s)=>ttsSg(s))
-   .replace(/\$\s?(\d[\d.,]*)\s?(억|만|조|천)?/g,(_,n,u)=>tN(n)+(u||"")+" 달러")
-   .replace(/(\d[\d.,]*)\s?(억|만|조)?\s?원(?![가-힣])/g,(_,n,u)=>tN(n)+(u||"")+" 원").replace(/₩\s?(\d[\d.,]*)/g,(_,n)=>tN(n)+" 원")
+   .replace(/\$\s?(\d[\d.,]*)\s?(억|만|조|천)?/g,(_,n,u)=>tN(n)+(u?u+" ":"")+"달러")
+   .replace(/(\d[\d.,]*)\s?(억|만|조)?\s?원(?![가-힣])/g,(_,n,u)=>tN(n)+(u?u+" ":"")+"원").replace(/₩\s?(\d[\d.,]*)/g,(_,n)=>tN(n)+"원")
    .replace(/(?<![0-9])([1-4])\/4\s*분기/g,"$1분기").replace(/(?<![0-9/])(\d{1,2})\/(\d{1,2})(?![0-9/])/g,(_,m,d)=>`${+m}월 ${+d}일`)
    .replace(/(?<![\d.,])(\d{1,4})\s?(년|월|일|분기|시)?\s*[~∼]\s*(\d{1,4})\s?(년|월|일|분기|시)/g,(_,a,u1,b,u2)=>`${a}${u1||u2}부터 ${b}${u2}까지`)
    .replace(/(\d[\d.,]*\s?[가-힣]*)\s*[~∼]\s*(?=[\d마플])/g,"$1에서 ").replace(/(\d[\d.,]*\s?[가-힣]*)\s*[~∼](?=\s|$|[,.])/g,"$1부터")
@@ -2041,8 +2043,8 @@ function stockBriefLines(key,given,live){const [type,id]=sbNorm(key).split(":");
 /* SBPIECES-BEGIN 대본 -> [문장, 뒤 쉼] (collector/ttsnorm.py pieces() 와 같은 규칙: 문장마다. 200자 넘는 문장만 쉼표에서 나눔. 2026-12-22) */
 function sbPieces(lines){const out=[];lines.forEach(l=>{const n0=out.length,ss=normalizeKoreanTTS(l).split(/(?<=[.?!])\s+/).map(x=>x.trim());
   for(const s of ss){if(!/[가-힣A-Za-z0-9]/.test(s))continue;let buf="";
-    if(s.length>200)for(const p of s.split(/(?<=,)\s+/)){if(buf&&buf.length+p.length+1>200){out.push([buf,0.3]);buf=p}else buf=(buf+" "+p).trim()}
-    out.push([buf||s,0.45])}
+    if(s.length>200)for(const p of s.split(/(?<=,)\s+/)){if(buf&&buf.length+p.length+1>200){out.push([buf,0.26]);buf=p}else buf=(buf+" "+p).trim()}
+    const z=buf||s;out.push([z,z.length<20?0.42:z.length<45?0.5:0.58])}
   if(out.length>n0)out[out.length-1][1]=0.8});
   if(out.length)out[out.length-1][1]=0;return out.slice(0,140)}
 /* SBPIECES-END */
