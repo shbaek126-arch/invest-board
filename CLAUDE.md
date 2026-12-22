@@ -78,3 +78,7 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
 
 10. **종목별 수급의 기준일 (2026-12-22 사용자 요청)**
    - 네이버의 기관 종목별 순매수는 그날 저녁 20시 30~40분대(KST)에야 바뀌고, 그 전에는 앞 거래일 값이 와요. `flows.py` 는 순위 목록마다 `asof`·`late`·`est`·`status` 를 남겨요. `late` 이거나 기준일을 모르는 '오늘' 목록은 `PENDING_SOURCE` 이고, 브리핑 묶음에는 종목을 넘기지 않아요. 회귀 테스트 `tests/test_flows.py`.
+
+11. **투자지표 출처 칸·사후 점검 (2026-12-22 사용자 요청)**
+   - 투자지표 카드의 출처 네 칸은 `indicators.py` 의 `SOURCE` 표에서 붙어요. 새 지표는 `SPECS` 와 `SOURCE` 에 함께 넣어요(회귀 테스트 `tests/test_indicators.py`). 값이 없는 카드는 `PENDING_SOURCE`, 예비 출처로 받으면 그 주소로 바뀌어요.
+   - 정기 사후 점검은 `boardcheck.py --out 묶음 --no-screens` 뒤 `python3 collector/postclose.py --bundle 묶음 --out 결과`. D1 은 로그인해야 보여서 늘 '미확인'으로 남겨요. 결과는 커밋하지 않아요.

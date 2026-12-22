@@ -253,9 +253,11 @@ def monthly_src(fred_id, bls_id, key, hist):
         return [tuple(x) for x in hist["_raw_" + key]]
     try:
         s = fred(fred_id, years=4)
+        note_from(hist, key)
     except Exception as ex:  # noqa: BLE001
         log("  FRED 대신 미 노동부", bls_id, str(ex)[:80])
         s = bls(bls_id)
+        note_from(hist, key, f"https://data.bls.gov/timeseries/{bls_id}", FIL)
     hist["_raw_" + key] = [[d, v] for d, v in s]
     meta[key] = datetime.now(timezone.utc).isoformat()
     hist["_fetched"] = meta
@@ -437,7 +439,7 @@ def stablecoins():
     return out[-800:]
 
 
-def funding():
+def funding(hist):
     """BTC 무기한 선물 펀딩비 → 하루 평균을 1년 환산(%)."""
     day = {}
     try:
@@ -457,11 +459,14 @@ def funding():
                 break
     except Exception as ex:  # noqa: BLE001
         log("  Hyperliquid 펀딩비 실패, OKX 로", ex)
-    if not day:
+    if day:
+        note_from(hist, "funding")
+    else:
         rows = get("https://www.okx.com/api/v5/public/funding-rate-history?instId=BTC-USDT-SWAP&limit=100").json()["data"]
         for x in rows:  # 8시간마다
             d = datetime.fromtimestamp(int(x["fundingTime"]) / 1000, timezone.utc).date().isoformat()
             day.setdefault(d, []).append(float(x["realizedRate"] or x["fundingRate"]) * 3 * 365 * 100)
+        note_from(hist, "funding", _OKX)
     return sorted((d, round(sum(v) / len(v), 2)) for d, v in day.items())
 
 
@@ -588,6 +593,64 @@ SPECS = [
 ]
 MKTS = [("kr", "국내주식"), ("us", "미국주식"), ("coin", "가상자산")]
 
+# ───────────────────────── 출처 네 칸 (CLAUDE.md 필수 원칙 1, 2026-12-22 사용자 요청) ─────────────────────────
+# 지표 id: (max_age_hours, 수집기가 실제로 읽는 주소들). 계산한 지표는 재료 주소를 모두 적고 첫 번째를 source_url 로 써요.
+# max_age_hours 는 값의 날짜 0시부터 세요. 매일 지표는 주말·연휴, 매주·매월 지표는 다음 발표까지 걸리는 날을 넣었어요.
+FIL, API = "primary_filing", "aggregator_api"
+_NV, _FR, _CB, _UP = "https://api.stock.naver.com/", "https://fred.stlouisfed.org/series/", "https://api.exchange.coinbase.com/products/", "https://api.upbit.com/v1/"
+_MI, _DEP = _NV + "marketindex/", "https://stock.naver.com/api/domestic/market/trendDeposit/chart"
+_DAUM, _TRADE = "https://finance.daum.net/api/investor/KOSPI/days?page=1&perPage=260&details=true", "https://www.motir.go.kr/"
+_EFFR, _SOMA = "https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json", "https://markets.newyorkfed.org/api/soma/summary.json"
+_CGK, _HL, _OKX = "https://api.coingecko.com/api/v3/global", "https://api.hyperliquid.xyz/info", "https://www.okx.com/api/v5/public/funding-rate-history?instId=BTC-USDT-SWAP&limit=100"
+DAY, LATE, COIN = 120, 168, 48
+SOURCE = {
+    "usdkrw": (DAY, [_MI + "exchange/FX_USDKRW"]), "foreign": (DAY, [_DAUM]), "pension": (DAY, [_DAUM]),
+    "kr10y": (DAY, [_MI + "bond/KR10YT=RR"]), "kr3y": (DAY, [_MI + "bond/KR3YT=RR/prices?page=1&pageSize=60"]),
+    "deposit": (LATE, [_DEP]), "credit": (LATE, [_DEP]),
+    "export": (960, [_TRADE]), "semi": (960, [_TRADE]), "bal": (960, [_TRADE]), "china": (960, [_TRADE]),
+    "sox": (DAY, [_NV + "index/.SOX/basic"]), "vix": (DAY, [_NV + "index/.VIX/basic"]), "sp500": (DAY, [_NV + "index/.INX/basic"]), "ndx": (DAY, [_NV + "index/.NDX/basic"]),
+    "kospi": (DAY, [_NV + "chart/domestic/index/KOSPI/day"]), "kosdaq": (DAY, [_NV + "chart/domestic/index/KOSDAQ/day"]),
+    "us10y": (DAY, [_MI + "bond/US10YT=RR"]), "curve": (DAY, [_MI + "bond/US10YT=RR", _MI + "bond/US2YT=RR"]), "policy": (DAY, [_MI + "bond/US2YT=RR", _EFFR]),
+    "cpi": (1900, [_FR + "CPIAUCSL"]), "unrate": (1900, [_FR + "UNRATE"]), "claims": (312, [_FR + "ICSA"]), "hy": (LATE, [_FR + "BAMLH0A0HYM2"]),
+    "dollar": (DAY, [_MI + "exchange/.DXY"]), "wti": (DAY, [_MI + "energy/CLcv1"]), "gold": (DAY, [_MI + "metals/GCcv1"]),
+    "cugold": (DAY, [_MI + "metals/HGcv1", _MI + "metals/GCcv1"]), "usdjpy": (DAY, [_MI + "exchange/FX_USDKRW", _MI + "exchange/FX_JPYKRW"]),
+    "px_btc": (COIN, [_CB + "BTC-USD/candles?granularity=86400"]), "px_eth": (COIN, [_CB + "ETH-USD/candles?granularity=86400"]),
+    "px_xrp": (COIN, [_CB + "XRP-USD/candles?granularity=86400"]), "px_sol": (COIN, [_CB + "SOL-USD/candles?granularity=86400"]),
+    "btc": (COIN, [_CB + "BTC-USD/candles?granularity=86400"]), "ethbtc": (COIN, [_CB + "ETH-USD/candles?granularity=86400", _CB + "BTC-USD/candles?granularity=86400"]),
+    "tcap": (COIN, [_CGK]), "dom": (COIN, [_CGK]), "upvol": (COIN, [_UP + "ticker?markets=KRW-BTC", _UP + "market/all"]),  # 원화 시장 모든 종목의 ticker 를 더한 값(첫 주소는 그중 하나)
+   
+    "kimp": (COIN, [_UP + "candles/days?market=KRW-BTC", _CB + "BTC-USD/candles?granularity=86400", _MI + "exchange/FX_USDKRW"]),
+    "fng": (COIN, ["https://api.alternative.me/fng/?limit=500&format=json"]), "stable": (COIN, ["https://stablecoins.llama.fi/stablecoincharts/all"]),
+    "funding": (COIN, [_HL]), "fedbs": (240, [_SOMA]),
+}
+OFFICIAL = {"export", "semi", "bal", "china", "fedbs"}  # 발표 기관 자료를 바로 읽는 것. 나머지(중계·집계·거래소 시세)는 aggregator_api
+
+
+def source_cols(i, last_d, hist):
+    """카드에 붙는 출처 네 칸. 값이 없으면 채우지 않고 PENDING_SOURCE. 값의 시각은 모르므로 그 날짜의 0시로 적어요(실제보다 새것처럼 보이지 않게)."""
+    age, urls = SOURCE[i]
+    alt = (hist.get("_from") or {}).get(i)  # 예비 출처로 받았으면 그 주소
+    urls = [alt["url"]] if alt else urls
+    if i in ("export", "semi", "bal", "china"):  # 그 달의 보도자료 원문
+        u = next((m.get("url") for m in read_doc("trade.json").get("months") or [] if last_d and m.get("ym") == last_d[:7]), None)
+        urls = [u] if u else urls
+    out = {"as_of_timestamp": f"{last_d}T00:00:00+09:00" if last_d else None, "max_age_hours": age,
+           "source_tier": alt["tier"] if alt else FIL if i in OFFICIAL else API, "source_url": urls[0]}
+    if len(urls) > 1:
+        out["source_urls"] = urls
+    if not last_d:
+        out.update(status="PENDING_SOURCE", resolved=False)
+    return out
+
+
+def note_from(hist, i, url=None, tier=API):
+    """예비 출처로 받은 지표를 적어 둬요. url 이 없으면 원래 출처로 돌아온 것."""
+    f = hist.setdefault("_from", {})
+    if url:
+        f[i] = {"url": url, "tier": tier}
+    else:
+        f.pop(i, None)
+
 
 def fetch_all(hist):
     """지표 id → [(날짜, 값)] (새로 받은 값 + 쌓아 둔 값)"""
@@ -652,7 +715,7 @@ def fetch_all(hist):
     run("tcap", total_cap)
     run("upvol", upbit_volume)
     run("stable", stablecoins)
-    run("funding", funding)
+    run("funding", lambda: funding(hist))
     run("fedbs", nyfed_soma)
     if len(FRED_DOWN) >= 2:
         log("  FRED 응답 없음:", ", ".join(FRED_DOWN), " — 이번 실행은 FRED 건너뜀")
@@ -876,7 +939,7 @@ def main():
         if ser:
             hist[sp["id"]] = [[d, v] for d, v in ser]
             try:
-                c = build(sp, ser)
+                c = {**build(sp, ser), **source_cols(sp["id"], ser[-1][0], hist)}
                 if krw.get(sp.get("upbit")):
                     v = krw[sp["upbit"]]
                     c["extra"].insert(0, f"업비트 원화 {v:,.0f}원" if v >= 100 else f"업비트 원화 {v:,.2f}원")
@@ -888,7 +951,7 @@ def main():
                 err[sp["id"]] = f"계산 실패: {ex}"[:120]
         else:
             cards.append({"id": sp["id"], "mkt": sp["mkt"], "name": sp["name"], "missing": True,
-                          "src": sp["src"], "freq": sp["freq"], "guide": GUIDE[sp["id"]], "err": err.get(sp["id"])})
+                          "src": sp["src"], "freq": sp["freq"], "guide": GUIDE[sp["id"]], "err": err.get(sp["id"]), **source_cols(sp["id"], None, hist)})
     HIST.parent.mkdir(exist_ok=True)
     HIST.write_text(json.dumps(hist, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     out = {"updated": datetime.now(timezone.utc).isoformat(), "markets": [m for m, _ in MKTS], "mkt_label": dict(MKTS),
