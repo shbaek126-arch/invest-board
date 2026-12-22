@@ -1606,9 +1606,15 @@ function nowText(){const t=new Date(NOW.updated);
 let nowCur=-1;
 const MOOD={"긍정":"up","다소 긍정":"up","부정":"down","다소 부정":"down","혼조":""};
 async function loadBrief(){try{[BRF,BRH]=await Promise.all([getJSON("briefing.json"),getJSON("briefing_history.json").catch(()=>null)])}catch{BRF=BRF||{}}renderBrief();if(cat==="insight"&&insights)renderInsights()}
+/* 가상자산: 브리핑에 아직 없는 긴 기간(3개월·6개월·1년)은 수집기가 계산한 값(crypto.json long)으로 채워요 */
+function cyLong(b){const L=cat==="crypto"&&b&&CRY&&CRY.long;if(!L||!L.periods)return b;const have=new Set((b.periods||[]).map(x=>x.period));
+  const add=["3개월","6개월","1년"].filter(p=>!have.has(p)&&L.periods[p]&&L.periods[p].text).map(p=>({period:p,text:L.periods[p].text,num:L}));
+  return add.length?{...b,periods:[...(b.periods||[]),...add]}:b}
+const cyLongSrc=L=>{if(!L.as_of_timestamp)return"";const old=Date.now()-new Date(L.as_of_timestamp)>(L.max_age_hours||6)*36e5;
+  return `<p class="note">수집한 숫자로 계산한 요약이에요. 가격은 <a href="${esc(/^https:/.test(L.source_url)?L.source_url:"#")}" target="_blank" rel="noopener">OKX</a> 하루 종가, ${esc(ymdhm(L.as_of_timestamp))} 기준${old?" · ⏸ 새 값을 못 받아 지난 값이에요":""}.</p>`}
 function renderBrief(){const box=$("brief");if(box.hidden)return;
   if(!BRF){box.innerHTML='<p class="note">흐름 브리핑을 불러오는 중이에요.</p>';loadBrief();return}
-  const b=(BRF.tabs||{})[cat];if(!b&&cat==="trade"){box.innerHTML="";return}if(!b){box.innerHTML='<p class="note">🧭 이 탭의 흐름 브리핑은 매일 20:17(한국 시간, 베트남 18:17) 뒤에 하루 한 번 만들어져요.</p>';return}
+  const b=cyLong((BRF.tabs||{})[cat]);if(!b&&cat==="trade"){box.innerHTML="";return}if(!b){box.innerHTML='<p class="note">🧭 이 탭의 흐름 브리핑은 매일 20:17(한국 시간, 베트남 18:17) 뒤에 하루 한 번 만들어져요.</p>';return}
   const open=store.get("bropen",true);const ps=(b.periods||[]).map(x=>x.period);
   const tabP={insight:"ins",industry:"ind",money:"money",theme:"theme",xrp:"xrp"}[cat];const cp=perGet(tabP)==="d"?"오늘":perGet(tabP);
   const sel=ps.includes(brPer)?brPer:ps.includes(cp)?cp:ps[0];const pt=(b.periods||[]).find(x=>x.period===sel);
@@ -1618,7 +1624,7 @@ function renderBrief(){const box=$("brief");if(box.hidden)return;
     <small>${esc(dtW(b.date,b.time)+(b.time?vnHM(`${b.date}T${b.time}:00+09:00`):""))} 작성 · ${b.ai?"AI 분석":"수치 요약"}${brOld(b)}</small></div>
     <h3 class="brti">${esc(b.title||"")}</h3>
     ${open?`<p class="brsum">${sents(cat==="insight"&&!(b.markets)?brSplit(b.summary).all:b.summary)}</p>
-    ${ps.length?`<div class="brper"><b class="pick">👆 기간 선택</b>${ps.map(x=>`<button data-brper="${esc(x)}" aria-pressed="${x===sel}">${esc(x)}</button>`).join("")}</div><p class="brpt">${sents(pt?pt.text:"")}</p>`:""}
+    ${ps.length?`<div class="brper"><b class="pick">👆 기간 선택</b>${ps.map(x=>`<button data-brper="${esc(x)}" aria-pressed="${x===sel}">${esc(x)}</button>`).join("")}</div><p class="brpt">${sents(pt?pt.text:"")}</p>${pt&&pt.num?cyLongSrc(pt.num):""}`:""}
     ${cat==="insight"?brMarkets(b):""}
     <div class="brgrid"${cat==="insight"?' hidden':''}><div><h4>👀 관심 가져볼 곳</h4>${li(b.watch)}</div><div><h4>🌱 아직 이른 곳 <small>기대는 크지만 실적·생태계가 더 필요한 곳</small></h4>${li(b.early)}</div>
     <div><h4>⚠ 조심할 점</h4>${li(b.risks)}</div><div><h4>🔄 지난번과 달라진 점</h4>${b.changes?`<p>${sents(b.changes)}</p>`:'<p class="note">비교할 지난 브리핑이 쌓이면 나와요.</p>'}</div></div>
@@ -3778,7 +3784,7 @@ function cyEdBox(){if(!cyEd)return"";const wc=cyWatchCoins().filter(c=>!cyCoins.
     <p class="cyedb">${wc.length?`<button class="lnk" data-cyimp>★ 코인 관심에서 가져오기 (${wc.length}개: ${esc(wc.slice(0,4).map(c=>c[1]).join(", "))}${wc.length>4?" 등":""})</button>`:""}<button class="lnk" data-cyreset>기본 4종으로 되돌리기</button><button class="lnk" data-cyed>닫기</button></p></div>`}
 let CRY=null,cyView=store.get("cyview","sum"),cyPer=store.get("cyper",7),cyK=null,cyOp=null,cyNat=null,cyLw=null,cyEtf=store.get("cyetf","BTC");
 let CYO=null;
-async function loadCrypto(){getJSON("crypto_obs.json").then(j=>{CYO=j;if(cat==="crypto"&&cyView==="grd")renderCrypto()}).catch(()=>{});try{CRY=await getJSON("crypto.json")}catch{CRY=CRY||{}}if(cat==="crypto")renderCrypto()}
+async function loadCrypto(){getJSON("crypto_obs.json").then(j=>{CYO=j;if(cat==="crypto"&&cyView==="grd")renderCrypto()}).catch(()=>{});try{CRY=await getJSON("crypto.json")}catch{CRY=CRY||{}}if(cat==="crypto"){renderCrypto();if(BRF)renderBrief()}}
 const cyU=v=>{if(v==null)return"-";const a=Math.abs(v),s=v<0?"-":"";return a>=1e12?s+(a/1e12).toFixed(2)+"조 달러":a>=1e8?s+Math.round(a/1e8).toLocaleString()+"억 달러":a>=1e4?s+Math.round(a/1e4).toLocaleString()+"만 달러":s+a.toLocaleString()+"달러"};
 const cyM=v=>v==null?"-":(v>0?"+":v<0?"-":"")+(Math.abs(v)>=100?Math.round(Math.abs(v)).toLocaleString():Math.abs(v).toFixed(1))+"백만 달러";
 const cyP=v=>v==null?"-":(v>0?"+":"")+v.toFixed(Math.abs(v)<10?2:1)+"%";
@@ -3895,13 +3901,15 @@ function renderCrypto(){const box=$("cry");if(box.hidden)return;$("cnt").textCon
   const err=Object.keys(CRY.errors||{});
   box.innerHTML=nav+body+`<p class="insnote wide">자료: ${esc(Object.entries(CRY.sources||{}).map(([k,v])=>k+" "+v).join(" · "))}.${err.length?` 이번 수집에서 못 받은 자료: ${esc(err.join(", "))} (다음 수집 때 다시 시도해요).`:""} 투자 판단을 돕는 참고 정보예요.</p>`}
 const cyMs=v=>v==null?"-":(v>0?"+":v<0?"-":"")+(Math.abs(v)/100).toFixed(Math.abs(v)>=1000?0:1)+"억$";
+function cyLongRow(s){const P=CRY.long&&CRY.long.periods;if(!P)return"";const v=["3개월","6개월","1년"].map(p=>P[p]&&P[p].px?P[p].px[s]:null);
+  return `<span>3개월 · 6개월 · 1년</span><b class="mono">${v.map(x=>`<i class="${sgn(x)}">${cyP(x)}</i>`).join(" · ")}</b>`}
 function cyCoreCards(){const C=CRY.core||[];if(!C.length)return"";
   const f=(v,u="")=>v==null?"-":v+u;
   return `<div class="wide"><h3>⭐ 핵심 4코인 <small class="sm">비트코인·이더리움·XRP·솔라나 — 모은 자료를 코인별로</small></h3><div class="cycore">${C.map(x=>{const e=x.etf;const tr=e?cyTrend(e.d5,e.d20,e.d20):null;
     return `<div class="cyc4"><div class="cyc4h"><b>${esc(x.n)}</b><small>${esc(x.s)}${x.r?" · #"+x.r:""}</small></div>
       <div class="cyc4p"><b class="mono">${cyPx(x.p)}</b><span class="mono ${sgn(x.d1)}">${cyP(x.d1)}</span></div>
       ${cySp(x.sp,x.d7)}
-      <div class="cyc4g"><span>1시간 · 7일 · 30일</span><b class="mono"><i class="${sgn(x.h1)}">${cyP(x.h1)}</i> · <i class="${sgn(x.d7)}">${cyP(x.d7)}</i> · <i class="${sgn(x.d30)}">${cyP(x.d30)}</i></b><span>최고가 대비</span><b class="mono">${x.ath==null?"-":Math.round(x.ath)+"%"}</b>
+      <div class="cyc4g"><span>1시간 · 7일 · 30일</span><b class="mono"><i class="${sgn(x.h1)}">${cyP(x.h1)}</i> · <i class="${sgn(x.d7)}">${cyP(x.d7)}</i> · <i class="${sgn(x.d30)}">${cyP(x.d30)}</i></b>${cyLongRow(x.s)}<span>최고가 대비</span><b class="mono">${x.ath==null?"-":Math.round(x.ath)+"%"}</b>
         <span>업비트 · 김프</span><b class="mono">${x.krw?(x.krw>=100?Math.round(x.krw).toLocaleString():x.krw)+"원":"-"} · <i class="${x.kimp>3?"up":x.kimp<-1?"down":""}">${x.kimp==null?"-":cyP(x.kimp)}</i></b>
         <span>ETF 하루 · 5일</span><b class="mono"><i class="${sgn(e&&e.d1)}">${e?cyMs(e.d1):"-"}</i> · <i class="${sgn(e&&e.d5)}">${e?cyMs(e.d5):"-"}</i></b>
         <span>펀딩비(연) · 롱숏</span><b class="mono">${x.fund_y==null?"-":(x.fund_y>0?"+":"")+x.fund_y+"%"} · ${f(x.ls)}</b>
