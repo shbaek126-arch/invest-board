@@ -65,12 +65,26 @@ check("12-07 정정요구 항목 수", R2[3]["am"]["demand_items"] == 2)
 # 3) 등급·정정 주체·각주·핵심투자위험 (2026-12-22)
 G = amend.grade_of
 check("금감원 요구 이력 → 고위험", G(True, False, [])[0] == "high")
-check("조건 변경 → 고위험", G(False, True, ["합병 일정"])[0] == "high")
+CO = lambda item, bf, af, why="": amend.core({"changes": [{"section": "", "item": item, "why": why, "before": bf, "after": af}]})  # noqa: E731
+UJ = "유상증자결정(종속회사의주요경영사항)"
+check("납입일만 바뀐 종속회사 유상증자 → 주의", G(False, True, CO("9. 납입일", "2026-11-30", "2026-12-31"), UJ)[0] == "caution" and "31일 늦춤" in G(False, True, CO("9. 납입일", "2026-11-30", "2026-12-31"), UJ)[1])
+check("납입일과 배당기산일·교부예정일도 주의", G(False, True, CO("납입일", "2026-11-30", "2026-12-31") + CO("신주의 배당기산일", "2026-11-30", "2026-12-31"), UJ)[0] == "caution")
+check("납입일만 바뀌었어도 금감원 요구면 고위험", G(True, True, CO("납입일", "2026-11-30", "2026-12-31"), UJ)[0] == "high")
+check("발행가액·합병비율·모집규모 변경 → 고위험", all(G(False, True, CO(i, "1", "2"), "주요사항보고서(유상증자결정)")[0] == "high" for i in ("6. 신주 발행가액", "3. 합병비율", "1. 신주의 종류와 수")))
+check("일정이 늦춰지면 고위험, 당겨지면 주의", (G(False, True, CO("합병기일", "2026-12-01", "2027-01-05"), "주요사항보고서(회사합병결정)")[0], G(False, True, CO("합병기일", "2027-01-05", "2026-12-01"), "주요사항보고서(회사합병결정)")[0]) == ("high", "caution"))
+check("일정이 바뀌었는데 날짜를 못 읽으면 내용 확인 전", G(False, True, CO("합병일정", "(주1)", "(주1)"), "주요사항보고서(회사합병결정)")[0] == "unknown")
+NEST = """<BODY><TABLE><TR><TD>항 목</TD><TD>정정사유</TD><TD>정 정 전</TD><TD>정 정 후</TD></TR><TR><TD>6. 신주 발행가액</TD><TD>최종 발행가액 확정</TD><TD><TABLE><TR><TD>확정발행가</TD><TD>보통주식 (원)</TD><TD>-</TD></TR><TR><TD>예정발행가</TD><TD>보통주식 (원)</TD><TD>89,500</TD></TR></TABLE></TD>
+<TD><TABLE><TR><TD>확정발행가</TD><TD>보통주식 (원)</TD><TD>%s</TD></TR><TR><TD>예정발행가</TD><TD>보통주식 (원)</TD><TD>-</TD></TR></TABLE></TD></TR></TABLE></BODY>"""
+n1, n2 = amend.parse_amend(NEST % "89,500"), amend.parse_amend(NEST % "71,000")
+check("칸 안의 표도 정정 전후를 바로 읽음", len(n2["changes"]) == 1 and "89,500" in n2["changes"][0]["before"] and "71,000" in n2["changes"][0]["after"])
+check("예정가 그대로 확정이면 발행가액 변경이 아님, 다르면 고위험", (amend.core(n1), G(False, True, amend.core(n2), "주요사항보고서(유상증자결정)")[0]) == ([], "high"))
+check("해지·철회는 이유에 따로 적음", "해지" in G(False, True, CO("양도예정일자", "2026-09-30", "-", "영업양도 계약 해지"), "영업양도결정")[1])
+check("자금 용도·처분금액처럼 기준에 없는 항목은 주의", G(False, True, CO("자금조달의 목적", "1", "2") + CO("처분예정금액(원)", "1", "2"), "주요사항보고서(자기주식처분결정)")[0] == "caution")
 check("서식·기재 보완만 → 주의", G(False, True, [])[0] == "caution")
 check("본문을 못 읽으면 주의로 낮추지 않음", G(False, False, [])[0] == "unknown")
 ch = lambda item, why: {"changes": [{"section": "", "item": item, "why": why, "before": "가", "after": "나"}]}  # noqa: E731
-check("오탈자 사유는 조건 변경이 아님", amend.material(ch("발행가액", "단순 오탈자 정정")) == [])
-check("가액 변경은 조건 변경", len(amend.material(ch("발행가액", "가액 확정"))) == 1)
+check("오탈자 사유는 조건 변경이 아님", amend.core(ch("발행가액", "단순 오탈자 정정")) == [])
+check("가액 변경은 조건 변경", len(amend.core(ch("발행가액", "가액 확정"))) == 1)
 NOTE = """<BODY><TABLE><TR><TD>제출일자</TD><TD>문서명</TD><TD>비고</TD></TR><TR><TD>2025년 09월 30일</TD><TD>증권신고서(지분증권)</TD><TD>최초 제출</TD></TR><TR><TD>2025년 11월 06일</TD><TD>금융감독원 정정신고서 제출 요구</TD><TD>2차</TD></TR><TR><TD>2025년 11월 11일</TD><TD>[정정]증권신고서(지분증권)</TD><TD>3차 정정(굵은 빨간색)</TD></TR></TABLE>
 <TABLE><TR><TD>항 목</TD><TD>정정요구ㆍ명령관련 여부</TD><TD>정정사유</TD><TD>정 정 전</TD><TD>정 정 후</TD></TR><TR><TD>1. 공모개요</TD><TD>아니오</TD><TD>기재사항 정정</TD><TD>(주1) 정정 전</TD><TD>(주1) 정정 후</TD></TR></TABLE>
 <P>(주1) 정정 전</P><TABLE><TR><TD>청약기일</TD><TD>2025.11.24</TD></TR><TR><TD>수량</TD><TD>100</TD></TR></TABLE><P>(주1) 정정 후</P><TABLE><TR><TD>청약기일</TD><TD>2025.12.09</TD></TR><TR><TD>수량</TD><TD>100</TD></TR></TABLE></BODY>"""
@@ -82,7 +96,7 @@ check("금감원 요구 바로 뒤 정정 → 당국 요구", amend.initiator(pn
 check("근거가 없으면 주체 미확인", amend.initiator({}, False) == "미확인")
 check("금감원 요구 줄은 차수에 안 셈", len([h for h in pn["history"] if h.get("fss")]) == 1)
 check("바로 앞 서류 참조", R2[0]["am"]["prev"]["u"].endswith("20261208000014") or R2[0]["am"]["prev"]["u"].endswith("20261207000414"))
-check("음성에 등급 이름", "고위험" in " ".join(amend.voice("알테오젠", amend.alerts(R2, "2026-09-22"), None)) if amend.voice.__code__.co_argcount == 3 else True)
+check("음성에 등급 이름", "고위험" in " ".join(amend.voice(amend.alerts(R2, "2026-09-22"), None)))
 
 # 4) 전체 종목 집계: 빠지는 종목이 없고 못 받은 곳은 보류·미확인
 import amend_all as AA  # noqa: E402
@@ -111,12 +125,40 @@ check("거래소 양식 정정 읽기", pk["parsed"] and pk["original_date"] == 
 CT = [{"d": f"2026-1{i % 3}-0{i + 1}", "t": "[기재정정] 단일판매ㆍ공급계약체결", "who": "가", "u": U + f"2026120000000{i}"} for i in range(4)]
 rk = amend.chains(sorted(CT, key=lambda x: x["d"], reverse=True))
 check("여러 계약의 정정을 한 서류의 차수로 세지 않음", all(x["am"]["amendment_round"] is None and x["am"]["round_note"] for x in rk) and amend.alerts(rk, "2026-01-01") == [])
-check("스톡옵션 신고 숫자 변경은 고위험 아님", G(False, True, ["부여대상자(명)"], "주식매수선택권부여에관한신고")[0] == "caution")
+check("스톡옵션 신고 숫자 변경은 고위험 아님", G(False, True, CO("부여주식 발행금액", "1", "2"), "주식매수선택권부여에관한신고")[0] == "caution")
 check("정기보고서도 금감원 요구면 고위험", G(True, True, [], "반기보고서")[0] == "high")
+
+# 6) 같은 제목의 공급계약을 계약별로 (2026-12-22, HD현대마린엔진 2026-09-18 공시 양식을 줄인 것)
+def KD(signed, party, name, amt, item="계약기간 종료일", bf="2026-09-26", af="2026-11-15", why="계약기간 종료일 변경"):
+    return f"""<html><body><span>정정신고(보고)</span><table><tr><td>2. 정정관련 공시서류제출일</td><td colspan="2">2024-05-10</td></tr><tr><td>3. 정정사유</td><td colspan="2">{why}</td></tr><tr><td>정정항목</td><td>정정전</td><td>정정후</td></tr>
+<tr><td>{item}</td><td>{bf}</td><td>{af}</td></tr></table><table><tr><td>- 체결계약명</td><td colspan="2">{name}</td></tr><tr><td rowspan="2">2. 계약내역</td><td>계약금액(원)</td><td>{amt}</td></tr><tr><td>최근매출액(원)</td><td>179,328,152,621</td></tr>
+<tr><td>3. 계약상대</td><td colspan="2">{party}</td></tr><tr><td>- 회사와의 관계</td><td colspan="2">-</td></tr><tr><td rowspan="2">5. 계약기간</td><td>시작일</td><td>2023-11-22</td></tr><tr><td>종료일</td><td>{af}</td></tr><tr><td>7. 계약(수주)일자</td><td colspan="2">{signed}</td></tr></table></body></html>"""
+
+
+def PD(h):
+    return {**amend.parse_amend(h), "deal": amend.parse_deal(h), "v": amend.PARSE_VER}
+
+
+k1 = PD(KD("2023-11-22", "Taizhou Sanfu", "선박엔진 공급계약", "34,407,344,000"))
+check("계약 구분 값 읽기, 계약번호는 지어내지 않음", (k1["deal"]["party"], k1["deal"]["amount"], k1["deal"]["signed"], k1["deal"]["end"], k1["deal"]["contract_no"]) == ("Taizhou Sanfu", 34407344000, "2023-11-22", "2026-11-15", None))
+DR = [{"d": f"2026-1{i}-05", "t": "[기재정정] 단일판매ㆍ공급계약체결", "who": "가", "u": U + f"2026{i}0000000{i}0"} for i in (2, 1, 0)]
+rc = [amend._rcp(x["u"]) for x in DR]
+PM = {rc[2]: k1, rc[1]: PD(KD("2025-03-02", "나조선", "선박엔진 공급계약", "9,000,000,000", "3. 계약상대", "가조선", "나조선", "지위 승계")),
+      rc[0]: PD(KD("2023-11-22", "Taizhou Sanfu", "선박엔진 공급계약", "30,000,000,000", "계약금액(원)", "34,407,344,000", "30,000,000,000", "계약금액 감액"))}
+dg = amend.deals(DR, PM)
+check("제목이 같아도 계약별로 묶음: 계약 2개, 같은 계약은 정정 2번", [(g["party"], g["n"]) for g in dg] == [("Taizhou Sanfu", 2), ("나조선", 1)])
+check("상대방·금액·기간 변경을 놓치지 않음", [c["k"] for c in dg[0]["changes"]] == ["금액", "계약기간"] and dg[0]["changes"][1]["days"] == 50 and [c["k"] for c in dg[1]["changes"]] == ["상대방"])
+PM[rc[0]] = PD(KD("2023-11-22", "Taizhou Sanfu", "선박엔진 공급계약", "30,000,000,000", "계약금액(원)", "50,000,000,000", "30,000,000,000", "계약금액 감액"))
+check("금액이 이어지지 않으면 묶지 않고 따로", len(amend.deals(DR, PM)) == 3)
+check("본문을 못 읽은 계약도 빼지 않고 원문 미확인", len(amend.deals(DR, {})) == 3 and not any(g["resolved"] for g in amend.deals(DR, {})))
+check("음성에 바뀐 계약 내용", "금액" in amend.voice([], None, dg)[0] and "Taizhou" in amend.voice([], None, dg)[0])
+check("미국은 본문 미열람으로 표시", I["PLUG"]["body"].startswith("본문 미열람") and I["PLUG"]["resolved"] is False)
+check("가상자산 연결 자리: 순서대로 셋, 관측값은 비어 있음", [p["name"] for p in D["crypto"]["pipeline"]] == ["공식 발행사·재단 공시", "규제기관·거래소 공지", "현물 집계"] and S["crypto_obs"] == 0 and D["crypto"]["collector"] == "미연결")
 
 P = AA.px_check([("20260624", 81500, 1), ("20260625", 81600, 1), ("20260626", 40750, 1)], "kr")
 check("수정주가 끊김: 무상증자 반토막은 의심", P["gap"]["d"] == "2026-06-26" and AA.px_row({"ev": [{"d": "2026-06-26", "t": "권리락 (무상증자)"}], "px": {**P, "ok": "2026-12-22T08:00+09:00"}}, "x", "kr", now)["status"] == "의심")
-check("주식 수 공시가 없으면 의심이 아니라 큰 변동", AA.px_row({"ev": [], "px": {**P, "ok": "2026-12-22T08:00+09:00"}}, "x", "kr", now)["status"] == "큰 변동")
+check("주식 수 공시가 없으면 의심이 아니라 큰 변동", AA.px_row({"ev": [], "px": {**P, "ok": "2026-12-22T08:00+09:00"}}, "x", "kr", now)["status"] == "큰 변동" and AA.px_row({"ev": [], "px": {**P, "ok": "2026-12-22T08:00+09:00"}}, "x", "kr", now)["cause"] == "원인 미확인(공시·거래소 공지 대조 전)")
+check("큰 변동 원인을 짐작하는 문구 없음", not any("시간외 값" in l or "대체거래소" in l for f in ("docs/index.html", "collector/boardcheck.py") for l in (ROOT / f).read_text(encoding="utf-8").splitlines() if "큰 변동" in l))
 check("상한가는 의심 아님", "gap" not in AA.px_check([("20260624", 1000, 1), ("20260625", 1300, 1)], "kr"))
 check("일봉을 못 받으면 미확인", AA.px_row({}, "x", "kr", now)["status"] == "미확인")
 
