@@ -127,6 +127,14 @@ def _etf(F, j):
             F.day(f"{c} 현물 ETF", "하루 순유입(백만 달러)", r[0], r[1])
 
 
+def _obs(F, j):
+    for a, h in (j.get("hist") or {}).items():
+        for d, v in h.items():
+            for k, lb in (("total", "전체 발행량(개)"), ("circ", "유통량(개)")):
+                if d < max(h):  # 오늘 값은 하루 안에 새로 고쳐지는 것이 정상
+                    F.day(f"{a} 공식 공급량", lb, d, v.get(k))
+
+
 def _trade(F, j):
     for m in j["months"][-24:]:
         for k, lb in (("exp", "수출(억 달러)"), ("imp", "수입(억 달러)"), ("bal", "무역수지(억 달러)"), ("exp_yoy", "수출 증가율(%)")):
@@ -247,7 +255,8 @@ PLAN = {
     "advisor": [("advisor.json", _notes, 96, AI, None, AI_WHY)],
     "insight": [("briefing_ai.json", _brief("insight"), 48, AI, None, AI_WHY), ("insight_history.json", _mood, 30, API, None, "보드 뉴스 집계를 다시 셈")],
     "gauge": [("indicators.json", _gauge, 6, API, None, SRC_WHY)],
-    "crypto": [("briefing_ai.json", _brief("crypto"), 48, AI, None, AI_WHY), ("crypto.json", _etf, 3, API, "https://farside.co.uk/", SRC_WHY)],
+    "crypto": [("briefing_ai.json", _brief("crypto"), 48, AI, None, AI_WHY), ("crypto.json", _etf, 3, API, "https://farside.co.uk/", SRC_WHY),
+               ("crypto_obs.json", _obs, 26, FIL, "https://xrpl.org/", "공식 공급량의 지난 값이 바뀜(사유 미확인)")],
     "industry": [("briefing_ai.json", _brief("industry"), 48, AI, None, AI_WHY), ("sector_history.json", _sector, 30, API, None, "보드 뉴스 집계를 다시 셈")],
     "trade": [("trade.json", _trade, 48, FIL, "https://www.motir.go.kr/", "산업통상부 잠정치·확정치 바뀜(원문 사유 미확인)")],
     "money": [("briefing_ai.json", _brief("money"), 48, AI, None, AI_WHY), ("flows.json", _flows, 80, API, "https://m.stock.naver.com/", SRC_WHY),
@@ -379,7 +388,7 @@ def all_amend_rows(D, seen, now, watched):
                 continue  # 새로 들어온 종목의 옛 정정도 여기서 걸러요. 처음에는 기준만 잡아요(지난 정정은 '전체 종목 정정 현황'에 건수로 보여요)
             a = al.get(r["u"]) or {}
             done = bool(r.get("parsed")) and not a.get("unread")
-            row = _row(cat, "공시 정정", x["name"], r["t"], r["d"], None, None, (a.get("why") or "정정 공시가 새로 나옴") + ("" if done else " · " + amend.NEED_SRC),
+            row = _row(cat, "공시 정정", x["name"], r["t"], r["d"], None, None, (a.get("why") or "정정 공시가 새로 나옴") + (f" · 계약 구분: {r['deal']}" if r.get("deal") else "") + ("" if done else " · " + amend.NEED_SRC),
                        f"{r['d']}T00:00:00+09:00", x["max_age_hours"], x["source_tier"], r["u"], done, now)
             out.append(dict(row, round=r.get("round"), by=r.get("by"), parsed=bool(r.get("parsed")), prev_ref=r.get("prev")))
     return out

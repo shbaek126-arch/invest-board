@@ -126,6 +126,7 @@ SOURCES = {
     "13F": dict(file="holdings.json", name="세계 큰손 보유 종목(13F)", origin="미국 SEC EDGAR", every=30, wf="holdings.yml", asof=_asof_holdings),
     "지표": dict(file="indicators.json", name="투자지표 26개(금리·환율·VIX 등)", origin="네이버 증권·FRED·CoinGecko 등", every=4, wf="indicators.yml", asof=_asof_ind),
     "코인시장": dict(file="crypto.json", name="가상자산 시장·ETF·파생·스테이블코인", origin="CoinGecko·DefiLlama·Farside·OKX·업비트", every=1.5, wf="crypto.yml"),
+    "가드레일관측": dict(file="crypto_obs.json", name="가상자산 가드레일 관측(XRP·SOL·XLM)", origin="XRP 원장·솔라나 RPC·스텔라 재단·연방관보·업비트·CoinGecko·DefiLlama", every=8, wf="crypto.yml"),
     "XRP": dict(file="xrp.json", name="XRP 시세·거래소 보유량·ETF·기사", origin="CoinGecko·XRPL 원장·XRP Insights", every=1.5, wf="xrp.yml", asof=_asof_xrp),
     "수출입": dict(file="trade.json", name="월 수출입 동향", origin="산업통상부 보도자료(관세청 잠정치)", every=30, wf="trade.yml", asof=_asof_trade),
     "종합분석": dict(file="hangyeol.json", name="보이토스 종합 분석(온도계·분야 국면)", origin="보드 자료 계산", every=2, wf="news_audio.yml"),

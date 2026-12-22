@@ -616,7 +616,7 @@ def amend_bodies(disc, old):
         if AMEND_MAX[0] <= 0 or n >= AMEND_PER_ITEM:
             break
         rcp = amend._rcp(x.get("u"))
-        if not rcp or x.get("d", "") < cut or (got.get(rcp) or {}).get("v") == amend.PARSE_VER or not re.search(r"\[(기재|첨부)정정\]", x.get("t", "")):
+        if not rcp or x.get("d", "") < cut or amend.have(got.get(rcp), x) or not re.search(r"\[(기재|첨부)정정\]", x.get("t", "")):
             continue
         n += 1
         AMEND_MAX[0] -= 1
@@ -1035,10 +1035,11 @@ def one(it, status, cache, bench_cache):
     now_ = datetime.now(KST).isoformat(timespec="minutes")
     ok_at.update({f: now_ for f in ("기본 정보", "시세", "뉴스", "공시", "수급") if f not in {m[0] for m in MISS}})
     cache[iid] = {"rows": rows, "news": news, "disc": disc, "flows": flows, "disc_body": body, "disc_amend": am_body, "ok": ok_at}
-    am_alert, am_out = [], None
+    am_alert, am_out, am_deals = [], None, []
     if it["type"] == "kr":
         disc = amend.chains(disc, am_body)  # 각 줄에 'am'(정정 차수·정정요구·정정사항) 칸, 캐시에는 원래 목록만
-        am_alert = amend.alerts(disc, (datetime.now(KST) - timedelta(days=90)).strftime("%Y-%m-%d"))
+        cut90 = (datetime.now(KST) - timedelta(days=90)).strftime("%Y-%m-%d")
+        am_alert, am_deals = amend.alerts(disc, cut90), amend.deals(disc, am_body, cut90)
         if disc:
             am_out = amend.outside(disc, DISC_SHOW, dict(LINKS["kr"](it))["DART 전자공시"])
     bkey, bench = bench_for(it, info, bench_cache)
@@ -1099,7 +1100,7 @@ def one(it, status, cache, bench_cache):
            "news": [dict({k: n.get(k) for k in ("t", "u", "s", "time", "sent", "g", "b", "subj", "mix", "sent_rule")},
                          rel=[{"t": x["t"], "u": x["u"], "s": x["s"]} for x in n["_rel"][:8]], reln=len(n["_rel"])) for n in reps[:120]],
            "bal": bal, "disc": disc[:DISC_SHOW], "reports": rep,
-           "amend_alert": am_alert, "amend_out": am_out, "briefing_lines": amend.voice(am_alert, am_out),
+           "amend_alert": am_alert, "amend_out": am_out, "deals": am_deals, "briefing_lines": amend.voice(am_alert, am_out, am_deals),
            "flows": flows[-260:], "nps": nps_of(iid) if it["type"] == "kr" else None, "extra": extra, "links": LINKS[it["type"]](it)}
     print(it["name"], "시세", len(rows), "뉴스", len(news), "공시", len(disc), "급등락", len(moves), "신호", len(sig), tr.get("label"), flush=True)
     return out
