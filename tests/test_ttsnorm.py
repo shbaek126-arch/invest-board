@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "collector"))
-from ttsnorm import TTS_NORM_VER, speak  # noqa: E402
+from ttsnorm import PAUSE_PARA, TTS_NORM_VER, pieces, speak  # noqa: E402
 
 CASES = json.loads((ROOT / "tests" / "tts_cases.json").read_text(encoding="utf-8"))["cases"]
 # 꼭 지켜야 할 것 (기대값 파일을 실수로 덮어써도 잡히게)
@@ -47,7 +47,23 @@ def test_browser_same():
     assert not bad, bad
 
 
+def test_pieces():
+    """쉼표마다 끊지 않고 문장마다 나누며, 서버와 화면이 같은 조각·같은 쉼을 쓴다 (2026-12-22)."""
+    assert pieces("코스피는 5,173으로 내렸고, 코스닥은 올랐어요. 환율은 그대로예요.") == [
+        ("코스피는 5,173으로 내렸고, 코스닥은 올랐어요.", 0.45), ("환율은 그대로예요.", 0.45)]
+    long = pieces("가나다라마바사, " * 40 + "끝이에요.")
+    assert len(long) > 1 and all(len(t) <= 200 for t, _ in long)
+    js = _js()
+    if js is None:
+        return
+    for c, got in zip(CASES, js["pieces"]):
+        ps = [list(x) for x in pieces(speak(c["in"]))]
+        want = [*ps[:-1], [ps[-1][0], PAUSE_PARA], *ps[:-1], [ps[-1][0], 0]]
+        assert got == want, (c["in"], got, want)
+
+
 if __name__ == "__main__":
+    test_pieces()
     js = _js()
     fails = 0
     print(f"정규화 판 {TTS_NORM_VER}  (화면 쪽: {js['ver'] if js else 'node 없음, 건너뜀'})\n")
