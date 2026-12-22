@@ -7,6 +7,7 @@
 //    - KV 저장소를 USERS 라는 이름으로 연결 (사용자·관심종목·사람마다 감시 목록 track:u:아이디·가상투자 vpf:아이디 저장)
 //    - Secret ADMIN_ID, ADMIN_PASSWORD = 관리자 계정 (관리자는 /admin 에서 사용자 추가·차단)
 //    - 셋 중 하나라도 없으면 잠금 없이 열려 있습니다.
+//    - 비밀번호를 거듭 틀리면 15분 잠그고, 계정·목록을 하루 한 번 D1(CRYPTO_DB)에 백업해요(2026-12-22)
 // 5-1) 가상자산 가드레일 v2: /api/crypto-board (D1 데이터베이스를 CRYPTO_DB 로 연결하면 지표 보관, 아래 설명 참고)
 
 const ALLOWED_HOSTS = [
@@ -1049,12 +1050,110 @@ i{font-style:normal}.u{color:#ff6f61}.d{color:#64a6ff}
   return page("로그인 · 인베스트 보드", inner, status, head, "lg");
 }
 
+// ---------- 로그인 잠금 (2026-12-22) ----------
+// 같은 곳에서 10번, 같은 아이디로 30번 넘게 틀리면 15분 동안 로그인을 받지 않아요. 이미 로그인한 기기는 그대로 써요.
+// 세는 곳은 D1(CRYPTO_DB)이에요. KV 는 하루 쓰기 한도가 있어 마구 넣어보기에 쓰면 저장 기능이 멈춰요. D1 이 없으면 서버 메모리로만 세요.
+// 접속 주소는 그대로 적지 않고 되돌릴 수 없는 값으로 바꿔 적어요.
+const LOCK_MS = 15 * 60e3, LOCK_IP = 10, LOCK_ID = 30;
+const memFail = new Map();
+let lockReady = false;
+async function lockTry(env, key, limit) { // 시도를 먼저 세고, 한도를 넘었으면 true
+  const now = Date.now(), cut = now - LOCK_MS;
+  if (env.CRYPTO_DB) {
+    try {
+      if (!lockReady) { await env.CRYPTO_DB.prepare("CREATE TABLE IF NOT EXISTS login_fail (k TEXT PRIMARY KEY, n INTEGER NOT NULL, at INTEGER NOT NULL)").run(); lockReady = true; }
+      const r = await env.CRYPTO_DB.prepare("INSERT INTO login_fail (k, n, at) VALUES (?1, 1, ?2) ON CONFLICT(k) DO UPDATE SET n = CASE WHEN at < ?3 THEN 1 ELSE n + 1 END, at = CASE WHEN at < ?3 OR n < ?4 THEN ?2 ELSE at END RETURNING n").bind(key, now, cut, limit).first();
+      return r.n > limit;
+    } catch {}
+  }
+  if (memFail.size > 5000) memFail.clear();
+  const o = memFail.get(key);
+  const x = !o || o.at < cut ? { n: 1, at: now } : { n: o.n + 1, at: o.n < limit ? now : o.at };
+  memFail.set(key, x);
+  return x.n > limit;
+}
+async function lockClear(env, keys) {
+  keys.forEach((k) => memFail.delete(k));
+  if (env.CRYPTO_DB) { try { await env.CRYPTO_DB.batch(keys.map((k) => env.CRYPTO_DB.prepare("DELETE FROM login_fail WHERE k = ?1").bind(k))); } catch {} }
+}
+async function lockKeys(request, env, id) {
+  let ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  if (ip.includes(":")) ip = ip.split(":").slice(0, 4).join(":"); // IPv6 는 한 집이 주소를 수없이 바꿀 수 있어 앞부분만
+  const h = async (t) => (await hmac(sessKey(env), t)).slice(0, 32);
+  return { ip: "ip:" + (await h("ip:" + ip)), id: "id:" + (await h("id:" + id.slice(0, 40))) };
+}
+
+// ---------- 계정·목록 백업 (2026-12-22) ----------
+// KV 의 계정(user:)·관심종목(watch:)·감시 목록(track:)·가상투자(vpf:)를 하루 한 번 D1 에 그대로 복사하고 14일 보관해요.
+// Cloudflare 밖으로 나가지 않아요. 관리자 화면에는 날짜와 아이디만 보이고, 가상투자 값은 관리자에게도 보여 주지 않아요.
+const BK_DAYS = 14, BK_PREFIX = ["user:", "watch:", "track:", "vpf:"];
+const bkTable = (env) => env.CRYPTO_DB.prepare("CREATE TABLE IF NOT EXISTS kv_backup (day TEXT NOT NULL, k TEXT NOT NULL, v TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (day, k))").run();
+async function kvBackup(env) {
+  if (!authOn(env) || !env.CRYPTO_DB) return { ok: false, reason: "D1 이 연결되지 않았어요" };
+  await bkTable(env);
+  const day = todayKst(), db = env.CRYPTO_DB, now = Date.now();
+  if (await db.prepare("SELECT 1 AS x FROM kv_backup WHERE day = ?1 LIMIT 1").bind(day).first()) return { ok: true, day, skipped: true };
+  const rows = [];
+  for (const prefix of BK_PREFIX) {
+    let cursor;
+    do {
+      const r = await env.USERS.list({ prefix, cursor });
+      for (const k of r.keys) { const v = await env.USERS.get(k.name); if (v != null) rows.push([k.name, v]); }
+      cursor = r.list_complete ? null : r.cursor;
+    } while (cursor);
+  }
+  if (!rows.length) return { ok: true, day, n: 0 };
+  // 한 묶음은 모두 들어가거나 모두 취소돼요. 오래된 것은 새 백업이 들어갈 때만 지워요
+  await db.batch([...rows.map(([k, v]) => db.prepare("INSERT OR REPLACE INTO kv_backup (day, k, v, at) VALUES (?1, ?2, ?3, ?4)").bind(day, k, v, now)),
+    db.prepare("DELETE FROM kv_backup WHERE at < ?1").bind(now - BK_DAYS * 864e5),
+    ...(lockReady ? [db.prepare("DELETE FROM login_fail WHERE at < ?1").bind(now - 864e5)] : [])]);
+  return { ok: true, day, n: rows.length };
+}
+const bkKeys = (id) => ["user:" + id, "watch:" + id, trackKey(id), "vpf:" + id];
+async function handleBackup(request, env) { // 관리자만 (부르는 곳에서 확인)
+  if (!env.CRYPTO_DB) return json({ error: "D1(CRYPTO_DB)이 연결되지 않아 백업이 없어요" }, 503);
+  await bkTable(env);
+  const db = env.CRYPTO_DB;
+  if (request.method === "GET") {
+    const { results } = await db.prepare("SELECT day, k, at FROM kv_backup ORDER BY at DESC, k").all();
+    const D = {};
+    for (const r of results) {
+      const id = r.k.startsWith("track:u:") ? r.k.slice(8) : r.k === "track:list" ? null : r.k.slice(r.k.indexOf(":") + 1);
+      const d = (D[r.day] = D[r.day] || { day: r.day, at: new Date(r.at).toISOString(), ids: [] });
+      if (id && !d.ids.includes(id)) d.ids.push(id);
+    }
+    return json({ days: Object.values(D), keep_days: BK_DAYS });
+  }
+  const b = await request.json().catch(() => ({}));
+  const id = String(b.id || "").trim().toLowerCase(), day = String(b.day || "").slice(0, 40);
+  if (!id || !day) return json({ error: "아이디와 날짜를 골라 주세요" }, 400);
+  const keys = bkKeys(id), old = new Map();
+  for (const k of keys) { const r = await db.prepare("SELECT v FROM kv_backup WHERE day = ?1 AND k = ?2").bind(day, k).first(); if (r) old.set(k, r.v); }
+  if (!old.size) return json({ error: "그날 백업에 그 아이디가 없어요" }, 404);
+  // 되살리기도 되돌릴 수 있게 지금 값을 먼저 백업에 남겨요
+  const now = Date.now(), tag = "되살리기 전 " + new Date(now + 9 * 36e5).toISOString().slice(0, 16).replace("T", " "), cur = new Map();
+  for (const k of keys) { const v = await env.USERS.get(k); if (v != null) cur.set(k, v); }
+  if (cur.size) await db.batch([...cur].map(([k, v]) => db.prepare("INSERT OR REPLACE INTO kv_backup (day, k, v, at) VALUES (?1, ?2, ?3, ?4)").bind(tag, k, v, now)));
+  let n = 0;
+  for (const [k, v] of old) {
+    if (k.startsWith("user:")) { // 지금 있는 계정의 비밀번호·막힘 상태는 옛 값으로 되돌리지 않아요
+      if (cur.has(k) || id === adminId(env)) continue;
+      const u = JSON.parse(v); u.ver = (u.ver || 0) + 1; // 지우기 전의 로그인은 되살리지 않아요
+      await env.USERS.put(k, JSON.stringify(u)); userCache.delete(id);
+    } else await env.USERS.put(k, v);
+    n++;
+  }
+  return json({ ok: true, restored: n });
+}
+
 async function handleLogin(request, env) {
   const f = await request.formData().catch(() => null);
   const id = String((f && f.get("id")) || "").trim().toLowerCase();
   const pw = String((f && f.get("pw")) || "");
   const keep = !!(f && f.get("keep"));
   let ok = false, ver = 0;
+  const lk = await lockKeys(request, env, id);
+  if ((await lockTry(env, lk.ip, LOCK_IP)) || (await lockTry(env, lk.id, LOCK_ID))) return loginPage("비밀번호를 여러 번 틀려서 잠시 잠갔어요. 15분 뒤에 다시 해 주세요.", 429);
   if (id && pw) {
     if (id === adminId(env)) ok = safeEq(pw, env.ADMIN_PASSWORD);
     else {
@@ -1067,6 +1166,7 @@ async function handleLogin(request, env) {
     await new Promise((r) => setTimeout(r, 1500)); // 마구 넣어보기 늦추기
     return loginPage("아이디나 비밀번호가 맞지 않아요.", 401);
   }
+  await lockClear(env, [lk.ip, lk.id]);
   return new Response(null, { status: 303, headers: { "Location": "/", "Set-Cookie": await makeCookie(env, id, ver, keep), "Cache-Control": "no-store" } });
 }
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
@@ -1081,14 +1181,22 @@ $("#add").onsubmit=async e=>{e.preventDefault();try{await call("POST","/api/user
 $("#list").onclick=async e=>{const b=e.target.closest("button");if(!b)return;try{
  if(b.dataset.b){await call("POST","/api/users/"+b.dataset.b,{blocked:b.dataset.v==="1"})}
  else if(b.dataset.r){const p=prompt(b.dataset.r+" 의 새 비밀번호 (8자 이상)");if(!p)return;await call("POST","/api/users/"+b.dataset.r,{pw:p});alert("바꿨어요. 그 사람은 새 비밀번호로 다시 로그인해야 해요.")}
- else if(b.dataset.d){if(!confirm(b.dataset.d+" 계정을 삭제할까요? 관심종목도 함께 지워져요."))return;await call("DELETE","/api/users/"+b.dataset.d)}
+ else if(b.dataset.d){if(!confirm(b.dataset.d+" 계정을 삭제할까요? 관심종목·감시 목록·가상투자도 함께 지워져요. (백업에는 14일 남아 있다가 지워져요)"))return;await call("DELETE","/api/users/"+b.dataset.d)}
  load()}catch(x){alert(x.message)}};
-load();
+let BK=[];
+async function loadBk(){try{const j=await call("GET","/api/backup");BK=j.days;$("#bd").innerHTML=BK.map((d,i)=>\`<option value="\${i}">\${esc(d.day)}</option>\`).join("");bkIds();
+ msg($("#bm"),BK.length?"가장 최근 백업: "+BK[0].day:"아직 백업이 없어요. 하루 안에 첫 백업이 만들어져요.",1)}catch(x){msg($("#bm"),x.message)}}
+function bkIds(){const d=BK[$("#bd").value];$("#bi").innerHTML=d?d.ids.map(i=>\`<option>\${esc(i)}</option>\`).join(""):""}
+$("#bd").onchange=bkIds;
+$("#bg").onclick=async()=>{const d=BK[$("#bd").value],id=$("#bi").value;if(!d||!id)return;if(!confirm(id+" 의 관심종목·감시 목록·가상투자를 '"+d.day+"' 백업으로 되돌릴까요? 지금 값은 '되살리기 전'으로 따로 남겨 둬요."))return;try{await call("POST","/api/backup",{id,day:d.day});await loadBk();load();msg($("#bm"),"되돌렸어요.",1)}catch(x){msg($("#bm"),x.message)}};
+load();loadBk();
 </script>`;
   return page("관리 · 인베스트 보드", `<div class="box wide"><div class="top"><h1><span></span>사용자 관리</h1><a href="/">← 보드로</a></div>
 <p>관리자(${me.id})만 보는 화면이에요. 사용자를 추가하고, 막거나, 비밀번호를 바꿀 수 있어요. 막으면 그 사람은 바로 다시 들어오지 못해요.</p>
 <h2>사용자 추가</h2><form id="add" class="row" style="align-items:flex-end"><div style="flex:1"><label>아이디 (영문 소문자·숫자 3~20자)</label><input id="nid" autocapitalize="none" required></div><div style="flex:1"><label>비밀번호 (8자 이상)</label><input id="npw" required minlength="8"></div><button>추가</button></form><p id="am"></p>
 <h2>사용자 목록</h2><table><thead><tr><th>아이디</th><th>상태</th><th>만든 날</th><th></th></tr></thead><tbody id="list"><tr><td colspan="4">불러오는 중</td></tr></tbody></table>
+<h2>백업에서 되살리기</h2><p>계정·관심종목·감시 목록·가상투자를 하루 한 번 Cloudflare 안에 복사하고 14일 보관해요. 여기에는 날짜와 아이디만 보이고, 가상투자 값은 관리자에게도 보이지 않아요.</p>
+<div class="row"><select id="bd" aria-label="백업 날짜"></select><select id="bi" aria-label="아이디"></select><button class="ghost" id="bg" type="button">되살리기</button></div><p id="bm"></p>
 <p style="margin-top:18px">관리자 비밀번호는 Cloudflare 설정(ADMIN_PASSWORD)에서 바꿔요. 바꾸면 모든 사람이 다시 로그인해야 해요.</p></div>${script}`);
 }
 function accountPage(me) {
@@ -1154,6 +1262,10 @@ async function handleAuth(request, env, here) {
     // 지금 이 기기는 새 로그인 표식을 받아 계속 로그인된 채로 둠
     return new Response(JSON.stringify({ ok: true }), { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Set-Cookie": await makeCookie(env, me.id, u.ver, me.keep) } });
   }
+  if (p === "/api/backup") {
+    if (!me.admin) return json({ error: "관리자만 할 수 있어요" }, 403);
+    if (m === "GET" || m === "POST") return handleBackup(request, env);
+  }
   if (p === "/admin" || p.startsWith("/api/users")) {
     if (!me.admin) return p === "/admin" ? page("권한 없음", `<div class="box"><p>관리자만 볼 수 있어요. <a href="/">보드로</a></p></div>`, 403) : json({ error: "관리자만 할 수 있어요" }, 403);
     if (p === "/admin") return adminPage(me);
@@ -1207,6 +1319,7 @@ export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil(wakeCollector(env));
     if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() < 10) ctx.waitUntil(cbSync(env).catch(() => {})); // 1시간에 한 번 가드레일 관측값을 D1 에
+    if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() < 10) ctx.waitUntil(kvBackup(env).catch((e) => console.log("백업 실패", e && e.name))); // 그날 첫 백업만 만들고 나머지는 건너뜀
   },
 
   async fetch(request, env) {
