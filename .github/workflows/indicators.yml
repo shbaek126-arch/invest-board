@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["collector/indicators.py", "collector/indicators_guide.py"]
+    paths: ["collector/indicators.py", "collector/indicators_guide.py", "collector/indicators_guide_more.py"]
 
 permissions:
   contents: write

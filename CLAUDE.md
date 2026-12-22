@@ -36,6 +36,8 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
    - D-day 는 서버·화면 모두 **한국 시간(KST) 날짜** 기준 달력 일수 차이로 셈(`regulatoryEvents`, 자정 전후 오차 방지).
    - 머지 전 회귀 게이트: `python3 collector/watchresearch.py --check`(주식), `node --test tests/test_crypto_board_v2.mjs`(가상자산 Zod·단위), `python3 tests/test_ttsnorm.py`(TTS). 한 번에: `bash tests/gate.sh`.
 
+   - 투자지표 해설(`collector/indicators_guide*.py`)은 상태와 확인할 점만 적고 '사세요·비중을 줄이세요·나눠 담으세요' 같은 지시 말투를 쓰지 않아요(2026-12-22 사용자 요청). `boardcheck.DIRECT` 가 찾고 `tests/test_boardcheck.py` 가 막아요.
+
 5. **지표 카드 UI 기준 (RSI·OBV 판독, 2026-12-21 사용자 보완)**
    - 카드 출력에는 실전 해석 3문장(국면·위치 / 수급 질 / 확인 트리거)과 함께 **판단 스탠스**(`공시 확인 대기` / `조건 점검 구간` / `수급 약화 경계`, 상태 표현이며 매매 지시 아님. 2026-12-22 사용자 요청으로 옛 이름 `관망`·`조건부 재평가`·`이탈 경계`를 바꿈)와 **무효화 조건**(숫자 기준 1줄)을 필수 슬롯으로 둔다(`collector/techins.py` `stance_of`·`invalidation`).
    - `이벤트 드리븐`이 켜지면 차트 판정보다 공시·기사 원문 확인이 먼저(스탠스 `공시 확인 대기`), `RVOL < 1.0`이면 OBV 평균선 위라도 `약한 동행(확인 필요)`으로 낮추고, `RVOL < 0.5`는 `유동성 공백(신뢰도 낮음)`(스탠스 `조건 점검 구간`). `원문 확인 대기`와 `유동성 얇음`은 이유가 달라 꼬리표(`stance.tags`)를 따로 붙인다.
