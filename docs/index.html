@@ -2567,7 +2567,7 @@ function amdAll(){if(!AMD)return `<h4>전체 종목 정정 현황</h4><p class="
     <li>다중 정정 주의 ${s.caution}곳 <small class="sm">서식·기재 보완이 거듭된 정정</small>${nm(x=>x.grade==="caution")}</li>
     <li>내용 확인 전 ${s.unparsed}곳 · 원문 일부 미확인 ${s.unread}곳${nm(x=>x.unread)}</li>
     <li>조회 기간 외 정정이 있는 곳 ${s.out}곳 <small class="sm">최근 ${AMD.near}일보다 앞선 정정(최대 ${AMD.days}일 전까지 조회)</small>${nm(x=>x.n_out)}</li>
-    ${s.px_bad===undefined?"":`<li>수정주가 의심 ${s.px_bad}곳 · 일봉 미확인 ${s.px_unknown}곳 <small class="sm">일봉에 하루 제한폭(국내 ±30%)을 넘는 끊김이 있는 곳. 확정이 아니라 공시와 견줘 볼 거리예요.</small>${nm(x=>(x.px||{}).status==="의심")}</li>`}</ul>`}
+    ${s.px_bad===undefined?"":`<li>수정주가 의심 ${s.px_bad}곳 · 큰 변동 ${s.px_jump}곳 · 일봉 미확인 ${s.px_unknown}곳 <small class="sm">하루에 제한폭(국내 ±30%)을 넘게 끊긴 가격 중 무상증자·분할 공시가 가까이 있으면 의심, 없으면 큰 변동(실제 급등락이거나 시간외 값). 확정이 아니에요.</small>${nm(x=>["의심","큰 변동"].includes((x.px||{}).status))}</li>`}</ul>`}
 function amFacts(x){const a=x.am;if(!a)return"";const yn=v=>v===true?"예":v===false?"아니오":AM_NEED;
   const hist=(a.history||[]).filter(h=>/정정/.test(h.doc||""));const last=hist[hist.length-1];
   const dem=(a.demands||[]).map(d=>`<a href="${esc(d.u)}" target="_blank" rel="noopener">${esc(d.d)} ${d.self?"공시 제목에 [정정제출요구] 표시":esc(d.by||"금융감독원")+" 정정신고서 제출요구"}</a>`).join(" · ");
