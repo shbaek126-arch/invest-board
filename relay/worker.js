@@ -439,7 +439,7 @@ async function handleTts(request, env) {
 // - D1 데이터베이스를 CRYPTO_DB 라는 이름으로 연결하면 지표를 쌓아요(relay/migrations/0001_crypto_metrics.sql).
 //   연결 전에도 화면은 열리고, '판정할 지표 없음'으로 솔직히 보여 줘요.
 // - 내 레짐 입력(고변동성 비중·상한·현금 완충·긴축 여부)은 KV USERS 'cbstate:아이디' 에만 둬요. 공개 저장소에는 쓰지 않아요.
-// - 지표 넣기(POST observations + save)는 관리자만. 언론 요약(media_summary)은 저장은 해도 판정에는 쓰지 않아요.
+// - 지표는 수집기 파일(crypto_obs.json)을 워커가 1시간마다 받아 넣어요(cbSync). 손으로 넣기(POST observations + save)는 관리자만. 언론 요약(media_summary)은 저장은 해도 판정에는 쓰지 않아요.
 /* CRYPTO-BOARD-V2-BEGIN */
 const CB_ASSETS = ["XRP", "SOL", "XLM"];
 const CB_TIERS = ["primary_filing_onchain", "aggregator_api", "media_summary"];
@@ -749,7 +749,7 @@ function buildCryptoBoardResponse(input, opts = {}) {
   if (!Array.isArray(st.assets) || !st.assets.length) st.assets = sum.assets;
   if (!st.assets.length) {
     cbValidateRegime(st); // 지표가 없어도 내 입력값이 틀렸으면 400 으로 알려요
-    return { ok: false, error: "NO_ELIGIBLE_ASSET_METRICS", message: "판정에 쓸 수 있는 자산 지표(공시·온체인·집계 API)가 아직 없어요. 언론 요약은 판정에 쓰지 않아요.", flags: st.stale_metrics_count > 0 ? ["STALE_DATA_WARNING"] : [], verdict: null, reasons: ["판정 불가: 자산별 괴리 지표 근거 없음"], per_asset_decoupling_alert: { XRP: false, SOL: false, XLM: false }, allow_weight_increase: false, assets: [], regime: null, ...common };
+    return { ok: false, error: "NO_ELIGIBLE_ASSET_METRICS", message: Object.values(sum.missing).some((m) => m.length < CB_ASSET_METRICS.length) ? "관측값은 모였지만 코인별 판정에 필요한 세 지표 중 근거가 없는 것이 있어 판정하지 않았어요. 언론 요약은 판정에 쓰지 않아요." : "판정에 쓸 수 있는 자산 지표(공시·온체인·집계 API)가 아직 없어요. 언론 요약은 판정에 쓰지 않아요.", flags: st.stale_metrics_count > 0 ? ["STALE_DATA_WARNING"] : [], verdict: null, reasons: ["판정 불가: 자산별 괴리 지표 근거 없음"], per_asset_decoupling_alert: { XRP: false, SOL: false, XLM: false }, allow_weight_increase: false, assets: [], regime: null, ...common };
   }
   const ev = evaluateCryptoBoardV2(st);
   const s = parseGuardrailStateV2(st);
@@ -774,7 +774,7 @@ const CB_ASSET_KO = { XRP: "XRP", SOL: "SOL", XLM: "XLM" };
 function cryptoBoardBriefingLines(r) {
   const L = ["가상자산 가드레일 점검이에요."];
   if (!r || !r.ok) {
-    L.push(r && r.message ? r.message + "." : "판정할 자료가 아직 없어요.");
+    L.push(r && r.message ? r.message.replace(/\.?$/, ".") : "판정할 자료가 아직 없어요.");
   } else {
     L.push(`판정은 ${CB_VERDICT_KO[r.verdict]}이고, 비중 확대는 ${r.allow_weight_increase ? "막혀 있지 않아요" : "잠겨 있어요"}.`);
     const g = r.regime;
@@ -797,13 +797,24 @@ function cryptoBoardBriefingLines(r) {
 }
 /* CRYPTO-BOARD-V2-END */
 const CB_OBS_CACHE = "cbobs:latest";
+// 수집기(collector/cryptoobs.py)가 data 브랜치에 올린 관측값을 받아 D1 에 쌓아요(2026-12-22). 수집기에 로그인 정보를 주지 않으려고 워커가 가져오는 방식이에요.
+// 모양이 틀린 줄은 건너뛰고, 파일을 못 받으면 빈 목록(지난 D1 값은 그대로이고 오래되면 만료로 세요).
+async function cbSync(env) {
+  let j = null;
+  try { const r = await rawFetch("/crypto_obs.json", 300); if (r.ok) j = await r.json(); } catch {}
+  const obs = (j && Array.isArray(j.observations) ? j.observations : []).slice(0, 200).filter((o) => cbObj(o) && !cbObsIssues(o, "").length).map(parseMetricObservationV2);
+  if (obs.length && env.CRYPTO_DB) await cbSaveObservations(env, obs);
+  return obs;
+}
 async function cbLoadObservations(env) {
   const meta = { d1_bound: !!env.CRYPTO_DB, kv_hit: false, kv_ttl_seconds: null };
   if (env.USERS) {
     const c = await env.USERS.get(CB_OBS_CACHE, "json");
     if (c && Array.isArray(c.obs)) return { obs: c.obs, meta: { ...meta, kv_hit: true, kv_cached_at: c.at, kv_ttl_seconds: c.ttl } };
   }
-  if (!env.CRYPTO_DB) return { obs: [], meta };
+  let fileObs = [];
+  try { fileObs = await cbSync(env); } catch {}
+  if (!env.CRYPTO_DB) return { obs: fileObs, meta: { ...meta, synced: fileObs.length } }; // D1 이 없어도 이번 관측값으로 보여 줘요
   const { results } = await env.CRYPTO_DB.prepare(
     "SELECT c.* FROM crypto_metrics c JOIN (SELECT asset, metric_key, source_tier, MAX(as_of_timestamp) t FROM crypto_metrics GROUP BY asset, metric_key, source_tier) m " +
     "ON c.asset = m.asset AND c.metric_key = m.metric_key AND c.source_tier = m.source_tier AND c.as_of_timestamp = m.t").all();
@@ -811,7 +822,7 @@ async function cbLoadObservations(env) {
   // KV 캐시 수명 = 들어 있는 출처 등급 중 가장 짧은 TTL (CACHE_POLICY). 지표가 없으면 10분.
   const ttl = obs.length ? Math.min(...obs.map((o) => (CACHE_POLICY[o.source_tier] || CACHE_POLICY.aggregator_api).kv_ttl_seconds)) : 600;
   if (env.USERS) { try { await env.USERS.put(CB_OBS_CACHE, JSON.stringify({ at: new Date().toISOString(), ttl, obs }), { expirationTtl: Math.max(60, ttl) }); } catch {} }
-  return { obs, meta: { ...meta, kv_ttl_seconds: ttl } };
+  return { obs, meta: { ...meta, kv_ttl_seconds: ttl, synced: fileObs.length } };
 }
 async function cbSaveObservations(env, obs) {
   const db = env.CRYPTO_DB, now = Date.now();
@@ -1195,6 +1206,7 @@ async function handleAuth(request, env, here) {
 export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil(wakeCollector(env));
+    if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() < 10) ctx.waitUntil(cbSync(env).catch(() => {})); // 1시간에 한 번 가드레일 관측값을 D1 에
   },
 
   async fetch(request, env) {

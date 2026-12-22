@@ -41,7 +41,7 @@ x = {"name": "나", "mk": "kr", "tags": [], "status": "미확인", "reason": "�
 row = dict(zip(B.STOCK_HEAD, B.stock_rows({"items": {"000002": x}})[0]))
 check("미확인 종목의 건수는 0이 아니라 미확인", row["정정 건수"] == "미확인" and row["수정주가 점검"] == "미확인")
 A = {"d": "2026-12-01", "base": "유상증자결정", "u": "u"}
-gl = B.grade_log({"items": {"1": {"name": "가", "alerts": [{**A, "grade": "high", "why": "발행가액 변경(신주 발행가액)"}, {**A, "grade": "high", "why": "납입일만 바뀜"}, {**A, "grade": "caution", "why": ""}]}}})
+gl = B.grade_log({"items": {"1": {"name": "가", "alerts": [{**A, "grade": "high", "why": "발행가액 관련 정정(신주 발행가액)"}, {**A, "grade": "high", "why": "납입일만 바뀜"}, {**A, "grade": "caution", "why": ""}]}}})
 check("등급 사유 검수: 기준에 없는 고위험·빈 이유는 확인 필요", [r[6] == "기준과 맞음" for r in gl] == [True, False, False])
 wl = B.word_log("## 가 (TTS_NORM_VER 3)\n\n- 화면 글: 핵심 체크는 추격 자제예요.\n  - 읽는 글: x\n- 화면 글: 가장 최근 증권사 리포트는 '목표가 상향'예요.\n- 화면 글: 외국인은 순매수했어요.\n")
 check("권유 표현 검수: 보드 문장과 인용을 나누고 순매수는 뺌", [(r[2], r[3][:2]) for r in wl] == [("추격 자제", "보드"), ("목표가", "인용")])

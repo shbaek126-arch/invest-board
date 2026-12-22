@@ -149,11 +149,22 @@ dg = amend.deals(DR, PM)
 check("제목이 같아도 계약별로 묶음: 계약 2개, 같은 계약은 정정 2번", [(g["party"], g["n"]) for g in dg] == [("Taizhou Sanfu", 2), ("나조선", 1)])
 check("상대방·금액·기간 변경을 놓치지 않음", [c["k"] for c in dg[0]["changes"]] == ["금액", "계약기간"] and dg[0]["changes"][1]["days"] == 50 and [c["k"] for c in dg[1]["changes"]] == ["상대방"])
 PM[rc[0]] = PD(KD("2023-11-22", "Taizhou Sanfu", "선박엔진 공급계약", "30,000,000,000", "계약금액(원)", "50,000,000,000", "30,000,000,000", "계약금액 감액"))
+PE = {**k1, "changes": [{"item": "5. 계약기간 종료일", "why": "계약 종료일 변경", "before": "2026-09-26", "after": "2026-11-15"}]}
+check("'종료일 변경'은 계약 종료가 아님, '계약종료'는 종료", [c["k"] for c in amend.deal_changes(PE)] == ["계약기간"] and amend.deal_changes({"changes": [{**PE["changes"][0], "why": "계약종료"}]})[0]["k"] == "해지·종료")
+check("신주 상장예정일만 바뀐 유상증자는 주의", G(False, True, CO("Ⅰ. 유상증자 / - 16. 신주의 상장예정일", "2026-11-03", "2026-11-04"), "주요사항보고서(유무상증자결정)")[0] == "caution")
 check("금액이 이어지지 않으면 묶지 않고 따로", len(amend.deals(DR, PM)) == 3)
 check("본문을 못 읽은 계약도 빼지 않고 원문 미확인", len(amend.deals(DR, {})) == 3 and not any(g["resolved"] for g in amend.deals(DR, {})))
 check("음성에 바뀐 계약 내용", "금액" in amend.voice([], None, dg)[0] and "Taizhou" in amend.voice([], None, dg)[0])
 check("미국은 본문 미열람으로 표시", I["PLUG"]["body"].startswith("본문 미열람") and I["PLUG"]["resolved"] is False)
-check("가상자산 연결 자리: 순서대로 셋, 관측값은 비어 있음", [p["name"] for p in D["crypto"]["pipeline"]] == ["공식 발행사·재단 공시", "규제기관·거래소 공지", "현물 집계"] and S["crypto_obs"] == 0 and D["crypto"]["collector"] == "미연결")
+import cryptoobs as CB  # noqa: E402
+
+check("가상자산 연결 순서 셋, 수집 전에는 미연결·0건", [p["name"] for p in CB.status({})["pipeline"]] == ["공식 발행사·재단 자료", "규제기관·거래소 공지", "현물 집계"] and CB.status({})["collector"] == "미연결" and CB.status({})["n"] == 0)
+T0 = datetime(2026, 12, 22, tzinfo=CB.UTC)
+SER = lambda f, n=70: [(T0 - CB.timedelta(days=n - i), f(i)) for i in range(n + 1)]  # noqa: E731
+check("순공급 압력: 풀리는 속도가 줄면 양수", CB.supply_delta(SER(lambda i: 100 + min(i, 40)))[0] > 0 and CB.supply_delta(SER(lambda i: 100 + max(0, i - 40)))[0] < 0)
+check("60일치가 없으면 값을 만들지 않음", CB.supply_delta(SER(lambda i: 100 + i, 40)) is None and CB.supply_delta([]) is None)
+check("괴리 = 시가총액 변화 - 스테이블코인 변화", CB.gap(SER(lambda i: 100 if i < 70 else 90), SER(lambda i: 100 if i < 70 else 120))[:3] == (-30.0, -10.0, 20.0))
+check("규제 연동 위험은 값 없이 근거 대기", CB.RISK["value"] is None and CB.RISK["status"] == "PENDING_SOURCE" and "regulatory_coupling_risk" in CB.status({})["pending"])
 
 P = AA.px_check([("20260624", 81500, 1), ("20260625", 81600, 1), ("20260626", 40750, 1)], "kr")
 check("수정주가 끊김: 무상증자 반토막은 의심", P["gap"]["d"] == "2026-06-26" and AA.px_row({"ev": [{"d": "2026-06-26", "t": "권리락 (무상증자)"}], "px": {**P, "ok": "2026-12-22T08:00+09:00"}}, "x", "kr", now)["status"] == "의심")
