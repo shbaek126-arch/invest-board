@@ -13,6 +13,7 @@ python3 tests/test_crypto_long.py
 python3 tests/test_crypto_news.py
 echo "== 3/9 TTS 정규화 회귀"
 python3 tests/test_ttsnorm.py
+python3 tests/test_voice.py
 echo "== 4/9 RSI·OBV 인사이트 플래그·표본 경고"
 python3 tests/test_techins.py
 echo "== 5/9 공시 다중 정정 경고(정정 차수·정정요구·굵은 빨간색)"

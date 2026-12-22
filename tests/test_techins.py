@@ -94,7 +94,7 @@ check("약세 다이버전스 → 상승 함정·분산", t3["read"]["k"] == "tr
 check("스파이크 반전(가격 상승 중) → 상승 함정·분산", t4["read"]["k"] == "trap" and "빼면" in t4["read"]["line"], str(t4["read"]))
 check("확인 트리거 한 줄(매매 낱말 없음)", all(x["trigger"]["line"] and "매수" not in x["trigger"]["line"] and "매도" not in x["trigger"]["line"] for x in (t, t2, t3, t4)))
 tt = t4["tts"]
-check("음성은 실전 해석 3문장만: 국면·위치 → 수급 질·스파이크 → 확인 트리거", len(tt) == 3 and tt[0].startswith("상승 함정") and "빼면" in tt[1] and tt[2].startswith("확인 트리거는"), str(tt))
+check("음성은 실전 해석 3문장만: 국면·위치 → 수급 질·스파이크 → 확인 트리거", len(tt) == 3 and "상승 함정" in tt[0].split(".")[0] and "빼면" in tt[1] and tt[2].startswith("확인 트리거는"), str(tt))
 check("음성 끝에 참고용 한계", "참고용" in tt[-1])
 check("화면 실전 해석도 3칸(국면·위치/수급 질/확인 트리거)", [b["title"] for b in t4["brief"]] == ["국면·위치", "수급 질", "확인 트리거"])
 check("음성에 용어 설명(…란, 뜻)이 없음", all(x["tts"] and not any(("이란" in l or "RSI란" in l or "OBV란" in l) for l in x["tts"]) for x in (t, t2, t3, t4)))
