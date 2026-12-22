@@ -44,4 +44,11 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
 
 6. **공시 정정 경고 (2026-12-21 사용자 요청)**
    - 국내 감시 종목 공시는 `collector/amend.py` 가 같은 서류의 정정을 묶어 `disc[].am`(정정 차수 `amendment_round`, 정정요구·명령, 정정사항 전→후, 굵은 빨간색 추가 기재)과 `amend_alert` 를 붙여요. 기재정정 2회 이상이거나 금감원 정정요구·명령 이력이 있으면 카드 상단 '⚠ 고위험 정정' 배지.
-   - 원문(DART '정정신고(보고)' 첫 쪽)을 못 읽은 칸은 추정하지 않고 `resolved: false` + 화면 '원문 확인 필요'. 회귀 테스트 `tests/test_amend.py`(게이트 5/5).
+   - 원문(DART '정정신고(보고)' 첫 쪽)을 못 읽은 칸은 추정하지 않고 `resolved: false` + 화면 '원문 확인 필요'. 회귀 테스트 `tests/test_amend.py`(게이트 5/6).
+   - 각주 본문·핵심투자위험 알림문을 못 읽었으면 `am.unread` 로 남기고 화면·음성 모두 '원문 미확인(알림문/각주 별도 확인)'을 꼭 보여요. 음성은 `watch.json` 의 `briefing_lines`(정정된 핵심 항목 요약). 화면 목록(최근 40건)보다 앞선 정정은 `amend_out` → '조회 기간 외 정정 N건 존재(별도 확인 필요)'.
+
+7. **정정 이력(append-only)·보류 표기 (2026-12-22 사용자 요청)**
+   - 15개 분석 항목의 지난 값이 바뀌면 `collector/corrections.py`(health.yml, 1시간마다, AI 없음)가 `docs/corrections/YYYY-MM.json`(data 브랜치)에 일시·항목·사유·전/후와 출처 4칸을 한 줄씩 더해요. **앞 줄은 고치거나 지우지 않아요**(`datasync.py push` 가 거절). 새 분석 항목·자료 파일을 만들면 `PLAN` 에도 넣어요.
+   - 사유를 모르면 '사유 미확인'. 가상투자 수량·평단가 등 개인 값은 넣지 않아요.
+   - 수집 실패를 조용히 지난 값으로 메우지 않아요: `watch.json` 의 `missing`(보류·미확인), 화면 '⏸ 이번에 못 받은 자료'. 회귀 테스트 `tests/test_corrections.py`(게이트 6/6).
+   - DART 접수번호 날짜와 접수일이 다음 영업일로 어긋난 출처는 `date_check`(사유·`status: 보류`·`resolved: false`)를 적어야 `--check` 경고가 사라져요.

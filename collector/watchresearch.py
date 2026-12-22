@@ -374,6 +374,9 @@ def pass1(it, data, trade=None):
             return hit["id"]
         r = {"id": f"s{len(srcs) + 1}", "title": title, "url": url, "date": date, "tier": evidence.TIER1, "status": evidence.VERIFIED,
              "note": note or "Pass 1 자동 적재(수집 자료로 확인, 원문 미열람이면 다음 정리 때 원문 대조)"}
+        dc = date_check(url, date)
+        if dc:
+            r["date_check"] = dc
         srcs.append(r)
         return r["id"]
     def fact(block, t, sid):
@@ -707,6 +710,31 @@ def _ym(s):
     return f"{m.group(1)}-{int(m.group(2)):02d}" if m else None
 
 
+def next_bizday(d):
+    """다음 영업일(주말만 셈). 공휴일은 몰라서 하루 차이가 더 나면 사람이 확인해요."""
+    x = datetime.strptime(d, "%Y-%m-%d") + timedelta(days=1)
+    while x.weekday() >= 5:
+        x += timedelta(days=1)
+    return x.strftime("%Y-%m-%d")
+
+
+def date_check(url, date):
+    """DART 접수번호 앞 8자리와 공시 목록의 접수일이 다르면 그 사실과 보류 표시. 같으면 None (2026-12-22, 340570 s17)."""
+    m = re.search(r"rcpNo=(\d{4})(\d{2})(\d{2})", url or "")
+    no = "-".join(m.groups()) if m else None
+    if not no or not date or no == date:
+        return None
+    return {"filing_no_date": no, "list_date": date, "basis": "DART 공시 목록의 접수일",
+            "reason": "접수번호 날짜와 접수일이 " + ("다음 영업일로 " if date == next_bizday(no) else "") + "달라요. 제출 시각은 원문에서 확인하지 못함", "status": "보류", "resolved": False}
+
+
+def date_held(r):
+    """날짜 차이의 사유와 보류 표시를 적어 두었나: 접수번호 날짜 → 접수일이 바로 다음 영업일이고 두 날짜를 그대로 적은 경우만."""
+    c, want = r.get("date_check") or {}, date_check(r.get("url"), r.get("date"))
+    return bool(want and c.get("reason") and c.get("status") == "보류" and c.get("resolved") is False
+                and all(c.get(k) == want[k] for k in ("filing_no_date", "list_date")) and r["date"] == next_bizday(want["filing_no_date"]))
+
+
 def warnings(doc, filings=None, today=None):
     """규칙으로 찾는 '아마 틀렸을' 곳 (경고, 점검 실패는 아님): 날짜 역전·불일치, 미확인인데 단정한 요약,
     단독 보도만 근거인데 표시 없음, 공시 본문 금액이 있는데 '미확인'으로 남은 칸"""
@@ -722,7 +750,7 @@ def warnings(doc, filings=None, today=None):
             if d and d > today:
                 out.append(f"{sid}: 출처 {r.get('id')} 날짜 {d} 가 오늘({today})보다 뒤예요 (날짜 역전)")
             m = re.search(r"rcpNo=(\d{8})", r.get("url") or "")
-            if m and d and d.replace("-", "") != m.group(1):
+            if m and d and d.replace("-", "") != m.group(1) and not date_held(r):
                 out.append(f"{sid}: 출처 {r.get('id')} 날짜 {d} 와 DART 접수번호 날짜 {m.group(1)} 가 달라요")
         for k, c in evidence.research_claims(x):
             if c.get("by") == "pass2":  # Pass 2 가 만든 줄은 출처를 옮겨 적은 것
