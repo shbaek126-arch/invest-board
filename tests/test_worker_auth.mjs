@@ -1,0 +1,96 @@
+// 로그인 잠금·KV 백업 회귀 테스트 (2026-12-22). 네트워크 없음, D1 은 node 안의 SQLite 로 흉내 내요.
+//   node --test tests/test_worker_auth.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wk-"));
+let seq = 0;
+async function worker() { // 매번 새로 불러와 서버 메모리가 섞이지 않게
+  const f = path.join(dir, `w${seq++}.mjs`);
+  fs.copyFileSync(path.join(ROOT, "relay", "worker.js"), f);
+  return (await import(pathToFileURL(f))).default;
+}
+globalThis.fetch = async () => new Response("{}", { status: 404 });
+const realSetTimeout = globalThis.setTimeout;
+globalThis.setTimeout = (fn, ms, ...a) => realSetTimeout(fn, Math.min(ms || 0, 1), ...a); // 틀렸을 때 기다리는 시간 건너뛰기
+
+function d1() {
+  const db = new DatabaseSync(":memory:");
+  const st = (sql, args = []) => {
+    const run = () => { const s = db.prepare(sql.replace(/\?(\d+)/g, "@p$1")); const o = {}; args.forEach((v, i) => { if (sql.includes("?" + (i + 1))) o["p" + (i + 1)] = v; }); return args.length ? s.all(o) : s.all(); };
+    return { bind: (...a) => st(sql, a), run: async () => run(), first: async () => run()[0] ?? null, all: async () => ({ results: run() }), _run: run };
+  };
+  return { raw: db, prepare: (q) => st(q), batch: async (L) => { db.exec("BEGIN"); try { L.forEach((s) => s._run()); db.exec("COMMIT"); } catch (e) { db.exec("ROLLBACK"); throw e; } } };
+}
+function kv(init = {}) {
+  const m = new Map(Object.entries(init)), puts = [];
+  return { m, puts, get: async (k, t) => { const v = m.get(k); return v === undefined ? null : t === "json" ? JSON.parse(v) : v; },
+    put: async (k, v) => { puts.push(k); m.set(k, v); }, delete: async (k) => { m.delete(k); },
+    list: async ({ prefix }) => ({ keys: [...m.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }) };
+}
+const B = "https://board.test";
+const env = (o = {}) => ({ USERS: kv(), ADMIN_ID: "boss", ADMIN_PASSWORD: "right-password", CRYPTO_DB: d1(), ...o });
+const login = (W, E, id, pw, ip = "1.1.1.1") => W.fetch(new Request(B + "/login", { method: "POST", headers: { "CF-Connecting-IP": ip }, body: new URLSearchParams({ id, pw }) }), E);
+const cookie = (r) => r.headers.get("set-cookie").split(";")[0];
+const api = (W, E, c, p, method = "GET", body) => W.fetch(new Request(B + p, { method, headers: { Cookie: c, Origin: B, "Content-Type": "application/json" }, body: body && JSON.stringify(body) }), E);
+
+for (const [name, o] of [["D1", {}], ["D1 없음(메모리)", { CRYPTO_DB: undefined }]]) {
+  test(`같은 곳에서 10번 틀리면 맞는 비밀번호도 잠금 · ${name}`, async () => {
+    const W = await worker(), E = env(o);
+    for (let i = 0; i < 10; i++) assert.equal((await login(W, E, "boss", "bad" + i)).status, 401);
+    assert.equal((await login(W, E, "boss", "right-password")).status, 429);
+    assert.equal((await login(W, E, "boss", "right-password", "2.2.2.2")).status, 303, "다른 곳에서는 들어올 수 있음");
+    assert.equal(E.USERS.puts.length, 0, "KV 쓰기 한도를 쓰지 않음");
+  });
+}
+test("여러 곳에서 같은 아이디를 30번 틀리면 잠금, 15분 뒤 풀림", async () => {
+  const W = await worker(), E = env();
+  for (let i = 0; i < 30; i++) await login(W, E, "boss", "bad", "10.0.0." + i);
+  assert.equal((await login(W, E, "boss", "right-password", "9.9.9.9")).status, 429);
+  E.CRYPTO_DB.raw.exec("UPDATE login_fail SET at = at - 901000");
+  assert.equal((await login(W, E, "boss", "right-password", "9.9.9.9")).status, 303);
+});
+test("맞게 들어오면 틀린 횟수를 지우고, 접속 주소를 그대로 적지 않음", async () => {
+  const W = await worker(), E = env();
+  for (let i = 0; i < 5; i++) await login(W, E, "boss", "bad");
+  assert.ok(!JSON.stringify(E.CRYPTO_DB.raw.prepare("SELECT k FROM login_fail").all()).includes("1.1.1.1"));
+  assert.equal((await login(W, E, "boss", "right-password")).status, 303);
+  assert.equal(E.CRYPTO_DB.raw.prepare("SELECT COUNT(*) AS n FROM login_fail").get().n, 0);
+});
+test("하루 한 번 백업, 값은 화면에 안 보이고, 되살리기와 되돌리기", async () => {
+  const W = await worker(), E = env();
+  const jobs = [], cron = async () => { await W.scheduled({ scheduledTime: Date.parse("2026-12-22T01:00:00Z") }, E, { waitUntil: (p) => jobs.push(p) }); await Promise.allSettled(jobs); };
+  const c = cookie(await login(W, E, "boss", "right-password"));
+  assert.equal((await api(W, E, c, "/api/users", "POST", { id: "friend", pw: "friend-pass" })).status, 200);
+  const fc = cookie(await login(W, E, "friend", "friend-pass"));
+  const secret = { ok: true, pos: { "005930": { q: 777, a: 88888 } } };
+  await api(W, E, fc, "/api/vpf", "PUT", secret);
+  E.USERS.m.set("tts:x", "음성");
+  await cron(); await cron();
+  const rows = E.CRYPTO_DB.raw.prepare("SELECT k FROM kv_backup ORDER BY k").all().map((r) => r.k);
+  assert.deepEqual(rows, ["user:friend", "vpf:friend"], "음성 캐시는 빼고 한 번만");
+  assert.equal((await api(W, E, fc, "/api/backup")).status, 403, "관리자만");
+  const txt = await (await api(W, E, c, "/api/backup")).text();
+  assert.ok(txt.includes("friend") && !txt.includes("88888") && !txt.includes("pbkdf2"), txt);
+  const day = JSON.parse(txt).days[0].day;
+  // 계정을 실수로 지웠다가 되살리기
+  await api(W, E, c, "/api/users/friend", "DELETE");
+  assert.equal((await api(W, E, c, "/api/backup", "POST", { id: "friend", day })).status, 200);
+  assert.equal((await api(W, E, fc, "/api/me")).status, 401, "지우기 전 로그인은 되살아나지 않음");
+  const fc2 = cookie(await login(W, E, "friend", "friend-pass"));
+  assert.ok(JSON.stringify(await (await api(W, E, fc2, "/api/vpf")).json()).includes("88888"));
+  assert.ok(E.USERS.m.get("vpf:friend").includes("88888"));
+  // 있는 계정이면 비밀번호는 옛 값으로 안 돌아가고, 지금 값은 따로 남음
+  await api(W, E, c, "/api/users/friend", "POST", { pw: "new-pass-99" });
+  await api(W, E, c, "/api/backup", "POST", { id: "friend", day });
+  assert.equal((await login(W, E, "friend", "new-pass-99")).status, 303);
+  assert.ok((await (await api(W, E, c, "/api/backup")).json()).days.some((d) => d.day.startsWith("되살리기 전")));
+  assert.equal((await api(W, E, c, "/api/backup", "POST", { id: "none", day })).status, 404);
+  assert.equal((await api(W, E, c, "/admin")).status, 200);
+});

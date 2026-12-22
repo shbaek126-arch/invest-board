@@ -33,6 +33,8 @@ jobs:
         env:
           WATCH_LIST: ${{ inputs.list }}
           DART_API_KEY: ${{ secrets.DART_API_KEY }}   # 있으면 중요한 공시 본문을 OpenDART 로 받아요(보이토스 종합 점검용)
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}   # 텔레그램 알림(없으면 보내지 않아요)
+          TG_CHAT: ${{ secrets.TG_CHAT }}
           BRIEF_VOICE: ${{ vars.BRIEF_VOICE || 'ko-KR-SunHiNeural' }}
         run: |
           git config user.name "news-bot"
@@ -45,3 +47,6 @@ jobs:
             (cd /tmp/track-audio && git init -q -b audio-track && git add -A && git -c user.name=news-bot -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -q -m "종목 감시 음성" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" audio-track) || echo "음성 올리기 실패"
           fi
           python collector/datasync.py push "보유 종목 감시 업데이트" docs/watch.json docs/watch_list.json data/watch_cache.json docs/filings.json docs/bio_news.json
+          # 📅 일정 모으기 · 🔔 급한 공시 알림(AI 없음). 실패해도 감시 자료는 이미 올라갔어요
+          python collector/agenda.py && python collector/datasync.py push "일정 모으기" docs/agenda.json || echo "일정 모으기 실패(다음 실행 때 다시)"
+          python collector/alert.py && python collector/datasync.py push "알림 기록" docs/alerts.json || echo "알림 실패(다음 실행 때 다시)"

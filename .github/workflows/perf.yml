@@ -31,3 +31,5 @@ jobs:
           python collector/datasync.py pull
           python collector/perf.py ${{ github.event_name == 'push' && '--force' || '' }}
           python collector/datasync.py push "테마 기간 수익률·한 달 흐름 업데이트" docs/theme_perf.json docs/spark.json docs/spark_long.json
+          # 🎯 판정 성적(AI 없음): 새 판정을 적고 5·20·60거래일이 지난 것의 결과를 채워요
+          python collector/scoreboard.py && python collector/datasync.py push "판정 성적 기록" docs/score.json
