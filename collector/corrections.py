@@ -395,7 +395,7 @@ def amend_rows(watch, seen, now):
             if not a:
                 continue
             rcp = amend._rcp(x["u"])
-            nm = a["base"] + (f" 기재정정 {a['amendment_round']}차" if a.get("amendment_round") else " 첨부정정")
+            nm = a["base"] + (f" 기재정정 {a['amendment_round']}차" if a.get("amendment_round") else " 기재정정" if a.get("kind") == "기재정정" else " 첨부정정")
             base = ("track", "공시 정정", n)
             meta = dict(round=a.get("amendment_round") or a.get("attach_round"), by=a.get("by"), parsed=a["parsed"], prev_ref=(a.get("prev") or {}).get("u"))
             n0 = len(out)

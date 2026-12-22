@@ -186,9 +186,13 @@ def main():
             except Exception as e:  # noqa: BLE001
                 c["err"] = _err(e)
             time.sleep(0.3)
+
+    def over():
+        """시간을 다 썼거나 DART 가 연달아 끊으면 그만하고, 남은 종목은 다음 실행 때 이어서(화면엔 보류·미확인)."""
+        return time.time() - t0 > budget or O._fails[0] >= 5
     for code in order(kr, cache["kr"]):
         c = cache["kr"].setdefault(code, {})
-        if (only and code not in only) or time.time() - t0 > budget:
+        if (only and code not in only) or over():
             continue
         if stale(c):
             try:
@@ -215,7 +219,7 @@ def main():
         c["am"] = am = {k: v for k, v in am.items() if any(k in x["u"] for x in c.get("rows") or [])}
         for x in T:
             rcp = amend._rcp(x["u"])
-            if (am.get(rcp) or {}).get("v") == amend.PARSE_VER or time.time() - t0 > budget:
+            if (am.get(rcp) or {}).get("v") == amend.PARSE_VER or over():
                 continue
             try:
                 p = amend.fetch_one(rows, x)

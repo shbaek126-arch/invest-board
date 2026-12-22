@@ -133,14 +133,25 @@ def material(p):
     return out
 
 
+# 조건이 바뀌면 고위험으로 보는 서류: 증자·사채·합병·분할처럼 주주에게 바로 영향을 주는 결정. 스톡옵션 신고·보유 보고·정기보고서 같은 서류는 숫자가 바뀌어도 '주의'까지만.
+MAJOR = re.compile(r"증권신고서|투자설명서|주요사항보고서|합병|분할|주식교환|증자|감자|사채권?발행|전환가액|공개매수|영업양[수도]|회생|상장폐지|거래정지|공급계약")
+# 같은 이름의 서류를 여러 번 따로 내는 공시. 제목만으로는 어느 서류의 정정인지 몰라 차수를 세지 않아요(원문 연혁 표가 있을 때만 그 차수를 씀).
+REPEAT = re.compile(r"공급계약|주식매수선택권|소유상황보고|대량보유|거래계획보고|특수관계인|투자판단\s*관련|기타\s*경영사항|수시공시|채무보증|담보제공|단기차입금|증권발행결과|자기주식|타법인|유형자산|기업설명회|배당|풍문|소송|특허|임상|품목허가|일괄신고추가")
+ROUND_NOTE = "같은 이름의 서류를 여러 번 내는 공시라 차수를 세지 않음"
+
 GRADE_KO = {"high": "고위험 정정", "caution": "다중 정정 주의", "unknown": "다중 정정(내용 확인 전)"}
 
 
-def grade_of(demand, parsed_any, mats):
+def grade_of(demand, parsed_any, mats, base="증권신고서"):
     """(등급, 이유 한 줄). demand: 이 서류에 금감원 정정요구·명령 이력, mats: 조건·위험이 바뀐 항목."""
+    major = bool(MAJOR.search(base or ""))
+    soft = [] if major else mats
+    mats = mats if major else []
     why = (["금감원 정정요구·명령 이력"] if demand else []) + (["조건·위험 항목이 바뀜: " + ", ".join(mats[:3]) + (f" 외 {len(mats) - 3}개" if len(mats) > 3 else "")] if mats else [])
     if why:
         return "high", " · ".join(why)
+    if soft:
+        return "caution", "바뀐 항목이 있지만 증자·합병 같은 큰 결정 서류는 아님: " + ", ".join(soft[:3])
     return ("caution", "서식·기재 보완 정정이 거듭됨") if parsed_any else ("unknown", "정정이 거듭됐지만 본문을 아직 못 읽음")
 
 
@@ -202,8 +213,9 @@ def chains(disc, parsed=None):
             continue
         if st is None:
             st = state.setdefault(b, {"round": 0, "attach": 0, "demands": [], "original": None, "members": []})
+        rep = bool(REPEAT.search(b)) and not b.startswith("주요사항보고서")
         if "기재정정" in tg:
-            st["round"] += 1
+            st["round"] += 0 if rep else 1
         else:
             st["attach"] += 1
         pv = next((rows[k] for k in reversed(st["members"])), None)
@@ -211,17 +223,18 @@ def chains(disc, parsed=None):
         if "정정제출요구" in tg or "정정명령부과" in tg:
             st["demands"].append({"d": x.get("d"), "t": x.get("t"), "u": x.get("u"), "by": "제목 표시", "self": True})
         p = parsed.get(_rcp(x.get("u"))) or {}
-        rnd = st["round"]
+        rnd = 0 if rep else st["round"]
         if p.get("round") and "기재정정" in tg:
             rnd = max(rnd, p["round"])  # 원문 연혁 표가 더 정확(목록 기간 밖의 앞선 정정까지 셈)
-            st["round"] = rnd
+            st["round"] = max(st["round"], rnd)
         dem = [d for d in st["demands"] if d.get("d", "") <= x.get("d", "")]
         since_prev = any((d.get("d") or "") > (pv or {}).get("d", "") and not d.get("self") for d in dem) if pv else False
         demand_rows = [r for r in (p.get("changes") or []) if r.get("demand") == "예"]
         am = {
             "base": b,
             "kind": "기재정정" if "기재정정" in tg else "첨부정정",
-            "amendment_round": rnd if "기재정정" in tg else None,
+            "amendment_round": (rnd or None) if "기재정정" in tg else None,
+            "round_note": ROUND_NOTE if rep and not rnd else None,
             "attach_round": st["attach"] if "기재정정" not in tg else None,
             "rounds_so_far": rnd,
             "original_date": (p.get("original_date") or (st["original"] or {}).get("d")),
@@ -257,7 +270,7 @@ def chains(disc, parsed=None):
             continue
         dem = bool(st["demands"]) or any(a["correction_demand"] for a in A)
         mats = list(dict.fromkeys(m for a in reversed(A) for m in a["material"]))
-        g, why = grade_of(dem, any(a["parsed"] for a in A), mats)
+        g, why = grade_of(dem, any(a["parsed"] for a in A), mats, b)
         for a in A:
             a.update(chain_rounds=st["round"], chain_demand=dem)
             if st["round"] >= 2 or dem:
@@ -390,7 +403,18 @@ def parse_amend(h):
                 hist.append({**({"fss": True} if fss else {}), "d": f"{dm.group(1)}-{int(dm.group(2)):02d}-{int(dm.group(3)):02d}" if dm else r[0][0],
                              "doc": r[1][0], "note": note[:120], "color": cm.group(0) if cm else None,
                              "demand": fss or bool(re.search(r"정정\s*제출\s*요구|정정요구|정정\s*명령", note))})
-        elif "정정전" in head and "정정후" in head:
+            continue
+        # 거래소 양식(공급계약·자사주 등)은 한 표 안에 '정정관련 공시서류제출일·정정사유·정정사항'이 차례로 있고 머리줄이 표 중간에 와요.
+        hi = next((i for i, r in enumerate(R[:12]) if len(r) >= 2 and any("정정전" in c[0].replace(" ", "")[:8] for c in r) and any("정정후" in c[0].replace(" ", "")[:8] for c in r)), None)
+        if hi is not None:
+            why0 = ""
+            for r in R[:hi]:
+                k, v = r[0][0].replace(" ", ""), r[1][0] if len(r) > 1 else ""
+                if "공시서류제출일" in k and re.fullmatch(r"\d{4}-\d{2}-\d{2}", v):
+                    out.setdefault("original_date", v)
+                elif "정정사유" in k:
+                    why0 = v[:80]
+            R = R[hi:]
             hc = [c[0].replace(" ", "") for c in R[0]]
             ix = lambda k: next((i for i, v in enumerate(hc) if k in v), None)  # noqa: E731
             i_item, i_dem, i_why, i_bf, i_af = ix("항목"), ix("정정요구"), ix("정정사유"), ix("정정전"), ix("정정후")
@@ -402,7 +426,7 @@ def parse_amend(h):
                     continue
                 g = lambda i: r[i][0] if i is not None and i < len(r) else ""  # noqa: E731
                 af_raw = r[i_af][1] if i_af is not None and i_af < len(r) else ""
-                changes.append({"section": sect, "item": g(i_item)[:160], "demand": g(i_dem) or None, "why": g(i_why)[:80],
+                changes.append({"section": sect, "item": g(i_item)[:160], "demand": g(i_dem) or None, "why": g(i_why)[:80] or why0,
                                 "before": g(i_bf)[:200], "after": g(i_af)[:200],
                                 "after_red": bool(RED.search(af_raw) and BOLD.search(af_raw))})
     if hist:
@@ -436,7 +460,7 @@ def parse_amend(h):
 
 
 # ---------------------------------------------------------------- 각주 본문·핵심투자위험 (2026-12-22)
-PARSE_VER = 2  # 읽는 방법이 바뀌면 올려요(예전 판으로 읽어 둔 것은 다시 읽음)
+PARSE_VER = 3  # 읽는 방법이 바뀌면 올려요(예전 판으로 읽어 둔 것은 다시 읽음)
 MARK = re.compile(r"\(\s*주\s*(\d+)\s*\)\s*(정정\s*전|정정\s*후|추가\s*기재|신규\s*기재|삭제)")
 
 
