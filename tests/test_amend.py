@@ -102,5 +102,10 @@ check("코인은 대상 아님", I["xrp"]["status"] == "대상 아님")
 check("알테오젠 고위험·기간 외 정정 건수", I["196170"]["grade"] == "high" and I["000003"]["n_out"] == 1 and S["out"] == 1)
 check("종목마다 필수 칸", all(k in x for x in I.values() for k in AA.SCHEMA))
 
+P = AA.px_check([("20260624", 81500, 1), ("20260625", 81600, 1), ("20260626", 40750, 1)], "kr")
+check("수정주가 끊김: 무상증자 반토막은 의심", P["gap"]["d"] == "2026-06-26" and AA.px_row({"px": {**P, "ok": "2026-12-22T08:00+09:00"}}, "x", "kr", now)["status"] == "의심")
+check("상한가는 의심 아님", "gap" not in AA.px_check([("20260624", 1000, 1), ("20260625", 1300, 1)], "kr"))
+check("일봉을 못 받으면 미확인", AA.px_row({}, "x", "kr", now)["status"] == "미확인")
+
 print("정정 경고 테스트", "실패 " + str(len(fails)) if fails else "통과")
 sys.exit(1 if fails else 0)
