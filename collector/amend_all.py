@@ -5,7 +5,7 @@
         최근 90일에 정정이 거듭된 서류만 원문(정정사항·각주·핵심투자위험)을 읽어요.
   미국: SEC 제출 목록에서 '/A'(정정 제출)만 세요. 원문은 읽지 않아요.
   코인: 회사 공시가 없어 '대상 아님'.
-수정주가 점검(px): 일봉에 하루 제한폭을 넘는 끊김이 있으면 '의심'(확정 아님), 일봉을 못 받으면 '미확인'.
+수정주가 점검(px): 일봉에 하루 제한폭을 넘는 끊김이 있고 그 무렵 무상증자·분할·감자 공시가 있으면 '의심'(확정 아님), 공시가 없으면 '큰 변동'(미국은 공시로 못 가려 '큰 변동'), 일봉을 못 받으면 '미확인'.
 AI 를 쓰지 않아요. 못 받은 종목은 빼지 않고 '보류'(지난 값 있음)·'미확인'(값 없음)으로 남겨요.
 
   python collector/amend_all.py [--budget 분] [--only 코드,코드]
@@ -71,6 +71,9 @@ def finish(row, c, now):
 PX_LIM = {"kr": (0.698, 1.302), "us": (0.55, 1.8)}  # 국내는 하루 가격제한폭 ±30% 밖, 미국은 제한폭이 없어 거의 반토막·두 배일 때만
 
 
+CAP_EV = re.compile(r"권리락|무상증자|주식\s*분할|주식\s*병합|액면\s*(분할|병합)|감자|변경상장")
+
+
 def px_check(rows, mk):
     """일봉에서 하루에 있을 수 없는(미국은 아주 드문) 가격 끊김 찾기. 무상증자·액면분할이 수정주가로 안 이어졌을 때 이렇게 보여요. rows: [(YYYYMMDD, 종가, …)]"""
     lo, hi = PX_LIM[mk]
@@ -87,8 +90,11 @@ def px_row(c, code, mk, now):
     """수정주가 점검 칸. '의심'은 확정이 아니라 공시와 견줘 볼 거리예요."""
     p = c.get("px") or {}
     old = not p.get("ok") or (now - datetime.fromisoformat(p["ok"])).total_seconds() > MAX_AGE_H * 3600
-    st = "미확인" if old or not p.get("n") else "의심" if p.get("gap") else "이상 없음"
-    return {"status": st, "gap": p.get("gap"), "from": p.get("from"), "to": p.get("to"), "as_of_timestamp": p.get("ok") or now.isoformat(timespec="minutes"),
+    g = p.get("gap")
+    # 끊긴 날 앞뒤 14일에 주식 수가 바뀌는 공시가 있으면 '의심', 없으면 실제 급등락이거나 시간외(대체거래소) 값이 섞인 것일 수 있어 '큰 변동'으로 나눠요.
+    near = [e for e in c.get("ev") or [] if g and abs((datetime.fromisoformat(e["d"]) - datetime.fromisoformat(g["d"])).days) <= 14]
+    st = "미확인" if old or not p.get("n") else "이상 없음" if not g else "의심" if near else "미확인" if mk == "kr" and "ev" not in c else "큰 변동"
+    return {"status": st, "gap": g, "event": near[0] if near else None, "from": p.get("from"), "to": p.get("to"), "as_of_timestamp": p.get("ok") or now.isoformat(timespec="minutes"),
             "max_age_hours": MAX_AGE_H, "source_tier": "aggregator_api", "resolved": st == "이상 없음",
             "source_url": f"https://m.stock.naver.com/domestic/stock/{code}/price" if mk == "kr" else f"https://m.stock.naver.com/worldstock/stock/{p.get('ric') or code}/price"}
 
@@ -100,7 +106,7 @@ def summary(items):
             "ok": n(lambda x: x["status"] == "확인"), "hold": n(lambda x: x["status"] == "보류"), "unknown": n(lambda x: x["status"] == "미확인"),
             "na": n(lambda x: x["status"] == "대상 아님"), "amended": n(lambda x: x.get("n_amend")), "high": n(lambda x: x.get("grade") == "high"),
             "caution": n(lambda x: x.get("grade") == "caution"), "unparsed": n(lambda x: x.get("grade") == "unknown"),
-            "px_bad": n(lambda x: (x.get("px") or {}).get("status") == "의심"), "px_unknown": n(lambda x: (x.get("px") or {}).get("status") == "미확인"),
+            "px_bad": n(lambda x: (x.get("px") or {}).get("status") == "의심"), "px_jump": n(lambda x: (x.get("px") or {}).get("status") == "큰 변동"), "px_unknown": n(lambda x: (x.get("px") or {}).get("status") == "미확인"),
             "unread": n(lambda x: x.get("unread")), "out": n(lambda x: x.get("n_out"))}
 
 
@@ -166,7 +172,7 @@ def main():
                 break
         return L
     order = lambda D, C: sorted(D, key=lambda k: ("감시" not in tags[k], C.get(k, {}).get("ok") or ""))  # noqa: E731
-    stale = lambda c: not c.get("ok") or c.get("err") or (now - datetime.fromisoformat(c["ok"])).total_seconds() > FRESH_H * 3600  # noqa: E731
+    stale = lambda c: not c.get("ok") or ("ev" not in c and "cik" not in c) or c.get("err") or (now - datetime.fromisoformat(c["ok"])).total_seconds() > FRESH_H * 3600  # noqa: E731
     todo_us = [k for k in order(us, cache["us"]) if (not only or k in only) and stale(cache["us"].get(k, {}))]
     if todo_us:
         import company as CO  # noqa: PLC0415
@@ -202,7 +208,7 @@ def main():
                     raise RuntimeError("공시 목록이 비어 있음(지난번에는 있었음)")
                 if not L:
                     raise RuntimeError("공시 목록에서 회사를 찾지 못함")
-                c.update(ok=now.isoformat(timespec="minutes"), n=len(L), rows=related(L), **{"from": L[-1]["d"]})
+                c.update(ok=now.isoformat(timespec="minutes"), n=len(L), rows=related(L), ev=[{"d": x["d"], "t": x["t"], "u": x["u"]} for x in L if CAP_EV.search(x["t"])][:20], **{"from": L[-1]["d"]})
                 c.pop("err", None)
             except Exception as e:  # noqa: BLE001
                 c["err"] = _err(e)
