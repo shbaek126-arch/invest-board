@@ -2,6 +2,11 @@ name: 흐름 브리핑
 
 on:
   workflow_dispatch:
+    inputs:
+      force:
+        description: "10시간이 안 지났어도 briefing_ai.json 을 다시 반영"
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: ["collector/briefing.py", "collector/research.py", "docs/briefing_ai.json", "docs/advisor.json", "docs/discover_ai.json", "docs/review_ai.json"]
@@ -23,7 +28,7 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r requirements.txt edge-tts anthropic && (sudo apt-get install -y -q ffmpeg >/dev/null || true)
+      - run: pip install -r requirements.txt edge-tts anthropic && (command -v ffmpeg >/dev/null || timeout 180 sudo apt-get install -y -q ffmpeg >/dev/null || true)
       - name: 증권사 리포트 받고 브리핑 만들기
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -34,5 +39,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python collector/datasync.py pull
           python collector/research.py || true
-          python collector/briefing.py ${{ github.event_name == 'push' && '--force' || '' }}
+          python collector/briefing.py ${{ (github.event_name == 'push' || inputs.force) && '--force' || '' }}
           python collector/datasync.py push "흐름 브리핑 업데이트" docs/research.json docs/briefing.json docs/briefing_history.json docs/audio
