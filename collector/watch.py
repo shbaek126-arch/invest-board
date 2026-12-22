@@ -1222,7 +1222,7 @@ def brief_audio(text):
     t = re.sub(r"[()\[\]]", " ", t)
     try:
         from ttsnorm import paced  # 문장마다 고른 속도로 (2026-12-06)
-        asyncio.run(paced([x for x in re.split(r"\n\s*\n", t) if x.strip()] or [t], out / "track.mp3", VOICE, rate="+6%"))
+        asyncio.run(paced([x for x in re.split(r"\n\s*\n", t) if x.strip()] or [t], out / "track.mp3", VOICE))
         return RAW_AUDIO
     except Exception as e:  # noqa: BLE001
         print("[실패] 음성", e, file=sys.stderr)

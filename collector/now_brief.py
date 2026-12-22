@@ -271,11 +271,6 @@ def part3(now, idx, thermo):
     return " ".join(L)
 
 
-async def tts(text, path):
-    import edge_tts
-    await edge_tts.Communicate(speak(text), VOICE, rate="+6%").save(str(path))
-
-
 def duration(p):
     r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(p)],
                        capture_output=True, text=True)
@@ -301,7 +296,7 @@ def main():
         try:
             from ttsnorm import paced
             path = out / "now.mp3"
-            res["marks"] = asyncio.run(paced([x["text"] for x in secs], path, VOICE, rate="+6%", para_gaps=[0.9, 0.9]))
+            res["marks"] = asyncio.run(paced([x["text"] for x in secs], path, VOICE, para_gaps=[0.8, 0.8]))
             res["audio"] = RAW_AUDIO
             res["dur"] = round(duration(path), 1)
         except Exception as e:  # 음성이 안 되면 글만 남긴다
