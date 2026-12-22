@@ -100,6 +100,8 @@ QUEUE_HEAD = ["종목코드", "이름", "시장", "공시일", "서류", "지금
 GRADE_LOG = ["종목코드", "이름", "공시일", "서류", "등급", "등급 이유", "검수 결과", "source_url"]
 WORD_LOG = ["종목", "줄", "찾은 표현", "구분", "문장"]
 ADVICE = re.compile(r"(?:매수|매도)\s*(?:추천|의견|하세요|하시|권유|기회|타이밍)|강력\s*매수|사세요|파세요|담으세요|(?:목표|적정)\s*주?가|비중\s*(?:확대|축소)|추격\s*(?:매수|자제)|신규\s*진입|저가\s*매수|손절|익절")
+# 투자지표 해설처럼 보드가 직접 쓴 글에서 더 넓게 찾는 지시 말투('순매수', '비중이 큰' 같은 사실 설명은 걸리지 않음)
+DIRECT = re.compile(ADVICE.pattern + r"|나눠\s*(?:서\s*)?(?:사|담|넣|팔|대응)|비중(?:을|은)?\s*(?:조금\s*)?(?:줄이|줄여|늘리|늘려|낮추|낮춰|높이|높여|지키|조절)|현금(?:을|\s*비중)|(?:사지|팔지|담지|사고팔지)\s*마|(?:이익|수익)(?:을|\s*일부를)?\s*챙기|(?:줄이|늘리|갈아타|피하|기다리|정리하|대응하)세요|(?:살|팔|담을)\s*(?:때|기회)(?:예|이)|분할\s*(?:매수|매도)|따라\s*사", re.S)
 QUOTED = re.compile(r"기사예요|같은 기사도|리포트는|이유로는")
 
 
@@ -136,6 +138,17 @@ def word_log(md):
         elif t.startswith("- 화면 글: "):
             out += [[who, i, m, "인용(기사·리포트 제목)" if QUOTED.search(t) else "보드 문장: 확인 필요", t[9:][:300]] for m in dict.fromkeys(ADVICE.findall(t))]
     return out
+
+
+def text_log(who, obj, path=""):
+    """보드가 직접 쓴 해설(투자지표 등)의 모든 글을 훑어 지시 말투를 찾아요. 줄 칸에는 글이 있는 자리 이름을 적어요."""
+    if isinstance(obj, dict):
+        return [r for k, v in obj.items() for r in text_log(who, v, f"{path}.{k}".strip("."))]
+    if isinstance(obj, (list, tuple)):
+        return [r for i, v in enumerate(obj) for r in text_log(who, v, f"{path}.{i}".strip("."))]
+    if not isinstance(obj, str):
+        return []
+    return [[who, path, m, "보드 문장: 확인 필요", obj[:300]] for m in dict.fromkeys(x.group(0) for x in DIRECT.finditer(obj))]
 
 
 # ---------------------------------------------------------------- 2. 15개 항목
@@ -307,6 +320,9 @@ def main():
     vm = d["4_화면_음성"] / "음성_글.md"
     wl = word_log(vm.read_text(encoding="utf-8")) if vm.exists() else None
     write_csv(d["7_검수로그"] / "권유표현_검수.csv", WORD_LOG, wl if wl is not None else [["", "", "", "미확인", "이번 묶음에 음성 글이 없어 검수하지 못함"]])
+    IND = factbase.load("indicators.json")
+    il = text_log("투자지표", IND) if IND else None
+    write_csv(d["7_검수로그"] / "권유표현_투자지표.csv", ["화면", "자리", "찾은 표현", "구분", "문장"], il if il is not None else [["투자지표", "", "", "미확인", "이번에 투자지표 자료를 못 받아 검수하지 못함"]])
     md, new = checklist(shots)
     (out / "5_로그인_화면_체크리스트.md").write_text(md, encoding="utf-8")
     s = (D or {}).get("summary")
@@ -327,7 +343,7 @@ def main():
          "- 머지 전 검사(gate): " + ("돌리지 않음" if gate is None else f"{len(gate['단계'])}단계 " + ("모두 통과" if gate["통과"] else "실패")),
          "- 토큰 사용량: " + ("3_검사/토큰_사용량.csv" if tok else "**미확인**(이 스크립트는 AI 사용 기록을 볼 수 없어 따로 받은 표가 있을 때만 넣어요)"),
          f"- 화면: {len(shots)}개 항목" + (f" · {err}" if err else ""),
-         f"- 검수 로그: 등급 {len(gl)}건 중 이유가 기준과 안 맞는 것 {sum(r[6] != '기준과 맞음' for r in gl)}건, 권유성 표현 " + ("미확인" if wl is None else f"{len(wl)}건(보드 문장 {sum(r[3].startswith('보드') for r in wl)}, 기사·리포트 인용 {sum(r[3].startswith('인용') for r in wl)})") + f", 등급 미확인 대기열 {len(gq)}건(국내 {sum(r[2] == '국내' for r in gq)}, 미국 {sum(r[2] == '미국' for r in gq)})",
+         f"- 검수 로그: 등급 {len(gl)}건 중 이유가 기준과 안 맞는 것 {sum(r[6] != '기준과 맞음' for r in gl)}건, 권유성 표현 " + ("미확인" if wl is None else f"{len(wl)}건(보드 문장 {sum(r[3].startswith('보드') for r in wl)}, 기사·리포트 인용 {sum(r[3].startswith('인용') for r in wl)})") + ", 투자지표 해설의 지시 말투 " + ("미확인" if il is None else f"{len(il)}건") + f", 등급 미확인 대기열 {len(gq)}건(국내 {sum(r[2] == '국내' for r in gq)}, 미국 {sum(r[2] == '미국' for r in gq)})",
          "- 음성: 소리 대신 읽을 글(원문)과 발음 정규화한 글을 나란히 담았어요.", "",
          "## 읽는 법", "",
          "- `보류`는 지난 값이 있지만 이번에 새로 못 받은 것, `미확인`은 값이 없는 것이에요. 추정으로 채우지 않았어요.",

@@ -501,7 +501,7 @@ SPECS = [
          zones=[(-20, "평균선 크게 아래(과매도)", -1), (0, "평균선 아래", -1), (20, "평균선 위", 1), (1e9, "평균선보다 크게 위(과열)", 0)]),
     dict(id="pension", mkt="kr", name="연기금 순매수 (코스피, 20일 누적)", unit="eok", chg="eok", th=5000, basis="m", good=1,
          src="다음 금융 투자자별 매매", freq="매일 (장 마감 뒤)",
-         zones=[(0, "순매도 (오른 만큼 비중 조절)", 0), (1e12, "순매수 (하락 받침)", 1)]),
+         zones=[(0, "순매도 (오른 만큼 덜어 냄)", 0), (1e12, "순매수 (하락 받침)", 1)]),
     dict(id="kr3y", mkt="kr", name="한국 국채 3년 금리", unit="pct", chg="diff", th=0.15, basis="m", good=-1,
          src="네이버 증권", freq="매일", zones=[]),
     dict(id="bal", monthly=True, mkt="kr", name="무역수지 (한 달)", unit="eokusd", chg="diff", th=30, basis="q", good=1,
@@ -854,11 +854,11 @@ def summary(cards):
         if not cs:
             lv, txt = "준비 중", "지표를 처음 모으고 있어요."
         elif sc >= 3:
-            lv, txt = "우호적", "좋은 신호가 더 많아요. 추세를 따라가되 과열 신호(구간 '과열')가 생기는지 살펴보세요."
+            lv, txt = "우호적", "좋은 신호가 더 많아요. 과열 신호(구간 '과열')가 생기는지가 확인할 점이에요."
         elif sc <= -3:
-            lv, txt = "경계", "부담 신호가 더 많아요. 새로 사는 돈은 나눠서 넣고 현금 비중을 지키세요."
+            lv, txt = "경계", "부담 신호가 더 많아요. 변동성이 커지기 쉬운 상태예요."
         else:
-            lv, txt = "엇갈림", "좋은 신호와 부담 신호가 섞여 있어요. 한쪽으로 크게 베팅하기보다 나눠서 대응하세요."
+            lv, txt = "엇갈림", "좋은 신호와 부담 신호가 섞여 있어요. 방향을 하나로 말하기 어려운 상태예요."
         out[m] = {"label": label, "level": lv, "score": sc, "pos": pos, "neg": neg, "n": len(cs), "text": txt}
     return out
 
