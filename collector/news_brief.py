@@ -257,7 +257,7 @@ def build(key, label, items, pool=None):
         lead_in = LINK[-1] if k == len(gs) - 1 and k > 1 else LINK[min(k, 4)]
         lines.append(f"{lead_in}, {brk}{tell(t, k, many, extra)}")
         out.append({"title": lead["title"], "source": lead.get("source"), "url": lead.get("url"), "n": len(g["items"])})
-    lines.append("여기까지예요. 자세한 내용은 목록에서 기사를 눌러 보세요.")
+    lines.append("자세한 내용은 목록에서 기사를 눌러 보세요. 오늘 브리핑은 여기까지예요.")
     return {"label": label, "hours": hours, "n": len(sel), "lines": lines, "stories": out}
 
 
