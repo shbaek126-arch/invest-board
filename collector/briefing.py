@@ -275,7 +275,11 @@ def money_bundle():
     top = {}
     for k, v in (F.get("top") or {}).items():
         if k.endswith("-DAY") or k.endswith("-MONTH") or k.endswith("-THREE_MONTH"):
-            top[k] = {"순매수 상위": [x[1] for x in v.get("buy", [])[:8]], "순매도 상위": [x[1] for x in v.get("sell", [])[:8]]}
+            # 기준일이 최근 거래일보다 앞선 '오늘' 목록은 종목을 넘기지 않는다(어제 값을 오늘 값으로 읽는 사고 방지, 2026-12-22)
+            if k.endswith("-DAY") and v.get("status") == "PENDING_SOURCE":
+                top[k] = {"상태": f"최근 거래일({F.get('top_last') or '?'}) 값이 아직 안 나왔어요. 오늘 값으로 쓰지 마세요", "지난 값 기준일": v.get("asof") or "미확인"}
+                continue
+            top[k] = {"기준일": v.get("asof") or "미확인", **({"주의": "장중 추정치"} if v.get("est") else {}), "순매수 상위": [x[1] for x in v.get("buy", [])[:8]], "순매도 상위": [x[1] for x in v.get("sell", [])[:8]]}
     filers = []
     for f in Hd.get("filers", []):
         filers.append({"기관": f["name"], "기준": f["period"], "상위": [f"{h.get('kr') or h['issuer']} {h.get('weight')}%" for h in f["holds"][:6]],

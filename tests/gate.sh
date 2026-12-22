@@ -22,7 +22,8 @@ python3 tests/test_boardcheck.py
 echo "== 8/9 투자검토 카드 ↔ 최근 분기 실적"
 python3 tests/test_cardcheck.py
 python3 collector/cardcheck.py --check
-echo "== 9/9 판정 성적·일정·알림·이름 겹침, 로그인 잠금·백업"
+echo "== 9/9 판정 성적·일정·알림·이름 겹침·종목별 수급 기준일, 로그인 잠금·백업"
 python3 tests/test_scoreboard.py
+python3 tests/test_flows.py
 node --test tests/test_worker_auth.mjs
 echo "게이트 통과"
