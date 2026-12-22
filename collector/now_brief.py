@@ -22,6 +22,7 @@ import requests
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from ttsnorm import speak  # noqa: E402
+from voice import disc_say, signal_say  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
@@ -193,7 +194,7 @@ def part2(watch):
                 if m:
                     bv = float(m.group(1))
                     if d1 is not None and (bv > 0) == (d1 > 0):  # 방향이 같을 때만 '같은 흐름'
-                        more.append(f"{it.get('bench') or '시장'}도 {moved(bv)}, 시장 전체 흐름을 따라간 거예요")
+                        more.append(f"{it.get('bench') or '시장'}도 {moved(bv, '고')}, 시장 전체 흐름을 따라간 모습이에요")
                 else:
                     more.append(why[0].rstrip("."))
         fl = it.get("flows") or []
@@ -205,24 +206,29 @@ def part2(watch):
                 streak = next((re.search(r"(\d+)일 연속", s[1]).group(1) for s in it.get("signals") or []
                                if "외국인" in s[1] and re.search(r"\d+일 연속", s[1])), None)
                 act = "샀" if buy else "팔았"
-                if d1 is not None and (d1 < 0) == buy:  # 주가와 반대로 움직였을 때 (같은 말이 되풀이되지 않게 돌아가며)
+                if head and (d1 < 0) == buy:  # 주가와 반대로 움직였을 때 (같은 말이 되풀이되지 않게 돌아가며)
                     lead = ["그래도 외국인은", "여기서도 외국인은 오히려", "이번에도 외국인은"][nbuy % 3]
                     nbuy += 1
+                elif not head:
+                    lead = "외국인이"
                 else:
                     lead = "외국인도"
                 more.append(f"{lead} {amt}를 {act}{f'고, 벌써 {streak}일째예요' if streak else '어요'}")
         sig = [s[1] for s in it.get("signals") or [] if "연속" in s[1] and "외국인" not in s[1]]
         if sig:
-            more.append(sig[0].rstrip(".").replace("(신저가 부근)", "").replace("(신고가 부근)", ""))
+            more.append(signal_say(sig[0]))
         disc = [x for x in it.get("disc") or [] if x["d"] >= cut]
         if disc:
-            dn = re.split(r"[(（]", disc[0]["t"])[0].strip()
-            dn = DISC.get(dn.replace(" ", ""), dn)
-            more.append(f"{dn} 공시도 새로 나왔어요")
+            more.append(disc_say(disc[0]["t"], "", "새로 ").strip())
         if not head and not more:
             quiet.append(nm)
             continue
-        sent = [head + "." if head else f"{josa(nm, '은', '는')} 이런 소식이 있어요."]
+        if head:
+            sent = [head + "."]
+            more = [("또 " if i else "") + m for i, m in enumerate(more)]
+        else:  # '이런 소식이 있어요'로 끊지 않고 소식 내용을 바로 이어 말해요 (2026-12-22 사용자 요청)
+            sent = []
+            more = [f"{nm}에서는 {m}" if i == 0 else f"또 {m}" for i, m in enumerate(more)]
         sent += [m if m.endswith(("요", "요.")) else m + "어요" if m.endswith("있") else m for m in more]
         big.append((abs(d1 or 0), " ".join(x if x.endswith(".") else x + "." for x in sent)))
     big.sort(key=lambda x: -x[0])
@@ -231,10 +237,6 @@ def part2(watch):
     if quiet:
         L.append(f"{', '.join(quiet[:4])}{'은' if has_bat(quiet[min(len(quiet), 4) - 1]) else '는'} 특별한 움직임이 없었어요.")
     return " ".join(L)
-
-
-DISC = {"주식등의대량보유상황보고서": "대량 보유 보고", "투자판단관련주요경영사항": "주요 경영 사항",
-        "임원ㆍ주요주주특정증권등소유상황보고서": "임원 지분 변동", "단일판매ㆍ공급계약체결": "공급 계약"}
 
 
 def has_bat(w):

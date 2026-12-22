@@ -1069,13 +1069,19 @@ def build_kr(code, name, c, flows, nps, px_now=None):
     return o
 
 
+def _both(a, n, b, m):
+    """0건은 빼고 말해요: ('취득', 1, '소각', 0) -> '취득 1건'."""
+    return "과 ".join(f"{k} {v}건" for k, v in ((a, n), (b, m)) if v)
+
+
 def notes_kr(o):
     """보이토스 한 줄 해석 (사실에서 바로 나오는 것만)"""
     L = []
     mp = o.get("major_pct")
     if mp is not None:
-        lvl = "높아 경영권이 안정적인 편" if mp >= 40 else "보통 수준" if mp >= 20 else "낮은 편이라 경영권 다툼·지분 변화에 민감할 수 있음"
-        L.append(f"최대주주와 특수관계인이 {mp:.1f}%를 가지고 있어요({lvl}).")
+        lvl = ("지분율이 높아 경영권은 안정적인 편이에요" if mp >= 40 else "지분율은 보통 수준이에요" if mp >= 20
+               else "지분율이 낮은 편이라 경영권 다툼이나 지분 변화에 민감할 수 있어요")
+        L.append(f"최대주주와 특수관계인이 {mp:.1f}%를 가지고 있고, {lvl}.")
     if o.get("dir"):
         how = {"증가": "늘었어요", "감소": "줄었어요"}.get(o["dir"], "거의 그대로예요")
         L.append(f"최대주주 쪽 지분은 {o['chg_from']} 대비 {o['chg_1y']:+.2f}%p로 {how}.")
@@ -1084,9 +1090,9 @@ def notes_kr(o):
         L.append(f"정기보고서 뒤 {tr[-1][0]} 5% 보고를 반영하면 최대주주 쪽 지분은 약 {tr[-1][1]:.1f}%예요.")
     ins = o.get("insider") or {}
     if ins.get("lab") in ("꾸준히 매수", "매수 쪽"):
-        L.append(f"임원·주요주주가 최근 1년 {ins['pn'][0]}개월에 걸쳐 장내에서 샀어요({ins.get('buyers', 0)}명).")
+        L.append(f"임원·주요주주가 최근 1년 {ins['pn'][0]}개월에 걸쳐 장내에서 샀고, 산 사람은 {ins.get('buyers', 0)}명이에요.")
     elif ins.get("lab") in ("꾸준히 매도", "매도 쪽"):
-        L.append(f"임원·주요주주가 최근 1년 {ins['pn'][1]}개월에 걸쳐 장내에서 팔았어요({ins.get('sellers', 0)}명).")
+        L.append(f"임원·주요주주가 최근 1년 {ins['pn'][1]}개월에 걸쳐 장내에서 팔았고, 판 사람은 {ins.get('sellers', 0)}명이에요.")
     for h in (o.get("big") or [])[:6]:
         if h["trend"] in ("꾸준히 늘림", "꾸준히 줄임") and h.get("pct") is not None:
             w = h["who"]
@@ -1107,16 +1113,16 @@ def notes_kr(o):
     elif n.get("pct"):
         L.append(f"국민연금이 {n['asof'][:4]}년 말 기준 {n['pct']}%를 가지고 있어요.")
     if o.get("pledge"):
-        L.append("주요 주주 지분에 담보·대차 같은 계약이 걸려 있어요(주가가 크게 내리면 반대매매 위험).")
+        L.append("주요 주주 지분에 담보나 대차 같은 계약이 걸려 있어요. 주가가 크게 내리면 담보로 잡힌 주식이 강제로 팔리는 반대매매 위험이 있으니 조심해야 해요.")
     e = o.get("ev_1y") or {}
     if e.get("treasury_buy") or e.get("burn"):
-        L.append(f"최근 1년 자사주 취득 {e.get('treasury_buy', 0)}건·소각 {e.get('burn', 0)}건 공시가 있어요(주주환원).")
+        L.append(f"최근 1년 동안 자사주 {_both('취득', e.get('treasury_buy'), '소각', e.get('burn'))} 공시가 나왔는데, 주주에게 이익을 돌려주는 주주환원에 해당해요.")
     if e.get("cb") or e.get("rights"):
-        L.append(f"최근 1년 유상증자 {e.get('rights', 0)}건·전환사채 등 {e.get('cb', 0)}건 공시가 있어요(주식 수가 늘어 지분이 묽어질 수 있음).")
+        L.append(f"최근 1년 동안 {_both('유상증자', e.get('rights'), '전환사채 등', e.get('cb'))} 공시가 나왔는데, 주식 수가 늘어 지분이 묽어질 수 있어요.")
     if o.get("overhang"):
-        L.append(f"지금 주가가 주식으로 바꾸는 가격보다 높은 전환사채·BW가 {len(o['overhang'])}건 있어요(언제든 주식으로 바뀌어 시장에 나올 수 있는 물량).")
+        L.append(f"지금 주가가 주식으로 바꾸는 가격보다 높은 전환사채·BW가 {len(o['overhang'])}건 있는데, 언제든 주식으로 바뀌어 시장에 나올 수 있는 물량이에요.")
     if o.get("dil_2y") and o["dil_2y"] >= 5:
-        L.append(f"최근 2년 유상증자·전환사채·BW 결정으로 늘어날 수 있는 주식이 지금 주식의 약 {o['dil_2y']}%예요(이미 전환·상환된 몫이 섞여 있을 수 있음).")
+        L.append(f"최근 2년 유상증자·전환사채·BW 결정으로 늘어날 수 있는 주식이 지금 주식의 약 {o['dil_2y']}%예요. 다만 이미 전환되거나 상환된 몫이 섞여 있을 수 있어요.")
     if e.get("major_change"):
         L.append("최근 1년 안에 최대주주가 바뀌었다는 공시가 있어요.")
     if o.get("free_pct") is not None and o["free_pct"] < 25:
@@ -1201,10 +1207,14 @@ def notes_us(o):
         L.append(f"기관 투자자가 발행 주식의 {o['inst_pct']:.1f}%를 가지고 있어요.")
     p = o.get("inst_pos") or {}
     if p.get("inc") and p.get("dec"):
-        L.append(f"지난 분기에 늘린 기관 {int(p['inc'][0] or 0)}곳·줄인 기관 {int(p['dec'][0] or 0)}곳, 새로 산 곳 {int((p.get('new') or [0])[0] or 0)}·모두 판 곳 {int((p.get('out') or [0])[0] or 0)}이에요. {o.get('inst_lab', '')}.")
+        L.append(f"지난 분기에 보유를 늘린 기관은 {int(p['inc'][0] or 0)}곳, 줄인 기관은 {int(p['dec'][0] or 0)}곳이에요. 새로 산 곳은 {int((p.get('new') or [0])[0] or 0)}곳, 모두 판 곳은 {int((p.get('out') or [0])[0] or 0)}곳이에요."
+                 + ({"비슷": " 전체로는 늘린 양과 줄인 양이 비슷해요."}.get(o["inst_lab"], f" 전체로는 {o['inst_lab']}이에요.") if o.get("inst_lab") else ""))
     i = o.get("insider") or {}
     if i.get("buys") or i.get("sells"):
-        L.append(f"내부자(임원·이사·10% 주주)는 12개월 동안 장내 매수 {int((i.get('buys') or [0, 0])[1] or 0)}건·매도 {int((i.get('sells') or [0, 0])[1] or 0)}건이에요({i.get('lab')}).")
+        lab = {"엇갈림": "사고판 방향이 엇갈려요", "거래 없음": "뚜렷한 거래는 없어요", "꾸준히 매수": "꾸준히 사는 흐름이에요", "꾸준히 매도": "꾸준히 파는 흐름이에요",
+               "매수 쪽": "사는 쪽이 많아요", "매도 쪽": "파는 쪽이 많아요"}.get(i.get("lab"), "")
+        L.append(f"임원과 이사, 10% 주주 같은 내부자는 12개월 동안 장내에서 {int((i.get('buys') or [0, 0])[1] or 0)}건을 사고 {int((i.get('sells') or [0, 0])[1] or 0)}건을 팔았어요."
+                 + (f" 전체로는 {lab}." if lab else ""))
     return L
 
 

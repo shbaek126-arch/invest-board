@@ -414,6 +414,12 @@ def _say(t):
     return re.sub(r"\s*,\s*$", "", re.sub(r"[(（]", ", ", t).replace(")", "").replace("）", "").replace("ㆍ", ", ").replace("·", ", "))
 
 
+def _name(t):
+    """서류 이름을 부르는 말로: '주요사항보고서(회사합병결정)' -> '회사합병결정', '증권신고서(합병)' -> '합병 증권신고서'."""
+    m = re.match(r"([^(（]+)[(（]([^()（）]+)[)）]$", t.strip())
+    return _say(t) if not m else _say(m[2] if m[1].strip() == "주요사항보고서" else f"{m[2]} {m[1]}")
+
+
 def _day(d):
     return f"{int(d[5:7])}월 {int(d[8:10])}일"
 
@@ -422,16 +428,15 @@ def voice(alert, out, deal=()):
     """정정 공시를 읽어 주는 문장. 못 읽은 것이 있으면 '원문 미확인'을 꼭 말해요(내부 상태 낱말은 쓰지 않음)."""
     L = []
     for a in alert[:3]:
-        s = f"{_day(a['d'])} {_say(a['base'])} 공시는 " + (f"{a['round']}차 기재정정이에요." if a["round"] else "정정된 공시예요.")
+        s = f"{_day(a['d'])}에 나온 {_name(a['base'])} 공시는 " + (f"{a['round']}차 기재정정" if a["round"] else "앞 서류를 고친 정정 공시")
+        end = {"high": "고위험 정정으로 분류했어요.", "caution": "고위험 기준에는 들지 않아 주의로만 분류했어요."}.get(a["grade"])
         if a["demand"]:
-            s += " 금융감독원의 정정 요구나 명령 이력이 있어요."
-        if a["grade"] == "high":
-            s += " 고위험 정정으로 분류했어요."
-        elif a["grade"] == "caution":
-            s += " 고위험 기준에는 들지 않아 주의로만 분류했어요."
+            s += "인데, 금융감독원의 정정 요구나 명령 이력이 있어" + (f"서 {end}" if a["grade"] == "high" else "요." + (f" {end}" if end else ""))
+        else:
+            s += f"이고, {end}" if end else f"{'이에요' if a['round'] else '예요'}."
         if a["items"]:
             more = a["items_total"] - min(3, len(a["items"]))
-            s += f" 정정된 핵심 항목은 {', '.join(_say(i) for i in a['items'][:3])}{f' 등 {a['items_total']}개' if more > 0 else ''}입니다."
+            s += f" 정정된 핵심 항목은 {', '.join(_say(i) for i in a['items'][:3])}{f' 등 {a['items_total']}개' if more > 0 else ''}{'이에요' if more <= 0 and _final(_say(a['items'][:3][-1])) else '예요'}."
         rk = a.get("risk") or {}
         if rk.get("read") and not rk.get("absent"):
             n = max(rk.get("n_add") or 0, rk.get("n_del") or 0)
@@ -441,9 +446,9 @@ def voice(alert, out, deal=()):
         L.append(s)
     for g in [g for g in deal if g["changed"]][:3]:
         K = list(dict.fromkeys(c["k"] for c in g["changes"]))
-        L.append(f"{_day(g['d'])} 공급계약 정정에서 {', '.join(_say(k) for k in K)} 내용이 바뀌었어요." + (f" 계약 상대방은 {_say(g['party'])}입니다." if g["party"] else " 계약 상대방은 원문 확인이 필요해요."))
+        L.append(f"{_day(g['d'])} 공급계약 정정에서 {', '.join(_say(k) for k in K)} 내용이 바뀌었어요." + (f" 계약 상대방은 {_say(g['party'])}{'이에요' if _final(g['party']) else '예요'}." if g["party"] else " 계약 상대방은 원문 확인이 필요해요."))
     if out and out["n"]:
-        L.append(f"조회 기간 밖에도 정정 공시가 {out['n']}건 있어요. 별도로 확인이 필요해요.")
+        L.append(f"조회 기간 밖에도 정정 공시가 {out['n']}건 더 있어서, 별도로 확인이 필요해요.")
     return L
 
 
