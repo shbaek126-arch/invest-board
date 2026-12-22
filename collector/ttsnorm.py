@@ -480,6 +480,14 @@ TRIM = ("silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04,
         "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.06,areverse")
 
 
+END_LINE = "오늘 브리핑은 여기까지예요."  # 화면 BRIEF_END 와 같은 말 (2026-12-22 사용자 요청)
+
+
+def closing(paras):
+    """끝인사가 없는 대본에 끝인사를 붙인다. 끝난 줄 모르게 뚝 끊기지 않게."""
+    return paras if len(paras) and "여기까지" in paras[-1] else [*paras, END_LINE]
+
+
 async def paced(paras, path, voice, para_gaps=None, sem=None, prep=None):
     """문단 목록을 문장마다 읽어 path 에 mp3 로 저장하고, 문단마다 시작 시각(초)을 돌려준다.
     para_gaps: 문단 i 뒤의 쉼 (없으면 PAUSE_PARA). prep: 글을 음성용으로 바꾸는 함수 (기본 speak).
@@ -494,6 +502,7 @@ async def paced(paras, path, voice, para_gaps=None, sem=None, prep=None):
     prep = prep or speak
     if isinstance(paras, str):
         paras = [paras]
+    paras = closing(paras)
     sem = sem or asyncio.Semaphore(4)
 
     async def say(t, p):

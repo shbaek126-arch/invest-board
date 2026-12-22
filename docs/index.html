@@ -1905,7 +1905,7 @@ function briefLines(){
   else if(cat==="advisor"){const n=advNote();return n&&n.script?n.script.split(/(?<=[.!?])\s+/):[]}
   else if(!ANA.includes(cat)){const nb=nbOf();if(nb)return nb.lines;const xs=catItems().slice(0,5);
     return xs.length?[`${(CATS.find(c=>c[0]===cat)||[])[1]||""} 최신 기사 제목을 읽어 드릴게요.`.replace(/[⚡★]/g,""),...xs.map(x=>x.title.replace(/[\[\]【】"“”]/g," ")+".")]:[]}
-  L.push("참고용 정보예요.");return L.filter(Boolean)}
+  L.push(BRIEF_END_REF);return L.filter(Boolean)}
 function briefStop(){nowCur=-1;nowHi(-1);brMode="now";if(brDev){brDev=false;ttsP.stop(true);ttsHi(-1);const c=$("ttscap");if(c)c.hidden=true}try{speechSynthesis.cancel()}catch{}try{if(brAud){brAud.pause();brAud=null}}catch{}brOn=false;brKey=null;brBtns()}
 let brDev=false;
 /* 브리핑은 화면(탭)을 옮겨도 계속 재생돼요. 어떤 브리핑이 재생 중인지 기억해 두고, 아래쪽 작은 막대로 멈추거나 돌아가요. */
@@ -1935,7 +1935,10 @@ async function briefPlay(){
   if(!$("ttscap")){const c=document.createElement("div");c.id="ttscap";c.hidden=true;c.setAttribute("aria-live","polite");document.body.appendChild(c)}
   if(!ttsP.start(lines,brRate))briefStop()}
 /* 화면 '브리핑 내용'과 이 기기 음성이 같은 글을 쓰도록 한곳에서 고른다 */
-function speakLines(){if(cat==="advisor"&&brMode==="now"&&nowOk())return NOW.sections.map(x=>x.text);
+/* 끝인사 (2026-12-22 사용자 요청): 참고용 안내가 붙던 브리핑은 그 말로, 나머지는 '오늘 브리핑은 여기까지예요.' 서버 음성은 ttsnorm.py END_LINE */
+const BRIEF_END="오늘 브리핑은 여기까지예요.",BRIEF_END_REF="여기까지 참고용 정보였고, 브리핑을 마칠게요.";
+function speakLines(){const L=speakBody();return L.length<2||/여기까지/.test(L[L.length-1])?L:[...L,BRIEF_END]}
+function speakBody(){if(cat==="advisor"&&brMode==="now"&&nowOk())return NOW.sections.map(x=>x.text);
   const nb=nbOf();if(nb)return nb.lines;
   const b=cat==="advisor"?advB():ANA.includes(cat)&&BRF&&(BRF.tabs||{})[cat];
   return b&&b.script?b.script.split(/(?<=[.!?요다])\s+/):briefLines()}
@@ -2067,7 +2070,7 @@ function stockBriefLines(key,given,live){const [type,id]=sbNorm(key).split(":");
   if(type==="us"&&holdings){const who=[],nw=[];for(const f of holdings.filers||[]){const h=(f.holds||[]).find(x=>String(x.ticker||"").toUpperCase()===id);if(h){who.push(f.name);if(h.chg==="신규"||h.chg==="늘림")nw.push(f.name)}}
     if(who.length)L.push(`세계 기관 가운데 ${who.slice(0,4).join(", ")}${who.length>4?` 등 ${who.length}곳이`:jo("",  "","")+(hasB(who[who.length-1])?"이":"가")} 이 종목을 갖고 있어요.${nw.length?` 지난 분기에 새로 담거나 늘린 곳은 ${jo(nw.slice(0,3).join(", "),"이에요","예요")}.`:""}`)}
   if(L.length<=2)L.push("이 종목은 보드에 모인 자료가 아직 적어요. 종목 감시에 넣으면 추세와 기사, 공시를 매시간 모아 드려요.");
-  L.push("참고용 정보예요.");return L.map(s=>s.replace(/\s+/g," ").trim()).filter(Boolean)}
+  L.push(BRIEF_END_REF);return L.map(s=>s.replace(/\s+/g," ").trim()).filter(Boolean)}
 /* SBPIECES-BEGIN 대본 -> [문장, 뒤 쉼] (collector/ttsnorm.py pieces() 와 같은 규칙: 문장마다. 110자 넘는 문장만 쉼표에서 나눔. 2026-12-24) */
 function sbPieces(lines){const out=[];lines.forEach(l=>{const n0=out.length,ss=normalizeKoreanTTS(l).split(/(?<=[.?!])\s+/).map(x=>x.trim());
   for(const s of ss){if(!/[가-힣A-Za-z0-9]/.test(s))continue;let buf="";
@@ -3529,7 +3532,7 @@ function oDetailUs(o){const i=o.insider||{},p=o.inst_pos||{};
     <p class="note">'Automatic Sell'은 미리 정해 둔 계획(10b5-1)에 따라 자동으로 판 것, 'Acquisition (Non Open Market)'은 보상 등으로 받은 것이라 시장에서 산 것과 달라요.</p>`);
   return head+notes+`<div class="ogrid">${inst}${ins}</div>`}
 function ownLines(){if(!OWN||!OWN.items)return[];const o=OWN.items.find(x=>oKey(x)===oSel);if(!o)return["지분구조 탭이에요. 위 표에서 종목을 고르면 그 종목의 지분 흐름을 읽어 드려요."];
-  return [`${o.name} 지분 구조예요.`,...(o.notes||[]),"참고용 정보예요."]}
+  return [`${o.name} 지분 구조예요.`,...(o.notes||[]),BRIEF_END_REF]}
 function renderOwn(){const box=$("own");if(!box||box.hidden)return;
   if(!OWN){box.innerHTML='<p class="empty">불러오는 중이에요.</p>';return}
   if(!OWN.items||!OWN.items.length){box.innerHTML='<p class="empty">종목별 지분 자료를 처음 모으고 있어요. 공시를 천천히 읽어서 감시 종목은 10~20분, 전체는 하루쯤 걸려요.</p>';return}
@@ -3711,7 +3714,7 @@ function prfLines(){if(!PRF||!PRF.items)return[];const o=PRF.items.find(x=>pKey(
     (a.new_items||[]).slice(0,2).forEach(n=>{L.push(`새로 키우는 품목은 ${jo(prfName(n.name),"이에요","예요")}.`);if(n.when&&(n.when.match(/\d[\d,.]*/g)||[]).length<=3)L.push(`${n.when.replace(/[,.]\s*$/,"")}.`)});
     if(a.people&&a.people.text)L.push(...prfPeople(a.people.text));["rnd","plants"].forEach(k=>{if(a[k]&&a[k].text&&a[k].trend!=="자료 없음")L.push(...prfProse(a[k].text).map((x,i)=>i||k!=="rnd"||/연구/.test(x)?x:(/써요\.$/.test(x)?"연구개발비는 ":"연구개발 쪽은 ")+x))})}
   else{if(s.rev_g!=null)L.push(`최근 연 매출은 1년 전보다 ${Math.abs(s.rev_g)}퍼센트 ${s.rev_g>=0?"늘었어요":"줄었어요"}.`);if(s.staff)L.push(`직원은 ${s.staff.toLocaleString()}명${s.staff_tr?`, ${s.staff_tr}`:""}.`);if(s.rnd!=null)L.push(`연구개발비는 매출의 ${s.rnd}퍼센트예요.`)}
-  L.push("참고용 정보예요.");return L}
+  L.push(BRIEF_END_REF);return L}
 function renderPrf(){const box=$("prf");if(!box||box.hidden)return;
   if(!PRF){box.innerHTML='<p class="empty">불러오는 중이에요.</p>';return}
   if(!PRF.items||!PRF.items.length){box.innerHTML='<p class="empty">회사별 보고서를 처음 읽고 있어요. 공시를 천천히 읽어서 감시 종목은 20~30분, 전체는 하루~이틀 걸려요.</p>';return}
@@ -3762,7 +3765,7 @@ function gCard(c){const g=c.guide||{};const open=gOpen.has(c.id);
       ${(g.pair||[]).length?`<p class="sm">같이 볼 지표: ${g.pair.map(esc).join(" · ")}</p>`:""}
       <p class="sm">자료: ${esc(c.src)} · 기록 ${c.n}개 (${esc(c.since)}부터)</p></div>`:""}</div>`}
 function gaugeLines(){if(!GAU||!GAU.cards)return[];const s=(GAU.summary||{})[gMkt];const L=[];if(s)L.push(`${s.label} 투자지표 종합은 ${s.level}이에요. 좋은 신호 ${s.pos.length}개, 부담 신호 ${s.neg.length}개예요.`,s.text);
-  for(const c of GAU.cards.filter(c=>c.mkt===gMkt&&!c.missing))L.push(gaugeSay(c));L.push("참고용 정보예요.");return L}
+  for(const c of GAU.cards.filter(c=>c.mkt===gMkt&&!c.missing))L.push(gaugeSay(c));L.push(BRIEF_END_REF);return L}
 /* 투자지표 한 장을 말로 풀어 쓰기 (2026-12-07): '1달 새 -3.6% → 빠르게 내리는 중' 대신 '1달 동안 3.6% 내렸고, 빠르게 내리는 중이에요' */
 function gaugeSay(c){const nm=c.name.replace(/\s*\(.*\)/,"").trim(),v=String(c.vtxt||"").trim();
   const m=String(c.now||"").match(/^(\d+)(달|주|일) 새 ([+-−]?)([\d.,]+)([^→]*?)\s*→ ([^.]+)\.\s*1년 범위에서 (\S+)\((\d+)%\) 위치\.(?:\s*지금 구간: (.+?)\.?)?\s*$/);
@@ -3848,7 +3851,7 @@ function cyEtfStat(e){const R=(e.rows||[]).filter(r=>r[1]!=null);if(!R.length)re
   return {last:R[R.length-1],d5:s(5),d20:s(20),d60:s(60),all:s(R.length),st,R}}
 function cyEtfBars(R,n=40){const L=R.slice(-n);const mx=Math.max(1,...L.map(r=>Math.abs(r[1]||0)));
   return `<div class="bars cyeb">${L.map(r=>`<i class="${(r[1]||0)>=0?"p":"m"}" style="--h:${Math.abs(r[1]||0)/mx*50}%" title="${r[0]} ${cyM(r[1])}"></i>`).join("")}</div><div class="cydl"><span>${L[0][0].slice(2).replace(/-/g,".")}</span><span>막대 = 하루 순유입(위)·순유출(아래), 가장 큰 날 ${cyM(mx)}</span><span>${L[L.length-1][0].slice(2).replace(/-/g,".")}</span></div>`}
-function cryptoLines(){const s=CRY&&CRY.summary;if(!s)return[];return ["가상자산 동향 브리핑입니다.",...s.lines.map(x=>x.replace(/\$/g,"").replace(/BTC/g,"비트코인")),"참고용 정보예요."]}
+function cryptoLines(){const s=CRY&&CRY.summary;if(!s)return[];return ["가상자산 동향 브리핑입니다.",...s.lines.map(x=>x.replace(/\$/g,"").replace(/BTC/g,"비트코인")),BRIEF_END_REF]}
 /* 🛡️ 가드레일 v2: 워커 /api/crypto-board (src/lib/cryptoBoardV2.js 규칙). 내 레짐 입력은 워커 KV 에만 저장(공개 저장소 X) */
 let CYG=null,cygBusy=false,cygEdit=false,cygErr="";
 async function cygLoad(body){if(cygBusy)return;cygBusy=true;cygErr="";
