@@ -5,6 +5,7 @@ on:
     paths: [".github/workflows/tmp-amend-check.yml"]
 permissions:
   contents: read
+  actions: read
 jobs:
   t:
     runs-on: ubuntu-latest
@@ -14,9 +15,31 @@ jobs:
       - uses: actions/setup-python@v6
         with: {python-version: "3.12", cache: pip}
       - run: pip install -r requirements.txt
+      - run: python collector/datasync.py pull
+      - uses: actions/download-artifact@v5
+        with: {name: amend, run-id: 50949669892, github-token: "${{ github.token }}", path: .}
       - run: |
-          python collector/datasync.py pull
-          python -u collector/amend_all.py --budget 36
+          python -u collector/amend_all.py --budget 20
+          python -u - <<'PY'
+          import json, sys, re, zlib, base64
+          sys.path.insert(0, "collector")
+          import amend
+          D = json.load(open("docs/amend.json")); I = D["items"]
+          n = 0
+          for g in ("high", "caution", "unknown"):
+              for k, x in I.items():
+                  if x.get("grade") != g: continue
+                  a = next(y for y in x["alerts"] if y["grade"] == g)
+                  print("##", g, k, x["name"], a["d"], a["base"][:40], a["round"], a["by"], a["why"][:120], a["unread"], a["u"][-14:])
+                  if g == "unknown" and n < 10:
+                      n += 1
+                      try:
+                          h = amend.fetch_html(a["u"][-14:]); print("   HTML", len(h), re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?is)<style.*?</style>", "", h)))[:500])
+                      except Exception as e: print("   ERR", type(e).__name__)
+          for f in ("docs/amend.json",):
+              b = base64.b64encode(zlib.compress(open(f, "rb").read(), 9)).decode()
+              for i in range(0, len(b), 4000): print("B64", i // 4000, b[i:i + 4000])
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: amend, path: "docs/amend.json\ndata/amend_cache.json"}
