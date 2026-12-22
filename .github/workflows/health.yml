@@ -57,7 +57,7 @@ jobs:
           try:
               w = json.load(open("docs/amend.json"))
               age = datetime.now(timezone.utc) - datetime.fromisoformat(w["updated"])
-              more = [k for k in w["pending"] if w["items"][k].get("reason") == "아직 차례가 오지 않음"]
+              more = [k for k in w["pending"] if "찾지 못함" not in (w["items"][k].get("reason") or "")]
               sys.exit(0 if age > timedelta(hours=22) or (more and age > timedelta(hours=2)) else 1)
           except Exception:
               sys.exit(0)

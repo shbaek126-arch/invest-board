@@ -63,7 +63,7 @@ def mask(s):
 
 # ---------------------------------------------------------------- 1. 종목 전수
 STOCK_HEAD = ["종목코드", "이름", "시장", "들어 있는 곳", "정정 확인 상태", "보류·미확인 이유", "정정 건수", "조회 기간 외 정정", "등급", "정정 차수", "정정 주체", "등급 이유", "원문 미확인 서류",
-              "수정주가 점검", "가격 끊긴 날", "끊김(%)", "as_of_timestamp", "max_age_hours", "source_tier", "source_url", "resolved"]
+              "수정주가 점검", "가격 끊긴 날", "끊김(%)", "가까운 주식 수 공시", "as_of_timestamp", "max_age_hours", "source_tier", "source_url", "resolved"]
 MK = {"kr": "국내", "us": "미국", "coin": "가상자산"}
 GRADE = {"high": "고위험 정정", "caution": "다중 정정 주의", "unknown": "다중 정정(내용 확인 전)"}
 
@@ -76,7 +76,7 @@ def stock_rows(D):
         g = p.get("gap") or {}
         out.append([code, x["name"], MK[x["mk"]], "·".join(x["tags"]), x["status"], x.get("reason") or "", x["n_amend"] if x["status"] in ("확인", "보류") else "미확인",
                     x["n_out"] if x["status"] in ("확인", "보류") else "미확인", GRADE.get(x.get("grade"), ""), a.get("round") or "", a.get("by") or "", a.get("why") or "", x.get("unread") or 0,
-                    p.get("status") or ("대상 아님" if x["mk"] == "coin" else "미확인"), g.get("d", ""), g.get("pct", ""),
+                    p.get("status") or ("대상 아님" if x["mk"] == "coin" else "미확인"), g.get("d", ""), g.get("pct", ""), (p.get("event") or {}).get("t", ""),
                     x["as_of_timestamp"], x["max_age_hours"], x["source_tier"], x["source_url"], x["resolved"]])
     return out
 
@@ -250,7 +250,7 @@ def main():
          "## 한눈에", "",
          (f"- 종목 {s['all']}곳(국내 {s['kr']}, 미국 {s['us']}, 가상자산 {s['coin']}): 확인 {s['ok']}, 보류 {s['hold']}, 미확인 {s['unknown']}, 대상 아님 {s['na']}\n"
           f"- 고위험 정정 {s['high']}곳, 다중 정정 주의 {s['caution']}곳, 내용 확인 전 {s['unparsed']}곳, 원문 일부 미확인 {s['unread']}곳, 조회 기간 외 정정이 있는 곳 {s['out']}곳\n"
-          f"- 수정주가 의심 {s.get('px_bad', '미확인')}곳, 일봉 미확인 {s.get('px_unknown', '미확인')}곳") if s else "- 전체 종목 현황: **미확인**(amend.json 이 아직 없음)",
+          f"- 수정주가 의심 {s.get('px_bad', '미확인')}곳, 큰 하루 변동 {s.get('px_jump', '미확인')}곳, 일봉 미확인 {s.get('px_unknown', '미확인')}곳") if s else "- 전체 종목 현황: **미확인**(amend.json 이 아직 없음)",
          f"- 15개 항목: 최신 {sum(r[6] == '최신' for r in cats)}, 일부 만료 {sum(r[6] == '일부 만료' for r in cats)}, 일부 누락 {sum(r[6] == '일부 누락' for r in cats)}, 대상 아님 {sum(not r[1] for r in cats)}(가상투자)",
          f"- 만료(보류) {sum(r[7] for r in cats)}건, 누락(미확인) {sum(r[8] for r in cats)}건(같은 자료를 쓰는 항목마다 셈)",
          "- 머지 전 검사(gate): " + ("돌리지 않음" if gate is None else f"{len(gate['단계'])}단계 " + ("모두 통과" if gate["통과"] else "실패")),
@@ -259,7 +259,7 @@ def main():
          "- 음성: 소리 대신 읽을 글(원문)과 발음 정규화한 글을 나란히 담았어요.", "",
          "## 읽는 법", "",
          "- `보류`는 지난 값이 있지만 이번에 새로 못 받은 것, `미확인`은 값이 없는 것이에요. 추정으로 채우지 않았어요.",
-         "- `수정주가 의심`은 일봉에 하루 제한폭(국내 ±30%)을 넘는 끊김이 있다는 뜻이지 오류 확정이 아니에요. 미국은 제한폭이 없어 거의 반토막·두 배일 때만 표시해요.",
+         "- `수정주가 의심`은 일봉에 하루 제한폭(국내 ±30%)을 넘는 끊김이 있고 그 앞뒤 14일에 무상증자·분할·감자 공시가 있다는 뜻이에요(오류 확정 아님). 그런 공시가 없으면 `큰 변동`으로, 실제 급등락이거나 시간외 값이 섞인 것일 수 있어요. 미국은 거의 반토막·두 배일 때만 `큰 변동`으로 적어요.",
          "- `resolved`가 False 인 줄은 원문이나 자료를 더 확인해야 해요.",
          "- 로그인해야 보이는 곳은 `5_로그인_화면_체크리스트.md`에 빠진 채로 적어 뒀어요."]
     (out / "읽어보기.md").write_text("\n".join(L) + "\n", encoding="utf-8")
