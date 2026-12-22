@@ -270,7 +270,7 @@ const TTS_VOICE = "ko-KR-SunHiNeural";
 const TTS_RATE = "+3%"; // 모든 브리핑과 같은 빠르기 (collector/ttsnorm.py RATE)
 // 발음 정규화 판 (2026-12-18). 화면이 보낸 판(norm)과 함께 보관 열쇠에 넣어, 규칙이 바뀌면 옛 음성(예: '악재 0건'을 '공건'으로 읽은 것)을 다시 쓰지 않아요.
 // 규칙은 화면(docs/index.html normalizeKoreanTTS)과 collector/ttsnorm.py, 낱말은 docs/tts_lexicon.json 에 있어요.
-const TTS_NORM_VER = "4"; // 2026-12-22: 문장 단위로 이어 읽기, 약어 치환 완화
+const TTS_NORM_VER = "5"; // 2026-12-23: 쉼표 0.26초·문장 0.5초로 고르게
 // 예전 화면이 고치지 않은 글을 보내도 '0건' 이 '공건' 으로 읽히지 않게 마지막으로 한 번 더 (홀로 선 0 + 한글 -> 영)
 const ttsSafe = (t) => t.replace(/(?<![\d.,])0(?![\d.,])(?=\s?[가-힣])/g, "영");
 // 24kHz·48kbps·모노 mp3 의 조용한 프레임 하나(0.024초)
@@ -347,11 +347,11 @@ async function azEndpoint() {
 }
 // 이 통로는 문장 끝마다 스스로 1초 가까이 쉬어요. 그래서 넣는 쉼은 짧게: 문단 0.3초, 문장 0, 쉼표 0.06초
 const azBreak = (gap) => (gap >= 0.6 ? '<break time="300ms"/>' : gap >= 0.3 ? "" : gap > 0 ? '<break time="60ms"/>' : "");
-let azSil = true; // 문장 사이 쉼을 0.45초로 고정(묶음 사이도 뒤 0.35 + 앞 0.1초) (안 받아 주면 끄고 다시)
+let azSil = true; // 문장 사이 쉼을 0.5초로 고정(묶음 사이도 뒤 0.4 + 앞 0.1초), 쉼표 0.26초 (안 받아 주면 끄고 다시)
 async function azSpeak(group) {
   const ep = await azEndpoint();
   const body = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="http://www.w3.org/2001/mstts" xml:lang="ko-KR"><voice name="${TTS_VOICE}">` +
-    (azSil ? '<mstts:silence type="Sentenceboundary-exact" value="450ms"/><mstts:silence type="Leading-exact" value="100ms"/><mstts:silence type="Tailing-exact" value="350ms"/>' : "") +
+    (azSil ? '<mstts:silence type="Sentenceboundary-exact" value="500ms"/><mstts:silence type="Comma-exact" value="260ms"/><mstts:silence type="Leading-exact" value="100ms"/><mstts:silence type="Tailing-exact" value="400ms"/>' : "") +
     group.map(([t, gap]) => `<prosody rate="${TTS_RATE}">${xmlEsc(t)}</prosody>${azBreak(gap)}`).join("") + "</voice></speak>";
   const r = await fetch(`https://${ep.r}.tts.speech.microsoft.com/cognitiveservices/v1`, { method: "POST", headers: {
     "Authorization": ep.t, "Content-Type": "application/ssml+xml", "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3",
