@@ -14,6 +14,7 @@
  3. 사전 낱말(티커·약어) -> 읽는 소리
  4. 숫자: 큰 금액 단위, ▲▼, %p, 부호 붙은 %, %, 달러·원, 날짜, 범위(~), 0 -> 영
  5. 구분자(· / | — …) -> 숨 쉴 쉼표·마침표, '악재 0건' 같은 요약구 끝맺음
+ 6. 듣기 편하게(ease): '석 달' -> '석달', 긴 문장은 이음말 자리에서 두 문장으로
 """
 import json
 import re
@@ -33,7 +34,7 @@ def _load_lex():
 
 LEX = _load_lex()
 # 음성 보관본(캐시) 열쇠에 넣는 정규화 판. 규칙·사전이 바뀌면 올라가서 옛 '공건' 음성을 다시 쓰지 않는다.
-RULES_VER = "7"
+RULES_VER = "8"
 TTS_NORM_VER = f"{RULES_VER}:{LEX.get('version', '0')}"
 
 WORDS = LEX.get("words", {})
@@ -224,6 +225,44 @@ def _wb(k):
     return a + re.escape(k) + b
 
 
+# ---- 듣기 편하게 (2026-12-24, 사용자 "석달이 석-달로 끊긴다, 문장이 길어지면 빨라지고 매끄럽지 않다") ----
+EASE_LEN = 55  # 이보다 긴 문장은 이음말(…고, …지만, …는데) 자리에서 두 문장으로 말한다
+DAL = re.compile(r"(?<![가-힣])(한|두|세|석|네|넉|다섯|여섯|일곱|여덟|아홉|열|몇) 달(?=[^가-힣]|$|[로은을의에이도만과간째새치까부동전후내뒤여마짜보연])")
+AUX = re.compile(r"(?<=[아어여해려겨워둬와놔꿔춰쳐펴켜써]) (?=(?:두(?:던|고|는|면|었|기|지|려|겠|어)|뒀|둬|둡))")
+JOIN = re.compile(r"([가-힣])(?:(고|는데),|(지만),?)\s+")
+# 뒤쪽이 전한 말·까닭이면 나누면 뜻이 달라져서 나누지 않는다
+QUOTE = re.compile(r"[다라자냐까](?:는|고|며|면서|던|네요)(?![가-힣])|[대래]요|때문|덕분")
+TOLD = re.compile(r"(?:기사|보도|소식|이야기|리포트|공시)[가이도] (?:나왔|있|들어왔|전해졌)$")  # '…라는 기사가 나왔' 은 앞쪽만으로 끝난 말
+
+
+def _halve(s):
+    """'…올랐고, …내렸어요.' -> '…올랐어요. …내렸어요.' 지난 일을 말하는 이음말(ㅆ 받침)에서만 나눈다."""
+    if len(s) <= EASE_LEN:
+        return s
+    s = s.replace("소식인데, ", "소식이 있는데, ")
+    best = None
+    for m in JOIN.finditer(s):
+        a, b = s[: m.end(1)], s[m.end():]
+        if (ord(a[-1]) - 0xAC00) % 28 != 20 or len(a) < 18 or len(b) < 15 or (QUOTE.search(b) and not TOLD.search(a)):
+            continue
+        z = max(len(a), len(b))
+        if best is None or z < best[0]:
+            best = (z, a, b, m.group(3))
+    if not best:
+        return s
+    _, a, b, but = best
+    a += "습니다." if s.endswith("니다.") else "어요."
+    if but and not re.match(r"(?:" + LEADS + r")(?![가-힣])", b):
+        b = "하지만 " + b
+    return _halve(a) + " " + _halve(b)
+
+
+def ease(t):
+    t = re.sub(r"(?<=[가-힣][.?!])(?=[가-힣])", " ", t)  # '남았어요.이 법은' 이 한 문장으로 이어 읽히지 않게
+    t = AUX.sub("", DAL.sub(r"\1달", t))
+    return " ".join(_halve(x) for x in re.split(r"(?<=[.?!])\s+", t))
+
+
 def speak(t: str) -> str:
     t = str(t or "")
     # ---- 1. 지우기 ----
@@ -256,6 +295,8 @@ def speak(t: str) -> str:
     t = re.sub(r"(?<![가-힣])([가-힣])[·ㆍ]([가-힣])(?![가-힣])", r"\1\2", t)
     # 문장 첫머리 이음말 뒤 쉼표는 읽지 않는다: '먼저, 비트코인이' -> '먼저 비트코인이'
     t = re.sub(r"(^|[.?!]\s+)(" + LEADS + r"),\s+", r"\1\2 ", t)
+    # D-day: 'D-3' -> '3일 전' (엔진이 '디 마이너스'로 읽는다)
+    t = re.sub(r"(?<![A-Za-z0-9])D-(\d{1,3})(?!\d)", lambda m: "하루 전" if m.group(1) == "1" else m.group(1) + "일 전", t)
     # ---- 3. 사전 낱말 (숫자가 든 Li2S·13F 도 숫자 규칙보다 먼저) ----
     for k, v in PHRASES.items():
         t = t.replace(k, v)
@@ -358,7 +399,7 @@ def speak(t: str) -> str:
                     p = c + "."
             out.append(p)
         t = " ".join(out)
-    return t
+    return ease(t)
 
 
 def _signed(x):
@@ -379,9 +420,11 @@ if __name__ == "__main__":
 # 문장 안에서 엔진이 끊는 자리도 smooth() 가 고르게 줄인다(2026-12-23).
 # <break> 같은 SSML 태그는 이 통로에서 받아 주지 않는다(연결이 끊긴다).
 # 모든 음성이 같은 값을 쓴다. 화면 sbPieces·relay/worker.js 와 숫자를 맞춘다.
-RATE = "+3%"  # 문장 길이와 상관없이 고른 빠르기
+RATE = "+3%"
+RATE_LONG = "-2%"  # 나누지 못한 긴 문장(EASE_LEN 넘음)은 조금 천천히. 쉼표가 적은 긴 문장은 초당 글자 수가 10%쯤 많다 (2026-12-24)
 PAUSE_COMMA, PAUSE_PARA = 0.26, 0.8
-LONG = 200  # 이보다 긴 문장만 쉼표에서 나눈다
+PAUSE_LONG = 0.32  # 나누지 못한 긴 문장(EASE_LEN 넘음)의 쉼표 쉼. 숨이 모자라면 뒤로 갈수록 몰아 읽는 것처럼 들린다 (2026-12-24)
+LONG = 110  # 이보다 긴 문장만 쉼표에서 나눈다
 
 
 def sent_pause(s):
@@ -389,10 +432,10 @@ def sent_pause(s):
     return 0.42 if len(s) < 20 else 0.5 if len(s) < 45 else 0.58
 
 
-def smooth(pcm):
+def smooth(pcm, long=False):
     """문장 안의 쉼을 고르게 (2026-12-23, 사용자 "단어 사이가 튕긴다"). pcm: 24kHz 16비트 모노 bytes.
     엔진은 '1.5퍼센트 | 내렸어요'처럼 쉼표가 없는 곳에서도 0.2초 넘게 끊는다. 쉼표 없는 끊김(0.25초 아래)은 0.13초로,
-    쉼표 쉼은 0.26초로 줄인다. 조용한 구간의 한가운데만 덜어 내므로 말소리는 건드리지 않는다."""
+    쉼표 쉼은 0.26초로 줄인다(긴 문장은 숨 쉴 틈을 남겨 0.18·0.32초). 조용한 구간의 한가운데만 덜어 내므로 말소리는 건드리지 않는다."""
     x = array("h", pcm)
     w, n = 240, len(x) // 240  # 0.01초 칸
     quiet = [max(x[i * w:(i + 1) * w]) < 130 and min(x[i * w:(i + 1) * w]) > -130 for i in range(n)]
@@ -404,7 +447,7 @@ def smooth(pcm):
         j = i
         while j < n and quiet[j]:
             j += 1
-        keep = 26 if j - i > 25 else 13
+        keep = (32 if long else 26) if j - i > 25 else (18 if long else 13)
         if i > 0 and j < n and j - i > keep:  # 앞뒤 끝은 그대로
             a, b = (i + keep // 2) * w, (j - (keep - keep // 2)) * w
             out += x[last:a]
@@ -424,7 +467,7 @@ def pieces(text):
         if len(s) > LONG:
             for p in re.split(r"(?<=,)\s+", s):
                 if buf and len(buf) + len(p) + 1 > LONG:
-                    out.append((buf, PAUSE_COMMA))
+                    out.append((buf, PAUSE_LONG))
                     buf = p
                 else:
                     buf = f"{buf} {p}".strip()
@@ -437,7 +480,7 @@ TRIM = ("silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04,
         "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.06,areverse")
 
 
-async def paced(paras, path, voice, rate=RATE, para_gaps=None, sem=None, prep=None):
+async def paced(paras, path, voice, para_gaps=None, sem=None, prep=None):
     """문단 목록을 문장마다 읽어 path 에 mp3 로 저장하고, 문단마다 시작 시각(초)을 돌려준다.
     para_gaps: 문단 i 뒤의 쉼 (없으면 PAUSE_PARA). prep: 글을 음성용으로 바꾸는 함수 (기본 speak).
     ffmpeg 이 없으면 한 번에 읽는다."""
@@ -457,7 +500,7 @@ async def paced(paras, path, voice, rate=RATE, para_gaps=None, sem=None, prep=No
         async with sem:
             for i in range(3):
                 try:
-                    await edge_tts.Communicate(t, voice, rate=rate).save(str(p))
+                    await edge_tts.Communicate(t, voice, rate=RATE_LONG if len(t) > EASE_LEN else RATE).save(str(p))
                     if Path(p).stat().st_size > 0:
                         return
                 except Exception as e:  # 잠깐 끊기면 다시
@@ -493,7 +536,7 @@ async def paced(paras, path, voice, rate=RATE, para_gaps=None, sem=None, prep=No
             b = to_wav(p, td / "x.wav", True)
             if len(b) < 48000 * 0.03 * len(t.replace(" ", "")):  # 말까지 잘려 나갔으면 원래 소리를 쓴다
                 b = to_wav(p, td / "x.wav", False)
-            pcm += smooth(b)
+            pcm += smooth(b, len(t) > EASE_LEN)
             if i < len(plan) - 1:
                 pcm += bytes(int(gap * 24000) * 2)
         with wave.open(str(td / "all.wav"), "wb") as w:
