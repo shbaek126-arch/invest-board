@@ -14,6 +14,8 @@ import re
 
 import statistics as st
 
+from voice import disc_info
+
 RSI_HI, RSI_LO, RSI_HI2, RSI_LO2 = 70, 30, 80, 25
 MIN_N = 10          # 이보다 적으면 통계 유의성 부족(LOW_SAMPLE_CAUTION)
 FWD = 20            # 이벤트 뒤 몇 거래일을 보나
@@ -408,20 +410,6 @@ def _josa(w, a="이에요", b="예요"):
     return a if c and "가" <= c <= "힣" and (ord(c) - 0xAC00) % 28 else b
 
 
-def _doc_say(t):
-    """공시 제목을 읽기 좋게: '[기재정정] 증권신고서(합병)' → '기재정정 증권신고서, 합병,'."""
-    t = re.sub(r"\s+", " ", re.sub(r"[\[\]]", " ", t)).strip()
-    t = re.sub(r"\s*[(（]\s*", ", ", t).replace(")", "").replace("）", "").replace("ㆍ", ", ").replace("·", ", ")
-    return t[:40] + ("," if "," in t else "")
-
-
-def _spoken(t):
-    """화면 문장 → 말하는 문장: 12/08 → 12월 8일, 괄호·가운뎃점은 쉼표로."""
-    t = re.sub(r"(\d{1,2})/(\d{2})", lambda m: f"{int(m.group(1))}월 {int(m.group(2))}일", t)
-    t = t.replace("·", ", ").replace("(", ", ").replace(")", "")
-    return re.sub(r"\s*,\s*,", ",", re.sub(r"\s+", " ", t)).replace(" ,", ",").strip()
-
-
 # 판단 스탠스(매매 지시 아님). 2026-12-22 사용자 요청으로 매매 시점처럼 들리던 옛 이름(관망·조건부 재평가·이탈 경계)을 상태를 말하는 이름으로 바꿨어요.
 STANCES = ("공시 확인 대기", "조건 점검 구간", "수급 약화 경계")
 TAG_SRC, TAG_THIN = "원문 확인 대기", "유동성 얇음"  # 공시를 기다리는 것과 거래가 얇은 것은 다른 이유라 따로 붙여요
@@ -434,10 +422,10 @@ def trend_obv_mix(label, ob):
     run = ob.get("run") or "-"
     if label in DOWN_LABELS and ob.get("above"):
         return {"line": f"단기 조정 vs 중기 수급 유지: 가격 배지는 '{label}'이지만 OBV는 20일 평균선 위 {run}일째",
-                "say": f"가격은 {label}지만 OBV는 평균선 위 {run}일째라, 단기 조정 속 중기 수급은 유지되는 모양이에요."}
+                "say": f"가격은 {label}지만 OBV는 평균선 위를 지키고 있어서, 단기 조정 속에서도 중기 수급은 유지되는 모양이에요."}
     if label in UP_LABELS and not ob.get("above"):
         return {"line": f"중기 추세 vs 단기 수급 이탈: 가격 배지는 '{label}'이지만 OBV는 20일 평균선 아래 {run}일째",
-                "say": f"가격은 {label}지만 OBV는 평균선 아래 {run}일째라, 중기 추세에 비해 단기 수급이 빠지는 모양이에요."}
+                "say": f"가격은 {label}지만 OBV는 평균선 아래에 있어서, 중기 추세에 비해 단기 수급이 빠지는 모양이에요."}
     return None
 
 
@@ -459,32 +447,45 @@ def stance_of(read, reg, thin, div, ob, mix, ret20, tv_ratio=None):
                                  "단기 조정이지만 수급이 유지돼 평균선을 지키는지 보고 다시 판단하는 구간" if mix else "동행이 이어지는지를 조건으로 다시 판단하는 구간")
     low = tv_ratio is not None and tv_ratio < 1.0
     tags = ([TAG_SRC] if k == "event" else []) + ([TAG_THIN] if low else [])
-    say = f"판단 스탠스는 {lab}{_josa(lab)}. {why}{_josa(why)}."
-    if k == "event" and low:
-        say += f" 이와 별도로 거래대금이 평소의 {tv_ratio}배라 유동성도 얇아요."
+    say = f"판단 스탠스는 {lab}{_josa(lab, '으로', '로')}, {why}{_josa(why)}."
+    if k == "event" and low and not thin:  # thin 이면 첫 문장에서 이미 말해요
+        say += f" 이와 별도로 거래대금도 평소의 {tv_ratio}배뿐이라 유동성이 얇아요."
     return {"label": lab, "line": f"{lab}: {why}", "say": say, "tags": tags}
 
 
-def invalidation(read, ob, sp_days, rows):
-    """무효화 조건 1줄(숫자 포함). 이 조건이 나오면 지금 판정을 버림."""
+def invalidation(read, ob, sp_days, rows, typ="kr"):
+    """무효화 조건 1줄(숫자 포함). 이 조건이 나오면 지금 판정을 버림. line 은 화면, say 는 음성(뜻은 같고 말하는 문장)."""
     k = read["k"]
+    won = "원" if typ == "kr" else " 달러"
     if k == "event":
-        t = ("원문 확인 뒤에도 OBV가 20일 평균선을 종가로 이탈하면 수급 근거 무효" if ob.get("above")
-             else f"원문 확인 뒤 OBV가 20일 평균선을 종가로 회복하면 수급 약세 판정 무효(지금 평균선 아래 {ob.get('run') or '-'}일째)")
+        if ob.get("above"):
+            t = "원문 확인 뒤에도 OBV가 20일 평균선을 종가로 이탈하면 수급 근거 무효"
+            y = "원문을 확인한 뒤에도 OBV가 20일 평균선 아래에서 마감하는 거예요. 그러면 수급 근거가 사라진 것으로 봐요."
+        else:
+            t = f"원문 확인 뒤 OBV가 20일 평균선을 종가로 회복하면 수급 약세 판정 무효(지금 평균선 아래 {ob.get('run') or '-'}일째)"
+            y = "원문을 확인한 뒤 OBV가 20일 평균선 위에서 마감하는 거예요. 그러면 수급이 약하다는 판정을 거둬요."
     elif k == "thin":
         t = "RVOL 1.0배 미달이 이어지면 판정 보류 유지(신호 무효)"
+        y = "거래대금이 20일 평균을 계속 밑도는 거예요. 그러면 이 신호는 쓰지 않고 판정을 계속 보류해요."
     elif k == "trap":
         big = [d for d in sp_days if d.get("big") and d["ret"] > 0]
-        t = (f"{_md(big[0]['d'])} 장대양봉 저가 {big[0]['low']:,g} 종가 이탈 시 상승 근거 무효" if big
-             else "OBV 20일 평균선 종가 이탈 시 상승 근거 무효")
+        if big:
+            t = f"{_md(big[0]['d'])} 장대양봉 저가 {big[0]['low']:,g} 종가 이탈 시 상승 근거 무효"
+            y = f"{_md_say(big[0]['d'])} 장대양봉의 저가인 {big[0]['low']:,g}{won} 아래에서 마감하는 거예요. 그러면 상승 근거가 사라진 것으로 봐요."
+        else:
+            t = "OBV 20일 평균선 종가 이탈 시 상승 근거 무효"
+            y = "OBV가 20일 평균선 아래에서 마감하는 거예요. 그러면 상승 근거가 사라진 것으로 봐요."
     elif k == "shake":
         lo = min(r[1] for r in rows[-20:])
         t = f"20일 최저 종가 {lo:,g} 이탈 시 흔들기 판정 무효(하락 전환)"
+        y = f"최근 20일 중 가장 낮은 종가인 {lo:,g}{won} 아래로 내려가는 거예요. 그러면 흔들기가 아니라 하락으로 돌아선 것으로 봐요."
     elif ob.get("above"):
         t = "OBV 20일 평균선 종가 이탈 또는 RVOL 1.0배 미달 시 동행 판정 무효"
+        y = "OBV가 20일 평균선 아래에서 마감하거나, 거래대금이 20일 평균에 못 미치는 거예요. 그러면 동행 판정을 거둬요."
     else:
         t = "OBV 20일 평균선 종가 회복 시 하락 동행 판정 무효"
-    return {"line": t, "say": _spoken(t) + "예요."}
+        y = "OBV가 20일 평균선 위에서 마감하는 거예요. 그러면 하락 동행 판정을 거둬요."
+    return {"line": t, "say": y}
 
 
 def rsi_guide(r, read, tv_ratio):
@@ -556,6 +557,86 @@ def decision_steps(read, ob, tv_ratio, thin, stance, inv):
             {"k": "c", "title": "판단 스탠스", "line": c}]
 
 
+PHASE_SAY = {  # 음성에서 국면을 부르는 말(이름은 화면과 같고 앞뒤만 이어요)
+    "event": "이벤트 드리븐 국면으로, 공시나 뉴스의 영향이 차트보다 큰 때예요",
+    "trap": "상승 함정이나 분산을 조심해서 볼 국면이에요",
+    "shake": "개미털기나 흔들기로 보이는 국면이에요",
+    "trend": "추세 동행이나 매집으로 보이는 국면이에요"}
+CHECK_SAY = {
+    "chase": "단기 급등 뒤에도 거래량이 이어지는지예요",
+    "recover": "직전 고점과 OBV 평균선을 되찾는지예요",
+    "hold": "지금 추세가 유지되는지예요"}
+
+
+def _moved(v):
+    return "거의 제자리였어요" if abs(v) < 0.05 else f"{abs(v):.1f}% {'올랐어요' if v > 0 else '내렸어요'}"
+
+
+def say_phase(read, pos52, ret20, reg, thin, tv_ratio, flags):
+    """① 국면·위치를 말하는 문장으로. 경고(레짐 충돌·변동성 극단·유동성 공백·얇은 거래)는 하나도 빠뜨리지 않아요."""
+    k = read["k"]
+    if k == "thin":
+        s = f"지금은 거래대금이 평소의 {tv_ratio}배뿐인 유동성 공백이라, 판정을 낮춰서 봐야 해요."
+    elif read.get("caveat"):
+        s = f"지금은 약한 동행 국면이에요. 거래대금이 평소의 {tv_ratio}배인 얇은 거래 속에서 나온 흐름이라 확인이 더 필요해요."
+    else:
+        s = f"지금은 {PHASE_SAY.get(k, read['label'] + ' 국면이에요')}."
+    if pos52 is None:
+        s += f" 1년 범위에서의 위치는 확인하지 못했고, 최근 20일 동안 {_moved(ret20)}."
+    else:
+        where = "가장 낮은 쪽에 가까운 " if pos52 <= 20 else "가장 높은 쪽에 가까운 " if pos52 >= 80 else ""
+        s += f" 가격은 1년 범위에서 {where}{pos52}% 자리에 있고, 최근 20일 동안 {_moved(ret20)}."
+    w = []
+    if reg:
+        w.append("추세 표시와 최근 움직임이 맞지 않는 레짐 충돌" if "급등이라" not in reg["line"] else "추세보다 단기 과열이 앞서는 레짐 충돌")
+    if "HIGH_VOL_EXTREME" in flags:
+        w.append("가격이 크게 출렁이는 변동성 극단")
+    if w:
+        s += f" {'과 '.join(w)}이 나타나서, 단기 급등락에 주의해야 해요."
+    if thin and k != "thin":
+        s += f" 거래대금도 평소의 {tv_ratio}배뿐인 유동성 공백이라, 이 판정은 신뢰도가 낮아요."
+    return s
+
+
+def say_flow(ob, sp_days, div):
+    """② 수급 질을 말하는 문장으로. 숫자는 화면 줄과 같고, 그날그날의 봉 모양 같은 자세한 표시는 화면에만 둬요."""
+    run, fl, sp = ob.get("run"), ob.get("flow"), ob.get("spike")
+    s = f"거래량 흐름을 보여 주는 OBV는 20일 평균선 {'위' if ob.get('above') else '아래'}에 " + (f"{run}일째 머물러 있어요." if run else "있어요.")
+    side = lambda v: "들어온" if v > 0 else "나간"  # noqa: E731
+
+    def days(n):
+        D = [_md_say(d["d"]) for d in sp_days[:n]]
+        return f"{'가장 많았던 하루' if n == 1 else '많았던 이틀'}, {_and(D)}{'을' if D else ''}" if D else ("가장 많았던 하루를" if n == 1 else "많았던 이틀을")
+    if sp in ("flip", "weak") and fl is not None:
+        n_, ex = _ex_pick(ob)
+        s += f" 최근 20일 거래량은 {side(fl)} 쪽이 전체의 {abs(fl):.1f}%만큼 더 많았는데, 거래량이 {days(n_)} 빼면 "
+        if (ex > 0) != (fl > 0):
+            s += f"오히려 {side(ex)} 쪽이 {abs(ex):.1f}%만큼 더 많아져요. "
+        else:
+            s += f"{abs(ex):.1f}%로 {'크게 줄어요' if abs(ex) < abs(fl) else '오히려 커져요'}. "
+        s += f"그만큼 {'하루' if n_ == 1 else '이틀'} 동안의 큰 거래에 영향을 많이 받은 흐름이에요."
+    elif sp == "steady" and fl is not None:
+        s += f" 최근 20일 거래량은 {side(fl)} 쪽이 전체의 {abs(fl):.1f}%만큼 더 많았고, 거래량이 {days(2)} 빼도 같은 방향이라 고르게 이어진 흐름이에요."
+    else:
+        s += " 최근 20일 동안 들어온 거래와 나간 거래가 비슷해서, 수급 판정은 보류해요."
+    if div:
+        bear = div.get("kind") == "bear"
+        s += f" 가격과 RSI의 꼭지가 서로 엇갈리는 {'약세' if bear else '강세'} 다이버전스도 보여요."
+    return s
+
+
+def _and(D):
+    return "과 ".join(D)
+
+
+def _ex_pick(ob):
+    """거래량 상위 하루·이틀을 뺀 값 가운데 말할 것 하나: 방향이 바뀌면 그것, 아니면 차이가 큰 쪽. (며칠, 값)"""
+    fl = ob["flow"]
+    cand = [(i + 1, e) for i, e in enumerate((ob.get("flow_ex1"), ob.get("flow_ex2"))) if e is not None]
+    flips = [c for c in cand if (c[1] > 0) != (fl > 0)]
+    return (flips[0] if flips else max(cand, key=lambda c: abs(c[1] - fl))) if cand else (1, fl)
+
+
 def practical_brief(read, stage, pos52, ret20, reg, thin, tv_ratio, flags, ob, sp_days, div, cond, chk, focus, focus_k,
                     stance=None, inv=None, mix=None):
     """종목별 실전 해석 3문장: ① 국면·위치 ② 수급 질·스파이크 함정 ③ 확인 트리거. 각 {k, title, line, say}."""
@@ -582,9 +663,7 @@ def practical_brief(read, stage, pos52, ret20, reg, thin, tv_ratio, flags, ob, s
         return ", ".join(f"{_md(d['d'])} {d['ret']:+.1f}% {d.get('char', d['kind']).split('(')[0]}" for d in sp_days[:n])
     sp = ob.get("spike")
     if sp in ("flip", "weak") and fl is not None:
-        cand = [(i + 1, e) for i, e in enumerate((ob.get("flow_ex1"), ob.get("flow_ex2"))) if e is not None]
-        flips = [c for c in cand if (c[1] > 0) != (fl > 0)]
-        n_, ex = (flips[0] if flips else max(cand, key=lambda c: abs(c[1] - fl))) if cand else (1, fl)
+        n_, ex = _ex_pick(ob)
         how = "부호가 바뀌어" if (ex > 0) != (fl > 0) else ("크게 줄어" if abs(ex) < abs(fl) else "오히려 커져")
         s2 += f"인데 상위 {n_}일({_days(n_)}) 거래를 빼면 {ex:+.1f}%로 {how} 단발 스파이크 영향이 커요."
     elif sp == "steady":
@@ -595,9 +674,11 @@ def practical_brief(read, stage, pos52, ret20, reg, thin, tv_ratio, flags, ob, s
         s2 += f" 가격과 RSI 꼭지도 엇갈려요({'약세' if div.get('kind') == 'bear' else '강세'} 다이버전스)."
     cl = chk["label"]
     s3 = f"{cond['line']}. 핵심 체크: {cl}."
-    s3s = f"확인 트리거는 {cond['say']} 핵심 체크는 {cl.split('(')[0]}{_josa(cl)}."
-    if read["k"] == "event":
-        s3s = "차트보다 공시 원문 확인이 먼저예요. " + s3s
+    s3s = f"확인 트리거는 {cond['say']}"
+    if read["k"] == "event":  # '이벤트 확인'은 앞 문장과 같은 말이라 되풀이하지 않아요
+        s3s = "지금은 차트보다 공시 원문 확인이 먼저예요. " + s3s
+    else:
+        s3s += f" 핵심 체크는 {CHECK_SAY.get(chk['k'], cl + _josa(cl))}."
     if stance:
         s3s += " " + stance["say"]
     if inv:
@@ -607,8 +688,8 @@ def practical_brief(read, stage, pos52, ret20, reg, thin, tv_ratio, flags, ob, s
         s3s += note
     elif focus["low_sample"]:
         s3s += f" 과거 사례가 {focus['n']}건뿐이라 통계는 참고용이에요."
-    return [{"k": "phase", "title": "국면·위치", "line": s1, "say": _spoken(s1)},
-            {"k": "flow", "title": "수급 질", "line": s2, "say": _spoken(s2) + (" " + mix["say"] if mix else "")},
+    return [{"k": "phase", "title": "국면·위치", "line": s1, "say": say_phase(read, pos52, ret20, reg, thin, tv_ratio, flags)},
+            {"k": "flow", "title": "수급 질", "line": s2, "say": say_flow(ob, sp_days, div) + (" " + mix["say"] if mix else "")},
             {"k": "trigger", "title": "확인 트리거", "line": s3, "say": s3s}]
 
 
@@ -663,7 +744,7 @@ def check_condition(read, ob, div, tv_ratio, sp_days, rows, ma20, typ):
     if k == "event":
         ev = read.get("event") or []
         if ev:
-            return {"line": f"공시 원문 확인: {_md(ev[0]['d'])} {ev[0]['t'][:30]} (차트 판정은 그 뒤)", "say": f"{_md_say(ev[0]['d'])} {_doc_say(ev[0]['t'])} 공시 원문을 먼저 확인하는 거예요."}
+            return {"line": f"공시 원문 확인: {_md(ev[0]['d'])} {ev[0]['t'][:30]} (차트 판정은 그 뒤)", "say": f"{_md_say(ev[0]['d'])}에 나온 {disc_info(ev[0]['t'])[0]} 공시의 원문을 확인하는 거예요."}
         return {"line": f"거래대금이 {tv_ratio}배로 뛴 이유(공시·뉴스) 확인, 다음 날도 1.0배 이상이면 이벤트 지속",
                 "say": "거래대금이 갑자기 늘어난 이유를 확인하는 거예요."}
     if k == "thin":
@@ -820,7 +901,7 @@ def analyze(rows, typ="kr", pos52=None, as_of_url=None, partial=False, catalyst=
     }
     mix = trend_obv_mix(trend_label, ob)
     stance = stance_of(read, reg, thin, div, ob, mix, ret20, tv_ratio)
-    inv = invalidation(read, ob, sp_days, rows)
+    inv = invalidation(read, ob, sp_days, rows, typ)
     guides = {"rsi": rsi_guide(r, read, tv_ratio), "obv": obv_guide(ob, tv_ratio, sp_days)}
     steps = decision_steps(read, ob, tv_ratio, thin, stance, inv)
     brief = practical_brief(read, stage, pos52, ret20, reg, thin, tv_ratio, flags, ob, sp_days, div, cond, chk, focus, focus_k,

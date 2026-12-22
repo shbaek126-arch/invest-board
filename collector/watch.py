@@ -15,6 +15,7 @@
 import sys as _sys, pathlib as _pl
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
 from ttsnorm import speak  # noqa: E402
+import voice  # noqa: E402
 import amend  # noqa: E402  (공시 정정 묶음·다중 정정 경고, 2026-12-21)
 import calendar
 import hashlib
@@ -1120,6 +1121,7 @@ def one(it, status, cache, bench_cache):
            "bal": bal, "disc": disc[:DISC_SHOW], "reports": rep,
            "amend_alert": am_alert, "amend_out": am_out, "deals": am_deals, "briefing_lines": amend.voice(am_alert, am_out, am_deals),
            "flows": flows[-260:], "nps": nps_of(iid) if it["type"] == "kr" else None, "extra": extra, "links": LINKS[it["type"]](it)}
+    out["say"] = voice.watch_say(out, tuple(amend.GRADE_KO.values()))  # 음성용 문장(브리핑·종목 🔊 가 같이 써요)
     print(it["name"], "시세", len(rows), "뉴스", len(news), "공시", len(disc), "급등락", len(moves), "신호", len(sig), tr.get("label"), flush=True)
     return out
 
@@ -1168,41 +1170,11 @@ VOICE = os.environ.get("BRIEF_VOICE") or "ko-KR-SunHiNeural"  # 다른 브리핑
 
 def brief_script(items):
     """종목 감시 음성 대본 (자연스러운 말투)"""
-    pc = lambda v: "보합" if v is None or abs(v) < 0.05 else f"{abs(v):.1f}퍼센트 {'올랐' if v > 0 else '내렸'}"
     L = ["종목 감시 브리핑이에요."]
     cur = [i for i in items if i.get("status") == "current"]
     if any((i.get("cfg") or {}).get("adm") for i in cur):  # 여러 사람 종목이 섞이면 관리자 목록만 (보이토스 브리핑용)
         cur = [i for i in cur if (i.get("cfg") or {}).get("adm")]
-    for x in cur:
-        nm = re.sub(r"\s*\(.*\)", "", x["name"])
-        last = nm[-1]
-        nm += "은" if "가" <= last <= "힣" and (ord(last) - 0xAC00) % 28 else "는"
-        ch = x.get("chg") or {}
-        d1, m1 = ch.get("1d"), ch.get("20d")
-        t = (x.get("trend") or {}).get("label") or ""
-        line = f"{nm} 하루 동안 {pc(d1)}고" if d1 is not None and abs(d1) >= 0.05 else f"{nm} 하루 동안 큰 변화가 없었고"
-        line += f", 한 달로 보면 {pc(m1)}어요." if m1 is not None and abs(m1) >= 0.05 else ", 한 달로 보면 거의 제자리예요."
-        if t:
-            line += f" 흐름은 {t}예요."
-        L.append(line)
-        sg = []
-        for z in x.get("signals") or []:
-            if not z or not z[0] or ("호재 기사" in z[1] or "호재 소식" in z[1] or "악재 소식" in z[1]):
-                continue
-            if x.get("briefing_lines") and any(w in z[1] for w in amend.GRADE_KO.values()):
-                continue  # 바로 뒤 briefing_lines 가 항목까지 자세히 읽어요
-            t2 = z[1].split(" (")[0] if "공시:" in z[1] else z[1]
-            t2 = re.sub(r"\s*아래 [^.]*\.?$", "", t2).replace("공시:", "공시,").strip()
-            # '12/04 급락 -13.5%.' -> '12월 4일에 13.5% 급락했어요.' (숫자를 말로 풀어 쓰기, 2026-12-07)
-            t2 = re.sub(r"^(\d{1,2})/(\d{1,2}) (급등|급락) [+-]?([\d.]+)%\.?$", lambda m: f"{int(m[1])}월 {int(m[2])}일에 {m[4]}% {m[3]}했어요.", t2)
-            t2 = re.sub(r"^(\d{1,2})/(\d{1,2}) 공시, (.+?)\.?$", lambda m: f"{int(m[1])}월 {int(m[2])}일에 '{m[3]}' 공시가 나왔어요.", t2)
-            sg.append(t2 if t2.endswith((".", "요", "다")) else t2 + ".")
-        if sg:
-            L.append(" ".join(sg[:2]))
-        L += x.get("briefing_lines") or []  # 정정된 핵심 항목·원문 미확인·조회 기간 외 정정
-        b = (x.get("bal") or {}).get("d7") or [0, 0]
-        if b[0] or b[1]:
-            L.append(f"최근 일주일 호재 기사는 {b[0]}건, 악재 기사는 {b[1]}건이에요.")
+    L += [(x.get("say") or voice.watch_say(x, tuple(amend.GRADE_KO.values())))["para"] for x in cur]
     return " ".join(L)
 
 

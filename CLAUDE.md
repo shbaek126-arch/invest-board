@@ -31,6 +31,7 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
 3. **TTS 브리핑**
    - 화면 글은 그대로 두고 음성 직전에만 `collector/ttsnorm.py` / 화면 `normalizeKoreanTTS` + `docs/tts_lexicon.json` 적용. 규칙·사전이 바뀌면 `TTS_NORM_VER`(lexicon version, 워커 상수)를 올려 옛 캐시를 무효화.
    - 모든 음성은 **문장 단위로** 만들고 쉼표에서 나누지 않아요(2026-12-22 사용자 견본 비교 뒤 결정). 조각마다 앞뒤에 붙는 무음은 잘라 내고 문장 0.42~0.58초(길이에 따라)·문단 0.8초만 넣어요. 문장 안에서 엔진이 끊는 자리는 `ttsnorm.smooth` 가 쉼표 0.26초·그 밖 0.13초로 줄이고, `SK하이닉스` 처럼 약어와 붙은 이름은 띄우지 않아요(2026-12-23 사용자 요청). 빠르기는 +3% 하나. 값은 `ttsnorm.py` `RATE`·`PAUSE_*`·`sent_pause`, 화면 `sbPieces`, 워커 `TTS_RATE`·`azSpeak` 를 함께 맞춰요. 엔진이 잘 읽는 약어(ETF·AI·CEO)와 소수는 한글로 바꾸지 않아요.
+   - 음성 대본은 제목·괄호·콜론으로 끊지 않고 문장으로 이어요(2026-12-22 사용자 요청): 감시 신호·공시는 `collector/voice.py`(`watch.json` 의 `say`), 공시 뜻풀이는 `tts_lexicon.json` 의 `disc` 표(화면 `sbDiscInfo` 와 같은 규칙)로 '…공시가 나왔는데, …는 내용이에요'처럼 말해요. 표에 없는 공시는 내용을 지어내지 않아요. 회귀 테스트 `tests/test_voice.py`.
    - `0건`→`영건` 계열, `%p`·`bp`·부호·티커 예외 사전 유지.
    - `/api/crypto-board` 의 `briefing_lines` 도 화면 `sbAudio`→`sbPieces`(같은 정규화)로 재생하고, `PENDING_SOURCE` 같은 내부 상태 낱말이 문장에 들어가지 않게.
 4. **운영·머지 게이트**
