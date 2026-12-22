@@ -3647,11 +3647,11 @@ function gCard(c){const g=c.guide||{};const open=gOpen.has(c.id);
     <small class="sm">${esc(c.date)} 기준 · ${esc(c.freq)}${c.zone?` · 구간 <b>${esc(c.zone)}</b>`:""}</small>
     <div class="gchg">${chg}</div>${(c.extra||[]).map(x=>`<p class="gex">${esc(x)}</p>`).join("")}${gSpark(c.ser)}
     <p class="gnow">💡 ${esc(c.now)}</p>
-    <button class="lnk gbtn" data-gopen="${c.id}" aria-expanded="${open}">${open?"▾ 해석 접기":"▸ 어떻게 읽나 · 무엇을 보나 · 어떻게 대응하나"}</button>
+    <button class="lnk gbtn" data-gopen="${c.id}" aria-expanded="${open}">${open?"▾ 해석 접기":"▸ 어떻게 읽나 · 무엇을 보나 · 다음에 확인할 점"}</button>
     ${open?`<div class="gbody"><p class="gwhat"><b>무엇?</b> ${esc(g.what)}</p><p><b>왜 중요?</b> ${esc(g.why)}</p>
       <h5>🔍 확인할 항목</h5><ul>${(g.watch||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
       <h5>🔗 움직이면 → 현상 → 결과</h5>${gChain(g,c)}
-      <h5>🧭 지금 방향에서 다음 대응</h5>${gNext(c)}
+      <h5>🧭 지금 방향에서 다음에 확인할 점</h5>${gNext(c)}
       ${(g.pair||[]).length?`<p class="sm">같이 볼 지표: ${g.pair.map(esc).join(" · ")}</p>`:""}
       <p class="sm">자료: ${esc(c.src)} · 기록 ${c.n}개 (${esc(c.since)}부터)</p></div>`:""}</div>`}
 function gaugeLines(){if(!GAU||!GAU.cards)return[];const s=(GAU.summary||{})[gMkt];const L=[];if(s)L.push(`${s.label} 투자지표 종합은 ${s.level}이에요. 좋은 신호 ${s.pos.length}개, 부담 신호 ${s.neg.length}개예요.`,s.text);
@@ -3683,7 +3683,7 @@ function renderGauge(){const box=$("gau");if(box.hidden)return;
   const base=`<details class="wide sigbox"><summary><b>📦 기초 자료</b> <small class="sm">어디서 무엇을 모으나</small></summary><table class="dt"><thead><tr><th>지표</th><th>출처</th><th class="hide-s">발표 주기</th><th class="r">기록</th></tr></thead><tbody>${cs.map(c=>`<tr><td>${esc(c.name)}</td><td><small>${esc(c.src)}</small></td><td class="hide-s"><small>${esc(c.freq)}</small></td><td class="r"><small>${c.missing?"받는 중":`${c.n}개 · ${esc(c.since)}~${esc(c.date)}`}</small></td></tr>`).join("")}</tbody></table>
     <p class="note">모든 자료는 무료 공개 자료예요. 과거값을 주지 않는 자료(도미넌스 등)는 이 보드가 날마다 쌓아서 변화를 계산해요. 1주·1달·3달 변화와 1년 범위 위치로 방향을 정해요.</p></details>`;
   box.innerHTML=`<div class="wide">${sel}</div>${sum}${rout}<div class="wide ggrid">${cs.map(gCard).join("")}</div>${base}
-    <p class="insnote wide">투자 판단을 돕는 참고 정보예요. 지표는 서로 엇갈릴 때가 많아서 한 지표만으로 사고팔지 마세요.</p>`}
+    <p class="insnote wide">투자 판단을 돕는 참고 정보예요. 지표는 서로 엇갈릴 때가 많아서 한 지표만으로는 판단하기 어려워요.</p>`}
 /* ---------- 🪙 가상자산 동향 ---------- */
 let cyCoin=store.get("cycoin",null);const CY_CORE=[["BTC","비트코인"],["ETH","이더리움"],["XRP","XRP"],["SOL","솔라나"]];
 /* 코인 고르기 줄: 이 화면에서 직접 더하고 빼는 목록(이 기기 브라우저에 저장). 시세판 ★ 코인 관심·🔭 종목 감시와는 따로이고, 원하면 ★ 코인 관심에서 한 번에 가져올 수 있음.
