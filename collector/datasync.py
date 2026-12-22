@@ -15,6 +15,7 @@
 사람이 main 에서 직접 쓰는 파일(index.html, advisor.json, briefing_ai.json, news_why.json, coins.json)은
 여기에 넣지 않습니다.
 """
+import json
 import os
 import subprocess
 import sys
@@ -95,6 +96,23 @@ def seed_files():
             and not (f.startswith("docs/audio/sample-"))]
 
 
+LEDGER_DIR = "docs/corrections/"  # 정정 이력 장부(corrections.py): 줄은 뒤에만 더함
+
+
+def guard_ledger(tip, blobs):
+    """정정 이력 장부의 앞 줄이 바뀌거나 줄어들었으면 올리지 않아요 (2026-12-22)."""
+    for f, sha in blobs.items():
+        if not f.startswith(LEDGER_DIR):
+            continue
+        r = git("cat-file", "blob", f"{tip}:{f}", check=False)
+        if r.returncode != 0:
+            continue  # 아직 없는 달
+        old = json.loads(r.stdout)["entries"]
+        new = json.loads(git("cat-file", "blob", sha).stdout)["entries"]
+        if new[:len(old)] != old:
+            raise SystemExit(f"정정 이력 장부 {f} 의 지난 줄이 바뀌어서 올리지 않아요(뒤에 더하기만 돼요).")
+
+
 def push(msg, paths):
     files = expand(paths)
     if not files:
@@ -104,6 +122,8 @@ def push(msg, paths):
     name = os.environ.get("GIT_AUTHOR_NAME") or git("config", "user.name", check=False).stdout.strip() or "news-bot"
     for i in range(8):
         tip = fetch_tip()
+        if tip:
+            guard_ledger(tip, blobs)
         with tempfile.TemporaryDirectory() as td:
             env = dict(os.environ, GIT_INDEX_FILE=os.path.join(td, "index"))
             put = dict(blobs)

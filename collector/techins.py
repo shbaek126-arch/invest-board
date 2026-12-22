@@ -408,6 +408,13 @@ def _josa(w, a="이에요", b="예요"):
     return a if c and "가" <= c <= "힣" and (ord(c) - 0xAC00) % 28 else b
 
 
+def _doc_say(t):
+    """공시 제목을 읽기 좋게: '[기재정정] 증권신고서(합병)' → '기재정정 증권신고서, 합병,'."""
+    t = re.sub(r"\s+", " ", re.sub(r"[\[\]]", " ", t)).strip()
+    t = re.sub(r"\s*[(（]\s*", ", ", t).replace(")", "").replace("）", "").replace("ㆍ", ", ").replace("·", ", ")
+    return t[:40] + ("," if "," in t else "")
+
+
 def _spoken(t):
     """화면 문장 → 말하는 문장: 12/08 → 12월 8일, 괄호·가운뎃점은 쉼표로."""
     t = re.sub(r"(\d{1,2})/(\d{2})", lambda m: f"{int(m.group(1))}월 {int(m.group(2))}일", t)
@@ -455,7 +462,8 @@ def invalidation(read, ob, sp_days, rows):
     """무효화 조건 1줄(숫자 포함). 이 조건이 나오면 지금 판정을 버림."""
     k = read["k"]
     if k == "event":
-        t = "원문 확인 뒤에도 OBV가 20일 평균선을 종가로 이탈하면 수급 근거 무효"
+        t = ("원문 확인 뒤에도 OBV가 20일 평균선을 종가로 이탈하면 수급 근거 무효" if ob.get("above")
+             else f"원문 확인 뒤 OBV가 20일 평균선을 종가로 회복하면 수급 약세 판정 무효(지금 평균선 아래 {ob.get('run') or '-'}일째)")
     elif k == "thin":
         t = "RVOL 1.0배 미달이 이어지면 판정 보류 유지(신호 무효)"
     elif k == "trap":
@@ -648,7 +656,7 @@ def check_condition(read, ob, div, tv_ratio, sp_days, rows, ma20, typ):
     if k == "event":
         ev = read.get("event") or []
         if ev:
-            return {"line": f"공시 원문 확인: {_md(ev[0]['d'])} {ev[0]['t'][:30]} (차트 판정은 그 뒤)", "say": "공시 원문 내용을 먼저 확인하는 거예요."}
+            return {"line": f"공시 원문 확인: {_md(ev[0]['d'])} {ev[0]['t'][:30]} (차트 판정은 그 뒤)", "say": f"{_md_say(ev[0]['d'])} {_doc_say(ev[0]['t'])} 공시 원문을 먼저 확인하는 거예요."}
         return {"line": f"거래대금이 {tv_ratio}배로 뛴 이유(공시·뉴스) 확인, 다음 날도 1.0배 이상이면 이벤트 지속",
                 "say": "거래대금이 갑자기 늘어난 이유를 확인하는 거예요."}
     if k == "thin":
