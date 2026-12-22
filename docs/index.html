@@ -1836,35 +1836,35 @@ function briefLines(){
         const v=c.pos+c.neg<5?"판단 보류":c.pos>=c.neg*1.5?"긍정 우세":c.neg>=c.pos*1.5?"부정 우세":"혼조";
         const diff=c.rate_prev?Math.round((c.count6/c.rate_prev-1)*100):null;
         const idx=keys.map(key=>{const it=all.get(key);return it&&it.ratio!=null?`${jo(it.name,"은","는")} ${pW(it.ratio)}`:""}).filter(Boolean).join(", ");
-        L.push(`${label}. ${idx?idx+". ":""}뉴스 ${c.count6}건, 분위기는 ${v}${diff==null?"":diff>=20?`, 평소보다 ${diff}퍼센트 많아요`:diff<=-20?`, 평소보다 ${-diff}퍼센트 적어요`:""}.${c.top.length?` 많이 언급된 종목은 ${top3(c.top.map(t=>t.name))}.`:""}`)}}
+        L.push(`${label}. ${idx?idx+". ":""}뉴스 ${c.count6}건, 분위기는 ${v}${diff==null?"":diff>=20?`, 평소보다 ${diff}퍼센트 많아요`:diff<=-20?`, 평소보다 ${-diff}퍼센트 적어요`:""}.${c.top.length?` 많이 언급된 종목은 ${jo(top3(c.top.map(t=>t.name)),"이에요","예요")}.`:""}`)}}
     else if(insHist){const n=PD[P],{cur,prev}=windowDays(insHist,n);L.push(`인사이트, ${P} 누적 브리핑입니다.`);
       for(const [k,label] of INS){const agg=ds=>{const t={n:0,pos:0,neg:0,m:{},days:0};for(const d of ds){const x=insHist.days[d][k];if(!x)continue;t.days++;t.n+=x.n;t.pos+=x.pos;t.neg+=x.neg;for(const [a,v] of Object.entries(x.m))t.m[a]=(t.m[a]||0)+v}return t};
         const A=agg(cur),B=agg(prev);const si=t=>t.pos+t.neg?Math.round((t.pos-t.neg)/(t.pos+t.neg)*100):null;const s1=si(A),s0=si(B);
         const v=s1==null?"판단 보류":s1>=20?"긍정 우세":s1<=-20?"부정 우세":"혼조";
-        L.push(`${label}. 뉴스 ${A.n}건, 분위기 지수 ${s1==null?"없음":s1<0?"마이너스 "+(-s1):s1}, ${v}${s0!=null&&s1!=null?`, 앞 기간보다 ${s1>s0?"좋아졌어요":s1<s0?"나빠졌어요":"같아요"}`:""}. 많이 언급된 종목은 ${top3(Object.keys(A.m).sort((a,b)=>A.m[b]-A.m[a]))}.`)}}}
+        L.push(`${label}. 뉴스 ${A.n}건, 분위기 지수 ${s1==null?"없음":s1<0?"마이너스 "+(-s1):s1}, ${v}${s0!=null&&s1!=null?`, 앞 기간보다 ${s1>s0?"좋아졌어요":s1<s0?"나빠졌어요":"같아요"}`:""}. 많이 언급된 종목은 ${jo(top3(Object.keys(A.m).sort((a,b)=>A.m[b]-A.m[a])),"이에요","예요")}.`)}}}
   else if(cat==="industry"){const P=per0("ind");const d=insights&&insights.industry;
     if(P==="d"&&d){const ss=d.sectors.slice().sort((a,b)=>b.n24-a.n24);L.push("산업 흐름, 최근 24시간 브리핑입니다.");
       L.push(`많이 언급된 분야는 ${ss.slice(0,5).map(x=>`${x.name} ${x.share}퍼센트`).join(", ")}예요.`);
       const up=ss.filter(x=>trendOf(x)[1]==="up").map(x=>x.name),dn=ss.filter(x=>trendOf(x)[1]==="down").map(x=>x.name);
-      if(up.length)L.push(`평소보다 관심이 늘어난 분야는 ${top3(up)}.`);if(dn.length)L.push(`관심이 줄어든 분야는 ${top3(dn)}.`);
+      if(up.length)L.push(`평소보다 관심이 늘어난 분야는 ${jo(top3(up),"이에요","예요")}.`);if(dn.length)L.push(`관심이 줄어든 분야는 ${jo(top3(dn),"이에요","예요")}.`);
       if(d.inst&&d.inst.length)L.push(`기관 기사는 ${d.inst.slice(0,3).map(i=>`${i.name} ${i.count}건`).join(", ")} 순으로 많았어요.`)}
     else if(secHist){const {cur,prev}=windowDays(secHist,PD[P]);const agg=ds=>{const t={tot:0,s:{}};for(const x of ds.map(d=>secHist.days[d])){t.tot+=x.total;for(const [k,v] of Object.entries(x.s))t.s[k]=(t.s[k]||0)+v}return t};
       const A=agg(cur),B=agg(prev);const ks=Object.keys(A.s).sort((a,b)=>A.s[b]-A.s[a]);L.push(`산업 흐름, ${P} 누적 브리핑입니다.`);
       L.push(`많이 언급된 분야는 ${ks.slice(0,5).map(k=>`${k} ${(A.s[k]/(A.tot||1)*100).toFixed(1)}퍼센트`).join(", ")}예요.`);
       if(B.tot){const ch=k=>(A.s[k]/A.tot)/(((B.s[k]||0)/B.tot)||1e-9);const up=ks.filter(k=>B.s[k]&&ch(k)>=1.3),dn=ks.filter(k=>B.s[k]&&ch(k)<=0.77);
-        if(up.length)L.push(`앞 기간보다 관심이 커진 분야는 ${top3(up)}.`);if(dn.length)L.push(`관심이 줄어든 분야는 ${top3(dn)}.`)}}}
+        if(up.length)L.push(`앞 기간보다 관심이 커진 분야는 ${jo(top3(up),"이에요","예요")}.`);if(dn.length)L.push(`관심이 줄어든 분야는 ${jo(top3(dn),"이에요","예요")}.`)}}}
   else if(cat==="money"&&flows){const P=PN[perGet("money")]?perGet("money"):"1개월",N=PN[P];
     if(msub==="hold"&&holdings){const f=holdings.filers.find(x=>x.name===mfiler)||holdings.filers[0];
       L.push(`${f.name}의 ${qtr(f.period)} 미국 주식 보유 현황입니다. 비중이 큰 종목은 ${f.holds.slice(0,5).map(x=>`${x.kr||x.issuer} ${x.weight!=null?x.weight.toFixed(1)+"퍼센트":""}`).join(", ")}예요.`);
-      const nw=f.holds.filter(x=>x.chg==="신규").map(x=>x.kr||x.issuer);if(nw.length)L.push(`이번 분기에 새로 담은 종목은 ${top3(nw)}.`);
-      const inc=f.holds.filter(x=>x.chg==="늘림").map(x=>x.kr||x.issuer);if(inc.length)L.push(`늘린 종목은 ${top3(inc)}.`);
-      if(f.sold.length)L.push(`모두 판 종목은 ${top3(f.sold.map(x=>x.kr||x.issuer))}.`);
-      L.push(`여러 기관이 함께 담은 종목은 ${top3(holdings.common.map(c=>c.kr||c.issuer))}.`)}
+      const nw=f.holds.filter(x=>x.chg==="신규").map(x=>x.kr||x.issuer);if(nw.length)L.push(`이번 분기에 새로 담은 종목은 ${jo(top3(nw),"이에요","예요")}.`);
+      const inc=f.holds.filter(x=>x.chg==="늘림").map(x=>x.kr||x.issuer);if(inc.length)L.push(`보유를 늘린 종목은 ${jo(top3(inc),"이에요","예요")}.`);
+      if(f.sold.length)L.push(`모두 판 종목은 ${jo(top3(f.sold.map(x=>x.kr||x.issuer)),"이에요","예요")}.`);
+      L.push(`여러 기관이 함께 담은 종목은 ${jo(top3(holdings.common.map(c=>c.kr||c.issuer)),"이에요","예요")}.`)}
     else if(msub==="pension"){L.push(`연기금 흐름, ${P} 브리핑입니다.`);
       for(const [m,nm] of [["KOSPI","코스피"],["KOSDAQ","코스닥"]]){const r=(flows.investors[m]||[]).slice(-N);if(!r.length)continue;const [sg,n]=streak(r,4);
-        L.push(`${nm} 연기금은 ${P} 동안 ${fW(sums(r,4,N))}${n>=2?`, 최근 ${n}일 연속 ${sg>0?"순매수":"순매도"}`:""}.`)}}
+        L.push(`${nm} 연기금은 ${P} 동안 ${fW(sums(r,4,N))}${n>=2?`이고, 최근 ${n}일 연속 ${sg>0?"순매수":"순매도"}`:""}예요.`)}}
     else{const r=(flows.investors[mmkt]||[]).slice(-N);L.push(`${mmkt==="KOSPI"?"코스피":"코스닥"} 수급, ${P} 브리핑입니다.`);
-      for(const [nm,c] of [["외국인",2],["기관",3],["연기금",4],["개인",1]]){if(!r.length)break;const [sg,n]=streak(r,c);L.push(`${nm}은 ${fW(sums(r,c,N))}${n>=2?`, ${n}일 연속 ${sg>0?"순매수":"순매도"}`:""}.`)}
+      for(const [nm,c] of [["외국인",2],["기관",3],["연기금",4],["개인",1]]){if(!r.length)break;const [sg,n]=streak(r,c);L.push(`${nm}은 ${fW(sums(r,c,N))}${n>=2?`이고, ${n}일 연속 ${sg>0?"순매수":"순매도"}`:""}예요.`)}
       const d=flows.deposit||[];if(d.length>1){const rr=d.slice(-Math.min(N,d.length)),a=rr[0],z=rr[rr.length-1];
         L.push(`고객예탁금은 ${eok(z[1])} 원으로 ${P} 동안 ${pW(a[1]?(z[1]/a[1]-1)*100:null)}. 신용융자는 ${eok(z[3])} 원으로 ${pW(a[3]?(z[3]/a[3]-1)*100:null)}.`)}}}
   else if(cat==="theme"&&themes){const P=perGet("theme"),pi=perf?perf.periods.indexOf(P):-1,useP=P!=="d"&&pi>=0;
@@ -1874,10 +1874,10 @@ function briefLines(){
     if(useP&&perf.bench)L.push(`같은 기간 코스피는 ${pW(perf.bench.KOSPI?.[pi])}, 코스닥은 ${pW(perf.bench.KOSDAQ?.[pi])}.`);
     const g=themes.groups.find(x=>x.name===tgrp);
     if(g){const gp=useP?perf.groups[g.name]:null;L.push(`${g.name} 분야는 평균 ${pW(gp?gp.r[pi]:g.avg)}.`);
-      const ts=g.themes.slice().filter(t=>R(t)!=null).sort((x,y)=>R(y)-R(x));L.push(`이 분야에서 강한 테마는 ${ts.slice(0,3).map(t=>nm([0,t])).join(", ")}.`)}
-    else{L.push(`강한 테마는 ${a.slice(0,5).map(nm).join(", ")}.`);L.push(`약한 테마는 ${a.slice(-3).reverse().map(nm).join(", ")}.`);
+      const ts=g.themes.slice().filter(t=>R(t)!=null).sort((x,y)=>R(y)-R(x));L.push(`이 분야에서 강한 테마는 ${ts.slice(0,3).map(t=>nm([0,t])).join(", ")}이에요.`)}
+    else{L.push(`강한 테마는 ${a.slice(0,5).map(nm).join(", ")}이에요.`);L.push(`약한 테마는 ${a.slice(-3).reverse().map(nm).join(", ")}이에요.`);
       const gs=themes.groups.map(x=>[x.name,useP?perf.groups[x.name]?.r[pi]:x.avg]).filter(x=>x[1]!=null).sort((x,y)=>y[1]-x[1]);
-      L.push(`분야별로 강한 곳은 ${gs.slice(0,3).map(x=>x[0]).join(", ")}. 약한 곳은 ${gs.slice(-2).map(x=>x[0]).join(", ")}.`)}}
+      L.push(`분야별로 강한 곳은 ${jo(gs.slice(0,3).map(x=>x[0]).join(", "),"이고","고")}, 약한 곳은 ${jo(gs.slice(-2).map(x=>x[0]).join(", "),"이에요","예요")}.`)}}
   else if(cat==="xrp")return XBR;
   else if(cat==="track")return trackLines();
   else if(cat==="vinv")return vinvLines();
@@ -1967,22 +1967,35 @@ function sbNewsLines(N,name,cnt){const L=[];const seen=new Set();const one=cnt?N
   const S=x=>{const a=NWT.get(x.t);return a?a.sent:x.sent};
   const why=x=>{const a=NWT.get(x.t);if(a)return sbClean(a.why).split(/(?<=[.?!])\s+/).filter(z=>!/낱말 규칙/.test(z)).slice(0,1).join(" ");
     const c=[...new Set((S(x)>0?x.g:x.b||[]).map(v=>String(v).split("|")[0]).filter(Boolean))];return c.length?`${c.slice(0,2).join(", ")} 쪽 소식이에요.`:""};
-  const say=x=>{const d=sbDay(x.time);return `${d?d+", ":""}${x.s?x.s+" 기사예요. ":""}${sbClean(x.t).replace(/[.?!]+$/,"")}. ${why(x)}`.trim()};
+  /* 제목만 읽고 끊지 않고 '…라는 기사가 나왔는데, 어떤 소식이에요' 로 이어요 (2026-12-22 사용자 요청) */
+  const say=(x,i)=>{const d=sbDay(x.time),t=sbClean(x.t).replace(/[.?!]+$/,""),w=why(x),ai=NWT.get(x.t);
+    const s=`${i?"또 ":""}${d?d+"에는 ":""}${x.s?x.s.replace(/(\d)\/(\d)/g,"$1 $2")+"에서 ":""}${t}${hasB(t)?"이라는":"라는"} 기사가 나왔`;return !w?s+"어요.":ai?`${s}어요. ${w}`:`${s}는데, ${w}`};
   const G=one.filter(x=>S(x)>0),B=one.filter(x=>S(x)<0),Z=one.filter(x=>!S(x));
   /* cnt: 감시 종목은 화면 카드와 같은 개수(watch.json bal)를 읽어요 — 화면과 음성의 호재·악재 수가 어긋나지 않게 (2026-12-22) */
   const ng=cnt?cnt[0]:G.length,nb=cnt?cnt[1]:B.length;
   if(!one.length){L.push(`최근 일주일 동안 ${name} 이름이 제목에 나온 기사는 찾지 못했어요.`);return L}
   L.push(`이제 기사를 정리해 드릴게요. 최근 일주일 ${name} 관련 기사는 ${one.length}건이고, 호재로 읽히는 기사가 ${ng}건, 악재로 읽히는 기사가 ${nb}건이에요. ${ng>=nb*2&&ng>=2?"분위기는 호재 쪽이 우세해요.":nb>=ng*2&&nb>=2?"분위기는 악재 쪽이 우세해요.":ng+nb?"호재와 악재가 엇갈려요.":"뚜렷한 호재나 악재 없이 조용한 편이에요."}`);
-  if(G.length){L.push("먼저 호재 소식이에요.");G.slice(0,3).forEach(x=>L.push(say(x)))}
-  if(B.length){L.push(G.length?"다음은 악재 소식이에요.":"악재 소식부터 볼게요.");B.slice(0,3).forEach(x=>L.push(say(x)))}else if(G.length)L.push("눈에 띄는 악재 기사는 없었어요.");
+  if(G.length){L.push("먼저 호재로 읽히는 소식부터 전해 드릴게요.");G.slice(0,3).forEach((x,i)=>L.push(say(x,i)))}
+  if(B.length){L.push(G.length?"다음으로 악재로 읽히는 소식을 볼게요.":"악재로 읽히는 소식부터 볼게요.");B.slice(0,3).forEach((x,i)=>L.push(say(x,i)))}else if(G.length)L.push("눈에 띄는 악재 기사는 없었어요.");
   if(Z.length)L.push(`그 밖에 ${Z.slice(0,2).map(x=>`'${sbClean(x.t)}'`).join(", ")} 같은 기사도 있었어요.`);
   return L}
-function sbDiscLines(D){const L=[];const sn=new Set();const R=D.filter(x=>sbAgo(x.d,31)).filter(x=>{const k=x.d+sbKey(x.t);if(sn.has(k))return false;sn.add(k);return true});
+/* 공시 제목 -> [부르는 이름, '…는 내용', 고친 공시인지]. 뜻풀이 표는 tts_lexicon.json 의 disc (collector/voice.py disc_info 와 같은 규칙) */
+let SB_DI=null,sbDiFor=null;
+function sbDiscInfo(t){t=String(t||"");if(sbDiFor!==TTSLEX.disc){sbDiFor=TTSLEX.disc;SB_DI=(TTSLEX.disc||[]).map(([p,n,m])=>[new RegExp(p),n,m])}
+  const fix=/\[[^\]]*정정[^\]]*\]/.test(t),b=t.replace(/\[[^\]]*\]/g," ").replace(/\s+/g," ").trim(),k=b.replace(/[\sㆍ·]/g,"");
+  const o=b.match(/^투자판단관련주요경영사항\s*\((.{6,})\)$/);if(o)return["주요 경영 사항",`${o[1].trim()}${hasB(o[1])?"이라는":"라는"} 내용`,fix];
+  const h=(SB_DI||[]).find(x=>x[0].test(k));if(h)return[h[1],h[2],fix];
+  const m=b.match(/^주요사항보고서\s*\((.+)\)$/);return[m?m[1]:b.replace(/\s*[(（].*$/,"").trim()||b,"",fix]}
+function sbDiscSay(t,lead,note){const [n,m,fix]=sbDiscInfo(t);const tail=note?`내용이라, ${note}.`:"내용이에요.";
+  const s=fix?`${lead} ${n} 공시를 고친 정정 공시가 나왔`:`${lead} ${n} 공시가 나왔`;
+  return m?`${s}는데, ${fix?"원래 공시는 ":""}${m.replace(/내용$/,"")}${tail}`:note?`${s}는데, ${note}.`:s+"어요."}
+function sbDiscLines(D,am){const L=[];const sn=new Set();const R=D.filter(x=>sbAgo(x.d,31)).filter(x=>{const k=x.d+sbKey(x.t);if(sn.has(k))return false;sn.add(k);return true});
   if(!R.length){L.push("최근 한 달 동안 새 공시는 없었어요.");return L}
   const kind=t=>SB_DB.test(t)?"주의해서 볼 공시예요":SB_DG.test(t)?"좋은 쪽으로 볼 수 있는 공시예요":"";
   const pick=R.slice().sort((a,b)=>(kind(b.t)?1:0)-(kind(a.t)?1:0)).slice(0,3).sort((a,b)=>a.d<b.d?1:-1);
   L.push(`공시는 최근 한 달 동안 ${R.length}건 나왔어요.`);
-  pick.forEach(x=>{const t=sbClean(x.t).replace(/[(（]/g,", ").replace(/[)）]/g,"");const k=kind(x.t);L.push(`${sbDay(x.d)}, ${t}.${k?" "+k+".":""}`)});
+  /* 같은 종류가 또 나오면 뜻풀이는 한 번만, 정정 공시는 정정 문장(briefing_lines)이 따로 읽어요 */
+  const said=new Set();pick.filter(x=>!(am&&sbDiscInfo(x.t)[2])).forEach((x,i)=>{const n=sbDiscInfo(x.t)[0];L.push(said.has(n)?`또 ${sbDay(x.d)}에도 ${n} 공시가 나왔어요.`:sbDiscSay(x.t,`${i?"또 ":""}${sbDay(x.d)}에는`,kind(x.t)));said.add(n)});
   return L}
 function stockBriefLines(key,given,live){const [type,id]=sbNorm(key).split(":");const L=[];
   const it=sbWatchItem(type,id);const S=type==="kr"&&themes&&themes.stocks?themes.stocks[id]:null;
@@ -2001,19 +2014,19 @@ function stockBriefLines(key,given,live){const [type,id]=sbNorm(key).split(":");
   const per3=P=>P.length?P.map(([n,v],i)=>`${n} ${sbV(v,i<P.length-1?"고":"요")}`).join(", ")+".":null;
   if(it&&it.chg){const c=it.chg;const t=per3([["5d","일주일 동안"],["20d","한 달로는"],["250d","1년으로는"]].filter(([k])=>c[k]!=null).map(([k,n])=>[n,c[k]]));if(t)L.push(t)}
   else if(S&&perf&&perf.stocks&&perf.stocks[id]){const r=perf.stocks[id],ps=perf.periods;const t=per3([["1개월","한 달 동안"],["3개월","석 달로는"],["1년","1년으로는"]].map(([p,n])=>[n,r[ps.indexOf(p)]]).filter(x=>x[1]!=null));if(t)L.push(t)}
-  if(it&&it.trend&&it.trend.label){const t=it.trend;L.push(`흐름은 ${t.label}예요.${t.rsi!=null&&t.rsi<=30?" 짧은 기간 많이 빠져 과매도 구간이에요.":t.rsi!=null&&t.rsi>=70?" 짧은 기간 많이 올라 과열 구간이에요.":""}`);
+  if(it&&it.trend&&it.trend.label){const t=it.trend;L.push(`${it.say&&it.say.flow||`가격 흐름은 ${t.label}예요.`}${t.rsi!=null&&t.rsi<=30?" 짧은 기간 많이 빠져 과매도 구간이에요.":t.rsi!=null&&t.rsi>=70?" 짧은 기간 많이 올라 과열 구간이에요.":""}`);
     if(t.tech&&Array.isArray(t.tech.tts))L.push(...t.tech.tts)}
   if(S&&S[4])L.push(`회사 크기는 시가총액 ${eok(S[4])} 원${S[3]?`, 오늘 거래대금은 ${eok(S[3])} 원`:""}이에요.`);
   // 2) 테마
   if(type==="kr"&&themes&&themes.byCode&&themes.byCode[id]){const tn=new Set();const T=themes.byCode[id].map(([,t])=>t).filter(t=>t.chg!=null&&!tn.has(sbTn(t.name))&&tn.add(sbTn(t.name))).sort((a,b)=>b.chg-a.chg);
     if(T.length===1)L.push(`속한 테마는 ${sbTn(T[0].name)}이고, 이 테마는 오늘 평균 ${sbV(T[0].chg,"요")}.`);
     else if(T.length){L.push(`속한 테마는 ${T.slice(0,4).map(t=>sbTn(t.name)).join(", ")}${T.length>4?` 등 ${T.length}개`:""}예요.`);
-      L.push(`이 가운데 오늘 가장 강한 테마는 ${sbTn(T[0].name)}, 평균 ${sbV(T[0].chg,"요")}.`)}}
+      L.push(`이 가운데 오늘 가장 강한 테마는 ${sbTn(T[0].name)}인데, 평균 ${sbV(T[0].chg,"요")}.`)}}
   // 3) 신호·급등락 이유 (종목 감시)
-  if(it){const sg=(it.signals||[]).filter(s=>s&&s[0]&&!/호재 (기사|소식)|악재 소식|급등|급락|공시/.test(s[1])&&!((it.briefing_lines||[]).length&&/고위험 정정|다중 정정/.test(s[1]))).map(s=>{let t=s[1].replace(/\s*아래 [^.]*\.?$/,"").replace(/^(\d{1,2})\/(\d{1,2}) /,(_,m,d)=>`${+m}월 ${+d}일 `);t=/공시:/.test(t)?t.replace(/\s*\(.*$/,"").replace("공시:","공시,"):t.replace(/\s*\([^)]*\)/g,"");return t.replace(/[.]?$/,".")});
-    if(sg.length)L.push(sg.slice(0,2).join(" "));
-    const mv=(it.moves||[])[0];if(mv&&Date.now()-new Date(mv.d)<21*864e5){const why=(mv.why||[]).filter(w=>!/거래량/.test(w)).map(w=>sbClean(w.replace(/^(호재|악재) 기사: /,"")));
-      L.push(`${sbDay(mv.d)}에는 ${+Math.abs(mv.r).toFixed(1)}퍼센트 ${mv.r>0?"급등":"급락"}했어요.${why.length?` 이유로는 ${why.slice(0,2).join(", ")} 쪽이 꼽혀요.`:""}`)}
+  if(it){const sg=it.say&&it.say.sig?it.say.sig.filter(x=>x[0]==="chart").map(x=>x[1]):(it.signals||[]).filter(s=>s&&s[0]&&!/호재 (기사|소식)|악재 소식|급등|급락|공시/.test(s[1])&&!((it.briefing_lines||[]).length&&/고위험 정정|다중 정정/.test(s[1]))).map(s=>{let t=s[1].replace(/\s*아래 [^.]*\.?$/,"").replace(/^(\d{1,2})\/(\d{1,2}) /,(_,m,d)=>`${+m}월 ${+d}일 `);t=/공시:/.test(t)?t.replace(/\s*\(.*$/,"").replace("공시:","공시,"):t.replace(/\s*\([^)]*\)/g,"");return t.replace(/[.]?$/,".")});
+    if(sg.length)L.push(sg.slice(0,2).map((x,i)=>i?"또 "+x:x).join(" "));
+    const mv=(it.moves||[])[0];if(mv&&Date.now()-new Date(mv.d)<21*864e5){const mk=(mv.why||[]).map(w=>w.match(/^시장 전체도 ([+-]?[\d.]+)%/)).find(Boolean);const why=(mv.why||[]).filter(w=>!/거래량|^시장 전체도/.test(w)).map(w=>sbClean(w.replace(/^(호재|악재) 기사: /,"")));
+      L.push(`${sbDay(mv.d)}에는 ${+Math.abs(mv.r).toFixed(1)}퍼센트 ${mv.r>0?"급등":"급락"}했${why.length?`는데, 이유로는 ${why.slice(0,2).join(", ")} 소식이 꼽혀요.`:"어요."}${mk?` 이날은 시장 전체도 ${sbPct(+mk[1])}.`:""}`)}
     const F=(it.flows||[]).slice(-5);if(F.length>=3){const f=F.reduce((a,r)=>a+(+r[1]||0),0),g=F.reduce((a,r)=>a+(+r[2]||0),0);
       L.push(`최근 5거래일 외국인은 ${eok(Math.abs(f))} 원 ${f>=0?"순매수":"순매도"}, 기관은 ${eok(Math.abs(g))} 원 ${g>=0?"순매수":"순매도"}했어요.`)}}
   // 3-2) 기사·호재·악재·공시 (자세히)
@@ -2021,7 +2034,7 @@ function stockBriefLines(key,given,live){const [type,id]=sbNorm(key).split(":");
   if(it){const t0=new Date(WT&&WT.updated||Date.now())-7*864e5;L.push(...sbNewsLines((it.news||[]).filter(x=>x.subj!==0&&new Date(x.time)>=t0),NM,it.bal&&it.bal.d7));
     const dm=(it.missing||[]).find(m=>m.field==="공시");
     if(dm)L.push("공시는 이번에 새로 받지 못해 보류예요. 지난번에 받은 목록으로 말씀드려요.");
-    if(it.type==="kr"||(it.disc||[]).length)L.push(...sbDiscLines((it.disc||[]).map(x=>({d:x.d,t:x.t}))));
+    if(it.type==="kr"||(it.disc||[]).length)L.push(...sbDiscLines((it.disc||[]).map(x=>({d:x.d,t:x.t})),(it.amend_alert||[]).length));
     /* 정정된 핵심 항목·원문 미확인·조회 기간 외 정정 (collector/amend.py voice) */
     L.push(...(it.briefing_lines||[]))}
   else if(type==="kr"&&live){L.push(...sbNewsLines(live.news.filter(x=>sbAgo(x.time,7)),NM));L.push(...sbDiscLines(live.disc))}
@@ -2081,7 +2094,7 @@ function sbMark(){document.querySelectorAll("[data-sbr]").forEach(b=>{const on=b
 async function stockBriefPlay(key,given){key=sbNorm(key);if(brOn&&(brKey==="sb:"+key||brKey==="sbw:"+key)){briefStop();return}
   if(brOn)briefStop();
   brKey="sbw:"+key;brOn=true;brFrom={cat,msub,per:JSON.stringify(per),tgrp,tsel:tsel.slice(),name:(given||key.split(":")[1])+" 종목 브리핑"};brBtns();
-  await sbLoad(key.split(":")[0]);if(brKey!=="sbw:"+key)return;
+  await Promise.all([sbLoad(key.split(":")[0]),ttsLexLoad()]);if(brKey!=="sbw:"+key)return;
   const [ty,cd]=key.split(":");let live=null;if(ty==="kr"&&!sbWatchItem(ty,cd)&&RELAY){const nm=(themes&&themes.stocks&&themes.stocks[cd]||[])[0]||given||"";if(nm)live=await sbLive(cd,nm).catch(()=>null)}
   if(brKey!=="sbw:"+key)return;
   const lines=stockBriefLines(key,given,live);brFrom.name=lines[0].replace(/ 종목 브리핑이에요\.$/,"")+" 종목 브리핑";
@@ -3193,7 +3206,7 @@ function wtXrp(){if(!WT){loadWatch();return""}const it=WT.items.find(x=>x.id==="
 const trkMine=()=>!!acct&&!acct.admin; // 관리자가 아니면 미리 만든 음성(관리자 목록) 대신 내 목록으로 읽어요
 function trackLines(){if(!WT)return[];if(!trkMine()&&WT.brief&&WT.brief.script)return WT.brief.script.split(/(?<=[.!?요])\s+/);const L=["종목 감시 브리핑이에요."];
   const mine=trkList().current.map(c=>c.id);
-  for(const x of WT.items.filter(i=>i.status==="current"&&(!acct||mine.includes(i.id)))){const t=x.trend||{};const sg=(x.signals||[]).filter(s=>s[0]);const b=x.bal&&x.bal.d7||[0,0];
+  for(const x of WT.items.filter(i=>i.status==="current"&&(!acct||mine.includes(i.id)))){if(x.say&&x.say.para){L.push(x.say.para);continue}const t=x.trend||{};const sg=(x.signals||[]).filter(s=>s[0]);const b=x.bal&&x.bal.d7||[0,0];
     L.push(`${x.name.replace(/\(.*\)/,"")}, ${t.label||""}. 하루 ${x.chg["1d"]!=null?x.chg["1d"].toFixed(1)+"퍼센트":"-"}, 한 달 ${x.chg["20d"]!=null?x.chg["20d"].toFixed(1)+"퍼센트":"-"}.`);
     if(sg.length)L.push(sg.slice(0,2).map(s=>s[1]).join(" "));
     if(b[0]||b[1])L.push(`최근 일주일 호재 기사 ${b[0]}건, 악재 기사 ${b[1]}건이에요.`)}
