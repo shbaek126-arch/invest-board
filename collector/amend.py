@@ -18,9 +18,18 @@
 
 출처 칸(CLAUDE.md 필수 원칙 1): as_of_timestamp(공시 접수일 KST), max_age_hours, source_tier('primary_filing'), source_url.
 본문을 못 읽은 칸은 resolved: false.
+
+2026-12-22 사용자 요청으로 더한 것
+- unread(am): 각주 본문((주1) 등)·핵심투자위험 알림문·정정사항을 못 읽었으면 무엇을 못 읽었는지. 화면·음성 모두 NEED_SRC 를 꼭 보여요.
+- item_names(changes): 정정된 핵심 항목 이름(이사회 의견서, 특수관계인 이해관계 …).
+- outside(rows, shown): 화면 목록보다 앞선 정정('조회 기간 외 정정 N건').
+- voice(rows, …): 위 내용을 읽어 주는 문장(watch.json 의 briefing_lines).
 """
 import html as _html
 import re
+from datetime import datetime, timedelta, timezone
+
+NEED_SRC = "원문 미확인(알림문/각주 별도 확인)"
 
 TAG_RX = r"\[(기재정정|첨부정정|첨부추가|정정제출요구|정정명령부과|발행조건확정|연장결정|변경등록|기재정정\s*\d*)\]"
 DEMAND_RX = re.compile(r"정정신고서\s*제출\s*요구|정정\s*명령|정정제출요구|정정명령부과")
@@ -57,6 +66,55 @@ def is_demand_row(x):
 def _rcp(u):
     m = re.search(r"rcpNo=(\d{14})", u or "")
     return m.group(1) if m else ""
+
+
+FOOT = re.compile(r"^\s*\(?\s*주\s*(\d+)\s*\)")
+RISK_DOC = re.compile(r"증권신고서|투자설명서")  # '핵심투자위험 알림문'이 실리는 서류
+
+
+def _short_item(section, item):
+    """'제1부 합병의 개요 - IX. 이사회 의견서에 관한 사항' → '이사회 의견서'."""
+    sec = section.split(" - ")[-1] if " - " in section else ""
+    t = sec if re.match(r"^\s*[IVXⅠ-Ⅻ]+\s*\.", sec) else item.split(" / ")[0]
+    t = re.sub(r"^\s*(?:[IVXⅠ-Ⅻ]+|\d+)\s*\.\s*", "", t)
+    t = re.split(r"\s+\d+\.\s", t)[0]
+    t = re.sub(r"\s*\(\d+\)\s*$", "", t)
+    t = re.sub(r"특수관계인과 상대\s*법인과의", "특수관계인", t)
+    t = re.sub(r"(?:에|과|와)\s*(?:관한|관련한?)\s*(?:사항)?\s*$", "", t)
+    return t.strip(" -·")[:40]
+
+
+def broken(c):
+    """칸이 합쳐진 줄이라 정정 전·후를 어느 칸인지 못 가른 줄(예: 일정표의 '종료일'). 추측해서 채우지 않아요."""
+    return not (c.get("before") or c.get("after"))
+
+
+def item_names(changes):
+    """정정사항 표에서 핵심 항목 이름만(중복 없이, 표 순서대로)."""
+    out = []
+    for c in changes or []:
+        if broken(c):
+            continue
+        n = _short_item(c.get("section") or "", c.get("item") or "")
+        if n and n not in out:
+            out.append(n)
+    return out
+
+
+def unread(base, p):
+    """원문에서 아직 못 읽은 것. 하나라도 있으면 화면·음성에 NEED_SRC 를 꼭 붙여요."""
+    if not p.get("parsed"):
+        return ["정정사항 전체"]
+    out = []
+    notes = [m.group(1) for c in p.get("changes") or [] for m in [FOOT.match(c.get("after") or "") or FOOT.match(c.get("before") or "")] if m]
+    if notes:
+        out.append(f"각주 본문(주{notes[0]}" + (f"~주{notes[-1]}" if len(notes) > 1 else "") + ")")
+    note = p.get("core_risk_note") or ""
+    if RISK_DOC.search(base) and (not note or "정오표" in note):  # '별도 정오표 없이 본문에 직접 정정' 안내만 있으면 알림문은 못 읽은 것
+        out.append("핵심투자위험 알림문")
+    if not p.get("changes") or any(broken(c) for c in p["changes"]):
+        out.append("일부 항목의 정정 전후 값" if p.get("changes") else "정정 전후 값")
+    return out
 
 
 def chains(disc, parsed=None):
@@ -115,6 +173,9 @@ def chains(disc, parsed=None):
             "red_bold": p.get("red_bold") if p.get("parsed") else None,
             "round_color": p.get("round_color"),
             "core_risk_note": p.get("core_risk_note"),
+            "items": item_names(p.get("changes"))[:8],
+            "items_total": len(item_names(p.get("changes"))),
+            "unread": unread(b, p),
             "parsed": bool(p.get("parsed")),
             "resolved": bool(p.get("parsed")),
             "as_of_timestamp": f"{x.get('d', '')}T00:00:00+09:00" if x.get("d") else None,
@@ -143,10 +204,55 @@ def alerts(rows, since):
         if am.get("chain_rounds", 0) >= 2 or am.get("chain_demand") or am.get("correction_demand"):
             out.append({"d": x["d"], "t": x["t"], "u": x["u"], "base": am["base"], "round": am.get("chain_rounds", 0),
                         "demand": bool(am.get("chain_demand") or am.get("correction_demand")),
+                        "items": am["items"], "items_total": am["items_total"], "unread": am["unread"],
                         "red_bold": am.get("red_bold"), "high": am.get("chain_rounds", 0) >= 2,
                         "as_of_timestamp": am["as_of_timestamp"], "max_age_hours": MAX_AGE_H,
                         "source_tier": "primary_filing", "source_url": x["u"]})
     return out
+
+
+def outside(rows, shown, url, now=None):
+    """화면에 보내는 최근 shown 건보다 앞선 정정. 없으면 n=0(빈 목록으로 끝내지 않고 어느 기간을 봤는지 남겨요)."""
+    now = now or datetime.now(timezone(timedelta(hours=9)))
+    old = [x for x in rows[shown:] if x.get("am")]
+    return {"n": len(old), "items": [{"d": x["d"], "t": x["t"], "u": x["u"]} for x in old[:12]],
+            "from": old[-1]["d"] if old else None, "to": old[0]["d"] if old else None,
+            "shown_from": rows[:shown][-1]["d"] if rows else None, "query_from": rows[-1]["d"] if rows else None,
+            "in_range": sum(1 for x in rows[:shown] if x.get("am")),
+            "resolved": not old, "as_of_timestamp": now.isoformat(timespec="minutes"), "max_age_hours": MAX_AGE_H,
+            "source_tier": "primary_filing", "source_url": url}
+
+
+def _say(t):
+    """서류 이름을 읽기 좋게: 괄호·가운뎃점을 쉼표로."""
+    return re.sub(r"\s*,\s*$", "", re.sub(r"[(（]", ", ", t).replace(")", "").replace("）", "").replace("ㆍ", ", ").replace("·", ", "))
+
+
+def _day(d):
+    return f"{int(d[5:7])}월 {int(d[8:10])}일"
+
+
+def voice(alert, out):
+    """정정 공시를 읽어 주는 문장. 못 읽은 것이 있으면 '원문 미확인'을 꼭 말해요(내부 상태 낱말은 쓰지 않음)."""
+    L = []
+    for a in alert[:3]:
+        s = f"{_day(a['d'])} {_say(a['base'])} 공시는 " + (f"{a['round']}차 기재정정이에요." if a["round"] else "정정된 공시예요.")
+        if a["demand"]:
+            s += " 금융감독원의 정정 요구나 명령 이력이 있어요."
+        if a["items"]:
+            more = a["items_total"] - min(3, len(a["items"]))
+            s += f" 정정된 핵심 항목은 {', '.join(_say(i) for i in a['items'][:3])}{f' 등 {a['items_total']}개' if more > 0 else ''}입니다."
+        if a["unread"]:
+            s += f" {', '.join(re.sub(r'[(].*', '', u) for u in a['unread'])}{'은' if _final(re.sub(r'[(].*', '', a['unread'][-1])) else '는'} 원문 미확인이라, 알림문과 각주를 따로 확인해야 해요."
+        L.append(s)
+    if out and out["n"]:
+        L.append(f"조회 기간 밖에도 정정 공시가 {out['n']}건 있어요. 별도로 확인이 필요해요.")
+    return L
+
+
+def _final(w):
+    c = w.strip()[-1:]
+    return bool(c and "가" <= c <= "힣" and (ord(c) - 0xAC00) % 28)
 
 
 # ---------------------------------------------------------------- 원문 읽기

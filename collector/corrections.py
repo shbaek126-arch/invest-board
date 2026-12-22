@@ -1,0 +1,545 @@
+"""정정 이력 장부 (2026-12-22 사용자 요청) — 무료, AI 없음
+
+왜: 보드 자료는 새 값으로 덮어쓰기 때문에, 출처가 지난 값을 고치거나 보이토스가 글을 다시 써도 예전 내용이 사라졌어요.
+이 모듈은 15개 분석 항목에서 '이미 정해진 값'(지난 날짜의 숫자, 같은 날 브리핑, 종목별 한 줄 정리 …)을 지난번과 견줘
+바뀐 것만 장부에 한 줄씩 더해요. 한 번 적은 줄은 고치거나 지우지 않아요(append-only).
+
+  python collector/corrections.py            견주고 장부·화면 파일 저장 (health.yml 이 1시간마다)
+  python collector/corrections.py --dry      저장하지 않고 결과만 출력
+  python collector/corrections.py --verify   장부 순번·필수 칸 점검
+
+파일(모두 data 브랜치)
+  docs/corrections/YYYY-MM.json   장부 원본. 줄은 뒤에만 붙어요. datasync.py push 가 앞 줄이 바뀌면 올리기를 거절해요.
+  docs/corrections.json           화면용: 항목마다 최근 줄, 보류·미확인 목록, 건수 (매번 다시 만듦)
+  data/corrections_snap.json      지난번 값 (견주기용)
+
+한 줄의 칸: seq, at(보드가 알아챈 일시), cat, kind(정정·추가·누락·다시 정리·공시 정정), item, field, period, reason, before, after,
+           as_of_timestamp, max_age_hours, source_tier, source_url, resolved
+이유를 모르면 추측하지 않고 '사유 미확인'으로 적어요. 가상투자 수량·평단가 같은 개인 값은 읽지도 적지도 않아요.
+"""
+import json
+import re
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import amend  # noqa: E402
+import datasync  # noqa: E402
+import factbase  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+D = ROOT / "docs"
+LEDGER = D / "corrections"
+VIEW = D / "corrections.json"
+SNAP = ROOT / "data" / "corrections_snap.json"
+KST = timezone(timedelta(hours=9))
+
+CATS = {"advisor": "보이토스 비서 브리핑", "insight": "보이토스 인사이트", "gauge": "투자지표", "crypto": "가상자산 동향", "industry": "산업 흐름",
+        "trade": "수출입 동향", "money": "기관·수급", "theme": "국내 테마", "vinv": "가상투자", "track": "종목 감시", "own": "지분구조",
+        "profile": "회사 프로필", "discover": "종목 발굴", "review": "투자검토", "xrp": "XRP 추적"}
+KEEP_VIEW = 30     # 화면 파일에 항목마다 싣는 최근 줄 수(전체는 월별 장부)
+MAX_PER_RUN = 80   # 한 번에 항목마다 적는 줄 수. 넘으면 나머지는 한 줄로 묶어 건수를 적어요
+SETTLE = 2         # 오늘·어제 값은 아직 바뀌는 중이라 이 날수보다 지난 값만 견줘요
+WINDOW = 90        # 하루 단위 값은 최근 90일만
+TEXT, SHOW = 600, 200  # 견주기용으로 간직하는 글 길이, 장부에 적는 길이(달라진 곳 둘레)
+NEED = ("seq", "at", "cat", "kind", "item", "field", "reason", "before", "after", "as_of_timestamp", "max_age_hours", "source_tier", "source_url", "resolved")
+
+
+def _iso(d):
+    d = str(d)
+    return f"{d[:4]}-{d[4:6]}-{d[6:]}" if re.fullmatch(r"\d{8}", d) else d
+
+
+def _txt(v):
+    if v is None:
+        return None
+    if isinstance(v, (int, float)):
+        return v
+    v = re.sub(r"\s+", " ", str(v)).strip()
+    return v[:TEXT] + ("…" if len(v) > TEXT else "") if v else None
+
+
+class Facts:
+    """항목 하나·파일 하나에서 뽑은 '정해진 값'. 열쇠는 '대상|칸|시점'(시점 없으면 빈칸)."""
+
+    def __init__(self, today):
+        self.v, self.url = {}, {}
+        self.hi = (today - timedelta(days=SETTLE)).strftime("%Y-%m-%d")
+        self.lo = (today - timedelta(days=WINDOW)).strftime("%Y-%m-%d")
+
+    def put(self, item, field, period, value, url=None):
+        k = "|".join(str(x or "").replace("|", "/") for x in (item, field, period))
+        self.v[k] = _txt(value)
+        if url:
+            self.url[k] = url
+
+    def day(self, item, field, d, value, url=None):
+        d = _iso(d)[:10]
+        if self.lo <= d <= self.hi:
+            self.put(item, field, d, value, url)
+
+
+# ---------------------------------------------------------------- 항목별로 견줄 값
+def _notes(F, j):
+    n = {}
+    for x in sorted(j["notes"], key=lambda x: x.get("written") or ""):
+        n[x["date"]] = n.get(x["date"], 0) + 1
+        nm = "오늘 노트" + (f" {n[x['date']]}번째" if n[x["date"]] > 1 else "")
+        for k, lb in (("headline", "제목"), ("summary", "요약"), ("long", "긴 흐름")):
+            F.put(nm, lb, x["date"], x.get(k))
+
+
+def _brief(tab):
+    def f(F, j):
+        t = (j.get("tabs") or {}).get(tab)
+        if t is None:
+            raise KeyError(f"{tab} 브리핑이 비어 있음")
+        for k, lb in (("title", "제목"), ("summary", "요약"), ("changes", "달라진 점")):
+            F.put("보이토스 브리핑", lb, j["written"][:10], t.get(k))
+    return f
+
+
+def _mood(F, j):
+    for d, ms in j["days"].items():
+        for m, x in ms.items():
+            F.day(m, "뉴스 건수(호재/악재)", d, f"{x.get('n')}건({x.get('pos')}/{x.get('neg')})")
+
+
+def _sector(F, j):
+    for d, x in j["days"].items():
+        for k, v in (x.get("s") or {}).items():
+            F.day(k, "분야 뉴스 건수", d, v)
+
+
+def _gauge(F, j):
+    for c in j["cards"]:
+        for d, v in [[c.get("date"), c.get("value")]] + [p for p in c.get("ser") or [] if len(p) > 1]:
+            if d:
+                F.day(c["name"], "값", d, v)
+
+
+def _etf(F, j):
+    for c, x in (j.get("etf") or {}).items():
+        for r in (x or {}).get("rows") or []:
+            F.day(f"{c} 현물 ETF", "하루 순유입(백만 달러)", r[0], r[1])
+
+
+def _trade(F, j):
+    for m in j["months"][-24:]:
+        for k, lb in (("exp", "수출(억 달러)"), ("imp", "수입(억 달러)"), ("bal", "무역수지(억 달러)"), ("exp_yoy", "수출 증가율(%)")):
+            F.put("전체", lb, m["ym"], m.get(k), m.get("url"))
+    for it in j["items"]:
+        for r in it["ser"][-13:]:
+            F.put(it["name"], "수출(억 달러)", r[0], r[1])
+
+
+def _flows(F, j):
+    for mk, nm in (("KOSPI", "코스피"), ("KOSDAQ", "코스닥")):
+        for r in j["investors"][mk]:
+            for i, lb in ((1, "개인"), (2, "외국인"), (3, "기관")):
+                F.day(nm, f"{lb} 순매수(억 원)", r[0], r[i])
+    for r in j["deposit"]:
+        F.day("증시 자금", "고객 예탁금(억 원)", r[0], r[1])
+
+
+def _f13(F, j):
+    for f in j["filers"]:
+        F.put(f["name"], "13F 보유액(달러)", f.get("period"), f.get("total"),
+              f"https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK={f.get('cik')}&type=13F-HR")
+        F.put(f["name"], "13F 종목 수", f.get("period"), f.get("n"))
+
+
+def _themes(F, j):
+    nm = {c: s[0] for c, s in (j.get("stocks") or {}).items()}
+    for g in j["groups"]:
+        for t in g["themes"]:
+            F.v[f"{t['name'].replace('|', '/')}|테마에 든 회사|"] = "·".join(sorted(nm.get(c, c) for c in t.get("codes") or [])) or None
+
+
+def _watch(F, j):
+    if not j.get("items"):
+        raise ValueError("감시 종목이 비어 있음")
+    for it in j["items"]:
+        n = it["name"].split(" (")[0]
+        for r in it.get("chart") or []:
+            F.day(n, "종가", r[0], r[1])
+        for r in it.get("flows") or []:
+            F.day(n, "외국인 순매수(억 원)", r[0], r[1])
+            F.day(n, "기관 순매수(억 원)", r[0], r[2])
+        for x in it.get("disc") or []:
+            m = re.search(r"rcpNo=(\d{14})", x.get("u") or "")
+            if m:
+                F.put(n, "공시 제목", f"{m.group(1)}", f"{x['d']} {x['t']}", x["u"])
+
+
+def _watch_ai(F, j):
+    nm = {i["id"]: i["name"].split(" (")[0] for i in (factbase.load("watch.json") or {}).get("items") or []}
+    for k, x in j["items"].items():
+        k = nm.get(k, k)
+        F.put(k, "종합 점검 한 줄", "", x.get("headline"))
+        F.put(k, "종합 점검 위험", "", x.get("risk"))
+
+
+def _research(F, j):
+    for k, x in j["items"].items():
+        n = x.get("name") or k
+        moat = x.get("core_moat")
+        F.put(n, "딥리서치 핵심 경쟁력", "", json.dumps(moat, ensure_ascii=False) if isinstance(moat, (dict, list)) else moat)
+        for s in x.get("sources") or []:
+            F.put(n, f"딥리서치 출처 {s.get('id')}", "", f"{s.get('date')} {s.get('title')} ({ {'VERIFIED': '확정', 'CORROBORATED': '교차 확인', 'SINGLE_SOURCE': '단독 보도'}.get(s.get('status'), '확인 전') })", s.get("url"))
+        for i, m in enumerate(x.get("model_disagreements") or []):
+            F.put(n, f"딥리서치 이견 {i + 1}", "", m.get("topic") if isinstance(m, dict) else m)
+
+
+def _own(F, j):
+    for x in j["items"]:
+        for r in x.get("trend") or []:
+            F.put(x["name"], "최대주주 쪽 지분(%)", r[0], r[1], f"https://dart.fss.or.kr/dsaf001/main.do?rcpNo={r[2]}" if len(r) > 2 and r[2] else x.get("dart"))
+        for b in x.get("big") or []:
+            if b.get("rcp"):
+                F.put(x["name"], f"5% 보고 {b.get('who')} 지분(%)", b.get("d"), b.get("pct"), f"https://dart.fss.or.kr/dsaf001/main.do?rcpNo={b['rcp']}")
+
+
+def _profile(F, j):
+    for x in j["items"]:
+        u = x.get("dart") or x.get("link")
+        for k, lb in (("fin_y", "연간"), ("fin_q", "분기")):
+            for r in x.get(k) or []:
+                F.put(x["name"], f"{lb} 매출", r[0], r[1], u)
+                F.put(x["name"], f"{lb} 영업이익", r[0], r[2] if len(r) > 2 else None, u)
+        for r in x.get("staff") or []:
+            F.put(x["name"], "직원 수", r[0], r[1], u)
+
+
+def _ai_lines(fields):
+    def f(F, j):
+        for k, x in (j.get("cards") or j.get("items") or {}).items():
+            for a, lb in fields:
+                F.put(x.get("name") or k, lb, "", x.get(a))
+    return f
+
+
+def _fin(F, j):
+    for x in (j.get("passed") or []) + (j.get("near") or []) + [i for i in j.get("items") or [] if isinstance(i, dict)] + (j.get("watch") or []):
+        fin = x.get("fin") or {}
+        for i, y in enumerate(fin.get("years") or []):
+            for k, lb in (("rev", "매출"), ("op", "영업이익")):
+                v = fin.get(k) or []
+                F.put(x.get("name_kr") or x["name"], f"{lb}({fin.get('unit') or '원'})", y, v[i] if i < len(v) else None)
+
+
+def _xrp(F, j):
+    for r in (j.get("etf") or {}).get("totals") or []:
+        F.day("XRP 현물 ETF", "보유 XRP 가치(달러)", r[0], r[1])
+        F.day("XRP 현물 ETF", "보유 XRP", r[0], r[2])
+    for d, x in ((j.get("chain") or {}).get("days") or {}).items():
+        F.day("거래소 지갑", "XRP 합계", d, sum((x.get("ex") or {}).values()) or None)
+
+
+AI, API, FIL = "board_summary", "aggregator_api", "primary_filing"
+AI_WHY = "보이토스 정리를 새 자료로 다시 씀"
+SRC_WHY = "출처가 지난 값을 고침(사유 미확인)"
+#  항목: [(파일, 뽑는 법, 최대 나이(시간), 출처 등급, 원래 출처 주소, 바뀐 이유)]
+PLAN = {
+    "advisor": [("advisor.json", _notes, 96, AI, None, AI_WHY)],
+    "insight": [("briefing_ai.json", _brief("insight"), 48, AI, None, AI_WHY), ("insight_history.json", _mood, 30, API, None, "보드 뉴스 집계를 다시 셈")],
+    "gauge": [("indicators.json", _gauge, 6, API, None, SRC_WHY)],
+    "crypto": [("briefing_ai.json", _brief("crypto"), 48, AI, None, AI_WHY), ("crypto.json", _etf, 3, API, "https://farside.co.uk/", SRC_WHY)],
+    "industry": [("briefing_ai.json", _brief("industry"), 48, AI, None, AI_WHY), ("sector_history.json", _sector, 30, API, None, "보드 뉴스 집계를 다시 셈")],
+    "trade": [("trade.json", _trade, 48, FIL, "https://www.motir.go.kr/", "산업통상부 잠정치·확정치 바뀜(원문 사유 미확인)")],
+    "money": [("briefing_ai.json", _brief("money"), 48, AI, None, AI_WHY), ("flows.json", _flows, 80, API, "https://m.stock.naver.com/", SRC_WHY),
+              ("holdings.json", _f13, 48, FIL, "https://www.sec.gov/", "13F 정정 보고 또는 다시 읽음(사유 미확인)")],
+    "theme": [("briefing_ai.json", _brief("theme"), 48, AI, None, AI_WHY), ("themes.json", _themes, 80, API, "https://finance.naver.com/sise/theme.naver", "네이버 증권이 테마에 든 회사를 바꿈(사유 미확인)")],
+    "track": [("watch.json", _watch, 3, API, "https://m.stock.naver.com/", SRC_WHY), ("watch_ai.json", _watch_ai, 48, AI, None, AI_WHY),
+              ("watch_research.json", _research, 24 * 7, AI, None, AI_WHY)],
+    "own": [("ownership.json", _own, 48, FIL, "https://dart.fss.or.kr/", "새 보고서에서 지난 값이 바뀜(사유 미확인)")],
+    "profile": [("profile.json", _profile, 48, FIL, "https://dart.fss.or.kr/", "재무 자료의 지난 값이 바뀜(사유 미확인)"),
+                ("profile_ai.json", _ai_lines([("one_line", "한 줄 정리"), ("what", "무슨 회사")]), 48, AI, None, AI_WHY)],
+    "discover": [("discover.json", _fin, 24 * 9, API, None, "재무 자료의 지난 값이 바뀜(사유 미확인)"),
+                 ("discover_ai.json", _ai_lines([("total", "정성 평가 점수"), ("one_line", "한 줄 정리")]), 24 * 9, AI, None, AI_WHY)],
+    "review": [("review.json", _fin, 24 * 9, API, None, "재무 자료의 지난 값이 바뀜(사유 미확인)"),
+               ("review_ai.json", _ai_lines([("status", "단계"), ("why", "보는 이유"), ("now", "지금 상황")]), 24 * 9, AI, None, AI_WHY)],
+    "xrp": [("briefing_ai.json", _brief("xrp"), 48, AI, None, AI_WHY), ("xrp.json", _xrp, 3, API, "https://xrp-insights.com/", SRC_WHY)],
+}
+
+
+# ---------------------------------------------------------------- 견주기
+def _num(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def _same(a, b):
+    if _num(a) and _num(b):
+        return abs(a - b) <= 1e-9 * max(1, abs(a), abs(b))
+    return a == b
+
+
+def _window(a, b):
+    """긴 글은 처음 달라진 곳 둘레만 보여요(앞이 똑같은 글이 두 번 보이지 않게)."""
+    if not (isinstance(a, str) and isinstance(b, str)) or max(len(a), len(b)) <= SHOW:
+        return a, b
+    i = next((n for n, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
+    i = max(0, i - 30)
+    cut = lambda t: ("…" if i else "") + t[i:i + SHOW] + ("…" if len(t) > i + SHOW else "")  # noqa: E731
+    return cut(a), cut(b)
+
+
+def _setdiff(a, b):
+    A, B = set((a or "").split("·")) - {""}, set((b or "").split("·")) - {""}
+    gone, new = sorted(A - B), sorted(B - A)
+    f = lambda w, L: f"{w} {len(L)}곳" + (": " + ", ".join(L[:12]) + (" 등" if len(L) > 12 else "") if L else "")  # noqa: E731
+    return f(f"{len(A)}곳 중 빠짐", gone), f(f"{len(B)}곳 중 들어옴", new)
+
+
+def diff(old, new):
+    """[(kind, item, field, period, before, after)]. 값이 같으면 없음. 기간이 지나 목록에서 밀려난 값은 바뀐 것이 아니에요."""
+    out, per = [], {}
+    for k in set(old) | set(new):
+        it, fd, p = k.split("|")
+        if p:
+            a = per.setdefault((it, fd), [set(), set()])
+            if k in old:
+                a[0].add(p)
+            if k in new:
+                a[1].add(p)
+    for k in sorted(set(old) | set(new)):
+        it, fd, p = k.split("|")
+        if k in old and k in new:
+            a, b = old[k], new[k]
+            if _same(a, b):
+                continue
+            if a is None:
+                out.append(("추가", it, fd, p, None, b))
+            elif b is None:
+                out.append(("누락", it, fd, p, a, None))
+            elif fd == "테마에 든 회사":
+                out.append(("정정", it, fd, p, *_setdiff(a, b)))
+            else:
+                out.append(("정정", it, fd, p, *_window(a, b)))
+        elif p:
+            o, n = per[(it, fd)]
+            if fd == "공시 제목" and n and p[:8] <= min(n)[:8]:
+                continue  # 최근 40건 목록에서 밀려난 것
+            if k in old and n and min(n) < p < max(n):      # 앞뒤 날짜는 있는데 가운데 값만 사라짐
+                out.append(("누락", it, fd, p, old[k], None))
+            elif k in new and o and min(o) < p < max(o) and new[k] is not None:   # 지난 날짜 값이 뒤늦게 들어옴
+                out.append(("추가", it, fd, p, None, new[k]))
+    return out
+
+
+def _join(rows):
+    """같은 대상·같은 칸이 한꺼번에 3개 넘게 바뀌면(무상증자 수정주가 등) 한 줄로 묶고 건수를 적어요."""
+    g, out = {}, []
+    for r in rows:
+        g.setdefault(r[:3], []).append(r)
+    for (kind, it, fd), L in g.items():
+        if len(L) <= 3:
+            out += [(*r, "") for r in L]
+        else:
+            out.append((kind, it, fd, f"{L[0][3]} ~ {L[-1][3]}", L[-1][4], L[-1][5], f"{len(L)}개 시점이 함께 바뀜, 전후 값은 {L[-1][3]} 기준"))
+    return out
+
+
+BLOB = "https://github.com/shbaek126-arch/invest-board/blob/"
+
+
+def _file_url(f):
+    """원래 출처 주소가 따로 없는 값(보드 정리·집계)은 그 자료 파일 주소."""
+    return f"{BLOB}{'main' if 'docs/' + f in datasync.MAIN_ONLY else 'data'}/docs/{f}"
+
+
+def _row(cat, kind, item, field, period, before, after, reason, as_of, max_age, tier, url, resolved, now):
+    return {"at": now.isoformat(timespec="minutes"), "cat": cat, "kind": kind, "item": item, "field": field, "period": period or None, "reason": reason,
+            "before": before, "after": after, "as_of_timestamp": as_of or now.isoformat(timespec="minutes"), "max_age_hours": max_age,
+            "source_tier": tier, "source_url": url, "resolved": resolved}
+
+
+def amend_rows(watch, seen, now):
+    """회사가 낸 정정 공시의 정정사항(항목·사유·정정 전→후). 원문을 못 읽은 것은 resolved:false 로 한 줄, 나중에 읽으면 새 줄을 더해요."""
+    out = []
+    for it in (watch or {}).get("items") or []:
+        n = it["name"].split(" (")[0]
+        for x in reversed(it.get("disc") or []):
+            a = x.get("am")
+            if not a:
+                continue
+            rcp = amend._rcp(x["u"])
+            nm = a["base"] + (f" 기재정정 {a['amendment_round']}차" if a.get("amendment_round") else " 첨부정정")
+            base = ("track", "공시 정정", n)
+            tail = (a["as_of_timestamp"], a["max_age_hours"], a["source_tier"], a["source_url"])
+            if not a["parsed"]:
+                k = f"{rcp}|미확인"
+                if k not in seen and f"{rcp}|0" not in seen:
+                    seen.add(k)
+                    out.append(_row(*base, nm, x["d"], None, None, amend.NEED_SRC, *tail, False, now))
+                continue
+            more = a["changes_total"] - len(a["changes"])
+            for i, c in enumerate(a["changes"]):
+                k = f"{rcp}|{i}"
+                if k in seen:
+                    continue
+                seen.add(k)
+                if amend.broken(c):
+                    out.append(_row(*base, f"{nm} — {(c.get('item') or '항목 이름 미확인')[:80]}", x["d"], None, None, "표 칸이 합쳐져 정정 전후 값을 못 읽음 · " + amend.NEED_SRC, *tail, False, now))
+                    continue
+                foot = bool(amend.FOOT.match(c.get("after") or ""))
+                why = c.get("why") or "사유 미확인"
+                if foot:
+                    why += " · 각주 본문 " + amend.NEED_SRC
+                if more > 0 and i == len(a["changes"]) - 1:
+                    why += f" · 이 밖의 {more}개 항목은 원문에서 확인"
+                out.append(_row(*base, f"{nm} — {(c.get('item') or c.get('section') or '항목 이름 미확인')[:80]}", x["d"], _txt(c.get("before")), _txt(c.get("after")), why, *tail, not foot, now))
+    return out
+
+
+def hold_rows(cat, now, load=factbase.load):
+    """못 받거나 늦은 자료: 조용히 넘기지 않고 '보류'(지난 값을 씀) 또는 '미확인'(값 없음)으로."""
+    out = []
+
+    def add(field, status, reason, last_ok=None, max_age=None, tier=API, url=None):
+        out.append({"field": field, "status": status, "reason": reason, "last_ok": last_ok, "resolved": False,
+                    "as_of_timestamp": now.isoformat(timespec="minutes"), "max_age_hours": max_age, "source_tier": tier, "source_url": url})
+    slack = factbase.market_slack()
+    for f, _, max_age, tier, url, _w in PLAN.get(cat, []):
+        url = url or _file_url(f)
+        j = load(f)
+        nm = next((s["name"] for s in factbase.SOURCES.values() if s["file"] == f), {"briefing_ai.json": "보이토스 브리핑", "advisor.json": "오늘 노트"}.get(f, "보이토스 정리" if tier == AI else f))
+        if not j:
+            add(nm, "미확인", "파일이 없거나 읽을 수 없음", None, max_age, tier, url)
+            continue
+        u = factbase.ts(j.get("updated") or j.get("written"))
+        if u is None and j.get("days"):
+            u = factbase.ts(max(j["days"]) + "T23:59:00+09:00")
+        if u is None:
+            add(nm, "미확인", "갱신 시각을 알 수 없음", None, max_age, tier, url)
+        elif (now - u).total_seconds() / 3600 > max_age + (slack if tier != AI else 0):
+            add(nm, "보류", f"{(now - u).total_seconds() / 3600:.0f}시간째 새 자료가 없어 지난 값을 보여 주는 중", u.astimezone(KST).isoformat(timespec="minutes"), max_age, tier, url)
+        if f == "indicators.json":
+            for c in j.get("cards") or []:
+                if c.get("value") is None:
+                    add(c["name"], "미확인", "이번에 값을 못 받음", c.get("date"), max_age, tier, url)
+            for k in (j.get("errors") or {}):
+                add(str(k), "보류", "출처 응답 오류로 지난 값을 보여 주는 중", None, max_age, tier, url)
+        if f == "watch.json":
+            for x in j.get("failed") or []:
+                add(f"{x.get('name')} 전체", "미확인", x.get("reason") or "수집 실패", None, max_age, tier, url)
+            for it in j.get("items") or []:
+                n = it["name"].split(" (")[0]
+                for m in it.get("missing") or []:
+                    out.append(dict(m, field=f"{n} {m['field']}"))
+                o = it.get("amend_out") or {}
+                if o.get("n"):
+                    add(f"{n} 조회 기간 외 정정 {o['n']}건", "미확인", f"{o['from']} ~ {o['to']} 정정 공시, 별도 확인 필요", None, o.get("max_age_hours"), FIL, o.get("source_url"))
+                un = [x for x in it.get("disc") or [] if (x.get("am") or {}).get("unread")]
+                if un:
+                    add(f"{n} 정정 공시 {len(un)}건 원문", "미확인", amend.NEED_SRC, None, amend.MAX_AGE_H, FIL, un[0]["u"])
+    return out
+
+
+# ---------------------------------------------------------------- 저장
+def read_ledger(folder=LEDGER):
+    """월별 장부 모두. 깨진 파일이 있으면 멈춰요(빈 장부로 덮어쓰지 않게)."""
+    out = {}
+    if folder.is_dir():
+        for p in sorted(folder.glob("20*.json")):
+            j = json.loads(p.read_text(encoding="utf-8"))
+            if not isinstance(j.get("entries"), list):
+                raise ValueError(f"{p.name} 장부 모양이 달라요")
+            out[p.stem] = j["entries"]
+    return out
+
+
+def verify(ledger):
+    bad, last = [], 0
+    for m in sorted(ledger):
+        for e in ledger[m]:
+            miss = [k for k in NEED if k not in e]
+            if miss:
+                bad.append(f"{m} #{e.get('seq')}: 빠진 칸 {miss}")
+            if e.get("seq") != last + 1:
+                bad.append(f"{m} #{e.get('seq')}: 순번이 이어지지 않음(앞줄 {last})")
+            last = e.get("seq") or last + 1
+    return bad
+
+
+def run(snap, now, load=factbase.load):
+    """지난번 값(snap)과 지금 자료를 견줘 (새 줄, 새 snap)."""
+    today = now.astimezone(KST).replace(tzinfo=None)
+    new, facts, first = [], dict(snap.get("facts") or {}), not snap.get("facts")
+    n_facts = {}
+    for cat, plan in PLAN.items():
+        rows = []
+        for f, fn, max_age, tier, url, why in plan:
+            url = url or _file_url(f)
+            key = f"{cat}/{f}"
+            F = Facts(today)
+            try:
+                fn(F, load(f) or {})
+            except Exception as e:  # noqa: BLE001  못 읽으면 지난번 값을 그대로 두고(다음에 견주게) 보류 목록에 나와요
+                print(f"  {key} 견주기 건너뜀: {type(e).__name__} {str(e)[:60]}", file=sys.stderr)
+                continue
+            n_facts[cat] = n_facts.get(cat, 0) + len(F.v)
+            if key in facts:
+                for kind, it, fd, p, a, b, note in _join(diff(facts[key], F.v)):
+                    k = f"{it}|{fd}|{p}"
+                    reason = "지난번까지 있던 값이 사라짐(사유 미확인)" if kind == "누락" else "지난 시점의 값이 뒤늦게 들어옴" if kind == "추가" else why
+                    rows.append(_row(cat, "다시 정리" if tier == AI and kind == "정정" else kind, it, fd, p, a, b, reason + (f" · {note}" if note else ""),
+                                     None, max_age, tier, F.url.get(k) or url, tier == AI or (kind != "누락" and "미확인" not in reason), now))
+            facts[key] = F.v
+        if len(rows) > MAX_PER_RUN:
+            rest = rows[MAX_PER_RUN:]
+            rows = rows[:MAX_PER_RUN] + [_row(cat, "정정", f"그 밖 {len(rest)}건", "묶음", None, None, None, "한 번에 많이 바뀌어 묶어 적음: " + ", ".join(sorted({r["item"] for r in rest}))[:200],
+                                              None, None, rest[0]["source_tier"], rest[0]["source_url"], False, now)]
+        new += rows
+    seen = set(snap.get("amend_seen") or [])
+    new += amend_rows(load("watch.json"), seen, now)
+    return new, {"facts": facts, "amend_seen": sorted(seen), "since": snap.get("since") or now.isoformat(timespec="minutes"), "at": now.isoformat(timespec="minutes")}, n_facts, first
+
+
+def view(ledger, snap, n_facts, now, load=factbase.load):
+    al = [e for m in sorted(ledger) for e in ledger[m]]
+    cats = {}
+    for c, nm in CATS.items():
+        E = [e for e in al if e["cat"] == c]
+        cats[c] = {"name": nm, "n": len(E), "last": E[::-1][:KEEP_VIEW], "checked": n_facts.get(c, 0), "holds": hold_rows(c, now, load)}
+    cats["vinv"]["note"] = "수량·평단가는 개인 값이라 정정 이력에도 남기지 않아요. 시세·공시의 정정은 종목 감시의 이력에서 볼 수 있어요."
+    return {"updated": now.isoformat(timespec="seconds"), "since": snap["since"], "total": len(al), "months": sorted(ledger),
+            "as_of_timestamp": now.isoformat(timespec="minutes"), "max_age_hours": 3, "source_tier": API,
+            "source_url": "https://github.com/shbaek126-arch/invest-board/tree/data/docs/corrections", "cats": cats}
+
+
+def main():
+    dry = "--dry" in sys.argv
+    ledger = read_ledger()
+    if "--verify" in sys.argv:
+        bad = verify(ledger)
+        print("\n".join(bad) if bad else f"장부 {sum(map(len, ledger.values()))}줄 이상 없음")
+        return 1 if bad else 0
+    now = datetime.now(timezone.utc).astimezone(KST)
+    try:
+        snap = json.loads(SNAP.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        snap = {}
+    new, snap, n_facts, first = run(snap, now)
+    seq = max((e["seq"] for L in ledger.values() for e in L), default=0)
+    month = max([now.strftime("%Y-%m"), *ledger])  # 줄은 늘 마지막 장부 뒤에만
+    for r in new:
+        seq += 1
+        ledger.setdefault(month, []).append({"seq": seq, **r})
+    V = view(ledger, snap, n_facts, now)
+    print(("첫 기준을 잡음 · " if first else "") + f"견준 값 {sum(n_facts.values()):,}개, 새 이력 {len(new)}줄, 모두 {seq}줄, 보류·미확인 {sum(len(c['holds']) for c in V['cats'].values())}개")
+    if dry:
+        for r in new[:60]:
+            print(" ", r["cat"], r["kind"], r["item"], "|", r["field"], "|", r["period"], "|", str(r["before"])[:50], "→", str(r["after"])[:50], "|", r["reason"][:60])
+        return 0
+    put = lambda p, o: (p.parent.mkdir(parents=True, exist_ok=True), p.write_text(json.dumps(o, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"))  # noqa: E731
+    if new:
+        put(LEDGER / f"{month}.json", {"month": month, "rule": "줄은 뒤에만 더하고 고치거나 지우지 않음", "entries": ledger[month]})
+    put(SNAP, snap)
+    put(VIEW, V)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
