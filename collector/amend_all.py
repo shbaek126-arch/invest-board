@@ -5,6 +5,7 @@
         최근 90일에 정정이 거듭된 서류만 원문(정정사항·각주·핵심투자위험)을 읽어요.
   미국: SEC 제출 목록에서 '/A'(정정 제출)만 세요. 원문은 읽지 않아요.
   코인: 회사 공시가 없어 '대상 아님'.
+수정주가 점검(px): 일봉에 하루 제한폭을 넘는 끊김이 있으면 '의심'(확정 아님), 일봉을 못 받으면 '미확인'.
 AI 를 쓰지 않아요. 못 받은 종목은 빼지 않고 '보류'(지난 값 있음)·'미확인'(값 없음)으로 남겨요.
 
   python collector/amend_all.py [--budget 분] [--only 코드,코드]
@@ -67,6 +68,31 @@ def finish(row, c, now):
             "resolved": st == "확인" and not row.get("unread") and not row.get("n_out")}
 
 
+PX_LIM = {"kr": (0.698, 1.302), "us": (0.55, 1.8)}  # 국내는 하루 가격제한폭 ±30% 밖, 미국은 제한폭이 없어 거의 반토막·두 배일 때만
+
+
+def px_check(rows, mk):
+    """일봉에서 하루에 있을 수 없는(미국은 아주 드문) 가격 끊김 찾기. 무상증자·액면분할이 수정주가로 안 이어졌을 때 이렇게 보여요. rows: [(YYYYMMDD, 종가, …)]"""
+    lo, hi = PX_LIM[mk]
+    R = [(b[0], a[1], b[1], b[1] / a[1]) for a, b in zip(rows, rows[1:]) if a[1] and b[1]]
+    bad = [x for x in R if not lo <= x[3] <= hi]
+    out = {"n": len(rows), "from": rows[0][0] if rows else None, "to": rows[-1][0] if rows else None}
+    if bad:
+        d, a, b, k = max(bad, key=lambda x: abs(x[3] - 1))
+        out["gap"] = {"d": f"{d[:4]}-{d[4:6]}-{d[6:]}", "before": a, "after": b, "pct": round((k - 1) * 100, 1), "n": len(bad)}
+    return out
+
+
+def px_row(c, code, mk, now):
+    """수정주가 점검 칸. '의심'은 확정이 아니라 공시와 견줘 볼 거리예요."""
+    p = c.get("px") or {}
+    old = not p.get("ok") or (now - datetime.fromisoformat(p["ok"])).total_seconds() > MAX_AGE_H * 3600
+    st = "미확인" if old or not p.get("n") else "의심" if p.get("gap") else "이상 없음"
+    return {"status": st, "gap": p.get("gap"), "from": p.get("from"), "to": p.get("to"), "as_of_timestamp": p.get("ok") or now.isoformat(timespec="minutes"),
+            "max_age_hours": MAX_AGE_H, "source_tier": "aggregator_api", "resolved": st == "이상 없음",
+            "source_url": f"https://m.stock.naver.com/domestic/stock/{code}/price" if mk == "kr" else f"https://m.stock.naver.com/worldstock/stock/{p.get('ric') or code}/price"}
+
+
 def summary(items):
     V = list(items.values())
     n = lambda f: sum(1 for x in V if f(x))  # noqa: E731
@@ -74,6 +100,7 @@ def summary(items):
             "ok": n(lambda x: x["status"] == "확인"), "hold": n(lambda x: x["status"] == "보류"), "unknown": n(lambda x: x["status"] == "미확인"),
             "na": n(lambda x: x["status"] == "대상 아님"), "amended": n(lambda x: x.get("n_amend")), "high": n(lambda x: x.get("grade") == "high"),
             "caution": n(lambda x: x.get("grade") == "caution"), "unparsed": n(lambda x: x.get("grade") == "unknown"),
+            "px_bad": n(lambda x: (x.get("px") or {}).get("status") == "의심"), "px_unknown": n(lambda x: (x.get("px") or {}).get("status") == "미확인"),
             "unread": n(lambda x: x.get("unread")), "out": n(lambda x: x.get("n_out"))}
 
 
@@ -81,7 +108,7 @@ def build(kr, us, coins, tags, cache, now):
     items = {}
     for code, name in kr.items():
         c = cache["kr"].get(code) or {}
-        items[code] = {"name": name, "mk": "kr", "tags": sorted(tags.get(code, [])), **finish(kr_row(name, c, now), c, now)}
+        items[code] = {"name": name, "mk": "kr", "tags": sorted(tags.get(code, [])), **finish(kr_row(name, c, now), c, now), "px": px_row(c, code, "kr", now)}
     for tk, name in us.items():
         c = cache["us"].get(tk) or {}
         L = c.get("rows") or []
@@ -89,7 +116,7 @@ def build(kr, us, coins, tags, cache, now):
         r = {"n_disc": c.get("n"), "from": c.get("from"), "n_amend": len(L), "n_near": sum(x["d"] >= near for x in L), "n_out": sum(x["d"] < near for x in L),
              "grade": None, "alerts": [], "unread": 0, "list": L[:8], "source_tier": "primary_filing",
              "source_url": f"https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK={c.get('cik') or tk}&type=&dateb=&owner=include&count=40"}
-        items[tk] = {"name": name, "mk": "us", "tags": sorted(tags.get(tk, [])), **finish(r, c, now)}
+        items[tk] = {"name": name, "mk": "us", "tags": sorted(tags.get(tk, [])), **finish(r, c, now), "px": px_row(c, tk, "us", now)}
     for cid, name in coins.items():
         items[cid] = {"name": name, "mk": "coin", "tags": ["감시"], "n_disc": None, "n_amend": None, "n_out": None, "grade": None, "alerts": [], "unread": 0, "list": [],
                       "status": "대상 아님", "reason": "회사 공시(DART·SEC)가 없는 가상자산", "resolved": True, "as_of_timestamp": now.isoformat(timespec="minutes"),
@@ -196,6 +223,23 @@ def main():
                     am[rcp] = p
             except Exception as e:  # noqa: BLE001
                 print("  원문 실패", code, rcp, _err(e), flush=True)
+    # 수정주가 점검: 일봉에 하루 제한폭을 넘는 끊김이 있는지(네이버 일봉, 종목당 요청 1번)
+    from concurrent.futures import ThreadPoolExecutor  # noqa: PLC0415
+
+    from screener import kr as SK, us as SU  # noqa: PLC0415
+
+    def px(mk, code):
+        c = cache[mk].setdefault(code, {})
+        if (only and code not in only) or (c.get("px", {}).get("ok") and (now - datetime.fromisoformat(c["px"]["ok"])).total_seconds() < FRESH_H * 3600):
+            return
+        try:
+            R, ric = (SK.chart(code, DAYS), None) if mk == "kr" else next((x for x in (SU.chart(code, "NASDAQ", DAYS), SU.chart(code, "NYSE", DAYS)) if x[0]), ([], None))
+            if R:
+                c["px"] = {**px_check(R, mk), "ok": now.isoformat(timespec="minutes"), "ric": ric}
+        except Exception as e:  # noqa: BLE001
+            print("  일봉 실패", code, _err(e), flush=True)
+    with ThreadPoolExecutor(4) as ex:
+        list(ex.map(lambda a: px(*a), [("kr", k) for k in kr] + [("us", k) for k in us]))
     now = datetime.now(KST)
     D = build(kr, us, coins, tags, cache, now)
     for p, o in ((OUT, D), (CACHE, cache)):

@@ -1,0 +1,51 @@
+"""로그인 없는 점검 묶음(collector/boardcheck.py) 회귀 테스트: 인증 정보·개인 값 가림, 로그인 경로 분류, 전수 표 (2026-12-22). 네트워크 없음."""
+import json
+import os
+import pathlib
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "collector"))
+import boardcheck as B  # noqa: E402
+
+fails = []
+
+
+def check(name, cond, info=""):
+    print(("ok  " if cond else "FAIL") + " " + name + ("" if cond else f" {info}"))
+    if not cond:
+        fails.append(name)
+
+
+# 지어낸 값만 써요(저장소가 비밀값으로 잘못 잡지 않게 이어 붙여 만듦)
+FAKE = {"이메일": "someone" + "@example.com", "인증 머리글": "Bearer " + "abcdEFGH12345678", "서비스 열쇠": "ghp_" + "A1b2C3d4E5" * 3,
+        "비밀값 칸": '"password": "' + "hunter2hunter2" + '"', "휴대전화": "010-" + "1234-5678", "가상투자 값": '"lots": [{"n":"a","q":10,"a":71000}]'}
+for k, v in FAKE.items():
+    t, n = B.mask(f"앞 {v} 뒤")
+    check(f"가림: {k}", n.get(k) and v not in t and B.MASK in t, t)
+check("조회 주소 속 열쇠도 가림", "abcdef0123456789" not in B.mask("https://x/y?crtfc_key=" + "abcdef0123456789")[0])
+os.environ["BOARDTEST_SECRET"] = "zz-very-private-zz"
+check("환경에 있는 비밀값도 가림", "private" not in B.mask("값 zz-very-private-zz")[0])
+del os.environ["BOARDTEST_SECRET"]
+safe = "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216000271 2026-12-16 종가 183,900원 TTS_NORM_VER 3 source_tier: primary_filing 토큰 3,142,000"
+check("공시 주소·숫자·날짜는 그대로", B.mask(safe) == (safe, {}))
+check("두 번 가려도 같음", B.mask(B.mask(FAKE["비밀값 칸"])[0])[0] == B.mask(FAKE["비밀값 칸"])[0])
+
+R = B.worker_routes((ROOT / "relay" / "worker.js").read_text(encoding="utf-8"))
+check("로그인 경로가 모두 체크리스트에 분류됨", len(R) >= 12 and not [r for r in R if r not in B.ROUTES], str([r for r in R if r not in B.ROUTES]))
+md, _ = B.checklist(["투자지표"])
+check("못 찍은 탭은 체크리스트에 남음", "- [ ] 가상자산 동향" in md and "- [ ] 투자지표" not in md)
+
+x = {"name": "나", "mk": "kr", "tags": [], "status": "미확인", "reason": "아직", "n_amend": 0, "n_out": 0, "grade": None, "alerts": [], "unread": 0, "as_of_timestamp": "t", "max_age_hours": 48,
+     "source_tier": "primary_filing", "source_url": "u", "resolved": False}
+row = dict(zip(B.STOCK_HEAD, B.stock_rows({"items": {"000002": x}})[0]))
+check("미확인 종목의 건수는 0이 아니라 미확인", row["정정 건수"] == "미확인" and row["수정주가 점검"] == "미확인")
+from datetime import datetime  # noqa: E402
+
+now = datetime(2026, 12, 22, 9, 0, tzinfo=B.KST)
+cats, holds = B.cat_rows(now, lambda f: None)
+check("15개 항목 모두 나옴, 자료가 없으면 누락", len(cats) == 15 and all(r[6] == "일부 누락" for r in cats if r[1]) and all(h[2] == "미확인" for h in holds))
+check("가상투자는 묶음에서 뺌", next(r for r in cats if r[0] == "가상투자")[6].startswith("대상 아님"))
+json.dumps(holds)
+print(f"\n{len(fails)}개 실패" if fails else "\n모두 통과")
+sys.exit(1 if fails else 0)
