@@ -191,6 +191,13 @@ def _watch_ai(F, j):
         F.put(k, "종합 점검 위험", "", x.get("risk"))
 
 
+def _agenda(F, j):
+    """확정된 날짜만. 예상 날짜는 공식 날짜가 나오면 바뀌는 게 정상이라 정정으로 세지 않아요."""
+    for x in j["items"]:
+        if x.get("resolved") and x.get("prec") == "day" and not x.get("guess"):
+            F.put(x["name"], f"일정 {x['t']}", "", x["d"], x.get("source_url"))
+
+
 def _research(F, j):
     for k, x in j["items"].items():
         n = x.get("name") or k
@@ -263,7 +270,7 @@ PLAN = {
               ("holdings.json", _f13, 48, FIL, "https://www.sec.gov/", "13F 정정 보고 또는 다시 읽음(사유 미확인)")],
     "theme": [("briefing_ai.json", _brief("theme"), 48, AI, None, AI_WHY), ("themes.json", _themes, 80, API, "https://finance.naver.com/sise/theme.naver", "네이버 증권이 테마에 든 회사를 바꿈(사유 미확인)")],
     "track": [("watch.json", _watch, 3, API, "https://m.stock.naver.com/", SRC_WHY), ("watch_ai.json", _watch_ai, 48, AI, None, AI_WHY),
-              ("watch_research.json", _research, 24 * 7, AI, None, AI_WHY)],
+              ("watch_research.json", _research, 24 * 7, AI, None, AI_WHY), ("agenda.json", _agenda, 6, FIL, None, "일정이 바뀜(사유 미확인, 출처 원문 확인 필요)")],
     "own": [("ownership.json", _own, 48, FIL, "https://dart.fss.or.kr/", "새 보고서에서 지난 값이 바뀜(사유 미확인)")],
     "profile": [("profile.json", _profile, 48, FIL, "https://dart.fss.or.kr/", "재무 자료의 지난 값이 바뀜(사유 미확인)"),
                 ("profile_ai.json", _ai_lines([("one_line", "한 줄 정리"), ("what", "무슨 회사")]), 48, AI, None, AI_WHY)],
