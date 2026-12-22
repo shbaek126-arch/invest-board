@@ -6,7 +6,7 @@
   python3 collector/boardcheck.py --out 폴더 [--no-screens] [--no-gate] [--tokens 토큰.csv]
   먼저 python3 collector/datasync.py pull 로 최신 자료를 받아 두세요. 화면은 playwright 가 있어야 찍혀요(없으면 '미확인'으로 남김).
 
-만드는 것: 1_종목(전수) · 2_항목(15개 상태) · 3_검사(gate·토큰·캐시) · 4_화면_음성 · 5_로그인_화면_체크리스트.md · 6_민감정보_검사.json · 7_검수로그(등급 사유·권유성 표현) · 읽어보기.md · zip
+만드는 것: 1_종목(전수) · 2_항목(15개 상태) · 3_검사(gate·토큰·캐시) · 4_화면_음성 · 5_로그인_화면_체크리스트.md · 6_민감정보_검사.json · 7_검수로그(등급 사유·등급 미확인 대기열·권유성 표현) · 읽어보기.md · zip
 """
 import csv
 import functools
@@ -88,14 +88,15 @@ DEAL_HEAD = ["종목코드", "이름", "공시일", "계약번호", "계약 구�
 
 
 def deal_rows(D):
-    ch = lambda c: f"{c['k']}: {c['before'] or '-'} → {c['after'] or '-'}" if c["before"] or c["after"] else f"{c['k']}: {c['item']}"  # noqa: E731
+    ch = lambda c: f"{c['k']}: {c['before'] or '-'} → {c['after'] or '-'}" + (f" (1년 이상 지연, {c['days']}일)" if (c.get('days') or 0) >= 365 else "") if c["before"] or c["after"] else f"{c['k']}: {c['item']}"  # noqa: E731
     return [[code, x["name"], g["d"], g["contract_no"] or "양식에 칸 없음", g["key"] or "미확인", g["amount"] or "미확인", g["start"] or "미확인", g["end"] or "미확인", g["n"],
              " · ".join(ch(c) for c in g["changes"]) or ("없음" if g["parsed"] else "미확인"), g["parsed"], g["as_of_timestamp"], g["max_age_hours"], g["source_tier"], g["source_url"], g["resolved"]]
             for code, x in D["items"].items() for g in x.get("deals") or []]
 
 
 # ---------------------------------------------------------------- 7. 검수 로그 (2026-12-22 사용자 요청)
-HIGH_WHY = re.compile(r"정정요구·명령 이력|(?:합병·분할비율|발행가액|모집규모|위험) 관련 정정|일정 지연")
+HIGH_WHY = re.compile(r"정정요구·명령 이력|(?:합병·분할비율|발행가액|모집규모|위험) 관련 정정|일정 지연|거래 해지·철회·중단|1년 이상 지연")
+QUEUE_HEAD = ["종목코드", "이름", "시장", "공시일", "서류", "지금 등급", "등급 상태", "확인할 것", "source_url", "resolved"]
 GRADE_LOG = ["종목코드", "이름", "공시일", "서류", "등급", "등급 이유", "검수 결과", "source_url"]
 WORD_LOG = ["종목", "줄", "찾은 표현", "구분", "문장"]
 ADVICE = re.compile(r"(?:매수|매도)\s*(?:추천|의견|하세요|하시|권유|기회|타이밍)|강력\s*매수|사세요|파세요|담으세요|(?:목표|적정)\s*주?가|비중\s*(?:확대|축소)|추격\s*(?:매수|자제)|신규\s*진입|저가\s*매수|손절|익절")
@@ -110,6 +111,19 @@ def grade_log(D):
             w = a.get("why") or ""
             bad = not w or (a["grade"] == "high") != bool(HIGH_WHY.search(w))
             out.append([code, x["name"], a["d"], a["base"], GRADE.get(a["grade"], a["grade"]), w or "이유 없음", "확인 필요: 등급과 이유가 맞지 않음" if bad else "기준과 맞음", a["u"]])
+    return out
+
+
+def grade_queue(D):
+    """등급을 확정하지 못한 것만 모은 대기열. 짐작으로 등급을 올리거나 내리지 않고 원문을 읽을 때까지 남겨요."""
+    out = []
+    for code, x in D["items"].items():
+        for a in x.get("alerts") or []:
+            if a["unread"] or a["grade"] == "unknown":
+                st = "등급 없음(내용 확인 전)" if a["grade"] == "unknown" else "잠정(읽은 범위까지만)"
+                out.append([code, x["name"], MK[x["mk"]], a["d"], a["base"], GRADE.get(a["grade"], a["grade"]), st, ", ".join(a["unread"]) or a["why"], a["u"], False])
+        if str(x.get("body") or "").startswith("본문 미열람") and x.get("n_amend"):
+            out.append([code, x["name"], MK[x["mk"]], x["list"][0]["d"] if x.get("list") else "", f"SEC 정정 제출 {x['n_amend']}건", "등급 없음", "본문 미열람", "정정 본문 전체", x["source_url"], False])
     return out
 
 
@@ -165,7 +179,7 @@ ROUTES = {  # 경로: (누가, 하는 일, 로그인 없이 확인한 것, 로�
     "/api/review": ("관리자", "투자검토 요청", "버튼 없는 화면", "관리자에게만 보이는 요청 버튼"),
     "/api/research-req": ("관리자", "딥리서치 초안 요청", "버튼 없는 화면", "관리자에게만 보이는 '초안 요청' 버튼"),
     "/api/tts": ("로그인한 사람", "종목 음성 만들기", "읽을 글과 정규화한 글", "실제 재생 소리(사람이 듣고 확인)"),
-    "/api/crypto-board": ("로그인한 사람", "가상자산 가드레일 판정", "보드 화면의 자료 없음 상태", "레짐을 넣었을 때의 판정 카드와 D1 저장 여부(규제 연동 위험은 근거 대기)"),
+    "/api/crypto-board": ("로그인한 사람", "가상자산 가드레일 판정", "보드 화면의 자료 없음 상태", "레짐을 넣었을 때의 판정 카드와 D1 저장 여부(규제 연동 위험은 미산출)"),
     "/fred": ("누구나", "미국 지표 중계(수집기 전용)", "화면 없음", "화면 확인 필요 없음"),
 }
 
@@ -288,6 +302,8 @@ def main():
     shots, err = shoot(d["4_화면_음성"]) if "--no-screens" not in a else ([], "이번에는 화면을 찍지 않음")
     gl = grade_log(D) if D else []
     write_csv(d["7_검수로그"] / "등급사유_검수.csv", GRADE_LOG, gl)
+    gq = grade_queue(D) if D else []
+    write_csv(d["7_검수로그"] / "등급_미확인_대기열.csv", QUEUE_HEAD, gq)
     vm = d["4_화면_음성"] / "음성_글.md"
     wl = word_log(vm.read_text(encoding="utf-8")) if vm.exists() else None
     write_csv(d["7_검수로그"] / "권유표현_검수.csv", WORD_LOG, wl if wl is not None else [["", "", "", "미확인", "이번 묶음에 음성 글이 없어 검수하지 못함"]])
@@ -303,15 +319,15 @@ def main():
          "- **가상자산: " + (f"관측값 수집기 {CO['collector']}, 관측값 {CO['n']}건(" + ", ".join(f"{p['name']} {p['n']}건" for p in CO["pipeline"]) + "). 저장소(D1) 연결은 로그인한 화면에서만 보여 이 묶음에서는 미확인.** " + CO["note"]),
          f"- **미국 {s['us']}곳: 본문 미열람.** SEC 정정 제출(/A) 건수만 셌고(정정이 있는 곳 {s.get('us_unread', '미확인')}), 등급은 매기지 않았어요." if s else "- 미국 종목: **미확인**",
          (f"- 종목 {s['all']}곳(국내 {s['kr']}, 미국 {s['us']}, 가상자산 {s['coin']}): 확인 {s['ok']}, 보류 {s['hold']}, 미확인 {s['unknown']}, 대상 아님 {s['na']}\n"
-          f"- 고위험 정정 {s['high']}곳, 다중 정정 주의 {s['caution']}곳, 내용 확인 전 {s['unparsed']}곳, 원문 일부 미확인 {s['unread']}곳, 조회 기간 외 정정이 있는 곳 {s['out']}곳\n"
+          f"- 고위험 정정 종목 {s['high']}곳(서류 {s.get('high_docs', '미확인')}건), 다중 정정 주의 {s['caution']}곳, 내용 확인 전 {s['unparsed']}곳, 원문 일부 미확인 {s['unread']}곳, 조회 기간 외 정정이 있는 곳 {s['out']}곳\n"
           f"- 수정주가 의심 {s.get('px_bad', '미확인')}곳, 큰 하루 변동 {s.get('px_jump', '미확인')}곳, 일봉 미확인 {s.get('px_unknown', '미확인')}곳. 큰 변동의 원인은 미확인(공시·거래소 공지 대조 전)\n"
-          f"- 공급계약 정정 {s.get('deals', '미확인')}건(계약별), 내용이 바뀐 계약 {s.get('deals_changed', '미확인')}건, 원문 미확인 {s.get('deals_unread', '미확인')}건") if s else "- 전체 종목 현황: **미확인**(amend.json 이 아직 없음)",
+          f"- 공급계약 정정 {s.get('deals', '미확인')}건(계약별), 내용이 바뀐 계약 {s.get('deals_changed', '미확인')}건, 원문 미확인 {s.get('deals_unread', '미확인')}건, 기간이 365일 이상 늦춰진 계약 {s.get('deals_long', '미확인')}건") if s else "- 전체 종목 현황: **미확인**(amend.json 이 아직 없음)",
          f"- 15개 항목: 최신 {sum(r[6] == '최신' for r in cats)}, 일부 만료 {sum(r[6] == '일부 만료' for r in cats)}, 일부 누락 {sum(r[6] == '일부 누락' for r in cats)}, 대상 아님 {sum(not r[1] for r in cats)}(가상투자)",
          f"- 만료(보류) {sum(r[7] for r in cats)}건, 누락(미확인) {sum(r[8] for r in cats)}건(같은 자료를 쓰는 항목마다 셈)",
          "- 머지 전 검사(gate): " + ("돌리지 않음" if gate is None else f"{len(gate['단계'])}단계 " + ("모두 통과" if gate["통과"] else "실패")),
          "- 토큰 사용량: " + ("3_검사/토큰_사용량.csv" if tok else "**미확인**(이 스크립트는 AI 사용 기록을 볼 수 없어 따로 받은 표가 있을 때만 넣어요)"),
          f"- 화면: {len(shots)}개 항목" + (f" · {err}" if err else ""),
-         f"- 검수 로그: 등급 {len(gl)}건 중 이유가 기준과 안 맞는 것 {sum(r[6] != '기준과 맞음' for r in gl)}건, 권유성 표현 " + ("미확인" if wl is None else f"{len(wl)}건(보드 문장 {sum(r[3].startswith('보드') for r in wl)}, 기사·리포트 인용 {sum(r[3].startswith('인용') for r in wl)})"),
+         f"- 검수 로그: 등급 {len(gl)}건 중 이유가 기준과 안 맞는 것 {sum(r[6] != '기준과 맞음' for r in gl)}건, 권유성 표현 " + ("미확인" if wl is None else f"{len(wl)}건(보드 문장 {sum(r[3].startswith('보드') for r in wl)}, 기사·리포트 인용 {sum(r[3].startswith('인용') for r in wl)})") + f", 등급 미확인 대기열 {len(gq)}건(국내 {sum(r[2] == '국내' for r in gq)}, 미국 {sum(r[2] == '미국' for r in gq)})",
          "- 음성: 소리 대신 읽을 글(원문)과 발음 정규화한 글을 나란히 담았어요.", "",
          "## 읽는 법", "",
          "- `보류`는 지난 값이 있지만 이번에 새로 못 받은 것, `미확인`은 값이 없는 것이에요. 추정으로 채우지 않았어요.",
