@@ -162,6 +162,12 @@ def talk(s):
                  ("밝혔다.", "밝혔어요."), ("나타났다.", "나타났어요.")):
         if s.endswith(a):
             return s[: -len(a)] + b
+    if s.endswith("다.") and len(s) > 3 and "가" <= s[-3] <= "힣":
+        end = (ord(s[-3]) - 0xAC00) % 28
+        if end == 20:
+            return s[:-2] + "어요."  # '나섰다.' -> '나섰어요.'
+        if end == 4:
+            return s[:-2] + "대요."  # '펼친다.' -> '펼친대요.'
     return s
 
 
@@ -171,6 +177,10 @@ def words(t):
 
 def first_sentence(s, title):
     s = re.sub(r"\s+", " ", s or "").strip()
+    # '(서울=연합뉴스) 홍길동 기자 = ' 같은 기사 머리와 목록 기호는 내용이 아니라서 읽지 않는다 (2026-12-22)
+    s = re.sub(r"^\s*[(\[][^()\[\]]{1,30}=[^()\[\]]{1,30}[)\]]\s*", "", s)
+    s = re.sub(r"^[^=.]{0,40}(?:기자|특파원|통신원|앵커)\s*=\s*", "", s)
+    s = re.sub(r"^[-–—•·ㆍ■□▶▲●○*]+\s*", "", s)
     if not s:
         return ""
     s = re.split(r"(?<=[다요])\.\s|(?<=[.!?])\s", s)[0].strip()
