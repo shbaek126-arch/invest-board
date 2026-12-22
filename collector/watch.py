@@ -112,6 +112,23 @@ def subject_names(it):
     return sorted(names, key=len, reverse=True)
 
 
+# 이름이 겹치는 다른 회사 (2026-12-22): 340570 티앤엘(의료 소재) 검색에 금호석유화학 자회사 '금호티앤엘'(여수 석탄 부두) 기사가 섞여요
+NAMESAKE = {"340570": {"other": r"금호\s*티\s*앤\s*엘|금호\s*T&L", "ctx": r"금호석유|금호석화|박찬구|여수|석탄|유연탄|사일로|산단|부두|매몰|중대재해"}}
+
+
+def namesake(it, title, summ=""):
+    """이름만 비슷한 다른 회사 기사면 True. 제목에 우리 회사 이름이 따로 있으면 남겨요"""
+    r = NAMESAKE.get(it["id"])
+    if not r:
+        return False
+    own = it["name"].split(" (")[0]
+    if own in re.sub(r["other"], " ", title):
+        return False
+    if re.search(r["other"] + "|" + r["ctx"], title):
+        return True
+    return bool(re.search(r["other"], summ)) and own not in re.sub(r["other"], " ", summ)
+
+
 def _has(text, names):
     t = text.lower()
     for n in names:
@@ -510,6 +527,7 @@ def news_for(it, old):
             continue
         items[iid] = {"id": iid, "t": title, "u": r.get("url", ""), "s": r.get("source", ""), "time": r["time"], "sum": (r.get("sum") or "")[:200]}
     items = {k: n for k, n in items.items() if not re.search(r"\.(jpe?g|png|gif|pdf)$", n["t"], re.I)}
+    items = {k: n for k, n in items.items() if not namesake(it, n["t"], n.get("sum", ""))}  # 전에 모아 둔 것도 다시 걸러요
     names = subject_names(it)
     for n in items.values():  # 규칙이 바뀌어도 같은 기준이 되도록 매번 다시
         n["sent"], n["g"], n["b"], n["subj"], n["mix"] = sentiment_ctx(n["t"], n.get("sum", ""), names)

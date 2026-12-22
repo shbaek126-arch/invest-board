@@ -297,6 +297,12 @@ def check_analysis():
         prob("ai:evidence", "warn", "분석", "근거 확인 단계 목록(evidence.json)이 3시간 넘게 안 바뀌었어요", f"마지막 {kst(ev.get('updated'))}",
              "'뉴스 음성 브리핑·종합 분석' 작업을 다시 돌려요", auto=True)
 
+    # 📅 일정(agenda.json, watch.yml 1시간마다) · 🎯 판정 성적(score.json, perf.yml 하루 1번) — 2026-12-22. 첫 수집 전에는 세지 않아요
+    for f, lim, nm, wf in (("agenda.json", 6, "일정 모으기", "보유 종목 감시"), ("score.json", 96, "판정 성적 기록", "테마 기간 수익률")):
+        j = factbase.load(f) or {}
+        if j and (hours_since(j.get("updated")) or 999) > lim:
+            prob(f"ai:{f[:-5]}", "warn", "분석", f"{nm}({f})이 {lim}시간 넘게 안 바뀌었어요", f"마지막 {kst(j.get('updated'))}", f"'{wf}' 작업이 도는지 확인해야 해요")
+
     # 🧬 바이오·제약 전문 언론사 기사 (bio_news.json, 2026-12-21): watch.yml 이 1시간마다 biopress.py 로 모아요
     bn = factbase.load("bio_news.json") or {}
     if bn and (hours_since(bn.get("updated")) or 99) > 6:
