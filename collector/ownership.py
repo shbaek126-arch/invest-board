@@ -117,7 +117,7 @@ def search(name, start, types=(), pages=1, end=None, corp=None):
     out, cik = [], corp
     for page in range(1, pages + 1):
         data = [("currentPage", str(page)), ("maxResults", "100"), ("maxLinks", "10"), ("sort", "date"), ("series", "desc"),
-                ("textCrpNm", name), ("textCrpCik", corp or ""), ("startDate", start), ("endDate", end or TODAY.strftime("%Y%m%d"))]
+                ("textCrpNm", name), ("textCrpCik", cik or ""), ("startDate", start), ("endDate", end or TODAY.strftime("%Y%m%d"))]
         data += [("publicType", t) for t in types]
         t = dart_req("POST", "https://dart.fss.or.kr/dsab007/detailSearch.ax", data=data).text
         got = 0
