@@ -387,6 +387,9 @@ def crypto_bundle():
         v = [r[1] for r in ser or [] if r[0] <= f]
         return v[-1] if v else None
     N = C.get("news") or []
+    ids = {x["id"] for x in N}
+    N = N + [x for x in (load("crypto_news.json", {}) or {}).get("news") or [] if x["id"] not in ids]  # 30일치 지난 기사 (기사 수를 셀 때만, 제목은 최근 것만 골라 글 길이는 그대로)
+    first = min((x["time"] for x in N), default="")
     per = {}
     for p, n in PERIODS[:3]:
         f = (datetime.now(timezone.utc) - timedelta(days=n)).isoformat()
@@ -400,7 +403,8 @@ def crypto_bundle():
                   "김치 프리미엄% (그때→지금)": [at(n, "kimp"), last("kimp")],
                   "스테이블코인 공급 변화(억 달러)": round((st[-1][1] - ser_ago(st, n)) * 10) if st and ser_ago(st, n) else None,
                   "공포·탐욕 (그때→지금)": [ser_ago([[r[0], r[1]] for r in C.get("fng") or []], n), (C.get("fng") or [[0, None]])[-1][1]],
-                  "기사 수 (이번, 앞 기간)": [len(cur), len(prv)], "기사 갈래": cnt(cur, "k"), "앞 기간 기사 갈래": cnt(prv, "k"),
+                  "기사 수 (이번, 앞 기간)": [len(cur), len(prv) if first <= g else None], "기사 갈래": cnt(cur, "k"), "앞 기간 기사 갈래": cnt(prv, "k") if first <= g else None,
+                  **({"기사 기록": f"{first[:10]}부터라 이 기간을 다 채우지 못함"} if first > f else {}),
                   "법안": cnt(cur, "law"), "규제 나라": cnt(cur, "nat"), "운영사": cnt(cur, "ops"), "코인별 기사": cnt(cur, "coin")}
     lg = C.get("long") or {}
     E = {}
