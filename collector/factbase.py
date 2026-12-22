@@ -68,7 +68,8 @@ def market_slack():
 def _asof_flows(d):
     k = (d.get("investors") or {}).get("KOSPI") or []
     dep = d.get("deposit") or []
-    return f"수급 {k[-1][0] if k else '?'} · 예탁금 {dep[-1][0] if dep else '?'}"
+    org = ((d.get("top") or {}).get("ORGANIZATION-KOSPI-DAY") or {}).get("asof")
+    return f"수급 {k[-1][0] if k else '?'} · 예탁금 {dep[-1][0] if dep else '?'}" + (f" · 기관 종목별 {org}" if org else "")
 
 
 def _asof_ind(d):
