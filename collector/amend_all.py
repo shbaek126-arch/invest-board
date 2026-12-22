@@ -65,7 +65,7 @@ def kr_row(name, c, now):
             "out_from": out[-1]["d"] if out else None, "out_to": out[0]["d"] if out else None,
             "grade": next((g for g in ("high", "unknown", "caution") if any(a["grade"] == g for a in al)), None),
             "alerts": [slim(a) for a in al[:4]], "unread": len(unread),
-            "deals": dl[:12], "n_deals": len(dl), "n_deals_changed": sum(g["changed"] for g in dl), "n_deals_unread": sum(not g["parsed"] for g in dl),
+            "deals": dl[:40], "n_deals": len(dl), "n_deals_changed": sum(g["changed"] for g in dl), "n_deals_unread": sum(not g["parsed"] for g in dl),
             "body": "원문 일부 미확인" if unread or any(not g["parsed"] for g in dl) else "읽음" if al or dl else "읽을 서류 없음",
             "list": [{"d": x["d"], "t": x["t"], "u": x["u"], "round": x["am"]["amendment_round"], "by": x["am"]["by"], "parsed": x["am"]["parsed"],
                       "prev": (x["am"]["prev"] or {}).get("u"), **({"deal": dk[x["u"]]} if dk.get(x["u"]) else {})} for x in A[:8]],
