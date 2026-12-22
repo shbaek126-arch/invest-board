@@ -62,5 +62,63 @@ R2 = amend.chains(DISC, {"20261216000271": p16, "20261207000414": p07})
 check("원문 붙으면 resolved True", R2[0]["am"]["resolved"] is True and R2[0]["am"]["red_bold"] is True)
 check("12-07 정정요구 항목 수", R2[3]["am"]["demand_items"] == 2)
 
+# 3) 등급·정정 주체·각주·핵심투자위험 (2026-12-22)
+G = amend.grade_of
+check("금감원 요구 이력 → 고위험", G(True, False, [])[0] == "high")
+check("조건 변경 → 고위험", G(False, True, ["합병 일정"])[0] == "high")
+check("서식·기재 보완만 → 주의", G(False, True, [])[0] == "caution")
+check("본문을 못 읽으면 주의로 낮추지 않음", G(False, False, [])[0] == "unknown")
+ch = lambda item, why: {"changes": [{"section": "", "item": item, "why": why, "before": "가", "after": "나"}]}  # noqa: E731
+check("오탈자 사유는 조건 변경이 아님", amend.material(ch("발행가액", "단순 오탈자 정정")) == [])
+check("가액 변경은 조건 변경", len(amend.material(ch("발행가액", "가액 확정"))) == 1)
+NOTE = """<BODY><TABLE><TR><TD>제출일자</TD><TD>문서명</TD><TD>비고</TD></TR><TR><TD>2025년 09월 30일</TD><TD>증권신고서(지분증권)</TD><TD>최초 제출</TD></TR><TR><TD>2025년 11월 06일</TD><TD>금융감독원 정정신고서 제출 요구</TD><TD>2차</TD></TR><TR><TD>2025년 11월 11일</TD><TD>[정정]증권신고서(지분증권)</TD><TD>3차 정정(굵은 빨간색)</TD></TR></TABLE>
+<TABLE><TR><TD>항 목</TD><TD>정정요구ㆍ명령관련 여부</TD><TD>정정사유</TD><TD>정 정 전</TD><TD>정 정 후</TD></TR><TR><TD>1. 공모개요</TD><TD>아니오</TD><TD>기재사항 정정</TD><TD>(주1) 정정 전</TD><TD>(주1) 정정 후</TD></TR></TABLE>
+<P>(주1) 정정 전</P><TABLE><TR><TD>청약기일</TD><TD>2025.11.24</TD></TR><TR><TD>수량</TD><TD>100</TD></TR></TABLE><P>(주1) 정정 후</P><TABLE><TR><TD>청약기일</TD><TD>2025.12.09</TD></TR><TR><TD>수량</TD><TD>100</TD></TR></TABLE></BODY>"""
+pn = amend.parse_amend(NOTE)
+nt = pn["notes"]["1"]
+check("각주 본문에서 바뀐 줄만", "11.24" in nt["del"][0] and "12.09" in nt["add"][0] and (nt["n_del"], nt["n_add"]) == (1, 1))
+check("각주를 읽었으면 원문 미확인에서 빠짐", not any("각주" in x for x in amend.unread("증권신고서(지분증권)", pn)))
+check("금감원 요구 바로 뒤 정정 → 당국 요구", amend.initiator(pn, False) == "당국 요구")
+check("근거가 없으면 주체 미확인", amend.initiator({}, False) == "미확인")
+check("금감원 요구 줄은 차수에 안 셈", len([h for h in pn["history"] if h.get("fss")]) == 1)
+check("바로 앞 서류 참조", R2[0]["am"]["prev"]["u"].endswith("20261208000014") or R2[0]["am"]["prev"]["u"].endswith("20261207000414"))
+check("음성에 등급 이름", "고위험" in " ".join(amend.voice("알테오젠", amend.alerts(R2, "2026-09-22"), None)) if amend.voice.__code__.co_argcount == 3 else True)
+
+# 4) 전체 종목 집계: 빠지는 종목이 없고 못 받은 곳은 보류·미확인
+import amend_all as AA  # noqa: E402
+from datetime import datetime  # noqa: E402
+
+now = datetime(2026, 12, 22, 9, 0, tzinfo=AA.KST)
+rows = AA.related([dict(x, who=x["who"]) for x in DISC])
+cache = {"kr": {"196170": {"ok": "2026-12-22T08:00+09:00", "n": 40, "from": "2025-11-17", "rows": rows, "am": {"20261216000271": p16}},
+                "000001": {"ok": "2026-12-21T08:00+09:00", "err": "수집 오류(Timeout)", "n": 3, "rows": []},
+                "000003": {"ok": "2026-12-22T08:00+09:00", "n": 5, "rows": [{"d": "2026-03-02", "t": "[기재정정] 사업보고서 (2025.12)", "who": "다", "u": U + "20260302000001"}]}},
+         "us": {"PLUG": {"ok": "2026-12-22T08:00+09:00", "n": 9, "rows": []}}}
+D = AA.build({"196170": "알테오젠", "000001": "가", "000002": "나", "000003": "다"}, {"PLUG": "플러그 파워"}, {"xrp": "XRP"}, {}, cache, now)
+S, I = D["summary"], D["items"]
+check("등록한 종목 수 = 나온 종목 수", S["all"] == 6 and S["ok"] + S["hold"] + S["unknown"] + S["na"] == 6)
+check("못 받은 종목: 지난 값 있으면 보류, 없으면 미확인", (I["000001"]["status"], I["000002"]["status"]) == ("보류", "미확인") and D["pending"] == ["000001", "000002"])
+check("코인은 대상 아님", I["xrp"]["status"] == "대상 아님")
+check("알테오젠 고위험·기간 외 정정 건수", I["196170"]["grade"] == "high" and I["000003"]["n_out"] == 1 and S["out"] == 1)
+check("종목마다 필수 칸", all(k in x for x in I.values() for k in AA.SCHEMA))
+
+# 5) 거래소 양식·여러 계약 (2026-12-22 시험 수집에서 찾은 것)
+KX = """<html><body><span>정정신고(보고)</span><table><tr><td>정정일자</td><td>2026-11-20</td></tr></table><table><tr><td>1. 정정관련 공시서류</td><td colspan="2">단일판매ㆍ공급계약체결</td></tr>
+<tr><td>2. 정정관련 공시서류제출일</td><td colspan="2">2026-04-14</td></tr><tr><td>3. 정정사유</td><td colspan="2">유보기한 종료에 따른 계약금액 공개</td></tr><tr><td colspan="3">4. 정정사항</td></tr>
+<tr><td>정정항목</td><td>정정전</td><td>정정후</td></tr><tr><td>2. 계약내역 - 확정 계약금액</td><td>-</td><td>45,092,340,000</td></tr></table></body></html>"""
+pk = amend.parse_amend(KX)
+check("거래소 양식 정정 읽기", pk["parsed"] and pk["original_date"] == "2026-04-14" and pk["changes"][0]["after"] == "45,092,340,000" and "유보기한" in pk["changes"][0]["why"])
+CT = [{"d": f"2026-1{i % 3}-0{i + 1}", "t": "[기재정정] 단일판매ㆍ공급계약체결", "who": "가", "u": U + f"2026120000000{i}"} for i in range(4)]
+rk = amend.chains(sorted(CT, key=lambda x: x["d"], reverse=True))
+check("여러 계약의 정정을 한 서류의 차수로 세지 않음", all(x["am"]["amendment_round"] is None and x["am"]["round_note"] for x in rk) and amend.alerts(rk, "2026-01-01") == [])
+check("스톡옵션 신고 숫자 변경은 고위험 아님", G(False, True, ["부여대상자(명)"], "주식매수선택권부여에관한신고")[0] == "caution")
+check("정기보고서도 금감원 요구면 고위험", G(True, True, [], "반기보고서")[0] == "high")
+
+P = AA.px_check([("20260624", 81500, 1), ("20260625", 81600, 1), ("20260626", 40750, 1)], "kr")
+check("수정주가 끊김: 무상증자 반토막은 의심", P["gap"]["d"] == "2026-06-26" and AA.px_row({"ev": [{"d": "2026-06-26", "t": "권리락 (무상증자)"}], "px": {**P, "ok": "2026-12-22T08:00+09:00"}}, "x", "kr", now)["status"] == "의심")
+check("주식 수 공시가 없으면 의심이 아니라 큰 변동", AA.px_row({"ev": [], "px": {**P, "ok": "2026-12-22T08:00+09:00"}}, "x", "kr", now)["status"] == "큰 변동")
+check("상한가는 의심 아님", "gap" not in AA.px_check([("20260624", 1000, 1), ("20260625", 1300, 1)], "kr"))
+check("일봉을 못 받으면 미확인", AA.px_row({}, "x", "kr", now)["status"] == "미확인")
+
 print("정정 경고 테스트", "실패 " + str(len(fails)) if fails else "통과")
 sys.exit(1 if fails else 0)

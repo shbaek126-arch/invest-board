@@ -112,12 +112,12 @@ def dart_req(method, url, **k):
 
 
 # ---------------------------------------------------------------- DART 목록·문서
-def search(name, start, types=(), pages=1, end=None):
-    """회사 이름으로 공시 목록. 이름이 정확히 같은 회사만"""
-    out = []
+def search(name, start, types=(), pages=1, end=None, corp=None):
+    """회사 이름으로 공시 목록. 이름이 정확히 같은 회사만. corp(DART 고유번호)를 주면 그 회사만 찾아서 이름은 견주지 않아요."""
+    out, cik = [], corp
     for page in range(1, pages + 1):
         data = [("currentPage", str(page)), ("maxResults", "100"), ("maxLinks", "10"), ("sort", "date"), ("series", "desc"),
-                ("textCrpNm", name), ("startDate", start), ("endDate", end or TODAY.strftime("%Y%m%d"))]
+                ("textCrpNm", name), ("textCrpCik", cik or ""), ("startDate", start), ("endDate", end or TODAY.strftime("%Y%m%d"))]
         data += [("publicType", t) for t in types]
         t = dart_req("POST", "https://dart.fss.or.kr/dsab007/detailSearch.ax", data=data).text
         got = 0
@@ -130,7 +130,7 @@ def search(name, start, types=(), pages=1, end=None):
                 continue
             got += 1
             corp = re.sub(r"^(유|코|넥|기)\s+", "", cells[1])
-            if norm_name(corp) != norm_name(name):
+            if not cik and norm_name(corp) != norm_name(name):
                 continue
             out.append({"rcp": m.group(1), "t": re.sub(r"\s+", " ", cells[2]), "who": cells[3], "d": cells[4].replace(".", "-")})
         if got < 100:
