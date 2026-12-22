@@ -115,21 +115,24 @@ def main():
     cache.setdefault("kr", {}), cache.setdefault("us", {})
     kr, us, tags = O.universe()
     coins = {x["id"]: x["name"].split(" (")[0] for x in (O.load("docs/watch_list.json", {}) or {}).get("current", []) if x.get("type") == "coin"}
-    cmap = {}
+    oc = O.load("data/ownership_cache.json", {}) or {}
+    cmap = (oc.get("corp") or {}).get("map") or {}  # 지분구조 수집이 일주일마다 받아 두는 회사 번호표
     if O.DKEY:
         try:
-            cmap = O.corp_codes(O.load("data/ownership_cache.json", {}) or {})
+            cmap = O.corp_codes(oc)
         except Exception as e:  # noqa: BLE001
-            print("회사 번호표를 못 받아 웹 검색으로:", _err(e))
+            print("회사 번호표를 새로 못 받아 지난 것으로:", _err(e))
+    corp_of = lambda code: cmap.get(code) or cmap.get(code[:-1] + "0")  # noqa: E731  우선주(끝자리가 0이 아님)는 보통주와 같은 회사
     start = (now - timedelta(days=DAYS)).strftime("%Y%m%d")
     near = (now - timedelta(days=NEAR)).strftime("%Y-%m-%d")
 
     def listing(code, name):
-        if code not in cmap:
-            return O.search(name, start, pages=4)
+        corp = corp_of(code)
+        if not corp or not O.DKEY:
+            return O.search(name, start, pages=4, corp=corp)
         L = []
         for p in range(1, 9):
-            got = O.od("list.json", corp_code=cmap[code], bgn_de=start, end_de=now.strftime("%Y%m%d"), page_no=p, page_count=100)
+            got = O.od("list.json", corp_code=corp, bgn_de=start, end_de=now.strftime("%Y%m%d"), page_no=p, page_count=100)
             L += [{"rcp": r["rcept_no"], "t": re.sub(r"\s+", " ", r.get("report_nm", "")).strip(), "who": r.get("flr_nm", ""),
                    "d": f"{r['rcept_dt'][:4]}-{r['rcept_dt'][4:6]}-{r['rcept_dt'][6:]}"} for r in got]
             if len(got) < 100:
