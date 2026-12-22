@@ -17,6 +17,7 @@
            as_of_timestamp, max_age_hours, source_tier, source_url, resolved
 이유를 모르면 추측하지 않고 '사유 미확인'으로 적어요. 가상투자 수량·평단가 같은 개인 값은 읽지도 적지도 않아요.
 """
+import hashlib
 import json
 import re
 import sys
@@ -44,6 +45,7 @@ SETTLE = 2         # 오늘·어제 값은 아직 바뀌는 중이라 이 날수
 WINDOW = 90        # 하루 단위 값은 최근 90일만
 TEXT, SHOW = 600, 200  # 견주기용으로 간직하는 글 길이, 장부에 적는 길이(달라진 곳 둘레)
 NEED = ("seq", "at", "cat", "kind", "item", "field", "reason", "before", "after", "as_of_timestamp", "max_age_hours", "source_tier", "source_url", "resolved")
+NEED2 = ("round", "by", "parsed", "prev_ref")
 
 
 def _iso(d):
@@ -352,7 +354,35 @@ def _file_url(f):
 def _row(cat, kind, item, field, period, before, after, reason, as_of, max_age, tier, url, resolved, now):
     return {"at": now.isoformat(timespec="minutes"), "cat": cat, "kind": kind, "item": item, "field": field, "period": period or None, "reason": reason,
             "before": before, "after": after, "as_of_timestamp": as_of or now.isoformat(timespec="minutes"), "max_age_hours": max_age,
-            "source_tier": tier, "source_url": url, "resolved": resolved}
+            "source_tier": tier, "source_url": url, "resolved": resolved,
+            # v2 (2026-12-22): 차수·정정 주체·본문 읽음 여부·이전 판 참조. 공시가 아닌 값은 이전 값의 지문을 남겨 앞뒤를 맞춰 볼 수 있게 해요.
+            "v": 2, "round": None, "by": None, "parsed": None, "prev_ref": None if before is None else "sha256:" + hashlib.sha256(json.dumps(before, ensure_ascii=False).encode()).hexdigest()[:16]}
+
+
+def all_amend_rows(D, seen, now, watched):
+    """감시 종목 밖 전체 종목(amend.json)의 새 정정 공시: 한 건에 한 줄. 항목은 발굴 → 투자검토 → 회사 프로필 순으로 한 곳에만."""
+    out = []
+    if not D:
+        return out
+    first = not any(k.startswith("all|") for k in seen)
+    for code, x in (D.get("items") or {}).items():
+        if code in watched or x.get("mk") == "coin":
+            continue
+        cat = "discover" if "발굴" in x["tags"] else "review" if "검토" in x["tags"] else "profile"
+        al = {a["u"]: a for a in x.get("alerts") or []}
+        for r in reversed(x.get("list") or []):
+            k = "all|" + (amend._rcp(r["u"]) or r["u"].rsplit("/", 2)[-2])
+            if k in seen:
+                continue
+            seen.add(k)
+            if first or r["d"] < (now - timedelta(days=7)).strftime("%Y-%m-%d"):
+                continue  # 새로 들어온 종목의 옛 정정도 여기서 걸러요. 처음에는 기준만 잡아요(지난 정정은 '전체 종목 정정 현황'에 건수로 보여요)
+            a = al.get(r["u"]) or {}
+            done = bool(r.get("parsed")) and not a.get("unread")
+            row = _row(cat, "공시 정정", x["name"], r["t"], r["d"], None, None, (a.get("why") or "정정 공시가 새로 나옴") + ("" if done else " · " + amend.NEED_SRC),
+                       f"{r['d']}T00:00:00+09:00", x["max_age_hours"], x["source_tier"], r["u"], done, now)
+            out.append(dict(row, round=r.get("round"), by=r.get("by"), parsed=bool(r.get("parsed")), prev_ref=r.get("prev")))
+    return out
 
 
 def amend_rows(watch, seen, now):
@@ -367,12 +397,14 @@ def amend_rows(watch, seen, now):
             rcp = amend._rcp(x["u"])
             nm = a["base"] + (f" 기재정정 {a['amendment_round']}차" if a.get("amendment_round") else " 첨부정정")
             base = ("track", "공시 정정", n)
+            meta = dict(round=a.get("amendment_round") or a.get("attach_round"), by=a.get("by"), parsed=a["parsed"], prev_ref=(a.get("prev") or {}).get("u"))
+            n0 = len(out)
             tail = (a["as_of_timestamp"], a["max_age_hours"], a["source_tier"], a["source_url"])
             if not a["parsed"]:
                 k = f"{rcp}|미확인"
                 if k not in seen and f"{rcp}|0" not in seen:
                     seen.add(k)
-                    out.append(_row(*base, nm, x["d"], None, None, amend.NEED_SRC, *tail, False, now))
+                    out.append(dict(_row(*base, nm, x["d"], None, None, amend.NEED_SRC, *tail, False, now), **meta))
                 continue
             more = a["changes_total"] - len(a["changes"])
             for i, c in enumerate(a["changes"]):
@@ -383,13 +415,17 @@ def amend_rows(watch, seen, now):
                 if amend.broken(c):
                     out.append(_row(*base, f"{nm} — {(c.get('item') or '항목 이름 미확인')[:80]}", x["d"], None, None, "표 칸이 합쳐져 정정 전후 값을 못 읽음 · " + amend.NEED_SRC, *tail, False, now))
                     continue
-                foot = bool(amend.FOOT.match(c.get("after") or ""))
+                note = c.get("note")
+                foot = bool(amend.FOOT.match(c.get("after") or "")) and not note
+                bf, af = (" / ".join(note["del"]) or None, " / ".join(note["add"]) or None) if note else (c.get("before"), c.get("after"))
                 why = c.get("why") or "사유 미확인"
                 if foot:
                     why += " · 각주 본문 " + amend.NEED_SRC
                 if more > 0 and i == len(a["changes"]) - 1:
                     why += f" · 이 밖의 {more}개 항목은 원문에서 확인"
-                out.append(_row(*base, f"{nm} — {(c.get('item') or c.get('section') or '항목 이름 미확인')[:80]}", x["d"], _txt(c.get("before")), _txt(c.get("after")), why, *tail, not foot, now))
+                out.append(_row(*base, f"{nm} — {(c.get('item') or c.get('section') or '항목 이름 미확인')[:80]}", x["d"], _txt(bf), _txt(af), why, *tail, not foot, now))
+            for i in range(n0, len(out)):
+                out[i].update(meta)
     return out
 
 
@@ -454,7 +490,7 @@ def verify(ledger):
     bad, last = [], 0
     for m in sorted(ledger):
         for e in ledger[m]:
-            miss = [k for k in NEED if k not in e]
+            miss = [k for k in NEED + (NEED2 if e.get("v") == 2 else ()) if k not in e]
             if miss:
                 bad.append(f"{m} #{e.get('seq')}: 빠진 칸 {miss}")
             if e.get("seq") != last + 1:
@@ -493,7 +529,9 @@ def run(snap, now, load=factbase.load):
                                               None, None, rest[0]["source_tier"], rest[0]["source_url"], False, now)]
         new += rows
     seen = set(snap.get("amend_seen") or [])
-    new += amend_rows(load("watch.json"), seen, now)
+    W = load("watch.json")
+    new += amend_rows(W, seen, now)
+    new += all_amend_rows(load("amend.json"), seen, now, {i["id"] for i in (W or {}).get("items") or []})
     return new, {"facts": facts, "amend_seen": sorted(seen), "since": snap.get("since") or now.isoformat(timespec="minutes"), "at": now.isoformat(timespec="minutes")}, n_facts, first
 
 
