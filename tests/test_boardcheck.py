@@ -45,6 +45,14 @@ gl = B.grade_log({"items": {"1": {"name": "가", "alerts": [{**A, "grade": "high
 check("등급 사유 검수: 기준에 없는 고위험·빈 이유는 확인 필요", [r[6] == "기준과 맞음" for r in gl] == [True, False, False])
 wl = B.word_log("## 가 (TTS_NORM_VER 3)\n\n- 화면 글: 핵심 체크는 추격 자제예요.\n  - 읽는 글: x\n- 화면 글: 가장 최근 증권사 리포트는 '목표가 상향'예요.\n- 화면 글: 외국인은 순매수했어요.\n")
 check("권유 표현 검수: 보드 문장과 인용을 나누고 순매수는 뺌", [(r[2], r[3][:2]) for r in wl] == [("추격 자제", "보드"), ("목표가", "인용")])
+bad = ["새 매수는 멈추고 비중을 줄이세요", "조금씩 나눠 담으세요", "나눠서 사는 구간", "현금을 챙기고 기다리세요", "공포일 때가 살 기회예요", "이익을 챙기세요"]
+check("해설 검수: 지시 말투는 모두 잡음", all(B.text_log("t", {"a": [b]}) for b in bad), str([b for b in bad if not B.text_log("t", b)]))
+ok = ["외국인 순매수가 늘면", "미래 이익 비중이 큰 주식", "연기금은 정해진 주식 비중을 맞추려고", "신용융자 잔고도 같이 보세요", "사기 시작하면"]
+check("해설 검수: 사실 설명은 걸리지 않음", not B.text_log("t", ok), str(B.text_log("t", ok)))
+import indicators_guide as G1  # noqa: E402
+import indicators_guide_more as G2  # noqa: E402
+gx = B.text_log("투자지표", [G1.GUIDE, G1.ROUTINE, G2.GUIDE_MORE, G2.ROUTINE_MORE])
+check("투자지표 해설에 권유·지시 말투가 없음", not gx, str(gx[:3]))
 gq = B.grade_queue({"items": {"1": {"name": "가", "mk": "kr", "body": "읽음", "alerts": [{**A, "grade": "caution", "why": "x", "unread": ["각주 본문(주1)"]}, {**A, "grade": "unknown", "why": "바뀐 내용 확인", "unread": []}, {**A, "grade": "high", "why": "x", "unread": []}]},
                               "US": {"name": "나", "mk": "us", "body": "본문 미열람(SEC 정정 제출 건수만 셈)", "n_amend": 2, "list": [{"d": "2026-12-01"}], "source_url": "s", "alerts": []}}})
 check("등급 미확인 대기열: 못 읽은 것만, 미국은 등급 없음", [(r[0], r[6][:5]) for r in gq] == [("1", "잠정(읽은"), ("1", "등급 없음"), ("US", "본문 미열람"[:5])] and not any(r[-1] for r in gq), str(gq))
