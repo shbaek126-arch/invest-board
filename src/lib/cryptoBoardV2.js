@@ -315,7 +315,7 @@ function buildCryptoBoardResponse(input, opts = {}) {
   if (!Array.isArray(st.assets) || !st.assets.length) st.assets = sum.assets;
   if (!st.assets.length) {
     cbValidateRegime(st); // 지표가 없어도 내 입력값이 틀렸으면 400 으로 알려요
-    return { ok: false, error: "NO_ELIGIBLE_ASSET_METRICS", message: "판정에 쓸 수 있는 자산 지표(공시·온체인·집계 API)가 아직 없어요. 언론 요약은 판정에 쓰지 않아요.", flags: st.stale_metrics_count > 0 ? ["STALE_DATA_WARNING"] : [], verdict: null, reasons: ["판정 불가: 자산별 괴리 지표 근거 없음"], per_asset_decoupling_alert: { XRP: false, SOL: false, XLM: false }, allow_weight_increase: false, assets: [], regime: null, ...common };
+    return { ok: false, error: "NO_ELIGIBLE_ASSET_METRICS", message: Object.values(sum.missing).some((m) => m.length < CB_ASSET_METRICS.length) ? "관측값은 모였지만 코인별 판정에 필요한 세 지표 중 근거가 없는 것이 있어 판정하지 않았어요. 언론 요약은 판정에 쓰지 않아요." : "판정에 쓸 수 있는 자산 지표(공시·온체인·집계 API)가 아직 없어요. 언론 요약은 판정에 쓰지 않아요.", flags: st.stale_metrics_count > 0 ? ["STALE_DATA_WARNING"] : [], verdict: null, reasons: ["판정 불가: 자산별 괴리 지표 근거 없음"], per_asset_decoupling_alert: { XRP: false, SOL: false, XLM: false }, allow_weight_increase: false, assets: [], regime: null, ...common };
   }
   const ev = evaluateCryptoBoardV2(st);
   const s = parseGuardrailStateV2(st);
@@ -340,7 +340,7 @@ const CB_ASSET_KO = { XRP: "XRP", SOL: "SOL", XLM: "XLM" };
 function cryptoBoardBriefingLines(r) {
   const L = ["가상자산 가드레일 점검이에요."];
   if (!r || !r.ok) {
-    L.push(r && r.message ? r.message + "." : "판정할 자료가 아직 없어요.");
+    L.push(r && r.message ? r.message.replace(/\.?$/, ".") : "판정할 자료가 아직 없어요.");
   } else {
     L.push(`판정은 ${CB_VERDICT_KO[r.verdict]}이고, 비중 확대는 ${r.allow_weight_increase ? "막혀 있지 않아요" : "잠겨 있어요"}.`);
     const g = r.regime;

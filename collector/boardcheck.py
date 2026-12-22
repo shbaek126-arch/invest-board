@@ -23,6 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import corrections as C  # noqa: E402
+import cryptoobs  # noqa: E402
 import factbase  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -81,6 +82,8 @@ def stock_rows(D):
     return out
 
 
+OBS_KEYS = ["asset", "stage", "metric_key", "value", "unit", "as_of_timestamp", "max_age_hours", "source_tier", "source_url", "layer", "note"]
+OBS_HEAD = ["코인", "연결 단계", "지표", "값", "단위", "as_of_timestamp", "max_age_hours", "source_tier", "source_url", "갈래", "설명"]
 DEAL_HEAD = ["종목코드", "이름", "공시일", "계약번호", "계약 구분(계약일자 / 상대방 / 계약명)", "계약금액(원)", "계약 시작", "계약 종료", "이 계약의 정정 수", "바뀐 내용", "본문 읽음", "as_of_timestamp", "max_age_hours", "source_tier", "source_url", "resolved"]
 
 
@@ -92,7 +95,7 @@ def deal_rows(D):
 
 
 # ---------------------------------------------------------------- 7. 검수 로그 (2026-12-22 사용자 요청)
-HIGH_WHY = re.compile(r"정정요구·명령 이력|합병·분할비율 변경|발행가액 변경|모집규모 변경|일정 지연|위험 변경")
+HIGH_WHY = re.compile(r"정정요구·명령 이력|(?:합병·분할비율|발행가액|모집규모|위험) 관련 정정|일정 지연")
 GRADE_LOG = ["종목코드", "이름", "공시일", "서류", "등급", "등급 이유", "검수 결과", "source_url"]
 WORD_LOG = ["종목", "줄", "찾은 표현", "구분", "문장"]
 ADVICE = re.compile(r"(?:매수|매도)\s*(?:추천|의견|하세요|하시|권유|기회|타이밍)|강력\s*매수|사세요|파세요|담으세요|(?:목표|적정)\s*주?가|비중\s*(?:확대|축소)|추격\s*(?:매수|자제)|신규\s*진입|저가\s*매수|손절|익절")
@@ -162,7 +165,7 @@ ROUTES = {  # 경로: (누가, 하는 일, 로그인 없이 확인한 것, 로�
     "/api/review": ("관리자", "투자검토 요청", "버튼 없는 화면", "관리자에게만 보이는 요청 버튼"),
     "/api/research-req": ("관리자", "딥리서치 초안 요청", "버튼 없는 화면", "관리자에게만 보이는 '초안 요청' 버튼"),
     "/api/tts": ("로그인한 사람", "종목 음성 만들기", "읽을 글과 정규화한 글", "실제 재생 소리(사람이 듣고 확인)"),
-    "/api/crypto-board": ("로그인한 사람", "가상자산 가드레일 판정", "보드 화면의 자료 없음 상태", "관측값이 있을 때의 판정 카드(지금은 넣는 수집기가 없어 0건)"),
+    "/api/crypto-board": ("로그인한 사람", "가상자산 가드레일 판정", "보드 화면의 자료 없음 상태", "레짐을 넣었을 때의 판정 카드와 D1 저장 여부(규제 연동 위험은 근거 대기)"),
     "/fred": ("누구나", "미국 지표 중계(수집기 전용)", "화면 없음", "화면 확인 필요 없음"),
 }
 
@@ -291,10 +294,13 @@ def main():
     md, new = checklist(shots)
     (out / "5_로그인_화면_체크리스트.md").write_text(md, encoding="utf-8")
     s = (D or {}).get("summary")
+    OB = cryptoobs.load()
+    CO = cryptoobs.status(OB)
+    write_csv(d["1_종목"] / "가상자산_관측.csv", OBS_HEAD, [[o.get(k, "") for k in OBS_KEYS] for o in OB.get("observations") or []] + [[p["asset"], "", p["metric_key"], "PENDING_SOURCE", "", "", "", "", "", "", p["why"]] for p in OB.get("pending") or []])
     L = ["# 인베스트 보드 점검 묶음", "", f"만든 때: {now:%Y-%m-%d %H:%M} (한국 시간)", "",
          "로그인 없이 만든 검토용 자료예요. 아이디·비밀번호는 드리지 않고 요청하지도 말아 주세요. 투자 권유가 아니라 자료 점검용이에요.", "",
          "## 한눈에", "",
-         "- **가상자산: " + (f"관측값 수집기 {(D.get('crypto') or {}).get('collector', '미연결')}, 저장소(D1) 연결 {(D.get('crypto') or {}).get('d1', '미확인')}, 관측값 {(s or {}).get('crypto_obs', 0)}건.**" if D else "관측값 수집기 미연결, 저장소(D1) 연결 미확인.**") + " 아래 가드레일 판정은 관측값 없이 나온 화면이에요. 공식 발행사·재단 공시, 규제기관·거래소 공지, 현물 집계 순서로 연결할 자리만 있어요.",
+         "- **가상자산: " + (f"관측값 수집기 {CO['collector']}, 관측값 {CO['n']}건(" + ", ".join(f"{p['name']} {p['n']}건" for p in CO["pipeline"]) + "). 저장소(D1) 연결은 로그인한 화면에서만 보여 이 묶음에서는 미확인.** " + CO["note"]),
          f"- **미국 {s['us']}곳: 본문 미열람.** SEC 정정 제출(/A) 건수만 셌고(정정이 있는 곳 {s.get('us_unread', '미확인')}), 등급은 매기지 않았어요." if s else "- 미국 종목: **미확인**",
          (f"- 종목 {s['all']}곳(국내 {s['kr']}, 미국 {s['us']}, 가상자산 {s['coin']}): 확인 {s['ok']}, 보류 {s['hold']}, 미확인 {s['unknown']}, 대상 아님 {s['na']}\n"
           f"- 고위험 정정 {s['high']}곳, 다중 정정 주의 {s['caution']}곳, 내용 확인 전 {s['unparsed']}곳, 원문 일부 미확인 {s['unread']}곳, 조회 기간 외 정정이 있는 곳 {s['out']}곳\n"
