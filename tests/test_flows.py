@@ -4,10 +4,12 @@ import json
 import pathlib
 import sys
 import tempfile
+from datetime import datetime
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "collector"))
 import briefing as B  # noqa: E402
+import factbase as FB  # noqa: E402
 import flows as F  # noqa: E402
 
 fails = []
@@ -69,6 +71,15 @@ with tempfile.TemporaryDirectory() as d:
     B.load = real
 check("브리핑 묶음: 늦은 목록은 종목을 넘기지 않음", "순매수 상위" not in m[K] and "20261221" in str(m[K]), m[K])
 check("브리핑 묶음: 추정치 주의", m[Q].get("주의") == "장중 추정치" and m[Q]["순매수 상위"], m[Q])
+
+FL = {"top_last": "20261222", "top": T}
+real, FB.load = FB.load, lambda f, dft=None: FL
+at = datetime.fromisoformat
+check("20:45 전에는 앞 거래일 값이 정상", FB.evening_lag("종목수급", {"asof": "20261221"}, at("2026-12-22T20:17:00+09:00")) is None)
+check("20:45 뒤에도 앞 거래일 값이면 늦음(종목수급)", FB.evening_lag("종목수급", {"asof": "20261221"}, at("2026-12-22T20:51:00+09:00")))
+check("20:45 뒤에도 앞 거래일 값이면 늦음(수급)", FB.evening_lag("수급", FL, at("2026-12-22T20:51:00+09:00")))
+check("그날 값이면 정상", FB.evening_lag("종목수급", {"asof": "20261222"}, at("2026-12-22T20:51:00+09:00")) is None)
+FB.load = real
 
 if fails:
     sys.exit("실패: " + ", ".join(fails))
