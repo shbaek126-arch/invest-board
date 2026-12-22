@@ -125,7 +125,10 @@ CORE = (
 )
 PAYIN = "납입일"
 NOT_CORE = re.compile(r"기타\s*투자\s*판단|참고할?\s*사항|조정에\s*관한|관련\s*공시")  # 글로 된 참고·조항 칸. 숫자가 바뀌면 그 숫자의 항목 줄이 따로 있어요
-CANCEL = re.compile(r"해지|철회|취소")
+CANCEL = re.compile(r"해지|철회|취소|중단|무산|계약\s*해제")
+NOT_CANCEL = re.compile(r"(청약|청구)\s*(의\s*)?(철회|취소)|주식\s*(의\s*)?(취소|소각)")  # 주주의 청약·매수청구 철회 절차나 주식 소각은 거래가 깨진 것이 아님
+LONG_DAYS = 365  # 날짜(납입일·투자 종료일 포함)가 이만큼 늦춰지면 서류 종류와 상관없이 고위험(2026-12-22 사용자 확정)
+TERM = re.compile(r"대여|보증|담보|차입")  # 빌려준 돈·보증의 기간 연장은 일정이 밀린 것이 아니라 뺌
 NUM = re.compile(r"\d[\d,.]*\d|\d")
 
 
@@ -170,7 +173,7 @@ def core(p):
         if FORM.search(c.get("why") or ""):
             continue
         item = c.get("item") or ""
-        if CANCEL.search(c.get("why") or ""):
+        if CANCEL.search(NOT_CANCEL.sub(" ", c.get("why") or "")):
             out.append({"k": "해지·철회", "item": _short_item("", item), "seen": True, "days": None})
             continue
         if NOT_CORE.search(item):
@@ -217,10 +220,17 @@ def _late(x):
 
 def grade_of(demand, parsed_any, found, base="증권신고서"):
     """(등급, 이유 한 줄). demand: 이 서류에 금감원 정정요구·명령 이력, found: core() 결과를 모은 것.
-    고위험 = 정정요구·명령 이력, 또는 큰 결정 서류의 합병·분할비율 / 발행가액 / 모집규모 / 일정 지연 / 핵심 투자위험 변경. 납입일만 바뀐 것은 주의(2026-12-22 사용자 확정)."""
+    고위험 = 정정요구·명령 이력, 또는 큰 결정 서류의 합병·분할비율 / 발행가액 / 모집규모 / 일정 지연 / 핵심 투자위험 변경 / 거래 해지·철회·중단 / 365일 이상 지연.
+    납입일만 바뀐 것은 365일 미만이면 주의(2026-12-22 사용자 확정)."""
     major = bool(MAJOR.search(base or ""))
-    hit = [x for x in found if major and x["k"] not in (PAYIN, "해지·철회") and x["seen"] and (x["k"] != "일정" or (x["days"] or 0) > 0)]
+    long = [x for x in found if not TERM.search(base or "") and x["k"] in ("일정", PAYIN) and (x["days"] or 0) >= LONG_DAYS]
+    hit = [x for x in found if major and x not in long and x["k"] not in (PAYIN, "해지·철회") and x["seen"] and (x["k"] != "일정" or (x["days"] or 0) > 0)]
     why = ["금감원 정정요구·명령 이력"] if demand else []
+    off = [x["item"] for x in found if major and x["k"] == "해지·철회"]
+    if off:
+        why.append(f"거래 해지·철회·중단({_names(off)})")
+    if long:
+        why.append(f"1년 이상 지연({_names([_late(x) for x in long])})")
     if hit:
         g = {}
         for x in hit:
@@ -234,7 +244,7 @@ def grade_of(demand, parsed_any, found, base="증권신고서"):
     if not parsed_any:
         return "unknown", "정정이 거듭됐지만 본문을 아직 못 읽음"
     if any(x["k"] == "해지·철회" for x in found):
-        return "caution", "계약·결정이 해지되거나 철회됨(고위험 기준에는 없음, 원문 먼저 확인): " + _names([x["item"] for x in found if x["k"] == "해지·철회"])
+        return "caution", "합병·증자 같은 큰 결정 서류는 아니지만 해지·철회됨(원문 먼저 확인): " + _names([x["item"] for x in found if x["k"] == "해지·철회"])
     if found and major and all(x["k"] == PAYIN for x in found):
         return "caution", "납입일과 그에 따른 날짜만 바뀜: " + _names([_late(x) for x in found])
     if found and major:

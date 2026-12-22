@@ -167,7 +167,9 @@ up_rev = up_hold[:2] + [["2025-01-03", 97, 1, 101, 96]]
 check("양봉 뒤 저가 이탈 → 반전", techins.spike_char(up_rev, 1, 10, True, 100, 110.5).startswith("반전"))
 dn = [["2025-01-01", 100, 1, 101, 99], ["2025-01-02", 88, 5, 99, 87.5], ["2025-01-03", 87, 1, 89, 86]]
 check("장대음봉·회복 없음 → 투매성", techins.spike_char(dn, 1, -12, True, 87.5, 99).startswith("투매성"))
-check("핵심 체크: 급반등 레짐 충돌 → 추격 자제", tg["check"]["label"] == "추격 자제", str(tg["check"]))
+check("핵심 체크: 급반등 레짐 충돌 → 중립 상태 표현", tg["check"]["label"] == "단기 급등 후 변동성 확대 구간·거래량 확인 대기", str(tg["check"]))
+SRC = "".join((ROOT / f).read_text(encoding="utf-8") for f in ("collector/techins.py", "collector/indicators_guide.py", "docs/index.html"))
+check("보드가 쓴 글에 '추격 자제'·'추격 매수'가 없음", not __import__("re").search(r"추격\s*(자제|매수|은 신중)", SRC))
 check("핵심 체크: 유동성 공백 → 거래 회복 확인", tl["check"]["k"] == "liquidity", str(tl["check"]))
 check("핵심 체크: 깨끗한 동행 → 추세 유지 확인", tr2["check"]["k"] in ("hold", "chase"), str(tr2["check"]))
 check("핵심 체크 문구가 리스크·조건 문장과 겹치지 않음", all(x["check"]["label"] not in x["risk"]["line"] + x["trigger"]["line"] for x in (tg, tl, tr2, t4)))
