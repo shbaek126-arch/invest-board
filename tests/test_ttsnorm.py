@@ -77,7 +77,16 @@ def test_smooth():
     assert sum(1 for v in out if v) == 2 * len(voice)
 
 
+def test_closing():
+    """모든 브리핑은 끝인사로 마치고, 이미 있으면 겹치지 않는다. 화면과 서버가 같은 말을 쓴다."""
+    from ttsnorm import END_LINE, closing
+    assert closing(["수출이 늘었어요."]) == ["수출이 늘었어요.", END_LINE]
+    assert closing(["자세한 내용은 목록에 있어요. " + END_LINE]) == ["자세한 내용은 목록에 있어요. " + END_LINE]
+    assert f'BRIEF_END="{END_LINE}"' in (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+
+
 if __name__ == "__main__":
+    test_closing()
     test_pieces()
     test_smooth()
     js = _js()

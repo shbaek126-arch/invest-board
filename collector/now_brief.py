@@ -269,7 +269,7 @@ def part3(now, idx, thermo):
     vix = rows.get("VIX 공포지수")
     if vix and vix[4] is not None and vix[4] >= 10:
         L.append("공포지수가 하루 새 크게 올라서, 흔들림이 조금 더 이어질 수 있어요.")
-    L.append("자세한 이유와 기사는 각 탭에 있어요. 지금 브리핑은 여기까지예요.")
+    L.append("자세한 이유와 기사는 각 탭에 있어요. 오늘 브리핑은 여기까지예요.")
     return " ".join(L)
 
 
