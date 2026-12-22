@@ -32,7 +32,7 @@ def _load_lex():
 
 LEX = _load_lex()
 # 음성 보관본(캐시) 열쇠에 넣는 정규화 판. 규칙·사전이 바뀌면 올라가서 옛 '공건' 음성을 다시 쓰지 않는다.
-RULES_VER = "5"
+RULES_VER = "6"
 TTS_NORM_VER = f"{RULES_VER}:{LEX.get('version', '0')}"
 
 WORDS = LEX.get("words", {})
@@ -44,14 +44,17 @@ SUFFIX = sorted(LEX.get("name_suffixes", []), key=len, reverse=True)
 JOSA = tuple(LEX.get("josa", []))
 
 
+NAME_MIN = 7  # 이보다 짧은 이름(알지노믹스, 에너지솔루션)은 붙여 읽는 편이 자연스럽다 (2026-12-22)
+
+
 def split_name(word):
     """붙은 긴 한글 낱말을 회사 이름 끝말 앞에서 띄운다. '이수스페셜티케미컬은' -> '이수 스페셜티 케미컬은'"""
     core, josa = word, ""
     for j in JOSA:
-        if word.endswith(j) and len(word) - len(j) >= 5:
+        if word.endswith(j) and len(word) - len(j) >= NAME_MIN:
             core, josa = word[: -len(j)], j
             break
-    if len(core) < 5:
+    if len(core) < NAME_MIN:
         return word
     out, rest = [], core
     while len(rest) >= 4:
@@ -63,13 +66,6 @@ def split_name(word):
         else:
             break
     return " ".join([rest] + out) + josa
-
-
-def long_words(t):
-    """띄어 읽어도 아직 긴(다섯 글자 넘는) 한글 낱말·영어 이름 수 -> 그 조각은 조금 더 천천히 읽는다."""
-    n = sum(1 for w in re.findall(r"[가-힣]+", t) if len(w) >= 6)
-    n += len(re.findall(r"[A-Za-z]{2,}(?:\s+[A-Z][A-Za-z]+){1,}", t))
-    return n
 
 
 def _sino(n):
@@ -183,7 +179,7 @@ SIGN_STYLE = LEX.get("signed_style", "word")  # "word": 3퍼센트 하락(기본
 ARROW_END = r"(\d|명|원|달러|퍼센트|퍼센트포인트|개|건|배|톤|곳|주|억|만|조|천|월|년|분기)$"
 MOVE = "줄|늘|내렸|내려|올랐|올라|감소|증가|하락|상승|떨어|뛰"
 JOSA_AFTER = "으로|에서|보다|까지|부터|은|는|이|가|을|를|의|와|과|도|로|에"
-KO_JOSA = r"(은|는|이|가|을|를|의|와|과|도|로|에)(?![가-힣])"
+KO_JOSA = r"(은|는|이|가|을|를|의|와|과|도|로|으로|에|에서|에는|까지|부터|보다|처럼|이라는|라는|만)(?![가-힣])"
 
 
 _DIG_BAT = {"0": True, "1": "ㄹ", "2": False, "3": True, "4": False, "5": False, "6": True, "7": "ㄹ", "8": "ㄹ", "9": False}
@@ -314,8 +310,7 @@ def speak(t: str) -> str:
     t = re.sub(r"(\d[\d.,]*\s?[가-힣]*)\s*[~∼](?=\s|$|[,.])", r"\1부터", t)
     t = re.sub(r"(^|[\s(,])[~∼]\s*(\d[\d.,]*\s?[가-힣]*)", r"\1\2까지", t)
     t = re.sub(r"[~∼]", "에서 ", t)
-    # 0 -> 영: '악재 0건' 을 음성 엔진이 '공건'으로 읽는다. 단위·한글 앞 홀로 선 0, 0.5 같은 소수
-    t = re.sub(r"(?<![\d.,])0\.(\d+)", lambda m: "영점" + "".join(DIG[int(c)] for c in m.group(1)), t)
+    # 0 -> 영: '악재 0건' 을 음성 엔진이 '공건'으로 읽는다. 0.5 같은 소수는 엔진이 '영 점 오'로 잘 읽어 그대로 둔다(2026-12-22)
     t = re.sub(r"(?<![\d.,])0(?![\d.,])(?=\s?[가-힣])", "영", t)
     t = re.sub(r"(?<![가-힣])영 원(?![가-힣])", "영원", t)
     # ---- 5. 구분자 -> 숨 쉴 자리, 끝맺음 ----
@@ -372,46 +367,48 @@ if __name__ == "__main__":
 
 
 # ---------------------------------------------------------------------------
-# 고른 속도로 읽기 (2026-12-06)
-# 긴 글을 한 번에 음성 엔진에 넣으면 문장이 길어질수록 말이 빨라지고, 쉼표에서 거의 쉬지 않는다.
-# 그래서 문장마다(긴 문장은 쉼표마다) 따로 읽고, 사이에 정해 둔 길이의 쉼을 넣어 잇는다.
-PAUSE_COMMA, PAUSE_SENT, PAUSE_PARA = 0.3, 0.42, 0.75
-LONG = 14  # 이보다 긴 문장은 쉼표마다 나눠 읽는다 (엔진이 쉼표에서 거의 쉬지 않아서, 2026-12-07)
+# 자연스럽게 이어 읽기 (2026-12-22, 사용자 견본 비교 뒤 결정)
+# 음성 서버는 조각마다 앞 0.2초·뒤 0.9초 무음을 붙인다. 예전처럼 쉼표마다 나누면 0.3초로 정한 쉼이 실제로는 1.3초가 넘어
+# 말이 뚝뚝 끊겼다. 그래서 문장 단위로만 나눠 읽고(쉼표는 엔진이 약 0.3초 쉼), 앞뒤 무음을 잘라 낸 뒤 정한 쉼만 넣는다.
+# <break> 같은 SSML 태그는 이 통로에서 받아 주지 않는다(연결이 끊긴다).
+# 모든 음성이 같은 값을 쓴다. 화면 sbPieces·relay/worker.js 와 숫자를 맞춘다.
+RATE = "+3%"  # 문장 길이와 상관없이 고른 빠르기
+PAUSE_COMMA, PAUSE_SENT, PAUSE_PARA = 0.3, 0.45, 0.8
+LONG = 200  # 이보다 긴 문장만 쉼표에서 나눈다
 
 
 def pieces(text):
-    """글 -> [(조각, 뒤에 둘 쉼 초)]. 소수점(4.3)과 천 단위 쉼표(5,242)에서는 나누지 않는다."""
+    """글 -> [(문장, 뒤에 둘 쉼 초)]. 아주 긴 문장만 쉼표에서 나누고, 천 단위 쉼표(5,242)에서는 나누지 않는다."""
     out = []
-    sents = [s.strip() for s in re.split(r"(?<=[.?!])\s+", (text or "").strip()) if s.strip()]
-    for s in sents:
-        parts = [s]
+    for s in (x.strip() for x in re.split(r"(?<=[.?!])\s+", (text or "").strip())):
+        if not s:
+            continue
+        buf = ""
         if len(s) > LONG:
-            parts = [p.strip() for p in re.split(r"(?<=[^\d]),\s+|(?<=\d),\s+(?=\D)", s) if p.strip()]
-            # 너무 짧은 조각은 앞 조각에 붙인다 ('먼저,' 같은 것)
-            merged = []
-            for p in parts:
-                if merged and (len(p) < 6 or len(merged[-1]) < 6):
-                    merged[-1] = merged[-1] + ", " + p
+            for p in re.split(r"(?<=,)\s+", s):
+                if buf and len(buf) + len(p) + 1 > LONG:
+                    out.append((buf, PAUSE_COMMA))
+                    buf = p
                 else:
-                    merged.append(p)
-            parts = merged
-        for i, p in enumerate(parts):
-            if i < len(parts) - 1:
-                out.append((p + ",", PAUSE_COMMA))
-            else:
-                out.append((p, PAUSE_SENT))
+                    buf = f"{buf} {p}".strip()
+        out.append((buf or s, PAUSE_SENT))
     return out
 
 
-async def paced(paras, path, voice, rate="+6%", para_gaps=None, sem=None, prep=None):
-    """문단 목록을 고른 속도로 읽어 path 에 mp3 로 저장하고, 문단마다 시작 시각(초)을 돌려준다.
+# 앞뒤 무음만 자른다. 말끝이 잘리지 않게 조금 남긴다.
+TRIM = ("silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04,areverse,"
+        "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.06,areverse")
+
+
+async def paced(paras, path, voice, rate=RATE, para_gaps=None, sem=None, prep=None):
+    """문단 목록을 문장마다 읽어 path 에 mp3 로 저장하고, 문단마다 시작 시각(초)을 돌려준다.
     para_gaps: 문단 i 뒤의 쉼 (없으면 PAUSE_PARA). prep: 글을 음성용으로 바꾸는 함수 (기본 speak).
-    ffmpeg 이 없으면 예전처럼 한 번에 읽는다."""
+    ffmpeg 이 없으면 한 번에 읽는다."""
     import asyncio
     import shutil
     import subprocess
     import tempfile
-    from pathlib import Path
+    import wave
     import edge_tts
 
     prep = prep or speak
@@ -419,19 +416,11 @@ async def paced(paras, path, voice, rate="+6%", para_gaps=None, sem=None, prep=N
         paras = [paras]
     sem = sem or asyncio.Semaphore(4)
 
-    base = int(re.sub(r"[^\d-]", "", rate) or 0)
-
-    def rate_for(t):
-        """음성 엔진은 문장이 길수록 빨리 읽는다. 긴 조각은 조금 늦춰 전체 빠르기를 고르게 맞춘다."""
-        n = len(t.replace(" ", ""))
-        r = round(base - max(0, n - 18) * 0.35 - long_words(t) * 4 - (3 if re.search(r"[가-힣]+ [가-힣]+ [가-힣]+", t) and len(t) < 25 else 0))
-        return f"{max(r, base - 12):+d}%"
-
-    async def say(t, p, whole=False):
+    async def say(t, p):
         async with sem:
             for i in range(3):
                 try:
-                    await edge_tts.Communicate(t, voice, rate=rate if whole else rate_for(t)).save(str(p))
+                    await edge_tts.Communicate(t, voice, rate=rate).save(str(p))
                     if Path(p).stat().st_size > 0:
                         return
                 except Exception as e:  # 잠깐 끊기면 다시
@@ -440,44 +429,40 @@ async def paced(paras, path, voice, rate="+6%", para_gaps=None, sem=None, prep=N
             raise RuntimeError("tts failed: " + t[:30])
 
     if not shutil.which("ffmpeg"):
-        await say(prep(" ".join(paras)), path, whole=True)
+        await say(prep(" ".join(paras)), path)
         return [0.0] * len(paras)
 
-    def dur(p):
-        r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(p)],
-                           capture_output=True, text=True)
-        return float(r.stdout.strip() or 0)
+    def to_wav(src, dst, trim):
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), *(["-af", TRIM] if trim else []),
+                        "-ar", "24000", "-ac", "1", "-c:a", "pcm_s16le", str(dst)], check=True)
+        with wave.open(str(dst)) as w:
+            return w.readframes(w.getnframes())
 
     with tempfile.TemporaryDirectory() as td:
         td = Path(td)
-        plan = []  # (파일, 쉼, 문단 번호)
+        plan = []  # (파일, 쉼, 문단 번호, 글)
         for k, para in enumerate(paras):
-            ps = pieces(prep(para))
+            ps = [x for x in pieces(prep(para)) if re.search(r"[가-힣A-Za-z0-9]", x[0])]  # 부호만 남은 조각은 읽을 것이 없다
             for j, (t, gap) in enumerate(ps):
-                if j == len(ps) - 1 and k < len(paras) - 1:
-                    gap = (para_gaps or {}).get(k, PAUSE_PARA) if isinstance(para_gaps, dict) else \
-                        (para_gaps[k] if para_gaps and k < len(para_gaps) else PAUSE_PARA)
-                elif j == len(ps) - 1:
-                    gap = 0
+                if j == len(ps) - 1:
+                    gap = para_gaps[k] if para_gaps and k < len(para_gaps) else PAUSE_PARA
                 plan.append((td / f"{len(plan)}.mp3", gap, k, t))
+        if not plan:
+            raise RuntimeError("tts: 읽을 글이 없음")
         await asyncio.gather(*(say(t, p) for p, _, _, t in plan))
-        gaps = {}
-        lst, starts, clock, seen = [], [], 0.0, set()
-        for p, gap, k, _ in plan:
-            if k not in seen:
-                seen.add(k)
-                starts.append(round(clock, 2))
-            lst.append(f"file '{p}'\n")
-            clock += dur(p)
-            if gap:
-                g = gaps.get(gap)
-                if not g:
-                    g = gaps[gap] = td / f"gap{len(gaps)}.mp3"
-                    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-t", str(gap), "-i",
-                                    "anullsrc=r=24000:cl=mono", "-b:a", "48k", str(g)], check=True)
-                lst.append(f"file '{g}'\n")
-                clock += gap
-        (td / "list.txt").write_text("".join(lst))
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(td / "list.txt"),
-                        "-ar", "24000", "-ac", "1", "-b:a", "64k", str(path)], check=True)
-    return starts
+        pcm, starts = bytearray(), {}
+        for i, (p, gap, k, t) in enumerate(plan):
+            starts.setdefault(k, round(len(pcm) / 48000, 2))
+            b = to_wav(p, td / "x.wav", True)
+            if len(b) < 48000 * 0.03 * len(t.replace(" ", "")):  # 말까지 잘려 나갔으면 원래 소리를 쓴다
+                b = to_wav(p, td / "x.wav", False)
+            pcm += b
+            if i < len(plan) - 1:
+                pcm += bytes(int(gap * 24000) * 2)
+        with wave.open(str(td / "all.wav"), "wb") as w:
+            w.setnchannels(1), w.setsampwidth(2), w.setframerate(24000)
+            w.writeframes(bytes(pcm))
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(td / "all.wav"), "-b:a", "64k", str(path)], check=True)
+    # 읽을 글이 없는 문단은 다음 문단의 시작을 쓴다
+    end = max(starts.values())
+    return [min((v for q, v in starts.items() if q >= k), default=end) for k in range(len(paras))]

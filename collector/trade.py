@@ -600,7 +600,7 @@ def brief_audio(text):
     voice = __import__("os").environ.get("BRIEF_VOICE") or "ko-KR-SunHiNeural"
     try:
         from ttsnorm import paced  # 문장마다 고른 속도로 (2026-12-06)
-        asyncio.run(paced([x for x in re.split(r"\n\s*\n", text) if x.strip()] or [text], d / "trade.mp3", voice, rate="+6%"))
+        asyncio.run(paced([x for x in re.split(r"\n\s*\n", text) if x.strip()] or [text], d / "trade.mp3", voice))
         return RAW_AUDIO
     except Exception as e:  # noqa: BLE001
         print("[실패] 음성", e, file=sys.stderr)
@@ -700,10 +700,14 @@ def main():
         old_brief = json.loads(OUT.read_text(encoding="utf-8")).get("brief") or {}
     except Exception:  # noqa: BLE001
         pass
+    from ttsnorm import TTS_NORM_VER
     if old_brief.get("script") == script and old_brief.get("audio"):
         brief = old_brief  # 내용이 같으면 음성을 다시 만들지 않는다
+        if old_brief.get("norm") != TTS_NORM_VER:  # 읽는 방식이 바뀌었으면 음성만 새로
+            au = brief_audio(script)
+            brief = {**old_brief, "audio": au, "norm": TTS_NORM_VER} if au else old_brief
     else:
-        brief = {"script": script, "date": kst.strftime("%Y-%m-%d"), "time": kst.strftime("%H:%M"), "audio": brief_audio(script) if script else None}
+        brief = {"script": script, "date": kst.strftime("%Y-%m-%d"), "time": kst.strftime("%H:%M"), "audio": brief_audio(script) if script else None, "norm": TTS_NORM_VER}
     OUT.write_text(json.dumps({"updated": now.isoformat(timespec="seconds"), "source": "산업통상부 보도자료 '월 수출입 동향' (관세청 통관 잠정치)",
                                "months": total, "items": items, "regions": regions, "insight": ins, "brief": brief}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("저장 월", len(months), "품목", len(items), "지역", len(regions))
