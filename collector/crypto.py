@@ -17,6 +17,7 @@ import hashlib
 import html
 import json
 import re
+import subprocess
 import time
 from collections import Counter
 from datetime import datetime, timedelta, timezone
@@ -33,7 +34,13 @@ UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.3
       "Accept-Language": "en-US,en;q=0.9,ko;q=0.8"}
 KEEP_DAYS = 400
 NEWS_DAYS = 30
-NEWS_MAX = 2500
+NEWS_MAX = 6000
+# 기사 나눠 담기 (2026-12-22 사용자 요청): 화면이 늘 받는 crypto.json 에는 최근 RECENT_DAYS 만,
+# 그보다 앞선 30일치는 '30일'을 누를 때만 받는 crypto_news.json 에 둔다. 두 파일은 ARC_FROM~RECENT_DAYS 만큼 겹치고 화면이 id 로 합친다
+RECENT_DAYS = 7.6
+ARC_FROM = 7.0
+ARC_MAX = 20000
+ARC = ROOT / "docs" / "crypto_news.json"
 STABLE = {"usdt", "usdc", "usde", "dai", "usds", "fdusd", "pyusd", "usd1", "rlusd", "tusd", "usdtb", "bsc-usd", "susds", "usdf", "buidl", "usyc", "gho", "frax"}
 ERR = {}
 
@@ -736,7 +743,35 @@ def collect_news(old, tags=None):
         if it["k"] == ["시장 흐름"] and it["time"] < cut_mkt:  # 단순 시세 기사는 4일만
             continue
         L.append(it)
-    return L[:NEWS_MAX]
+    return L
+
+
+def load_archive():
+    """지난 기사 파일. 처음 한 번은 main 에 남은 옛 crypto.json 의 기사로 시작한다"""
+    try:
+        return json.loads(ARC.read_text(encoding="utf-8"))["news"]
+    except FileNotFoundError:
+        try:
+            r = subprocess.run(["git", "show", "HEAD:docs/crypto.json"], cwd=ROOT, capture_output=True, check=True)
+            return json.loads(r.stdout).get("news") or []
+        except Exception as e:  # noqa: BLE001
+            log("  옛 기사로 시작하지 못함", e)
+            return []
+
+
+def split_news(news, arc, now=None, force=False):
+    """(최근 기사, 새 지난 기사 목록 또는 None). 최근에서 빠질 기사가 지난 파일에 없을 때만 다시 써서 저장을 줄인다"""
+    now = now or datetime.now(timezone.utc)
+    day = lambda n: (now - timedelta(days=n)).isoformat()  # noqa: E731
+    recent = [x for x in news if x["time"] >= day(RECENT_DAYS)][:NEWS_MAX]
+    keep, have = {x["id"] for x in recent}, {x["id"] for x in arc}
+    old_ok = lambda x: x["time"] >= day(NEWS_DAYS) and x["k"] != ["시장 흐름"]  # noqa: E731
+    if not force and arc and all(x["id"] in have for x in news if x["id"] not in keep and old_ok(x)):
+        return recent, None
+    # 단순 시세 기사는 여기서도 4일만 보관하는 규칙을 지킨다. 요약은 화면에 쓰지 않아 뺀다
+    A = {x["id"]: {k: v for k, v in x.items() if k != "sum" and v != []} for x in [*arc, *news]
+         if old_ok(x) and (x["time"] < day(ARC_FROM) or x["id"] not in keep)}
+    return recent, sorted(A.values(), key=lambda x: x["time"], reverse=True)[:ARC_MAX]
 
 
 # ---------------- 요약 ----------------
@@ -1035,6 +1070,17 @@ def main():
     tags = coin_tags(o.get("kr"), o.get("coins"))
     o["coin_tags"] = {k: nm for k, nm, _ in tags}  # 화면이 '이 코인은 수집기가 꼬리표를 단다'를 알 수 있게
     o["news"] = run("news", lambda: collect_news(old.get("news") or [], tags), old.get("news") or [])
+    everything = o["news"]
+    try:
+        arc = load_archive()
+        o["news"], new_arc = split_news(everything, arc, force=not ARC.exists())
+        if new_arc is not None:
+            ARC.write_text(json.dumps({"updated": o["updated"], "news": new_arc}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+            log("지난 기사", len(new_arc), "건", round(ARC.stat().st_size / 1024), "KB")
+        o["news_from"] = min((x["time"] for x in [*o["news"], *(arc if new_arc is None else new_arc)]), default=None)
+    except Exception as e:  # noqa: BLE001  지난 기사 파일이 깨졌으면 덮어쓰지 않고, 최근 파일에 모두 남겨 둔다
+        ERR["news_archive"] = str(e)[:160]
+        o["news_from"] = old.get("news_from")
     # 날마다 쌓기 (도미넌스·시가총액·김프처럼 과거값을 주지 않는 것 + 기사 수)
     days = old.get("days") or {}
     d = today()
