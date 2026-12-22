@@ -9,7 +9,7 @@ on:
         default: ""
   push:
     branches: [main]
-    paths: ["collector/company.py"]
+    paths: ["collector/company.py", "collector/cardcheck.py"]
 
 permissions:
   contents: write
@@ -39,3 +39,5 @@ jobs:
           python collector/datasync.py pull
           if [ -n "$ONLY" ]; then python -u collector/company.py --only "$ONLY"; else python -u collector/company.py; fi
           python collector/datasync.py push "회사 프로필 업데이트" docs/profile.json data/profile_cache.json data/profile_texts.json
+          # 🌱 투자검토 카드와 최근 분기 실적 대조 (AI 없음). 여기서 실패해도 프로필은 이미 올라갔어요
+          python collector/cardcheck.py && python collector/datasync.py push "투자검토 카드 실적 대조" docs/card_fin.json
