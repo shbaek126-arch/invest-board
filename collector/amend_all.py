@@ -64,8 +64,9 @@ def kr_row(name, c, now):
     return {"n_disc": c.get("n"), "from": c.get("from"), "n_amend": len(A), "n_near": len(A) - len(out), "n_out": len(out),
             "out_from": out[-1]["d"] if out else None, "out_to": out[0]["d"] if out else None,
             "grade": next((g for g in ("high", "unknown", "caution") if any(a["grade"] == g for a in al)), None),
-            "alerts": [slim(a) for a in al[:4]], "unread": len(unread),
+            "n_high": sum(a["grade"] == "high" for a in al), "alerts": [slim(a) for a in sorted(al, key=lambda a: a["grade"] != "high")[:8]], "n_alerts": len(al), "unread": len(unread),
             "deals": dl[:40], "n_deals": len(dl), "n_deals_changed": sum(g["changed"] for g in dl), "n_deals_unread": sum(not g["parsed"] for g in dl),
+            "n_deals_long": sum(any((ch["days"] or 0) >= amend.LONG_DAYS for ch in g["changes"]) for g in dl),
             "body": "원문 일부 미확인" if unread or any(not g["parsed"] for g in dl) else "읽음" if al or dl else "읽을 서류 없음",
             "list": [{"d": x["d"], "t": x["t"], "u": x["u"], "round": x["am"]["amendment_round"], "by": x["am"]["by"], "parsed": x["am"]["parsed"],
                       "prev": (x["am"]["prev"] or {}).get("u"), **({"deal": dk[x["u"]]} if dk.get(x["u"]) else {})} for x in A[:8]],
@@ -117,11 +118,11 @@ def summary(items):
     n = lambda f: sum(1 for x in V if f(x))  # noqa: E731
     return {"all": len(V), "kr": n(lambda x: x["mk"] == "kr"), "us": n(lambda x: x["mk"] == "us"), "coin": n(lambda x: x["mk"] == "coin"),
             "ok": n(lambda x: x["status"] == "확인"), "hold": n(lambda x: x["status"] == "보류"), "unknown": n(lambda x: x["status"] == "미확인"),
-            "na": n(lambda x: x["status"] == "대상 아님"), "amended": n(lambda x: x.get("n_amend")), "high": n(lambda x: x.get("grade") == "high"),
+            "na": n(lambda x: x["status"] == "대상 아님"), "amended": n(lambda x: x.get("n_amend")), "high": n(lambda x: x.get("grade") == "high"), "high_docs": sum(x.get("n_high") or 0 for x in V),
             "caution": n(lambda x: x.get("grade") == "caution"), "unparsed": n(lambda x: x.get("grade") == "unknown"),
             "px_bad": n(lambda x: (x.get("px") or {}).get("status") == "의심"), "px_jump": n(lambda x: (x.get("px") or {}).get("status") == "큰 변동"), "px_unknown": n(lambda x: (x.get("px") or {}).get("status") == "미확인"),
             "unread": n(lambda x: x.get("unread")), "us_unread": n(lambda x: x["mk"] == "us" and x.get("n_amend")),
-            "deals": sum(x.get("n_deals") or 0 for x in V), "deals_changed": sum(x.get("n_deals_changed") or 0 for x in V), "deals_unread": sum(x.get("n_deals_unread") or 0 for x in V),
+            "deals": sum(x.get("n_deals") or 0 for x in V), "deals_changed": sum(x.get("n_deals_changed") or 0 for x in V), "deals_unread": sum(x.get("n_deals_unread") or 0 for x in V), "deals_long": sum(x.get("n_deals_long") or 0 for x in V),
             "crypto_obs": cryptoobs.status(cryptoobs.load())["n"], "out": n(lambda x: x.get("n_out"))}
 
 
