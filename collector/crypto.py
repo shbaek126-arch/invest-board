@@ -758,6 +758,85 @@ def etf_sum(e, n):
     return round(sum(r[1] for r in rows[-n:]), 1) if rows else None
 
 
+# ---------------- 긴 기간(3개월·6개월·1년) 비교 (2026-12-22 사용자 요청) ----------------
+LONG = [("3개월", 90), ("6개월", 180), ("1년", 365)]
+PX_URL = "https://www.okx.com/api/v5/market/candles"
+PX_AGE = 6  # 시간
+
+
+def px_daily():
+    """핵심 4코인의 하루 종가(UTC, USDT) 약 400일. 하나라도 못 받으면 실패로 두고 지난 값을 쓴다"""
+    out = {}
+    for c, _, _ in CORE:
+        rows, after = {}, ""
+        for _ in range(2):
+            d = get(f"{PX_URL}?instId={c}-USDT&bar=1Dutc&limit=300{after}").json().get("data") or []
+            for r in d:
+                rows[datetime.fromtimestamp(int(r[0]) / 1000, timezone.utc).date().isoformat()] = float(r[4])
+            if len(d) < 300:
+                break
+            after = f"&after={d[-1][0]}"
+            time.sleep(0.2)
+        if not rows:
+            raise RuntimeError(f"{c} 일봉 없음")
+        out[c] = [[k, rows[k]] for k in sorted(rows)][-KEEP_DAYS:]
+    return {"as_of_timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"), "max_age_hours": PX_AGE,
+            "source_tier": "aggregator_api", "source_url": PX_URL, "rows": out}
+
+
+def since(series, days, slack=5):
+    """days 일 전 값. 기록이 거기까지 없거나 slack 일 넘게 비었으면 None(추정하지 않음)"""
+    if not series:
+        return None
+    d = datetime.fromisoformat(series[-1][0]) - timedelta(days=days)
+    prev = [r for r in series if r[0] <= d.date().isoformat()]
+    return prev[-1][1] if prev and (d - datetime.fromisoformat(prev[-1][0])).days <= slack else None
+
+
+def etf_since(e, days, slack=7):
+    """days 일 동안의 ETF 순유입 합(백만 달러). 기록이 그보다 늦게 시작하면 None"""
+    rows = [r for r in (e or {}).get("rows") or [] if r[1] is not None]
+    if not rows:
+        return None
+    d = datetime.fromisoformat(rows[-1][0]) - timedelta(days=days)
+    if datetime.fromisoformat(rows[0][0]) > d + timedelta(days=slack):
+        return None
+    return round(sum(r[1] for r in rows if r[0] > d.date().isoformat()), 1)
+
+
+def long_periods(o):
+    """기간마다 4코인 등락·ETF·스테이블코인·공포탐욕과, 화면·음성이 함께 쓰는 문장"""
+    P = o.get("px") or {}
+    st, fg = o.get("stable") or [], [[r[0], r[1]] for r in o.get("fng") or []]
+    out = {}
+    for p, n in LONG:
+        px = {}
+        for k, _, _ in CORE:
+            s = (P.get("rows") or {}).get(k) or []
+            px[k] = pct(since(s, n), s[-1][1]) if s else None
+        etf = {k: etf_since((o.get("etf") or {}).get(k), n) for k, _, _ in CORE}
+        s0, f0 = since(st, n), since(fg, n)
+        ds = round((st[-1][1] - s0) * 10) if s0 is not None else None
+        T = []
+        have = [(nm, px[k]) for k, nm, _ in CORE if px[k] is not None]
+        if have:
+            T.append(", ".join(f"{nm}{jo(nm, '은', '는')} {moved(v, 1, '어요' if i == len(have) - 1 else '고')}" for i, (nm, v) in enumerate(have)) + ".")
+        for nm in [nm for k, nm, _ in CORE if px[k] is None]:
+            T.append(f"{nm} 가격은 {p} 전 기록이 없어 비교하지 못했어요.")
+        for k, nm, _ in CORE:
+            if etf[k] is not None:
+                T.append(f"{nm} ETF는 {flow_say(etf[k])}" + ("." if round(etf[k]) == 0 else "이에요."))
+        gone = [nm for k, nm, _ in CORE if etf[k] is None]
+        if gone:
+            T.append(f"{'·'.join(gone)} ETF는 {p}치 기록이 없어 뺐어요.")
+        if ds is not None:
+            T.append("스테이블코인 공급은 거의 그대로예요." if ds == 0 else f"스테이블코인 공급은 {abs(ds):,}억 달러 {'늘었어요' if ds > 0 else '줄었어요'}.")
+        if f0 is not None:
+            T.append(f"공포·탐욕 지수는 {f0}에서 {fg[-1][1]}{jo(fg[-1][1], '으로', '로')} 바뀌었어요." if f0 != fg[-1][1] else f"공포·탐욕 지수는 {f0}{jo(f0, '으로', '로')} 그때와 같아요.")
+        out[p] = {"days": n, "px": px, "etf": etf, "stable": ds, "fng": [f0, fg[-1][1]] if f0 is not None else None, "text": " ".join(T)}
+    return {**{k: P.get(k) for k in ("as_of_timestamp", "max_age_hours", "source_tier", "source_url")}, "periods": out}
+
+
 def core(o):
     """핵심 4코인(비트코인·이더리움·XRP·솔라나): 수집한 모든 자료를 코인별로 모아 한눈에"""
     coins = {c["s"]: c for c in o.get("coins") or []}
@@ -979,10 +1058,12 @@ def main():
     days[d] = {**days.get(d, {}), **rec}
     keep = (datetime.now(KST) - timedelta(days=KEEP_DAYS)).date().isoformat()
     o["days"] = {k: v for k, v in sorted(days.items()) if k >= keep}
+    o["px"] = run("px_daily", px_daily, old.get("px"))
+    o["long"] = run("long", lambda: long_periods(o), None)
     o["core"] = run("core", lambda: core(o), [])
     o["summary"] = summary(o)
     o["errors"] = ERR
-    o["sources"] = {"비트코인 네트워크": "mempool.space", "옵션 변동성": "Deribit DVOL", "보유처(ETF·나라)": "bitbo.io", "DEX·체인": "DefiLlama", "빗썸": "빗썸 공개 API", "시장": "CoinGecko", "스테이블코인·디파이": "DefiLlama", "공포·탐욕": "alternative.me", "파생": "OKX",
+    o["sources"] = {"비트코인 네트워크": "mempool.space", "옵션 변동성": "Deribit DVOL", "보유처(ETF·나라)": "bitbo.io", "DEX·체인": "DefiLlama", "빗썸": "빗썸 공개 API", "시장": "CoinGecko", "스테이블코인·디파이": "DefiLlama", "공포·탐욕": "alternative.me", "파생·긴 기간 가격": "OKX",
                     "국내": "업비트", "ETF": "Farside Investors · XRP Insights", "기업 보유": "CoinGecko", "뉴스": "보드 수집 뉴스 + 구글 뉴스"}
     OUT.write_text(json.dumps(o, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     log("저장", round(OUT.stat().st_size / 1024), "KB, 실패:", ERR or "없음")

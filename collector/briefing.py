@@ -402,6 +402,7 @@ def crypto_bundle():
                   "공포·탐욕 (그때→지금)": [ser_ago([[r[0], r[1]] for r in C.get("fng") or []], n), (C.get("fng") or [[0, None]])[-1][1]],
                   "기사 수 (이번, 앞 기간)": [len(cur), len(prv)], "기사 갈래": cnt(cur, "k"), "앞 기간 기사 갈래": cnt(prv, "k"),
                   "법안": cnt(cur, "law"), "규제 나라": cnt(cur, "nat"), "운영사": cnt(cur, "ops"), "코인별 기사": cnt(cur, "coin")}
+    lg = C.get("long") or {}
     E = {}
     for k, e in (C.get("etf") or {}).items():
         R = [r for r in e.get("rows") or [] if r[1] is not None]
@@ -419,7 +420,7 @@ def crypto_bundle():
     net = C.get("net") or {}
     hs = net.get("hash") or []
     return {"설명": "단위: ETF 백만 달러, 스테이블코인·DEX 억 달러, 펀딩비 연 환산 %. 날마다 쌓은 기록(시가총액·도미넌스·김프·코인베이스 프리미엄)은 "
-                    + (ds[0] if ds else "최근") + "부터라 1개월 넘는 비교는 아직 못 함. 기사 갈래는 제목 낱말 규칙으로 나눈 것.",
+                    + (ds[0] if ds else "최근") + "부터라 이 값들과 기사 수는 1개월 넘는 비교를 못 함. 3개월·6개월·1년은 '긴 기간' 자료(가격·ETF·스테이블코인·공포탐욕)로만 비교. 기사 갈래는 제목 낱말 규칙으로 나눈 것.",
             "자동 요약·신호": {"요약": (C.get("summary") or {}).get("lines"), "신호": (C.get("summary") or {}).get("signals"),
                           "종합": (C.get("summary") or {}).get("level")},
             "핵심 4코인": core_coins(),
@@ -427,6 +428,8 @@ def crypto_bundle():
                    "상위 코인": [{k: c.get(k) for k in ("s", "p", "h1", "d1", "d7", "d30", "ath", "mc")} for c in (C.get("coins") or [])[:15]],
                    "많이 찾는 코인": C.get("trending")},
             "기간별": per,
+            "긴 기간": {"기준": lg.get("as_of_timestamp"), **{p: {"4코인 등락%": v.get("px"), "ETF 순유입(백만 달러)": v.get("etf"), "스테이블코인 공급 변화(억 달러)": v.get("stable"),
+                                                           "공포·탐욕 (그때, 지금)": v.get("fng"), "문장": v.get("text")} for p, v in (lg.get("periods") or {}).items()}},
             "ETF": E,
             "파생·옵션": {"선물(OKX)": {k: {x: v.get(x) for x in ("fund", "fund_y", "oi")} | {"롱숏 최근": (v.get("ls") or [[None, None]])[-1]}
                                       for k, v in (C.get("deriv") or {}).items()},
@@ -639,6 +642,9 @@ def simple(tab, b):
                 bits.append("스테이블코인 공급은 거의 그대로였어요." if abs(st) < 0.05 else f"스테이블코인 공급은 {sv}억 달러 {'늘었어요' if st > 0 else '줄었어요'}.")
             bits.append(f"기사는 {v['기사 수 (이번, 앞 기간)'][0]}건이 확인됐어요.")
             periods.append({"period": p, "text": " ".join(bits)})
+        for p, v in (b.get("긴 기간") or {}).items():
+            if isinstance(v, dict) and v.get("문장"):
+                periods.append({"period": p, "text": v["문장"]})
     elif tab == "insight":
         for k, v in (b.get("오늘(최근 6시간)") or {}).items():
             lines.append(f"{k} 뉴스는 최근 6시간 동안 {v['최근6시간 기사']}건이 확인됐어요. 그중 긍정 기사는 {v['긍정']}건, 부정 기사는 {v['부정']}건이에요."
@@ -710,7 +716,9 @@ EXTRA = """[탭별로 더 쓸 것]
 - insight 의 markets.가상자산 은 '가상자산 핵심 4코인' 자료로 비트코인·이더리움·XRP·솔라나를 빠짐없이 하나씩 짚어 줘(가격 흐름, ETF·선물·김프 중 눈에 띄는 것, 주요 기사).
 - crypto 탭(가상자산 동향, crypto.json)도 기본 schema.json 형식으로 써서 tabs.crypto 에 넣어. summary 와 periods 에서 비트코인·이더리움·XRP·솔라나를 빠짐없이 하나씩 짚고,
   watch 는 돈의 흐름(ETF·스테이블코인·펀딩비 등)이 받쳐 주는 코인·분야, early 는 기사·관심만 앞선 곳, risks 에는 법안·해킹·선물 쏠림 같은 위험을 써.
-  기사 갈래 숫자는 제목 낱말로 센 것이라 '기사 수'로만 말하고, 기록이 짧은 3개월·6개월·1년 periods 는 쓰지 마.
+  기사 갈래 숫자는 제목 낱말로 센 것이라 '기사 수'로만 말해. periods 는 오늘·1주·1개월에 더해 3개월·6개월·1년도 꼭 써.
+  이 세 기간은 '긴 기간' 자료(4코인 등락·ETF·스테이블코인·공포탐욕)로만 쓰고, 값이 null 인 칸은 '기록이 없어 비교하지 못했다'고 써. 기사 수·시가총액·도미넌스·김프는 이 기간으로 말하지 마.
+  '긴 기간' 자료가 비어 있으면 그 기간 periods 는 빼.
 - crypto 탭의 XRP·SOL·XLM 해석(가드레일 v2, src/lib/cryptoBoardV2.js 와 같은 순서)은 인과 사슬 순서로 엮어:
   거시·유동성 → 규제(GENIUS·CLARITY) → 스테이블코인 우위 → 가치 포착 단절 → 주체/토크노믹스 → 수급 → 가드레일.
   GENIUS 는 2027-01-18 발효·규칙 전환 마일스톤으로 쓰되 OCC·FDIC 최종 규칙과 연준·기타의 검토·제안 단계를 나눠 써(뭉뚱그려 '시행'이라 하지 마).
