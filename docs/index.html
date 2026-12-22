@@ -1703,9 +1703,9 @@ const seqP={};async function playSeq(list){/* 분야 mp3를 차례로: 첫 파�
 /* ---------- 이 기기 음성 (무료 브라우저 음성) ---------- */
 /* TTSNORM-BEGIN 음성 발음 정규화 (2026-12-18). collector/ttsnorm.py speak() 와 같은 규칙·같은 순서, 낱말은 tts_lexicon.json.
    화면 글은 그대로 두고 음성으로 바꾸기 직전에만 써요. 고치면 python3 tests/test_ttsnorm.py 로 두 쪽을 함께 확인. */
-const TTS_RULES_VER="5";
+const TTS_RULES_VER="6",TTS_NAME_MIN=7;
 let TTSLEX={},TTS_NORM_VER=TTS_RULES_VER+":0",ttsLexP=null;
-const TTS_FALLBACK={XRP:"엑스알피",BTC:"비트코인",ETH:"이더리움",ETF:"이티에프",AI:"에이아이",SEC:"미국 증권거래위원회",DART:"다트",KOSPI:"코스피",KOSDAQ:"코스닥",YoY:"전년 대비",QoQ:"전 분기 대비",MoM:"전월 대비"};
+const TTS_FALLBACK={XRP:"엑스알피",BTC:"비트코인",ETH:"이더리움",SEC:"미국 증권거래위원회",KOSPI:"코스피",KOSDAQ:"코스닥",YoY:"전년 대비",QoQ:"전 분기 대비",MoM:"전월 대비"};
 function ttsLexSet(j){TTSLEX=j||{};TTS_NORM_VER=TTS_RULES_VER+":"+(TTSLEX.version||"0");
   const W=TTSLEX.words||TTS_FALLBACK,esc_=k=>k.replace(/[.*+?^${}()|[\]\\&]/g,"\\$&");
   TTSLEX._w=Object.keys(W).sort((a,b)=>b.length-a.length).map(k=>[new RegExp((/^\d/.test(k)?"(?<![A-Za-z0-9])":"(?<![A-Za-z])")+esc_(k)+(/\d$/.test(k)?"(?![A-Za-z0-9])":"(?![A-Za-z])"),"g"),W[k]]);
@@ -1719,8 +1719,8 @@ function ttsLexSet(j){TTSLEX=j||{};TTS_NORM_VER=TTS_RULES_VER+":"+(TTSLEX.versio
 ttsLexSet(null);
 function ttsLexLoad(){return ttsLexP||(ttsLexP=fetch("tts_lexicon.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{if(j)ttsLexSet(j)}).catch(()=>{}))}
 function ttsSplitName(w){const J=TTSLEX._josa,S=TTSLEX._suf;let core=w,jo="";
-  for(const j of J)if(w.endsWith(j)&&w.length-j.length>=5){core=w.slice(0,-j.length);jo=j;break}
-  if(core.length<5)return w;const out=[];let rest=core;
+  for(const j of J)if(w.endsWith(j)&&w.length-j.length>=TTS_NAME_MIN){core=w.slice(0,-j.length);jo=j;break}
+  if(core.length<TTS_NAME_MIN)return w;const out=[];let rest=core;
   while(rest.length>=4){const s=S.find(x=>rest.endsWith(x)&&rest.length-x.length>=2);if(!s)break;out.unshift(s);rest=rest.slice(0,-s.length)}
   return [rest,...out].join(" ")+jo}
 const tN=x=>{if(!x.includes("."))return x;let [a,b]=x.split(/\.(.*)/s);b=b.replace(/0+$/,"");return a+(b?"."+b:"")};
@@ -1738,10 +1738,10 @@ function ttsArrow(sent){const parts=sent.split(/\s*→\s*/);if(parts.length<2)re
   const m=last.match(/^((?:[^,.?!]|[,.](?=\d))*)([\s\S]*)$/);const head=m[1].replace(/\s+$/,""),tail=m[2];if(!first||!head)return sent.replace(/\s*→\s*/g,"에서 ");
   const mids=[];return first+"에서 "+mids.map(x=>x+", ").join("")+head+(TTS_ARROW_END.test(head)?ttsRo(head):"")+tail}
 const TTS_ARROW_END=/(\d|명|원|달러|퍼센트|퍼센트포인트|개|건|배|톤|곳|주|억|만|조|천|월|년|분기)$/;
-const ttsF=x=>parseFloat(x.replace(/,/g,"")),ttsSg=s=>s==="-"?"마이너스 ":s==="+"?"플러스 ":"",ttsDG="영일이삼사오육칠팔구";
+const ttsF=x=>parseFloat(x.replace(/,/g,"")),ttsSg=s=>s==="-"?"마이너스 ":s==="+"?"플러스 ":"";
 const ttsBat=c=>{const o=c.charCodeAt(0)-0xAC00;return o>=0&&o<11172&&o%28!==0};
 const TTS_JOSA_AFTER="으로|에서|보다|까지|부터|은|는|이|가|을|를|의|와|과|도|로|에";
-const KO_JOSA="(은|는|이|가|을|를|의|와|과|도|로|에)(?![가-힣])";
+const KO_JOSA="(은|는|이|가|을|를|의|와|과|도|로|으로|에|에서|에는|까지|부터|보다|처럼|이라는|라는|만)(?![가-힣])";
 function normalizeKoreanTTS(t=""){const L=TTSLEX;t=String(t??"");
   // 1. 지우기
   t=t.replace(/\*\*|__|`/g,"").replace(/\(\s*주\s*\)|㈜/g,"").replace(/US\s?\$/g,"$").replace(/\s*[(（](?=[^()（）]*[A-Za-z])[^()（）가-힣]*[)）]/g,"").replace(/https?:\/\/\S+|www\.\S+/g," ").replace(/rcpNo\s*[=:]?\s*\d*/gi," ").replace(/(?<!\d)\d{14}(?!\d)/g," ");
@@ -1779,7 +1779,7 @@ function normalizeKoreanTTS(t=""){const L=TTSLEX;t=String(t??"");
    .replace(/(?<![\d.,])(\d{1,4})\s?(년|월|일|분기|시)?\s*[~∼]\s*(\d{1,4})\s?(년|월|일|분기|시)/g,(_,a,u1,b,u2)=>`${a}${u1||u2}부터 ${b}${u2}까지`)
    .replace(/(\d[\d.,]*\s?[가-힣]*)\s*[~∼]\s*(?=[\d마플])/g,"$1에서 ").replace(/(\d[\d.,]*\s?[가-힣]*)\s*[~∼](?=\s|$|[,.])/g,"$1부터")
    .replace(/(^|[\s(,])[~∼]\s*(\d[\d.,]*\s?[가-힣]*)/g,"$1$2까지").replace(/[~∼]/g,"에서 ")
-   .replace(/(?<![\d.,])0\.(\d+)/g,(_,d)=>"영점"+[...d].map(c=>ttsDG[+c]).join("")).replace(/(?<![\d.,])0(?![\d.,])(?=\s?[가-힣])/g,"영")
+   .replace(/(?<![\d.,])0(?![\d.,])(?=\s?[가-힣])/g,"영")
    .replace(/(?<![가-힣])영 원(?![가-힣])/g,"영원");
   // 5. 구분자 -> 숨 쉴 자리, 끝맺음
   if(t.includes("→"))t=t.split(/(?<=[.?!])\s+/).map(x=>x.split(/,\s+/).map(ttsArrow).join(", ")).join(" ");
@@ -2038,11 +2038,14 @@ function stockBriefLines(key,given,live){const [type,id]=sbNorm(key).split(":");
     if(who.length)L.push(`세계 기관 가운데 ${who.slice(0,4).join(", ")}${who.length>4?` 등 ${who.length}곳이`:jo("",  "","")+(hasB(who[who.length-1])?"이":"가")} 이 종목을 갖고 있어요.${nw.length?` 지난 분기에 새로 담거나 늘린 곳은 ${jo(nw.slice(0,3).join(", "),"이에요","예요")}.`:""}`)}
   if(L.length<=2)L.push("이 종목은 보드에 모인 자료가 아직 적어요. 종목 감시에 넣으면 추세와 기사, 공시를 매시간 모아 드려요.");
   L.push("참고용 정보예요.");return L.map(s=>s.replace(/\s+/g," ").trim()).filter(Boolean)}
-/* 대본 -> [조각, 뒤 쉼] (collector/ttsnorm.py pieces() 와 같은 규칙: 문장마다, 40자 넘으면 쉼표마다) */
-function sbPieces(lines){const out=[];lines.forEach((l,li)=>{const sents=normalizeKoreanTTS(l).split(/(?<=[.?!])\s+/).map(s=>s.trim()).filter(Boolean);
-  sents.forEach((s,si)=>{let parts=[s];if(s.length>40){parts=s.split(/(?<=[^\d]),\s+|(?<=\d),\s+(?=\D)/).map(p=>p.trim()).filter(Boolean);const m=[];for(const p of parts){if(m.length&&(p.length<10||m[m.length-1].length<10))m[m.length-1]+=", "+p;else m.push(p)}parts=m}
-    parts.forEach((p,i)=>out.push([i<parts.length-1?p+",":p,i<parts.length-1?0.22:si===sents.length-1?0.7:0.38]))})});
+/* SBPIECES-BEGIN 대본 -> [문장, 뒤 쉼] (collector/ttsnorm.py pieces() 와 같은 규칙: 문장마다. 200자 넘는 문장만 쉼표에서 나눔. 2026-12-22) */
+function sbPieces(lines){const out=[];lines.forEach(l=>{const n0=out.length,ss=normalizeKoreanTTS(l).split(/(?<=[.?!])\s+/).map(x=>x.trim());
+  for(const s of ss){if(!/[가-힣A-Za-z0-9]/.test(s))continue;let buf="";
+    if(s.length>200)for(const p of s.split(/(?<=,)\s+/)){if(buf&&buf.length+p.length+1>200){out.push([buf,0.3]);buf=p}else buf=(buf+" "+p).trim()}
+    out.push([buf||s,0.45])}
+  if(out.length>n0)out[out.length-1][1]=0.8});
   if(out.length)out[out.length-1][1]=0;return out.slice(0,140)}
+/* SBPIECES-END */
 /* ---------- 🧾 정정 이력 (corrections.json, 2026-12-22 사용자 요청) ----------
    collector/corrections.py 가 1시간마다 지난 값과 견줘 바뀐 것만 더해요(고치거나 지우지 않음). 15개 분석 항목마다 최근 이력과 보류·미확인 목록을 보여요. */
 let CORR=null,corrAt=0,corrBad=false;
