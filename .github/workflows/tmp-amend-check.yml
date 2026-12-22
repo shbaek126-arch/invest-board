@@ -1,4 +1,4 @@
-name: 임시 정정 읽기 시험 2
+name: 임시 정정 읽기 시험 3
 on:
   push:
     branches: [claude/project-thread-l9zn8m]
@@ -19,26 +19,20 @@ jobs:
       - uses: actions/download-artifact@v5
         with: {name: amend, run-id: 50949669892, github-token: "${{ github.token }}", path: .}
       - run: |
-          python -u collector/amend_all.py --budget 20
+          timeout 60 curl -sS -o /dev/null -w "DART %{http_code} %{time_total}\n" https://dart.fss.or.kr/ || true
+          python -u collector/amend_all.py --budget 27
           python -u - <<'PY'
-          import json, sys, re, zlib, base64
-          sys.path.insert(0, "collector")
-          import amend
+          import json, zlib, base64
           D = json.load(open("docs/amend.json")); I = D["items"]
-          n = 0
           for g in ("high", "caution", "unknown"):
               for k, x in I.items():
                   if x.get("grade") != g: continue
                   a = next(y for y in x["alerts"] if y["grade"] == g)
                   print("##", g, k, x["name"], a["d"], a["base"][:40], a["round"], a["by"], a["why"][:120], a["unread"], a["u"][-14:])
-                  if g == "unknown" and n < 10:
-                      n += 1
-                      try:
-                          h = amend.fetch_html(a["u"][-14:]); print("   HTML", len(h), re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?is)<style.*?</style>", "", h)))[:500])
-                      except Exception as e: print("   ERR", type(e).__name__)
-          for f in ("docs/amend.json",):
-              b = base64.b64encode(zlib.compress(open(f, "rb").read(), 9)).decode()
-              for i in range(0, len(b), 4000): print("B64", i // 4000, b[i:i + 4000])
+          for k, x in I.items():
+              if (x.get("px") or {}).get("status") == "의심": print("PX", k, x["name"], x["px"]["gap"])
+          b = base64.b64encode(zlib.compress(open("docs/amend.json", "rb").read(), 9)).decode()
+          for i in range(0, len(b), 4000): print("B64", i // 4000, b[i:i + 4000])
           PY
       - uses: actions/upload-artifact@v4
         if: always()
