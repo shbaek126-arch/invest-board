@@ -315,7 +315,7 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .wcardb .amdb{align-self:flex-start;margin-right:62px;white-space:normal}
 .amwarn{border:1px solid var(--ma120);border-left-width:3px;padding:6px 10px;margin:6px 0;font-size:13px;line-height:1.6}.amwarn b.h{color:var(--ma120)}.amwarn ul{margin:2px 0 0;padding-left:18px}
 .amd{margin:4px 0 2px;font-size:12.5px}.amd summary{cursor:pointer;color:var(--mute)}.amd dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:4px 0}.amd dt{color:var(--mute);white-space:nowrap}.amd dd{margin:0}
-.amd .need{color:var(--ma120);font-weight:700}.amd .red{font-weight:700}.amch{margin:0;padding-left:16px}.amd .amch li{display:block;border:0;padding:0;margin-bottom:6px;line-height:1.55}
+.rvfin{border-left:2px solid var(--gold);padding-left:9px}.rvfin .need,.amd .need{color:var(--ma120);font-weight:700}.amd .red{font-weight:700}.amch{margin:0;padding-left:16px}.amd .amch li{display:block;border:0;padding:0;margin-bottom:6px;line-height:1.55}
 @media (max-width:700px){.amd dl{grid-template-columns:1fr}.amd dt{margin-top:4px}}
 .wcw{position:relative;display:flex;flex-direction:column}.wcw>.wcardb{flex:1}
 .wdel{position:absolute;top:6px;right:6px;border:1px solid var(--rule2);background:var(--sheet);color:var(--mute);font:inherit;font-size:12px;padding:2px 7px;border-radius:4px;cursor:pointer}.wdel:hover{color:var(--down);border-color:var(--down)}
@@ -3212,8 +3212,8 @@ function renderDiscover(){const box=$("dsc");if(box.hidden)return;if(!WRSL){WRSL
       <p class="note">정량 점수: 매출·영업이익 성장, 영업이익률, ROE, ROIC, FCF 마진, PEG가 기준을 얼마나 넉넉히 넘는지(100점 만점). 정성 점수: 4단계 기술력·해자·공급망·지배구조 채점(100점 만점).</p></div>`}
   box.innerHTML=top+body+`<p class="insnote wide">자료: 네이버 증권(종목·시세), FnGuide(국내 재무제표·재무비율), DART 전자공시(국내 공시·사업보고서), 나스닥(미국 종목·시가총액), SEC EDGAR(미국 재무제표·공시·10-K). 조건은 저장소의 collector/screen_spec.yaml 숫자로 바꿀 수 있어요.${DSC.n_errors?` · 이번에 자료를 못 받은 곳 ${DSC.n_errors}건`:""}</p>`}
 /* ---------- 🌱 투자검토: 유망 분야 지도·관찰 카드·새싹 후보 ---------- */
-let RVW=null,RAI=null,rvView=(v=>["cards","map","sprout"].includes(v)?v:"cards")(store.get("rvview","cards")),rvMk=store.get("rvmk","all"),rvSel=null;
-async function loadReview(){try{RVW=await getJSON("review.json")}catch{RVW=RVW||{}}try{RAI=await getJSON("review_ai.json")}catch{RAI=RAI||{themes:[],cards:{}}}rvApply();if(cat==="review")renderReview()}
+let RVW=null,RAI=null,RCF={},rvView=(v=>["cards","map","sprout"].includes(v)?v:"cards")(store.get("rvview","cards")),rvMk=store.get("rvmk","all"),rvSel=null;
+async function loadReview(){try{RVW=await getJSON("review.json")}catch{RVW=RVW||{}}try{RAI=await getJSON("review_ai.json")}catch{RAI=RAI||{themes:[],cards:{}}}try{RCF=(await getJSON("card_fin.json")).items||{}}catch{}rvApply();if(cat==="review")renderReview()}
 const RST=["투자 가능","검토","관찰","보류"],RSTC={"투자 가능":"up","검토":"gold","관찰":"","보류":"down"};
 const rvCards=()=>(RAI&&RAI.cards)||{};
 /* 👀 관찰 카드 추가·빼기 (2026-12-16): 관리자가 보드에서 직접. 워커 POST /api/review → review_req.yml 이 review_ai.json 을 고쳐요(1~2분).
@@ -3247,9 +3247,14 @@ function reviewLines(){const C=Object.values(rvCards());if(!C.length)return[];co
   for(const s of RST){const x=C.filter(c=>c.status===s);if(x.length)L.push(`${s} 단계는 ${x.map(c=>c.name).join(", ")}.`)}
   const n=(RVW&&RVW.items||[]).length;if(n)L.push(`이번 주 새싹 후보는 ${n}곳이에요.`);return L}
 function rvCond(L,quit){return `<ul class="rvcond">${(L||[]).map(x=>{const m=x.met;const cls=m===true?(quit?"down":"up"):m===false?(quit?"sm":"sm"):"sm";const ic=m===true?(quit?"⚠":"✓"):m===false?"○":"?";return `<li><i class="${cls}">${ic}</i><span>${esc(x.t)}${x.note?` <small class="sm">· ${esc(x.note)}</small>`:""}</span></li>`}).join("")}</ul>`}
+/* 최근 분기 실적 한 줄 (2026-12-22): 카드 글은 매주, 이 줄은 회사 프로필이 갱신될 때마다 바뀌어요. 카드를 쓴 뒤 새 분기가 나오면 여기서 먼저 알려요 */
+function rvFin(id,c){const f=RCF[id];if(!f)return"";if(!f.resolved)return `<p class="note">최근 분기 실적: 미확인 (${esc(f.reason||"")})</p>`;
+  const kr=f.unit==="억원",m=v=>v==null?"미확인":kr?`${Math.round(v).toLocaleString()}억 원`:`${(v/100).toFixed(2)}억 달러`,y=v=>v==null?"":` <span class="${sgn(v)}">(1년 전보다 ${v>0?"+":""}${v}%)</span>`;
+  const late=f.as_of_timestamp&&f.as_of_timestamp>(c.t||"").slice(0,10);
+  return `<p class="rvfin"><b class="sm">최근 실적</b> <b>${esc(f.q_name)}</b> 매출 ${m(f.rev)}${y(f.rev_yoy)} · 영업이익 ${m(f.op)}${f.opm==null?"":` · 이익률 ${f.opm}%`}${f.ytd_rev==null?"":`<br><small class="sm">올해 누적 매출 ${m(f.ytd_rev)}${y(f.ytd_yoy)} · 영업이익 ${m(f.ytd_op)}</small>`}<br><small class="src">보고서 ${esc(f.as_of_timestamp||"날짜 미확인")}${f.source_url?` · <a href="${esc(f.source_url)}" target="_blank" rel="noopener">원문</a>`:""}</small>${late?'<br><small class="need">이 카드의 글은 이 실적이 나오기 전에 썼어요. 다음 주간 정리 때 다시 써요.</small>':""}</p>`}
 function rvCard(id,c,full){const th=rvTheme(c.theme);const lg=(c.log||[])[0];const dd=rvData(id);const dr=dd&&(dd.drop||[]).length?dd.drop:null;
   return `<div class="rvcard${rvSel===id?" on":""}"${full?"":` data-rvi="${esc(id)}"`}><div class="rvch"><b>${rvNm(c,id)}</b>${sbBtn(id,c.name)}${wrsBadge(wrsKey(id))}${amdBadge(id)}<span class="trtag ${RSTC[c.status]||""}">${esc(c.status)}</span>${th?`<small class="sm">${th.icon||""} ${esc(th.name)}</small>`:""}${dr?`<span class="trtag down">⛔ ${esc(dr[0])}${dr.length>1?` 외 ${dr.length-1}`:""}</span>`:""}${rvAdm()?(rvDel===id?`<span class="rvdq">정말 뺄까요? <button class="lnk down" data-rvdo="${esc(id)}" data-nm="${esc(c.name||id)}">예, 빼기</button><button class="lnk" data-rvdn>아니요</button></span>`:`<button class="lnk rvx" data-rvdel="${esc(id)}" title="관찰 카드에서 빼기">✕ 빼기</button>`):""}</div>
-    <p><b class="sm">왜 가능성이 있나</b> ${esc(c.why)}</p><p><b class="sm">지금</b> ${esc(c.now)}</p>
+    <p><b class="sm">왜 가능성이 있나</b> ${esc(c.why)}</p><p><b class="sm">지금</b> ${esc(c.now)}</p>${rvFin(id,c)}
     <div class="rvcc"><div><h4 class="dsg up">확인 필요 체크리스트</h4>${rvCond(c.buy_if,false)}</div><div><h4 class="dsg down">위험 신호 점검 항목</h4>${rvCond(c.quit_if,true)}</div></div>
     ${full&&(c.log||[]).length?`<h4 class="dsg">보이토스 기록</h4><ul class="rvlog">${c.log.map(x=>`<li><span class="mono sm">${esc(x.d)}</span> ${esc(x.note)}</li>`).join("")}</ul>`:lg?`<p class="note">${esc(lg.d)} · ${esc(lg.note)}</p>`:""}</div>`}
 function rvDetail(id){const c=rvCards()[id],d=rvData(id);const th=c?rvTheme(c.theme):((RAI&&RAI.themes)||[]).find(t=>t.companies.some(x=>x.id===id));const mk=(d&&d.mk)||(c&&c.mk)||id.slice(0,2);

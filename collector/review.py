@@ -31,6 +31,7 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import cardcheck  # noqa: E402
 from screener import common, kr, us  # noqa: E402
 from screener.common import KST, ROOT, cagr, r1  # noqa: E402
 
@@ -473,10 +474,14 @@ def ai_dump(path):
     items = {x["id"]: x for x in d.get("items", []) + d.get("watch", [])}
     cards = ai.get("cards") or {}
     carded = []
+    # 올해 분기 실적(회사 프로필)과 카드가 어긋난 곳 (2026-12-22: 연간 실적만 보다가 '아직 적자' 같은 옛말이 남았음)
+    cf = cardcheck.build()["items"]
+    prof = {f"{x['mk']}:{x['code']}": x for x in cardcheck.load("profile.json").get("items") or []}
     for cid, card in cards.items():
         it = items.get(cid)
         new_sig = [e for s in (it or {}).get("signals", []) for e in s["ev"] if e["d"] > (card.get("t") or "")[:10]]
-        carded.append({"id": cid, "card": card, "data": it, "new_disclosures": new_sig})
+        carded.append({"id": cid, "card": card, "data": it, "new_disclosures": new_sig,
+                       "quarter": cf.get(cid), "profile_events": (prof.get(cid) or {}).get("events", [])[:10]})
     past = ai.get("past") or {}
     # 사용자가 보드에서 '＋ 지켜볼 회사 추가'를 누른 회사 (review_req.py, 2026-12-16)
     requested = [{**r, "data": items.get(r["id"])} for r in ai.get("requests") or [] if r.get("id") not in cards]
@@ -486,6 +491,9 @@ def ai_dump(path):
         "how": ("docs/review_ai.json 을 고친다. (1) cards 의 각 회사: data(이번 주 숫자·공시)와 new_disclosures 를 보고 now(지금 상황 1~2문장), "
                 "buy_if·quit_if 의 각 조건 met(true/false/null)와 note, status(관찰/검토/투자 가능/보류)를 고치고, 달라진 점이 있으면 log 맨 앞에 "
                 "{d: 오늘 날짜, note: 한 문장} 을 넣는다(최대 12개 유지). 상태는 조건이 실제로 확인될 때만 바꾼다. by='scheduled', t=지금. "
+                "새 공시가 없는 카드도 빠짐없이 다시 본다. quarter 는 가장 최근 분기 실적과 올해 누적(회사 프로필)이고, quarter.conflicts 는 카드 글과 어긋난 곳이다. "
+                "now 와 실적 조건의 note 에는 quarter.q_name(예: 2026년 3분기)의 숫자를 꼭 적는다. 한 분기만 해당하고 누적은 아니면 met=null 로 두고 그 사실을 note 에 적는다. '한 해 더' 조건은 연간 실적이 나오기 전에는 null 이다. "
+                "다 쓴 뒤 python collector/cardcheck.py --check 가 통과해야 한다. "
                 "(1-1) requested 는 사용자가 보드에서 직접 '지켜보자'고 고른 회사다. 하나도 빠짐없이 새 카드(status '관찰', log 맨 앞 '보드에서 요청해 관찰 카드 시작')를 만들고 "
                 "requests 목록에서 그 회사를 지운다. data 가 없으면(새싹 후보 자료가 없는 회사) 공개 자료로 확인한 숫자만 쓰고 나머지는 '확인 필요'로 둔다. theme 은 맞는 분야가 없으면 가장 가까운 분야 id 를 쓴다. "
                 "past(사용자가 뺀 카드)는 고치지 않고, 그 회사로 새 카드를 다시 만들지 않는다. "
