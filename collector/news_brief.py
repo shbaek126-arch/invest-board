@@ -139,7 +139,20 @@ def spoken(t, k=0):
     c = t[-1]
     if "가" <= c <= "힣" and c not in "려져해돼와워나서고어아게지":
         return f"{t}{'이라는' if has_batchim(c) else '라는'} {tail}."
-    return f"{t}, 이런 소식이에요."
+    return f"{t}, 이런 소식이 들어왔어요."
+
+
+def tell(t, k, many, extra):
+    """제목 문장 뒤에 기사 내용을 이어 말한다: '…라는 소식이에요. 내용' -> '…라는 소식인데, 내용' (2026-12-22 사용자 요청)."""
+    s = spoken(t, k)
+    if not extra:
+        return s + many
+    if not many:
+        for a, b in (("소식이에요.", "소식인데, "), ("기사가 나왔어요.", "기사가 나왔는데, "), ("보도도 있어요.", "보도도 있는데, "),
+                     ("이런 내용이에요.", "이런 내용인데, "), ("소식이 들어왔어요.", "소식이 들어왔는데, ")):
+            if s.endswith(a):
+                return s[: -len(a)] + b + talk(extra)
+    return f"{s}{many} 내용을 보면, {talk(extra)}"
 
 
 def talk(s):
@@ -232,7 +245,7 @@ def build(key, label, items, pool=None):
         brk = "속보로 들어온 소식인데요, " if lead.get("breaking") and key != "breaking" and not said_brk else ""
         said_brk = said_brk or bool(brk)
         lead_in = LINK[-1] if k == len(gs) - 1 and k > 1 else LINK[min(k, 4)]
-        lines.append(f"{lead_in}, {brk}{spoken(t, k)}{many}{(' ' + talk(extra)) if extra else ''}")
+        lines.append(f"{lead_in}, {brk}{tell(t, k, many, extra)}")
         out.append({"title": lead["title"], "source": lead.get("source"), "url": lead.get("url"), "n": len(g["items"])})
     lines.append("여기까지예요. 자세한 내용은 목록에서 기사를 눌러 보세요.")
     return {"label": label, "hours": hours, "n": len(sel), "lines": lines, "stories": out}
