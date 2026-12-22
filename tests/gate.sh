@@ -9,6 +9,7 @@ python3 collector/watchresearch.py --check
 echo "== 2/9 가상자산 v2: Zod·단위 테스트"
 if [ ! -d src/node_modules/zod ]; then echo "  (zod 없음 → cd src && npm install 을 먼저 돌려 주세요. Zod 비교 테스트는 건너뛰어져요)"; fi
 node --test tests/test_crypto_board_v2.mjs
+python3 tests/test_crypto_long.py
 echo "== 3/9 TTS 정규화 회귀"
 python3 tests/test_ttsnorm.py
 echo "== 4/9 RSI·OBV 인사이트 플래그·표본 경고"
