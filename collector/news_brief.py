@@ -245,14 +245,14 @@ def speakable(t):
     return re.sub(r"[()\[\]{}]", " ", t)
 
 
-GAP_AFTER_INTRO, GAP_BETWEEN = 0.7, 0.55  # 소식 사이 쉼(초) (2026-12-06)
+GAP_AFTER_INTRO, GAP_BETWEEN = 0.8, 0.8  # 소식 사이 쉼(초). 다른 브리핑의 문단 쉼과 같게 (2026-12-22)
 
 
 async def tts_lines(lines, path, sem):
     """소식(줄)마다, 그 안에서는 문장마다 따로 읽어 고른 속도로 잇는다 (ttsnorm.paced)."""
     from ttsnorm import paced
     gaps = [GAP_AFTER_INTRO] + [GAP_BETWEEN] * len(lines)
-    await paced(lines, path, VOICE, rate="+6%", para_gaps=gaps, sem=sem, prep=lambda t: speak(speakable(t)))
+    await paced(lines, path, VOICE, para_gaps=gaps, sem=sem, prep=lambda t: speak(speakable(t)))
 
 
 async def tts_all(jobs):

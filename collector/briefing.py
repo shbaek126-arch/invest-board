@@ -675,7 +675,7 @@ async def tts(text, path):
     # 문장마다 따로 읽어 고른 속도와 쉼으로 잇는다 (2026-12-06, ttsnorm.paced)
     from ttsnorm import paced
     paras = [x for x in re.split(r"\n\s*\n", text or "") if x.strip()] or [text]
-    await paced(paras, path, VOICE, rate="+6%", prep=lambda t: speak(speakable(t)))
+    await paced(paras, path, VOICE, prep=lambda t: speak(speakable(t)))
 
 
 AI_FILE = D / "briefing_ai.json"  # 예약 작업(Claude Pro)이 써 둔 브리핑
@@ -783,11 +783,11 @@ def advisor_audio():
         if not n or not n.get("script"):
             return
         cur = load("briefing.json", {}) or {}
-        if (cur.get("advisor") or {}).get("for") == n.get("written") and (AUD / "advisor.mp3").exists():
+        if (cur.get("advisor") or {}).get("for") == n.get("written") and cur["advisor"].get("norm") == TTS_NORM_VER and (AUD / "advisor.mp3").exists():
             return
         AUD.mkdir(exist_ok=True)
         asyncio.run(tts(n["script"], AUD / "advisor.mp3"))
-        cur["advisor"] = {"for": n.get("written"), "audio": "audio/advisor.mp3"}
+        cur["advisor"] = {"for": n.get("written"), "audio": "audio/advisor.mp3", "norm": TTS_NORM_VER}
         OUT.write_text(json.dumps(cur, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         print("비서 노트 음성 완료", n.get("date"))
     except Exception as e:
@@ -855,6 +855,26 @@ def pick_audio():
         OUT.write_text(json.dumps(cur, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
+def revoice():
+    """읽는 방식(TTS_NORM_VER)이 바뀌었으면, 글은 그대로 두고 탭 음성만 새로 만든다 (2026-12-22)."""
+    cur = load("briefing.json", {}) or {}
+    n = 0
+    for tab, b in (cur.get("tabs") or {}).items():
+        if not b.get("script") or b.get("norm") == TTS_NORM_VER:
+            continue
+        try:
+            path = AUD / f"brief-{tab}.mp3"
+            AUD.mkdir(exist_ok=True)
+            asyncio.run(tts(b["script"], path))
+            b.update({"audio": f"audio/brief-{tab}.mp3", "audio_kb": round(path.stat().st_size / 1024), "norm": TTS_NORM_VER})
+            n += 1
+        except Exception as e:
+            print("음성 다시 만들기 실패", tab, e)
+    if n:
+        OUT.write_text(json.dumps(cur, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        print("읽는 방식이 바뀌어 다시 만든 탭 음성", n)
+
+
 def main():
     if "--dump" in sys.argv:
         import datasync
@@ -871,6 +891,7 @@ def main():
     if not force and old.get("updated"):
         age = NOW - datetime.fromisoformat(old["updated"])
         if age < timedelta(hours=10):
+            revoice()
             print("10시간이 안 지나서 건너뜁니다")
             return
     key = bool(os.environ.get("ANTHROPIC_API_KEY"))
@@ -920,6 +941,7 @@ def main():
             path = AUD / f"brief-{tab}.mp3"
             asyncio.run(tts(res["script"], path))
             res["audio"] = f"audio/brief-{tab}.mp3"
+            res["norm"] = TTS_NORM_VER
             res["audio_kb"] = round(path.stat().st_size / 1024)
         except Exception as e:
             print("음성 실패", tab, e)

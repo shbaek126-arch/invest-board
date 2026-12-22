@@ -267,10 +267,10 @@ async function serveSite(url, request) {
 // 선희 목소리를 받아 사이에 조용한 구간을 넣어 이은 mp3 하나를 돌려줍니다. 같은 대본은 KV 에 이틀 보관해 다시 만들지 않아요.
 // 음성 서버 입장권은 GitHub Actions 가 최신 edge-tts 로 48시간치를 미리 계산해 둔 docs/tts_token.json 을 씁니다(1시간마다 갱신).
 const TTS_VOICE = "ko-KR-SunHiNeural";
-const TTS_BASE_RATE = 6; // 다른 브리핑과 같은 +6%
+const TTS_RATE = "+3%"; // 모든 브리핑과 같은 빠르기 (collector/ttsnorm.py RATE)
 // 발음 정규화 판 (2026-12-18). 화면이 보낸 판(norm)과 함께 보관 열쇠에 넣어, 규칙이 바뀌면 옛 음성(예: '악재 0건'을 '공건'으로 읽은 것)을 다시 쓰지 않아요.
 // 규칙은 화면(docs/index.html normalizeKoreanTTS)과 collector/ttsnorm.py, 낱말은 docs/tts_lexicon.json 에 있어요.
-const TTS_NORM_VER = "3"; // 2026-12-21: 부호 붙은 %를 '마이너스 3.01퍼센트'로 읽게 바뀜
+const TTS_NORM_VER = "4"; // 2026-12-22: 문장 단위로 이어 읽기, 약어 치환 완화
 // 예전 화면이 고치지 않은 글을 보내도 '0건' 이 '공건' 으로 읽히지 않게 마지막으로 한 번 더 (홀로 선 0 + 한글 -> 영)
 const ttsSafe = (t) => t.replace(/(?<![\d.,])0(?![\d.,])(?=\s?[가-힣])/g, "영");
 // 24kHz·48kbps·모노 mp3 의 조용한 프레임 하나(0.024초)
@@ -289,13 +289,6 @@ async function ttsToken() {
 }
 const xmlEsc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 const hex32 = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
-// 음성 엔진은 긴 문장일수록 빨리 읽어요. 긴 조각은 조금 늦춰 빠르기를 고르게 (collector/ttsnorm.py rate_for 와 같은 규칙)
-function ttsRate(t) {
-  const n = t.replace(/\s/g, "").length;
-  const r = Math.round(TTS_BASE_RATE - Math.max(0, n - 18) * 0.35);
-  const v = Math.max(r, TTS_BASE_RATE - 10);
-  return (v >= 0 ? "+" : "") + v + "%";
-}
 async function ttsOne(text, tok) {
   const url = `https://${tok.base}/edge/v1?TrustedClientToken=${tok.client_token}&ConnectionId=${hex32()}&Sec-MS-GEC=${tok.gec}&Sec-MS-GEC-Version=${tok.gec_version}`;
   const headers = { ...(tok.headers || {}), Upgrade: "websocket", Cookie: `muid=${hex32().toUpperCase()};` };
@@ -325,7 +318,7 @@ async function ttsOne(text, tok) {
   ws.send(`X-Timestamp:${ts}\r\nContent-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n` +
     `{"context":{"synthesis":{"audio":{"metadataoptions":{"sentenceBoundaryEnabled":"false","wordBoundaryEnabled":"false"},"outputFormat":"audio-24khz-48kbitrate-mono-mp3"}}}}\r\n`);
   ws.send(`X-RequestId:${hex32()}\r\nContent-Type:application/ssml+xml\r\nX-Timestamp:${ts}Z\r\nPath:ssml\r\n\r\n` +
-    `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-US'><voice name='${TTS_VOICE}'><prosody pitch='+0Hz' rate='${ttsRate(text)}' volume='+0%'>${xmlEsc(text)}</prosody></voice></speak>`);
+    `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-US'><voice name='${TTS_VOICE}'><prosody pitch='+0Hz' rate='${TTS_RATE}' volume='+0%'>${xmlEsc(text)}</prosody></voice></speak>`);
   await done;
   if (!parts.length) throw new Error("음성 없음");
   return parts;
@@ -352,14 +345,14 @@ async function azEndpoint() {
   azTok = { r: d.r, t: d.t, exp };
   return azTok;
 }
-// 이 통로는 문장 끝마다 스스로 1초 가까이 쉬어요. 그래서 넣는 쉼은 짧게: 문단 0.2초, 문장 0, 쉼표 0.08초
+// 이 통로는 문장 끝마다 스스로 1초 가까이 쉬어요. 그래서 넣는 쉼은 짧게: 문단 0.3초, 문장 0, 쉼표 0.06초
 const azBreak = (gap) => (gap >= 0.6 ? '<break time="300ms"/>' : gap >= 0.3 ? "" : gap > 0 ? '<break time="60ms"/>' : "");
-let azSil = true; // 문장 사이 쉼을 0.4초로 고정 (안 받아 주면 끄고 다시)
+let azSil = true; // 문장 사이 쉼을 0.45초로 고정(묶음 사이도 뒤 0.35 + 앞 0.1초) (안 받아 주면 끄고 다시)
 async function azSpeak(group) {
   const ep = await azEndpoint();
   const body = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="http://www.w3.org/2001/mstts" xml:lang="ko-KR"><voice name="${TTS_VOICE}">` +
-    (azSil ? '<mstts:silence type="Sentenceboundary-exact" value="400ms"/><mstts:silence type="Leading-exact" value="100ms"/><mstts:silence type="Tailing-exact" value="100ms"/>' : "") +
-    group.map(([t, gap]) => `<prosody rate="${ttsRate(t)}">${xmlEsc(t)}</prosody>${azBreak(gap)}`).join("") + "</voice></speak>";
+    (azSil ? '<mstts:silence type="Sentenceboundary-exact" value="450ms"/><mstts:silence type="Leading-exact" value="100ms"/><mstts:silence type="Tailing-exact" value="350ms"/>' : "") +
+    group.map(([t, gap]) => `<prosody rate="${TTS_RATE}">${xmlEsc(t)}</prosody>${azBreak(gap)}`).join("") + "</voice></speak>";
   const r = await fetch(`https://${ep.r}.tts.speech.microsoft.com/cognitiveservices/v1`, { method: "POST", headers: {
     "Authorization": ep.t, "Content-Type": "application/ssml+xml", "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3",
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36 Edg/127.0.0.0" }, body });
@@ -407,7 +400,7 @@ async function ttsMakeWs(pieces) {
   const chunks = [];
   pieces.forEach(([, gap], i) => {
     chunks.push(...out[i]);
-    const n = Math.round((gap || 0) / 0.024);
+    const n = Math.round(Math.max(0, (gap || 0) - 1.1) / 0.024); // 이 통로는 조각 앞뒤에 무음이 1.1초쯤 이미 붙어 와요
     for (let k = 0; k < n; k++) chunks.push(SIL_FRAME);
   });
   return joinBytes(chunks);
