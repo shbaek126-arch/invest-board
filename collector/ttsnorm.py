@@ -17,6 +17,7 @@
 """
 import json
 import re
+from array import array
 from pathlib import Path
 
 LEX_PATH = Path(__file__).resolve().parent.parent / "docs" / "tts_lexicon.json"
@@ -32,7 +33,7 @@ def _load_lex():
 
 LEX = _load_lex()
 # 음성 보관본(캐시) 열쇠에 넣는 정규화 판. 규칙·사전이 바뀌면 올라가서 옛 '공건' 음성을 다시 쓰지 않는다.
-RULES_VER = "6"
+RULES_VER = "7"
 TTS_NORM_VER = f"{RULES_VER}:{LEX.get('version', '0')}"
 
 WORDS = LEX.get("words", {})
@@ -179,6 +180,7 @@ SIGN_STYLE = LEX.get("signed_style", "word")  # "word": 3퍼센트 하락(기본
 ARROW_END = r"(\d|명|원|달러|퍼센트|퍼센트포인트|개|건|배|톤|곳|주|억|만|조|천|월|년|분기)$"
 MOVE = "줄|늘|내렸|내려|올랐|올라|감소|증가|하락|상승|떨어|뛰"
 JOSA_AFTER = "으로|에서|보다|까지|부터|은|는|이|가|을|를|의|와|과|도|로|에"
+LEADS = "먼저|이어서|다음은|또|또한|그리고|마지막으로|끝으로|특히|그래서|그런데|하지만|다만|반면"
 KO_JOSA = r"(은|는|이|가|을|를|의|와|과|도|로|으로|에|에서|에는|까지|부터|보다|처럼|이라는|라는|만)(?![가-힣])"
 
 
@@ -247,9 +249,13 @@ def speak(t: str) -> str:
     t = re.sub(r",?\s*(?<![A-Za-z])(Inc|Corp|Ltd|Co|Corporation|Holdings? Ltd|plc|N\.V|S\.A\. de C\.V|S\.A)\.?(?=[\s,)은는이가을를의와과도]|$)", "", t)
     t = re.sub(r"\s*(?<![A-Za-z])(Class [A-C] )?(Common [Ss]tock|Ordinary Shares?|common stock)(?![A-Za-z])", "", t)
     t = re.sub(r"(?<=[A-Za-z.])\s+(?=" + KO_JOSA + ")", "", t)
-    # 영어와 한글이 붙은 이름 띄우기: 'HD현대마린솔루션' -> 'HD 현대마린솔루션'
-    t = re.sub(r"(?<=[A-Za-z])(?=[가-힣]{2})(?!" + KO_JOSA + ")", " ", t)
+    # 영어 낱말과 붙은 한글 띄우기. 'SK하이닉스'처럼 대문자 약어와 붙은 이름은 띄우면 0.2초 끊겨 들려서 그대로 둔다 (2026-12-23)
+    t = re.sub(r"(?<=[a-z])(?=[가-힣]{2})(?!" + KO_JOSA + ")", " ", t)
     t = re.sub(r"[가-힣]{5,}", lambda m: split_name(m.group(0)), t)
+    # '한·미' 처럼 한 글자끼리 묶은 말은 붙여 읽는다
+    t = re.sub(r"(?<![가-힣])([가-힣])[·ㆍ]([가-힣])(?![가-힣])", r"\1\2", t)
+    # 문장 첫머리 이음말 뒤 쉼표는 읽지 않는다: '먼저, 비트코인이' -> '먼저 비트코인이'
+    t = re.sub(r"(^|[.?!]\s+)(" + LEADS + r"),\s+", r"\1\2 ", t)
     # ---- 3. 사전 낱말 (숫자가 든 Li2S·13F 도 숫자 규칙보다 먼저) ----
     for k, v in PHRASES.items():
         t = t.replace(k, v)
@@ -296,9 +302,9 @@ def speak(t: str) -> str:
     # 부호 붙은 그냥 숫자: "-120억" -> "마이너스 120억"
     t = re.sub(r"(?<![0-9A-Za-z_가-힣.~])([+-])(?=\d)", lambda m: _sign_word(m.group(1)), t)
     # 통화
-    t = re.sub(r"\$\s?(\d[\d.,]*)\s?(억|만|조|천)?", lambda m: _num(m.group(1)) + (m.group(2) or "") + " 달러", t)
-    t = re.sub(r"(\d[\d.,]*)\s?(억|만|조)?\s?원(?![가-힣])", lambda m: _num(m.group(1)) + (m.group(2) or "") + " 원", t)
-    t = re.sub(r"₩\s?(\d[\d.,]*)", lambda m: _num(m.group(1)) + " 원", t)
+    t = re.sub(r"\$\s?(\d[\d.,]*)\s?(억|만|조|천)?", lambda m: _num(m.group(1)) + (m.group(2) + " " if m.group(2) else "") + "달러", t)
+    t = re.sub(r"(\d[\d.,]*)\s?(억|만|조)?\s?원(?![가-힣])", lambda m: _num(m.group(1)) + (m.group(2) + " " if m.group(2) else "") + "원", t)
+    t = re.sub(r"₩\s?(\d[\d.,]*)", lambda m: _num(m.group(1)) + "원", t)
     # 분기 3/4분기 -> 3분기, 날짜 12/03 -> 12월 3일
     t = re.sub(r"(?<![0-9])([1-4])/4\s*분기", r"\1분기", t)
     t = re.sub(r"(?<![0-9/])(\d{1,2})/(\d{1,2})(?![0-9/])", lambda m: f"{int(m.group(1))}월 {int(m.group(2))}일", t)
@@ -370,11 +376,42 @@ if __name__ == "__main__":
 # 자연스럽게 이어 읽기 (2026-12-22, 사용자 견본 비교 뒤 결정)
 # 음성 서버는 조각마다 앞 0.2초·뒤 0.9초 무음을 붙인다. 예전처럼 쉼표마다 나누면 0.3초로 정한 쉼이 실제로는 1.3초가 넘어
 # 말이 뚝뚝 끊겼다. 그래서 문장 단위로만 나눠 읽고(쉼표는 엔진이 약 0.3초 쉼), 앞뒤 무음을 잘라 낸 뒤 정한 쉼만 넣는다.
+# 문장 안에서 엔진이 끊는 자리도 smooth() 가 고르게 줄인다(2026-12-23).
 # <break> 같은 SSML 태그는 이 통로에서 받아 주지 않는다(연결이 끊긴다).
 # 모든 음성이 같은 값을 쓴다. 화면 sbPieces·relay/worker.js 와 숫자를 맞춘다.
 RATE = "+3%"  # 문장 길이와 상관없이 고른 빠르기
-PAUSE_COMMA, PAUSE_SENT, PAUSE_PARA = 0.3, 0.45, 0.8
+PAUSE_COMMA, PAUSE_PARA = 0.26, 0.8
 LONG = 200  # 이보다 긴 문장만 쉼표에서 나눈다
+
+
+def sent_pause(s):
+    """문장 뒤 쉼. 늘 같으면 기계처럼 튕겨 들려서, 짧은 말 뒤는 짧게 긴 말 뒤는 조금 길게 쉰다 (2026-12-23)."""
+    return 0.42 if len(s) < 20 else 0.5 if len(s) < 45 else 0.58
+
+
+def smooth(pcm):
+    """문장 안의 쉼을 고르게 (2026-12-23, 사용자 "단어 사이가 튕긴다"). pcm: 24kHz 16비트 모노 bytes.
+    엔진은 '1.5퍼센트 | 내렸어요'처럼 쉼표가 없는 곳에서도 0.2초 넘게 끊는다. 쉼표 없는 끊김(0.25초 아래)은 0.13초로,
+    쉼표 쉼은 0.26초로 줄인다. 조용한 구간의 한가운데만 덜어 내므로 말소리는 건드리지 않는다."""
+    x = array("h", pcm)
+    w, n = 240, len(x) // 240  # 0.01초 칸
+    quiet = [max(x[i * w:(i + 1) * w]) < 130 and min(x[i * w:(i + 1) * w]) > -130 for i in range(n)]
+    out, last, i = array("h"), 0, 0
+    while i < n:
+        if not quiet[i]:
+            i += 1
+            continue
+        j = i
+        while j < n and quiet[j]:
+            j += 1
+        keep = 26 if j - i > 25 else 13
+        if i > 0 and j < n and j - i > keep:  # 앞뒤 끝은 그대로
+            a, b = (i + keep // 2) * w, (j - (keep - keep // 2)) * w
+            out += x[last:a]
+            last = b
+        i = j
+    out += x[last:]
+    return out.tobytes()
 
 
 def pieces(text):
@@ -391,7 +428,7 @@ def pieces(text):
                     buf = p
                 else:
                     buf = f"{buf} {p}".strip()
-        out.append((buf or s, PAUSE_SENT))
+        out.append((buf or s, sent_pause(buf or s)))
     return out
 
 
@@ -456,7 +493,7 @@ async def paced(paras, path, voice, rate=RATE, para_gaps=None, sem=None, prep=No
             b = to_wav(p, td / "x.wav", True)
             if len(b) < 48000 * 0.03 * len(t.replace(" ", "")):  # 말까지 잘려 나갔으면 원래 소리를 쓴다
                 b = to_wav(p, td / "x.wav", False)
-            pcm += b
+            pcm += smooth(b)
             if i < len(plan) - 1:
                 pcm += bytes(int(gap * 24000) * 2)
         with wave.open(str(td / "all.wav"), "wb") as w:
