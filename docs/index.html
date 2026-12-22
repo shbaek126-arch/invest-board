@@ -3792,13 +3792,23 @@ const cyPx=v=>v==null?"-":v>=1000?"$"+Math.round(v).toLocaleString():v>=1?"$"+v.
 const CY_FNG={"Extreme Fear":"극단적 공포","Fear":"공포","Neutral":"중립","Greed":"탐욕","Extreme Greed":"극단적 탐욕"};
 const CY_KINDS=[["법안·규제","⚖️"],["ETF","📈"],["운영사 동향","🏢"],["기관·기업","🏦"],["스테이블코인","💵"],["상장·상장폐지","🔔"],["해킹·사고","🚨"],["업그레이드·일정","🗓️"],["고래·온체인","🐋"],["거시","🌐"],["시장 흐름","📉"]];
 const CY_VIEWS=[["sum","한눈에"],["mkt","시장 흐름"],["etf","ETF 흐름"],["ops","운영사 동향"],["law","법안·규제"],["evt","이벤트"],["corp","기업 보유"],["grd","🛡️ 가드레일"],["news","기사 전체"]];
-function cyNews(days,all){const N=(CRY&&CRY.news)||[];const f=new Date(Date.now()-days*864e5).toISOString();return N.filter(x=>x.time>=f&&(all||!cyCoin||cyHas(x,cyCoin)))}
-function cyPrev(days,all){const N=(CRY&&CRY.news)||[];const f=new Date(Date.now()-2*days*864e5).toISOString(),t=new Date(Date.now()-days*864e5).toISOString();return N.filter(x=>x.time>=f&&x.time<t&&(all||!cyCoin||cyHas(x,cyCoin)))}
+/* 7일보다 앞선 기사(crypto_news.json)는 커서 '30일'을 누를 때만 한 번 받아요(1시간 지나면 다시) */
+let cyArc=null,cyArcAt=0,cyArcBusy=false,cyArcErr=false,cyAllN=null,cyAllK=null;
+async function cyArcLoad(){if(cyArcBusy||Date.now()-cyArcAt<36e5)return;cyArcBusy=true;
+  try{cyArc=(await getJSON("crypto_news.json")).news||[];cyArcErr=false}catch{cyArcErr=true}
+  cyArcAt=Date.now();cyArcBusy=false;if(cat==="crypto")renderCrypto()}
+function cyPool(){const R=(CRY&&CRY.news)||[];if(!cyArc)return R;if(cyAllK!==R||cyAllN.arc!==cyArc){const s=new Set(R.map(x=>x.id));cyAllN=[...R,...cyArc.filter(x=>!s.has(x.id)).map(x=>({...x,k:x.k||[]}))];cyAllN.arc=cyArc;cyAllK=R}return cyAllN}
+/* 앞 기간 비교는 그 기간 기사가 다 있을 때만 해요(모자란 기록으로 늘었다·줄었다 하지 않게) */
+const cyFull=days=>{const N=cyPool();return N.length>0&&N[N.length-1].time<=new Date(Date.now()-days*864e5).toISOString()};
+function cyArcNote(){if(cyPer!==30)return"";if(cyArcErr)return'<small>⏸ 지난 기사를 받지 못해 최근 1주쯤만 보여요</small>';if(!cyArc)return"<small>지난 기사를 불러오는 중이에요…</small>";
+  const N=cyPool();return cyFull(29.5)||!N.length?"":`<small>기사 기록이 ${ymdOnly(N[N.length-1].time.slice(0,10))}부터라 아직 30일을 다 채우지 못했어요</small>`}
+function cyNews(days,all){if(days===30)cyArcLoad();const N=cyPool();const f=new Date(Date.now()-days*864e5).toISOString();return N.filter(x=>x.time>=f&&(all||!cyCoin||cyHas(x,cyCoin)))}
+function cyPrev(days,all){if(!cyFull(2*days))return[];const N=cyPool();const f=new Date(Date.now()-2*days*864e5).toISOString(),t=new Date(Date.now()-days*864e5).toISOString();return N.filter(x=>x.time>=f&&x.time<t&&(all||!cyCoin||cyHas(x,cyCoin)))}
 function cyCnt(arr,f){const c={};for(const x of arr)for(const t of x[f]||[])c[t]=(c[t]||0)+1;return c}
 function cyChg(a,b){if(!b)return"";const r=a/b;return `<small class="${r>=1.3?"up":r<=0.77?"down":""}">${r>=1?"+":""}${Math.round((r-1)*100)}%</small>`}
 function cyArts(L,n=40){if(!L.length)return'<p class="note">이 기간에 해당하는 기사가 아직 없어요.</p>';
   return `<ul class="xart cyart">${L.slice(0,n).map(x=>`<li><a href="${esc(/^https?:/.test(x.url)?x.url:"#")}" target="_blank" rel="noopener">${esc(x.title)}</a><small>${esc(x.source)} · ${ymdhm(x.time)}</small><div>${(x.coin||[]).slice(0,4).map(c=>`<span class="stag cyct2">${esc(cyName(c))}</span>`).join("")}${x.k.filter(k=>k!=="운영사 동향").map(k=>`<span class="stag">${esc(k)}</span>`).join("")}${(x.nat||[]).map(t=>`<span class="stag tt">${esc(t)}</span>`).join("")}${(x.law||[]).map(t=>`<span class="stag tt">${esc(t)}</span>`).join("")}${(x.ops||[]).map(t=>`<span class="stag">${esc(t)}</span>`).join("")}</div></li>`).join("")}</ul>${L.length>n?`<p class="note">${L.length}건 중 최근 ${n}건</p>`:""}`}
-function cyPerBar(){return `<span class="seg2">${[[1,"24시간"],[7,"7일"],[30,"30일"]].map(([d,l])=>`<button data-cyper="${d}" aria-pressed="${cyPer===d}">${l}</button>`).join("")}</span><span class="seg2 cycoin">${[[null,"모든 코인"],...cyCoins].map(([k,l])=>`<button data-cycoin="${esc(k||"")}" aria-pressed="${cyCoin===k}">${esc(l)}</button>`).join("")}</span><button class="lnk cyedt" data-cyed aria-expanded="${cyEd}" title="이 줄의 코인을 검색해서 더하거나 빼요">${cyEd?"✎ 코인 고르기 닫기":"✎ 코인 추가·삭제"}</button>${cyEdBox()}`}
+function cyPerBar(){return `<span class="seg2">${[[1,"24시간"],[7,"7일"],[30,"30일"]].map(([d,l])=>`<button data-cyper="${d}" aria-pressed="${cyPer===d}">${l}</button>`).join("")}</span><span class="seg2 cycoin">${[[null,"모든 코인"],...cyCoins].map(([k,l])=>`<button data-cycoin="${esc(k||"")}" aria-pressed="${cyCoin===k}">${esc(l)}</button>`).join("")}</span><button class="lnk cyedt" data-cyed aria-expanded="${cyEd}" title="이 줄의 코인을 검색해서 더하거나 빼요">${cyEd?"✎ 코인 고르기 닫기":"✎ 코인 추가·삭제"}</button>${cyArcNote()}${cyEdBox()}`}
 function cyDayBars(kind,n=30){const D=(CRY&&CRY.days)||{};const ds=[];for(let i=n-1;i>=0;i--)ds.push(kstDay(i));const v=ds.map(d=>((D[d]||{}).news||{})[kind]||0);const mx=Math.max(1,...v);
   return `<div class="cyday" title="날마다 기사 수 (한국 날짜)">${v.map((a,i)=>`<i style="height:${a/mx*100}%" title="${ds[i].slice(5).replace("-","/")} ${a}건"></i>`).join("")}</div><div class="cydl"><span>${ds[0].slice(5).replace("-","/")}</span><span>날마다 기사 수 (최대 ${mx}건)</span><span>오늘</span></div>`}
 function cyEtfStat(e){const R=(e.rows||[]).filter(r=>r[1]!=null);if(!R.length)return null;const s=n=>R.slice(-n).reduce((a,r)=>a+r[1],0);let st=0;for(let i=R.length-1;i>=0;i--){const v=R[i][1];if(!v)continue;const g=Math.sign(v);if(!st||Math.sign(st)===g)st+=g;else break}
@@ -4034,7 +4044,7 @@ function cyLaw(){const N=cyNews(cyPer),P=cyPrev(cyPer);const W=N.filter(x=>x.k.i
   const cn=cyCnt(W,"nat"),cnp=cyCnt(WP,"nat"),cl=cyCnt(W,"law"),clp=cyCnt(WP,"law");
   const chip=(o,op,attr,sel)=>Object.keys(o).sort((a,b)=>o[b]-o[a]).map(k=>`<button class="cyop${sel===k?" on":""}" data-${attr}="${esc(k)}"><b>${esc(k)}</b><span class="mono">${o[k]}</span>${cyChg(o[k],op[k]||0)}</button>`).join("")||'<p class="note">아직 없음</p>';
   let L=W;if(cyNat)L=L.filter(x=>(x.nat||[]).includes(cyNat));if(cyLw)L=L.filter(x=>(x.law||[]).includes(cyLw));
-  return `<div class="wide perbar"><b>기간</b>${cyPerBar()}<small>법안·규제 기사 ${W.length}건 (앞 기간 ${WP.length}건)</small></div>
+  return `<div class="wide perbar"><b>기간</b>${cyPerBar()}<small>법안·규제 기사 ${W.length}건 (${cyFull(2*cyPer)?`앞 기간 ${WP.length}건`:"앞 기간은 기록이 모자라 비교하지 않아요"})</small></div>
     <div class="wide"><h3>⚖️ 법안·규제 기사 추이 (30일)</h3>${cyDayBars("법안·규제")}</div>
     <div class="wide cyopg"><div><h4>🌍 나라별</h4>${chip(cn,cnp,"cynat",cyNat)}</div><div><h4>📜 법안·제도별</h4>${chip(cl,clp,"cylaw",cyLw)}</div></div>
     <div class="wide"><h3>${cyNat||cyLw?`${esc([cyNat,cyLw].filter(Boolean).join(" · "))} 기사 <button class="lnk" data-cynat="" data-cylaw="">전체 보기</button>`:"법안·규제 기사"}</h3>${cyArts(L,50)}</div>

@@ -31,4 +31,4 @@ jobs:
           python collector/datasync.py pull
           python collector/crypto.py
           python collector/cryptoobs.py || echo "가드레일 관측 실패 — 지난 파일 그대로(점검 작업이 늦음으로 알려요)"
-          python collector/datasync.py push "가상자산 동향 업데이트" docs/crypto.json $([ -f docs/crypto_obs.json ] && echo docs/crypto_obs.json)
+          python collector/datasync.py push "가상자산 동향 업데이트" docs/crypto.json $([ -f docs/crypto_news.json ] && echo docs/crypto_news.json) $([ -f docs/crypto_obs.json ] && echo docs/crypto_obs.json)
