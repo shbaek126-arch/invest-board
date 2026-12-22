@@ -53,6 +53,9 @@ import indicators_guide as G1  # noqa: E402
 import indicators_guide_more as G2  # noqa: E402
 gx = B.text_log("투자지표", [G1.GUIDE, G1.ROUTINE, G2.GUIDE_MORE, G2.ROUTINE_MORE])
 check("투자지표 해설에 권유·지시 말투가 없음", not gx, str(gx[:3]))
+check("맨 위 한 줄: 미열람·판정 보류·로그인 화면 빠짐을 늘 밝힘", all(w in B.top_line({"us_unread": 67}) for w in ("미국 67곳 본문 미열람", "가상자산 판정 보류", "D1 실서버 반영 여부 별도 확인", "로그인 후 화면 미포함")) and "미국 미확인" in B.top_line(None))
+html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+check("투자검토 카드 제목이 중립 표현", "확인 필요 체크리스트" in html and "이게 확인되면 투자 검토" not in html and "이게 생기면 포기" not in html)
 gq = B.grade_queue({"items": {"1": {"name": "가", "mk": "kr", "body": "읽음", "alerts": [{**A, "grade": "caution", "why": "x", "unread": ["각주 본문(주1)"]}, {**A, "grade": "unknown", "why": "바뀐 내용 확인", "unread": []}, {**A, "grade": "high", "why": "x", "unread": []}]},
                               "US": {"name": "나", "mk": "us", "body": "본문 미열람(SEC 정정 제출 건수만 셈)", "n_amend": 2, "list": [{"d": "2026-12-01"}], "source_url": "s", "alerts": []}}})
 check("등급 미확인 대기열: 못 읽은 것만, 미국은 등급 없음", [(r[0], r[6][:5]) for r in gq] == [("1", "잠정(읽은"), ("1", "등급 없음"), ("US", "본문 미열람"[:5])] and not any(r[-1] for r in gq), str(gq))
