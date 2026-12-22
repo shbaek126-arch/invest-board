@@ -1,0 +1,33 @@
+name: 전체 종목 정정 공시 현황
+
+# 보드에 있는 모든 종목(국내·미국)의 정정 공시를 하루 한 번 훑어요. 시간이 모자라 못 읽은 종목이 남으면 점검 작업이 1시간마다 이어서 불러요. AI 를 쓰지 않아요.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: amend
+  cancel-in-progress: false
+
+jobs:
+  amend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: 받고 저장
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}   # 있으면 목록을 OpenDART 로, 없으면 DART 웹 검색으로
+        run: |
+          git config user.name "news-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python collector/datasync.py pull
+          python -u collector/amend_all.py --budget 30
+          python collector/datasync.py push "전체 종목 정정 현황" docs/amend.json data/amend_cache.json

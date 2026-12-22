@@ -422,7 +422,9 @@ def _spoken(t):
     return re.sub(r"\s*,\s*,", ",", re.sub(r"\s+", " ", t)).replace(" ,", ",").strip()
 
 
-STANCES = ("관망", "조건부 재평가", "이탈 경계")  # 판단 스탠스(매매 지시 아님)
+# 판단 스탠스(매매 지시 아님). 2026-12-22 사용자 요청으로 매매 시점처럼 들리던 옛 이름(관망·조건부 재평가·이탈 경계)을 상태를 말하는 이름으로 바꿨어요.
+STANCES = ("공시 확인 대기", "조건 점검 구간", "수급 약화 경계")
+TAG_SRC, TAG_THIN = "원문 확인 대기", "유동성 얇음"  # 공시를 기다리는 것과 거래가 얇은 것은 다른 이유라 따로 붙여요
 
 
 def trend_obv_mix(label, ob):
@@ -439,23 +441,28 @@ def trend_obv_mix(label, ob):
     return None
 
 
-def stance_of(read, reg, thin, div, ob, mix, ret20):
-    """판단 스탠스 1줄: 관망 / 조건부 재평가 / 이탈 경계. 매수·매도 지시가 아니라 지금 판정을 얼마나 믿을지."""
+def stance_of(read, reg, thin, div, ob, mix, ret20, tv_ratio=None):
+    """판단 스탠스 1줄: 공시 확인 대기 / 조건 점검 구간 / 수급 약화 경계. 매수·매도 지시가 아니라 지금 판정을 얼마나 믿을지."""
     k = read["k"]
     down = k == "trend" and "하락" in read.get("line", "")
     if k == "event":
-        lab, why = "관망", "공시 원문 확인 전까지 차트 판정을 보류하는 구간"
+        lab, why = STANCES[0], ("공시 원문 확인 전까지 차트 판정을 보류하는 상태" if read.get("event") else "거래가 갑자기 는 이유를 공시·기사에서 확인하기 전까지 차트 판정을 보류하는 상태")
     elif k == "thin" or thin:
-        lab, why = "관망", "거래가 평소 수준으로 붙기 전까지 판정을 보류하는 구간"
+        lab, why = STANCES[1], "거래가 평소 수준으로 붙는지 확인하기 전까지 판정을 보류하는 상태"
     elif k == "trap" or (div and div.get("kind") == "bear") or (reg and (ret20 or 0) > 0) or down or (mix and mix["line"].startswith("중기 추세")):
-        lab, why = "이탈 경계", ("가격·RSI 꼭지가 엇갈리는 다이버전스 상태" if div and div.get("kind") == "bear" else
+        lab, why = STANCES[2], ("가격·RSI 꼭지가 엇갈리는 다이버전스 상태" if div and div.get("kind") == "bear" else
                               "상승 근거가 거래량 큰 하루이틀에 기대 있는 상태" if k == "trap" else
                               "하락 동행 중인 상태" if down else "추세와 수급·수익률이 엇갈린 상태")
     else:
-        lab, why = "조건부 재평가", ("흔들기 구간이라 저점을 지키는지 보고 다시 판단하는 구간" if k == "shake" else
+        lab, why = STANCES[1], ("흔들기 구간이라 저점을 지키는지 보고 다시 판단하는 구간" if k == "shake" else
                                  "거래가 얇아 동행을 확인한 뒤 다시 판단하는 구간" if read.get("caveat") else
                                  "단기 조정이지만 수급이 유지돼 평균선을 지키는지 보고 다시 판단하는 구간" if mix else "동행이 이어지는지를 조건으로 다시 판단하는 구간")
-    return {"label": lab, "line": f"{lab}: {why}", "say": f"판단 스탠스는 {lab}{_josa(lab)}. {why}{_josa(why)}."}
+    low = tv_ratio is not None and tv_ratio < 1.0
+    tags = ([TAG_SRC] if k == "event" else []) + ([TAG_THIN] if low else [])
+    say = f"판단 스탠스는 {lab}{_josa(lab)}. {why}{_josa(why)}."
+    if k == "event" and low:
+        say += f" 이와 별도로 거래대금이 평소의 {tv_ratio}배라 유동성도 얇아요."
+    return {"label": lab, "line": f"{lab}: {why}", "say": say, "tags": tags}
 
 
 def invalidation(read, ob, sp_days, rows):
@@ -484,22 +491,22 @@ def rsi_guide(r, read, tv_ratio):
     """RSI 칩(예: 'RSI 49 보통') 해석·볼 것·스탠스 방향 — 종목 자료로 만듦. 매수·매도 지시 낱말 없음."""
     ev = read.get("event") or []
     if r >= 80:
-        what, look, st = "강한 과열(80 이상)이에요. 짧은 기간 매우 많이 오른 상태예요.", "다시 70 아래로 내려오는지(힘 빠짐), 되돌림 폭", "급등 뒤라 되돌림 폭을 확인하는 이탈 경계"
+        what, look, st = "강한 과열(80 이상)이에요. 짧은 기간 매우 많이 오른 상태예요.", "다시 70 아래로 내려오는지(힘 빠짐), 되돌림 폭", "급등 뒤라 되돌림 폭을 확인하는 수급 약화 경계"
     elif r >= 70:
-        what, look, st = "과열 구간(70 이상)이에요. 오르는 힘이 강하지만 쉬어 갈 수 있어요.", "70 위 체류가 이어지는지, 70 아래로 내려오는지", "70 아래로 내려오면 힘 빠짐으로 보고 이탈 경계"
+        what, look, st = "과열 구간(70 이상)이에요. 오르는 힘이 강하지만 쉬어 갈 수 있어요.", "70 위 체류가 이어지는지, 70 아래로 내려오는지", "70 아래로 내려오면 힘 빠짐으로 보고 수급 약화 경계"
     elif r >= 55:
-        what, look, st = "50 위로 오르는 힘이 우세한 구간이에요(과열 전).", "60~70 쪽으로 이어지는지, 50 아래로 밀리는지", "50 위 유지와 거래대금 동반 여부를 조건으로 조건부 재평가"
+        what, look, st = "50 위로 오르는 힘이 우세한 구간이에요(과열 전).", "60~70 쪽으로 이어지는지, 50 아래로 밀리는지", "50 위 유지와 거래대금 동반 여부를 보는 조건 점검 구간"
     elif r >= 45:
-        what, look, st = "최근 14일 오르는 힘과 내리는 힘의 균형점(50) 부근이에요. 과열도 과매도도 아닌 중립·전환 대기예요.", "50 위 안착 뒤 55~60대로 올라서는지", "50 위에서 거래대금 1.0배 이상이 붙으면 조건부 재평가"
+        what, look, st = "최근 14일 오르는 힘과 내리는 힘의 균형점(50) 부근이에요. 과열도 과매도도 아닌 중립·전환 대기예요.", "50 위 안착 뒤 55~60대로 올라서는지", "50 위에서 거래대금 1.0배 이상이 붙는지 보는 조건 점검 구간"
     elif r >= 30:
-        what, look, st = "50 아래로 내리는 힘이 우세한 구간이에요(과매도 전).", "45~50을 되찾는지, 30 쪽으로 더 밀리는지", "50 회복 전까지 관망, 30 쪽으로 밀리면 이탈 경계"
+        what, look, st = "50 아래로 내리는 힘이 우세한 구간이에요(과매도 전).", "45~50을 되찾는지, 30 쪽으로 더 밀리는지", "50 회복 여부를 보는 조건 점검 구간, 30 쪽으로 밀리면 수급 약화 경계"
     elif r >= 25:
-        what, look, st = "과매도 구간(30 이하)이에요. 짧은 기간 많이 빠진 상태예요.", "30 위로 다시 올라오는지(반등 시작)", "30 재돌파 전까지 관망"
+        what, look, st = "과매도 구간(30 이하)이에요. 짧은 기간 많이 빠진 상태예요.", "30 위로 다시 올라오는지(반등 시작)", "30 재돌파 여부를 보는 조건 점검 구간"
     else:
-        what, look, st = "강한 과매도(25 이하)예요. 투매가 나온 상태일 수 있어요.", "30 위로 다시 올라오는지, 거래대금이 줄며 바닥을 다지는지", "30 재돌파 전까지 관망"
+        what, look, st = "강한 과매도(25 이하)예요. 투매가 나온 상태일 수 있어요.", "30 위로 다시 올라오는지, 거래대금이 줄며 바닥을 다지는지", "30 재돌파 여부를 보는 조건 점검 구간"
     if ev:
         look += f", 공시 원문({_md(ev[0]['d'])} {ev[0]['t'][:24]})의 조건·일정·희석 여부"
-        st = "공시 원문 확인 전엔 판정 보류(관망), 확인 뒤 " + st
+        st = "공시 원문 확인 전엔 판정 보류(공시 확인 대기), 확인 뒤 " + st
     if tv_ratio is not None and tv_ratio < 1.0 and "거래대금" not in st:
         st += f" (지금 거래대금 {tv_ratio}배라 신호 약함)"
     return {"chip": f"RSI {r:.0f}", "what": what, "look": look, "stance": st}
@@ -521,9 +528,9 @@ def obv_guide(ob, tv_ratio, sp_days):
     if tv_ratio is not None and tv_ratio < 1.0:
         looks.append(f"RVOL {tv_ratio}배가 1.0배 이상으로 회복되는지")
     if ob.get("above"):
-        st = "추세 유지 여부를 조건으로 보는 조건부 재평가, 평균선 종가 이탈 시 수급 둔화로 이탈 경계"
+        st = "추세 유지 여부를 보는 조건 점검 구간, 평균선 종가 이탈 시 수급 약화 경계"
     else:
-        st = "평균선 종가 회복 전까지 수급 약세로 보고 관망"
+        st = "평균선 종가 회복 전까지 수급 약화 경계"
     return {"chip": f"OBV 평균선 {side} {run}일째", "what": what, "look": ", ".join(looks), "stance": st}
 
 
@@ -812,7 +819,7 @@ def analyze(rows, typ="kr", pos52=None, as_of_url=None, partial=False, catalyst=
                  "spike_days": sp_days},
     }
     mix = trend_obv_mix(trend_label, ob)
-    stance = stance_of(read, reg, thin, div, ob, mix, ret20)
+    stance = stance_of(read, reg, thin, div, ob, mix, ret20, tv_ratio)
     inv = invalidation(read, ob, sp_days, rows)
     guides = {"rsi": rsi_guide(r, read, tv_ratio), "obv": obv_guide(ob, tv_ratio, sp_days)}
     steps = decision_steps(read, ob, tv_ratio, thin, stance, inv)
