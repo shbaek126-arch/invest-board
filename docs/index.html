@@ -1704,7 +1704,7 @@ const seqP={};async function playSeq(list){/* 분야 mp3를 차례로: 첫 파�
 /* TTSNORM-BEGIN 음성 발음 정규화 (2026-12-18). collector/ttsnorm.py speak() 와 같은 규칙·같은 순서, 낱말은 tts_lexicon.json.
    화면 글은 그대로 두고 음성으로 바꾸기 직전에만 써요. 고치면 python3 tests/test_ttsnorm.py 로 두 쪽을 함께 확인. */
 const TTS_LEADS="먼저|이어서|다음은|또|또한|그리고|마지막으로|끝으로|특히|그래서|그런데|하지만|다만|반면";
-const TTS_RULES_VER="7",TTS_NAME_MIN=7;
+const TTS_RULES_VER="8",TTS_NAME_MIN=7;
 let TTSLEX={},TTS_NORM_VER=TTS_RULES_VER+":0",ttsLexP=null;
 const TTS_FALLBACK={XRP:"엑스알피",BTC:"비트코인",ETH:"이더리움",SEC:"미국 증권거래위원회",KOSPI:"코스피",KOSDAQ:"코스닥",YoY:"전년 대비",QoQ:"전 분기 대비",MoM:"전월 대비"};
 function ttsLexSet(j){TTSLEX=j||{};TTS_NORM_VER=TTS_RULES_VER+":"+(TTSLEX.version||"0");
@@ -1743,6 +1743,18 @@ const ttsF=x=>parseFloat(x.replace(/,/g,"")),ttsSg=s=>s==="-"?"마이너스 ":s=
 const ttsBat=c=>{const o=c.charCodeAt(0)-0xAC00;return o>=0&&o<11172&&o%28!==0};
 const TTS_JOSA_AFTER="으로|에서|보다|까지|부터|은|는|이|가|을|를|의|와|과|도|로|에";
 const KO_JOSA="(은|는|이|가|을|를|의|와|과|도|로|으로|에|에서|에는|까지|부터|보다|처럼|이라는|라는|만)(?![가-힣])";
+/* 듣기 편하게 (2026-12-24): '석 달' -> '석달', 긴 문장은 이음말(…고, …지만, …는데) 자리에서 두 문장으로. ttsnorm.py ease() 와 같은 규칙 */
+const TTS_EASE_LEN=55,TTS_DAL=/(?<![가-힣])(한|두|세|석|네|넉|다섯|여섯|일곱|여덟|아홉|열|몇) 달(?=[^가-힣]|$|[로은을의에이도만과간째새치까부동전후내뒤여마짜보연])/g;
+const TTS_AUX=/(?<=[아어여해려겨워둬와놔꿔춰쳐펴켜써]) (?=(?:두(?:던|고|는|면|었|기|지|려|겠|어)|뒀|둬|둡))/g;
+const TTS_QUOTE=/[다라자냐까](?:는|고|며|면서|던|네요)(?![가-힣])|[대래]요|때문|덕분/,TTS_TOLD=/(?:기사|보도|소식|이야기|리포트|공시)[가이도] (?:나왔|있|들어왔|전해졌)$/;
+function ttsHalve(s){if(s.length<=TTS_EASE_LEN)return s;s=s.split("소식인데, ").join("소식이 있는데, ");let best=null;
+  for(const m of s.matchAll(/([가-힣])(?:(고|는데),|(지만),?)\s+/g)){const a=s.slice(0,m.index+1),b=s.slice(m.index+m[0].length);
+    if((a.charCodeAt(a.length-1)-0xAC00)%28!==20||a.length<18||b.length<15||(TTS_QUOTE.test(b)&&!TTS_TOLD.test(a)))continue;
+    const z=Math.max(a.length,b.length);if(!best||z<best[0])best=[z,a,b,m[3]]}
+  if(!best)return s;let [,a,b,but]=best;a+=s.endsWith("니다.")?"습니다.":"어요.";
+  if(but&&!new RegExp("^(?:"+TTS_LEADS+")(?![가-힣])").test(b))b="하지만 "+b;
+  return ttsHalve(a)+" "+ttsHalve(b)}
+const ttsEase=t=>t.replace(/(?<=[가-힣][.?!])(?=[가-힣])/g," ").replace(TTS_DAL,"$1달").replace(TTS_AUX,"").split(/(?<=[.?!])\s+/).map(ttsHalve).join(" ");
 function normalizeKoreanTTS(t=""){const L=TTSLEX;t=String(t??"");
   // 1. 지우기
   t=t.replace(/\*\*|__|`/g,"").replace(/\(\s*주\s*\)|㈜/g,"").replace(/US\s?\$/g,"$").replace(/\s*[(（](?=[^()（）]*[A-Za-z])[^()（）가-힣]*[)）]/g,"").replace(/https?:\/\/\S+|www\.\S+/g," ").replace(/rcpNo\s*[=:]?\s*\d*/gi," ").replace(/(?<!\d)\d{14}(?!\d)/g," ");
@@ -1755,6 +1767,7 @@ function normalizeKoreanTTS(t=""){const L=TTSLEX;t=String(t??"");
    .replace(new RegExp("(?<=[A-Za-z.])\\s+(?="+KO_JOSA+")","g"),"").replace(new RegExp("(?<=[a-z])(?=[가-힣]{2})(?!"+KO_JOSA+")","g")," ")
    .replace(/[가-힣]{5,}/g,ttsSplitName)
    .replace(/(?<![가-힣])([가-힣])[·ㆍ]([가-힣])(?![가-힣])/g,"$1$2").replace(new RegExp("(^|[.?!]\\s+)("+TTS_LEADS+"),\\s+","g"),"$1$2 ");
+  t=t.replace(/(?<![A-Za-z0-9])D-(\d{1,3})(?!\d)/g,(_,n)=>n==="1"?"하루 전":n+"일 전");
   // 3. 사전 낱말
   for(const [k,v] of Object.entries(L.phrases||{}))t=t.split(k).join(v);
   for(const [r,v] of L._w)t=t.replace(r,v);for(const [r,v] of L._u)t=t.replace(r,(_,d)=>d+v);
@@ -1791,7 +1804,7 @@ function normalizeKoreanTTS(t=""){const L=TTSLEX;t=String(t??"");
    .replace(/\s+/g," ").trim().replace(/\s+([,.?!])/g,"$1").replace(/,(\s*,)+/g,",").replace(/,\s*([.?!])/g,"$1").replace(/([.?!])(\s*[.,])+/g,"$1").replace(/^[,.\s]+|[,\s]+$/g,"");
   if(L._end)t=t.split(/(?<=[.?!])\s+/).map(p=>{const mk=/[.?!]$/.test(p)?p.slice(-1):"",body=mk?p.slice(0,-1):p;
     if(mk&&mk!==".")return p;if(!L._end.test(body))return p;const b=body.replace(/\s+$/,"");return b+(ttsBat(b.slice(-1))?"이에요":"예요")+"."}).join(" ");
-  return t}
+  return ttsEase(t)}
 /* TTSNORM-END */
 ttsLexLoad();
 const TTS_GOOD=[/sunhi|선희/i,/injoon|인준|hyunsu|현수/i,/natural|neural|online/i,/google/i,/yuna|유나|heami|해미/i,/premium|enhanced/i,/microsoft/i];
@@ -1962,14 +1975,16 @@ async function sbLive(code,name){const k=code;if(sbLiveC[k]&&Date.now()-sbLiveC[
   const disc=(ds||[]).map(x=>({d:String(x.datetime||"").slice(0,10),t:String(x.title||"").replace(/^\(주\)\s*\S+\s*/,"").trim()})).filter(x=>x.d&&x.t);
   return sbLiveC[k]={news,disc,at:Date.now()}}
 const sbAgo=(d,n)=>Date.now()-new Date(d)<n*864e5;
+/* 영어 제목은 한국어 목소리로 길게 읽으면 알아듣기 어려워 읽지 않고 '영어 기사'라고만 말해요 (2026-12-24) */
+const sbEng=t=>(String(t).match(/[A-Za-z]/g)||[]).length>=12&&(String(t).match(/[가-힣]/g)||[]).length<(String(t).match(/[A-Za-z]/g)||[]).length/2;
 const sbKey=t=>sbClean(t).replace(/[^0-9a-z가-힣]/gi,"").slice(0,14);
 function sbNewsLines(N,name,cnt){const L=[];const seen=new Set();const one=cnt?N:N.filter(x=>{const k=sbKey(x.t);if(seen.has(k))return false;seen.add(k);return true});
   const S=x=>{const a=NWT.get(x.t);return a?a.sent:x.sent};
   const why=x=>{const a=NWT.get(x.t);if(a)return sbClean(a.why).split(/(?<=[.?!])\s+/).filter(z=>!/낱말 규칙/.test(z)).slice(0,1).join(" ");
     const c=[...new Set((S(x)>0?x.g:x.b||[]).map(v=>String(v).split("|")[0]).filter(Boolean))];return c.length?`${c.slice(0,2).join(", ")} 쪽 소식이에요.`:""};
   /* 제목만 읽고 끊지 않고 '…라는 기사가 나왔는데, 어떤 소식이에요' 로 이어요 (2026-12-22 사용자 요청) */
-  const say=(x,i)=>{const d=sbDay(x.time),t=sbClean(x.t).replace(/[.?!]+$/,""),w=why(x),ai=NWT.get(x.t);
-    const s=`${i?"또 ":""}${d?d+"에는 ":""}${x.s?x.s.replace(/(\d)\/(\d)/g,"$1 $2")+"에서 ":""}${t}${hasB(t)?"이라는":"라는"} 기사가 나왔`;return !w?s+"어요.":ai?`${s}어요. ${w}`:`${s}는데, ${w}`};
+  const say=(x,i)=>{const d=sbDay(x.time),t=sbClean(x.t).replace(/[.?!]+$/,"").replace(/\s*↓$/," 하락").replace(/\s*↑$/," 상승"),w=why(x),ai=NWT.get(x.t);
+    const s=`${i?"또 ":""}${d?d+"에는 ":""}${x.s?x.s.replace(/(\d)\/(\d)/g,"$1 $2")+"에서 ":""}${sbEng(t)?"영어":t+(hasB(t)?"이라는":"라는")} 기사가 나왔`;return !w?s+"어요.":ai?`${s}어요. ${w}`:`${s}는데, ${w}`};
   const G=one.filter(x=>S(x)>0),B=one.filter(x=>S(x)<0),Z=one.filter(x=>!S(x));
   /* cnt: 감시 종목은 화면 카드와 같은 개수(watch.json bal)를 읽어요 — 화면과 음성의 호재·악재 수가 어긋나지 않게 (2026-12-22) */
   const ng=cnt?cnt[0]:G.length,nb=cnt?cnt[1]:B.length;
@@ -1977,7 +1992,7 @@ function sbNewsLines(N,name,cnt){const L=[];const seen=new Set();const one=cnt?N
   L.push(`이제 기사를 정리해 드릴게요. 최근 일주일 ${name} 관련 기사는 ${one.length}건이고, 호재로 읽히는 기사가 ${ng}건, 악재로 읽히는 기사가 ${nb}건이에요. ${ng>=nb*2&&ng>=2?"분위기는 호재 쪽이 우세해요.":nb>=ng*2&&nb>=2?"분위기는 악재 쪽이 우세해요.":ng+nb?"호재와 악재가 엇갈려요.":"뚜렷한 호재나 악재 없이 조용한 편이에요."}`);
   if(G.length){L.push("먼저 호재로 읽히는 소식부터 전해 드릴게요.");G.slice(0,3).forEach((x,i)=>L.push(say(x,i)))}
   if(B.length){L.push(G.length?"다음으로 악재로 읽히는 소식을 볼게요.":"악재로 읽히는 소식부터 볼게요.");B.slice(0,3).forEach((x,i)=>L.push(say(x,i)))}else if(G.length)L.push("눈에 띄는 악재 기사는 없었어요.");
-  if(Z.length)L.push(`그 밖에 ${Z.slice(0,2).map(x=>`'${sbClean(x.t)}'`).join(", ")} 같은 기사도 있었어요.`);
+  const ZK=Z.filter(x=>!sbEng(x.t));if(ZK.length)L.push(`그 밖에 ${ZK.slice(0,2).map(x=>`'${sbClean(x.t)}'`).join(", ")} 같은 기사도 있었어요.`);
   return L}
 /* 공시 제목 -> [부르는 이름, '…는 내용', 고친 공시인지]. 뜻풀이 표는 tts_lexicon.json 의 disc (collector/voice.py disc_info 와 같은 규칙) */
 let SB_DI=null,sbDiFor=null;
@@ -2013,7 +2028,7 @@ function stockBriefLines(key,given,live){const [type,id]=sbNorm(key).split(":");
     s+=d1==null?"오늘 등락은 아직 몰라요.":`오늘은 ${sbPct(d1)}`;L.push(s.endsWith(".")?s:s+".")}
   const per3=P=>P.length?P.map(([n,v],i)=>`${n} ${sbV(v,i<P.length-1?"고":"요")}`).join(", ")+".":null;
   if(it&&it.chg){const c=it.chg;const t=per3([["5d","일주일 동안"],["20d","한 달로는"],["250d","1년으로는"]].filter(([k])=>c[k]!=null).map(([k,n])=>[n,c[k]]));if(t)L.push(t)}
-  else if(S&&perf&&perf.stocks&&perf.stocks[id]){const r=perf.stocks[id],ps=perf.periods;const t=per3([["1개월","한 달 동안"],["3개월","석 달로는"],["1년","1년으로는"]].map(([p,n])=>[n,r[ps.indexOf(p)]]).filter(x=>x[1]!=null));if(t)L.push(t)}
+  else if(S&&perf&&perf.stocks&&perf.stocks[id]){const r=perf.stocks[id],ps=perf.periods;const t=per3([["1개월","한 달 동안"],["3개월","석달로는"],["1년","1년으로는"]].map(([p,n])=>[n,r[ps.indexOf(p)]]).filter(x=>x[1]!=null));if(t)L.push(t)}
   if(it&&it.trend&&it.trend.label){const t=it.trend;L.push(`${it.say&&it.say.flow||`가격 흐름은 ${t.label}예요.`}${t.rsi!=null&&t.rsi<=30?" 짧은 기간 많이 빠져 과매도 구간이에요.":t.rsi!=null&&t.rsi>=70?" 짧은 기간 많이 올라 과열 구간이에요.":""}`);
     if(t.tech&&Array.isArray(t.tech.tts))L.push(...t.tech.tts)}
   if(S&&S[4])L.push(`회사 크기는 시가총액 ${eok(S[4])} 원${S[3]?`, 오늘 거래대금은 ${eok(S[3])} 원`:""}이에요.`);
@@ -2053,10 +2068,10 @@ function stockBriefLines(key,given,live){const [type,id]=sbNorm(key).split(":");
     if(who.length)L.push(`세계 기관 가운데 ${who.slice(0,4).join(", ")}${who.length>4?` 등 ${who.length}곳이`:jo("",  "","")+(hasB(who[who.length-1])?"이":"가")} 이 종목을 갖고 있어요.${nw.length?` 지난 분기에 새로 담거나 늘린 곳은 ${jo(nw.slice(0,3).join(", "),"이에요","예요")}.`:""}`)}
   if(L.length<=2)L.push("이 종목은 보드에 모인 자료가 아직 적어요. 종목 감시에 넣으면 추세와 기사, 공시를 매시간 모아 드려요.");
   L.push("참고용 정보예요.");return L.map(s=>s.replace(/\s+/g," ").trim()).filter(Boolean)}
-/* SBPIECES-BEGIN 대본 -> [문장, 뒤 쉼] (collector/ttsnorm.py pieces() 와 같은 규칙: 문장마다. 200자 넘는 문장만 쉼표에서 나눔. 2026-12-22) */
+/* SBPIECES-BEGIN 대본 -> [문장, 뒤 쉼] (collector/ttsnorm.py pieces() 와 같은 규칙: 문장마다. 110자 넘는 문장만 쉼표에서 나눔. 2026-12-24) */
 function sbPieces(lines){const out=[];lines.forEach(l=>{const n0=out.length,ss=normalizeKoreanTTS(l).split(/(?<=[.?!])\s+/).map(x=>x.trim());
   for(const s of ss){if(!/[가-힣A-Za-z0-9]/.test(s))continue;let buf="";
-    if(s.length>200)for(const p of s.split(/(?<=,)\s+/)){if(buf&&buf.length+p.length+1>200){out.push([buf,0.26]);buf=p}else buf=(buf+" "+p).trim()}
+    if(s.length>110)for(const p of s.split(/(?<=,)\s+/)){if(buf&&buf.length+p.length+1>110){out.push([buf,0.32]);buf=p}else buf=(buf+" "+p).trim()}
     const z=buf||s;out.push([z,z.length<20?0.42:z.length<45?0.5:0.58])}
   if(out.length>n0)out[out.length-1][1]=0.8});
   if(out.length)out[out.length-1][1]=0;return out.slice(0,140)}
