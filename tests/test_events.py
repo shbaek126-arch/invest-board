@@ -65,6 +65,9 @@ broken("본문을 연 출처만", lambda g, c, a: a["readings"][0]["sources"][0]
 broken("gap 에", lambda g, c, a: a["readings"][0].update(expected=None, gap=None))
 broken("고치거나 지웠어요", lambda g, c, a: a["readings"].pop(0), AI)
 broken("고치거나 지웠어요", lambda g, c, a: a["readings"][0].update(read="바꿈"), AI)
+broken("market 칸이 없어요", lambda g, c, a: a["views"].popitem())
+broken("원래 풀이에 없는 숫자", lambda g, c, a: a["views"]["fomc|12월 회의"].update(market="세 지수가 7% 내렸어요."))
+broken("시장 반응이 섞였어요", lambda g, c, a: a["views"]["fomc|12월 회의"].update(reason="물가가 높아요. 발표 뒤 미국 세 지수가 1% 가까이 내렸어요."))
 broken("권유로 읽힐", lambda g, c, a: g["items"][0]["act"].append("지금 비중을 줄이세요"))
 assert any("45일" in p for p in E.check(G, CAL, AI, AI, date(2027, 12, 20)))
 
