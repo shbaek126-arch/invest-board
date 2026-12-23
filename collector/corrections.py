@@ -1,7 +1,7 @@
 """정정 이력 장부 (2026-12-22 사용자 요청) — 무료, AI 없음
 
 왜: 보드 자료는 새 값으로 덮어쓰기 때문에, 출처가 지난 값을 고치거나 보이토스가 글을 다시 써도 예전 내용이 사라졌어요.
-이 모듈은 15개 분석 항목에서 '이미 정해진 값'(지난 날짜의 숫자, 같은 날 브리핑, 종목별 한 줄 정리 …)을 지난번과 견줘
+이 모듈은 16개 분석 항목에서 '이미 정해진 값'(지난 날짜의 숫자, 같은 날 브리핑, 종목별 한 줄 정리 …)을 지난번과 견줘
 바뀐 것만 장부에 한 줄씩 더해요. 한 번 적은 줄은 고치거나 지우지 않아요(append-only).
 
   python collector/corrections.py            견주고 장부·화면 파일 저장 (health.yml 이 1시간마다)
@@ -36,7 +36,7 @@ VIEW = D / "corrections.json"
 SNAP = ROOT / "data" / "corrections_snap.json"
 KST = timezone(timedelta(hours=9))
 
-CATS = {"advisor": "보이토스 비서 브리핑", "insight": "보이토스 인사이트", "gauge": "투자지표", "crypto": "가상자산 동향", "industry": "산업 흐름",
+CATS = {"advisor": "보이토스 비서 브리핑", "insight": "보이토스 인사이트", "gauge": "투자지표", "events": "지표해석", "crypto": "가상자산 동향", "industry": "산업 흐름",
         "trade": "수출입 동향", "money": "기관·수급", "theme": "국내 테마", "vinv": "가상투자", "track": "종목 감시", "own": "지분구조",
         "profile": "회사 프로필", "discover": "종목 발굴", "review": "투자검토", "xrp": "XRP 추적"}
 KEEP_VIEW = 30     # 화면 파일에 항목마다 싣는 최근 줄 수(전체는 월별 장부)
@@ -218,6 +218,18 @@ def _industry(F, j):
             F.put(x.get("name") or k, f"산업 진단 숫자 {m['name']}", m["as_of_timestamp"][:10], m["value"], m["source_url"])
 
 
+def _event_dates(F, j):
+    for x in j["items"]:
+        if x.get("p"):   # 몇 월치 발표인지 적힌 것만 날짜가 옮겨졌는지 견줄 수 있어요
+            F.put("발표 일정", f"{x['id']} {x['p']}", "", f"{x['d']} {x.get('tm') or ''}".strip(), x.get("source_url"))
+
+
+def _event_reads(F, j):
+    for x in j["readings"]:
+        for k, lb in (("actual", "발표 결과"), ("impact", "결과 풀이 판정"), ("read", "결과 풀이")):
+            F.put(x["event"], f"{x['period']} {lb}", x["released"], x[k], x["sources"][0]["url"])
+
+
 def _own(F, j):
     for x in j["items"]:
         for r in x.get("trend") or []:
@@ -279,6 +291,8 @@ PLAN = {
     "advisor": [("advisor.json", _notes, 96, AI, None, AI_WHY)],
     "insight": [("briefing_ai.json", _brief("insight"), 48, AI, None, AI_WHY), ("insight_history.json", _mood, 30, API, None, "보드 뉴스 집계를 다시 셈")],
     "gauge": [("indicators.json", _gauge, 6, API, None, SRC_WHY)],
+    "events": [("data/event_calendar.json", _event_dates, 24 * 60, FIL, None, "발표 기관이 일정을 바꾸었거나 예상일이 공식 날짜로 바뀜(사유 미확인)"),
+               ("data/event_ai.json", _event_reads, 24 * 7, AI, None, AI_WHY)],
     "crypto": [("briefing_ai.json", _brief("crypto"), 48, AI, None, AI_WHY), ("crypto.json", _etf, 3, API, "https://farside.co.uk/", SRC_WHY),
                ("crypto_obs.json", _obs, 26, FIL, "https://xrpl.org/", "공식 공급량의 지난 값이 바뀜(사유 미확인)")],
     "industry": [("briefing_ai.json", _brief("industry"), 48, AI, None, AI_WHY), ("sector_history.json", _sector, 30, API, None, "보드 뉴스 집계를 다시 셈"),
@@ -474,11 +488,11 @@ def hold_rows(cat, now, load=factbase.load):
     for f, _, max_age, tier, url, _w in PLAN.get(cat, []):
         url = url or _file_url(f)
         j = load(f)
-        nm = next((s["name"] for s in factbase.SOURCES.values() if s["file"] == f), {"briefing_ai.json": "보이토스 브리핑", "advisor.json": "오늘 노트"}.get(f, "보이토스 정리" if tier == AI else f))
+        nm = next((s["name"] for s in factbase.SOURCES.values() if s["file"] == f), {"briefing_ai.json": "보이토스 브리핑", "advisor.json": "오늘 노트", "data/event_calendar.json": "발표 일정표", "data/event_ai.json": "보이토스 결과 풀이"}.get(f, "보이토스 정리" if tier == AI else f))
         if not j:
             add(nm, "미확인", "파일이 없거나 읽을 수 없음", None, max_age, tier, url)
             continue
-        u = factbase.ts(j.get("updated") or j.get("written"))
+        u = factbase.ts(j.get("updated") or j.get("written") or j.get("checked"))
         if u is None and j.get("days"):
             u = factbase.ts(max(j["days"]) + "T23:59:00+09:00")
         if u is None:

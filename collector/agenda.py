@@ -13,19 +13,19 @@ import re
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+import events
+
 ROOT = Path(__file__).resolve().parent.parent
 D = ROOT / "docs"
 KST = timezone(timedelta(hours=9))
 AHEAD = 400        # 이 날수 앞까지만
 GUESS_AHEAD = 120  # 짐작한 실적 발표일은 가까운 것만
-FED = "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
-BLS = "https://www.bls.gov/schedule/news_release/cpi.htm"
-BOK = "https://news.bizwatch.co.kr/article/finance/2026/12/18/0019"
-# 공식 일정표에서 옮긴 시장 일정(2026-12-22 확인). 미국 회의는 둘째 날 오후 2시 발표라 한국은 다음 날 새벽
-FOMC = ["2027-01-28", "2027-03-18", "2027-04-29", "2027-06-10", "2027-07-29", "2027-09-16", "2027-10-28", "2027-11-18"]
-CPI = [("2027-01-13", "2026년 12월"), ("2027-02-11", "2027년 1월"), ("2027-03-10", "2027년 2월"), ("2027-04-13", "2027년 3월"),
-       ("2027-05-12", "2027년 4월"), ("2027-06-10", "2027년 5월"), ("2027-07-14", "2027년 6월"), ("2027-08-11", "2027년 7월"),
-       ("2027-09-14", "2027년 8월"), ("2027-10-14", "2027년 9월"), ("2027-11-10", "2027년 10월"), ("2027-12-10", "2027년 11월")]
+# 시장 일정 날짜는 지표해석 일정표(events.py SCHED) 한 곳에만 적어요. 두 화면의 날짜가 어긋나지 않게 하려는 거예요
+MARKET = {"fomc": ("금리", lambda p: "미국 기준금리 결정(FOMC) 발표", "한국 시간 새벽에 나와요"),
+          "us_cpi": ("물가", lambda p: f"미국 소비자물가({p}분) 발표", "한국 시간 밤에 나와요"),
+          "us_jobs": ("고용", lambda p: f"미국 고용보고서({p}분) 발표", "한국 시간 밤에 나와요"),
+          "bok": ("금리", lambda p: "한국은행 기준금리 결정", "언론 보도로 확인한 날짜예요"),
+          "genius": ("규제", lambda p: "미국 스테이블코인법(GENIUS) 발효", "규칙 전환이 시작되는 날이고 기관별 규칙 단계는 서로 달라요")}
 
 
 def load(name):
@@ -60,12 +60,12 @@ def _mon(d):
 
 
 def market():
-    out = [dict(d=d, prec="day", kind="금리", t="미국 기준금리 결정(FOMC) 발표", note="한국 시간 새벽에 나와요", tier="official_schedule", url=FED) for d in FOMC]
-    out += [dict(d=d, prec="day", kind="물가", t=f"미국 소비자물가({m}분) 발표", note="한국 시간 밤에 나와요", tier="official_schedule", url=BLS) for d, m in CPI]
-    out.append(dict(d="2027-01-14", prec="day", kind="금리", t="한국은행 기준금리 결정", note="언론 보도로 확인, 한국은행 일정표는 아직 비어 있어요", tier="media_summary", url=BOK))
-    out.append(dict(d="2027-01-18", prec="day", kind="규제", t="미국 스테이블코인법(GENIUS) 발효", note="규칙 전환이 시작되는 날이고 기관별 규칙 단계는 서로 달라요", tier="media_summary",
-                    url="https://financefeeds.com/genius-act-takes-effect-january-18-with-one-month-remaining-and-key-final-rules-still-pending/"))
-    return [dict(x, id="market", name="시장 공통") for x in out]
+    out = []
+    for r in events.calendar_rows():
+        if r["id"] in MARKET and r["prec"] == "day":
+            kind, title, note = MARKET[r["id"]]
+            out.append(dict(id="market", name="시장 공통", d=r["d"], prec="day", kind=kind, t=title(r["p"]), note=note, guess=r["guess"], tier=r["source_tier"], url=r["source_url"]))
+    return out
 
 
 def guesses(p, today):
