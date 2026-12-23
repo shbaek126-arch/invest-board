@@ -316,6 +316,16 @@ def check_analysis():
         prob("collect:bio_news_src", "info", "수집", f"바이오 전문지 {len(bad)}곳을 6번 넘게 못 받았어요", ", ".join(bad),
              "자체 RSS·구글 뉴스 둘 다 막힌 곳이에요. collector/bio_feeds.txt 주소를 확인해야 해요")
 
+    # 분야 뉴스 (topic_news.json, 2026-12-23): collect.yml 이 1시간마다 topicnews.py 로 모아요
+    tn = factbase.load("topic_news.json") or {}
+    if tn and (hours_since(tn.get("updated")) or 99) > 4:
+        prob("collect:topic_news", "warn", "수집", "분야 뉴스(topic_news.json)가 4시간 넘게 안 바뀌었어요", f"마지막 {kst(tn.get('updated'))}",
+             "'뉴스 수집' 작업이 도는지 확인해야 해요")
+    bad = [s["source"] for s in tn.get("sources") or [] if not s.get("ok") and (s.get("fails") or 0) >= 6]
+    if bad:
+        prob("collect:topic_news_src", "warn", "수집", f"분야 뉴스 검색 {len(bad)}개를 6번 넘게 못 받았어요", ", ".join(bad),
+             "구글 뉴스가 막았는지 확인해야 해요(collector/topicnews.py)")
+
     # 🧭 종목별 종합 점검 (watch_ai.json, 매일 02:37 베트남 예약 작업)
     wa = (factbase.load("watch_ai.json") or {}).get("items") or {}
     wt = max((ts(x.get("t")) for x in wa.values() if ts(x.get("t"))), default=None)
