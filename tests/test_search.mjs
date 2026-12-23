@@ -52,7 +52,7 @@ test("검색창마다 결과나 까닭이 보여요", { skip: chromium ? false :
     await p.waitForSelector("#filters [data-c]", { state: "attached" }); await go("every"); await has("#news", /기준금리/); await type("#q", "트램 수소"); await has("#news", /수소 트램 사업/); assert.doesNotMatch(await text("#news"), /수소차/);
     assert.deepEqual(await p.$$eval("#news mark", (L) => L.map((x) => x.textContent)), ["수소", "트램"]);
     // 검색어와 이어지는 항목: 이름·분야가 맞는 것만, 보던 화면 이름은 넣지 않아요
-    await go("policy"); await p.fill("#q", "수소"); await has("#qrel", /산업 진단: 수소.*수소 분야 기사.*테마: 수소에너지.*종목 감시: 플러그 파워.*시세: 시험 수소/); const rel = await text("#qrel");
+    await go("policy"); await p.fill("#q", "수소"); await has("#qrel", /산업 진단: 수소.*수소 분야 기사.*테마: 수소에너지.*종목 감시: 플러그 파워.*시세: 시험 수소/); await p.waitForFunction(() => !/찾는 중/.test(document.querySelector("#qrel").textContent)); const rel = await text("#qrel");
     assert.doesNotMatch(rel, /정책·규제·관세|필수소비재|찾는 중/); assert.match(await text("[data-qback]"), /검색 전 화면/);
     await click('[data-qr^="mkt|"]'); await has("#mkt", /시험 수소/); await click('[data-qr^="theme|"]'); await has("#nttl", /국내 테마/); assert.equal(await p.inputValue("#q"), "");
     await p.fill("#q", "수소"); await click('[data-qr^="ind|"]'); await has("#nttl", /산업 흐름/); await has("#ind", /수소/);
