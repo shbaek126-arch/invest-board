@@ -77,7 +77,7 @@ check("읽었으면 보류가 풀리고 위험 공시를 셈", x["unread"] is Fa
 kr.disclosures = real
 
 # ── 카드 교체
-item = lambda i, sc=70, **k: dict({"id": i, "mk": i[:2], "name": i, "score": sc, "cautions": [], "drop": [], "unread": False, "cand": True, "links": [["네이버", "https://x"]]}, **k)  # noqa: E731
+item = lambda i, sc=70, **k: dict({"id": i, "mk": i[:2], "name": i, "score": sc, "cautions": [], "drop": [], "unread": False, "cand": True, "links": [["네이버", "https://x"]], "q": {"ytd_yoy": 40.0, "rev_yoy": 10.0}}, **k)  # noqa: E731
 card = lambda n, st="관찰", d="2026-12-06", **k: dict({"name": n, "mk": "kr", "status": st, "buy_if": [{"t": "b", "met": True, "note": ""}], "quit_if": [{"t": "매출이 줄어듦", "met": False, "note": ""}],  # noqa: E731
                                                      "log": [{"d": d, "note": "관찰 카드 시작"}], "t": NOW.isoformat()}, **k)
 mk = {"kr": {"ok": True, "as_of_timestamp": NOW.isoformat()}, "us": {"ok": False, "as_of_timestamp": "2026-12-16T00:00:00+00:00"}}
@@ -88,13 +88,20 @@ AI = {"cards": {"kr:q": card("위험신호", quit_if=quit_), "kr:p": card("직�
       "past": {"kr:n5": {"name": "뺀곳", "until": "2026-12-01"}, "kr:n6": {"name": "쉬는곳", "until": "2026-12-20", "auto": True}}}
 REV = {"markets": mk, "weak": {"kr:w": {"n": 2}, "kr:g": {"n": 3}, "kr:ok": {"n": 1}},
        "items": [item("kr:n1", 90), item("kr:n2", 80), item("kr:n3", 95, unread=True), item("kr:n4", 95, cautions=["a", "b"]), item("kr:n5", 99), item("kr:n6", 98), item("us:n9", 99)],
-       "watch": [item("kr:q"), item("kr:p"), item("kr:l"), item("kr:w", cand=False, not_cand="매출 성장이 기준 아래"), item("kr:g", cand=False), item("kr:s"), item("kr:r", drop=["횡령·배임 등 공시"]), item("kr:u", unread=True), item("us:x"), item("kr:ok", cand=False)]}
+       "watch": [item("kr:q"), item("kr:p"), item("kr:l"), item("kr:w", cand=False, not_cand="매출 성장이 기준 아래"), item("kr:g", cand=False), item("kr:s"), item("kr:r", drop=["횡령·배임 등 공시"], risk=[{"d": "2026-11-11", "k": "crime", "t": "횡령ㆍ배임 혐의발생", "u": ""}]), item("kr:u", unread=True), item("us:x"), item("kr:ok", cand=False)]}
 p = W.plan(REV, AI, NOW)
 check("위험 공시 → 위험 신호 → 두 주 미달 순서로 3곳", [x["out"] for x in p["swaps"]] == ["kr:r", "kr:q", "kr:w"], [x["out"] for x in p["swaps"]])
 sk = {x["id"] for x in p["skipped"]}
+R = lambda *e: W.live_risk({"risk": [{"d": d, "k": k, "t": t} for d, k, t in e]}, NOW)  # noqa: E731
+check("실질심사 '제외 결정'이 나온 뒤의 옛 공시는 위험으로 세지 않음", not R(("2026-02-02", "delist", "기타시장안내 (상장적격성 실질심사 대상 제외 결정)"), ("2026-01-13", "crime", "기타시장안내 (실질심사 대상여부 결정을 위한 조사기간 연장 안내)")))
+check("제외 결정 뒤에 새로 나온 위험 공시는 셈", len(R(("2026-02-02", "delist", "상장적격성 실질심사 대상 제외 결정"), ("2026-11-01", "crime", "횡령ㆍ배임 혐의발생"))) == 1)
+check("지정 예고·1년 넘은 공시·CB 는 교체 이유가 아님", not R(("2026-10-20", "warn", "불성실공시법인지정예고"), ("2025-03-01", "warn", "불성실공시법인지정"), ("2026-10-13", "mezz", "전환사채권발행결정")))
 check("못 읽은 회사·재검색 실패한 시장은 판단하지 않음", {"kr:u", "us:x"} <= sk and "kr:s" in sk, sk)
 check("직접 고른 카드는 빼지 않음", not {"kr:p", "kr:l"} & ({x["out"] for x in p["swaps"]} | sk))
 check("대신할 후보는 확인된 곳만, 뺀 회사·쉬는 회사 제외", [x["id"] for x in p["swaps"][0]["options"]] == ["kr:n1", "kr:n2"], [x["id"] for x in p["swaps"][0]["options"]])
+check("최근 분기가 크게 꺾였거나 확인 안 된 후보는 넣지 않음", [W.steady({"q": q}) for q in ({"ytd_yoy": 50, "rev_yoy": -65}, {"ytd_yoy": -5, "rev_yoy": 10}, {"ytd_yoy": None, "rev_yoy": 10}, None, {"ytd_yoy": 70, "rev_yoy": -11})] == [False, False, False, False, True])
+T = {"매출액": {"2025/09": 157.0, "2026/09": 55.0, "2026/12E": 200.0}, "영업이익": {"2025/09": 68.0, "2026/09": -5.0}}
+check("분기 표에서 추정치를 빼고 읽음", kr.fin_rows(T) == [["2025.09", 157.0, 68.0], ["2026.09", 55.0, -5.0]], kr.fin_rows(T))
 check("후보가 없으면 그대로", not W.plan(dict(REV, items=[]), AI, NOW)["swaps"])
 
 
