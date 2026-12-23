@@ -353,6 +353,9 @@ def check_analysis():
     ev, cal = factbase.load("events.json") or {}, factbase.load("data/event_calendar.json") or {}
     if not ts(ev.get("updated")) or hours_since(ev["updated"]) > 12:
         prob("src:events", "warn", "수집", "🗓️ 지표해석 국면 점검판이 12시간 넘게 안 바뀌었어요", f"마지막 {kst(ev.get('updated'))}", "'투자지표' 작업이 다시 돌면 채워져요")
+    hz = factbase.load("horizons.json") or {}
+    if hz and (not ts(hz.get("updated")) or hours_since(hz["updated"]) > 12):
+        prob("src:horizons", "warn", "수집", "📈 지표로 보는 인사이트가 12시간 넘게 안 바뀌었어요", f"마지막 {kst(hz.get('updated'))}", "'투자지표' 작업이 다시 돌면 채워져요")
     if (cal.get("until") or "") < (NOW + timedelta(days=60)).date().isoformat():
         prob("cal:events", "warn", "분석", "🗓️ 지표해석 일정표가 두 달 안에 끝나요", f"마지막 일정 {cal.get('until')}", "다음 해 공식 일정을 collector/events.py SCHED 에 넣어야 해요")
     late = events.due(cal, factbase.load("data/event_ai.json") or {}, factbase.load("data/event_guide.json") or {}, NOW.astimezone(KST) - timedelta(days=3))

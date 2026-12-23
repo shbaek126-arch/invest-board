@@ -230,6 +230,12 @@ def _event_reads(F, j):
             F.put(x["event"], f"{x['period']} {lb}", x["released"], x[k], x["sources"][0]["url"])
 
 
+def _horizons(F, j):
+    for x in j["log"]:   # 주마다 쌓는 기간별 판독. 지난 줄은 바뀌면 안 돼요
+        for h, t in x["tags"].items():
+            F.put("기간별 인사이트", f"{x['week']} {h} 판독", x["t"][:10], t)
+
+
 def _own(F, j):
     for x in j["items"]:
         for r in x.get("trend") or []:
@@ -292,7 +298,8 @@ PLAN = {
     "insight": [("briefing_ai.json", _brief("insight"), 48, AI, None, AI_WHY), ("insight_history.json", _mood, 30, API, None, "보드 뉴스 집계를 다시 셈")],
     "gauge": [("indicators.json", _gauge, 6, API, None, SRC_WHY)],
     "events": [("data/event_calendar.json", _event_dates, 24 * 60, FIL, None, "발표 기관이 일정을 바꾸었거나 예상일이 공식 날짜로 바뀜(사유 미확인)"),
-               ("data/event_ai.json", _event_reads, 24 * 7, AI, None, AI_WHY)],
+               ("data/event_ai.json", _event_reads, 24 * 7, AI, None, AI_WHY),
+               ("horizons.json", _horizons, 12, API, None, "지난 주의 기간별 판독이 바뀜(사유 미확인)")],
     "crypto": [("briefing_ai.json", _brief("crypto"), 48, AI, None, AI_WHY), ("crypto.json", _etf, 3, API, "https://farside.co.uk/", SRC_WHY),
                ("crypto_obs.json", _obs, 26, FIL, "https://xrpl.org/", "공식 공급량의 지난 값이 바뀜(사유 미확인)")],
     "industry": [("briefing_ai.json", _brief("industry"), 48, AI, None, AI_WHY), ("sector_history.json", _sector, 30, API, None, "보드 뉴스 집계를 다시 셈"),
