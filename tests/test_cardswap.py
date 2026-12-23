@@ -11,7 +11,7 @@ sys.path.insert(0, str(ROOT / "collector"))
 import cardswap as W  # noqa: E402
 import discover as D  # noqa: E402
 import review as R  # noqa: E402
-from screener import common, kr, track  # noqa: E402
+from screener import common, kr, track, us  # noqa: E402
 
 BAD = []
 
@@ -75,6 +75,48 @@ kr.disclosures = lambda *a: ([{"d": "2026-12-01", "t": "최대주주변경", "wh
 x = R.kr_deep(dict(c), rv, spec)
 check("읽었으면 보류가 풀리고 위험 공시를 셈", x["unread"] is False and x["drop"] == ["최대주주 변경 2회"], x)
 kr.disclosures = real
+
+# ── 미국 예비 목록(네이버)
+today = "2026-12-23"
+S = lambda L, files=(): {"filings": {"recent": {"filingDate": [d for d, _ in L], "form": [f for _, f in L]}, "files": [{"filingFrom": f} for f in files]}}  # noqa: E731
+check("거래소 등록 서류로 상장 연도를 읽음", us.listed_when(S([("2025-01-05", "S-1"), ("2025-03-10", "8-A12B"), ("2025-05-10", "10-Q")]), today) == (2025, False))
+check("오래된 회사의 뒤늦은 등록 서류(채권 등)는 상장으로 안 봄", us.listed_when(S([("2019-03-01", "10-K"), ("2025-03-10", "8-A12B")]), today) == (None, True))
+check("서류가 잘려 앞쪽을 모르지만 오래된 회사", us.listed_when(S([("2025-06-01", "4"), ("2026-02-01", "10-K")], ["1996-01-01"]), today) == (None, True))
+check("가릴 수 없으면 비워 둠", us.listed_when(S([("2025-06-01", "4"), ("2026-02-01", "10-K")], ["2022-01-01"]), today) == (None, False) and us.listed_when({}, today) == (None, False))
+check("금융업 번호: 은행·보험은 금융, 특허 사용료·리츠·제조는 아님", [us.is_fin(x) for x in ("6022", "6331", "6770", "6794", "6798", "3674")] == [True, True, True, False, False, False])
+AP = lambda cap: [{"code": "AAPL", "price": 340.0, "cap": cap}]  # noqa: E731
+check("시가총액 단위를 애플 주식 수로 맞춤", us.usd_unit(AP(4.96e12)) == 1 and us.usd_unit(AP(4.96e9)) == 1e3 and us.usd_unit(AP(4.96e6)) == 1e6)
+try:
+    us.usd_unit(AP(6.8e15))
+    check("단위를 모르면 멈춤", False)
+except RuntimeError:
+    check("단위를 모르면 멈춤", True)
+real = us.nasdaq_list, us.naver_list, us.submissions
+
+
+def boom(*_):
+    raise RuntimeError("시간 초과")
+
+
+row = lambda c, **k: dict({"id": "us:" + c, "code": c, "sector": "", "industry": "", "ipoyear": None, "cap": 1e10}, **k)  # noqa: E731
+us.nasdaq_list, us.naver_list = boom, lambda: [row("AAA"), row("BBB")]
+ca = {"us_info": {"AAA": ["Technology", "Software", 2025]}}
+L, src = us.universe(ca)
+check("나스닥이 실패하면 네이버 목록 + 지난 업종·상장 연도", src["backup"] and L[0]["sector"] == "Technology" and L[0]["ipoyear"] == 2025 and L[1]["sector"] == "")
+us.naver_list = boom
+check("바로 뒤의 투자검토는 같은 목록을 다시 씀", us.universe(ca)[1]["name"] == src["name"])
+us.submissions = lambda cik: dict(S([("2025-03-10", "8-A12B")]), sic="3674", sicDescription="Semiconductors") if cik == 1 else S([("2025-03-10", "8-A12B")])
+info = {}
+x1, x2 = us.fill(row("BBB", cik=1), info), us.fill(row("CCC", cik=2), info)
+check("SEC 자료로 업종·상장 시기를 채움", x1["sector"] == "Semiconductors" and x1["ipoyear"] == 2025 and not x1["blank"] and "1" in info)
+check("업종을 못 채우면 보류 표시, 다음에 다시 봄", x2["blank"] and "2" not in info)
+us.submissions = boom
+check("SEC 를 못 받아도 보류", us.fill(row("DDD", cik=3), info)["blank"])
+check("숫자·공시를 넘어도 업종을 모르면 통과가 아님", D.read_ok({"checks": [{"k": "delist"}]}) and not D.read_ok({"checks": [{"k": "delist"}], "blank": True}))
+us.nasdaq_list, us.naver_list, us.submissions = real
+st = track.state({}, "us", True, NOW, held=3, src=us.SRC_NV, blank=2)
+check("어느 목록을 썼는지 남김", st["list"] == "네이버 해외주식" and st["backup"] and st["blank"] == 2 and "naver" in st["source_url"])
+
 
 # ── 카드 교체
 item = lambda i, sc=70, **k: dict({"id": i, "mk": i[:2], "name": i, "score": sc, "cautions": [], "drop": [], "unread": False, "cand": True, "links": [["네이버", "https://x"]], "q": {"ytd_yoy": 40.0, "rev_yoy": 10.0}}, **k)  # noqa: E731

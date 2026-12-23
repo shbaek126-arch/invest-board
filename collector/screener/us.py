@@ -1,6 +1,6 @@
 """미국(NYSE·NASDAQ) 자료 모으기
 
-- 종목 목록·시가총액·거래량·업종·상장 연도: 나스닥 종목 검색(nasdaq.com screener)
+- 종목 목록·시가총액·거래량·업종·상장 연도: 나스닥 종목 검색(nasdaq.com screener). 응답이 없으면 네이버 해외주식 목록 + SEC 업종·상장 서류
 - 재무제표: SEC EDGAR XBRL(companyfacts) — 10-K·20-F·40-F 연간 값. yfinance 는 Actions 에서 막히는 일이 잦아 SEC 원자료를 씀
 - 공시 이력(8-K 4.01·4.02·5.01·3.01, NT 10-K, 정정 10-K/A, 이전 회사 이름): SEC submissions
 - 시세(평균 거래대금·5년 PER/PBR 밴드): 네이버 해외주식 일봉
@@ -15,11 +15,140 @@ FIN_SECTORS = {"Finance"}
 SOFT_RX = re.compile(r"Software|Internet|EDP Services|Computer Communications|Prepackaged|Data Processing|Information Retrieval", re.I)
 
 
-def universe():
+NQ_URL = "https://www.nasdaq.com/market-activity/stocks/screener"
+NV_URL = "https://m.stock.naver.com/worldstock/home/USA/marketValue/NASDAQ"
+SRC_NQ = {"name": "나스닥 종목 검색", "url": NQ_URL, "backup": False}
+SRC_NV = {"name": "네이버 해외주식", "url": NV_URL, "backup": True}
+LIST_H = 3          # 발굴이 받은 목록을 바로 뒤의 투자검토가 다시 쓰는 시간
+NV_CAP_MIN = 2.5e8  # 예비 목록은 시가총액 큰 순서라 이 아래(달러)가 나오면 그만 받음
+
+
+def universe(cache=None):
+    """(종목 목록, 어디서 받았는지). 나스닥이 응답하지 않으면 네이버 목록으로 (2026-12-23 나스닥 연속 시간 초과)"""
+    cache = {} if cache is None else cache
+    now = datetime.now(KST)
+    kept = cache.get("us_list") or {}
+    if kept.get("t") and (now - datetime.fromisoformat(kept["t"])).total_seconds() < LIST_H * 3600:
+        return [dict(r) for r in kept["rows"]], kept["src"]
+    try:
+        rows, src = nasdaq_list(), SRC_NQ
+        if len(rows) < 3000:
+            raise RuntimeError(f"나스닥 목록이 {len(rows)}곳뿐")
+        # 다음에 예비 목록을 쓸 때 채울 업종·상장 연도를 남겨 둠
+        cache["us_info"] = {r["code"]: [r["sector"], r["industry"], r["ipoyear"]] for r in rows if r["cap"] >= NV_CAP_MIN and r["sector"]}
+    except Exception as e:  # noqa: BLE001
+        print(f"  [미국] 나스닥 목록 실패, 네이버 목록으로: {str(e)[:160]}", flush=True)
+        rows, src = naver_list(), SRC_NV
+        info = cache.get("us_info") or {}
+        for r in rows:
+            if r["code"] in info:
+                r["sector"], r["industry"], r["ipoyear"] = info[r["code"]]
+                r["old"] = not r["ipoyear"]
+    cache["us_list"] = {"t": now.isoformat(), "src": src, "rows": rows}
+    return [dict(r) for r in rows], src
+
+
+def usd_unit(rows):
+    """네이버 시가총액의 단위(1·천·백만 달러). 애플 주식 수(약 146억 주)로 맞춰 보고, 안 맞으면 쓰지 않음"""
+    a = next((r for r in rows if r["code"] == "AAPL"), None)
+    if a and a["price"] and a["cap"]:
+        for k in (1, 1e3, 1e6):
+            if 1.2e10 < a["cap"] * k / a["price"] < 1.8e10:
+                return k
+    raise RuntimeError("네이버 미국 목록의 시가총액 단위를 확인하지 못함: " + str(a)[:200])
+
+
+def naver_list():
+    out = []
+    for ex in ("NASDAQ", "NYSE"):
+        unit = None
+        for page in range(1, 41):
+            j = get(f"https://api.stock.naver.com/stock/exchange/{ex}/marketValue?page={page}&pageSize=100", NAVER).json()
+            S = j.get("stocks") or []
+            if page == 1:
+                x = S[0] if S else {}
+                print(f"  [미국] 네이버 {ex} {j.get('totalCount')}곳, 칸: {sorted(x)}", flush=True)
+            rows = []
+            for r in S:
+                sym = (r.get("symbolCode") or "").strip()
+                if not sym or re.search(r"[\^/. ]", sym) or (r.get("stockEndType") or "stock") != "stock":
+                    continue
+                px = num(r.get("closePrice"))
+                rows.append({"id": "us:" + sym, "mk": "us", "code": sym, "name": r.get("stockNameEng") or r.get("stockName") or sym, "market": ex,
+                             "cap": num(r.get("marketValue")) or 0, "price": px, "tv1": (px or 0) * (num(r.get("accumulatedTradingVolume")) or 0),
+                             "sector": "", "industry": "", "country": "", "ipoyear": None})
+            if unit is None and ex == "NASDAQ":
+                unit = usd_unit(rows)
+                naver_list.unit = unit
+            for r in rows:
+                r["cap"] *= naver_list.unit
+            out += rows
+            if len(S) < 100 or (rows and rows[-1]["cap"] < NV_CAP_MIN):
+                break
+    if len(out) < 1500:
+        raise RuntimeError(f"네이버 미국 목록이 {len(out)}곳뿐")
+    return out
+
+
+# ---------------- 예비 목록에 없는 업종·상장 시기 (SEC) ----------------
+def is_fin(sic):
+    """SEC 업종 번호가 금융업인가. 특허 사용료(6794)·리츠(6798)·광물권(6792) 등은 아님"""
+    n = int(sic)
+    return 6000 <= n < 6500 or (6700 <= n < 6800 and n not in (6792, 6794, 6795, 6798))
+
+
+def listed_when(sub, today=None):
+    """(상장 연도, 오래된 회사인가). 거래소 등록 서류(8-A12B)로 봄. 가릴 수 없으면 (None, False)"""
+    today = today or datetime.now(KST).date().isoformat()
+    ago = lambda y: f"{int(today[:4]) - y}{today[4:]}"  # noqa: E731
+    f = sub.get("filings") or {}
+    rec = f.get("recent") or {}
+    L = sorted(zip(rec.get("filingDate", []), rec.get("form", [])))
+    if not L:
+        return None, False
+    older = min((x.get("filingFrom") or "9" for x in f.get("files") or []), default="")
+    per = next((d for d, k in L if re.match(r"(10-K|10-Q|20-F|40-F)", k)), None)
+    reg = next((d for d, k in L if k.startswith("8-A12")), None)
+    days = lambda a, b: (datetime.fromisoformat(a) - datetime.fromisoformat(b)).days  # noqa: E731
+    if per and per < ago(6):
+        return None, True
+    if reg and not (per and days(reg, per) > 100):
+        # 정기 보고서보다 먼저 등록했으면 그때가 상장. 앞쪽 서류가 잘려 있으면 전부터 상장했을 수도 있어 가리지 않음
+        if not older or days(reg, L[0][0]) > 100:
+            return int(reg[:4]), False
+    if older and older != "9" and older < ago(8) and (L[0][0] < ago(3) or not reg):
+        return None, True
+    return None, False
+
+
+def fill(c, info):
+    """업종·상장 시기를 SEC 자료로 채움. 둘 중 하나라도 못 채우면 c['blank']=True (통과·후보가 아니라 보류)"""
+    if c.get("sector"):
+        return c
+    k = str(c["cik"])
+    v = info.get(k)
+    if not v:
+        try:
+            sub = submissions(c["cik"])
+            y, old = listed_when(sub)
+            v = [str(sub.get("sic") or ""), sub.get("sicDescription") or "", y, old]
+            if v[0] and (y or old):   # 다 채운 것만 남겨 두고, 못 채운 곳은 다음에 다시 봄
+                info[k] = v
+        except Exception as e:  # noqa: BLE001
+            c["blank"], c["blank_why"] = True, str(e)[:80]
+            return c
+    sic, desc, c["ipoyear"], c["old"] = v
+    if sic.isdigit() and int(sic):
+        c["sector"], c["industry"] = ("Finance" if is_fin(sic) else desc or "SIC " + sic), desc
+    c["blank"] = not c["sector"] or not (c["ipoyear"] or c["old"])
+    return c
+
+
+def nasdaq_list():
     out = []
     for ex in ("nasdaq", "nyse"):
         j = get(f"https://api.nasdaq.com/api/screener/stocks?tableonly=true&limit=10000&offset=0&exchange={ex}&download=true",
-                NASDAQ, timeout=90).json()
+                NASDAQ, tries=2, timeout=60).json()
         rows = ((j.get("data") or {}).get("rows")) or []
         for r in rows:
             sym = (r.get("symbol") or "").strip()
