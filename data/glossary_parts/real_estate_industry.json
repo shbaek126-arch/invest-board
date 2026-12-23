@@ -1,0 +1,1421 @@
+{
+  "order": 9,
+  "categories": [
+    "부동산",
+    "산업"
+  ],
+  "terms": [
+    {
+      "id": "housing-market",
+      "term": "주택시장 지표",
+      "aliases": [
+        "집값",
+        "부동산",
+        "주택가격지수",
+        "전세가율",
+        "미분양",
+        "착공",
+        "케이스실러"
+      ],
+      "category": "부동산",
+      "scope": "general",
+      "summary": "집값, 거래량, 전세가격, 미분양, 착공처럼 주택시장의 상태를 보여 주는 자료들입니다.",
+      "how_to_read": "가격보다 먼저 움직이는 거래량과 착공, 미분양을 함께 봅니다.",
+      "usage_context": "집값, 거래량, 공급 기사와 금리 결정 해설에 나옵니다.",
+      "flow_signal": "거래가 줄고 미분양이 늘면 시장이 식는 흐름입니다.",
+      "caveat": "조사 기관마다 표본과 방식이 달라 상승률이 다르게 나옵니다.",
+      "source_note": "작성 기관: 한국부동산원, KB국민은행, 국토교통부, 미국 S&P·상무부",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "대출 금리가 내리면",
+          "impacts": [
+            {
+              "target": "가계부채",
+              "target_id": "household-debt",
+              "direction": "확대",
+              "mechanism": "집을 사려는 대출이 늘 수 있음"
+            },
+            {
+              "target": "민간소비와 저축률",
+              "target_id": "consumer-spending",
+              "direction": "상승 압력",
+              "mechanism": "거래가 늘면 가구·가전·이사 수요가 따라올 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "가계부채",
+          "with_id": "household-debt",
+          "aligned_meaning": "거래와 대출이 같이 늘면 회복 해석",
+          "diverging_meaning": "값만 오르고 거래가 적으면 몇 건에 치우친 숫자일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "household-debt",
+          "relation": "선행",
+          "note": "거래가 먼저, 대출 통계가 나중"
+        },
+        {
+          "target_id": "base-rate",
+          "relation": "후행",
+          "note": "금리 변화가 시차를 두고 반영"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "한국부동산원 통계",
+          "why": "거래량과 매매수급지수",
+          "query": "주택가격동향"
+        }
+      ],
+      "related": [
+        "pir",
+        "jeonse",
+        "dsr"
+      ],
+      "tags": [
+        "주택",
+        "가격"
+      ]
+    },
+    {
+      "id": "pir",
+      "term": "PIR (소득 대비 집값)",
+      "aliases": [
+        "소득대비집값",
+        "주택구입부담지수",
+        "K-HAI",
+        "내집마련기간"
+      ],
+      "category": "부동산",
+      "scope": "general",
+      "summary": "집값이 한 해 소득의 몇 배인지를 나타낸 값입니다.",
+      "how_to_read": "같은 도시의 지난 여러 해와 견주고, 금리까지 넣은 주택구입부담지수를 함께 봅니다.",
+      "usage_context": "집값이 비싼지 논쟁할 때 나옵니다.",
+      "flow_signal": "값이 높아지면 소득으로 집을 사기가 어려워진 상태입니다.",
+      "caveat": "어떤 집값(중간·평균)과 어떤 소득을 썼는지에 따라 나라끼리 순위가 크게 바뀝니다.",
+      "source_note": "한국주택금융공사·KB 통계 등에서 쓰는 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "소득은 그대로인데 집값이 오르면",
+          "impacts": [
+            {
+              "target": "PIR (소득 대비 집값)",
+              "target_id": "pir",
+              "direction": "상승 압력",
+              "mechanism": "사려면 더 많은 빚이 필요해짐"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "금리 (이자율)",
+          "with_id": "interest-rate",
+          "aligned_meaning": "배수가 높고 금리도 높으면 부담이 겹침",
+          "diverging_meaning": "배수는 높은데 금리가 낮으면 달마다 내는 돈은 견딜 만할 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "housing-market",
+          "relation": "후행",
+          "note": "집값이 오른 뒤 높아짐"
+        },
+        {
+          "target_id": "household-debt",
+          "relation": "선행",
+          "note": "부담이 커지면 대출 의존이 늚"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "한국부동산원 통계",
+          "why": "지역별 중간 집값",
+          "query": "주택구입부담지수"
+        }
+      ],
+      "related": [
+        "housing-market",
+        "dsr"
+      ],
+      "tags": [
+        "주택",
+        "배수"
+      ]
+    },
+    {
+      "id": "jeonse",
+      "term": "전세와 전세가율",
+      "aliases": [
+        "전세",
+        "월세",
+        "전세가율",
+        "갭투자",
+        "역전세",
+        "깡통전세",
+        "전월세전환율"
+      ],
+      "category": "부동산",
+      "scope": "general",
+      "summary": "큰 보증금을 맡기고 달마다 내는 돈 없이 사는 한국의 임대 방식이고, 집값에 견준 보증금 비율이 전세가율입니다.",
+      "how_to_read": "전세가율과 새로 들어오는 집의 양, 보증보험 가입 여부를 함께 봅니다.",
+      "usage_context": "집값 전망과 세입자 보호 기사에 나옵니다.",
+      "flow_signal": "전세값이 집값에 가까워지면 적은 돈으로 집을 사는 거래가 늘기도 합니다.",
+      "caveat": "전세가율이 아주 높으면 집값이 내릴 때 보증금을 돌려받지 못할 위험이 커집니다.",
+      "source_note": "한국부동산원·주택도시보증공사 통계 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "보증금 위험 확인",
+          "range_text": "전세가율 80% 이상",
+          "basis_note": "80%는 언론과 상담 현장에서 위험 점검에 쓰는 관행 기준. 앞선 근저당과 경매 낙찰률에 따라 80% 아래에서도 위험할 수 있고 보증보험의 가입 기준은 따로 있으며 바뀜",
+          "typical_reading": "집값이 조금만 내려도 보증금을 다 돌려받기 어려울 수 있는 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "금리가 오르면",
+          "impacts": [
+            {
+              "target": "전세와 전세가율",
+              "target_id": "jeonse",
+              "direction": "국면 따라 상이",
+              "mechanism": "전세대출 부담에 월세로 옮기는 사람이 늘어 전세값이 눌릴 수 있으나 매물 부족이면 반대일 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "주택시장 지표",
+          "with_id": "housing-market",
+          "aligned_meaning": "전세와 매매가 같이 오르면 실제 살 집 수요 해석",
+          "diverging_meaning": "매매만 오르면 투자 수요, 전세만 오르면 매매를 미루는 상태일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "housing-market",
+          "relation": "선행",
+          "note": "전세값이 매매값을 받치는 구실"
+        },
+        {
+          "target_id": "presale",
+          "relation": "후행",
+          "note": "새 아파트가 한꺼번에 들어오면 뒤따라 눌림"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "한국부동산원 통계",
+          "why": "전세가격지수와 전세가율",
+          "query": "전세가율"
+        }
+      ],
+      "related": [
+        "housing-market",
+        "presale"
+      ],
+      "tags": [
+        "주택",
+        "임대"
+      ]
+    },
+    {
+      "id": "presale",
+      "term": "분양·청약과 미분양",
+      "aliases": [
+        "청약",
+        "분양",
+        "미분양",
+        "준공후미분양",
+        "분양가상한제",
+        "입주물량",
+        "착공"
+      ],
+      "category": "부동산",
+      "scope": "general",
+      "summary": "짓기 전이나 짓는 중인 집을 파는 것이 분양, 그 순서를 정하는 제도가 청약입니다.",
+      "how_to_read": "청약 경쟁률보다 실제 계약률과, 다 지은 뒤에도 안 팔린 '준공 후 미분양'을 봅니다.",
+      "usage_context": "건설사 실적과 지방 부동산 기사에 나옵니다.",
+      "flow_signal": "착공이 줄면 두세 해 뒤 들어갈 새집이 줄어듭니다.",
+      "caveat": "지역 차이가 커서 전국 합계만으로 판단하기 어렵습니다.",
+      "source_note": "국토교통부 주택통계 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "미분양이 쌓이면",
+          "impacts": [
+            {
+              "target": "PF 차환 위험",
+              "target_id": "project-finance",
+              "direction": "상승 압력",
+              "mechanism": "공사비와 대출을 돌려받기 어려워짐"
+            },
+            {
+              "target": "현금흐름표",
+              "target_id": "cash-flow",
+              "direction": "하락 압력",
+              "mechanism": "건설사가 현금을 못 받음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "부동산 PF",
+          "with_id": "project-finance",
+          "aligned_meaning": "미분양과 PF 연체가 같이 늘면 건설 자금난 해석",
+          "diverging_meaning": "미분양은 느는데 PF가 안정이면 보증이나 자금 여력이 있는 상태"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "project-finance",
+          "relation": "선행",
+          "note": "팔리지 않으면 대출 부실로 이어짐"
+        },
+        {
+          "target_id": "jeonse",
+          "relation": "선행",
+          "note": "들어올 집의 양이 전세값에 영향"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "국토교통부 통계",
+          "why": "준공 후 미분양과 착공 실적",
+          "query": "주택통계"
+        }
+      ],
+      "related": [
+        "housing-market",
+        "project-finance"
+      ],
+      "tags": [
+        "주택",
+        "공급"
+      ]
+    },
+    {
+      "id": "project-finance",
+      "term": "부동산 PF",
+      "aliases": [
+        "프로젝트파이낸싱",
+        "피에프",
+        "브릿지론",
+        "본PF",
+        "ABCP"
+      ],
+      "category": "부동산",
+      "scope": "general",
+      "summary": "사업에서 앞으로 들어올 돈을 담보로 개발 자금을 빌리는 금융입니다.",
+      "how_to_read": "땅을 사는 단계의 브릿지론과 공사 단계의 본 PF를 나누고, 누가 보증을 섰는지 봅니다.",
+      "usage_context": "건설사 자금난과 저축은행·증권사 부실 기사에 나옵니다.",
+      "flow_signal": "분양이 안 되고 금리가 높으면 만기 연장이 어려워져 건설사와 금융회사의 부담이 커집니다.",
+      "caveat": "보증과 약정은 재무제표의 부채가 아니라 주석에 적히는 경우가 있습니다.",
+      "source_note": "금융 일반 개념(현황 발표: 금융위원회·금융감독원)",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "분양이 막히면",
+          "impacts": [
+            {
+              "target": "부실채권과 연체율",
+              "target_id": "npl",
+              "direction": "상승 압력",
+              "mechanism": "돈을 빌려준 금융회사의 부실이 늚"
+            },
+            {
+              "target": "부도와 워크아웃·회생절차",
+              "target_id": "default-restructuring",
+              "direction": "상승 압력",
+              "mechanism": "보증을 선 시공사가 흔들릴 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "기업어음과 전자단기사채",
+          "with_id": "commercial-paper",
+          "aligned_meaning": "유동화어음 금리도 함께 뛰면 자금 경색 해석",
+          "diverging_meaning": "금리는 안정인데 연체만 늘면 일부 사업장 문제"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "interest-rate",
+          "relation": "후행",
+          "note": "금리와 공사비가 오른 뒤 부실이 드러남"
+        },
+        {
+          "target_id": "presale",
+          "relation": "후행",
+          "note": "분양 성적에 달림"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "금융감독원·금융위원회 공개 자료",
+          "why": "PF 사업성 평가 결과",
+          "query": "부동산 PF"
+        }
+      ],
+      "related": [
+        "commercial-paper",
+        "presale"
+      ],
+      "tags": [
+        "부동산",
+        "금융"
+      ]
+    },
+    {
+      "id": "property-tax",
+      "term": "부동산 보유세와 거래세",
+      "aliases": [
+        "종합부동산세",
+        "종부세",
+        "재산세",
+        "취득세",
+        "양도세",
+        "공시가격",
+        "보유세"
+      ],
+      "category": "부동산",
+      "scope": "general",
+      "summary": "집이나 땅을 살 때(취득세), 갖고 있을 때(재산세·종합부동산세), 팔 때(양도소득세) 내는 세금입니다.",
+      "how_to_read": "세율뿐 아니라 기준이 되는 공시가격과 집을 몇 채 가졌는지를 봅니다.",
+      "usage_context": "부동산 대책과 세제 개편 기사에 나옵니다.",
+      "flow_signal": "갖는 부담이 커지면 팔 물건이 늘 수 있고, 파는 부담이 커지면 물건이 잠기기도 합니다.",
+      "caveat": "정책으로 자주 바뀌므로 세율과 공제 금액은 그해 기준을 확인해야 합니다.",
+      "source_note": "지방세법·종합부동산세법·소득세법 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "양도세 중과가 다시 시작되면",
+          "impacts": [
+            {
+              "target": "주택시장 지표",
+              "target_id": "housing-market",
+              "direction": "국면 따라 상이",
+              "mechanism": "시행 전에 매물이 늘었다가 뒤에 줄어들 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "주택시장 지표",
+          "with_id": "housing-market",
+          "aligned_meaning": "세 부담 증가와 매물 증가가 겹치면 효과가 나타난 모습",
+          "diverging_meaning": "매물이 줄면 팔지 않고 버티는 쪽이 많은 것"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "housing-market",
+          "relation": "선행",
+          "note": "세제가 먼저, 매물 변화가 나중"
+        },
+        {
+          "target_id": "income-vat-tax",
+          "relation": "동행",
+          "note": "국세와 지방세가 섞여 있음"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "국세청 안내",
+          "why": "올해 공제와 세율",
+          "query": "종합부동산세"
+        }
+      ],
+      "related": [
+        "housing-market",
+        "stock-tax"
+      ],
+      "tags": [
+        "부동산",
+        "세금"
+      ]
+    },
+    {
+      "id": "cre",
+      "term": "상업용 부동산",
+      "aliases": [
+        "CRE",
+        "오피스공실률",
+        "공실률",
+        "캡레이트",
+        "자본환원율",
+        "물류센터"
+      ],
+      "category": "부동산",
+      "scope": "general",
+      "summary": "사무실, 상가, 물류센터처럼 빌려주어 돈을 버는 건물 시장입니다.",
+      "how_to_read": "비어 있는 비율(공실률)과, 순임대수입을 건물값으로 나눈 캡레이트를 봅니다.",
+      "usage_context": "미국 지역은행 위험이나 해외 부동산 펀드 손실 기사에 나옵니다.",
+      "flow_signal": "캡레이트가 오르면 같은 임대료라도 건물값이 내려간 것입니다.",
+      "caveat": "거래가 드물어 값이 늦게 드러나고 지역·등급 차이가 큽니다.",
+      "source_note": "부동산 금융 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "금리가 오르고 공실이 늘면",
+          "impacts": [
+            {
+              "target": "부실채권과 연체율",
+              "target_id": "npl",
+              "direction": "상승 압력",
+              "mechanism": "건물 대출을 다시 빌리기 어려워짐"
+            },
+            {
+              "target": "리츠 (REITs)",
+              "target_id": "reits",
+              "direction": "하락 압력",
+              "mechanism": "임대료와 자산값이 함께 눌릴 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "리츠 (REITs)",
+          "with_id": "reits",
+          "aligned_meaning": "리츠 값과 공실이 함께 나빠지면 해석과 맞음",
+          "diverging_meaning": "공실은 느는데 리츠가 오르면 금리 하락 기대가 앞선 것"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "interest-rate",
+          "relation": "후행",
+          "note": "금리가 오르고 몇 분기 뒤 값에 나타남"
+        },
+        {
+          "target_id": "npl",
+          "relation": "선행",
+          "note": "은행 부실로 번지는 통로"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "미국 세인트루이스 연은(FRED)",
+          "why": "미국 상업용 부동산 대출 연체율",
+          "query": "commercial real estate delinquency"
+        }
+      ],
+      "related": [
+        "reits",
+        "project-finance"
+      ],
+      "tags": [
+        "부동산",
+        "금융"
+      ]
+    },
+    {
+      "id": "reits",
+      "term": "리츠 (REITs)",
+      "aliases": [
+        "부동산투자회사",
+        "리츠배당"
+      ],
+      "category": "부동산",
+      "scope": "general",
+      "summary": "여러 투자자의 돈을 모아 부동산에 넣고 임대료와 매각 이익을 나눠 주는 회사입니다.",
+      "how_to_read": "공실률, 임대 계약 기간, 빚의 만기와 금리를 봅니다.",
+      "usage_context": "부동산에 작은 돈으로 나눠 투자하는 상품을 볼 때 나옵니다.",
+      "flow_signal": "금리가 오르면 이자 비용이 늘고 배당의 매력이 줄어드는 영향을 받습니다.",
+      "caveat": "유상증자로 자산을 늘리면 주당 배당이 줄 수 있습니다.",
+      "source_note": "금융상품 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "금리가 내리면",
+          "impacts": [
+            {
+              "target": "리츠 (REITs)",
+              "target_id": "reits",
+              "direction": "상승 압력",
+              "mechanism": "이자 비용이 줄고 배당 매력이 커질 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "금리 (이자율)",
+          "with_id": "interest-rate",
+          "aligned_meaning": "금리와 반대로 움직이면 흔한 관계",
+          "diverging_meaning": "금리가 내려도 약하면 공실이나 유상증자 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "ytm",
+          "relation": "후행",
+          "note": "장기금리 변화에 뒤따르는 편"
+        },
+        {
+          "target_id": "dividend",
+          "relation": "동행",
+          "note": "이익 대부분을 배당하는 구조"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "차입금 만기와 임대율",
+          "query": "리츠 투자보고서"
+        }
+      ],
+      "related": [
+        "cre",
+        "dividend"
+      ],
+      "tags": [
+        "부동산",
+        "배당"
+      ]
+    },
+    {
+      "id": "semicon-cycle",
+      "term": "반도체 업황 사이클",
+      "aliases": [
+        "반도체사이클",
+        "반도체업황",
+        "업황",
+        "슈퍼사이클",
+        "다운사이클"
+      ],
+      "category": "산업",
+      "scope": "general",
+      "summary": "투자와 공급이 늘었다 줄었다 하면서 반도체 값과 이익이 크게 오르내리는 흐름입니다.",
+      "how_to_read": "재고, 고정거래가격, 회사들의 투자 계획 세 가지의 방향을 봅니다.",
+      "usage_context": "삼성전자·SK하이닉스 실적과 한국 수출 기사에 나옵니다.",
+      "flow_signal": "재고가 줄고 값이 오르기 시작하면 이익이 여러 분기에 걸쳐 나아지기도 합니다.",
+      "caveat": "주가는 업황보다 몇 달 먼저 움직이는 일이 많고, 좋은 실적이 꼭대기 무렵에 나오기도 합니다.",
+      "source_note": "산업 분석에서 쓰는 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "업황이 좋아지면",
+          "impacts": [
+            {
+              "target": "무역수지",
+              "target_id": "trade-balance",
+              "direction": "상승 압력",
+              "mechanism": "한국 수출에서 큰 몫이라 전체가 좋아질 수 있음"
+            },
+            {
+              "target": "설비투자 (CAPEX)",
+              "target_id": "capex",
+              "direction": "확대",
+              "mechanism": "증설이 이어져 나중에 공급이 늘 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "메모리 반도체 (D램·낸드·HBM)",
+          "with_id": "memory-chips",
+          "aligned_meaning": "값과 출하가 같이 늘면 회복 해석",
+          "diverging_meaning": "값은 오르는데 출하가 줄면 공급을 줄인 효과일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "inventory-cycle",
+          "relation": "후행",
+          "note": "재고가 정리된 뒤 돌아섬"
+        },
+        {
+          "target_id": "tax-shortfall",
+          "relation": "선행",
+          "note": "이익이 이듬해 법인세에 반영"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '투자지표' 탭",
+          "why": "필라델피아 반도체·반도체 수출 카드",
+          "query": "반도체"
+        }
+      ],
+      "related": [
+        "memory-chips",
+        "ai-capex",
+        "capex"
+      ],
+      "tags": [
+        "반도체",
+        "업황"
+      ]
+    },
+    {
+      "id": "memory-chips",
+      "term": "메모리 반도체 (D램·낸드·HBM)",
+      "aliases": [
+        "D램",
+        "DRAM",
+        "낸드",
+        "NAND",
+        "HBM",
+        "고대역폭메모리",
+        "DDR5",
+        "고정거래가격",
+        "현물가격"
+      ],
+      "category": "산업",
+      "scope": "general",
+      "summary": "정보를 저장하는 반도체로, 빠른 작업용이 D램, 오래 보관하는 것이 낸드, D램을 여러 층 쌓아 아주 빠르게 만든 것이 HBM입니다.",
+      "how_to_read": "큰 거래처와 맺는 고정거래가격과 날마다 바뀌는 현물가격을 나눠 봅니다.",
+      "usage_context": "메모리 회사 실적과 수출 단가를 볼 때 나옵니다.",
+      "flow_signal": "현물가격이 먼저 움직이고 고정거래가격이 뒤따르는 일이 많습니다.",
+      "caveat": "현물은 거래량이 적어 심리에 크게 흔들립니다.",
+      "source_note": "시장조사기관 가격 발표 기준 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "고정거래가격이 오르면",
+          "impacts": [
+            {
+              "target": "평균판매단가 (ASP)",
+              "target_id": "asp",
+              "direction": "상승 압력",
+              "mechanism": "평균 판매 단가가 올라감"
+            },
+            {
+              "target": "영업이익",
+              "target_id": "operating-profit",
+              "direction": "상승 압력",
+              "mechanism": "고정비가 커 이익이 더 빨리 늘 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "반도체 업황 사이클",
+          "with_id": "semicon-cycle",
+          "aligned_meaning": "현물과 고정가가 같이 오르면 회복 해석",
+          "diverging_meaning": "현물이 고정가보다 낮아지면 오름세가 약해지는지 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "semicon-cycle",
+          "relation": "선행",
+          "note": "값이 업황의 방향을 먼저 보여 줌"
+        },
+        {
+          "target_id": "ai-capex",
+          "relation": "후행",
+          "note": "HBM 수요는 AI 투자에 달림"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "회사 IR 자료",
+          "why": "실적 발표의 출하량·단가 증감률",
+          "query": "D램 ASP"
+        }
+      ],
+      "related": [
+        "semicon-cycle",
+        "foundry",
+        "asp"
+      ],
+      "tags": [
+        "반도체",
+        "가격"
+      ]
+    },
+    {
+      "id": "foundry",
+      "term": "파운드리와 팹리스",
+      "aliases": [
+        "파운드리",
+        "팹리스",
+        "위탁생산",
+        "나노공정",
+        "선단공정",
+        "첨단패키징",
+        "OSAT"
+      ],
+      "category": "산업",
+      "scope": "general",
+      "summary": "반도체를 설계만 하는 회사가 팹리스, 설계를 받아 대신 만드는 회사가 파운드리입니다.",
+      "how_to_read": "미세 공정의 수율과 큰 고객 확보, 공장 가동률을 봅니다.",
+      "usage_context": "위탁생산 수주와 미세 공정 경쟁 기사에 나옵니다.",
+      "flow_signal": "큰 고객이 늘면 가동률이 올라 고정비 부담이 덜해집니다.",
+      "caveat": "고객과 물량은 계약상 비밀인 때가 많아 보도만으로 확정하지 않습니다.",
+      "source_note": "반도체 산업 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "큰 고객을 잃으면",
+          "impacts": [
+            {
+              "target": "가동률과 수율",
+              "target_id": "capacity-utilization",
+              "direction": "하락 압력",
+              "mechanism": "공장이 놀아 손실이 커질 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "가동률과 수율",
+          "with_id": "capacity-utilization",
+          "aligned_meaning": "수주와 가동률이 같이 오르면 실제 물량",
+          "diverging_meaning": "수주 보도는 있는데 가동률이 그대로면 양산까지 시간이 남은 것"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "memory-chips",
+          "relation": "동행",
+          "note": "HBM의 바탕 칩을 함께 만드는 등 이어짐"
+        },
+        {
+          "target_id": "ai-capex",
+          "relation": "후행",
+          "note": "AI 칩 주문을 따라 움직임"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "회사 IR 자료",
+          "why": "공정별 매출 비중",
+          "query": "파운드리"
+        }
+      ],
+      "related": [
+        "capacity-utilization",
+        "semicon-cycle"
+      ],
+      "tags": [
+        "반도체",
+        "생산"
+      ]
+    },
+    {
+      "id": "ai-capex",
+      "term": "AI 데이터센터 투자",
+      "aliases": [
+        "하이퍼스케일러",
+        "데이터센터투자",
+        "AI투자",
+        "AI인프라",
+        "GPU투자"
+      ],
+      "category": "산업",
+      "scope": "general",
+      "summary": "큰 클라우드 회사들이 AI를 돌릴 서버와 건물, 전력 설비에 쓰는 돈입니다.",
+      "how_to_read": "분기 투자액과 다음 해 계획, 투자에 견준 클라우드 매출 증가를 함께 봅니다.",
+      "usage_context": "엔비디아·메모리·전력기기 회사의 앞날을 말할 때 나옵니다.",
+      "flow_signal": "투자가 늘면 반도체, 전력기기, 냉각 업종의 주문으로 이어지기 쉽습니다.",
+      "caveat": "투자가 늘어도 돈을 버는 속도가 못 따라가면 계획이 바뀔 수 있습니다.",
+      "source_note": "미국 클라우드 회사 분기 보고서의 자본지출 항목 기준 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "투자 계획이 줄면",
+          "impacts": [
+            {
+              "target": "메모리 반도체 (D램·낸드·HBM)",
+              "target_id": "memory-chips",
+              "direction": "하락 압력",
+              "mechanism": "HBM과 서버용 D램 주문이 줄 수 있음"
+            },
+            {
+              "target": "전력망과 원전 (변압기·SMR)",
+              "target_id": "power-grid",
+              "direction": "하락 압력",
+              "mechanism": "변압기 같은 주문이 미뤄질 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "잉여현금흐름 (FCF)",
+          "with_id": "fcf",
+          "aligned_meaning": "투자가 늘어도 남는 현금이 충분하면 이어질 여지",
+          "diverging_meaning": "현금이 말라 빚으로 하면 지속성 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "semicon-cycle",
+          "relation": "선행",
+          "note": "투자 계획이 주문보다 먼저"
+        },
+        {
+          "target_id": "power-grid",
+          "relation": "선행",
+          "note": "전력 설비 수요를 부름"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "미국 SEC EDGAR",
+          "why": "10-Q의 자본지출과 리스 약정",
+          "query": "capital expenditures"
+        }
+      ],
+      "related": [
+        "capex",
+        "memory-chips",
+        "power-grid"
+      ],
+      "tags": [
+        "AI",
+        "투자"
+      ]
+    },
+    {
+      "id": "power-grid",
+      "term": "전력망과 원전 (변압기·SMR)",
+      "aliases": [
+        "전력망",
+        "변압기",
+        "전력기기",
+        "원전",
+        "SMR",
+        "소형모듈원자로",
+        "ESS"
+      ],
+      "category": "산업",
+      "scope": "general",
+      "summary": "전기를 만들고 보내는 설비로, 변압기·전선·저장장치(ESS)와 원자력 발전이 들어갑니다.",
+      "how_to_read": "수주잔고와 납기, 전력 요금 정책, 원전은 인허가 단계를 봅니다.",
+      "usage_context": "데이터센터 전력 부족과 전력기기 수주 기사에 나옵니다.",
+      "flow_signal": "납기가 길어지면 값을 정하는 힘이 만드는 쪽으로 기울기 쉽습니다.",
+      "caveat": "SMR은 아직 상업 운전이 드물어 계획과 확정 계약을 나눠 읽어야 합니다.",
+      "source_note": "산업 분석 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "전력 수요가 빨리 늘면",
+          "impacts": [
+            {
+              "target": "수주잔고",
+              "target_id": "order-backlog",
+              "direction": "상승 압력",
+              "mechanism": "변압기·전선 주문이 쌓일 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "수주잔고",
+          "with_id": "order-backlog",
+          "aligned_meaning": "잔고와 이익률이 같이 오르면 좋은 조건의 수주",
+          "diverging_meaning": "잔고는 느는데 이익률이 내리면 원재료(구리) 값 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "ai-capex",
+          "relation": "후행",
+          "note": "데이터센터 투자 뒤 수요가 늚"
+        },
+        {
+          "target_id": "commodity",
+          "relation": "동행",
+          "note": "구리와 전기강판 값이 원가"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "수주 상황과 지역별 매출",
+          "query": "변압기 수주"
+        }
+      ],
+      "related": [
+        "order-backlog",
+        "ai-capex"
+      ],
+      "tags": [
+        "전력",
+        "산업"
+      ]
+    },
+    {
+      "id": "battery",
+      "term": "이차전지 (배터리)",
+      "aliases": [
+        "이차전지",
+        "2차전지",
+        "배터리",
+        "양극재",
+        "음극재",
+        "LFP",
+        "삼원계",
+        "전고체",
+        "캐즘"
+      ],
+      "category": "산업",
+      "scope": "general",
+      "summary": "충전해 다시 쓰는 전지로, 전기차와 전력 저장장치에 들어갑니다.",
+      "how_to_read": "전기차 판매, 리튬값, 공장 가동률, 세액공제를 뺀 이익을 봅니다.",
+      "usage_context": "배터리·소재 회사 실적과 전기차 정책 기사에 나옵니다.",
+      "flow_signal": "리튬값이 내리면 판매 가격도 따라 내려 매출이 줄고 재고 손실이 나기도 합니다.",
+      "caveat": "전고체 같은 새 기술은 시제품과 양산의 차이가 큽니다.",
+      "source_note": "산업 분석 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "전기차 수요가 느려지면",
+          "impacts": [
+            {
+              "target": "가동률과 수율",
+              "target_id": "capacity-utilization",
+              "direction": "하락 압력",
+              "mechanism": "공장 가동이 줄어 고정비 부담이 커짐"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "산업 보조금과 산업정책",
+          "with_id": "subsidy-policy",
+          "aligned_meaning": "공제를 빼도 이익이면 체력이 있는 상태",
+          "diverging_meaning": "공제에 기댄 이익이면 정책 변화에 민감"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "rare-earth",
+          "relation": "후행",
+          "note": "리튬·니켈 값이 시차를 두고 판매가에 반영"
+        },
+        {
+          "target_id": "subsidy-policy",
+          "relation": "후행",
+          "note": "보조금 변화에 뒤따름"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "주요 원재료 가격변동",
+          "query": "양극재"
+        }
+      ],
+      "related": [
+        "rare-earth",
+        "subsidy-policy"
+      ],
+      "tags": [
+        "배터리",
+        "산업"
+      ]
+    },
+    {
+      "id": "shipbuilding",
+      "term": "조선 수주와 선가",
+      "aliases": [
+        "신조선가",
+        "신조선가지수",
+        "LNG선",
+        "수주선가",
+        "슬롯",
+        "후판가격"
+      ],
+      "category": "산업",
+      "scope": "general",
+      "summary": "배를 새로 짓는 값(신조선가)과 주문이 얼마나 쌓였는지로 조선업의 형편을 봅니다.",
+      "how_to_read": "지금 매출은 두세 해 전에 받은 주문이므로 그때의 배값과 이익률을 견줍니다.",
+      "usage_context": "조선 3사 수주 공시와 실적 기사에 나옵니다.",
+      "flow_signal": "비싸게 받은 배의 비중이 늘면 이익률이 차츰 나아지기 쉽습니다.",
+      "caveat": "후판(두꺼운 철판) 값, 인건비, 환율에 따라 같은 배라도 이익이 달라집니다.",
+      "source_note": "클락슨 신조선가지수 등 업계 통계 기준 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "신조선가가 오르면",
+          "impacts": [
+            {
+              "target": "수주잔고",
+              "target_id": "order-backlog",
+              "direction": "상승 압력",
+              "mechanism": "쌓이는 일감의 값어치가 커짐"
+            },
+            {
+              "target": "영업이익",
+              "target_id": "operating-profit",
+              "direction": "상승 압력",
+              "mechanism": "몇 해 뒤 이익에 반영될 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "수주잔고",
+          "with_id": "order-backlog",
+          "aligned_meaning": "선가와 잔고가 같이 오르면 골라 받는 상태",
+          "diverging_meaning": "잔고는 많은데 선가가 내리면 다음 주문이 약해지는지 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "baltic-dry",
+          "relation": "후행",
+          "note": "운임이 좋은 때가 이어진 뒤 주문이 느는 편"
+        },
+        {
+          "target_id": "revenue",
+          "relation": "선행",
+          "note": "주문이 매출보다 두세 해 먼저"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "단일판매·공급계약과 수주잔고",
+          "query": "LNG 운반선"
+        }
+      ],
+      "related": [
+        "order-backlog",
+        "contract-liability"
+      ],
+      "tags": [
+        "조선",
+        "수주"
+      ]
+    },
+    {
+      "id": "defense",
+      "term": "방위산업 수출",
+      "aliases": [
+        "방산",
+        "방산수출",
+        "무기수출",
+        "이행계약",
+        "기본협정",
+        "국방예산"
+      ],
+      "category": "산업",
+      "scope": "general",
+      "summary": "무기와 군용 장비를 만들어 자기 나라 군대와 다른 나라에 파는 산업입니다.",
+      "how_to_read": "큰 틀만 정한 기본협정인지, 물량과 돈이 정해진 이행계약인지를 나눠 봅니다.",
+      "usage_context": "해외 무기 수출과 국방비 증액 기사에 나옵니다.",
+      "flow_signal": "이행계약이 맺어지면 여러 해에 걸쳐 매출로 바뀝니다.",
+      "caveat": "정부 승인과 상대국 예산·금융 지원에 달려 있어 늦어지거나 줄어들 수 있습니다.",
+      "source_note": "산업 분석 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "큰 이행계약이 맺어지면",
+          "impacts": [
+            {
+              "target": "수주잔고",
+              "target_id": "order-backlog",
+              "direction": "상승 압력",
+              "mechanism": "일감이 여러 해 쌓임"
+            },
+            {
+              "target": "현금흐름표",
+              "target_id": "cash-flow",
+              "direction": "상승 압력",
+              "mechanism": "선수금이 먼저 들어올 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "단일판매·공급계약 공시",
+          "with_id": "supply-contract",
+          "aligned_meaning": "공시된 금액과 보도가 같으면 확인된 계약",
+          "diverging_meaning": "보도만 있고 공시가 없으면 협의 단계일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "black-swan",
+          "relation": "후행",
+          "note": "지정학 사건 뒤 관심이 커지는 편"
+        },
+        {
+          "target_id": "revenue",
+          "relation": "선행",
+          "note": "계약이 먼저, 납품이 나중"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "계약 기간과 금액 공시",
+          "query": "공급계약"
+        }
+      ],
+      "related": [
+        "supply-contract",
+        "order-backlog"
+      ],
+      "tags": [
+        "방산",
+        "수출"
+      ]
+    },
+    {
+      "id": "clinical-trial",
+      "term": "임상시험 단계 (1·2·3상)",
+      "aliases": [
+        "임상",
+        "1상",
+        "2상",
+        "3상",
+        "FDA",
+        "품목허가",
+        "NDA",
+        "BLA",
+        "톱라인"
+      ],
+      "category": "산업",
+      "scope": "general",
+      "summary": "새 약이 안전하고 효과가 있는지 사람에게 단계별로 확인하는 과정입니다.",
+      "how_to_read": "1상은 주로 안전성, 2상은 알맞은 용량과 효과의 단서, 3상은 많은 환자에서의 효과를 봅니다.",
+      "usage_context": "바이오 회사 뉴스에서 단계와 결과를 읽을 때 필요합니다.",
+      "flow_signal": "미리 정한 1차 평가지표를 채웠는지가 다음 단계와 허가를 가르는 핵심입니다.",
+      "caveat": "일부 결과(톱라인)만 먼저 나오기도 하고, 통계적으로 뜻이 있어도 허가가 보장되지는 않습니다.",
+      "source_note": "식품의약품안전처, 미국 FDA, ClinicalTrials.gov",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "3상 결과가 좋으면",
+          "impacts": [
+            {
+              "target": "기술수출 (라이선스 아웃)",
+              "target_id": "license-out",
+              "direction": "상승 압력",
+              "mechanism": "큰 제약사와 계약이나 허가 신청으로 이어질 수 있음"
+            }
+          ]
+        },
+        {
+          "trigger": "결과가 나쁘면",
+          "impacts": [
+            {
+              "target": "밸류에이션",
+              "target_id": "valuation",
+              "direction": "하락 압력",
+              "mechanism": "기대가 걸렸던 값이 한꺼번에 빠질 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "기술수출 (라이선스 아웃)",
+          "with_id": "license-out",
+          "aligned_meaning": "좋은 결과와 큰 회사의 계약이 겹치면 외부 검증이 더해짐",
+          "diverging_meaning": "회사 발표만 있고 세부 숫자가 없으면 학회·논문 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "rnd",
+          "relation": "후행",
+          "note": "연구비를 들인 뒤 결과가 나옴"
+        },
+        {
+          "target_id": "revenue",
+          "relation": "선행",
+          "note": "허가까지 여러 해 먼저"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "투자판단 관련 주요경영사항의 1차 지표",
+          "query": "임상시험 결과"
+        }
+      ],
+      "related": [
+        "license-out",
+        "rnd"
+      ],
+      "tags": [
+        "바이오",
+        "단계"
+      ]
+    },
+    {
+      "id": "license-out",
+      "term": "기술수출 (라이선스 아웃)",
+      "aliases": [
+        "기술이전",
+        "라이선스아웃",
+        "마일스톤",
+        "계약금",
+        "업프론트",
+        "로열티"
+      ],
+      "category": "산업",
+      "scope": "general",
+      "summary": "개발한 기술이나 약의 권리를 다른 회사에 넘기고 대가를 받는 계약입니다.",
+      "how_to_read": "바로 받는 계약금(업프론트), 단계마다 받는 마일스톤, 팔린 뒤 받는 로열티를 나눠 봅니다.",
+      "usage_context": "바이오 회사의 계약 금액을 읽을 때 나옵니다.",
+      "flow_signal": "계약금의 비율이 높으면 상대가 초기부터 큰돈을 건 것으로 봅니다.",
+      "caveat": "기사에 나오는 총액은 모든 단계를 이뤘을 때의 최대치이고, 권리가 되돌아오는 일도 있습니다.",
+      "source_note": "DART 투자판단 관련 주요경영사항",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "계약이 맺어지면",
+          "impacts": [
+            {
+              "target": "매출액",
+              "target_id": "revenue",
+              "direction": "상승 압력",
+              "mechanism": "계약금은 일찍, 나머지는 조건을 채울 때마다 들어옴"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "임상시험 단계 (1·2·3상)",
+          "with_id": "clinical-trial",
+          "aligned_meaning": "계약 뒤 상대가 임상을 이어 가면 진행되는 모습",
+          "diverging_meaning": "권리가 되돌아오면(반환) 나머지 돈은 받지 못함"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "clinical-trial",
+          "relation": "후행",
+          "note": "단계 결과가 계약의 근거"
+        },
+        {
+          "target_id": "supply-contract",
+          "relation": "동행",
+          "note": "'총액'과 확정 금액을 나눠 읽어야 함"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "계약금·마일스톤·로열티 구분",
+          "query": "기술이전 계약"
+        }
+      ],
+      "related": [
+        "clinical-trial",
+        "contract-liability"
+      ],
+      "tags": [
+        "바이오",
+        "계약"
+      ]
+    },
+    {
+      "id": "value-chain",
+      "term": "밸류체인 (가치사슬)",
+      "aliases": [
+        "가치사슬",
+        "전방산업",
+        "후방산업",
+        "소부장",
+        "낙수효과",
+        "수직계열화"
+      ],
+      "category": "산업",
+      "scope": "general",
+      "summary": "원재료에서 완제품까지 이어지는 회사들의 줄입니다. 파는 쪽이 전방, 재료를 대는 쪽이 후방입니다.",
+      "how_to_read": "어떤 회사가 어느 단계에 있고, 매출이 몇 곳의 고객에 몰려 있는지를 봅니다.",
+      "usage_context": "테마 기사에서 어느 회사가 정말 이어져 있는지 볼 때 필요합니다.",
+      "flow_signal": "앞쪽 회사의 투자가 늘면 시차를 두고 장비·소재 회사 주문이 늘기도 합니다.",
+      "caveat": "'관련주'로 묶였어도 실제 거래가 없거나 매출 비중이 아주 작을 수 있습니다.",
+      "source_note": "산업 분석 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "완제품 회사가 값을 깎으면",
+          "impacts": [
+            {
+              "target": "매출총이익률",
+              "target_id": "gross-margin",
+              "direction": "하락 압력",
+              "mechanism": "부품 회사의 납품가가 눌릴 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "단일판매·공급계약 공시",
+          "with_id": "supply-contract",
+          "aligned_meaning": "거래 공시나 사업보고서로 확인되면 실제 연결",
+          "diverging_meaning": "기사에만 이름이 있으면 테마에 그칠 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "sector-rotation",
+          "relation": "전이·파급",
+          "note": "앞 단계에서 뒷 단계로 관심이 옮겨 감"
+        },
+        {
+          "target_id": "supply-chain",
+          "relation": "동행",
+          "note": "나라 사이로 넓히면 공급망"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '회사 프로필' 탭",
+          "why": "품목별 매출과 주요 고객",
+          "query": "주요 매출처"
+        }
+      ],
+      "related": [
+        "supply-chain",
+        "moat"
+      ],
+      "tags": [
+        "산업",
+        "구조"
+      ]
+    }
+  ]
+}
