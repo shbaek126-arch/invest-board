@@ -63,6 +63,14 @@ test("지표해석", { skip: chromium ? false : "playwright 없음", timeout: 90
       const W = await p.evaluate(() => { const c = [...document.querySelectorAll(".evres>div")].find((x) => /12월 회의/.test(x.textContent)), q = (s) => c.querySelector(s), k = (s) => getComputedStyle(q(s)).color; return { why: q(".evwy").textContent, mk: q(".evmr").textContent, wc: k(".evwy"), mc: k(".evmr b"), pc: k("p:not([class])"), all: document.querySelector("#evt").innerText }; });
       assert.match(W.why, /^이유 물가가 아직 높다고 봤어요\.$/); assert.match(W.mk, /^시장 반응 .*세 지수/);
       assert.equal(new Set([W.wc, W.mc, W.pc]).size, 3); assert.doesNotMatch(W.all, /까닭/);
+      // 확인 순서: 항목마다 결과별 풀이가 바로 아래에 보임
+      await click('[data-evg="fomc"]');
+      const S = await p.evaluate(() => [...document.querySelectorAll("#evd ol.evsp>li")].map((li) => [...li.querySelectorAll("dl>div")].map((d) => [d.querySelector("dt").textContent, d.querySelector("dd").textContent])));
+      const FG = J("guide").items.find((x) => x.id === "fomc");
+      assert.deepEqual(S, FG.look_if.map((x) => x.map((o) => [o.when, o.then])));
+      assert.equal(await p.evaluate(() => document.querySelectorAll("#evt details .evsp dl").length > 10), true);
+      assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "확인 순서가 가로로 넘치지 않음");
+      await click("[data-evx]");
       // 거르기: 국내만, 중요도, 달력
       await click('[data-evf="kr"]');
       assert.deepEqual(await p.evaluate(() => [...new Set([...document.querySelectorAll(".evl .evmk")].map((x) => x.textContent))]), ["국내"]);
