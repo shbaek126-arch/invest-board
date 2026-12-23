@@ -89,7 +89,7 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
    - 투자지표 카드의 출처 네 칸은 `indicators.py` 의 `SOURCE` 표에서 붙어요. 새 지표는 `SPECS` 와 `SOURCE` 에 함께 넣어요(회귀 테스트 `tests/test_indicators.py`). 값이 없는 카드는 `PENDING_SOURCE`, 예비 출처로 받으면 그 주소로 바뀌어요.
    - 정기 사후 점검은 `boardcheck.py --out 묶음 --no-screens` 뒤 `python3 collector/postclose.py --bundle 묶음 --out 결과`. D1 은 로그인해야 보여서 늘 '미확인'으로 남겨요. 결과는 커밋하지 않아요.
 
-   - **분야 뉴스 (2026-12-23 사용자 요청)**: 반도체·2차전지·전고체 배터리·수소는 `collector/topicnews.py`(collect.yml, 1시간에 한 번)가 분야 이름으로 직접 검색해 `docs/topic_news.json`(data 브랜치)에 7일 보관해요. 분야 낱말은 화면 `TOPICS` 와 `news_brief.py` `TOPICS` 를 똑같이 맞추고, 언론사는 `OUTLETS` 에 있는 곳만 담아요. 요약은 담지 않고 분야마다 상한(`cap`)을 둬요. 회귀 테스트 `tests/test_topicnews.py`.
+   - **분야 뉴스 (2026-12-23 사용자 요청)**: 반도체·2차전지·전고체 배터리·수소는 `collector/topicnews.py`(collect.yml, 1시간에 한 번)가 분야 이름으로 직접 검색해 `docs/topic_news.json`(data 브랜치)에 7일 보관해요. 분야 낱말은 화면 `TOPICS` 와 `news_brief.py` `TOPICS` 를 똑같이 맞추고, 언론사는 `OUTLETS` 에 있는 곳만 담아요. 요약은 담지 않고 분야마다 상한(`cap`)을 둬요. 업계 전문 매체는 `collector/topic_press.txt`(16개 분야, 한 줄에 사이트 4개까지, 8시간마다)에서 받고, 산업 분석용 90일 목록은 `docs/industry_news.json`(data 브랜치, 화면은 안 읽음)이에요. 기사 건수를 산업 성장의 근거로 쓰지 않아요. 회귀 테스트 `tests/test_topicnews.py`.
 
 12. **경제용어 사전 (2026-12-23 사용자 요청)**
    - 보드 용어만이 아니라 경제용어 전반을 모으는 곳이에요. 원본은 `data/glossary_parts/*.json`(영역별, 분류 이름은 파일의 `categories` 에만 적음)이고, 고친 뒤 `python3 scripts/build_glossary.py --strict` 로 `data/glossary.json`·`docs/data/glossary.json` 을 함께 만들어 main 에 커밋해요. 만들어진 두 파일은 손으로 고치지 않아요. 게이트(`--check`)는 파일을 쓰지 않고, 원본만 고치고 다시 만들지 않았으면 실패해요. 두 용어가 서로를 적은 관계가 어긋나도(동행 ↔ 후행 등) 실패해요.
