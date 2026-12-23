@@ -19,16 +19,41 @@ function normalize(str = "") {
   return String(str).toLowerCase().replace(/\s+/g, " ").trim();
 }
 
-// 이름·별칭이 검색어와 맞는 용어를 먼저: 0 똑같음, 1 앞부분이 같음, 2 이름에 들어 있음, 3 뜻풀이에 있음, 4 구간·파급·연결 설명에만 있음
-function rank(item, q) {
-  const tokens = q.split(" ");
-  const tight = (s) => normalize(s).replace(/ /g, "");
-  q = tight(q);
-  const names = [item.term, ...item.term.split(/[\s()·/,]+/), ...(item.aliases || [])].map(tight).filter(Boolean);
-  if (names.includes(q)) return 0;
-  if (names.some((n) => n.startsWith(q))) return 1;
-  if (names.some((n) => n.includes(q)) || (tokens.length > 1 && tokens.every((t) => names.some((n) => n.includes(t))))) return 2;
-  return tokens.every((t) => item._core.includes(t)) ? 3 : 4;
+const tight = (s) => normalize(s).replace(/ /g, "");
+
+// 검색어와 가까운 용어를 먼저:
+// 0 대표 이름과 똑같음(괄호 앞 이름·link_names), 1 별칭과 똑같음, 2 이름 속 한 낱말과 똑같음,
+// 3 앞부분이 같음, 4 이름에 들어 있음, 5 뜻풀이에 있음, 6 구간·파급·연결 설명에만 있음
+function rank(item, tokens) {
+  const q = tokens.join("");
+  const { heads, aliases, words } = item._names;
+  if (heads.includes(q)) return 0;
+  if (aliases.includes(q)) return 1;
+  if (words.includes(q)) return 2;
+  const names = [...heads, ...aliases, ...words];
+  if (names.some((n) => n.startsWith(q))) return 3;
+  if (names.some((n) => n.includes(q)) || (tokens.length > 1 && tokens.every((t) => names.some((n) => n.includes(t))))) return 4;
+  return tokens.every((t) => item._core.includes(t)) ? 5 : 6;
+}
+
+// 결과가 하나도 없을 때만: '기준금리란?' → '기준금리', '미국금리' → '미국' + '금리'
+const TAIL = /(?:이란|에서|으로|란|은|는|이|가|을|를|의|도|로|와|과)$/;
+function loosen(tokens, has) {
+  const out = [];
+  for (const raw of tokens) {
+    const tok = raw.replace(/^[^0-9a-z가-힣ㄱ-ㅎ]+|[^0-9a-z가-힣ㄱ-ㅎ%]+$/g, "");
+    if (!tok) continue;
+    const base = tok.replace(TAIL, "");
+    if (has(tok)) out.push(tok);
+    else if (base.length >= 2 && has(base)) out.push(base);
+    else {
+      let cut = 0;
+      for (let i = tok.length - 2; i >= 2 && !cut; i--) if (has(tok.slice(0, i)) && has(tok.slice(i))) cut = i;
+      if (!cut) return [];
+      out.push(tok.slice(0, cut), tok.slice(cut));
+    }
+  }
+  return out;
 }
 
 // 새 칸(해석 구간·파급·교차 확인·연결·함께 볼 자료·태그)의 글을 검색에 넣어요
@@ -54,10 +79,19 @@ export class GlossaryEngine {
     this.items = terms.map((item) => {
       const core = [item.term, ...(item.aliases || []), item.category, item.summary, item.how_to_read, item.flow_signal, item.caveat];
       const edges = (item.network_edges || []).map((e) => ({ ...e, _name: nameOf.get(e.target_id) || "" }));
+      const blob = normalize([...core, ...deepText({ ...item, network_edges: edges })].join(" "));
+      const base = item.term.replace(/\([^)]*\)/g, "");
+      const uniq = (list) => [...new Set(list.map(tight).filter(Boolean))];
       return {
         ...item,
+        _names: {
+          heads: uniq([item.term, base, ...(item.link_names || [])]),
+          aliases: uniq(item.aliases || []),
+          words: uniq(item.term.split(/[\s()·/,]+/)),
+        },
         _core: normalize(core.join(" ")),
-        _blob: normalize([...core, ...deepText({ ...item, network_edges: edges })].join(" ")),
+        _blob: blob,
+        _tight: blob.replace(/ /g, ""),
         _chosung: toChosung(`${item.term} ${(item.aliases || []).join(" ")}`),
       };
     });
@@ -93,25 +127,24 @@ export class GlossaryEngine {
 
   search({ query = "", category = "전체" } = {}) {
     const q = normalize(query);
-    const tokens = q ? q.split(" ") : [];
+    const pool = category && category !== "전체" ? this.items.filter((t) => t.category === category) : this.items;
+    if (!q) return pool.slice();
 
-    const found = this.items.filter((item) => {
-      if (category && category !== "전체" && item.category !== category) {
-        return false;
-      }
-      if (!tokens.length) return true;
+    let tokens = q.split(" ");
+    const all = (list) => pool.filter((item) => list.every((tok) => this._has(item, tok)));
+    let found = all(tokens);
+    if (!found.length) {
+      tokens = loosen(tokens, (tok) => pool.some((item) => this._has(item, tok)));
+      if (tokens.length) found = all(tokens);
+    }
+    return found.map((item) => [rank(item, tokens), item]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+  }
 
-      return tokens.every((tok) => {
-        const choTok = toChosung(tok);
-        const isPureChosung = /^[ㄱ-ㅎ]+$/.test(tok);
-        if (isPureChosung) {
-          return item._chosung.includes(choTok);
-        }
-        // 완성된 낱말('금리')은 글자 그대로만, 자모가 섞인 말('금ㄹ')만 초성으로도 찾아요 ('금리'가 '거래'에 걸리지 않게)
-        return item._blob.includes(tok) || (/[ㄱ-ㅎ]/.test(tok) && item._chosung.includes(choTok));
-      });
-    });
-    if (!q) return found;
-    return found.map((item) => [rank(item, q), item]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+  _has(item, tok) {
+    if (/^[ㄱ-ㅎ]+$/.test(tok)) return item._chosung.includes(tok);
+    // 완성된 낱말('금리')은 글자 그대로만, 자모가 섞인 말('금ㄹ')만 초성으로도 찾아요 ('금리'가 '거래'에 걸리지 않게)
+    if (item._blob.includes(tok) || (/[ㄱ-ㅎ]/.test(tok) && item._chosung.includes(toChosung(tok)))) return true;
+    // 붙여 쓴 말('유동성함정'). 짧은 말까지 본문을 붙여 견주면 '현금 리스크'가 '금리'에 걸려서, 본문은 네 글자부터만 봐요
+    return Object.values(item._names).some((list) => list.some((n) => n.includes(tok))) || (tok.length >= 4 && item._tight.includes(tok));
   }
 }

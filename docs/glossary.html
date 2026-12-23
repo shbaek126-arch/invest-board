@@ -213,17 +213,31 @@
       }
     }
 
-    function renderList() {
+    const cardHtml = (item) => `
+        <article class="card" data-id="${esc(item.id)}">${headHtml(item)}${refsHtml(item)}
+          <details><summary>구간·파급·교차 확인·연결 보기</summary><div class="more"></div></details>${footHtml(item)}
+        </article>`;
+
+    // 느린 휴대폰에서도 입력이 밀리지 않게 카드를 조금씩 이어 그려요. 새 검색이 시작되면 앞의 것은 멈춰요
+    const CHUNK = 24;
+    let turn = 0;
+    function renderList(allAtOnce = false) {
+      const mine = ++turn;
       const list = engine.search({ query: qEl.value, category: activeCat });
       metaEl.textContent = `검색 결과 ${list.length}개 (전체 ${engine.items.length}개)`;
       if (!list.length) {
         gridEl.innerHTML = `<div class="card"><div class="row">일치하는 용어가 없습니다. 다른 키워드나 초성으로 검색해 보세요.</div></div>`;
         return;
       }
-      gridEl.innerHTML = list.map((item) => `
-        <article class="card" data-id="${esc(item.id)}">${headHtml(item)}${refsHtml(item)}
-          <details><summary>구간·파급·교차 확인·연결 보기</summary><div class="more"></div></details>${footHtml(item)}
-        </article>`).join("");
+      let at = allAtOnce ? list.length : CHUNK;
+      gridEl.innerHTML = list.slice(0, at).map(cardHtml).join("");
+      const more = () => {
+        if (mine !== turn || at >= list.length) return;
+        gridEl.insertAdjacentHTML("beforeend", list.slice(at, at + CHUNK).map(cardHtml).join(""));
+        at += CHUNK;
+        setTimeout(more, 16);
+      };
+      setTimeout(more, 16);
       if (list.length <= 3) gridEl.querySelectorAll("details").forEach((d) => { d.open = true; });
     }
     // 펼칠 때 채워요 (처음부터 모두 그리면 화면이 무거워져요)
@@ -297,9 +311,14 @@
     $("dclose").addEventListener("click", closeAll);
     $("dback").addEventListener("click", goBack);
 
-    qEl.addEventListener("input", renderList);
+    let typing = 0;
+    qEl.addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(renderList, 150); });
     renderChips();
-    renderList();
+    // 새로고침·뒤로 가기로 돌아왔을 때는 한 번에 그리고 읽던 높이로 돌아가요
+    const again = ["reload", "back_forward"].includes(performance.getEntriesByType("navigation")[0]?.type);
+    renderList(again);
+    if (again) window.scrollTo(0, Number(sessionStorage.getItem("glossary-y")) || 0);
+    window.addEventListener("pagehide", () => sessionStorage.setItem("glossary-y", stack.length ? pageY : window.scrollY));
     if (history.state?.glossary) show(history.state.glossary); // 옆 창을 연 채 새로고침했을 때
   </script>
 </body>
