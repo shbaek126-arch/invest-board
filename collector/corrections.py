@@ -248,10 +248,18 @@ def _fin(F, j):
 
 def _xrp(F, j):
     for r in (j.get("etf") or {}).get("totals") or []:
-        F.day("XRP 현물 ETF", "보유 XRP 가치(달러)", r[0], r[1])
-        F.day("XRP 현물 ETF", "보유 XRP", r[0], r[2])
+        F.day("XRP 현물 ETF", "보유 XRP 개수", r[0], r[1])
+        F.day("XRP 현물 ETF", "보유 금액(달러)", r[0], r[2])
     for d, x in ((j.get("chain") or {}).get("days") or {}).items():
         F.day("거래소 지갑", "XRP 합계", d, sum((x.get("ex") or {}).values()) or None)
+        F.day("리플 에스크로", "묶인 XRP", d, x.get("escrow"))
+    M = j.get("more") or {}
+    for d, v in (M.get("supply") or {}).get("rows") or []:
+        F.day("XRP 원장", "전체 발행량", d, v)
+    for d, v in ((M.get("rlusd") or {}).get("rows") or [])[:-1]:  # 마지막 줄은 오늘 값이라 계속 바뀜
+        F.day("RLUSD", "전체 발행량", d, v)
+    for d, v in ((M.get("deriv") or {}).get("oi") or [])[:-1]:
+        F.day("XRP 선물(OKX)", "미결제약정(달러)", d, v)
 
 
 AI, API, FIL = "board_summary", "aggregator_api", "primary_filing"
