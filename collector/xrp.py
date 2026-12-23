@@ -8,6 +8,7 @@
    - 처음 한 번은 큰 지갑의 지난 1년치를 1주 간격으로 거꾸로 채운다
 3) 시세 (거래소 공개 API): 코인베이스 XRP-USD, 업비트 KRW-XRP·KRW-USDT 일봉
    - OBV·CMF(가격·거래량으로 본 매집/분산 지표), 김치 프리미엄
+4) 보완 자료(xrpmore.py): 에스크로 풀림 일정·유통량, RLUSD, 수수료 소각, 선물, 비트코인 대비
 """
 import calendar
 import hashlib
@@ -23,6 +24,9 @@ from pathlib import Path
 
 import feedparser
 import requests
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xrpmore  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "xrp.json"
@@ -54,6 +58,7 @@ ENTITIES = [  # (정규식, 나라, 금융권)
     (r"Bank of America|BofA|뱅크오브아메리카", "미국", "은행"), (r"BNY|Bank of New York", "미국", "은행"), (r"JPMorgan|JP모건", "미국", "은행"),
     (r"Citi(group|bank)?\b|씨티", "미국", "은행"), (r"Goldman|골드만", "미국", "은행"), (r"Morgan Stanley|모건스탠리", "미국", "은행"),
     (r"KBank|K bank|케이뱅크", "한국", "은행"), (r"Shinhan|신한", "한국", "은행"), (r"Woori|우리은행", "한국", "은행"), (r"Hana|하나은행", "한국", "은행"),
+    (r"전북은행|Jeonbuk|JB금융", "한국", "은행"), (r"광주은행|부산은행|BNK|iM뱅크|카카오뱅크|토스뱅크|NH농협|농협은행", "한국", "은행"),
     (r"KB국민|KB Kookmin", "한국", "은행"), (r"Yap[ıi] Kredi", "튀르키예", "은행"), (r"Garanti", "튀르키예", "은행"),
     (r"Zand|RAKBANK|Emirates NBD", "아랍에미리트", "은행"), (r"Banco Rendimento", "브라질", "은행"), (r"Travelex", "브라질", "송금·결제사"),
     (r"Bitso|비트소", "멕시코", "거래소"), (r"Tranglo", "말레이시아", "송금·결제사"), (r"MoneyGram|머니그램", "미국", "송금·결제사"),
@@ -114,7 +119,8 @@ TOPICS = [
     ("시세·전망", r"price (prediction|forecast|analysis|target|today)|prediction|forecast|could .{0,30}reach|worth by|\$\d[\d,.]*\s*(target|call)|ATH|"
                 r"reach \$|millionaire|worth (by|in)|retire|could (double|recover|pass)|bottom|support|저점|지지[선대]?|바닥|목표가|\[시세\]|달러 (붕괴|지킬까|탈환|넘을까|갇혔|위험)|(가격|시세|목표가|달러).{0,12}전망|전망치|랠리|반등|폭락|급등|하락|상승|청산|징크스|예측"),
 ]
-XRP_RX = re.compile(r"\bXRP\b|Ripple|RLUSD|XRPL|리플", re.I)
+# '트리플'·'리플레이'·'ripple through(번지다)' 같은 딴 낱말은 뺀다
+XRP_RX = re.compile(r"\bXRP\b|RLUSD|XRPL|엑스알피|(?-i:\b(?:Ripple|RIPPLE))(?! ?effects?\b| through\b| across\b)|(?<![가-힣])리플(?!레이|렛|리[가-힣 ])", re.I)
 
 
 def classify(text):
@@ -226,10 +232,11 @@ def add_item(items, r):
 
 
 def reclassify(items):
-    """규칙이 바뀌어도 예전 기사까지 같은 기준이 되도록 매번 다시 분류"""
+    """규칙이 바뀌어도 예전 기사까지 같은 기준이 되도록 매번 다시 분류 (지금 규칙으로 XRP 기사가 아닌 것은 뺌)"""
+    items = [it for it in items if XRP_RX.search(it["title"] + " " + it.get("sum", ""))]
     for it in items:
         it["c"], it["i"], it["e"], it["t"] = classify(it["title"] + " " + it.get("sum", ""))
-    return items
+    return xrpmore.group_news(items)
 
 
 # ---------------- XRP 원장 ----------------
@@ -262,19 +269,8 @@ def balance(acct, ledger="validated"):
 
 
 def escrow_total(acct):
-    total, marker = 0.0, None
-    for _ in range(20):
-        p = {"account": acct, "type": "escrow", "limit": 400, "ledger_index": "validated"}
-        if marker:
-            p["marker"] = marker
-        j = rpc("account_objects", p)
-        if not j or j.get("error"):
-            break
-        total += sum(int(o.get("Amount", 0)) for o in j.get("account_objects", []) if isinstance(o.get("Amount"), str)) / 1e6
-        marker = j.get("marker")
-        if not marker:
-            break
-    return total
+    rows = xrpmore.escrows(rpc, acct)
+    return None if rows is None else sum(v for _, v in rows)
 
 
 def ledger_close(seq):
@@ -319,6 +315,14 @@ def chain(old):
         return old
     ex, rip = accounts()
     flat = [(n, a) for n, lst in ex.items() for a in lst]
+    # 비교용 큰 지갑의 이름을 기억해 둔다: 공개 목록에서 이름이 빠져도 계속 재서, 물량이 빠져나간 것처럼 보이지 않게
+    names = old.setdefault("big_name", {})
+    now_name = {**{a: n for n, a in flat}, **{a: "__ripple__" for a in rip}}
+    names.update({a: now_name[a] for a in old.get("big") or [] if a in now_name})
+    for a, n in names.items():
+        if a not in now_name:
+            print("목록에서 빠진 큰 지갑", n, a)
+            rip.append(a) if n == "__ripple__" else flat.append((n, a))
     print("거래소 지갑", len(flat), "곳", len(ex), "리플 지갑", len(rip))
     with ThreadPoolExecutor(6) as pool:
         bals = list(pool.map(lambda na: balance(na[1]), flat))
@@ -326,11 +330,21 @@ def chain(old):
     if sum(1 for b in bals if b is None) > len(bals) * 0.3:
         print("잔고 조회 실패가 많아 오늘은 기록하지 않습니다")
         return old
+    # 큰 지갑은 하나만 못 읽어도 0 으로 세면 '빠져나감'으로 보인다 → 한 번 더 읽고, 그래도 안 되면 다음 수집에서 다시
+    big0 = set(old.get("big") or [])
+    bals = [balance(a) if b is None else b for (n, a), b in zip(flat, bals)]
+    rbals = [balance(a) if b is None else b for a, b in zip(rip, rbals)]
+    lost = [a for a, b in [*zip((a for _, a in flat), bals), *zip(rip, rbals)] if b is None and (a in big0 or not big0)]
+    if lost:
+        print("큰 지갑", len(lost), "곳을 못 읽어 오늘 기록을 다음 수집으로 미룹니다")
+        raise RuntimeError("큰 지갑 잔고 조회 실패")
+    fail = sum(1 for b in [*bals, *rbals] if b is None)
     per = Counter()
     for (n, a), b in zip(flat, bals):
         per[n] += b or 0
     with ThreadPoolExecutor(6) as pool:
-        esc = sum(pool.map(escrow_total, rip))
+        parts = list(pool.map(escrow_total, rip))
+    esc = None if any(x is None for x in parts) else round(sum(parts))
     # 1년 비교용 고정 묶음: 처음 기록한 날 잔고가 큰 지갑들 (거래소 200만 XRP 이상, 리플 100만 이상)
     if not old.get("big"):
         old["big"] = [a for (n, a), b in zip(flat, bals) if (b or 0) >= 2_000_000] + [a for a, b in zip(rip, rbals) if (b or 0) >= 1_000_000]
@@ -339,10 +353,10 @@ def chain(old):
     for (n, a), b in zip(flat, bals):
         if a in bigset:
             exb[n] += b or 0
-    days[today] = {"ex": {k: round(v) for k, v in per.items()}, "ripple": round(sum(b or 0 for b in rbals)), "escrow": round(esc),
+    days[today] = {"ex": {k: round(v) for k, v in per.items()}, "ripple": round(sum(b or 0 for b in rbals)), "escrow": esc,
                    "exb": {k: round(v) for k, v in exb.items()}, "rb": round(sum(b or 0 for a, b in zip(rip, rbals) if a in bigset)),
-                   "n": len(flat)}
-    print("오늘", today, "거래소 합계", round(sum(per.values())), "큰 지갑", round(sum(exb.values())), "리플", days[today]["ripple"], "에스크로", round(esc))
+                   "n": len(flat), **({"fail": fail} if fail else {})}
+    print("오늘", today, "거래소 합계", round(sum(per.values())), "큰 지갑", round(sum(exb.values())), "리플", days[today]["ripple"], "에스크로", esc)
 
     if not old.get("backfilled"):
         name = {a: n for n, a in flat}
@@ -376,6 +390,30 @@ def chain(old):
     keep = sorted(days)[-KEEP_DAYS:]
     old["days"] = {d: days[d] for d in keep}
     return old
+
+
+def more(cache, old, chain_ok):
+    """보완 자료. 원장에서 읽는 것은 하루 한 번, 지난 기록은 처음 몇 번에 나눠 채운다."""
+    rip, memo = (lambda: memo.setdefault("rip", accounts()[1])), {}
+
+    def pool_map(fn, xs):
+        with ThreadPoolExecutor(6) as pool:
+            return list(pool.map(fn, xs))
+
+    miss = [] if chain_ok else ["supply", "unlock", "rlusd"]
+    try:
+        miss = xrpmore.ledger_daily(cache, rpc, rip, pool_map)
+        if len(miss) < 3 and cache.get("days") and not cache["more"].get("backfilled"):
+            info = rpc("ledger", {"ledger_index": "validated"})
+            seq, ts = int(info["ledger"]["ledger_index"]), info["ledger"]["close_time"] + RIPPLE_EPOCH
+            past = ledger_close(seq - 1_000_000)
+            rate = (ts - past) / 1_000_000 if past else 3.9
+            xrpmore.backfill(cache, rpc, rip, lambda t: ledger_for(t, seq, ts, rate), pool_map)
+    except Exception as e:  # noqa: BLE001
+        print("[실패] 원장 보완", e)
+        have = cache.get("more") or {}
+        miss = [k for k, v in (("supply", have.get("coins")), ("unlock", have.get("unlock")), ("rlusd", have.get("rlusd"))) if not v] or miss
+    return xrpmore.build(cache, old.get("more") or {}, ROOT / "docs" / "crypto.json", miss)
 
 
 # ---------------- 시세 ----------------
@@ -454,34 +492,59 @@ def main():
         old = json.loads(OUT.read_text(encoding="utf-8"))
     except Exception:
         old = {}
-    out = {"updated": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    out, missing, at = {"updated": now}, [], dict(old.get("at") or {})  # at: 묶음마다 마지막으로 받은 시각
     try:
         out["news"] = collect_news(old.get("news", []))
+        at["news"] = now
     except Exception as e:  # noqa: BLE001
         print("[실패] 뉴스", e)
+        missing.append("뉴스")
         out["news"] = old.get("news", [])
     try:
         cache = json.loads(CACHE.read_text(encoding="utf-8")) if CACHE.exists() else {}
-        cache = chain(cache)
+    except Exception as e:  # noqa: BLE001
+        print("[실패] 원장 기록 파일", e)
+        cache = None
+    ok = False
+    if cache is not None:
+        try:
+            chain(cache)
+            ok = True
+            at["chain"] = now
+        except Exception as e:  # noqa: BLE001
+            print("[실패] 원장", e)
+        extra = more(cache, old, ok)
         CACHE.parent.mkdir(exist_ok=True)
         CACHE.write_text(json.dumps(cache, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         out["chain"] = {"days": cache.get("days", {}), "backfilled": cache.get("backfilled"), "big": len(cache.get("big", []))}
-    except Exception as e:  # noqa: BLE001
-        print("[실패] 원장", e)
-        out["chain"] = old.get("chain", {})
+        out["more"] = extra
+        missing += extra["missing"]
+    else:
+        out["chain"], out["more"] = old.get("chain", {}), old.get("more", {})
+    today = datetime.now(KST).strftime("%Y-%m-%d")
+    if not ok or today not in out["chain"].get("days", {}):
+        missing.append("거래소·리플 지갑 잔고(오늘)")
     try:
         out["market"] = market()
+        at["market"] = now
         print("시세", len(out["market"]), out["market"][-1])
     except Exception as e:  # noqa: BLE001
         print("[실패] 시세", e)
+        missing.append("시세")
         out["market"] = old.get("market", [])
     try:
         out["etf"] = etf()
+        at["etf"] = now
         print("ETF", len(out["etf"]["totals"]), "일", list(out["etf"]["funds"]))
     except Exception as e:  # noqa: BLE001
         print("[실패] ETF", e)
+        missing.append("현물 ETF")
         out["etf"] = old.get("etf", {})
     out["kr_ex"] = sorted(KR_EX)
+    out["at"], out["missing"] = at, missing
+    if missing:
+        print("이번에 못 받은 것:", ", ".join(missing))
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("저장", round(OUT.stat().st_size / 1024), "KB")
 

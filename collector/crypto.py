@@ -578,7 +578,7 @@ OPS = [
     ("제미니", "해외 거래소", r"제미니|Gemini"), ("비트겟", "해외 거래소", r"비트겟|Bitget"), ("하이퍼리퀴드", "해외 거래소", r"하이퍼리퀴드|Hyperliquid"),
     ("크립토닷컴", "해외 거래소", r"크립토닷컴|Crypto\.com"), ("불리시", "해외 거래소", r"불리시|Bullish"), ("HTX", "해외 거래소", r"\bHTX\b|후오비|Huobi"),
     ("CME", "해외 거래소", r"\bCME\b"), ("폴리마켓", "해외 거래소", r"폴리마켓|Polymarket|칼시|Kalshi"),
-    ("테더", "발행사·재단", r"테더|Tether"), ("서클", "발행사·재단", r"서클|Circle\b"), ("리플", "발행사·재단", r"리플|Ripple"),
+    ("테더", "발행사·재단", r"테더|Tether"), ("서클", "발행사·재단", r"서클|Circle\b"), ("리플", "발행사·재단", r"(?<![가-힣])리플(?!레이|렛)|Ripple"),
     ("이더리움 재단", "발행사·재단", r"이더리움 재단|Ethereum Foundation|비탈릭|Vitalik"), ("솔라나 재단", "발행사·재단", r"솔라나 재단|Solana Foundation"),
     ("월드리버티(WLFI)", "발행사·재단", r"월드 ?리버티|World Liberty|WLFI"), ("팍소스", "발행사·재단", r"팍소스|Paxos"), ("에테나", "발행사·재단", r"에테나|Ethena"),
     ("스트래티지", "보유 기업", r"스트래티지|\bStrategy\b|MicroStrategy|세일러|Saylor"), ("메타플래닛", "보유 기업", r"메타플래닛|Metaplanet"),
@@ -600,7 +600,7 @@ LAWS = [  # 법안 이름 (가나다 아님, 보이는 순서)
 LAW_RX = [(n, re.compile(r, re.I)) for n, r in LAWS]
 CORE = [("BTC", "비트코인", r"비트코인|\bBTC\b|bitcoin|IBIT\b|FBTC\b|GBTC\b|사토시|Satoshi"),
         ("ETH", "이더리움", r"이더리움|\bETH\b|ethereum|\bether\b|ETHA\b|비탈릭|Vitalik"),
-        ("XRP", "XRP", r"\bXRP\b|리플|Ripple|RLUSD|XRPL"),
+        ("XRP", "XRP", r"\bXRP\b|(?<![가-힣])리플(?!레이|렛)|Ripple|RLUSD|XRPL"),
         ("SOL", "솔라나", r"솔라나|\bSOL\b|solana")]
 CORE_RX = [(k, re.compile(r, re.I)) for k, _, r in CORE]
 # 화면 '코인 고르기'에서 사용자가 아무 코인이나 더할 수 있게, 핵심 4코인 밖의 코인도 기사 제목에서 꼬리표를 단다.
@@ -644,7 +644,7 @@ Q_KO = ["가상자산 법안", "디지털자산기본법", "스테이블코인 �
         "코인 상장폐지 유의종목", "가상자산 해킹", "업비트 빗썸", "비트코인 매입 기업", "가상자산 과세"]
 Q_EN = ["crypto bill Senate", "CLARITY Act crypto", "SEC crypto rule", "stablecoin regulation", "bitcoin ETF flows",
         "ethereum ETF flows", "crypto exchange news", "crypto hack exploit", "bitcoin treasury company buys", "crypto regulation Europe Asia"]
-CRYPTO_RX = re.compile(r"비트코인|이더리움|가상자산|암호화폐|코인|디지털자산|스테이블|블록체인|토큰|리플|솔라나|bitcoin|crypto|ether|stablecoin|"
+CRYPTO_RX = re.compile(r"비트코인|이더리움|가상자산|암호화폐|코인|디지털자산|스테이블|블록체인|토큰|(?<![가-힣])리플(?!레이|렛)|솔라나|bitcoin|crypto|ether|stablecoin|"
                        r"blockchain|token|BTC|ETH|XRP|\bSOL\b|DeFi|디파이|NFT|web3|웹3|거래소|ETF", re.I)
 
 
