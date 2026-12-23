@@ -33,7 +33,7 @@ test("분석 묶음·뉴스분야·세 항목", { skip: chromium ? false : "play
   await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
   const browser = await chromium.launch(), url = `http://127.0.0.1:${server.address().port}/index.html`;
   try {
-    for (const viewport of [{ width: 1920, height: 950 }, { width: 1300, height: 900 }, { width: 390, height: 844 }]) {
+    for (const viewport of [{ width: 1920, height: 950 }, { width: 1300, height: 900 }, { width: 1000, height: 900 }, { width: 390, height: 844 }]) {
       feeds = true;
       const p = await browser.newPage({ viewport }), errors = [];
       await p.clock.setFixedTime(new Date(NOW)); p.on("pageerror", (e) => errors.push(e.message));
@@ -44,12 +44,26 @@ test("분석 묶음·뉴스분야·세 항목", { skip: chromium ? false : "play
       const click = (q) => p.evaluate((q) => document.querySelector(q).click(), q);
       const n = (k) => p.textContent(`#filters [data-topic="${k}"] i`);
       await p.waitForFunction(() => document.querySelector('#filters [data-topic="배터리·에너지"] i')?.textContent === "1");
-      // 묶음 상자
-      const G = await p.evaluate(() => [...document.querySelectorAll("#filters .agb")].map((b) => { const r = b.getBoundingClientRect(); return { n: b.querySelector(".agl").textContent, k: [...b.querySelectorAll("[data-c]")].map((x) => x.dataset.c), border: getComputedStyle(b).borderTopWidth, w: r.width, h: r.height, out: [...b.querySelectorAll("button,a")].some((x) => { const q = x.getBoundingClientRect(); return q.right > r.right + 1 || q.bottom > r.bottom + 1 || q.height > 40; }) }; }));
-      assert.deepEqual(G.map((g) => g.n), ["거시·해석", "산업·수급", "종목·기업·검증", "디지털자산"]);
+      // 왼쪽 세로 메뉴: 묶음, 접힌 뉴스 줄, 본문 높이
+      const wide = viewport.width > 1100, vis = (q) => p.evaluate((q) => !!document.querySelector(q).offsetParent, q);
+      const G = await p.evaluate(() => [...document.querySelectorAll("#filters section")].map((b) => ({ n: b.getAttribute("aria-label"), k: [...b.querySelectorAll("[data-c]")].map((x) => x.dataset.c) })));
+      assert.deepEqual(G.map((g) => g.n), ["거시·해석", "산업·수급", "종목·기업·검증", "디지털자산", "NEWS"]);
       assert.deepEqual(G[3].k, ["crypto", "xrp"]); assert.ok(G[2].k.includes("vinv"));
-      for (const g of G) assert.ok(g.border === "1px" && !g.out, g.n + " 버튼이 상자 밖으로 나가거나 줄이 깨짐");
       assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+      if (wide) {
+        const box = () => p.evaluate(() => { const r = (q) => document.querySelector(q).getBoundingClientRect(), s = r("#side"), n = r("#newsgrid"), h = r(".sheet.news"); return { left: s.right <= h.left, h: Math.min(n.bottom, innerHeight) - n.top, w: n.width, over: [...document.querySelectorAll("#filters .si")].some((x) => x.offsetParent && x.scrollWidth > x.clientWidth + 1) }; });
+        const b0 = await box(); assert.ok(b0.left && b0.h > viewport.height * 0.6 && !b0.over, JSON.stringify(b0));
+        // 시세 접기·펼치기: 창이 좁으면 처음부터 접혀 있고, 고른 상태를 기억해요
+        assert.equal(await vis(".mkp"), viewport.width > 1500);
+        if (viewport.width > 1500) { await p.click("#mkfold"); assert.ok((await box()).w > b0.w + 200); assert.equal(await p.evaluate(() => localStorage.getItem("mkoff")), "true"); }
+        // 접힌 칸은 눈에 띄게 남아요: 폭 120px 이상, 금색 펼치기 단추, 종목 이름
+        const st = await p.evaluate(() => ({ w: document.querySelector("#mkopen").offsetWidth, t: document.querySelector("#mkopen>b").textContent, n: document.querySelectorAll("#mkmini>i").length }));
+        assert.ok(st.w >= 120 && /펼치기/.test(st.t) && st.n > 0, JSON.stringify(st));
+        await p.click("#mkopen"); assert.equal(await vis(".mkp"), true); assert.equal(await p.evaluate(() => localStorage.getItem("mkoff")), "false");
+        const f = '[data-sf="일반"]'; assert.equal(await p.getAttribute(f, "aria-expanded"), "false"); await p.click(f); assert.equal(await vis('#filters [data-c="경제"]'), true); await p.click(f); assert.equal(await vis('#filters [data-c="경제"]'), false);
+      } else {
+        assert.equal(await vis("#filters"), false); await p.click("#mbar"); assert.equal(await vis('#filters [data-c="liq"]'), true); await p.click('#filters [data-c="gauge"]'); assert.equal(await vis("#filters"), false); assert.match(await p.textContent("#mbar"), /투자지표/); await p.waitForTimeout(900); const top = await p.evaluate(() => document.querySelector("#side").getBoundingClientRect().top); assert.ok(top >= 0 && top < 260, `고른 뒤 메뉴 줄이 보여야 해요: ${top}`); await click('#filters [data-c="all"]'); await click("#filters [data-topic='수소']");
+      }
       // 뉴스분야: 숫자, 0건, 기준 안내, 예전 선택
       assert.equal(await p.getAttribute('#filters [data-topic="수소"]', "aria-pressed"), "true");
       assert.deepEqual([await n("반도체·AI"), await n("수소·모빌리티"), await n("금리·정책·규제"), await n("원자재·환율")], ["1", "1", "1", "0"]);
@@ -61,7 +75,7 @@ test("분석 묶음·뉴스분야·세 항목", { skip: chromium ? false : "play
       // 분석 화면에서도 분야 줄이 보이고, 누르면 뉴스로 가요
       await click('#filters [data-c="liq"]'); await p.waitForSelector("#mon [data-mons]");
       assert.equal(await n("금리·정책·규제"), "1");
-      assert.ok(await p.evaluate(() => { const b = document.querySelector('#filters [data-c="liq"]').getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth; }), "고른 항목이 화면 안에 보임");
+      assert.match(await p.textContent("#nttl"), /신용·유동성 모니터/);
       const txt = () => p.textContent("#mon");
       for (const [id, want] of [["liq", /하이일드 스프레드.*3\.57%p.*신용융자 잔고.*오래된 값/s], ["policy", /연방|FOMC.*관세 인상안 공청회.*2027/s], ["earn", /4분기 실적 발표.*D-28.*예상/s]]) {
         await click(`#filters [data-c="${id}"]`); await p.waitForFunction((id) => document.getElementById("mon").dataset.c === id, id);
