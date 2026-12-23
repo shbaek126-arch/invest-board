@@ -922,6 +922,9 @@ th[aria-sort=ascending] .srtx,th[aria-sort=descending] .srtx{color:var(--gold)}t
 .rgd{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px;margin:6px 0 2px;font-size:13px;line-height:1.6}.rgd dt{color:var(--mute);font-weight:700}.rgd dd{margin:0;color:var(--ink)}
 .rgck{margin-top:1px}.rgck summary{font-size:12px}.rgck p{margin:3px 0 4px;font-size:13px;line-height:1.6;color:var(--ink)}
 @media(max-width:760px){.rgd{grid-template-columns:1fr;gap:0}.rgd dd{margin-bottom:5px}.srton{display:table-cell!important}table.srtw{display:block;overflow-x:auto}.rgcap details{max-width:calc(100vw - 60px)}.wctl .srtb{display:flex}}
+/* 투자 책임 안내(2026-12-24 사용자 요청): 넓은 화면은 맨 아래 한 줄로 늘 보이고, 좁은 화면은 본문 위에 있어 내리면 같이 올라가요. 문구는 relay/worker.js DUTY 와 같게 */
+.duty{margin:0;padding:6px 14px;font-size:12px;line-height:1.5;color:var(--mute);text-align:center;word-break:keep-all;border-bottom:1px solid var(--rule)}
+@media(min-width:1101px){.duty{order:9;flex:none;padding:0 20px 4px;border:0}main{padding-bottom:4px}}
 </style>
 </head>
 <body>
@@ -933,6 +936,7 @@ th[aria-sort=ascending] .srtx,th[aria-sort=descending] .srtx{color:var(--gold)}t
   <span class="stat" id="stat"><b></b>불러오는 중</span><button class="rf" id="rf" title="뉴스와 시세 지금 새로 받기">↻ 새로고침</button><span class="acct" id="acct" hidden></span>
 </div>
 <div class="today" id="today" aria-label="오늘 한눈에"></div>
+<p class="duty" id="duty" role="note" aria-label="투자 책임 안내">인베스트 보드의 모든 내용은 투자 참고용 정보이며, 투자를 권유하는 것이 아닙니다. 투자 결정과 그 결과에 대한 책임은 투자자 본인에게 있습니다.</p>
 <main>
   <button class="mkopen" id="mkopen" type="button" aria-label="시세 칸 펼치기"><b>시세 펼치기 ▶&#xFE0E;</b><span id="mkmini" aria-hidden="true"></span></button>
   <section class="sheet mkp">
