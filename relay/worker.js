@@ -213,7 +213,7 @@ const REPO_RAW = RAW + "/main/docs";
 const DATA_RAW = RAW + "/data/docs";
 // 사람·예약 작업이 main 에 직접 쓰는 파일 (collector/datasync.py 의 MAIN_ONLY 와 같게, 2026-12-18)
 const MAIN_ONLY = new Set(["/index.html", "/coins.json", "/advisor.json", "/briefing_ai.json", "/news_why.json",
-  "/discover_ai.json", "/review_ai.json", "/profile_ai.json", "/checks_ai.json", "/watch_ai.json", "/watch_research.json", "/tts_lexicon.json"]);
+  "/discover_ai.json", "/review_ai.json", "/profile_ai.json", "/checks_ai.json", "/watch_ai.json", "/watch_research.json", "/industry_ai.json", "/tts_lexicon.json"]);
 const TYPES = {
   html: "text/html; charset=utf-8", json: "application/json; charset=utf-8", js: "text/javascript; charset=utf-8",
   css: "text/css; charset=utf-8", png: "image/png", svg: "image/svg+xml", ico: "image/x-icon", txt: "text/plain; charset=utf-8",
