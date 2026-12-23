@@ -301,3 +301,10 @@ test("briefing_lines: 내부 상태 낱말이 읽히지 않음 (화면 재생 �
   assert.match(html, /function sbPieces\(lines\)\{[^\n]*normalizeKoreanTTS\(l\)/, "sbPieces 가 정규화를 거쳐야 함");
   assert.match(html, /sbAudio\(CYG\.briefing_lines\)/, "가드레일 🔊 는 sbAudio(정규화 경로)로 재생");
 });
+
+test("판정 불가여도 저장한 레짐 값은 돌려줌 (화면이 입력 칸을 다시 비우지 않게)", () => {
+  const r = V2.buildCryptoBoardResponse({ state: regime, observations: asset3("XRP", -3, 1, 20).filter((o) => o.metric_key !== "regulatory_coupling_risk") }, { nowMs: NOW });
+  assert.equal(r.error, "NO_ELIGIBLE_ASSET_METRICS"); assert.equal(r.verdict, null); assert.equal(r.allow_weight_increase, false);
+  assert.equal(r.regime.high_vol_cap_pct, 30); assert.equal(r.regime.stale_metrics_count, 0);
+  assert.ok(!/\.\./.test(V2.cryptoBoardBriefingLines(r).join(" ")), "마침표 두 번 없음");
+});
