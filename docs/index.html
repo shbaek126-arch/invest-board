@@ -455,10 +455,14 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
 .hgsay{margin:10px 0 0;padding:8px 10px;background:color-mix(in srgb,var(--teal) 8%,transparent);line-height:1.6;font-size:13.5px}
 .hgthermo{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center}.hgbig{text-align:center}.hgbig b{display:block;font-size:44px;line-height:1;color:var(--gold)}.hgbig span{display:block;font-size:16px;font-weight:700;margin-top:4px}.hgbig small{display:block;color:var(--mute);font-size:12px;margin-top:6px}
 .hggr{display:grid;grid-template-columns:84px 1fr 34px;gap:2px 8px;align-items:center;margin:0 0 6px;font-size:13px}.hggr i{height:8px;background:var(--rule);border-radius:4px;overflow:hidden}.hggr em{display:block;height:100%;background:var(--gold);border-radius:4px}.hggr em.inv{background:var(--mute)}.hggr b{text-align:right}.hggr small{grid-column:2/4;color:var(--mute);font-size:12px}
-.hgmap{width:100%;height:auto;display:block}.hgmap .ax{stroke:var(--rule2);stroke-width:1}.hgmap .q{fill:var(--mute);font-size:12px}.hgmap .axl{fill:var(--mute);font-size:12px}.hgmap text{fill:var(--ink);font-size:12px;paint-order:stroke;stroke:var(--sheet);stroke-width:4px;stroke-linejoin:round}.hgmap text.q,.hgmap text.axl{stroke:none}
-.hgmap circle.d0,.hglegend i.d0{fill:var(--mute);background:var(--mute)}.hgmap circle.d1,.hglegend i.d1{fill:color-mix(in srgb,var(--teal) 55%,var(--sheet));background:color-mix(in srgb,var(--teal) 55%,var(--sheet))}.hgmap circle.d2,.hglegend i.d2{fill:var(--teal);background:var(--teal)}.hgmap circle.d3,.hglegend i.d3{fill:var(--gold);background:var(--gold)}
+.hgmapg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:12px 22px;align-items:start}.hgmap{width:100%;max-width:600px;height:auto;display:block;margin:0 auto}.hgmap .ax{stroke:var(--rule2);stroke-width:1}.hgmap .ld{stroke:var(--mute);stroke-width:.8;opacity:.7}.hgmap text{fill:var(--ink);font-size:12px;paint-order:stroke;stroke:var(--sheet);stroke-width:3px;stroke-linejoin:round}.hgmap text.q,.hgmap text.axl{fill:var(--mute);stroke:none}.hgmap text.q{font-weight:700}
 .hgmap circle{stroke:var(--sheet);stroke-width:2}.hgmap circle[fill=transparent]{stroke:none}
-.hglegend{font-size:12px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 0}.hglegend span{display:inline-flex;align-items:center;gap:4px}.hglegend i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.hgmap circle.d0{fill:var(--mute)}.hgmap circle.d1{fill:var(--sheet);stroke:var(--teal)}.hgmap circle.d2{fill:var(--teal)}.hgmap circle.d3{fill:var(--gold)}
+.hglegend i,.lnsn i{width:10px;height:10px;border-radius:50%;display:inline-block;box-sizing:border-box;flex:none}i.d0{background:var(--mute)}i.d1{border:2px solid var(--teal)}i.d2{background:var(--teal)}i.d3{background:var(--gold)}
+.hglegend{font-size:12px;color:var(--mute);display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:6px 0 0}.hglegend span{display:inline-flex;align-items:center;gap:5px}
+.hgexp,.lns{font-size:13px;line-height:1.6}.hgexp p,.lns p{margin:0 0 8px}.hgexp dl,.lns dl{margin:0 0 8px}.hgexp dt{font-weight:700;margin-top:6px}.hgexp dt small,.lnsk small{font-weight:400;color:var(--mute);font-size:12px}.hgexp dd{margin:0}.hgexp dd small{display:block;color:var(--teal);font-size:12px}
+.hgsec h4.lnsh{border-top:1px solid var(--rule);padding-top:12px;margin:14px 0 6px;font-size:14px}.lnsk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px}.lnsk>div{border:1px solid var(--rule);padding:7px 10px}.lnsk dt{font-weight:700;color:var(--gold)}.lnsk dd{margin:0}.lnsk small{display:block}
+.lnsn>div{display:grid;grid-template-columns:100px 1fr;gap:10px;border-top:1px solid var(--rule);padding:8px 0}.lnsn dt{font-weight:700;display:flex;align-items:center;gap:6px;align-self:start}.lnsn dd{margin:0}.lnsn ul{margin:4px 0;padding-left:18px}.lnsn dd p{margin:3px 0 0;color:var(--teal);font-size:12px}.lnsd{margin-top:8px}.lnsd>summary{cursor:pointer;font-size:13px}.lnsd .lns{margin-top:8px}
 .hgscroll{overflow-x:auto}.hgt{border-collapse:collapse;width:100%;font-size:12.5px;min-width:640px}.hgt th{font-weight:400;color:var(--mute);text-align:right;padding:5px 6px;border-bottom:1px solid var(--rule2);white-space:nowrap}.hgt th:first-child{text-align:left}
 .hgt td{padding:6px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.hgt td:first-child{text-align:left;white-space:normal;min-width:170px}.hgt td:first-child small{display:block;color:var(--mute);font-size:12px;line-height:1.45;margin-top:2px}
 .hgt td small{color:var(--mute)}.hgt tr.bm td{color:var(--mute)}.hgt td.lens{color:var(--gold);letter-spacing:1px}.hgm{margin-bottom:10px}.hgm td:first-child{min-width:90px}
@@ -466,7 +470,7 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
 .hgcols{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px}.hgbar{display:grid;grid-template-columns:76px 1fr 48px;gap:8px;align-items:center;font-size:12.5px;margin:0 0 5px}.hgbar i{height:8px;background:var(--rule);border-radius:4px;overflow:hidden}.hgbar em{display:block;height:100%;border-radius:4px}.hgbar em.p{background:var(--up)}.hgbar em.m{background:var(--down)}.hgbar b{text-align:right;font-weight:400}
 .hgsep{font-size:12px;color:var(--mute);margin:8px 0 4px}.hgol{margin:0 0 10px;padding-left:20px;font-size:13px;line-height:1.7}.hgol small{color:var(--mute)}.hgchips{display:flex;flex-wrap:wrap;gap:4px}.hgchips span{font-size:12px;border:1px solid var(--rule2);padding:2px 7px}
 .hginv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.hginv>div{border:1px solid var(--rule);padding:8px 10px;display:flex;flex-direction:column;gap:2px}.hginv b{font-size:12.5px}.hginv strong{font-size:20px;color:var(--gold)}.hginv strong small{font-size:12px;color:var(--mute);margin-left:3px;font-weight:400}.hginv span{font-size:12px}.hginv>div>small{font-size:12px;color:var(--mute)}
-@media (max-width:700px){.hgmap text{font-size:17px}.hgmap .q,.hgmap .axl{font-size:15px}.hgthermo{grid-template-columns:1fr}.hgcols{grid-template-columns:1fr}.hggr{grid-template-columns:76px 1fr 30px}}
+@media (max-width:700px){.lnsn>div{grid-template-columns:1fr;gap:3px}.hgthermo{grid-template-columns:1fr}.hgcols{grid-template-columns:1fr}.hggr{grid-template-columns:76px 1fr 30px}}
 .qbtn{display:none}
 .today{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px 14px;align-items:center;padding:11px max(20px,env(safe-area-inset-left,0px)) 7px;background:var(--mastfield);color:var(--mastink);font-size:12.5px;border-bottom:1px solid var(--mastline)}
 .today[hidden]{display:none}.today b{font-weight:700;margin:0 4px 0 6px;color:var(--mastink);font-variant-numeric:tabular-nums}.today i{font-style:normal;font-variant-numeric:tabular-nums}.today i.up{color:#ff6f61}.today i.down{color:#64a6ff}
@@ -1765,43 +1769,31 @@ const sents=t=>String(t||"").split(/(?<=[.!?])\s+(?=\S)/).filter(x=>x.trim()).ma
 const hgHeat=(v,m)=>{if(v==null)return "";const a=Math.min(1,Math.abs(v)/(m||1));return `background:color-mix(in srgb,var(${v>=0?"--up":"--down"}) ${Math.round(a*38)}%,transparent)`};
 const eokS=v=>{if(v==null)return "-";const a=Math.abs(v);return (v>0?"+":v<0?"-":"")+(a>=10000?(a/10000).toFixed(1)+"조":a.toLocaleString("ko-KR")+"억")};
 function hgHtml(){if(!HG)return "";const T=HG.thermo,S=HG.sectors||[],P=HG.periods||["1주","1개월","3개월","6개월","1년"];
-  const byPh=ph=>S.filter(x=>x.phase===ph).map(x=>x.name);const three=S.filter(x=>x.lens.length===3).map(x=>x.name);
+  const byPh=ph=>S.filter(x=>x.phase===ph).map(x=>x.name);
   const upd=new Date(HG.updated);
   // 1 온도계
   const th=`<section class="hgsec"><h3>🌡 시장 온도계 <small>국내 증시가 지금 얼마나 달아올랐는지</small></h3>
     <div class="hgthermo"><div class="hgbig"><b>${T.total}</b><span>${esc(T.word)}</span><small>0 차가움 · 50 보통 · 100 뜨거움</small></div>
     <div class="hgg">${T.gauges.map(g=>`<div class="hggr" title="${esc(g.note)}"><span>${esc(g.name)}</span><i><em style="width:${g.v}%"${g.inverse?' class="inv"':""}></em></i><b>${g.v}</b><small>${esc(g.note)}</small></div>`).join("")}</div></div>
     <p class="hgsay">💬 ${sents(thSay(T))}</p></section>`;
-  // 2 순환 지도
-  const W=640,H=360,pad=40,xs=S.map(x=>x.rel[4]).filter(v=>v!=null),ys=S.map(x=>x.rel[1]).filter(v=>v!=null);
-  const mx=Math.max(5,...xs.map(Math.abs))*1.15,my=Math.max(3,...ys.map(Math.abs))*1.2;
-  const X=v=>pad+(v+mx)/(2*mx)*(W-2*pad),Y=v=>H-pad-(v+my)/(2*my)*(H-2*pad);
-  const pts=S.filter(x=>x.rel[4]!=null&&x.rel[1]!=null).map(x=>({x,cx:X(x.rel[4]),cy:Y(x.rel[1]),ly:Y(x.rel[1])+4})).sort((a,b)=>a.cy-b.cy);
-  pts.forEach(p=>p.left=p.cx>W-150);
-  for(let k=0;k<4;k++)for(let i=0;i<pts.length;i++)for(let j=0;j<i;j++){const A=pts[j],B=pts[i];const ax=A.left?A.cx-9-A.x.name.length*12:A.cx+9,bx=B.left?B.cx-9-B.x.name.length*12:B.cx+9;
-    if(Math.abs(ax-bx)<Math.max(A.x.name.length,B.x.name.length)*12&&Math.abs(A.ly-B.ly)<15)B.ly=A.ly+15}
-  const dots=pts.map(({x,cx,cy,ly,left})=>{
-    return `<g class="hgdot"><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="12" fill="transparent"/><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5.5" class="d${x.lens.length}"/>${Math.abs(ly-cy-4)>3?`<line x1="${cx}" y1="${cy}" x2="${cx+(left?-8:8)}" y2="${ly-4}" class="ax"/>`:""}<text x="${(cx+(left?-9:9)).toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${left?"end":"start"}">${esc(x.name)}</text><title>${esc(x.name)} · 1년 ${sg(x.r[4])}% (평균보다 ${sg(x.rel[4])}) · 1개월 ${sg(x.r[1])}% (평균보다 ${sg(x.rel[1])})</title></g>`}).join("");
-  const map=`<section class="hgsec"><h3>🧭 산업 순환 지도 <small>가로 1년, 세로 1개월 수익률 (14개 분야 평균과 비교)</small></h3>
-    <svg class="hgmap" viewBox="0 0 ${W} ${H}" role="img" aria-label="산업 순환 지도">
-      <line x1="${X(0)}" y1="${pad/2}" x2="${X(0)}" y2="${H-pad/2}" class="ax"/><line x1="${pad/2}" y1="${Y(0)}" x2="${W-pad/2}" y2="${Y(0)}" class="ax"/>
-      <text x="${W-pad/2}" y="${pad/2+4}" text-anchor="end" class="q">주도 ↗</text><text x="${W-pad/2}" y="${H-pad/2}" text-anchor="end" class="q">쉬어 가는 주도</text>
-      <text x="${pad/2}" y="${pad/2+4}" class="q">회복 시도</text><text x="${pad/2}" y="${H-pad/2}" class="q">소외</text>
-      <text x="${W/2}" y="${H-4}" text-anchor="middle" class="axl">← 1년 약함 · 1년 강함 →</text>
-      ${dots}</svg>
-    <p class="hglegend"><span><i class="d3"></i>세 렌즈 일치</span><span><i class="d2"></i>두 렌즈</span><span><i class="d1"></i>한 렌즈</span><span><i class="d0"></i>없음</span> <small>렌즈: 주가(1개월 평균보다 강함) · 리포트(3개월 15% 이상 증가) · 뉴스(오늘 관심 15% 이상 높음)</small></p>
-    <p class="hgsay">💬 ${sents(mapSay(byPh,three))}</p></section>`;
+  // 2 순환 지도 (2026-12-24: 크기를 줄이고 옆에 읽는 법, 아래에 렌즈 설명)
+  const map=`<section class="hgsec"><h3>🧭 산업 순환 지도 <small>가로 1년, 세로 1개월 수익률 (${S.length}개 분야 평균과 비교)</small></h3>
+    <div class="hgmapg"><div>${hgMapSvg(S)}
+    <p class="hglegend"><span><i class="d3"></i>세 렌즈</span><span><i class="d2"></i>두 렌즈</span><span><i class="d1"></i>한 렌즈</span><span><i class="d0"></i>렌즈 없음</span></p></div>
+    ${hgMapHelp(S,byPh)}</div>
+    <h4 class="lnsh">🔎 렌즈가 무슨 뜻이에요?</h4>${lensHelp(S)}</section>`;
   // 3 흐름표
   const mxr=P.map((_,i)=>Math.max(...S.map(x=>Math.abs(x.r[i]||0)),1));
-  const tb=`<section class="hgsec"><h3>🗺 산업 흐름표 <small>주가·증권사 리포트·뉴스 세 렌즈로 본 14개 분야</small></h3><div class="hgscroll"><table class="hgt srt"><thead>
-    <tr><th>분야</th><th>국면</th>${P.map(p=>`<th>${p}</th>`).join("")}<th>리포트<br><small>3개월 vs 앞 3개월</small></th><th>뉴스 관심<br><small>평소 대비</small></th><th>렌즈</th></tr></thead><tbody>
+  const tb=`<section class="hgsec"><h3>🗺 산업 흐름표 <small>주가·증권사 리포트·뉴스 세 렌즈로 본 ${S.length}개 분야</small></h3><div class="hgscroll"><table class="hgt srt"><thead>
+    <tr><th>분야</th><th>국면</th>${P.map(p=>`<th>${p}</th>`).join("")}<th>리포트<br><small>3개월 vs 앞 3개월</small></th><th>뉴스 관심<br><small>평소 대비</small></th><th data-al="c">렌즈<br><small>주가·리포트·뉴스 순서</small></th></tr></thead><tbody>
     <tr class="bm top"><td>코스피</td><td></td>${(HG.bench.KOSPI||[]).map(v=>`<td>${sg(v)}</td>`).join("")}<td></td><td></td><td></td></tr>
     ${S.map(x=>`<tr><td><b>${esc(x.name)}</b>${x.say?`<small>${esc(x.say)}</small>`:""}</td><td><span class="ph ph${["주도","쉬어 가는 주도","회복 시도","소외"].indexOf(x.phase)}">${esc(x.phase)}</span></td>
       ${x.r.map((v,i)=>`<td style="${hgHeat(v,mxr[i])}">${sg(v)}</td>`).join("")}
       <td>${x.rep[0]||x.rep[1]?`${x.rep[1]}→${x.rep[0]}건${x.rep_chg!=null?`<br><small>${sg(x.rep_chg)}%</small>`:""}`:"-"}</td>
       <td>${x.news_chg!=null?`${sg(x.news_chg)}%<br><small>비중 ${x.news_share}%</small>`:"-"}</td>
-      <td class="lens" title="${esc(x.lens.join(", ")||"없음")}">${["주가","리포트","뉴스"].map(k=>x.lens.includes(k)?"●":"○").join("")}</td></tr>`).join("")}
-    </tbody></table></div><p class="note">수익률은 분야에 속한 테마 종목들의 평균(%)이에요. 칸 색이 진할수록 그 기간에 크게 움직였어요.</p></section>`;
+      <td class="lens" data-v="${x.lens.length}" title="${esc(LENS.map(k=>k+" "+LENS_ST[lensSt(x,k)]).join(" · "))}">${lensMark(x)}<br><small>${LENS_N[x.lens.length]}</small></td></tr>`).join("")}
+    </tbody></table></div><p class="note">수익률은 분야에 속한 테마 종목들의 평균(%)이에요. 칸 색이 진할수록 그 기간에 크게 움직였어요.</p>
+    <details class="lnsd"><summary>🔎 세 렌즈·두 렌즈·한 렌즈·렌즈 없음의 뜻</summary>${lensHelp(S)}</details></section>`;
   // 4 돈의 흐름
   const M=HG.money||{},dep=M.deposit||{},PP=["1주","1개월","3개월","6개월","1년"];
   const mt=m=>{const t=M[m];if(!t)return "";const mm=PP.map(p=>Math.max(...Object.values(t).map(v=>Math.abs(v[p]||0)),1));
@@ -1821,8 +1813,53 @@ function hgHtml(){if(!HG)return "";const T=HG.thermo,S=HG.sectors||[],P=HG.perio
   return `<div class="hgwrap"><div class="hghd">📊 보이토스의 종합 분석 <small>보드 자료로 자동 계산 · ${hhmm(upd)} 갱신 · 1시간마다</small></div>${th}${map}${tb}${money}${br}${inv}</div>`}
 function thSay(T){const g=Object.fromEntries(T.gauges.map(x=>[x.name,x.v]));const hot=T.gauges.filter(x=>!x.inverse&&x.v>=70).map(x=>x.name),cold=T.gauges.filter(x=>!x.inverse&&x.v<45).map(x=>x.name);
   return `종합 ${T.total}점, ${T.word}이에요. ${hot.length?hot.join(", ")+"이(가) 온도를 끌어올리고 있고":""}${cold.length?(hot.length?", ":"")+cold.join(", ")+"은(는) 아직 낮아요":""}. 빚투 열기는 ${g["빚투 열기"]}점으로 ${g["빚투 열기"]<40?"낮아서 과열 신호는 약해요":g["빚투 열기"]>65?"높아서 과열을 조심할 때예요":"보통 수준이에요"}.`.replace(/^(.*?)\. \./,"$1.")}
-function mapSay(f,three){const a=[];if(f("주도").length)a.push(`주도: ${f("주도").join(", ")}`);if(f("회복 시도").length)a.push(`회복 시도: ${f("회복 시도").join(", ")}`);if(f("쉬어 가는 주도").length)a.push(`쉬어 가는 주도: ${f("쉬어 가는 주도").join(", ")}`);if(f("소외").length)a.push(`소외: ${f("소외").join(", ")}`);
-  return a.join(" / ")+"."+(three.length?` 주가·리포트·뉴스가 모두 같은 방향인 곳은 ${three.join(", ")}예요.`:"")}
+/* 산업 순환 지도: 이름은 점·다른 이름·모서리 글자와 가장 덜 겹치는 자리에 놓아요(회귀 테스트 tests/test_hgmap.mjs) */
+function hgMapSvg(S){const ph=innerWidth<=700,W=ph?360:600,H=ph?380:350,px=ph?14:20,pt=26,pb=42;
+  const D=S.filter(x=>x.rel[4]!=null&&x.rel[1]!=null);if(!D.length)return'<p class="note">지도를 그릴 수익률 자료가 아직 없어요.</p>';
+  const mx=Math.max(5,...D.map(x=>Math.abs(x.rel[4])))*1.12,my=Math.max(3,...D.map(x=>Math.abs(x.rel[1])))*1.12;
+  const X=v=>px+(v+mx)/(2*mx)*(W-2*px),Y=v=>H-pb-(v+my)/(2*my)*(H-pt-pb);
+  const tw=t=>[...t].reduce((a,c)=>a+(c==="·"?5:/[가-힣]/.test(c)?12:8.5),0),hit=(a,b)=>Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]));
+  const P=D.map(x=>({x,cx:X(x.rel[4]),cy:Y(x.rel[1]),w:tw(x.name)})),Q=[["회복 시도",px,pt-10,"start"],["주도",W-px,pt-10,"end"],["소외",px,H-pb+14,"start"],["쉬어 가는 주도",W-px,H-pb+14,"end"]];
+  const dots=P.map(p=>[p.cx-7,p.cy-7,p.cx+7,p.cy+7]),used=Q.map(([t,x,y,a])=>{const w=tw(t),l=a==="end"?x-w:x;return[l,y-11,l+w,y+3]});
+  const near=p=>P.filter(q=>q!==p&&Math.abs(q.cx-p.cx)<110&&Math.abs(q.cy-p.cy)<30).length;
+  for(const p of [...P].sort((a,b)=>near(b)-near(a)||a.cy-b.cy)){let best=null;
+    for(const dy of [0,-14,14,-26,26,-38,38,-50,50])for(const side of [0,1,2]){if(side===2&&Math.abs(dy)<14)continue;
+      const l=side===0?p.cx+10:side===1?p.cx-10-p.w:p.cx-p.w/2,y=p.cy+4+dy,b=[l,y-11,l+p.w,y+3];
+      const out=Math.max(0,2-l)+Math.max(0,l+p.w-W+2)+Math.max(0,12-y)+Math.max(0,y-(H-pb+2));
+      const c=used.reduce((a,u)=>a+hit(b,u),0)*10+dots.reduce((a,u)=>a+hit(b,u),0)*6+out*200+Math.abs(dy)*1.2+side*2;
+      if(!best||c<best.c)best={c,l,y,b,dy,side}}
+    Object.assign(p,best);used.push(best.b)}
+  const ln=p=>{const tx=Math.max(p.l,Math.min(p.cx,p.l+p.w)),ty=p.y<p.cy?p.y+3:p.y-10;return Math.abs(p.dy)>14||p.dy&&p.side<2?`<line x1="${p.cx.toFixed(1)}" y1="${p.cy.toFixed(1)}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}" class="ld"/>`:""};
+  return `<svg class="hgmap" viewBox="0 0 ${W} ${H}" role="img" aria-label="산업 순환 지도. 가로는 1년, 세로는 1개월 수익률을 분야 평균과 견준 자리">
+      <line x1="${X(0)}" y1="${pt-18}" x2="${X(0)}" y2="${H-pb+6}" class="ax"/><line x1="4" y1="${Y(0)}" x2="${W-4}" y2="${Y(0)}" class="ax"/>
+      ${Q.map(([t,x,y,a])=>`<text x="${x}" y="${y}" text-anchor="${a}" class="q">${t}</text>`).join("")}
+      <text x="${W/2}" y="${H-6}" text-anchor="middle" class="axl">← 1년 약함 · 1년 강함 →　(위로 갈수록 1개월 강함)</text>
+      ${P.map(ln).join("")}
+      ${P.map(p=>{const x=p.x;return `<g class="hgdot"><circle cx="${p.cx.toFixed(1)}" cy="${p.cy.toFixed(1)}" r="12" fill="transparent"/><circle cx="${p.cx.toFixed(1)}" cy="${p.cy.toFixed(1)}" r="5" class="d${x.lens.length}"/><text x="${p.l.toFixed(1)}" y="${p.y.toFixed(1)}">${esc(x.name)}</text><title>${esc(x.name)} · ${esc(x.phase)} · 1년 ${sg(x.r[4])}% (평균보다 ${sg(x.rel[4])}%p) · 1개월 ${sg(x.r[1])}% (평균보다 ${sg(x.rel[1])}%p) · ${LENS_N[x.lens.length]}${x.lens.length?"("+esc(x.lens.join("·"))+")":""}</title></g>`}).join("")}</svg>`}
+const HGPH=[["주도","오른쪽 위","1년도 1개월도 평균보다 강해요. 오래 강했고 지금도 이어지는 자리예요."],["쉬어 가는 주도","오른쪽 아래","1년은 평균보다 강했지만 최근 1개월은 평균보다 약해요. 잠시 쉬는 것인지 힘이 꺾이는 것인지는 아직 알 수 없어요."],
+  ["회복 시도","왼쪽 위","1년은 평균보다 약했지만 최근 1개월은 평균보다 강해요. 잠깐의 반등인지 더 지켜볼 자리예요."],["소외","왼쪽 아래","1년도 1개월도 평균보다 약해요."]];
+function hgMapHelp(S,f){const A=HG.sector_avg||[],e=S.find(x=>x.phase==="쉬어 가는 주도"&&x.rel[4]!=null)||S.find(x=>x.rel[4]!=null&&x.rel[1]!=null);
+  const vs=v=>`${Math.abs(v)}%p ${v>=0?"높아요":"낮아요"}`;
+  return `<div class="hgexp"><p>점 하나가 분야 하나예요. <b>오른쪽</b>일수록 1년 수익률이, <b>위</b>일수록 최근 1개월 수익률이 다른 분야보다 높아요. 가운데 십자선이 ${S.length}개 분야의 평균이에요.</p>
+    <dl>${HGPH.map(([k,w,t])=>`<dt>${k} <small>${w}</small></dt><dd>${t}<small>지금: ${esc(f(k).join(", ")||"없음")}</small></dd>`).join("")}</dl>
+    ${e&&A[4]!=null&&A[1]!=null?`<p><b>예</b> ${esc(e.name)}: 1년 ${sg(e.r[4])}%로 평균(${sg(A[4])}%)보다 ${vs(e.rel[4])}. 1개월은 ${sg(e.r[1])}%로 평균(${sg(A[1])}%)보다 ${vs(e.rel[1])}. 그래서 '${esc(e.phase)}' 자리예요.</p>`:""}
+    <p class="note">평균과 견준 자리라서, 모두 내린 때에는 덜 내린 분야도 오른쪽이나 위에 있을 수 있어요. 지난 수익률로 나눈 자리이고 앞날을 뜻하지 않아요.</p></div>`}
+/* 렌즈: 주가·리포트·뉴스 자료마다 기준을 넘었는지. 기준은 collector/hangyeol.py 의 lens 와 같아야 해요. 렌즈를 보여 주는 곳은 모두 이 설명과 이름을 써요 */
+const LENS=["주가","리포트","뉴스"],LENS_N=["렌즈 없음","한 렌즈","두 렌즈","세 렌즈"],LENS_ST={on:"켜짐",off:"꺼짐",na:"자료 없음"};
+const lensSt=(x,k)=>x.lens.includes(k)?"on":(k==="주가"?x.rel[1]:k==="리포트"?x.rep_chg:x.news_chg)==null?"na":"off";
+const lensMark=x=>LENS.map(k=>({on:"●",off:"○",na:"–"})[lensSt(x,k)]).join("");
+const LENS_T=[["세 렌즈","주가·리포트·뉴스가 모두 켜졌어요. 최근 1개월 주가가 평균보다 강하고, 증권사 리포트와 뉴스도 함께 늘었어요. 서로 다른 세 자료가 같은 때에 이 분야를 가리켜요.","이미 널리 알려져 주가에 반영됐을 수 있어요. 늘어난 기사와 리포트가 좋은 내용인지도 열어 봐야 해요."],
+  ["두 렌즈","셋 중 둘만 켜졌어요. 꺼진 하나가 무엇인지에 따라 뜻이 달라요.",["<b>주가가 꺼짐</b>: 관심은 늘었는데 주가는 평균에 못 미쳐요. 나쁜 소식으로 화제가 된 것일 수도 있어요.","<b>리포트가 꺼짐</b>: 주가와 뉴스가 먼저 움직였고, 증권사 리포트는 기준만큼 늘지 않았어요.","<b>뉴스가 꺼짐</b>: 주가와 리포트는 강한데, 오늘 뉴스는 기준만큼 늘지 않았어요."]],
+  ["한 렌즈","셋 중 하나만 켜졌어요. 한 자료에서만 나온 신호라 다른 자료가 아직 뒷받침하지 않아요.","켜진 것이 주가뿐이면 왜 올랐는지, 리포트나 뉴스뿐이면 무슨 내용으로 늘었는지부터 확인할 단계예요."],
+  ["렌즈 없음","셋 다 기준을 넘지 못했어요. 주가가 평균보다 강하지 않고, 리포트와 뉴스도 뚜렷하게 늘지 않았어요.","나쁜 분야라는 뜻이 아니라, 지금 눈에 띄는 변화가 없다는 뜻이에요."]];
+function lensHelp(S){const who=n=>S.filter(x=>x.lens.length===n).map(x=>esc(x.name)+(n===1||n===2?` <small>(${esc(x.lens.join("·"))})</small>`:"")).join(", ")||"없음";
+  const na=k=>S.filter(x=>lensSt(x,k)==="na").map(x=>esc(x.name)),nr=na("리포트"),nn=na("뉴스");
+  return `<div class="lns"><p>렌즈는 한 분야를 들여다보는 <b>서로 다른 자료 세 가지</b>예요. 자료마다 기준을 넘으면 '켜짐'으로 세고, 켜진 개수가 세 렌즈·두 렌즈·한 렌즈·렌즈 없음이에요.</p>
+    <dl class="lnsk"><div><dt>● 주가</dt><dd>최근 1개월 수익률이 ${S.length}개 분야 평균보다 높으면 켜져요. <small>실제 가격이 움직였는지</small></dd></div>
+      <div><dt>● 리포트</dt><dd>최근 3개월 증권사 산업 리포트가 그 앞 3개월보다 15% 이상 늘면 켜져요. <small>전문가의 관심이 늘었는지</small></dd></div>
+      <div><dt>● 뉴스</dt><dd>오늘 뉴스에서 차지하는 비중이 평소보다 15% 이상 높으면 켜져요. <small>오늘 화제가 됐는지</small></dd></div></dl>
+    <dl class="lnsn">${LENS_T.map(([t,m,c],i)=>`<div><dt><i class="d${3-i}"></i>${t}</dt><dd>${m}${Array.isArray(c)?`<ul>${c.map(x=>`<li>${x}</li>`).join("")}</ul>`:` ${c}`}<p>지금: ${who(3-i)}</p></dd></div>`).join("")}</dl>
+    <p class="note">렌즈 수는 관심이 얼마나 모였는지를 센 것이고, 오를지 내릴지를 뜻하지 않아요. 리포트와 뉴스는 건수만 세어서 좋은 소식인지 나쁜 소식인지는 가리지 못해요.${nr.length||nn.length?` 견줄 자료가 없는 렌즈는 켜질 수 없고, 흐름표에 '–'로 적어요(${[nr.length?"리포트: "+nr.join(", "):"",nn.length?"뉴스: "+nn.join(", "):""].filter(Boolean).join(" / ")}).`:""}</p></div>`}
 function moneySay(M){const f=(M.KOSPI||{})["외국인"],p=(M.KOSPI||{})["연기금"],i=(M.KOSPI||{})["개인"];if(!f)return "";
   return `코스피 외국인은 1주 ${eokS(f["1주"])}이지만 1년으로는 ${eokS(f["1년"])}이에요. 짧은 매수가 긴 매도 흐름을 바꿀 수 있을지가 핵심이에요. 연기금은 1주 ${eokS(p["1주"])}, 개인은 1주 ${eokS(i["1주"])}예요.`}
 /* ---------- 흐름 브리핑 카드 ---------- */
