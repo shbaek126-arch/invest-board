@@ -16,12 +16,13 @@ cut = lambda a, b: page[page.index(a) + len(a):page.index(b, page.index(a))]  # 
 # 1) 모든 분석 항목이 묶음 하나에만 들어 있다
 G = json.loads(cut("const AGRP=", ";\n"))
 cats = re.findall(r'\["(\w+)","[^"]+","분석"\]', page)
+cats.remove("gls")  # 경제용어는 수집 자료가 아니라 사전 화면이에요
 flat = [k for _, L in G for k in L]
 assert [g[0] for g in G] == ["거시·해석", "산업·수급", "종목·기업·검증", "디지털자산"]
 assert sorted(flat) == sorted(cats + ["gls"]), set(flat) ^ set(cats)
 D = dict(G)
 assert D["디지털자산"] == ["crypto", "xrp"] and "vinv" in D["종목·기업·검증"]
-assert set(json.loads(cut("const ANA=", ";"))) == set(cats)
+assert set(json.loads(cut("const ANA=", ";"))) == set(cats) | {"gls"}
 assert "실제 코인·종목 매매가 아닌 가설 검증·모의투자 연습 도구" in page and "api/vpf" in page
 
 # 2) 세 항목: 칸이 다 있고, 숫자·권유가 없고, 준비 중은 값 없이 표시
