@@ -68,8 +68,9 @@ def usable(rev, mk, now):
 
 
 def live_risk(it, now):
-    """아직 풀리지 않은 최근 1년 안의 위험 공시. 후보에서 빠지는 이력(drop, 3년)과 달리 지금 걱정할 것만 봐요 (2026-12-23 파두: '제외 결정'을 위험으로 잘못 셈)"""
-    ev = [e for e in it.get("risk") or [] if e["k"] not in ("mezz", "rights") and "예고" not in e["t"]]
+    """아직 풀리지 않은 최근 1년 안의 위험 공시. 후보에서 빠지는 이력(drop, 3년)과 달리 지금 걱정할 것만 봐요 (2026-12-23 파두: '제외 결정'을 위험으로 잘못 셈).
+    불성실공시법인 지정은 벌점 0점짜리도 있어(에이피알) 제목만으로는 무게를 알 수 없으니 카드를 빼는 이유로는 안 써요. 새싹 후보에서 빠지는 건 그대로예요"""
+    ev = [e for e in it.get("risk") or [] if e["k"] not in ("mezz", "rights") and not re.search(r"예고|불성실\s*공시", e["t"])]
     freed = max((e["d"] for e in ev if CLEARED.search(e["t"])), default="")
     today = now.astimezone(KST).date()
     return [e for e in ev if (today - _day(e["d"])).days <= RISK_DAYS and not (e["k"] in ("delist", "crime") and e["d"] <= freed)]
