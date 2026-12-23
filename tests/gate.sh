@@ -33,5 +33,6 @@ python3 tests/test_indicators.py
 python3 tests/test_postclose.py
 node --test tests/test_worker_auth.mjs
 echo "== 10/10 용어사전: 중복 id·필수 항목·권유 표현"
+python3 tests/test_glossary.py
 python3 scripts/build_glossary.py
 echo "게이트 통과"
