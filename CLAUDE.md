@@ -118,3 +118,6 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
    - 풀이마다 원문 확인 배지(`공식 확인`·`부분 미확인`·`미검증`)가 붙어요. 발표 기관 원문을 열지 않았으면 언론이 여럿이어도 `미검증`이고, 나중에 원문을 열면 풀이는 그대로 두고 `source_checks` 뒤에 더한 다음 `--stamp` 를 돌려요. 큰 흐름은 `사실`·`해석`·`조건`으로 나누고 해석에는 확인 못 한 것(`limit`)을 적어요.
    - 자료를 아직 잇지 못한 지표는 `event_guide.json` 의 `planned`(값 없음, `PENDING_SOURCE`)에 둬요. 원문으로 확인하지 못한 것과 뒤로 미룬 일은 `docs/data/event_backlog.json` 에만 적고(2026-12-23 사용자 요청, 추가 역검증 요청서는 만들지 않음), 끝나면 지우지 않고 '확인 끝'으로 바꿔요.
    - 발표 결과 풀이(`event_ai.json` 의 `readings`)는 뒤에만 더해요. 본문을 연 출처만 쓰고, 한 번의 발표로 '추세 변화 신호'라고 하지 않아요: `python3 collector/events.py --dump 파일` → 조사 → `--check`. 회귀 테스트 `tests/test_events.py`·`tests/test_events.mjs`(게이트 9/11).
+   - **지표로 보는 인사이트 (2026-12-23 사용자 요청)**: 지표해석 탭 안의 둘째 칸이에요. 발표 하나가 아니라 주간·월간·분기·6개월·1년 동안 쌓인 방향을 `collector/horizons.py`(indicators.yml, AI 없음)가 `docs/horizons.json`(data 브랜치)에 적어요. 기간의 처음 값이 없거나 오래된 값은 채우지 않고 `missing_or_pending_count` 로 세요.
+   - 층의 지표가 최소 수(`LAYER`)에 못 미치거나, 발표 결과 풀이가 그 기간을 다 덮지 못하거나, 국내 신용·고용처럼 아직 잇지 못한 줄에는 '누적 표본 부족(보류 N건 포함)'을 꼭 붙여요. 변화로 보는 폭(`ITEMS`·`HZ`)은 보드가 정한 선이에요. 처음보다 올랐어도 고점에서 20% 넘게 밀렸으면 '나아짐'으로 세지 않아요.
+   - 주마다 한 줄씩 쌓는 판독(`log`)은 고치거나 지우지 않아요. 읽는 법은 페이지를 옮기지 않고 그 자리에서 열고, 닫으면 읽던 자리로 돌아가요. `planned` 의 국내 지표를 이으면 `ITEMS` 에 넣고 `PLAN` 에서 빼요. 회귀 테스트 `tests/test_horizons.py`·`tests/test_horizons.mjs`(게이트 9/11).
