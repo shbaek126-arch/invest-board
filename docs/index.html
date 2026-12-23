@@ -810,7 +810,7 @@ th.spkh,td.spkc{width:56px;text-align:center;white-space:nowrap}td.spkc .spk{mar
 /* 1341~1799px(노트북): 머리글 마지막 칸(아이디·사용자 관리·로그아웃)이 혼자 둘째 줄로 내려가 화면 위가 60px 넘게 낭비됐어요(2026-12-14 주간 점검) → 간격·검색칸만 조금 줄여 한 줄에 맞춰요 */
 @media(min-width:1601px) and (max-width:1799px){.mast{column-gap:12px}.mast .search{flex-basis:190px}.mast .rf{font-size:0;padding:8px 11px}.mast .rf::before{content:"↻";font-size:17px}}
 @media(min-width:1341px) and (max-width:1600px){.mast{column-gap:8px}.mast .search{flex-basis:150px}.mast h1 .brand small{display:none}}
-@media(min-width:1341px) and (max-width:1499px){.sess>div.ny2{display:none}}
+@media(min-width:1341px) and (max-width:1599px){.sess>div.ny2{display:none}}
 @media(min-width:761px) and (max-width:1340px){.mast{column-gap:10px}.mast .search{flex-basis:150px}.mast h1 .brand small{display:none}.clock b{font-size:17px}.sess b{font-size:15px}.clock small,.sess small{font-size:12.5px}.sess>div{padding:0 8px}.mast .acct a{margin-right:7px}
  .mast .search{flex-basis:130px}.mast h1{padding:6px 12px 6px 10px}.mast h1 .brand{font-size:17px}.sess>div.ny2{display:none}}
 /* 오늘 한눈에 */
@@ -832,7 +832,7 @@ th.spkh,td.spkc{width:56px;text-align:center;white-space:nowrap}td.spkc .spk{mar
  .today{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
  .today .tt{justify-self:stretch;align-items:center;padding:4px 10px;gap:10px}.ttv{flex-direction:row;gap:6px}
  .mast .stat{display:flex;align-items:center}.stat .s2 small{font-size:11px}.stat .s2 strong{font-size:12.5px}
- .ttg{flex-direction:row;gap:16px;max-width:none;padding-left:10px}.ttl{flex:1;grid-template-columns:auto minmax(30px,1fr) auto;gap:5px;height:22px}.ttl svg{height:20px}.ttl small,.ttl em{font-size:12px}
+ .today .tt{min-width:0}.ttg{flex:1 1 0;min-width:0;flex-direction:row;gap:9px;max-width:none;padding-left:8px}.ttl{flex:1 1 0;min-width:0;grid-template-columns:auto minmax(12px,1fr) auto;gap:4px;height:22px}.ttl svg{height:20px}.ttl small,.ttl em{font-size:12px}
 }
 /* 머리글 항목 칸: 배경과 같은 남색 테두리, 같은 높이·같은 간격, 누를 수 있는 칸은 ▸ 표시 (2026-12-09 사용자 요청) */
 @media(min-width:761px){
@@ -926,10 +926,12 @@ table.al-m>:is(tbody,tfoot)>tr>td{vertical-align:middle}th.al-r .srtx>i{margin:0
 /* 숫자 뒤에 붙는 짧은 표시는 폭을 맞춰 숫자끼리 같은 선에 와요 */
 .prf .otab td.al-r :is(.gt,.mono+.sm){display:inline-block;min-width:4.6em;margin-right:0;text-align:center}
 .srtb{flex-wrap:wrap}.rgcap{caption-side:top;text-align:left;padding:0 0 6px;font-weight:400;white-space:normal}
-.rgcap details{margin:4px 0}.rgcap summary{font-size:13px;color:var(--tap)}.rgnow{border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);border-radius:6px;padding:7px 11px;background:color-mix(in srgb,var(--gold) 6%,transparent)}.rgnow>summary b{color:var(--gold);font-size:14px}
+.rgcap{contain:inline-size}.rgcap details{margin:4px 0}.rgcap summary{font-size:13px;color:var(--tap)}.rgnow{border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);border-radius:6px;padding:7px 11px;background:color-mix(in srgb,var(--gold) 6%,transparent)}.rgnow>summary b{color:var(--gold);font-size:14px}
 .rgcap h5{margin:10px 0 2px;font-size:13px;color:var(--gold)}
 .rgd{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px;margin:6px 0 2px;font-size:13px;line-height:1.6}.rgd dt{color:var(--mute);font-weight:700}.rgd dd{margin:0;color:var(--ink)}
 .rgck{margin-top:1px}.rgck summary{font-size:12px}.rgck p{margin:3px 0 4px;font-size:13px;line-height:1.6;color:var(--ink)}
+/* 본문이 좁을 때 칸이 많은 표는 화면을 넓히지 않고 그 칸 안에서 옆으로 밀어 봐요 */
+@media(min-width:761px) and (max-width:1300px){:is(#trd,#dsc,#rvw) .wide:has(>table.srt){overflow-x:auto}}
 @media(max-width:760px){.rgd{grid-template-columns:1fr;gap:0}.rgd dd{margin-bottom:5px}.srton{display:table-cell!important}table.srtw{display:block;overflow-x:auto}.rgcap details{max-width:calc(100vw - 60px)}.wctl .srtb{display:flex}}
 /* 투자 책임 안내(2026-12-24 사용자 요청): 넓은 화면은 맨 아래 한 줄로 늘 보이고, 좁은 화면은 본문 위에 있어 내리면 같이 올라가요. 문구는 relay/worker.js DUTY 와 같게.
    눈에 띄게 앞뒤 ⚠ 기호와 금색으로 두고, 화면을 열 때와 그 뒤 10분마다 세 번 천천히 깜빡인 뒤 멈춰요(계속 깜빡이면 본문 읽기를 방해해요. 10분 간격은 아래 dutyBlink) */
@@ -945,7 +947,7 @@ table.al-m>:is(tbody,tfoot)>tr>td{vertical-align:middle}th.al-r .srtx>i{margin:0
   <h1><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path class="beam" d="M14.6 5.6L22.5 3v5.2zM9.4 5.6L1.5 3v5.2z" fill="#f3dc9a"/><path d="M9 4.2L12 2.2l3 2v1.6H9z" fill="#d9b25a"/><rect x="9.6" y="5.8" width="4.8" height="2.4" fill="#fff3c4"/><path d="M9.3 8.2h5.4l1.4 12H7.9z" fill="#d9b25a"/><path d="M8.9 12h6.2l.35 3H8.55z" fill="#0b1a2e"/><path d="M5 21h14" stroke="#d9b25a" stroke-width="1.6" stroke-linecap="round"/></svg></span><span class="brand">인베스트 보드<small>마켓 시황 &amp; 인사이트</small></span></h1>
   <span class="clock" id="clock"></span><span class="sess" id="sess" aria-label="시장 시간"></span>
   <button class="qbtn" id="qbtn" type="button" aria-label="뉴스 검색 열기">🔍</button>
-  <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="뉴스 검색 (예: ETF, 테슬라)" autocomplete="off"></label>
+  <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="뉴스 검색" title="예: ETF, 테슬라" autocomplete="off"></label>
   <span class="stat" id="stat"><b></b>불러오는 중</span><button class="rf" id="rf" title="뉴스와 시세 지금 새로 받기">↻ 새로고침</button><span class="acct" id="acct" hidden></span>
 </div>
 <div class="today" id="today" aria-label="오늘 한눈에"></div>
@@ -1016,8 +1018,8 @@ const CYC={advisor:"비서 노트는 매일 20:50(베트남 18:50)에 새로 써
   gauge:"2시간마다 다시 계산해요. 지표마다 발표 주기(매일·매주·매월)가 달라서 카드에 날짜와 주기를 적어 뒀어요.",
   events:"일정은 발표 기관 일정표를 옮겨 둔 것이고, 국면 점검판과 최근 값은 2시간마다 다시 계산해요. 결과 풀이는 보이토스가 정리한 날짜를 함께 적어요.",
   liq:"값은 투자지표와 같은 자료라 2시간마다 다시 계산해요. 자료마다 발표 주기가 달라서 줄마다 기준일을 적어 뒀어요.",
-  policy:"규제·관세 일정은 1시간마다 정리하고, 금리 결정 풀이는 새 발표가 있을 때 보이토스가 더해요.",
-  earn:"실적·보고서 일정은 1시간마다 다시 정리해요.",
+  policy:"규제·관세 일정은 1시간마다 정리하고, 미국 관세 공식 문서는 2시간마다 확인해요. 금리 결정 풀이는 새 발표가 있을 때 보이토스가 더해요.",
+  earn:"실적·보고서 일정은 1시간마다 다시 정리하고, TSMC 월 매출은 2시간마다 확인해요.",
   crypto:"30분마다 새로 모아요. 화면은 켜 둔 동안 3분마다 새 자료가 있는지 확인해요. ETF는 미국 장 마감 뒤(한국·베트남 아침) 하루 늦게, 기업·국가 보유는 하루 몇 번 바뀌어요.",
   industry:"산업 진단은 매주 수요일·토요일 03:17(베트남 01:17)에 두 산업씩 다시 조사해요. 분야 통계·기관 기사는 10분마다 다시 세요. AI 흐름 브리핑과 음성은 매일 20:50(베트남 18:50) 뒤에 새로 만들어요.",
   trade:"하루 한 번 확인해요. 산업통상부가 매달 1일에 발표하니, 1~2일에는 3시간마다 확인해요.",
@@ -1179,7 +1181,7 @@ function renderMkt(){
   $("fq").placeholder=isW(seg)?{wkr:"추가할 종목 검색 (삼성전자, 005930)",wus:"추가할 종목·지표 검색 (애플, AAPL, 금)",wcoin:"추가할 코인 검색 (비트코인, BTC)"}[seg]:"종목명 또는 코드 (예: 삼성전자, 005930, AAPL, BTC)";
   const live=RELAY?"실시간":"10분 간격";
   $("pxsrc").className=RELAY?"live":"";
-  $("pxsrc").textContent=seg==="coin"||seg==="wcoin"?"업비트 실시간":`네이버 증권 · ${live}`+(RELAY||!snapAt?"":" ("+hhmm(new Date(snapAt))+" 기준)");
+  $("pxsrc").textContent=seg==="coin"||seg==="wcoin"?"업비트 실시간":`네이버 증권 · ${live}${(seg==="kr"||seg==="wkr")&&krAfter()?" · 저녁(시간외) 거래 포함":""}`+(RELAY||!snapAt?"":" ("+hhmm(new Date(snapAt))+" 기준)");
 }
 
 /* ---------- 관심종목 뉴스 ---------- */
@@ -1302,7 +1304,7 @@ function renderNews(){
   const nRow=(g,lb)=>{const L=CATS.filter(c=>c[2]===g);return sFold(g,lb,L.length,L.some(c=>c[0]===cat),L.map(cb).join(""))};
   drawFilters(AGRP.map(([n,L])=>`<section role="group" aria-label="${n}"><h6>${n}</h6>${L.map(k=>cb(CATS.find(c=>c[0]===k))).join("")}</section>`).join("")+`<section role="group" aria-label="NEWS"><h6>NEWS</h6>${nRow("투자","투자뉴스")}${nRow("일반","일반뉴스")}${topicRow()}${cntNote()}</section>`);
   if(glsShow(cat==="gls")){BRFN.hidden=true;$("cnt").textContent="";const co=$("corr");if(co)co.hidden=true;return}
-  $("cyc").innerHTML=cycLine();$("nfil").hidden=true;const isIns=cat==="insight",isInd=cat==="industry",isM=cat==="money",isT=cat==="theme",isX=cat==="xrp",isA=cat==="advisor",isK=cat==="track",isR=cat==="trade",isD=cat==="discover",isV=cat==="review",isG=cat==="gauge",isC=cat==="crypto",isO=cat==="own",isP=cat==="profile",isVP=cat==="vinv",isE=cat==="events",isMN=MONC.includes(cat);$("evt").hidden=!isE;$("mon").hidden=!isMN;$("vpv").hidden=!isVP;$("own").hidden=!isO;$("prf").hidden=!isP;$("gau").hidden=!isG;$("cry").hidden=!isC;$("rvw").hidden=!isV;$("trk").hidden=!isK;$("trd").hidden=!isR;$("dsc").hidden=!isD;$("adv").hidden=!isA;$("xrpv").hidden=!isX;$("ins").hidden=!isIns;$("ind").hidden=!isInd;$("mny").hidden=!isM;$("thm").hidden=!isT;$("newsgrid").querySelector("table").hidden=isIns||isInd||isM||isT||isX||isA||isK||isR||isD||isV||isG||isC||isO||isP||isVP||isE||isMN;
+  $("cyc").innerHTML=cycLine();$("nfil").hidden=true;if(ANA.includes(cat)&&window._cc!==cat)$("cnt").textContent="";window._cc=cat;const isIns=cat==="insight",isInd=cat==="industry",isM=cat==="money",isT=cat==="theme",isX=cat==="xrp",isA=cat==="advisor",isK=cat==="track",isR=cat==="trade",isD=cat==="discover",isV=cat==="review",isG=cat==="gauge",isC=cat==="crypto",isO=cat==="own",isP=cat==="profile",isVP=cat==="vinv",isE=cat==="events",isMN=MONC.includes(cat);$("evt").hidden=!isE;$("mon").hidden=!isMN;$("vpv").hidden=!isVP;$("own").hidden=!isO;$("prf").hidden=!isP;$("gau").hidden=!isG;$("cry").hidden=!isC;$("rvw").hidden=!isV;$("trk").hidden=!isK;$("trd").hidden=!isR;$("dsc").hidden=!isD;$("adv").hidden=!isA;$("xrpv").hidden=!isX;$("ins").hidden=!isIns;$("ind").hidden=!isInd;$("mny").hidden=!isM;$("thm").hidden=!isT;$("newsgrid").querySelector("table").hidden=isIns||isInd||isM||isT||isX||isA||isK||isR||isD||isV||isG||isC||isO||isP||isVP||isE||isMN;
   BRFN.hidden=false;if(!(isIns||isInd||isM||isT||isX||isA||isK||isR||isD||isV||isG||isO||isP||isVP||isE||isMN)&&!NB)loadNB();$("brief").hidden=!(isIns||isInd||isM||isT||isX||isR||isC)||(isInd&&indV()==="diag");if(!$("brief").hidden)renderBrief();brBtns();
   try{renderCorr()}catch{}
   if(!qCtx){$("nfil").classList.remove("stk");$("newsgrid").style.setProperty("--qh","0px");qStk()}
@@ -2567,11 +2569,11 @@ function renderThemes(){
   const box=$("thm");$("cnt").textContent="";
   if(!box.querySelector("#tbody"))box.innerHTML=`<div class="tq"><h3 style="margin:0">국내주식 테마</h3><input id="tqi" type="search" placeholder="테마나 종목 이름으로 찾기 (예: HBM, 한화에어로스페이스)" autocomplete="off"><small id="tupd" style="color:var(--mute)"></small></div><div id="tbody" style="display:flex;flex-direction:column;gap:14px"></div>`;
   const b=$("tbody");if(!themes){b.innerHTML='<p class="empty">테마를 불러오는 중이에요.</p>';return}
-  const u=new Date(themes.updated);$("tupd").textContent=`${ymdhm(u)} 기준 · ${themes.open?"장중 10분마다 갱신":"장 마감 후 마지막 시세"}`;
+  const u=new Date(themes.updated);$("tupd").textContent=`${ymdhm(u)} 기준 · ${themes.open&&themes.price_basis!=="regular_close"?"장중 10분마다 갱신":themes.price_basis==="regular_close"?"정규장(15:30) 마감 값":themes.price_basis==="after"?"저녁(시간외) 거래 포함":"마지막으로 받은 시세"}`;
   const G=themes.groups,q=qn(tqv);
   if(q){b.innerHTML=themeSearch(q);return}
   const P=perGet("theme"),pi=perf?perf.periods.indexOf(P):-1,useP=P!=="d"&&pi>=0;
-  const bar=perBar("theme",PERS_T,P==="d"?"오늘 등락률 기준":useP?`${perf.asof.slice(0,4)}.${perf.asof.slice(4,6)}.${perf.asof.slice(6)} 종가까지 ${P} 누적 수익률 (종목 평균)`:"기간 수익률을 불러오는 중이에요");
+  const bar=perBar("theme",PERS_T,P==="d"?"오늘 등락률 기준":useP?`${perf.asof.slice(0,4)}.${perf.asof.slice(4,6)}.${perf.asof.slice(6)} 종가까지 ${P} 누적 수익률 (종목 평균${{"1주":" · 5","1개월":" · 21","3개월":" · 63","6개월":" · 126","1년":" · 248"}[P]||""}${P==="d"?"":"거래일 전과 견줌"})`:"기간 수익률을 불러오는 중이에요");
   if(P!=="d"&&!perf)loadPerf();
   const R=t=>useP?perf.themes[t.no]?.r[pi]??null:t.chg;
   const all=G.flatMap(x=>x.themes.map(t=>[x.name,t])).filter(([,t])=>R(t)!=null);
@@ -3013,14 +3015,14 @@ function wtFlows(it){const F=it.flows||[];if(!F.length)return"";const sum=(k,n)=
     <p class="note">+ 빨강은 산 돈이 더 많은 것(순매수), − 파랑은 판 돈이 더 많은 것(순매도)이에요.${est?" 6개월·1년의 개인은 최근 60일만 실제 값이고, 그보다 앞은 −(외국인+기관)으로 추정했어요.":""}</p>
     ${FS.verdict}</div>
     <div class="wflc"><div class="kpis">${kp.join("")}</div><small class="sm">규칙으로 만든 설명이에요. 순매수가 많아도 주가가 꼭 오르는 건 아니에요. 연기금(국민연금 포함)의 종목별 하루 매매는 한국거래소가 회원에게만 공개해서 매일 숫자 대신 국민연금 보유 지분(연말 공개 자료·5% 보고)을 보여 줘요. 연기금 하루 매매는 기관 숫자 안에 들어 있어요.</small></div></div>${FS.table}${say.length?`<p class="wsay">${say.filter(Boolean).map(x=>`<span class="sn">${x}</span>`).join("")}</p>`:""}</div>`}
-function wtExtra(it){const e=it.extra;if(!e)return"";const m=v=>v==null?"-":(v>0?"+":"")+(v/1e6).toLocaleString(undefined,{maximumFractionDigits:1})+"백만 개";
+function wtExtra(it){const e=it.extra;if(!e)return"";const m=v=>v==null?"-":(v>0?"+":v<0?"−":"")+(Math.abs(v)>=1e8?(Math.abs(v)/1e8).toFixed(1)+"억":Math.abs(v)>=1e4?Math.round(Math.abs(v)/1e4).toLocaleString()+"만":Math.round(Math.abs(v)).toLocaleString())+" XRP";
   return `<div class="kpis" style="margin-top:8px"><div><span>현물 ETF 5일 순유입</span><b class="mono ${sgn(e.etf5)}">${m(e.etf5)}</b><small>20일 ${m(e.etf20)}</small></div><div><span>거래소 지갑 1주 변화</span><b class="mono ${sgn(-(e.exb7||0))}">${m(e.exb7)}</b><small>줄면 오래 들고 가려는 쪽 · 30일 ${m(e.exb30)}</small></div><div><span>김치 프리미엄</span><b class="mono">${e.prem!=null?wpc(e.prem):"-"}</b><small>국내가 해외보다 비싼 정도</small></div><div><span>CMF(20일)</span><b class="mono ${sgn(e.cmf)}">${e.cmf!=null?e.cmf.toFixed(2):"-"}</b><small>+ 매수세 · − 매도세</small></div></div>`}
 function wtLinks(it){return `<div class="wlinks">${(it.links||[]).map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join("")}</div>`}
 function wtCard(it,c){const t=it.trend||{};const b=it.bal&&it.bal.d7||[0,0,0];const ns=(it.signals||[]).filter(x=>x[0]).length;
   const since=c&&c.since||(it.hold&&it.hold.since),memo=c?c.memo:it.memo;
   const isNew=!(c&&c.until)&&since&&since>((TRK&&TRK.start)||WT.start||"")&&(Date.now()-new Date(since))<30*864e5;
   return `<button class="wcardb${wtSel===it.id?" on":""}" data-wt="${esc(it.id)}" style="--tc:${TCOL[t.label]||"var(--rule2)"}">${amB(it)}${(it.missing||[]).length?`<em class="amdb" title="${esc(it.missing.map(m=>m.field+": "+m.reason).join(" / "))}">⏸ ${esc(it.missing.map(m=>m.field).join("·"))} ${it.missing.every(m=>m.status==="보류")?"보류":"미확인"}</em>`:""}${it.amend_out&&it.amend_out.n?`<em class="amdb out" title="화면 목록보다 앞선 정정 공시예요. 공시 탭에서 목록을 볼 수 있어요">조회 기간 외 정정 ${it.amend_out.n}건</em>`:""}<span class="wn${it.name.length>=8?" lg":""}">${esc(it.name)}${it.type!=="coin"?mkb(it.id,it.name,null,true):""}${memo?`<small>${esc(memo)}</small>`:""}${isNew?'<em class="newb">새 종목</em>':""}</span>
-    <b class="mono">${wpx(it,it.last)}</b><span class="mono wchg" title="${it.date?wday(it.date)+" 기준 · ":""}당일 = 바로 전 거래일 종가 대비, 1개월 = 약 20거래일 전 대비"><small>당일</small> <span class="${sgn(it.chg&&it.chg["1d"])}">${wpc(it.chg&&it.chg["1d"])}</span> <small>· 1개월</small> <span class="${sgn(it.chg&&it.chg["20d"])}">${wpc(it.chg&&it.chg["20d"])}</span></span><span class="spk wspk" title="최근 한 달 주가 흐름">${spkSvg((it.chart||[]).slice(-22).map(x=>x[1]))}</span>
+    <b class="mono">${wpx(it,it.last)}</b><span class="mono wchg" title="${it.date?wday(it.date)+" 기준 · ":""}${it.type==="coin"?"당일 = 한국 시간 09:00부터, 1개월 = 30일 전 대비":"당일 = 바로 전 거래일 종가 대비, 1개월 = 약 20거래일 전 대비"}${it.chg_basis==="after"?" · 저녁(시간외) 거래가 포함된 값이에요":""}"><small>${it.type==="coin"?"09:00부터":"당일"}</small> <span class="${sgn(it.chg&&it.chg["1d"])}">${wpc(it.chg&&it.chg["1d"])}</span> <small>· 1개월</small> <span class="${sgn(it.chg&&it.chg["20d"])}">${wpc(it.chg&&it.chg["20d"])}</span></span><span class="spk wspk" title="최근 한 달 주가 흐름">${spkSvg((it.chart||[]).slice(-22).map(x=>x[1]))}</span>
     ${wtBadge(t)}${wrsBadge(it.id)}<small class="wsm"><span class="nw">신호 ${ns}개</span> · <span class="nw">7일 기사 <span class="up">호재 ${b[0]}</span> / <span class="down">악재 ${b[1]}</span></span></small></button>`}
 let wtTab=store.get("wttab","sig");
 const wCur=it=>`<br><span class="wcur">가격 기준: ${it.type==="coin"?"코인베이스 미국 달러(USD) 하루 종가 · 원화 시세는 왼쪽 시세판(업비트)에서":it.type==="us"?"미국 달러(USD) · 네이버 증권 종가":"원화(KRW) · 네이버 증권 종가"}</span>`;
@@ -3173,7 +3175,7 @@ function wtDetail(it,compact){
     T.push(["rs",{done:"🔬 딥리서치 ✓",part:"🔬 딥리서치 (초안만)"}[wrsState(it.id).k]||"🔬 딥리서치 (안 됨)",()=>wtResearch(it)])}
   T.push(["ln","바로가기",()=>wtLinks(it)]);
   const cur=T.find(t=>t[0]===wtTab)||T[0];
-  return `<div class="wide wdet"><div class="wdh"><h3>${esc(it.name)}${it.type!=="coin"?mkb(it.id,it.name):""} ${sbBtn(it.type+":"+it.id,it.name.replace(/\s*\(.*\)/,""))} ${wtBadge(it.trend)}${it.type!=="coin"?` <button class="lnk" data-ogo="${esc(it.type+":"+String(it.id).replace(/\.[A-Z]$/,""))}" title="이 종목의 대주주·5% 주주·임원 매매 보기">👥 지분 구조</button> <button class="lnk" data-pgo="${esc(it.type+":"+String(it.id).replace(/\.[A-Z]$/,""))}" title="이 회사가 무엇을 팔고, 잘 팔리는지, 직원·연구개발·공장 흐름 보기">🏢 회사 프로필</button>`:""}</h3><span class="mono">${wpx(it,it.last)} <span class="${sgn(it.chg["1d"])}">${wpc(it.chg["1d"])}</span></span><small class="sm">${it.date?wday(it.date)+" 기준":""} · 1주 ${wpc(it.chg["5d"])} · 1개월 ${wpc(it.chg["20d"])} · 3개월 ${wpc(it.chg["60d"])} · 1년 ${wpc(it.chg["250d"])}${wCur(it)}</small></div>
+  return `<div class="wide wdet"><div class="wdh"><h3>${esc(it.name)}${it.type!=="coin"?mkb(it.id,it.name):""} ${sbBtn(it.type+":"+it.id,it.name.replace(/\s*\(.*\)/,""))} ${wtBadge(it.trend)}${it.type!=="coin"?` <button class="lnk" data-ogo="${esc(it.type+":"+String(it.id).replace(/\.[A-Z]$/,""))}" title="이 종목의 대주주·5% 주주·임원 매매 보기">👥 지분 구조</button> <button class="lnk" data-pgo="${esc(it.type+":"+String(it.id).replace(/\.[A-Z]$/,""))}" title="이 회사가 무엇을 팔고, 잘 팔리는지, 직원·연구개발·공장 흐름 보기">🏢 회사 프로필</button>`:""}</h3><span class="mono">${wpx(it,it.last)} <span class="${sgn(it.chg["1d"])}">${wpc(it.chg["1d"])}</span></span><small class="sm">${it.date?wday(it.date)+" 기준":""}${it.type==="coin"?" · 하루 등락은 한국 시간 09:00부터 센 값":it.chg_basis==="after"?" · 저녁(시간외) 거래 포함":""} · 1주 ${wpc(it.chg["5d"])} · 1개월 ${wpc(it.chg["20d"])} · 3개월 ${wpc(it.chg["60d"])} · 1년 ${wpc(it.chg["250d"])}${wCur(it)}</small></div>
     ${wtState(it)}${wtChart(it)}${wtExtra(it)}</div>
     ${wtMiss(it)}${wtAmendBox(it)}${amOut(it,false)}${wtAI(it)}
     <p class="wide tapnote">아래 탭을 누르면 그 내용으로 바뀌어요.</p>
@@ -3353,7 +3355,7 @@ const EV_IFN='<p class="note">그렇게 되는 때가 많다는 뜻이에요. �
 function evBundle(x){const B=x&&x.bundle&&(EVG.bundles||[]).find(b=>b.id===x.bundle);if(!B)return"";const S=EVN?(EVN.series||[]).filter(s=>B.ids.includes(s.id)&&s.v!=null):[];
   return `<div class="evbd"><h4>🔗 ${esc(B.name)}</h4><p>${esc(B.note)}</p>${S.length?`<p class="mono">${S.map(s=>`${esc(s.name)} <b>${s.v.toLocaleString("ko-KR")}${esc(s.unit)}</b> <small class="sm">${ymdOnly(s.at)}${s.held?" · 지난 값":""}</small>`).join(" · ")}</p>`:""}${evSteps(B.look,B.look_if)}<ul>${B.cases.map(c=>`<li><b>${esc(c.when)}</b> ${esc(c.mean)}</li>`).join("")}</ul><div class="evchips">${B.ids.filter(i=>evG(i)).map(i=>`<button data-evg="${i}">${esc(evG(i).name)}</button>`).join("")}</div></div>`}
 /* 준비 중인 지표: 값이 아직 없어도 무엇을 볼 것인지는 보여요 */
-const evPlan=()=>(EVG.planned||[]).map(g=>`<div class="${g.mkt}"><span class="evmk">${EV_MK[g.mkt]||""}</span> <b>${esc(g.name)}</b> <i class="evst m">준비 중</i><p style="margin-top:6px">${esc(g.what)} ${esc(g.why)}</p>${evSteps(g.look,g.look_if,"ul")}${(g.metrics||[]).map(m=>`<p class="evpm">${esc(m.name)} <b>데이터 연동 예정</b> <small class="sm">${m.source_url?evLk(m.source_url,m.source_name):esc(m.source_name||"")}</small></p>`).join("")}${g.next_date?`<p class="note">${ymdOnly(g.next_date.d)} ${esc(g.next_date.t)} ${evLk(g.next_date.source_url,"일정 출처")}</p>`:""}</div>`).join("");
+const evPlan=()=>(EVG.planned||[]).map(g=>`<div class="${g.mkt}"><span class="evmk">${EV_MK[g.mkt]||""}</span> <b>${esc(g.name)}</b> <i class="evst m">${g.see?"일부 연결됨":"준비 중"}</i><p style="margin-top:6px">${esc(g.what)} ${esc(g.why)}</p>${evSteps(g.look,g.look_if,"ul")}${(g.metrics||[]).map(m=>`<p class="evpm">${esc(m.name)} <b>${g.see?"점검판에는 연동 예정":"데이터 연동 예정"}</b> <small class="sm">${m.source_url?evLk(m.source_url,m.source_name):esc(m.source_name||"")}</small></p>`).join("")}${g.next_date?`<p class="note">${ymdOnly(g.next_date.d)} ${esc(g.next_date.t)} ${evLk(g.next_date.source_url,"일정 출처")}</p>`:""}${g.see?`<div class="evchips"><button data-c="${g.see[0]}">받은 값은 ${esc(g.see[1])}에서 보기</button></div>`:""}</div>`).join("");
 const evG=id=>(EVG.items||[]).find(g=>g.id===id);
 const evLk=(u,t="출처")=>/^https?:/.test(u||"")?`<a class="ids" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`:"";
 const evWd=d=>"일월화수목금토"[new Date(d+"T00:00:00Z").getUTCDay()];
@@ -3455,12 +3457,13 @@ document.addEventListener("click",e=>{if(cat!=="events"||!$("evt").contains(e.ta
 /* ---------- 신용·유동성 / 정책·규제·관세 / 실적·가이던스 (2026-12-23 사용자 요청, docs/data/monitor_guide.json) ----------
    세 화면 모두 [사실 요약 / 전이·리스크 조건 / 다음 확인 포인트]. 사실은 이미 모으는 자료에서만 읽고, 못 받은 것과 아직 잇지 않은 것은 '준비 중'으로 두고 값을 채우지 않아요. */
 var MON=null;
-async function loadMon(){MON={wait:true};const J=u=>getJSON(u).catch(()=>null);const [g,ind,ag,cal,ai,eg]=await Promise.all(["data/monitor_guide.json","indicators.json","agenda.json","data/event_calendar.json","data/event_ai.json","data/event_guide.json"].map(J));
-  MON={g,f:{"indicators.json":ind,"agenda.json":ag,"data/event_calendar.json":cal,"data/event_ai.json":ai},eg,at:Date.now()};if(MONC.includes(cat)){renderMon();brBtns()}}
+async function loadMon(){MON={wait:true};const J=u=>getJSON(u).catch(()=>null);const [g,ind,ag,cal,ai,eg,fd]=await Promise.all(["data/monitor_guide.json","indicators.json","agenda.json","data/event_calendar.json","data/event_ai.json","data/event_guide.json","feeds.json"].map(J));
+  MON={g,f:{"feeds.json":fd,"indicators.json":ind,"agenda.json":ag,"data/event_calendar.json":cal,"data/event_ai.json":ai},eg,at:Date.now()};if(MONC.includes(cat)){renderMon();brBtns()}}
 const monEnd=x=>x.prec==="month"?agMonEnd(x.d):x.d,monDay=x=>x.prec==="month"?`${+x.d.slice(0,4)}년 ${+x.d.slice(5,7)}월 중`:ymdOnly(x.d),monNm=id=>((MON.eg&&MON.eg.items||[]).find(g=>g.id===id)||{}).name||"";
 const monCal=ids=>((MON.f["data/event_calendar.json"]||{}).items||[]).filter(x=>ids.includes(x.id)&&monNm(x.id)&&monEnd(x)>=todayK()&&!evDone(x));
 /* 연결된 자료 하나에서 사실 줄을 뽑아요. null 이면 파일을 못 받은 것 */
 function monFeed(m,f){const j=MON.f[f.from];if(!j)return null;const src=x=>({at:x.as_of_timestamp,max:x.max_age_hours,tier:x.source_tier,url:x.source_url});
+  if(f.rows)return (j.items||{})[f.rows]?j.items[f.rows].map(x=>({n:x.n,v:x.v,sub:x.sub+((j.errors||{})[f.rows]?" · 이번에는 새로 받지 못해 지난 값":""),en:x.en,...src(x)})):null;
   if(f.cards)return f.cards.map(id=>(j.cards||[]).find(c=>c.id===id)).filter(c=>c&&c.value!=null).map(c=>({n:c.name,v:c.vtxt,sub:c.chg&&c.chg.m?`한 달 전보다 ${c.chg.m}`:"",...src(c)}));
   if(f.readings)return f.readings.map(id=>(j.readings||[]).filter(r=>r.id===id).sort((a,b)=>b.released.localeCompare(a.released))[0]).filter(Boolean).map(r=>{const b=(j.badges||{})[r.id+"|"+r.period]||"미검증",s=(r.sources||[])[0]||{};return{n:r.event,v:r.actual,sub:`${ymdOnly(r.released)} 결정`,tag:b==="공식 확인"?"":b==="미검증"?"공식 원문 확인 전":b,...src(r),tier:s.source_tier,url:s.url}});
   const law=m.id==="policy",hit=x=>law?x.kind==="규제"||/관세|규제|스테이블코인법/.test(x.t):x.kind==="실적"||/실적|사업보고서|분기보고서|감사보고서/.test(x.t);
@@ -3475,17 +3478,22 @@ function renderMon(){const box=$("mon");if(box.hidden)return;$("cnt").textConten
   if(!MON||(!MON.wait&&Date.now()-MON.at>6e5))loadMon();if(MON.wait){if(!box.innerHTML||box.dataset.c!==cat)box.innerHTML='<p class="empty">불러오는 중이에요.</p>';return}
   const D=monData();box.dataset.c=cat;if(!D){box.innerHTML='<h3>준비 중이에요</h3><p>화면 자료를 받지 못했어요. 최종 갱신 시각은 미확인이에요. 새로고침하면 다시 받아요.</p>';return}
   const {m,F,on,off,rows,at}=D,old=r=>r.max&&!r.day&&Date.now()-Date.parse(r.at)>r.max*36e5;
-  const li=r=>`<li><div><b>${esc(r.n)}</b>${r.tag?` <span class="trtag">${esc(r.tag)}</span>`:""}${old(r)?' <span class="trtag">오래된 값</span>':""}</div><div class="monv${r.day?"":" mono"}">${esc(r.v)}</div><small>${esc([r.sub,r.at?`${r.day?"확인":"기준"} ${ymdOnly(r.at)}`:"기준일 미확인",MON_T[r.tier]||"등급 미확인"].filter(Boolean).join(" · "))} · ${r.url?evLk(r.url):"출처 주소 없음"}</small></li>`;
+  const li=r=>`<li><div><b>${esc(r.n)}</b>${r.tag?` <span class="trtag">${esc(r.tag)}</span>`:""}${old(r)?' <span class="trtag">오래된 값</span>':""}</div><div class="monv${r.day||r.en?"":" mono"}">${esc(r.v)}</div><small>${esc([r.sub,r.at?`${r.day?"확인":"기준"} ${ymdOnly(r.at)}`:"기준일 미확인",MON_T[r.tier]||"등급 미확인"].filter(Boolean).join(" · "))} · ${r.url?evLk(r.url):"출처 주소 없음"}</small></li>`;
   const up=m.dates.map(id=>monCal([id]).sort((a,b)=>monEnd(a).localeCompare(monEnd(b)))[0]).filter(Boolean).sort((a,b)=>monEnd(a).localeCompare(monEnd(b)));
   box.innerHTML=`<div class="evtop ${on.length?"m":"b"}"><h3>${esc(m.name)} <i class="evst" data-monst>${on.length?(off.length?"일부 준비 중":"연결됨"):"준비 중"}</i></h3><p>${esc(m.ask)}</p><p class="note">최종 갱신 시각 <b>${at?ymdhm(new Date(at)):"미확인"}</b> · 연결된 자료 ${on.length}가지, 준비 중 ${off.length}가지</p></div>
     <div class="mon3"><section data-mons="fact"><h3>📌 사실 요약</h3>${rows.length?`<ul class="monl">${rows.slice(0,8).map(li).join("")}</ul>${rows.length>8?`<details class="sigbox"><summary><b>나머지 ${rows.length-8}건 더 보기</b></summary><ul class="monl">${rows.slice(8).map(li).join("")}</ul></details>`:""}`:`<p class="empty">${on.length?"지금 해당하는 자료가 없어요(0건).":"준비 중이에요. 자료를 이으면 여기에 나와요."}</p>`}</section>
     <section data-mons="risk"><h3>🔀 전이·리스크 조건 <small>보드가 정리한 해석</small></h3><dl class="monr">${m.risk.map(r=>`<div><dt>${esc(r.when)}</dt><dd>${esc(r.then)}</dd></div>`).join("")}</dl></section>
     <section data-mons="next"><h3>🔎 다음 확인 포인트</h3><ul>${m.next.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>${up.length?`<h4>가까운 발표</h4><ul>${up.map(x=>`<li><b>${monDay(x)}</b> ${esc(monNm(x.id))}${x.guess?' <span class="trtag">예상일</span>':/media/.test(x.source_tier)?' <span class="trtag">언론 확인</span>':""} ${evLk(x.source_url)}</li>`).join("")}</ul>`:""}
     <div class="evchips">${m.go.map(([k,l])=>`<button data-c="${k}">${esc(l)}</button>`).join("")}${m.topic?`<button data-topic="${esc(m.topic)}">📰 ${esc(m.topic)} 뉴스</button>`:""}</div></section></div>
+    ${monTracks(m)}
     ${off.length?`<div><h3>🛠️ 준비 중인 자료 ${off.length}가지 <small>값이 들어오기 전에는 숫자를 적지 않아요</small></h3><ul class="monl">${off.map(f=>`<li data-monoff><b>${esc(f.name)}</b> <span class="trtag">준비 중</span><br><small>${f.state==="linked"?"이번에 자료를 받지 못했어요":`필요한 자료: ${esc(f.need)}`} · 최종 갱신 시각 미확인 ${f.source_url?"· "+evLk(f.source_url,"받을 곳(예정)"):""}</small></li>`).join("")}</ul></div>`:""}
     <p class="insnote">투자 판단을 돕는 참고 정보예요. 조건은 그렇게 되는 때가 있다는 뜻이고, 날짜는 한국 시간이에요.</p>`}
-function monLines(){const D=MON&&!MON.wait&&monData();if(!D)return["아직 준비 중이에요. 자료를 받으면 들려 드릴게요.",BRIEF_END_REF];const {m,off,rows}=D;
-  return[`${m.name}예요. ${m.ask}`,...(rows.length?rows.slice(0,4).map(r=>r.day?`${r.sub.split(" · ")[0]}에는 ${r.n}, ${r.v} 일정이 있어요.${r.tag==="예상"?" 아직 예상한 날짜예요.":r.tag?" 언론 보도라 원문 확인이 필요해요.":""}`:`${r.n.replace(/\s*\(.*\)/,"")} 값은 ${jo(r.v,"이에요","예요")}.${r.tag?" 공식 원문은 아직 다 확인하지 못했어요.":""}`):["지금 보여 드릴 자료는 아직 없어요."]),
+/* 날짜가 아직 없는 진행 중 법안·조치(monitor_guide.json tracks). 확인한 지 오래되면 그렇다고 적어요 */
+const monTracks=m=>(m.tracks||[]).length?`<div data-montracks><h3>🚧 진행 중인 법안·조치 <small>아직 확정되지 않았어요</small></h3><ul class="monl">${m.tracks.map(t=>`<li><div><b>${esc(t.name)}</b> <span class="trtag">${esc(t.stage)}</span>${monOld(t)?' <span class="trtag">확인한 지 오래됨 · 단계가 바뀌었을 수 있어요</span>':""}</div><p>${esc(t.fact)}</p><p>${esc(t.what)}</p><p><b>한국 영향</b> ${esc(t.korea)}</p><p><b>확인할 점</b> ${t.check.map(esc).join(" · ")}</p><small>${esc(t.gap)} · 확인 ${ymdhm(new Date(t.as_of_timestamp))} · ${MON_T[t.source_tier]||"등급 미확인"} · ${evLk(t.source_url)}${(t.sources||[]).map(([n,u])=>" · "+evLk(u,n)).join("")}</small></li>`).join("")}</ul></div>`:"";
+const monOld=t=>Date.now()-Date.parse(t.as_of_timestamp)>t.max_age_hours*36e5;
+function monLines(){const D=MON&&!MON.wait&&monData();if(!D)return["아직 준비 중이에요. 자료를 받으면 들려 드릴게요.",BRIEF_END_REF];const {m,off,rows}=D,say=rows.filter(r=>!r.en&&(r.day||!r.max||Date.now()-Date.parse(r.at)<=r.max*36e5));   /* 영어 제목과 오래된 값은 읽지 않아요 */
+  return[`${m.name}예요. ${m.ask}`,...(say.length?say.slice(0,4).map(r=>r.day?`${r.sub.split(" · ")[0]}에는 ${r.n}, ${r.v} 일정이 있어요.${r.tag==="예상"?" 아직 예상한 날짜예요.":r.tag?" 언론 보도라 원문 확인이 필요해요.":""}`:`${r.n.replace(/\s*\(.*\)/,"")} 값은 ${jo(r.v,"이에요","예요")}.${r.tag?" 공식 원문은 아직 다 확인하지 못했어요.":""}`):["지금 보여 드릴 자료는 아직 없어요."]),
+    ...(m.tracks||[]).filter(t=>!monOld(t)).flatMap(t=>[`진행 중인 것으로는 ${jo(t.name.replace(/\s*\(.*\)/,""),"이","가")} 있어요.`,t.fact]),
     ...m.risk.slice(0,2).map(r=>`${r.when}는 ${r.then}`),`다음에는 ${jo(m.next[0],"을","를")} 확인해요.`,...(off.length?[`아직 준비 중인 자료가 ${off.length}가지 있어요.`]:[]),BRIEF_END_REF]}
 /* ---------- 📅 다가오는 일정 (2026-12-22, collector/agenda.py → agenda.json) ---------- */
 let AGD=null,agAll=store.get("agall",false),agMore=false;
@@ -3643,7 +3651,7 @@ function vpInfoBody(c,it){const t=it.trend||{},ma=t.ma||{},{p:pxNow,usd}=vpPx(c)
   // 8) 근거 정리
   const sum=`<div class="vpsec vpsum2"><h4>🧭 근거 정리 <small class="sm">위 자료를 규칙으로 나눈 거예요. 같은 근거라도 투자 기간에 따라 무게가 달라요</small></h4><div class="vpbb"><div class="g"><b>▲ 강세 쪽 근거 ${bull.length}</b><ul>${bull.map(x=>`<li>${esc(x)}</li>`).join("")||"<li>없음</li>"}</ul></div><div class="b"><b>▼ 약세 쪽 근거 ${bear.length}</b><ul>${bear.map(x=>`<li>${esc(x)}</li>`).join("")||"<li>없음</li>"}</ul></div></div>${note.length?`<p class="sm">참고: ${note.map(esc).join(" · ")}</p>`:""}
     <p class="note">⚠ 매수·매도·보유를 권하는 게 아니에요. 근거와 가격대를 보고 직접 판단하는 데 쓰세요. 가상투자 값은 이 화면에서만 계산해요.</p></div>`;
-  return `<div class="vpihd"><b>${esc(c.name)}</b>${mkb(c.id,c.name)} ${wtBadge(t)} <span class="mono">${F(px)}</span> <span class="mono ${sgn(it.chg["1d"])}">${wpc(it.chg["1d"])}</span> <small class="sm">${it.date?wday(it.date)+" 종가 기준":""}</small> <button class="lnk" data-wtgo="${esc(c.id)}">🔭 종목 감시에서 자세히</button></div>${my}${sum}<div class="vpgrid">${map}${sig}${val}${flow}${rel}${th}${disc}</div>`}
+  return `<div class="vpihd"><b>${esc(c.name)}</b>${mkb(c.id,c.name)} ${wtBadge(t)} <span class="mono">${F(px)}</span> <span class="mono ${sgn(it.chg["1d"])}">${wpc(it.chg["1d"])}</span> <small class="sm">${it.date?wday(it.date)+(it.type==="coin"?" 기준 (09:00부터)":it.chg_basis==="after"?" 저녁(시간외) 거래 포함":" 종가 기준"):""}</small> <button class="lnk" data-wtgo="${esc(c.id)}">🔭 종목 감시에서 자세히</button></div>${my}${sum}<div class="vpgrid">${map}${sig}${val}${flow}${rel}${th}${disc}</div>`}
 function vinvLines(){const L=trkList();const t=vpTotal(L);if(!t.n)return[VP_WHAT,"가상투자에 아직 넣은 종목이 없어요."];
   const w=v=>Math.round(v).toLocaleString("ko-KR")+"원";const out=[VP_WHAT,`가상투자 ${t.n}종목, 매입금액 ${w(t.buy)}, 지금 평가금액 ${w(t.val)}이에요.`,`손익은 ${t.pl>=0?"플러스":"마이너스"} ${w(Math.abs(t.pl))}, 수익률 ${t.pct.toFixed(1)}퍼센트예요.`];
   for(const c of L.current){const r=vpCalc(c);if(r.pct!=null)out.push(`${c.name.replace(/\s*\(.*\)/,"")} ${r.pct>=0?"플러스":"마이너스"} ${Math.abs(r.pct).toFixed(1)}퍼센트.`)}return out}
@@ -3768,7 +3776,7 @@ const tkNew=(d,id)=>(d&&d.changes||[]).some(x=>x.id===id&&x.act==="in"&&tkDay(x.
 function tkBox(d,mk){const M=d.markets||{},on=m=>mk==="all"||mk===m;const n=(d.retry||{}).n||0;const again=n>0&&n<4?" 두 시간마다 자동으로 다시 찾고 있어요.":" 다음 일요일에 다시 찾아요.";
   const warn=["kr","us"].filter(m=>M[m]&&on(m)).flatMap(m=>[M[m].ok?"":`${tkMk(m)}은 ${ymdhm(M[m].tried)}에 다시 찾지 못해서 ${ymdhm(M[m].as_of_timestamp)} 결과를 그대로 보여 드려요.${again}`,M[m].held-(M[m].blank||0)>0?`${tkMk(m)} ${M[m].held-(M[m].blank||0)}곳은 공시를 못 읽어 보류했어요.${M[m].ok?again:""}`:"",M[m].blank?`${tkMk(m)} ${M[m].blank}곳은 업종이나 상장 시기를 확인하지 못해 보류했어요.${M[m].ok?again:""}`:""]).filter(Boolean);
   const src=["us"].filter(m=>M[m]&&M[m].list&&on(m)).map(m=>`<p class="note">📋 미국 종목 목록: <a href="${esc(M[m].source_url)}" target="_blank" rel="noopener">${esc(M[m].list)}</a>${M[m].backup?" (나스닥이 응답하지 않아 쓴 예비 목록이에요. 업종과 상장 시기는 미국 증권거래위원회(SEC) 자료로 채웠어요)":""}</p>`).join("");
-  const A=(d.changes||[]).filter(x=>on(x.mk)),now=A.filter(x=>tkDay(x.d,8)),old=A.filter(x=>!tkDay(x.d,8));
+  const A=(d.changes||[]).filter(x=>on(x.mk)),R7=A.filter(x=>tkDay(x.d,8)),seen=new Set(),now=R7.filter(x=>{const k=x.mk+x.id;return !seen.has(k)&&seen.add(k)}),old=A.filter(x=>!now.includes(x));
   const li=x=>`<li><span class="trtag ${x.act==="in"?"up":"down"}">${x.act==="in"?"새로 들어옴":"빠짐"}</span> <b>${esc(x.name)}</b> <small class="sm">${tkMk(x.mk)} · ${esc(x.d.slice(5).replace("-","/"))}</small><br>${esc(x.why)}</li>`;
   const ord=L=>L.slice().sort((a,b)=>a.act===b.act?0:a.act==="in"?-1:1);const ni=now.filter(x=>x.act==="in").length,no=now.length-ni;
   if(!warn.length&&!d.markets)return"";
@@ -3966,7 +3974,7 @@ function oDetailKr(o){const f=o.flows||{},i=o.insider||{},np=oNps(o);
     <p class="note">달마다 임원·10% 이상 주주가 시장(장내·시간외·장외)에서 사고판 주식 수의 합이에요(빨강 = 샀어요, 파랑 = 팔았어요). 스톡옵션 행사·상여·신규 선임 보고는 매매가 아니라서 뺐어요.
       최근 3개월 매수 ${oN(sm["3mb"]||0)}주(${oEok(sm["3mbv"]||0)}) · 매도 ${oN(sm["3ms"]||0)}주(${oEok(sm["3msv"]||0)}) · 1년 매수 ${oN(sm["1yb"]||0)}주(${oEok(sm["1ybv"]||0)}) · 매도 ${oN(sm["1ys"]||0)}주(${oEok(sm["1ysv"]||0)}).
       최근 1년 소유상황 보고 ${i.filed_1y||0}건 중 최신 ${i.read||0}건을 읽었어요.${i.net_n?` 사유를 못 읽은 ${i.net_n}건은 공시의 보유 증감으로 셌어요(스톡옵션·상여가 섞일 수 있어요).`:""}</p>
-    ${(i.tx||[]).length?(()=>{const R=t=>`<tr><td class="mono"><a href="${oDart(t.rcp)}" target="_blank" rel="noopener">${esc(t.d.slice(2))}</a></td><td>${esc(t.who||"")}<small class="sm"> ${esc(t.pos||"")}</small></td><td><small>${esc(t.why)}</small></td><td class="r mono ${t.n>0?"up":"down"}">${t.n>0?"+":""}${oN(t.n)}</td><td class="r mono hide-s">${t.px?oN(t.px)+"원":"-"}</td><td class="r mono hide-s">${oN(t.after)}</td></tr>`,H=`<thead><tr><th>날짜</th><th>누가</th><th>무엇</th><th class="r">주식 수</th><th class="r hide-s">값</th><th class="r hide-s">남은 주식</th></tr></thead>`;return `<table class="dt">${H}<tbody>${i.tx.slice(0,8).map(R).join("")}</tbody></table>${i.tx.length>8?`<details class="omore"><summary>매매 ${Math.min(i.tx.length,40)-8}건 더 보기</summary><table class="dt"><tbody>${i.tx.slice(8,40).map(R).join("")}</tbody></table></details>`:""}`})():'<p class="sm">최근 1년 소유상황 보고가 없어요.</p>'}`);
+    ${(i.tx||[]).length?(()=>{const R=t=>`<tr><td class="mono"><a href="${oDart(t.rcp)}" target="_blank" rel="noopener">${esc(t.d.slice(2))}</a></td><td>${esc(t.who||"")}<small class="sm"> ${esc(t.pos||"")}</small></td><td><small>${esc(t.why)}</small></td><td class="r mono ${t.n>0?"up":"down"}">${t.n>0?"+":""}${oN(t.n)}</td><td class="r mono hide-s">${t.px?oN(t.px)+"원":"-"}</td><td class="r mono hide-s">${oN(t.after)}</td></tr>`,H=`<thead><tr><th>날짜</th><th>누가</th><th>무엇</th><th class="r">주식 수</th><th class="r hide-s">값</th><th class="r hide-s">남은 주식</th></tr></thead>`;return `<table class="dt nst">${H}<tbody>${i.tx.slice(0,8).map(R).join("")}</tbody></table>${i.tx.length>8?`<details class="omore"><summary>매매 ${Math.min(i.tx.length,40)-8}건 더 보기</summary><table class="dt"><tbody>${i.tx.slice(8,40).map(R).join("")}</tbody></table></details>`:""}`})():'<p class="sm">최근 1년 소유상황 보고가 없어요.</p>'}`);
   const inv=f.months?oSec("🌐 외국인·기관 12개월 흐름",`외국인 ${oLab(f.f_lab)} · 기관 ${oLab(f.o_lab)}`,`<div class="two"><div><h5>외국인 달별 순매수 (억원)</h5>${oBars(f.months,f.f,"억")}<p class="sm">사는 달 ${f.f_pn[0]} · 파는 달 ${f.f_pn[1]}</p></div><div><h5>기관 달별 순매수 (억원)</h5>${oBars(f.months,f.o,"억")}<p class="sm">사는 달 ${f.o_pn[0]} · 파는 달 ${f.o_pn[1]}</p></div></div>
     ${(f.fr_trail||[]).length>=2?`<h5>외국인 지분율 (최근 6개월)</h5>${gSpark(f.fr_trail)}<p class="sm">1달 ${oPP(f.fr_1m)} · 3달 ${oPP(f.fr_3m)} · 6달 ${oPP(f.fr_6m)} · 1년 ${oPP(f.fr_1y)}</p>`:""}
     <p class="note">네이버·다음 금융 투자자별 매매(순매수 주식 수 × 그날 종가)로 계산해요. ${esc(f.since||"")}부터 ${f.days||0}거래일 기록. 12개월 중 절반 넘게 같은 쪽이면 '꾸준히'라고 적었어요.</p>`):"";
@@ -4104,6 +4112,9 @@ function pTable(L){const th=(k,l,cl)=>`<th class="${cl||""}">${l}</th>`;
       <td>${s.staff?`<span class="mono">${s.staff.toLocaleString()}명</span> ${pTag2(s.staff_tr)}`:'<span class="sm">-</span>'}</td><td class="hide-s">${pRndCell(s)}</td>
       <td class="hide-s" data-v="${(s.plant||0)+(s.contract||0)}">${[["공장·설비",s.plant],["공급 계약",s.contract],["IR",s.ir]].filter(x=>x[1]).map(([l,v])=>`<span class="pchip">${l} <b>${v}건</b></span>`).join("")||'<span class="sm">-</span>'}</td><td>${a?'<span class="gt good">정리됨</span>':'<small class="sm">정리 전</small>'}</td></tr>`}).join("")}</tbody></table>`}
 const pKey=o=>o.mk+":"+o.code;
+/* 보고서 글의 천원·백만원 단위 큰 숫자를 억원·조원으로 바꿔 보여요(원본 자료와 음성 대본은 그대로) */
+const prfWon=h=>String(h).replace(/([\d,]+(?:\.\d+)?)\s*(천원|백만원)(?:\s*\(약 ([\d.,]+(?:조|억)[^()]*)\))?/g,(all,n,u,ab)=>{if(ab)return ab;const v=+n.replace(/,/g,"")*(u==="천원"?1e3:1e6);if(!isFinite(v)||v<1e6)return all;
+  if(v>=1e12)return (v/1e12).toFixed(2)+"조원";if(v>=1e8){const e=v/1e8;return (e<10?e.toFixed(1):Math.round(e).toLocaleString())+"억원"}return Math.round(v/1e4).toLocaleString()+"만원"});
 function pAIBox(o){const a=pAI(o);
   if(!a)return `<div class="wide sigbox onote"><b>🧑‍💼 보이토스 정리</b><p class="note">아직 정리 전이에요. 매일 감시 종목부터 몇 곳씩 보고서를 읽고 '품목별로 잘 팔리는지, 새 품목, 직원·연구개발·공장 흐름'을 정리해요(지금 ${((PRF||{}).items||[]).filter(pAI).length}/${((PRF||{}).items||[]).length}곳). 아래는 공시에서 바로 뽑은 숫자와 표예요.</p></div>`;
   const P=a.products||[],N=a.new_items||[];const sec=(t,x)=>x&&(x.text||typeof x==="string")?`<div><h4>${t} ${x.trend?pTag2(x.trend):""}</h4><p>${esc(x.text||x)}</p></div>`:"";
@@ -4165,7 +4176,7 @@ function pDetailKr(o){const s=o.sum||{};const st=o.staff||[];const r=o.rnd;
     ${(o.facility||[]).map(pTbl).join("")}${pe.length?`<h5>시설 투자·자산 취득/처분 공시</h5><ul class="olist">${pe.slice(0,8).map(e=>{const b=e.b||{};return `<li><b class="mono">${esc(e.d.slice(2))}</b> <a href="${oDart(e.rcp)}" target="_blank" rel="noopener">${esc(e.t)}</a>${b.amount||b.what?`<br><small class="sm">${[b.what,b.amount,b.ratio,b.period].filter(Boolean).map(esc).join(" · ")}</small>`:""}</li>`}).join("")}</ul>`:""}
     ${!pl.length&&!(o.facility||[]).length&&!pe.length?'<p class="sm">생산설비 표가 없어요(서비스·금융·지주회사 등).</p>':""}`);
   const ev=oSec("📑 회사 소식 (최근 3년 공시)",`최근 1년 ${Object.values(o.ev_1y||{}).reduce((a,b)=>a+b,0)}건`,pEvents(o)+'<p class="note">공급 계약은 계약 금액과 최근 매출 대비 비율을, 시설 투자는 금액과 자기자본 대비 비율을 함께 적었어요. IR 자료(발표 파일)는 공시를 누르면 첨부로 볼 수 있어요.</p>');
-  return head+`<p class="sm">근거 보고서: ${srcL||"-"}</p>`+pAIBox(o)+`<div class="ogrid pgr">${fin.replace('class="osec"','class="osec full"')}${prod}${pLinks(o)}${sales}${staff}${rnd}${plant}${ev.replace('class="osec"','class="osec full"')}</div>`}
+  return head+`<p class="sm">근거 보고서: ${srcL||"-"}</p>`+prfWon(pAIBox(o))+`<div class="ogrid pgr">${fin.replace('class="osec"','class="osec full"')}${prod}${pLinks(o)}${sales}${staff}${rnd}${plant}${ev.replace('class="osec"','class="osec full"')}</div>`}
 function pDetailUs(o){const s=o.sum||{};const st=o.staff||[];
   const head=`<div class="ohd"><h3>${esc(o.name)}${mkb(o.code,o.name)} <small class="sm">${esc(o.code)}${o.sic?" · "+esc(o.sic):""}</small> ${sbBtn("us:"+o.code,o.name)} <button class="lnk" data-ogo="us:${esc(o.code)}">👥 지분 구조</button>${amdBadge(o.code)}</h3><a class="lnk" href="${esc(o.link)}" target="_blank" rel="noopener">SEC 공시 ↗</a></div>${amdPanel(o.code)}`;
   const m=(o.src||{}).main||{};
@@ -4173,7 +4184,7 @@ function pDetailUs(o){const s=o.sum||{};const st=o.staff||[];
   const staff=oSec("👷 직원 수",s.staff_tr?`${pTag2(s.staff_tr)} ${pG(s.staff_g)}`:"",st.length?`<table class="dt nst"><thead><tr><th>10-K 기준</th><th class="r">직원</th><th class="r">변화</th></tr></thead><tbody>${st.map((x,i)=>`<tr><td class="mono">${esc(x[0])}</td><td class="r mono">${x[1].toLocaleString()}명</td><td class="r">${i?pG((x[1]/st[i-1][1]-1)*100):""}</td></tr>`).join("")}</tbody></table><p class="note">10-K 'Human Capital'에 적힌 직원 수예요.</p>`:'<p class="sm">10-K에서 직원 수를 못 찾았어요.</p>');
   const rnd=oSec("🧪 연구개발·🏭 설비 투자","",`<table class="dt nst"><thead><tr><th>연도</th><th class="r">연구개발비</th><th class="r">매출 대비</th><th class="r">설비 투자</th></tr></thead><tbody>${(o.rnd||[]).map((x,i)=>`<tr><td class="mono">${esc(x[0])}</td><td class="r mono">${pMoney(x[1],"us")}</td><td class="r mono">${x[2]!=null?x[2]+"%":"-"}</td><td class="r mono">${pMoney(((o.capex||[])[i]||[])[1],"us")}</td></tr>`).join("")}</tbody></table>`);
   const ev=oSec("📑 회사 소식 (8-K, 최근 3년)","",pEvents(o)+'<p class="note">8-K 1.01은 중요한 계약, 2.01은 인수·매각 완료, 2.05는 구조조정·사업 축소, 7.01은 투자자 발표(IR) 자료예요.</p>');
-  return head+`<p class="sm">근거: ${m.u?`<a href="${esc(m.u)}" target="_blank" rel="noopener">${esc(m.t)}</a> <small>${esc(m.d)} 제출</small>`:"-"}</p>`+pAIBox(o)+`<div class="ogrid pgr">${fin.replace('class="osec"','class="osec full"')}${pLinks(o)}${staff}${rnd}${ev.replace('class="osec"','class="osec full"')}</div>`}
+  return head+`<p class="sm">근거: ${m.u?`<a href="${esc(m.u)}" target="_blank" rel="noopener">${esc(m.t)}</a> <small>${esc(m.d)} 제출</small>`:"-"}</p>`+prfWon(pAIBox(o))+`<div class="ogrid pgr">${fin.replace('class="osec"','class="osec full"')}${pLinks(o)}${staff}${rnd}${ev.replace('class="osec"','class="osec full"')}</div>`}
 /* 회사 프로필 음성 대본 (2026-12-18 사용자 "실적 금액이 너무 어색, '주춤'이 문장과 따로 논다"):
    카드 글(숫자 나열·화살표)을 그대로 읽지 않고, 말로 하는 문장을 따로 만들어요.
    금액은 억 단위로 반올림, 처음과 끝 해만 말하고, 평가(늘어나는 중·주춤·비슷함)는 문장 끝맺음에 녹여요. */
@@ -4234,9 +4245,9 @@ document.addEventListener("change",e=>{if(e.target.id!=="pq")return;const o=oqFi
 async function loadGauge(){try{GAU=await getJSON("indicators.json")}catch{GAU=GAU||{}}if(cat==="gauge")renderGauge()}
 const G_TONE={1:["good","우호"],"-1":["bad","부담"],0:["mid","중립"]};
 const G_DIR={up:"▲ 오르는 중",down:"▼ 내리는 중",flat:"● 큰 변화 없음"};
-function gSpark(ser){if(!ser||ser.length<2)return'<div class="gsp na">그래프는 기록이 쌓이면 보여요</div>';const v=ser.map(x=>x[1]);const mn=Math.min(...v),mx=Math.max(...v),W=300,H=54;
+function gSpark(ser,hi,lo){if(!ser||ser.length<2)return'<div class="gsp na">그래프는 기록이 쌓이면 보여요</div>';const v=ser.map(x=>x[1]);const mn=Math.min(...v),mx=Math.max(...v),W=300,H=54;
   const X=i=>i/(v.length-1)*W,Y=a=>H-4-(a-mn)/((mx-mn)||1)*(H-8);const d=v.map((a,i)=>`${i?"L":"M"}${X(i).toFixed(1)},${Y(a).toFixed(1)}`).join("");
-  return `<div class="gsp"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="var(--teal)" stroke-width="1.8" vector-effect="non-scaling-stroke"/><circle cx="${X(v.length-1)}" cy="${Y(v[v.length-1])}" r="3" fill="var(--gold)"/></svg><small><span>${esc(ser[0][0].slice(2).replace(/-/g,"."))}</span><span>최고 ${mx.toLocaleString("ko-KR",{maximumFractionDigits:2})} · 최저 ${mn.toLocaleString("ko-KR",{maximumFractionDigits:2})}</span><span>${esc(ser[ser.length-1][0].slice(2).replace(/-/g,"."))}</span></small></div>`}
+  return `<div class="gsp"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="var(--teal)" stroke-width="1.8" vector-effect="non-scaling-stroke"/><circle cx="${X(v.length-1)}" cy="${Y(v[v.length-1])}" r="3" fill="var(--gold)"/></svg><small><span>${esc(ser[0][0].slice(2).replace(/-/g,"."))}</span><span>최고 ${hi?esc(hi):mx.toLocaleString("ko-KR",{maximumFractionDigits:2})} · 최저 ${lo?esc(lo):mn.toLocaleString("ko-KR",{maximumFractionDigits:2})}</span><span>${esc(ser[ser.length-1][0].slice(2).replace(/-/g,"."))}</span></small></div>`}
 function gChain(g,c){const cur=c.dir;const row=(k,ic,lb)=>{const [a,b]=g[k];return `<div class="gch${cur===k?" on":""}"><b>${ic} ${lb}</b><span>${esc(a)}</span><i>→</i><span>${esc(b)}</span>${cur===k?'<em>지금 이쪽</em>':""}</div>`};
   return row("up","▲","오르면")+row("down","▼","내리면")}
 function gNext(c){const n=c.next||{};const L=c.dir==="up"?[["more","계속 오르면"],["turn","꺾여 내리면"]]:c.dir==="down"?[["more","계속 내리면"],["turn","반등해 오르면"]]:[["up","오르기 시작하면"],["down","내리기 시작하면"]];
@@ -4248,7 +4259,7 @@ function gCard(c){const g=c.guide||{};const open=gOpen.has(c.id);
   return `<div class="gcard ${tc}" id="g-${c.id}"><div class="gh"><h4>${esc(c.name)}</h4><span class="gt ${tc}" title="이 시장에 ${tl==="우호"?"좋은":tl==="부담"?"부담되는":"뚜렷하지 않은"} 신호">${tl}</span></div>
     <div class="gv"><b class="mono">${esc(c.vtxt)}</b><span class="gd ${c.dir}">${G_DIR[c.dir]||""}${c.fast?" (빠름)":""}</span></div>
     <small class="sm">${esc(c.date)} 기준 · ${esc(c.freq)}${c.zone?` · 구간 <b>${esc(c.zone)}</b>`:""}</small>
-    <div class="gchg">${chg}</div>${(c.extra||[]).map(x=>`<p class="gex">${esc(x)}</p>`).join("")}${gSpark(c.ser)}
+    <div class="gchg">${chg}</div>${(c.extra||[]).map(x=>`<p class="gex">${esc(x)}</p>`).join("")}${gSpark(c.ser,c.hi,c.lo)}
     <p class="gnow">💡 ${esc(c.now)}</p>
     <button class="lnk gbtn" data-gopen="${c.id}" aria-expanded="${open}">${open?"▾ 해석 접기":"▸ 어떻게 읽나 · 무엇을 보나 · 다음에 확인할 점"}</button>
     ${open?`<div class="gbody"><p class="gwhat"><b>무엇?</b> ${esc(g.what)}</p><p><b>왜 중요?</b> ${esc(g.why)}</p>
@@ -5184,6 +5195,8 @@ function mSess(z,open,close,pre,post){const we=z.wd==="Sat"||z.wd==="Sun";
   if(!we&&post!=null&&z.min>=close&&z.min<post)return {k:"pre",t:"애프터장",left:null};
   const W=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],w0=W.indexOf(z.wd);let add=null;for(let i=0;i<8;i++){const w=(w0+i)%7;if(w&&w<6&&(i||z.min<open)){add=i*1440+open-z.min;break}}
   return {k:"off",t:we?"주말 휴장":z.min<open?"개장 전":"장 마감",left:add,next:"개장"}}
+/* 국내 시세는 15:40 뒤 저녁(넥스트레이드) 거래까지 들어가 정규장 마감 값과 다를 수 있어요 */
+const krAfter=()=>{const z=zt(new Date(),"Asia/Seoul");return z.wd==="Sat"||z.wd==="Sun"||z.min>=940||z.min<540};
 function sess(){const el=$("sess");if(!el||el.offsetParent===null&&getComputedStyle(el).display==="none")return;const d=new Date(),k=zt(d,"Asia/Seoul"),n=zt(d,"America/New_York");
   const K=mSess(k,540,930),N=mSess(n,570,960,240,1200);
   const nx=[["국내",K],["미국",N]].filter(x=>x[1].left!=null).sort((a,b)=>a[1].left-b[1].left)[0];

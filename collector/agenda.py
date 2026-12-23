@@ -65,6 +65,9 @@ def market():
         if r["id"] in MARKET and r["prec"] == "day":
             kind, title, note = MARKET[r["id"]]
             out.append(dict(id="market", name="시장 공통", d=r["d"], prec="day", kind=kind, t=title(r["p"]), note=note, guess=r["guess"], tier=r["source_tier"], url=r["source_url"]))
+    # 진행 중인 법안·조치의 공식 날짜(monitor_guide.json tracks 의 dates)
+    for t in [t for x in load("data/monitor_guide.json").get("items") or [] for t in x.get("tracks") or []]:
+        out += [dict(id="market", name="시장 공통", d=d, prec="day", kind="규제", t=s, note=t["stage"], guess=False, tier=t["source_tier"], url=t["source_url"]) for d, s in t.get("dates") or []]
     return out
 
 

@@ -570,6 +570,10 @@ def rkey(r):
     return f"{r['id']}|{r['period']}"
 
 
+TRACKS_HOW = ("진행 중인 법안·조치(docs/data/monitor_guide.json 의 정책 tracks). as_of_timestamp 가 이틀 넘게 지났으면 지금 단계를 본문으로 다시 확인해 stage·fact·check 와 "
+              "as_of_timestamp 를 고쳐요. 끝난 법안(서명·폐기)도 2주 동안은 결과를 적어 두고 그 뒤에 빼요. 확인하지 못했으면 시각을 새로 찍지 않아요.")
+
+
 def check_views(ai):
     """이유(why)·함께 볼 점(extra)·시장 반응(market)은 칸을 나눠 적어요. 나누기 전에 쓴 풀이는 원문을 그대로 두고 views 에 나눠 담은 글만 보여요"""
     P, V = [], ai.get("views") or {}
@@ -796,7 +800,8 @@ def main(a):
         L = due(cal, ai, guide, now)
         I = {g["id"]: g for g in guide["items"]}
         ev = load(D / "events.json")
-        Path(a[a.index("--dump") + 1]).write_text(json.dumps({"how": HOW, "todo": [dict(r, guide=I[r["id"]]) for r in L], "phase": ev.get("phase"), "series": ev.get("series"), "last": (ai.get("readings") or [])[-6:], "insight": ai.get("insight")},
+        Path(a[a.index("--dump") + 1]).write_text(json.dumps({"how": HOW, "todo": [dict(r, guide=I[r["id"]]) for r in L], "phase": ev.get("phase"), "series": ev.get("series"), "last": (ai.get("readings") or [])[-6:],
+                                         "tracks_how": TRACKS_HOW, "tracks": [t for x in json.loads((G / "monitor_guide.json").read_text(encoding="utf-8"))["items"] for t in x.get("tracks") or []], "insight": ai.get("insight")},
                                                              ensure_ascii=False, indent=1), encoding="utf-8")
         print("결과 풀이를 기다리는 발표", len(L), "건:", ", ".join(f"{I[r['id']]['name']}({r['p']})" for r in L) or "없음")
     else:

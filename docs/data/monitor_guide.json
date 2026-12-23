@@ -10,12 +10,14 @@
    "feeds": [
     {"id": "cards", "name": "하이일드 금리 차이·연준 보유 증권·예탁금·신용융자·스테이블코인", "state": "linked", "from": "indicators.json", "cards": ["hy", "fedbs", "deposit", "credit", "stable"]},
     {"id": "kr_credit", "name": "국내 신용 (회사채·기업어음 금리)", "state": "planned", "need": "국내 회사채와 기업어음의 하루 금리", "resolved": false, "source_tier": "PENDING_SOURCE", "source_url": "https://ecos.bok.or.kr/"},
-    {"id": "us_treasury", "name": "미국 국채 발행 계획과 입찰 결과", "state": "planned", "need": "분기 발행 계획과 입찰 응찰률", "resolved": false, "source_tier": "PENDING_SOURCE", "source_url": "https://www.treasurydirect.gov/"}
+    {"id": "us_treasury", "name": "미국 국채 입찰 결과", "state": "linked", "from": "feeds.json", "rows": "us_treasury"},
+    {"id": "us_qra", "name": "미국 국채 분기 발행 계획(QRA)", "state": "planned", "need": "석 달마다 나오는 발행 계획 원문과 만기별 규모", "resolved": false, "source_tier": "PENDING_SOURCE", "source_url": "https://home.treasury.gov/"}
    ],
    "risk": [
     {"when": "부도 위험이 큰 회사채의 금리 차이가 몇 주 이어서 벌어질 때", "then": "빚이 많은 회사부터 돈을 빌리기 어려워질 수 있어요. 주가가 버티고 있어도 신용이 먼저 나빠지는 경우가 있어요."},
     {"when": "주가는 떨어지는데 금리 차이는 그대로일 때", "then": "아직은 주식시장 안의 흔들림일 가능성이 있어요. 신용으로 번지는지가 갈림길이에요."},
     {"when": "신용융자가 많은 상태에서 주가가 빠르게 떨어질 때", "then": "빌린 돈으로 산 주식이 강제로 팔리면서 하락이 더 커질 수 있어요."},
+    {"when": "만기가 긴 국채의 응찰률이 앞선 평균보다 여러 번 이어서 낮을 때", "then": "사려는 돈이 줄었다는 뜻이라 긴 금리가 오를 수 있어요. 한 번 낮은 것은 우연일 수 있어요."},
     {"when": "예탁금과 스테이블코인이 함께 줄어들 때", "then": "기다리는 돈이 줄어드는 모습이라, 반등이 나와도 힘이 약할 수 있어요."}
    ],
    "next": ["금리 차이가 벌어지는 날이 하루로 끝나는지, 몇 주 이어지는지", "주가, 신용, 일자리 가운데 몇 곳이 함께 나빠지는지", "국내 회사채 금리는 아직 자료가 없어 이 화면만으로는 국내 신용을 판단할 수 없다는 점"],
@@ -27,10 +29,16 @@
    "name": "정책·규제·관세 레이더",
    "ask": "금리 결정, 규제 시행, 관세 절차가 어느 단계인지를 봐요.",
    "as_of_timestamp": "2026-12-23T23:30:00+09:00", "max_age_hours": 2160, "source_tier": "board_summary", "source_url": "https://github.com/shbaek126-arch/invest-board/blob/main/docs/data/monitor_guide.json",
+   "tracks": [
+    {"id": "us_301_korea", "name": "미국의 한국산 과잉생산 관세 (무역법 301조)", "stage": "관세 제안, 의견 받는 중", "resolved": false, "as_of_timestamp": "2026-12-24T02:40:00+09:00", "max_age_hours": 96, "source_tier": "primary_filing", "source_url": "https://www.federalregister.gov/documents/2026/12/03/2026-24555/notice-of-determination-and-request-for-comments-concerning-proposed-action-in-the-section-301", "sources": [["미국 무역대표부", "https://ustr.gov/about/policy-offices/press-office/press-releases/2026/november/ustr-makes-determinations-and-proposes-actions-14-section-301-investigations-relating-structural"], ["산업통상부", "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/172474/view"]], "dates": [["2027-01-05", "한국산 과잉생산 관세 의견서 마감 (미국 날짜)"], ["2027-01-25", "한국산 과잉생산 관세 공청회 시작 (미국 날짜)"]], "fact": "미국 무역대표부가 한국의 제조업 과잉생산이 미국에 부담을 준다고 판정하고, 12월 3일 관보에 한국산 전 품목에 최대 15% 관세를 매기는 안을 냈어요. 확정된 관세가 아니라 제안이에요.", "what": "이미 내는 기본 관세와 다른 301조 관세를 뺀 나머지만큼 매기는 방식이에요. 관보에는 최대 25%로 하는 다른 안도 함께 적혀 있어요. 의견서와 공청회 신청은 2027년 1월 5일까지 받고, 공청회는 1월 25일(미국 날짜)에 시작해요.", "korea": "관보는 철강·알루미늄·구리 제품, 특허 의약품, 반도체 제품을 예외로 적었어요. 산업통상부는 한미 관세 합의의 균형이 지켜지도록 미국과 협의하겠다고 밝혔어요.", "check": ["공청회 뒤 나올 최종 결정과 시행일", "최종안에서도 반도체 제품이 예외로 남는지", "한미 관세 합의와 겹쳐 매기지 않는다는 내용이 유지되는지"], "gap": "관보와 무역대표부 발표문의 해당 부분만 확인했고, 품목별 예외 목록은 아직 다 읽지 못했어요."},
+    {"id": "us_chip_export", "name": "미국 수출통제 현대화법 (S.6088)", "stage": "의회 통과, 대통령 서명 대기", "resolved": false, "as_of_timestamp": "2026-12-24T01:40:00+09:00", "max_age_hours": 96, "source_tier": "media_summary", "source_url": "https://www.kharon.com/brief/chip-export-controls-congress-trump-china", "sources": [["ABC 뉴스", "https://abcnews.com/Politics/trump-noncommittal-signing-chip-export-control-bill-congress/story?id=139132170"], ["매뉴팩처링 다이브", "https://www.manufacturingdive.com/news/congress-passes-bill-tightens-chip-export-controls-china-nvidia/886565/"], ["서울경제(영문)", "https://en.sedaily.com/world/2026/12/23/us-china-chip-curbs-raise-fears-of-fallout-for-korea"]], "fact": "상원(12월 20일)과 하원(12월 21일, 331대 0)을 모두 통과했어요. 트럼프 대통령은 22일 서명할지 묻자 살펴보는 중이라고만 답했어요.", "what": "고성능 AI 반도체를 중국 등에 수출하는 허가를 막고, 동맹국에도 150일 안에 반도체 장비 수출을 미국 수준으로 맞추라고 요구하는 내용이에요.", "korea": "중국에 공장이 있는 삼성전자와 SK하이닉스가 간접적으로 영향을 받을 수 있다는 보도가 있어요. 얼마나 영향을 받는지는 아직 확인되지 않았어요.", "check": ["서명인지 거부인지, 아니면 서명 없이 기간이 지나는지", "법 원문에서 한국 기업의 중국 공장이 예외인지", "동맹국 장비 조건의 시작 날짜"], "gap": "백악관과 의회 원문은 아직 열어 보지 못했어요. 그래서 '언론 보도'로 표시해요."},
+    {"id": "cn_response", "name": "중국의 맞대응 조치", "stage": "경고 단계, 확정된 조치 없음", "resolved": false, "as_of_timestamp": "2026-12-24T01:40:00+09:00", "max_age_hours": 96, "source_tier": "media_summary", "source_url": "https://en.sedaily.com/world/2026/12/23/us-china-chip-curbs-raise-fears-of-fallout-for-korea", "sources": [], "fact": "중국 상무부가 미국이 밀어붙이면 반드시 맞대응하겠다고 밝혔다는 보도예요. 아직 시행된 조치는 확인되지 않았어요.", "what": "분석가들은 쓸 수 있는 수단으로 희토류 수출과 광통신 부품을 꼽았어요. 짐작이라 정해진 내용은 아니에요.", "korea": "희토류나 광통신 부품을 중국에서 사 오는 회사는 조달이 어려워지거나 원가가 오를 수 있어요.", "check": ["중국 상무부가 품목과 시행일을 공식으로 고시하는지", "한국으로 가는 물량도 대상인지"], "gap": "매체 한 곳의 보도만 확인했어요."}
+   ],
    "feeds": [
     {"id": "banks", "name": "중앙은행 금리 결정 결과", "state": "linked", "from": "data/event_ai.json", "readings": ["fomc", "bok", "ecb", "boj"]},
     {"id": "law", "name": "규제·관세 일정", "state": "linked", "from": "agenda.json"},
-    {"id": "tariff", "name": "관세율 공식 고시", "state": "planned", "need": "품목과 나라별로 확정된 세율과 시행일. 원문을 잇기 전에는 세율 숫자를 적지 않아요", "resolved": false, "source_tier": "PENDING_SOURCE", "source_url": "https://www.federalregister.gov/"},
+    {"id": "tariff", "name": "미국 관세 공식 문서", "state": "linked", "from": "feeds.json", "rows": "tariff"},
+    {"id": "tariff_rate", "name": "나라·품목별 관세율 표", "state": "planned", "need": "품목과 나라별로 확정된 세율과 시행일. 원문에서 확인하기 전에는 세율 숫자를 적지 않아요", "resolved": false, "source_tier": "PENDING_SOURCE", "source_url": "https://hts.usitc.gov/"},
     {"id": "kr_rule", "name": "국내 입법예고·규제 변경", "state": "planned", "need": "법안과 시행령의 단계와 시행일", "resolved": false, "source_tier": "PENDING_SOURCE", "source_url": "https://opinion.lawmaking.go.kr/"}
    ],
    "risk": [
@@ -52,12 +60,13 @@
     {"id": "dates", "name": "실적·보고서 일정", "state": "linked", "from": "agenda.json", "calendar": ["samsung", "nvidia"]},
     {"id": "guidance", "name": "회사가 알린 전망치(가이던스)", "state": "planned", "need": "회사가 공시나 실적 발표 자료에 직접 적은 전망치", "resolved": false, "source_tier": "PENDING_SOURCE", "source_url": "https://kind.krx.co.kr/"},
     {"id": "consensus", "name": "시장 예상치(컨센서스)", "state": "planned", "need": "여러 증권사 전망의 평균과 셈한 날짜", "resolved": false, "source_tier": "PENDING_SOURCE", "source_url": null},
-    {"id": "tsmc_rev", "name": "TSMC 월간 매출", "state": "planned", "need": "회사가 달마다 알리는 매출", "resolved": false, "source_tier": "PENDING_SOURCE", "source_url": "https://investor.tsmc.com/"}
+    {"id": "tsmc_rev", "name": "TSMC 월간 매출", "state": "linked", "from": "feeds.json", "rows": "tsmc_rev"}
    ],
    "risk": [
     {"when": "실적은 좋은데 다음 분기 전망을 낮출 때", "then": "지난 숫자보다 앞으로의 전망에 주가가 더 크게 움직일 수 있어요."},
     {"when": "이익은 늘었는데 영업으로 번 현금이 줄어들 때", "then": "외상 매출이나 재고가 쌓였을 수 있어요. 다음 분기에 이익이 꺾이는지 봐야 해요."},
     {"when": "같은 업종의 큰 회사가 주문이 줄었다고 말할 때", "then": "부품과 장비를 대는 회사의 실적으로 몇 달 뒤 번질 수 있어요."},
+    {"when": "대만 반도체 위탁생산 매출의 늘어나는 속도가 몇 달 이어서 줄어들 때", "then": "인공지능 반도체 주문이 느려지는 신호일 수 있어요. 한국 반도체 수출도 같은 방향인지 함께 봐야 해요."},
     {"when": "발표가 예정보다 늦어질 때", "then": "감사 의견이나 숫자 확정에 문제가 있는지 공시 원문을 확인해야 해요. 단순한 일정 변경인 경우도 있어요."}
    ],
    "next": ["'예상'이 붙은 날짜가 회사 공시로 확정됐는지", "매출과 이익이 지난해 같은 분기와 견줘 어떤지", "일회성 이익이나 손실을 뺀 숫자는 어떤지"],

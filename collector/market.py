@@ -10,6 +10,8 @@ from pathlib import Path
 
 import requests
 
+import krclose
+
 OUT = Path(__file__).resolve().parent.parent / "docs" / "market"
 H = {"User-Agent": "Mozilla/5.0", "Referer": "https://m.stock.naver.com/"}
 US_PAGES = {"NASDAQ": 15, "NYSE": 15, "AMEX": 4}   # 시가총액 상위 100개씩 페이지
@@ -161,10 +163,13 @@ def cross_rates(rows):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     now = datetime.now(timezone.utc).isoformat()
+    kr, t0, t1 = None, datetime.now(krclose.KST), None
     with ThreadPoolExecutor(6) as pool:
         for fname, fn in (("kr.json", kr_all), ("us.json", us_all)):
             try:
                 rows = fn(pool)
+                if fname == "kr.json":
+                    kr, t1 = rows, datetime.now(krclose.KST)
                 (OUT / fname).write_text(json.dumps({"updated": now, "rows": rows}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
                 print(fname, len(rows))
             except Exception as e:
@@ -179,6 +184,10 @@ def main():
     except Exception as e:
         print("[실패] coins.json", e, file=sys.stderr)
     (OUT / "idx.json").write_text(json.dumps({"updated": now, "rows": rows}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    shut = krclose.snapshot(kr, krclose.kospi_day(rows), t0, t1) if kr else None
+    if shut:   # 저녁(시간외) 거래가 섞이기 전의 정규장 마감 값
+        krclose.OUT.write_text(json.dumps(shut, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        print("kr_close.json", shut["asof"], len(shut["rows"]))
     print("idx.json", sum(1 for r in rows if r[3] is not None), "/", len(rows))
 
 

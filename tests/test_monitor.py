@@ -40,7 +40,11 @@ for x in j["items"]:
     assert x["name"] == C.CATS[x["id"]]
     F = C.Facts(__import__("datetime").date(2026, 12, 23))
     C.PLAN[x["id"]][0][1](F, j)
-    assert len(F.v) == len(x["risk"]) + len(x["feeds"])
+    T_ = x.get("tracks") or []
+    assert len(F.v) == len(x["risk"]) + len(x["feeds"]) + len(T_)
+    for t in T_:   # 진행 중인 법안: 출처 네 칸·단계·확인할 점, 끝나기 전에는 확정으로 적지 않는다
+        assert all(t.get(k) for k in ("name", "stage", "fact", "what", "korea", "check", "gap", "as_of_timestamp", "max_age_hours", "source_tier")), t["id"]
+        assert t["source_url"].startswith("https://") and t["resolved"] is False and not boardcheck.DIRECT.search(json.dumps(t, ensure_ascii=False)), t["id"]
 
 # 3) 뉴스분야 묶음: 음성 쪽 낱말과 같고, 있는 분야만 묶는다
 T = json.loads(cut("const TGROUPS=", "\n  ].map(([n,k,x])") + "]")
