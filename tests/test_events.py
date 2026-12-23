@@ -196,8 +196,10 @@ assert not any(r["id"] == "us_cpi" for r in L) and any(r["id"] == "us_jobs" for 
 assert any(r["id"] == "us_cpi" for r in E.due(CAL, {"readings": []}, G, datetime(2027, 1, 13, 22, 30, tzinfo=E.KST)))
 
 # 연결: 다가오는 일정과 날짜가 같고, 장부·수집·main 전용 목록에 들어 있음
+# (진행 중인 조치의 날짜는 정책 레이더 tracks 의 dates 에서만 와요)
+TR = {(d, s) for m in agenda.load("data/monitor_guide.json")["items"] for t in m.get("tracks") or [] for d, s in t.get("dates") or []}
 for x in agenda.market():
-    assert any(r["d"] == x["d"] for r in CAL["items"])
+    assert (x["d"], x["t"]) in TR or any(r["d"] == x["d"] for r in CAL["items"])
 assert "events" in C.CATS and {p[0] for p in C.PLAN["events"]} >= {"data/event_calendar.json", "data/event_ai.json"}
 F = C.Facts(DAY)
 C._event_reads(F, AI)

@@ -30,6 +30,8 @@ python3 tests/test_cardswap.py
 echo "== 9/11 판정 성적·일정·알림·이름 겹침·산업 진단·지표해석·기간별 인사이트·분석 묶음과 뉴스분야·종목별 수급 기준일·투자지표 출처 칸·사후 점검, 로그인 잠금·백업"
 python3 tests/test_scoreboard.py
 python3 tests/test_flows.py
+python3 tests/test_krclose.py
+python3 tests/test_feeds.py
 python3 tests/test_topicnews.py
 python3 collector/industry.py --check
 python3 tests/test_industry.py

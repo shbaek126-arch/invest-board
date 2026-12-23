@@ -18,6 +18,8 @@ from pathlib import Path
 
 import requests
 
+import krclose
+
 DOCS = Path(__file__).resolve().parent.parent / "docs"
 OUT = DOCS / "theme_perf.json"
 SPARK = DOCS / "spark.json"
@@ -98,6 +100,8 @@ def main():
         old = {}
     with ThreadPoolExecutor(8) as ex:
         res = dict(zip(codes, ex.map(lambda c: closes(f"item/{c}"), codes)))
+    shut = krclose.load()   # 저녁 거래가 섞이기 전의 정규장 마감 값
+    res = {c: krclose.fix_rows(cl, c, shut) if cl else cl for c, cl in res.items()}
     S, P, asof = {}, {}, ""
     for c, cl in res.items():
         cur, prev = rets(cl)
