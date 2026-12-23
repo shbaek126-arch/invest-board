@@ -1737,25 +1737,25 @@
       "usage_context": "시장의 불안을 한 숫자로 말할 때 나옵니다.",
       "flow_signal": "급하게 치솟으면 시장이 큰 변동에 대비하는 비용을 많이 치르는 상태입니다.",
       "caveat": "방향이 아니라 변동의 크기를 나타내고, 낮다고 안전한 것은 아닙니다.",
-      "source_note": "산출 기관: Cboe, 한국거래소",
+      "source_note": "산출 기관: Cboe, 한국거래소. 평균과 비율은 1990년 1월~2026년 12월 21일 종가(https://github.com/datasets/finance-vix)로 직접 계산",
       "allow_term_mention": false,
       "regime_bands": [
         {
           "label": "평온",
           "range_text": "20 미만",
-          "basis_note": "20은 1990년 이후 긴 평균에 가까운 값, 30은 관행으로 쓰는 경계. 시대마다 평균이 다르고 급락이 끝날 무렵 가장 높은 일도 많아 방향 신호로 쓰지 않음",
+          "basis_note": "20은 1990년 이후 긴 평균(2026년 12월까지 약 19.4)에 가까운 값, 30은 관행으로 쓰는 경계(넘은 날은 약 8%). 시대마다 평균이 다르고 급락이 끝날 무렵 가장 높은 일도 많아 방향 신호로 쓰지 않음",
           "typical_reading": "과거에 안정된 때가 많았던 구간"
         },
         {
           "label": "불안",
           "range_text": "20~30",
-          "basis_note": "20은 1990년 이후 긴 평균에 가까운 값, 30은 관행으로 쓰는 경계. 시대마다 평균이 다르고 급락이 끝날 무렵 가장 높은 일도 많아 방향 신호로 쓰지 않음",
+          "basis_note": "20은 1990년 이후 긴 평균(2026년 12월까지 약 19.4)에 가까운 값, 30은 관행으로 쓰는 경계(넘은 날은 약 8%). 시대마다 평균이 다르고 급락이 끝날 무렵 가장 높은 일도 많아 방향 신호로 쓰지 않음",
           "typical_reading": "경계가 커진 구간"
         },
         {
           "label": "큰 불안",
           "range_text": "30 이상",
-          "basis_note": "20은 1990년 이후 긴 평균에 가까운 값, 30은 관행으로 쓰는 경계. 시대마다 평균이 다르고 급락이 끝날 무렵 가장 높은 일도 많아 방향 신호로 쓰지 않음",
+          "basis_note": "20은 1990년 이후 긴 평균(2026년 12월까지 약 19.4)에 가까운 값, 30은 관행으로 쓰는 경계(넘은 날은 약 8%). 시대마다 평균이 다르고 급락이 끝날 무렵 가장 높은 일도 많아 방향 신호로 쓰지 않음",
           "typical_reading": "충격이 있을 때 넘어서던 구간"
         }
       ],
@@ -1830,25 +1830,25 @@
       "usage_context": "주식과 코인 심리를 한마디로 말할 때 나옵니다.",
       "flow_signal": "한쪽 끝으로 치우치면 심리가 쏠렸다고 봅니다.",
       "caveat": "극단에 있는 상태가 오래 이어질 수 있어 시점을 알려 주지는 못합니다.",
-      "source_note": "산출 기관: CNN, Alternative.me",
+      "source_note": "산출 기관: CNN, Alternative.me. alternative.me 경계는 제공처의 전체 기록(https://api.alternative.me/fng/?limit=0)으로 확인. CNN 화면에는 숫자 경계가 없어 외부 설명(https://learn.apmex.com/answers/what-is-the-fear-and-greed-index)을 따름",
       "allow_term_mention": false,
       "regime_bands": [
         {
           "label": "극단적 공포",
           "range_text": "25 미만",
-          "basis_note": "CNN(주식)과 alternative.me(코인)가 쓰는 구간 이름의 어림값. 둘은 재료가 달라 같은 숫자라도 뜻이 다르고, 제공처가 산식을 바꿀 수 있음",
+          "basis_note": "CNN(주식)과 alternative.me(코인)가 쓰는 구간 이름의 어림값. CNN은 0~24·45~55·76~100으로 소개되고, alternative.me의 지난 값은 25 이하·47~54·76 이상에 같은 이름이 붙어 경계가 조금 다름. 둘은 재료가 달라 같은 숫자라도 뜻이 다르고, 제공처가 산식을 바꿀 수 있음",
           "typical_reading": "심리가 크게 움츠러든 구간"
         },
         {
           "label": "중립",
           "range_text": "45~55",
-          "basis_note": "CNN(주식)과 alternative.me(코인)가 쓰는 구간 이름의 어림값. 둘은 재료가 달라 같은 숫자라도 뜻이 다르고, 제공처가 산식을 바꿀 수 있음",
+          "basis_note": "CNN(주식)과 alternative.me(코인)가 쓰는 구간 이름의 어림값. CNN은 0~24·45~55·76~100으로 소개되고, alternative.me의 지난 값은 25 이하·47~54·76 이상에 같은 이름이 붙어 경계가 조금 다름. 둘은 재료가 달라 같은 숫자라도 뜻이 다르고, 제공처가 산식을 바꿀 수 있음",
           "typical_reading": "어느 쪽도 뚜렷하지 않은 구간"
         },
         {
           "label": "극단적 탐욕",
           "range_text": "75 초과",
-          "basis_note": "CNN(주식)과 alternative.me(코인)가 쓰는 구간 이름의 어림값. 둘은 재료가 달라 같은 숫자라도 뜻이 다르고, 제공처가 산식을 바꿀 수 있음",
+          "basis_note": "CNN(주식)과 alternative.me(코인)가 쓰는 구간 이름의 어림값. CNN은 0~24·45~55·76~100으로 소개되고, alternative.me의 지난 값은 25 이하·47~54·76 이상에 같은 이름이 붙어 경계가 조금 다름. 둘은 재료가 달라 같은 숫자라도 뜻이 다르고, 제공처가 산식을 바꿀 수 있음",
           "typical_reading": "심리가 크게 달아오른 구간"
         }
       ],

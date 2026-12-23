@@ -229,25 +229,25 @@
       "usage_context": "경기와 부도 걱정의 온도를 볼 때 나옵니다.",
       "flow_signal": "벌어지면 돈을 빌리기 어려워지는 흐름, 좁혀지면 위험을 덜 걱정하는 흐름입니다.",
       "caveat": "거래가 적은 채권은 실제보다 늦게 반영될 수 있습니다.",
-      "source_note": "금융 일반 개념(미국 자료: ICE BofA, FRED)",
+      "source_note": "금융 일반 개념(미국 자료: ICE BofA, FRED). 2008년 무렵 최고 21.47%p, 2020년 3월 10.87%p는 CFA협회 글(https://rpc.cfainstitute.org/blogs/enterprising-investor/2025/think-weve-seen-the-last-1000-bps-high-yield-spread-think-again)로 확인",
       "allow_term_mention": false,
       "regime_bands": [
         {
           "label": "평온한 편",
           "range_text": "미국 하이일드 스프레드 4%p 미만",
-          "basis_note": "미국 하이일드 지수(ICE BofA OAS)의 과거 흐름으로 어림한 참고선. 지수에 든 회사의 신용도가 바뀌면 같은 숫자의 뜻도 달라지고 한국 회사채에는 쓰지 않음",
+          "basis_note": "미국 하이일드 지수(ICE BofA OAS)의 과거 흐름으로 어림한 참고선(공식 경계가 아님). 지수에 든 회사의 신용도가 바뀌면 같은 숫자의 뜻도 달라지고 한국 회사채에는 쓰지 않음",
           "typical_reading": "부도 걱정이 작은 때 자주 보이던 구간"
         },
         {
           "label": "경계",
           "range_text": "5%p 안팎 이상",
-          "basis_note": "미국 하이일드 지수(ICE BofA OAS)의 과거 흐름으로 어림한 참고선. 지수에 든 회사의 신용도가 바뀌면 같은 숫자의 뜻도 달라지고 한국 회사채에는 쓰지 않음",
+          "basis_note": "미국 하이일드 지수(ICE BofA OAS)의 과거 흐름으로 어림한 참고선(공식 경계가 아님). 지수에 든 회사의 신용도가 바뀌면 같은 숫자의 뜻도 달라지고 한국 회사채에는 쓰지 않음",
           "typical_reading": "불안이 커진 때로 읽는 일이 많은 구간"
         },
         {
           "label": "위기 수준",
           "range_text": "8%p 이상",
-          "basis_note": "미국 하이일드 지수(ICE BofA OAS)의 과거 흐름으로 어림한 참고선. 지수에 든 회사의 신용도가 바뀌면 같은 숫자의 뜻도 달라지고 한국 회사채에는 쓰지 않음",
+          "basis_note": "미국 하이일드 지수(ICE BofA OAS)의 과거 흐름으로 어림한 참고선(공식 경계가 아님). 지수에 든 회사의 신용도가 바뀌면 같은 숫자의 뜻도 달라지고 한국 회사채에는 쓰지 않음",
           "typical_reading": "2008·2020년 같은 충격 때 넘어선 구간"
         }
       ],
@@ -1392,13 +1392,13 @@
       "usage_context": "예금을 여러 금융회사에 나눌지 따질 때 나옵니다.",
       "flow_signal": "한도가 높아지면 이자를 더 주는 곳으로 예금이 옮겨 갈 수 있습니다.",
       "caveat": "펀드, 주식, 실적배당형 상품은 보호받지 못하므로 상품 설명서를 확인합니다.",
-      "source_note": "예금보험공사. 한도와 시행일은 금융위원회 보도자료로 확인(https://www.fsc.go.kr/no010101/84974)",
+      "source_note": "예금보험공사. 한도와 시행일은 금융위원회 보도자료로 확인(https://www.fsc.go.kr/no010101/84974). 우체국 예금은 우체국예금·보험에 관한 법률 제4조(https://www.nepla.ai/law/우체국예금ㆍ보험에-관한-법률, 법령 사본), 상호금융은 금융위원회 문답(https://www.fsc.go.kr/po020201/84975)으로 확인",
       "allow_term_mention": false,
       "regime_bands": [
         {
           "label": "보호 범위",
           "range_text": "금융회사별 1인당 1억 원까지",
-          "basis_note": "한국은 2025년 9월 1일부터 1억 원(그 전 5천만 원). 펀드·주식·CMA 일부는 대상이 아니고, 우체국·상호금융은 다른 제도로 보호됨. 법령 개정으로 바뀔 수 있음",
+          "basis_note": "한국은 2025년 9월 1일부터 1억 원(그 전 5천만 원). 펀드·주식·CMA 일부는 대상이 아니고, 우체국 예금은 법에 따라 국가가 지급을 책임지고, 상호금융은 각 중앙회가 따로 보호함. 법령 개정으로 바뀔 수 있음",
           "typical_reading": "원금과 이자를 합친 금액 기준"
         }
       ],
