@@ -84,3 +84,9 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
 11. **투자지표 출처 칸·사후 점검 (2026-12-22 사용자 요청)**
    - 투자지표 카드의 출처 네 칸은 `indicators.py` 의 `SOURCE` 표에서 붙어요. 새 지표는 `SPECS` 와 `SOURCE` 에 함께 넣어요(회귀 테스트 `tests/test_indicators.py`). 값이 없는 카드는 `PENDING_SOURCE`, 예비 출처로 받으면 그 주소로 바뀌어요.
    - 정기 사후 점검은 `boardcheck.py --out 묶음 --no-screens` 뒤 `python3 collector/postclose.py --bundle 묶음 --out 결과`. D1 은 로그인해야 보여서 늘 '미확인'으로 남겨요. 결과는 커밋하지 않아요.
+
+12. **경제용어 사전 (2026-12-23 사용자 요청)**
+   - 보드 용어만이 아니라 경제용어 전반을 모으는 곳이에요. 원본은 `data/glossary_parts/*.json`(영역별, 분류 이름은 파일의 `categories` 에만 적음)이고, 고친 뒤 `python3 scripts/build_glossary.py --strict` 로 `data/glossary.json`·`docs/data/glossary.json` 을 함께 만들어 main 에 커밋해요. 만들어진 두 파일은 손으로 고치지 않아요.
+   - 숫자 구간(`regime_bands`)에는 `basis_note`(기준 시기·전제·변동 가능성)가 꼭 있고, 파급·연결은 조건부로 써요. 매매 추천·목표가·비중 조언은 넣지 않아요.
+   - 역방향 연결은 `network_edges`·`related` 로만 계산해요. `inline_refs`(본문 링크)는 누르기 보조용이에요.
+   - 화면에서 용어를 누르면 페이지를 옮기지 않고(`location.href`·`?term=` 금지) `history.pushState` 스택의 옆 창으로 열어 읽던 자리를 지켜요. 회귀 테스트 `tests/test_glossary.py`·`tests/test_glossary.mjs`(게이트 10/10).

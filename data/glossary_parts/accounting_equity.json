@@ -1,0 +1,5225 @@
+{
+  "order": 5,
+  "categories": [
+    "기업·회계",
+    "주식·밸류에이션"
+  ],
+  "terms": [
+    {
+      "id": "revenue",
+      "term": "매출액",
+      "aliases": [
+        "매출",
+        "탑라인",
+        "수익",
+        "매출성장률"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "상품과 서비스를 팔아 얻은 금액입니다.",
+      "how_to_read": "가격이 올라 늘었는지, 물량이 늘었는지, 환율 덕인지 나눠 봅니다.",
+      "usage_context": "실적 기사의 첫 줄에 나오는 숫자입니다.",
+      "flow_signal": "늘어나는 속도가 빨라지면 수요가 커지는 흐름입니다.",
+      "caveat": "매출이 늘어도 매출채권만 쌓이면 아직 돈을 받지 못한 것입니다.",
+      "source_note": "기업회계 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "매출이 늘면",
+          "impacts": [
+            {
+              "target": "영업이익",
+              "target_id": "operating-profit",
+              "direction": "상승 압력",
+              "mechanism": "고정비가 큰 회사는 이익이 더 빨리 늘 수 있음"
+            },
+            {
+              "target": "운전자본",
+              "target_id": "working-capital",
+              "direction": "상승 압력",
+              "mechanism": "외상과 재고에 묶이는 돈도 함께 늚"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "매출채권",
+          "with_id": "receivables",
+          "aligned_meaning": "매출과 받은 현금이 같이 늘면 질이 좋은 성장",
+          "diverging_meaning": "매출은 느는데 매출채권이 더 빨리 늘면 밀어내기나 회수 지연 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "operating-profit",
+          "relation": "선행",
+          "note": "이익의 출발점"
+        },
+        {
+          "target_id": "order-backlog",
+          "relation": "후행",
+          "note": "수주가 쌓인 뒤 매출로 잡힘"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "분기보고서의 부문별 매출",
+          "query": "매출액"
+        }
+      ],
+      "related": [
+        "operating-profit",
+        "asp"
+      ],
+      "tags": [
+        "실적",
+        "손익"
+      ]
+    },
+    {
+      "id": "operating-profit",
+      "term": "영업이익",
+      "aliases": [
+        "영업이익률",
+        "OPM",
+        "영익",
+        "본업이익"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "매출액에서 매출원가와 판매비, 관리비를 뺀 이익으로, 본업에서 번 돈입니다.",
+      "how_to_read": "매출액으로 나눈 영업이익률을 같은 업종과 견줍니다.",
+      "usage_context": "본업이 돈을 버는지 가장 먼저 보는 이익입니다.",
+      "flow_signal": "이익률이 높아지면 가격을 올릴 힘이 있거나 비용이 줄어든 흐름입니다.",
+      "caveat": "일회성 충당금이나 환입이 들어 있는지 주석에서 확인해야 합니다.",
+      "source_note": "기업회계 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "영업이익이 예상보다 크면",
+          "impacts": [
+            {
+              "target": "EPS (주당순이익)",
+              "target_id": "eps",
+              "direction": "상승 압력",
+              "mechanism": "주당순이익 추정이 올라갈 수 있음"
+            },
+            {
+              "target": "주식과 주가",
+              "target_id": "stock",
+              "direction": "국면 따라 상이",
+              "mechanism": "이미 기대가 반영됐으면 주가 반응이 작거나 반대일 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "현금흐름표",
+          "with_id": "cash-flow",
+          "aligned_meaning": "이익과 영업현금흐름이 같이 늘면 이익의 질이 좋은 편",
+          "diverging_meaning": "이익은 나는데 현금이 안 들어오면 재고·외상 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "revenue",
+          "relation": "후행",
+          "note": "매출과 비용이 정해진 뒤의 결과"
+        },
+        {
+          "target_id": "net-income",
+          "relation": "선행",
+          "note": "이자와 세금을 빼기 전 단계"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "잠정실적과 분기보고서 숫자 비교",
+          "query": "영업이익"
+        }
+      ],
+      "related": [
+        "sga",
+        "operating-leverage",
+        "one-off"
+      ],
+      "tags": [
+        "실적",
+        "손익"
+      ]
+    },
+    {
+      "id": "net-income",
+      "term": "순이익",
+      "aliases": [
+        "당기순이익",
+        "순익",
+        "지배주주순이익",
+        "바텀라인"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "영업이익에 금융 손익과 기타 손익을 더하고 세금을 뺀 마지막 이익입니다.",
+      "how_to_read": "연결 재무제표에서는 지배주주 몫의 순이익을 따로 봅니다.",
+      "usage_context": "PER와 배당의 바탕이 되는 마지막 이익입니다.",
+      "flow_signal": "영업이익보다 크게 많거나 적으면 본업 밖의 일이 있었다는 뜻입니다.",
+      "caveat": "자산 매각이나 평가 손익 때문에 한 해만 크게 튈 수 있습니다.",
+      "source_note": "기업회계 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "순이익이 늘면",
+          "impacts": [
+            {
+              "target": "EPS (주당순이익)",
+              "target_id": "eps",
+              "direction": "상승 압력",
+              "mechanism": "주식 수가 그대로면 주당이익이 늚"
+            },
+            {
+              "target": "배당과 배당수익률",
+              "target_id": "dividend",
+              "direction": "상승 압력",
+              "mechanism": "나눠 줄 재원이 커짐"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "영업이익",
+          "with_id": "operating-profit",
+          "aligned_meaning": "둘이 같이 늘면 본업이 이끄는 모습",
+          "diverging_meaning": "순이익만 튀면 자산 매각·환차익 같은 일회성 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "operating-profit",
+          "relation": "후행",
+          "note": "영업이익에서 이자·세금·일회성을 더하고 뺀 결과"
+        },
+        {
+          "target_id": "roe",
+          "relation": "선행",
+          "note": "자기자본이익률의 분자"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "지배주주 순이익",
+          "query": "당기순이익"
+        }
+      ],
+      "related": [
+        "one-off",
+        "corporate-tax",
+        "eps"
+      ],
+      "tags": [
+        "실적",
+        "손익"
+      ]
+    },
+    {
+      "id": "gross-margin",
+      "term": "매출총이익률",
+      "aliases": [
+        "GPM",
+        "그로스마진",
+        "매출원가율",
+        "원가율"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "매출액에서 매출원가를 뺀 이익이 매출액에서 차지하는 비율입니다.",
+      "how_to_read": "제품 자체의 수익성을 보여 주므로 같은 업종끼리 견줍니다.",
+      "usage_context": "가격 결정력과 원가 부담을 볼 때 나옵니다.",
+      "flow_signal": "높아지면 비싼 제품이 많이 팔렸거나 원재료 값이 내린 흐름입니다.",
+      "caveat": "무엇을 매출원가에 넣는지가 회사마다 조금씩 다릅니다.",
+      "source_note": "재무 비율 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "원재료값이 내리면",
+          "impacts": [
+            {
+              "target": "매출총이익률",
+              "target_id": "gross-margin",
+              "direction": "상승 압력",
+              "mechanism": "판매가를 지키면 마진이 넓어질 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "평균판매단가 (ASP)",
+          "with_id": "asp",
+          "aligned_meaning": "판매 단가와 마진이 함께 오르면 가격 힘이 있는 모습",
+          "diverging_meaning": "단가는 오르는데 마진이 줄면 원가가 더 빨리 오른 것"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "operating-profit",
+          "relation": "선행",
+          "note": "영업이익률보다 먼저 움직이는 편"
+        },
+        {
+          "target_id": "commodity",
+          "relation": "후행",
+          "note": "원자재 가격 뒤 재고가 소진되며 반영"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "매출원가율 분기 추이",
+          "query": "매출원가"
+        }
+      ],
+      "related": [
+        "sga",
+        "moat"
+      ],
+      "tags": [
+        "수익성",
+        "원가"
+      ]
+    },
+    {
+      "id": "sga",
+      "term": "판매비와 관리비 (판관비)",
+      "aliases": [
+        "판관비",
+        "판매관리비",
+        "마케팅비",
+        "인건비"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "물건을 만드는 값이 아니라 팔고 회사를 꾸리는 데 드는 비용입니다.",
+      "how_to_read": "매출에 대한 비율로 보고, 인건비·광고비·연구비·대손비 가운데 무엇이 늘었는지 나눕니다.",
+      "usage_context": "매출은 늘었는데 영업이익이 줄어든 까닭을 찾을 때 나옵니다.",
+      "flow_signal": "매출이 느는 동안 비율이 내려가면 규모의 효과가 나타나는 모습입니다.",
+      "caveat": "연구비나 상여금이 한 분기에 몰리면 그 분기만 나빠 보일 수 있습니다.",
+      "source_note": "손익계산서 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "판관비를 줄이면",
+          "impacts": [
+            {
+              "target": "영업이익",
+              "target_id": "operating-profit",
+              "direction": "상승 압력",
+              "mechanism": "짧게는 이익이 나아질 수 있음"
+            },
+            {
+              "target": "매출액",
+              "target_id": "revenue",
+              "direction": "국면 따라 상이",
+              "mechanism": "광고나 연구를 줄이면 나중 매출에 부담이 될 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "매출총이익률",
+          "with_id": "gross-margin",
+          "aligned_meaning": "총이익률이 그대로인데 이익이 늘면 비용 절감 효과",
+          "diverging_meaning": "총이익률도 나쁘면 절감만으로 버티는 상태일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "operating-profit",
+          "relation": "선행",
+          "note": "영업이익을 정하는 마지막 비용"
+        },
+        {
+          "target_id": "rnd",
+          "relation": "동행",
+          "note": "연구비를 비용으로 처리하면 여기에 들어감"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "주석의 비용 성격별 분류",
+          "query": "판매비와관리비"
+        }
+      ],
+      "related": [
+        "operating-profit",
+        "gross-margin"
+      ],
+      "tags": [
+        "비용",
+        "손익"
+      ]
+    },
+    {
+      "id": "one-off",
+      "term": "일회성 손익과 영업외손익",
+      "aliases": [
+        "일회성비용",
+        "일회성이익",
+        "영업외손익",
+        "기타손익",
+        "금융손익",
+        "조정영업이익"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "자산을 팔거나 소송에 지거나 환율이 움직여 생긴, 되풀이되지 않는 이익과 비용입니다.",
+      "how_to_read": "회사가 말하는 '조정 이익'에서 무엇을 뺐는지 항목을 확인합니다.",
+      "usage_context": "영업이익과 순이익이 엇갈린 실적을 설명할 때 나옵니다.",
+      "flow_signal": "일회성을 빼면 본업의 흐름이 더 또렷해집니다.",
+      "caveat": "해마다 되풀이되는 '일회성 비용'은 사실상 평소 비용일 수 있습니다.",
+      "source_note": "재무제표 해석 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "큰 일회성 이익이 나면",
+          "impacts": [
+            {
+              "target": "순이익",
+              "target_id": "net-income",
+              "direction": "상승 압력",
+              "mechanism": "그해 이익이 부풀 수 있음"
+            },
+            {
+              "target": "PER (주가수익비율)",
+              "target_id": "per",
+              "direction": "하락 압력",
+              "mechanism": "PER가 낮아 보이지만 다음 해에 되돌아갈 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "현금흐름표",
+          "with_id": "cash-flow",
+          "aligned_meaning": "일회성을 빼도 현금이 늘면 본업이 나아진 모습",
+          "diverging_meaning": "이익만 늘고 현금이 없으면 평가이익일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "per",
+          "relation": "전이·파급",
+          "note": "이익이 부풀면 배수가 착시를 일으킴"
+        },
+        {
+          "target_id": "fair-value",
+          "relation": "동행",
+          "note": "평가이익이 대표적인 예"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "기타수익·금융수익 주석",
+          "query": "기타영업외손익"
+        }
+      ],
+      "related": [
+        "net-income",
+        "fair-value"
+      ],
+      "tags": [
+        "실적",
+        "착시"
+      ]
+    },
+    {
+      "id": "eps",
+      "term": "EPS (주당순이익)",
+      "aliases": [
+        "이피에스",
+        "주당순이익",
+        "희석EPS"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "순이익을 주식 수로 나눈 값으로, 한 주가 벌어들인 이익입니다.",
+      "how_to_read": "보통주 기준인지, 전환사채 등을 모두 주식으로 바꿨다고 본 희석 기준인지 확인합니다.",
+      "usage_context": "주가를 이익으로 견줄 때 분모가 되는 값입니다.",
+      "flow_signal": "꾸준히 늘면 이익이 자라거나 주식 수가 줄어드는 흐름입니다.",
+      "caveat": "자사주를 사서 없애면 순이익이 그대로여도 EPS는 올라갑니다.",
+      "source_note": "재무 비율 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "자사주를 소각하면",
+          "impacts": [
+            {
+              "target": "EPS (주당순이익)",
+              "target_id": "eps",
+              "direction": "상승 압력",
+              "mechanism": "주식 수가 줄어 주당 몫이 커짐"
+            }
+          ]
+        },
+        {
+          "trigger": "전환사채가 주식으로 바뀌면",
+          "impacts": [
+            {
+              "target": "EPS (주당순이익)",
+              "target_id": "eps",
+              "direction": "하락 압력",
+              "mechanism": "주식 수가 늘어 주당 몫이 줄 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "순이익",
+          "with_id": "net-income",
+          "aligned_meaning": "둘이 같이 늘면 이익 성장",
+          "diverging_meaning": "EPS만 늘면 주식 수가 줄어든 효과"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "per",
+          "relation": "선행",
+          "note": "PER 계산의 분모"
+        },
+        {
+          "target_id": "buyback",
+          "relation": "후행",
+          "note": "주식 수가 줄면 뒤따라 늚"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "희석 주당이익",
+          "query": "주당순이익"
+        }
+      ],
+      "related": [
+        "per",
+        "net-income"
+      ],
+      "tags": [
+        "주당지표",
+        "실적"
+      ]
+    },
+    {
+      "id": "bps",
+      "term": "BPS (주당순자산)",
+      "aliases": [
+        "비피에스",
+        "주당순자산",
+        "순자산",
+        "장부가치"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "회사의 순자산을 주식 수로 나눈 값입니다.",
+      "how_to_read": "PBR을 계산할 때 분모가 됩니다.",
+      "usage_context": "주가를 장부 가치와 견줄 때 쓰입니다.",
+      "flow_signal": "이익이 쌓이면 늘고, 큰 손실이나 많은 배당이 있으면 줄어듭니다.",
+      "caveat": "영업권 같은 무형자산이 많으면 실제 가치와 차이가 클 수 있습니다.",
+      "source_note": "재무 비율 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "이익을 쌓으면",
+          "impacts": [
+            {
+              "target": "BPS (주당순자산)",
+              "target_id": "bps",
+              "direction": "상승 압력",
+              "mechanism": "순자산이 늘어 주당 몫이 커짐"
+            }
+          ]
+        },
+        {
+          "trigger": "큰 손상차손이 나면",
+          "impacts": [
+            {
+              "target": "BPS (주당순자산)",
+              "target_id": "bps",
+              "direction": "하락 압력",
+              "mechanism": "순자산이 줄어듦"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "ROE (자기자본이익률)",
+          "with_id": "roe",
+          "aligned_meaning": "BPS와 ROE가 같이 오르면 자본을 잘 굴리는 모습",
+          "diverging_meaning": "BPS는 느는데 ROE가 내리면 돈이 놀고 있을 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "pbr",
+          "relation": "선행",
+          "note": "PBR 계산의 분모"
+        },
+        {
+          "target_id": "net-income",
+          "relation": "후행",
+          "note": "이익이 쌓인 결과"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "지배주주 자본과 자기주식",
+          "query": "자본총계"
+        }
+      ],
+      "related": [
+        "pbr",
+        "capital-impairment"
+      ],
+      "tags": [
+        "주당지표",
+        "자산"
+      ]
+    },
+    {
+      "id": "roe",
+      "term": "ROE (자기자본이익률)",
+      "aliases": [
+        "알오이",
+        "자기자본수익률",
+        "ROA",
+        "총자산이익률"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "순이익을 자기자본으로 나눈 비율로, 주주의 돈으로 얼마나 벌었는지를 나타냅니다.",
+      "how_to_read": "순이익률, 자산회전율, 재무 레버리지로 나눠 무엇이 높였는지 봅니다. 총자산으로 나눈 것은 ROA입니다.",
+      "usage_context": "밸류업, 배당, PBR 논의의 중심 지표입니다.",
+      "flow_signal": "꾸준히 높으면 자본을 효율적으로 쓰는 회사로 봅니다.",
+      "caveat": "빚을 늘리거나 자기자본이 줄어도 높아질 수 있습니다.",
+      "source_note": "재무 비율 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "자본비용 상회",
+          "range_text": "ROE가 자기자본비용보다 높음",
+          "basis_note": "자기자본비용은 회사·금리·추정법마다 달라 고정 숫자가 없음. 흔히 8~10%를 어림으로 쓰지만 금리가 바뀌면 함께 바뀜",
+          "typical_reading": "주주가 요구하는 수익보다 더 버는 구간"
+        },
+        {
+          "label": "자본비용 하회",
+          "range_text": "ROE가 자기자본비용보다 낮음",
+          "basis_note": "자기자본비용은 회사·금리·추정법마다 달라 고정 숫자가 없음. 흔히 8~10%를 어림으로 쓰지만 금리가 바뀌면 함께 바뀜",
+          "typical_reading": "요구 수익에 못 미치는 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "빚을 늘려도",
+          "impacts": [
+            {
+              "target": "ROE (자기자본이익률)",
+              "target_id": "roe",
+              "direction": "상승 압력",
+              "mechanism": "자기자본이 작아지면 이익이 그대로여도 값이 오를 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "부채비율",
+          "with_id": "debt-ratio",
+          "aligned_meaning": "ROE가 높고 빚이 적으면 이익 힘이 좋은 모습",
+          "diverging_meaning": "ROE는 높은데 부채비율도 높으면 빚으로 끌어올린 것일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "pbr",
+          "relation": "선행",
+          "note": "ROE가 높아지면 PBR이 높게 매겨지는 편"
+        },
+        {
+          "target_id": "roic",
+          "relation": "동행",
+          "note": "빚까지 포함해 보는 지표와 짝"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "순이익률·회전율·레버리지로 나눠 보기",
+          "query": "ROE"
+        }
+      ],
+      "related": [
+        "roic",
+        "pbr",
+        "value-up"
+      ],
+      "tags": [
+        "수익성",
+        "자본"
+      ]
+    },
+    {
+      "id": "roic",
+      "term": "ROIC (투하자본이익률)",
+      "aliases": [
+        "알오아이씨",
+        "투하자본수익률"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "영업에 실제로 넣은 자본으로 세금을 뺀 영업이익을 얼마나 냈는지 나타내는 비율입니다.",
+      "how_to_read": "자본 조달 비용(WACC)보다 높은지 견줍니다.",
+      "usage_context": "회사가 넣은 돈을 얼마나 잘 굴리는지 볼 때 나옵니다.",
+      "flow_signal": "WACC보다 높게 이어지면 투자할수록 가치가 늘어나는 구조로 봅니다.",
+      "caveat": "투하자본을 계산하는 방식이 회사와 기관마다 다릅니다.",
+      "source_note": "재무 비율 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "가치 창출",
+          "range_text": "ROIC가 WACC보다 높음",
+          "basis_note": "WACC는 금리·베타·자본 구조로 추정하는 값이라 사람마다 다름. 투자 직후 몇 년은 낮게 나오는 것이 보통",
+          "typical_reading": "쓴 돈의 값보다 더 버는 구간"
+        },
+        {
+          "label": "가치 훼손",
+          "range_text": "ROIC가 WACC보다 낮음",
+          "basis_note": "WACC는 금리·베타·자본 구조로 추정하는 값이라 사람마다 다름. 투자 직후 몇 년은 낮게 나오는 것이 보통",
+          "typical_reading": "쓴 돈의 값에 못 미치는 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "큰 투자를 막 끝내면",
+          "impacts": [
+            {
+              "target": "ROIC (투하자본이익률)",
+              "target_id": "roic",
+              "direction": "하락 압력",
+              "mechanism": "분모가 먼저 늘어 한동안 낮아질 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "설비투자 (CAPEX)",
+          "with_id": "capex",
+          "aligned_meaning": "투자를 늘리며 ROIC가 유지되면 좋은 투자처가 있는 모습",
+          "diverging_meaning": "투자는 느는데 계속 내리면 효율 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "roe",
+          "relation": "동행",
+          "note": "빚 효과를 뺀 수익성"
+        },
+        {
+          "target_id": "capex",
+          "relation": "후행",
+          "note": "투자 뒤 몇 해에 걸쳐 드러남"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "세후영업이익과 투하자본",
+          "query": "투하자본"
+        }
+      ],
+      "related": [
+        "roe",
+        "dcf",
+        "moat"
+      ],
+      "tags": [
+        "수익성",
+        "자본"
+      ]
+    },
+    {
+      "id": "balance-sheet",
+      "term": "재무상태표",
+      "aliases": [
+        "대차대조표",
+        "자산",
+        "부채",
+        "자본",
+        "자산총계",
+        "부채총계"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "어느 한 날 회사가 가진 것(자산)과 갚을 것(부채), 주주 몫(자본)을 적은 표입니다.",
+      "how_to_read": "자산은 부채와 자본을 더한 것과 늘 같습니다. 지난해 말과 견줘 무엇이 늘었는지 봅니다.",
+      "usage_context": "회사의 체력과 빚을 볼 때 펼치는 표입니다.",
+      "flow_signal": "빚으로 자산이 늘었는지, 번 돈이 쌓여 늘었는지에 따라 뜻이 다릅니다.",
+      "caveat": "한 날의 사진이라 분기 말에만 빚을 줄여 놓으면 좋아 보일 수 있습니다.",
+      "source_note": "재무제표 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "빚을 내 공장을 지으면",
+          "impacts": [
+            {
+              "target": "부채비율",
+              "target_id": "debt-ratio",
+              "direction": "상승 압력",
+              "mechanism": "부채가 늘어 비율이 오름"
+            },
+            {
+              "target": "감가상각",
+              "target_id": "depreciation",
+              "direction": "상승 압력",
+              "mechanism": "자산이 늘어 해마다의 비용이 커짐"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "현금흐름표",
+          "with_id": "cash-flow",
+          "aligned_meaning": "자산이 늘고 현금흐름도 좋으면 번 돈으로 크는 모습",
+          "diverging_meaning": "자산은 느는데 현금이 마르면 재고·외상 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "income-statement",
+          "relation": "동행",
+          "note": "이익이 자본으로 쌓이며 이어짐"
+        },
+        {
+          "target_id": "debt-ratio",
+          "relation": "선행",
+          "note": "안정성 비율의 재료"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "연결 재무상태표의 전기 말 비교",
+          "query": "재무상태표"
+        }
+      ],
+      "related": [
+        "debt-ratio",
+        "current-ratio",
+        "consolidated"
+      ],
+      "tags": [
+        "재무제표",
+        "기초"
+      ],
+      "link_names": [
+        "대차대조표"
+      ]
+    },
+    {
+      "id": "income-statement",
+      "term": "손익계산서",
+      "aliases": [
+        "포괄손익계산서",
+        "손익",
+        "이익구조",
+        "기타포괄손익"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "일정 기간 동안 번 돈과 쓴 비용, 남은 이익을 차례로 적은 표입니다.",
+      "how_to_read": "매출에서 원가, 판관비, 이자, 세금을 차례로 빼며 어느 단계에서 이익이 줄었는지 봅니다.",
+      "usage_context": "분기 실적 발표의 뼈대가 되는 표입니다.",
+      "flow_signal": "매출총이익이 멀쩡한데 영업이익이 줄면 판관비, 순이익만 줄면 이자나 일회성이 원인일 때가 많습니다.",
+      "caveat": "비용을 언제 잡느냐에 따라 이익이 달라지므로 현금흐름과 함께 봅니다.",
+      "source_note": "재무제표 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "이자 비용이 늘면",
+          "impacts": [
+            {
+              "target": "순이익",
+              "target_id": "net-income",
+              "direction": "하락 압력",
+              "mechanism": "영업이익이 같아도 순이익이 줄어듦"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "현금흐름표",
+          "with_id": "cash-flow",
+          "aligned_meaning": "손익과 현금이 같은 방향이면 이익의 질이 좋은 편",
+          "diverging_meaning": "손익은 흑자인데 현금이 적자면 외상과 재고 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "balance-sheet",
+          "relation": "동행",
+          "note": "남은 이익이 자본으로 옮겨 감"
+        },
+        {
+          "target_id": "cash-flow",
+          "relation": "동행",
+          "note": "같은 기간을 현금으로 다시 본 표"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "누적과 3개월 숫자 구분",
+          "query": "손익계산서"
+        }
+      ],
+      "related": [
+        "revenue",
+        "operating-profit",
+        "net-income"
+      ],
+      "tags": [
+        "재무제표",
+        "기초"
+      ]
+    },
+    {
+      "id": "cash-flow",
+      "term": "현금흐름표",
+      "aliases": [
+        "영업활동현금흐름",
+        "OCF",
+        "재무활동현금흐름"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "일정 기간 회사에 실제로 들어오고 나간 현금을 영업, 투자, 재무 활동으로 나눠 적은 표입니다.",
+      "how_to_read": "순이익과 영업활동 현금흐름이 비슷하게 움직이는지 견줍니다.",
+      "usage_context": "이익이 진짜 현금으로 들어왔는지 확인할 때 봅니다.",
+      "flow_signal": "이익은 나는데 영업 현금이 계속 마이너스면 재고나 받을 돈이 쌓이는지 점검합니다.",
+      "caveat": "분기별로는 대금을 주고받는 시점에 따라 크게 흔들립니다.",
+      "source_note": "기업회계 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "영업현금 유입",
+          "range_text": "0보다 큼",
+          "basis_note": "0은 정의상 경계. 빠르게 크는 회사나 조선·건설처럼 대금을 나중에 받는 업종은 한동안 마이너스가 나오기도 함",
+          "typical_reading": "본업에서 현금이 들어오는 구간"
+        },
+        {
+          "label": "영업현금 유출",
+          "range_text": "0보다 작음",
+          "basis_note": "0은 정의상 경계. 빠르게 크는 회사나 조선·건설처럼 대금을 나중에 받는 업종은 한동안 마이너스가 나오기도 함",
+          "typical_reading": "본업이 현금을 쓰는 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "영업현금흐름이 이어서 마이너스면",
+          "impacts": [
+            {
+              "target": "유상증자",
+              "target_id": "rights-offering",
+              "direction": "상승 압력",
+              "mechanism": "모자란 돈을 증자나 빚으로 메울 가능성이 커짐"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "영업이익",
+          "with_id": "operating-profit",
+          "aligned_meaning": "이익과 현금이 함께 플러스면 질이 좋은 편",
+          "diverging_meaning": "이익은 플러스인데 현금이 마이너스면 외상·재고 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "fcf",
+          "relation": "선행",
+          "note": "잉여현금흐름의 출발점"
+        },
+        {
+          "target_id": "receivables",
+          "relation": "후행",
+          "note": "외상이 회수되어야 현금이 들어옴"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "영업활동 현금흐름의 운전자본 변동",
+          "query": "현금흐름표"
+        }
+      ],
+      "related": [
+        "fcf",
+        "working-capital"
+      ],
+      "tags": [
+        "재무제표",
+        "현금"
+      ]
+    },
+    {
+      "id": "fcf",
+      "term": "잉여현금흐름 (FCF)",
+      "aliases": [
+        "에프씨에프",
+        "프리캐시플로우",
+        "자유현금흐름"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "영업으로 번 현금에서 설비 투자에 쓴 돈을 뺀 나머지입니다.",
+      "how_to_read": "배당, 자사주 매입, 빚 상환에 쓸 수 있는 여력을 가늠합니다.",
+      "usage_context": "배당·자사주·빚 갚기에 쓸 수 있는 돈을 볼 때 나옵니다.",
+      "flow_signal": "플러스가 이어지면 바깥에서 돈을 구하지 않아도 되는 흐름입니다.",
+      "caveat": "큰 투자를 하는 시기에는 좋은 회사도 마이너스가 될 수 있습니다.",
+      "source_note": "재무 분석 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "플러스",
+          "range_text": "0보다 큼",
+          "basis_note": "0은 정의상 경계. 큰 공장을 짓는 해에는 마이너스가 자연스러울 수 있어 여러 해를 함께 봄. 계산식(리스·이자 포함 여부)도 회사마다 다름",
+          "typical_reading": "투자까지 하고 남는 구간"
+        },
+        {
+          "label": "마이너스",
+          "range_text": "0보다 작음",
+          "basis_note": "0은 정의상 경계. 큰 공장을 짓는 해에는 마이너스가 자연스러울 수 있어 여러 해를 함께 봄. 계산식(리스·이자 포함 여부)도 회사마다 다름",
+          "typical_reading": "투자가 벌이보다 큰 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "잉여현금흐름이 늘면",
+          "impacts": [
+            {
+              "target": "배당과 배당수익률",
+              "target_id": "dividend",
+              "direction": "상승 압력",
+              "mechanism": "주주에게 돌려줄 여력이 커짐"
+            },
+            {
+              "target": "부채비율",
+              "target_id": "debt-ratio",
+              "direction": "하락 압력",
+              "mechanism": "빚을 갚을 여력이 생김"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "배당성향",
+          "with_id": "payout-ratio",
+          "aligned_meaning": "배당이 잉여현금 안에 있으면 이어질 여지가 큼",
+          "diverging_meaning": "배당이 잉여현금보다 크면 빚이나 쌓아 둔 돈으로 주는 상태"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "capex",
+          "relation": "후행",
+          "note": "설비투자가 끝나면 늘어나는 편"
+        },
+        {
+          "target_id": "buyback",
+          "relation": "선행",
+          "note": "주주환원 여력의 앞선 단서"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "유형자산 취득액",
+          "query": "잉여현금흐름"
+        }
+      ],
+      "related": [
+        "cash-flow",
+        "capex"
+      ],
+      "tags": [
+        "현금",
+        "주주환원"
+      ]
+    },
+    {
+      "id": "capex",
+      "term": "설비투자 (CAPEX)",
+      "aliases": [
+        "카펙스",
+        "캐펙스",
+        "자본적지출",
+        "시설투자"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "공장, 장비, 건물처럼 오래 쓸 자산에 쓰는 돈입니다.",
+      "how_to_read": "유지에 드는 돈과 생산을 늘리는 돈을 나누고, 감가상각비와 견줍니다.",
+      "usage_context": "반도체, 배터리, AI 데이터센터 투자 기사에 나옵니다.",
+      "flow_signal": "고객사의 설비 투자 계획이 늘면 장비·소재 회사의 주문이 뒤따르는 경우가 많습니다.",
+      "caveat": "계획은 미뤄지거나 줄어들 수 있고, 완공 뒤에는 감가상각비가 이익을 누릅니다.",
+      "source_note": "기업회계 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "설비투자가 늘면",
+          "impacts": [
+            {
+              "target": "감가상각",
+              "target_id": "depreciation",
+              "direction": "상승 압력",
+              "mechanism": "몇 해에 걸쳐 비용으로 잡힘"
+            },
+            {
+              "target": "잉여현금흐름 (FCF)",
+              "target_id": "fcf",
+              "direction": "하락 압력",
+              "mechanism": "당장은 남는 현금이 줄어듦"
+            },
+            {
+              "target": "산업생산",
+              "target_id": "industrial-production",
+              "direction": "상승 압력",
+              "mechanism": "장비 회사의 주문이 늘 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "가동률과 수율",
+          "with_id": "capacity-utilization",
+          "aligned_meaning": "가동률이 높을 때 투자하면 수요 대응",
+          "diverging_meaning": "가동률이 낮은데 투자하면 나중에 공급이 넘칠 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "depreciation",
+          "relation": "선행",
+          "note": "투자가 먼저, 비용이 나중"
+        },
+        {
+          "target_id": "semicon-cycle",
+          "relation": "선행",
+          "note": "몇 해 뒤의 공급량을 정함"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "회사 IR 자료",
+          "why": "올해 투자 계획과 실제 집행액",
+          "query": "CAPEX"
+        }
+      ],
+      "related": [
+        "depreciation",
+        "ai-capex",
+        "capacity-utilization"
+      ],
+      "tags": [
+        "투자",
+        "제조업"
+      ]
+    },
+    {
+      "id": "depreciation",
+      "term": "감가상각",
+      "aliases": [
+        "상각비",
+        "감가상각비",
+        "내용연수"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "설비처럼 오래 쓰는 자산의 값을 쓰는 기간에 나눠 비용으로 적는 것입니다.",
+      "how_to_read": "실제 현금이 나가지 않는 비용이라 현금흐름에서는 다시 더합니다.",
+      "usage_context": "영업이익과 현금이 왜 다른지 설명할 때 나옵니다.",
+      "flow_signal": "큰 공장이 돌기 시작하면 상각비가 늘어 이익률이 눌릴 수 있습니다.",
+      "caveat": "내용연수를 바꾸면 이익이 달라지므로 회계 추정 변경을 확인합니다.",
+      "source_note": "기업회계 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "새 공장이 돌기 시작하면",
+          "impacts": [
+            {
+              "target": "영업이익",
+              "target_id": "operating-profit",
+              "direction": "하락 압력",
+              "mechanism": "감가상각이 한꺼번에 늘어 이익을 누를 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "EV/EBITDA",
+          "with_id": "ev-ebitda",
+          "aligned_meaning": "영업이익과 EBITDA가 같이 늘면 본업 개선",
+          "diverging_meaning": "EBITDA만 늘면 상각 부담이 커진 것"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "capex",
+          "relation": "후행",
+          "note": "투자한 뒤 몇 해에 걸쳐 나타남"
+        },
+        {
+          "target_id": "cash-flow",
+          "relation": "동행",
+          "note": "현금이 나가지 않는 비용이라 현금흐름에서 다시 더함"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "유형자산 주석의 내용연수",
+          "query": "감가상각비"
+        }
+      ],
+      "related": [
+        "capex",
+        "ev-ebitda"
+      ],
+      "tags": [
+        "비용",
+        "회계"
+      ]
+    },
+    {
+      "id": "debt-ratio",
+      "term": "부채비율",
+      "aliases": [
+        "빚비율",
+        "재무안정성",
+        "레버리지비율"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "부채를 자기자본으로 나눈 비율입니다.",
+      "how_to_read": "이자를 내는 차입금과 선수금처럼 이자가 없는 부채를 나눠 봅니다.",
+      "usage_context": "회사가 빚에 얼마나 기대는지 볼 때 나옵니다.",
+      "flow_signal": "빠르게 높아지면 금리와 만기 연장에 민감해집니다.",
+      "caveat": "은행과 보험처럼 구조가 다른 업종과는 견줄 수 없습니다.",
+      "source_note": "재무 비율 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "보수적",
+          "range_text": "100% 이하",
+          "basis_note": "100%·200%는 한국에서 오래 쓰인 관행 기준. 금융·항공·조선·리스 비중이 큰 업종은 원래 높아 업종 평균과 견줌. 선수금도 부채로 잡힘",
+          "typical_reading": "빚이 자기자본보다 적은 구간"
+        },
+        {
+          "label": "확인 필요",
+          "range_text": "200% 초과",
+          "basis_note": "100%·200%는 한국에서 오래 쓰인 관행 기준. 금융·항공·조선·리스 비중이 큰 업종은 원래 높아 업종 평균과 견줌. 선수금도 부채로 잡힘",
+          "typical_reading": "업종 평균과 만기 구조를 함께 확인하는 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "금리가 오르는 때에 부채비율이 높으면",
+          "impacts": [
+            {
+              "target": "이자보상배율",
+              "target_id": "interest-coverage",
+              "direction": "하락 압력",
+              "mechanism": "이자 부담이 커져 여유가 줄 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "이자보상배율",
+          "with_id": "interest-coverage",
+          "aligned_meaning": "빚이 많아도 이자를 충분히 벌면 부담이 덜함",
+          "diverging_meaning": "빚이 적어도 이자를 못 벌면 위험"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "corporate-rating",
+          "relation": "선행",
+          "note": "신용평가가 보는 핵심 항목"
+        },
+        {
+          "target_id": "capex",
+          "relation": "후행",
+          "note": "큰 투자 뒤 오르는 편"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "총차입금과 순차입금",
+          "query": "부채비율"
+        }
+      ],
+      "related": [
+        "current-ratio",
+        "interest-coverage"
+      ],
+      "tags": [
+        "안정성",
+        "부채"
+      ]
+    },
+    {
+      "id": "current-ratio",
+      "term": "유동비율",
+      "aliases": [
+        "당좌비율",
+        "단기지급능력",
+        "유동자산",
+        "유동부채"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "1년 안에 현금이 될 자산을 1년 안에 갚을 빚으로 나눈 비율입니다.",
+      "how_to_read": "재고를 뺀 당좌비율과 함께 봅니다.",
+      "usage_context": "1년 안의 빚을 갚을 수 있는지 볼 때 나옵니다.",
+      "flow_signal": "낮아지면 단기 자금 사정을 점검할 필요가 커집니다.",
+      "caveat": "재고가 팔리지 않으면 비율이 높아도 실제 여유는 적을 수 있습니다.",
+      "source_note": "재무 비율 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "여유 있는 편",
+          "range_text": "200% 안팎 이상",
+          "basis_note": "200%·100%는 교과서의 관행 기준. 현금이 날마다 들어오는 유통·통신은 100% 아래여도 흔함. 재고가 많으면 당좌비율을 함께 봄",
+          "typical_reading": "교과서에서 넉넉하다고 보는 구간"
+        },
+        {
+          "label": "빠듯한 편",
+          "range_text": "100% 미만",
+          "basis_note": "200%·100%는 교과서의 관행 기준. 현금이 날마다 들어오는 유통·통신은 100% 아래여도 흔함. 재고가 많으면 당좌비율을 함께 봄",
+          "typical_reading": "1년 안에 갚을 돈이 더 많은 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "유동비율이 빨리 내려가면",
+          "impacts": [
+            {
+              "target": "차환 부담",
+              "direction": "상승 압력",
+              "mechanism": "빚을 새로 빌려 갚아야 할 필요가 커질 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "현금흐름표",
+          "with_id": "cash-flow",
+          "aligned_meaning": "비율이 낮아도 영업현금이 꾸준하면 부담이 덜함",
+          "diverging_meaning": "비율은 높은데 재고가 대부분이면 실제 여유는 작을 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "debt-ratio",
+          "relation": "동행",
+          "note": "장기와 단기 안정성을 나눠 보는 짝"
+        },
+        {
+          "target_id": "inventory-asset",
+          "relation": "후행",
+          "note": "재고가 쌓이면 겉으로만 좋아 보임"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "단기차입금과 현금성자산",
+          "query": "유동비율"
+        }
+      ],
+      "related": [
+        "debt-ratio",
+        "working-capital"
+      ],
+      "tags": [
+        "안정성",
+        "단기"
+      ]
+    },
+    {
+      "id": "interest-coverage",
+      "term": "이자보상배율",
+      "aliases": [
+        "이자보상비율",
+        "한계기업",
+        "좀비기업"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "영업이익을 이자 비용으로 나눈 값입니다.",
+      "how_to_read": "1배보다 낮으면 번 돈으로 이자를 다 내지 못한다는 뜻입니다.",
+      "usage_context": "금리가 오를 때 버틸 수 있는 회사인지 볼 때 나옵니다.",
+      "flow_signal": "금리가 오르거나 이익이 줄면 빠르게 낮아집니다.",
+      "caveat": "한 해만 낮은 것과 여러 해 이어지는 것은 다르게 봐야 합니다.",
+      "source_note": "재무 비율 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "이자도 못 버는 구간",
+          "range_text": "1배 미만",
+          "basis_note": "1배는 정의상 경계, 3배는 관행 기준. 한국은행 등은 1배 미만이 3년 이어진 회사를 한계기업으로 부름. 업황 바닥의 한 해만으로 판단하지 않음",
+          "typical_reading": "영업이익으로 이자를 다 못 내는 구간"
+        },
+        {
+          "label": "여유 있는 편",
+          "range_text": "3배 이상",
+          "basis_note": "1배는 정의상 경계, 3배는 관행 기준. 한국은행 등은 1배 미만이 3년 이어진 회사를 한계기업으로 부름. 업황 바닥의 한 해만으로 판단하지 않음",
+          "typical_reading": "관행으로 여유가 있다고 보는 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "이익이 줄고 금리가 오르면",
+          "impacts": [
+            {
+              "target": "이자보상배율",
+              "target_id": "interest-coverage",
+              "direction": "하락 압력",
+              "mechanism": "분자는 줄고 분모는 늘어 빨리 나빠짐"
+            },
+            {
+              "target": "신용 스프레드",
+              "target_id": "credit-spread",
+              "direction": "확대",
+              "mechanism": "신용 위험이 커진 것으로 볼 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "부채비율",
+          "with_id": "debt-ratio",
+          "aligned_meaning": "배수가 낮고 빚도 많으면 위험이 겹침",
+          "diverging_meaning": "배수는 낮은데 현금이 많으면 당장의 위험은 작을 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "corporate-rating",
+          "relation": "선행",
+          "note": "등급 조정보다 먼저 나빠지는 편"
+        },
+        {
+          "target_id": "interest-rate",
+          "relation": "후행",
+          "note": "차입금이 갱신되며 시차를 두고 반영"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "이자비용과 영업이익",
+          "query": "이자보상배율"
+        }
+      ],
+      "related": [
+        "debt-ratio",
+        "default-restructuring"
+      ],
+      "tags": [
+        "안정성",
+        "이자"
+      ]
+    },
+    {
+      "id": "capital-impairment",
+      "term": "자본잠식",
+      "aliases": [
+        "완전자본잠식",
+        "부분자본잠식",
+        "자본총계"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "손실이 쌓여 자기자본이 납입 자본금보다 적어진 상태입니다.",
+      "how_to_read": "잠식률과 자본총계가 마이너스인지(완전 잠식)를 확인합니다.",
+      "usage_context": "관리종목 지정과 상장폐지 위험을 볼 때 나옵니다.",
+      "flow_signal": "관리종목 지정이나 상장폐지 사유가 될 수 있어 거래소 공시를 함께 봅니다.",
+      "caveat": "감자나 증자로 비율이 좋아져도 본업의 손실이 멈춘 것은 아닙니다.",
+      "source_note": "기업회계 일반 정의(시장 조치: 한국거래소 상장규정)",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "부분 잠식",
+          "range_text": "자본총계가 자본금보다 작음",
+          "basis_note": "두 경계는 회계 정의. 관리종목·상장폐지에 쓰는 잠식률과 적용 시점은 거래소 규정이며 2026년에도 강화되는 등 바뀌므로 그때의 규정을 확인",
+          "typical_reading": "납입한 밑천이 깎이기 시작한 구간"
+        },
+        {
+          "label": "완전 잠식",
+          "range_text": "자본총계가 0보다 작음",
+          "basis_note": "두 경계는 회계 정의. 관리종목·상장폐지에 쓰는 잠식률과 적용 시점은 거래소 규정이며 2026년에도 강화되는 등 바뀌므로 그때의 규정을 확인",
+          "typical_reading": "자산을 다 팔아도 빚을 못 갚는 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "적자가 쌓이면",
+          "impacts": [
+            {
+              "target": "감자",
+              "target_id": "capital-reduction",
+              "direction": "상승 압력",
+              "mechanism": "감자로 장부를 맞추려 할 수 있음"
+            },
+            {
+              "target": "유상증자",
+              "target_id": "rights-offering",
+              "direction": "상승 압력",
+              "mechanism": "자본을 채우려 증자할 수 있음"
+            },
+            {
+              "target": "관리종목과 상장폐지",
+              "target_id": "admin-issue",
+              "direction": "상승 압력",
+              "mechanism": "상장 유지 요건에 걸릴 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "감사의견",
+          "with_id": "audit-opinion",
+          "aligned_meaning": "잠식과 비적정 의견이 겹치면 상장 유지 위험이 커짐",
+          "diverging_meaning": "잠식이라도 증자가 끝났으면 다음 보고서에서 풀릴 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "net-income",
+          "relation": "후행",
+          "note": "적자가 여러 해 쌓인 결과"
+        },
+        {
+          "target_id": "admin-issue",
+          "relation": "선행",
+          "note": "상장 유지 심사로 이어질 수 있음"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "자본금과 자본총계 비교",
+          "query": "자본잠식률"
+        }
+      ],
+      "related": [
+        "capital-reduction",
+        "admin-issue"
+      ],
+      "tags": [
+        "위험",
+        "자본"
+      ]
+    },
+    {
+      "id": "goodwill",
+      "term": "영업권과 손상차손",
+      "aliases": [
+        "굿윌",
+        "손상차손",
+        "무형자산",
+        "영업권상각"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "영업권은 회사를 살 때 순자산 가치보다 더 준 금액이고, 손상차손은 그 자산의 값어치가 떨어졌을 때 적는 손실입니다.",
+      "how_to_read": "인수한 사업의 실적이 처음 계획대로 가는지 봅니다.",
+      "usage_context": "회사를 비싸게 산 뒤 손실 처리할 때 나옵니다.",
+      "flow_signal": "손상차손이 나오면 순이익이 한꺼번에 크게 줄어듭니다.",
+      "caveat": "현금이 나가는 손실은 아니지만 과거 투자가 기대에 못 미쳤다는 뜻입니다.",
+      "source_note": "기업회계 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "산 회사의 실적이 기대에 못 미치면",
+          "impacts": [
+            {
+              "target": "순이익",
+              "target_id": "net-income",
+              "direction": "하락 압력",
+              "mechanism": "손상차손만큼 이익이 깎임"
+            },
+            {
+              "target": "BPS (주당순자산)",
+              "target_id": "bps",
+              "direction": "하락 압력",
+              "mechanism": "순자산이 줄어듦"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "현금흐름표",
+          "with_id": "cash-flow",
+          "aligned_meaning": "손상이 커도 현금이 그대로면 장부상 손실",
+          "diverging_meaning": "현금도 줄면 산 사업 자체가 나빠진 것"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "merger",
+          "relation": "후행",
+          "note": "인수한 뒤 몇 해 지나 나타남"
+        },
+        {
+          "target_id": "fair-value",
+          "relation": "동행",
+          "note": "값을 다시 매기는 점이 같음"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "영업권 주석의 손상 검사 가정",
+          "query": "영업권"
+        }
+      ],
+      "related": [
+        "merger",
+        "one-off"
+      ],
+      "tags": [
+        "회계",
+        "인수"
+      ]
+    },
+    {
+      "id": "fair-value",
+      "term": "공정가치와 평가손익",
+      "aliases": [
+        "공정가치",
+        "평가이익",
+        "평가손실",
+        "시가평가",
+        "파생상품평가손익"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "자산과 부채를 산 값이 아니라 지금 시장에서 거래될 값으로 다시 적는 방식입니다.",
+      "how_to_read": "거래 가격이 있는 것(수준 1)인지 모형으로 어림한 것(수준 3)인지 봅니다.",
+      "usage_context": "주가가 뛰었는데 적자가 났다는 공시를 이해할 때 필요합니다.",
+      "flow_signal": "주가가 오르면 전환사채를 낸 회사에 파생상품 평가손실이 크게 잡히기도 합니다.",
+      "caveat": "평가손익은 현금이 오간 것이 아니며 다음 분기에 거꾸로 움직일 수 있습니다.",
+      "source_note": "국제회계기준 공정가치 측정 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "전환사채를 낸 회사의 주가가 오르면",
+          "impacts": [
+            {
+              "target": "순이익",
+              "target_id": "net-income",
+              "direction": "하락 압력",
+              "mechanism": "전환권 부채 평가액이 커져 장부 손실이 날 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "현금흐름표",
+          "with_id": "cash-flow",
+          "aligned_meaning": "평가손실이 있어도 현금이 그대로면 장부상 변화",
+          "diverging_meaning": "현금도 줄면 다른 원인 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "one-off",
+          "relation": "동행",
+          "note": "되풀이되지 않는 손익의 흔한 원인"
+        },
+        {
+          "target_id": "convertible-bond",
+          "relation": "후행",
+          "note": "전환권이 붙은 채권에서 자주 생김"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "금융상품 주석의 공정가치 서열체계",
+          "query": "공정가치"
+        }
+      ],
+      "related": [
+        "one-off",
+        "convertible-bond"
+      ],
+      "tags": [
+        "회계",
+        "평가"
+      ]
+    },
+    {
+      "id": "ifrs-gaap",
+      "term": "회계기준 (K-IFRS·US GAAP)",
+      "aliases": [
+        "K-IFRS",
+        "IFRS",
+        "GAAP",
+        "US GAAP",
+        "국제회계기준",
+        "논갭",
+        "Non-GAAP"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "재무제표를 만드는 규칙으로, 한국 상장사는 K-IFRS, 미국 회사는 US GAAP을 씁니다.",
+      "how_to_read": "두 나라 회사를 견줄 때 개발비, 리스, 재고 처리 방식이 다르다는 점을 봅니다.",
+      "usage_context": "미국 기업 실적 발표에서 GAAP과 Non-GAAP 숫자가 다를 때 나옵니다.",
+      "flow_signal": "회사가 따로 내는 Non-GAAP 이익은 주식보상비 등을 뺀 값이라 더 좋아 보일 수 있습니다.",
+      "caveat": "기준이 바뀐 해에는 앞뒤 숫자를 바로 잇기 어렵습니다.",
+      "source_note": "한국회계기준원·미국 FASB 기준 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "주식보상비를 빼고 발표하면",
+          "impacts": [
+            {
+              "target": "EPS (주당순이익)",
+              "target_id": "eps",
+              "direction": "상승 압력",
+              "mechanism": "Non-GAAP 주당이익이 더 높게 보일 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "스톡옵션과 RSU",
+          "with_id": "stock-option",
+          "aligned_meaning": "두 기준의 차이가 작으면 주식보상이 적은 회사",
+          "diverging_meaning": "차이가 크면 주주 몫이 묽어지는 정도 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "eps",
+          "relation": "전이·파급",
+          "note": "같은 회사도 기준에 따라 숫자가 달라짐"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "미국 SEC EDGAR",
+          "why": "GAAP과 Non-GAAP 조정표",
+          "query": "reconciliation"
+        }
+      ],
+      "related": [
+        "consolidated",
+        "rnd"
+      ],
+      "tags": [
+        "회계",
+        "기준"
+      ]
+    },
+    {
+      "id": "consolidated",
+      "term": "연결재무제표와 별도재무제표",
+      "aliases": [
+        "연결기준",
+        "별도기준",
+        "종속회사",
+        "지배회사"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "연결은 지배하는 자회사까지 하나로 합친 재무제표이고, 별도는 그 회사만의 재무제표입니다.",
+      "how_to_read": "실적을 견줄 때는 같은 기준끼리 비교합니다.",
+      "usage_context": "자회사가 많은 회사의 실적을 볼 때 나옵니다.",
+      "flow_signal": "연결과 별도의 차이가 크면 자회사의 영향이 큰 회사입니다.",
+      "caveat": "배당할 수 있는 재원은 연결이 아니라 별도 기준으로 따집니다.",
+      "source_note": "기업회계 일반 정의(K-IFRS)",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "자회사를 새로 연결하면",
+          "impacts": [
+            {
+              "target": "매출액",
+              "target_id": "revenue",
+              "direction": "상승 압력",
+              "mechanism": "실제 성장 없이도 매출이 늘어 보일 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "순이익",
+          "with_id": "net-income",
+          "aligned_meaning": "연결과 지배주주 몫이 비슷하면 단순",
+          "diverging_meaning": "연결은 큰데 지배주주 몫이 작으면 자회사 다른 주주 몫이 큼"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "holding-discount",
+          "relation": "전이·파급",
+          "note": "지주회사 가치를 셈할 때 중복 계산 문제로 이어짐"
+        },
+        {
+          "target_id": "balance-sheet",
+          "relation": "동행",
+          "note": "두 재무상태표를 함께 봄"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "연결대상 종속회사 변동",
+          "query": "연결재무제표"
+        }
+      ],
+      "related": [
+        "holding-discount",
+        "income-statement"
+      ],
+      "tags": [
+        "회계",
+        "그룹"
+      ]
+    },
+    {
+      "id": "audit-opinion",
+      "term": "감사의견",
+      "aliases": [
+        "적정의견",
+        "한정의견",
+        "부적정",
+        "의견거절",
+        "계속기업불확실성"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "회계법인이 재무제표가 회계 기준에 맞게 만들어졌는지 밝힌 의견입니다.",
+      "how_to_read": "적정, 한정, 부적정, 의견거절로 나뉘고 '계속기업 불확실성' 문구가 있는지 함께 봅니다.",
+      "usage_context": "3월 사업보고서 철에 상장폐지 위험을 가르는 서류입니다.",
+      "flow_signal": "적정이 아니면 거래 정지나 상장폐지 사유가 될 수 있습니다.",
+      "caveat": "적정 의견은 회사의 실적이 좋다는 뜻이 아닙니다.",
+      "source_note": "감사보고서(DART) 기준",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "비적정 의견이 나오면",
+          "impacts": [
+            {
+              "target": "관리종목과 상장폐지",
+              "target_id": "admin-issue",
+              "direction": "상승 압력",
+              "mechanism": "거래정지와 상장폐지 심사로 이어질 수 있음"
+            },
+            {
+              "target": "거래 가능성",
+              "target_id": "orderbook",
+              "direction": "축소",
+              "mechanism": "거래가 멈춰 사고팔 수 없게 됨"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "자본잠식",
+          "with_id": "capital-impairment",
+          "aligned_meaning": "의견도 나쁘고 자본도 잠식이면 위험이 겹침",
+          "diverging_meaning": "적정이라도 '계속기업 불확실성' 문구가 있으면 따로 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "admin-issue",
+          "relation": "선행",
+          "note": "감사보고서가 먼저 나오고 조치가 뒤따름"
+        },
+        {
+          "target_id": "periodic-report",
+          "relation": "후행",
+          "note": "사업보고서 앞에 제출"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "감사보고서 강조사항과 핵심감사사항",
+          "query": "감사보고서"
+        }
+      ],
+      "related": [
+        "admin-issue",
+        "periodic-report"
+      ],
+      "tags": [
+        "위험",
+        "감사"
+      ]
+    },
+    {
+      "id": "inventory-asset",
+      "term": "재고자산",
+      "aliases": [
+        "재고",
+        "재고평가손실",
+        "재고회전율",
+        "재고일수"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "팔려고 갖고 있는 상품과 제품, 원재료를 말합니다.",
+      "how_to_read": "매출보다 빠르게 늘었는지, 팔리는 데 며칠 걸리는지(재고일수)를 봅니다.",
+      "usage_context": "제조·유통 회사 실적에서 다음 분기를 짐작할 때 봅니다.",
+      "flow_signal": "값이 내리는 때에 재고가 많으면 평가손실이 나고, 값이 다시 오르면 되돌려지기도 합니다.",
+      "caveat": "새 제품 출시를 앞두고 일부러 늘린 재고일 수 있습니다.",
+      "source_note": "기업회계 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "재고가 매출보다 빨리 늘면",
+          "impacts": [
+            {
+              "target": "매출총이익률",
+              "target_id": "gross-margin",
+              "direction": "하락 압력",
+              "mechanism": "싸게 팔거나 평가손실이 날 수 있음"
+            },
+            {
+              "target": "현금흐름표",
+              "target_id": "cash-flow",
+              "direction": "하락 압력",
+              "mechanism": "돈이 물건에 묶임"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "수주잔고",
+          "with_id": "order-backlog",
+          "aligned_meaning": "재고와 수주가 같이 늘면 납품 준비일 수 있음",
+          "diverging_meaning": "재고는 느는데 수주가 줄면 수요 둔화 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "gross-margin",
+          "relation": "선행",
+          "note": "재고가 먼저 쌓이고 마진이 나중에 눌림"
+        },
+        {
+          "target_id": "inventory-cycle",
+          "relation": "동행",
+          "note": "회사 재고를 나라 전체로 넓힌 것"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "재고자산 평가충당금",
+          "query": "재고자산"
+        }
+      ],
+      "related": [
+        "inventory-cycle",
+        "working-capital"
+      ],
+      "tags": [
+        "자산",
+        "재고"
+      ]
+    },
+    {
+      "id": "receivables",
+      "term": "매출채권",
+      "aliases": [
+        "미수금",
+        "외상매출금",
+        "매출채권회전율"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "물건을 팔고 아직 받지 못한 돈입니다.",
+      "how_to_read": "매출보다 빠르게 늘었는지, 오래 못 받은 금액이 얼마나 되는지 봅니다.",
+      "usage_context": "매출이 진짜 돈으로 들어오는지 살필 때 봅니다.",
+      "flow_signal": "회수하는 기간이 길어지면 현금 사정이 빡빡해지는 흐름입니다.",
+      "caveat": "분기 말에 매출이 몰리면 잠깐 늘어날 수 있습니다.",
+      "source_note": "기업회계 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "받을 돈이 매출보다 빨리 늘면",
+          "impacts": [
+            {
+              "target": "현금흐름표",
+              "target_id": "cash-flow",
+              "direction": "하락 압력",
+              "mechanism": "현금이 늦게 들어옴"
+            },
+            {
+              "target": "충당부채와 우발부채",
+              "target_id": "provision",
+              "direction": "상승 압력",
+              "mechanism": "떼일 걱정에 충당금이 늘 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "매출액",
+          "with_id": "revenue",
+          "aligned_meaning": "매출과 같은 속도로 늘면 자연스러운 증가",
+          "diverging_meaning": "훨씬 빠르면 분기 말 밀어내기나 거래처 문제 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "revenue",
+          "relation": "후행",
+          "note": "팔고 난 뒤 생기는 돈"
+        },
+        {
+          "target_id": "npl",
+          "relation": "선행",
+          "note": "거래처 부실이 드러나기 전 단서"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "매출채권 연령 분석",
+          "query": "매출채권"
+        }
+      ],
+      "related": [
+        "working-capital",
+        "provision"
+      ],
+      "tags": [
+        "자산",
+        "현금"
+      ]
+    },
+    {
+      "id": "working-capital",
+      "term": "운전자본",
+      "aliases": [
+        "순운전자본",
+        "현금전환주기",
+        "CCC",
+        "영업자산"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "장사를 굴리는 데 묶이는 돈으로, 받을 외상과 재고에서 줄 외상을 뺀 값입니다.",
+      "how_to_read": "재고를 사서 현금으로 돌아오기까지의 날수(현금전환주기)를 함께 봅니다.",
+      "usage_context": "이익은 나는데 현금이 줄어든 회사를 볼 때 나옵니다.",
+      "flow_signal": "성장이 빠를수록 묶이는 돈이 늘어 이익이 나도 현금이 모자랄 수 있습니다.",
+      "caveat": "분기 말 결제 시점에 따라 크게 흔들립니다.",
+      "source_note": "기업 재무 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "묶이는 돈이 늘면",
+          "impacts": [
+            {
+              "target": "현금흐름표",
+              "target_id": "cash-flow",
+              "direction": "하락 압력",
+              "mechanism": "영업현금이 줄어듦"
+            },
+            {
+              "target": "부채비율",
+              "target_id": "debt-ratio",
+              "direction": "상승 압력",
+              "mechanism": "모자란 돈을 빌릴 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "매출액",
+          "with_id": "revenue",
+          "aligned_meaning": "매출 증가와 함께 늘면 성장에 따른 것",
+          "diverging_meaning": "매출은 제자리인데 늘면 재고나 회수 문제"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "cash-flow",
+          "relation": "선행",
+          "note": "현금흐름을 움직이는 직접 요인"
+        },
+        {
+          "target_id": "receivables",
+          "relation": "동행",
+          "note": "받을 외상이 주된 구성 요소"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "현금흐름표의 운전자본 변동",
+          "query": "순운전자본"
+        }
+      ],
+      "related": [
+        "receivables",
+        "inventory-asset"
+      ],
+      "tags": [
+        "현금",
+        "운영"
+      ]
+    },
+    {
+      "id": "contract-liability",
+      "term": "계약부채와 선수금",
+      "aliases": [
+        "선수금",
+        "계약부채",
+        "초과청구공사",
+        "수익인식",
+        "진행률",
+        "이연수익"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "물건이나 서비스를 주기 전에 먼저 받은 돈으로, 아직 할 일이 남았으므로 부채로 적습니다.",
+      "how_to_read": "부채지만 앞으로 매출로 바뀔 몫이라 늘어나는 것이 꼭 나쁘지 않습니다.",
+      "usage_context": "조선, 건설, 소프트웨어 구독 회사 실적에 나옵니다.",
+      "flow_signal": "선수금이 늘면 앞으로의 매출이 쌓이는 모습으로 읽기도 합니다.",
+      "caveat": "공사 진행률을 어림해 매출을 잡는 업종은 나중에 원가가 늘면 되돌려지기도 합니다.",
+      "source_note": "고객과의 계약에서 생기는 수익(K-IFRS 1115) 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "선수금이 크게 들어오면",
+          "impacts": [
+            {
+              "target": "현금흐름표",
+              "target_id": "cash-flow",
+              "direction": "상승 압력",
+              "mechanism": "일하기 전에 현금이 먼저 들어옴"
+            },
+            {
+              "target": "부채비율",
+              "target_id": "debt-ratio",
+              "direction": "상승 압력",
+              "mechanism": "부채로 잡혀 비율이 올라 보일 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "수주잔고",
+          "with_id": "order-backlog",
+          "aligned_meaning": "수주와 선수금이 같이 늘면 계약이 실제로 진행되는 모습",
+          "diverging_meaning": "수주는 느는데 선수금이 없으면 대금 조건 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "revenue",
+          "relation": "선행",
+          "note": "먼저 받고 나중에 매출로 바뀜"
+        },
+        {
+          "target_id": "order-backlog",
+          "relation": "동행",
+          "note": "앞으로의 일감을 함께 보여 줌"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "수익 주석의 계약부채 변동",
+          "query": "계약부채"
+        }
+      ],
+      "related": [
+        "order-backlog",
+        "revenue"
+      ],
+      "tags": [
+        "회계",
+        "수주"
+      ]
+    },
+    {
+      "id": "deferred-tax",
+      "term": "이연법인세",
+      "aliases": [
+        "이연법인세자산",
+        "이연법인세부채",
+        "이월결손금",
+        "세무조정"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "회계와 세법의 시차 때문에 나중에 덜 내거나 더 낼 세금을 미리 적어 둔 것입니다.",
+      "how_to_read": "적자 회사가 이연법인세자산을 잡았다면 앞으로 이익이 날 것으로 본다는 뜻입니다.",
+      "usage_context": "영업은 비슷한데 순이익만 크게 달라진 분기에 나옵니다.",
+      "flow_signal": "이 자산을 없던 것으로 처리하면 순손실이 갑자기 커질 수 있습니다.",
+      "caveat": "회사 추정이 바뀐 것이라 현금이 나간 것은 아닙니다.",
+      "source_note": "법인세 회계(K-IFRS 1012) 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "이익 전망이 나빠져 자산을 지우면",
+          "impacts": [
+            {
+              "target": "순이익",
+              "target_id": "net-income",
+              "direction": "하락 압력",
+              "mechanism": "법인세비용이 크게 잡힘"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "영업이익",
+          "with_id": "operating-profit",
+          "aligned_meaning": "영업이익도 나쁘면 전망 악화가 맞물림",
+          "diverging_meaning": "영업이익은 좋은데 지우면 특정 자회사 문제 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "corporate-tax",
+          "relation": "동행",
+          "note": "실제 낸 세금과 회계상 세금을 잇는 항목"
+        },
+        {
+          "target_id": "net-income",
+          "relation": "전이·파급",
+          "note": "순이익을 크게 흔들 수 있음"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "미인식 이연법인세자산",
+          "query": "이연법인세"
+        }
+      ],
+      "related": [
+        "corporate-tax",
+        "one-off"
+      ],
+      "tags": [
+        "회계",
+        "세금"
+      ]
+    },
+    {
+      "id": "lease",
+      "term": "리스부채",
+      "aliases": [
+        "사용권자산",
+        "리스",
+        "운용리스",
+        "금융리스"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "건물·비행기·매장을 빌려 쓰며 앞으로 낼 임차료를 빚으로 적은 것입니다.",
+      "how_to_read": "부채비율을 볼 때 리스부채를 뺀 값도 함께 봅니다.",
+      "usage_context": "항공사·유통회사의 부채비율이 높은 까닭을 설명할 때 나옵니다.",
+      "flow_signal": "매장을 늘리면 리스부채와 사용권자산이 같이 늘어납니다.",
+      "caveat": "임차료 대신 상각비와 이자로 잡혀 EBITDA가 커 보입니다.",
+      "source_note": "K-IFRS 1116 리스 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "빌려 쓰는 매장이나 비행기가 늘면",
+          "impacts": [
+            {
+              "target": "부채비율",
+              "target_id": "debt-ratio",
+              "direction": "상승 압력",
+              "mechanism": "부채가 늘어 비율이 오름"
+            },
+            {
+              "target": "EBITDA",
+              "target_id": "ev-ebitda",
+              "direction": "상승 압력",
+              "mechanism": "임차료가 상각비로 바뀌어 EBITDA가 커짐"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "이자보상배율",
+          "with_id": "interest-coverage",
+          "aligned_meaning": "리스를 포함해도 이자를 충분히 벌면 부담이 덜함",
+          "diverging_meaning": "빼면 좋고 넣으면 나쁘면 고정 임차 부담이 큰 회사"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "depreciation",
+          "relation": "동행",
+          "note": "사용권자산도 해마다 상각"
+        },
+        {
+          "target_id": "ev-ebitda",
+          "relation": "전이·파급",
+          "note": "배수를 견줄 때 리스 처리를 맞춰야 함"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "리스 주석의 만기 분석",
+          "query": "리스부채"
+        }
+      ],
+      "related": [
+        "debt-ratio",
+        "ev-ebitda"
+      ],
+      "tags": [
+        "회계",
+        "부채"
+      ]
+    },
+    {
+      "id": "provision",
+      "term": "충당부채와 우발부채",
+      "aliases": [
+        "충당금",
+        "우발채무",
+        "소송충당금",
+        "지급보증"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "충당부채는 나갈 가능성이 높아 미리 부채로 적은 금액, 우발부채는 확실하지 않아 주석에만 적은 의무입니다.",
+      "how_to_read": "소송, 품질 보증, 다른 회사에 선 지급보증의 내용을 주석에서 봅니다.",
+      "usage_context": "소송, 리콜, 보증 문제가 숫자로 나타날 때 나옵니다.",
+      "flow_signal": "우발부채가 실제 부채로 바뀌면 한꺼번에 비용이 생깁니다.",
+      "caveat": "주석을 읽지 않으면 재무제표 숫자만으로는 알 수 없습니다.",
+      "source_note": "기업회계 일반 정의(K-IFRS)",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "큰 충당부채를 잡으면",
+          "impacts": [
+            {
+              "target": "영업이익",
+              "target_id": "operating-profit",
+              "direction": "하락 압력",
+              "mechanism": "그 분기 비용이 한꺼번에 늚"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "현금흐름표",
+          "with_id": "cash-flow",
+          "aligned_meaning": "비용은 잡혔는데 현금이 안 나갔으면 앞으로 나갈 돈",
+          "diverging_meaning": "이미 나갔으면 끝난 일일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "one-off",
+          "relation": "동행",
+          "note": "한 분기에 몰리는 비용의 예"
+        },
+        {
+          "target_id": "cash-flow",
+          "relation": "선행",
+          "note": "비용이 먼저, 현금 지출이 나중"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "우발부채와 약정사항 주석",
+          "query": "우발부채"
+        }
+      ],
+      "related": [
+        "npl",
+        "one-off"
+      ],
+      "tags": [
+        "회계",
+        "위험"
+      ]
+    },
+    {
+      "id": "rnd",
+      "term": "연구개발비 (R&D)",
+      "aliases": [
+        "알앤디",
+        "개발비자산화",
+        "연구개발"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "새 제품과 기술을 만드는 데 쓴 돈입니다.",
+      "how_to_read": "매출에 견준 비율과 함께, 비용으로 적었는지 자산(개발비)으로 적었는지 봅니다.",
+      "usage_context": "바이오와 기술 회사의 비용 구조를 볼 때 나옵니다.",
+      "flow_signal": "늘리면 당장의 이익은 줄지만 앞으로의 제품을 준비하는 흐름입니다.",
+      "caveat": "많이 쓴다고 성과가 보장되지 않으며, 자산으로 적은 개발비는 나중에 손상될 수 있습니다.",
+      "source_note": "회사 사업보고서 기준",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "개발비를 자산으로 잡으면",
+          "impacts": [
+            {
+              "target": "영업이익",
+              "target_id": "operating-profit",
+              "direction": "상승 압력",
+              "mechanism": "당장 비용이 줄어 이익이 커 보임"
+            },
+            {
+              "target": "손상차손 가능성",
+              "target_id": "goodwill",
+              "direction": "상승 압력",
+              "mechanism": "실패하면 나중에 한꺼번에 손상 처리할 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "영업이익",
+          "with_id": "operating-profit",
+          "aligned_meaning": "연구비를 비용으로 처리하고도 이익이면 체력이 있는 모습",
+          "diverging_meaning": "자산으로 돌려 이익이면 처리 방식 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "license-out",
+          "relation": "선행",
+          "note": "연구가 먼저, 기술수출 성과가 나중"
+        },
+        {
+          "target_id": "clinical-trial",
+          "relation": "전이·파급",
+          "note": "임상이 진행될수록 비용이 커짐"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "연구개발비 총액과 자산화 비율",
+          "query": "연구개발비용"
+        }
+      ],
+      "related": [
+        "clinical-trial",
+        "sga"
+      ],
+      "tags": [
+        "비용",
+        "기술"
+      ]
+    },
+    {
+      "id": "capacity-utilization",
+      "term": "가동률과 수율",
+      "aliases": [
+        "수율",
+        "공장가동률",
+        "생산능력",
+        "CAPA",
+        "캐파"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "가동률은 생산할 수 있는 양에 견준 실제 생산량, 수율은 만든 것 가운데 합격품의 비율입니다.",
+      "how_to_read": "사업보고서의 생산 능력과 실적을 함께 봅니다.",
+      "usage_context": "증설 시점과 원가를 볼 때 나옵니다.",
+      "flow_signal": "둘 다 오르면 제품 하나에 드는 비용이 내려가 이익률이 좋아집니다.",
+      "caveat": "수율은 회사가 공식으로 밝히지 않는 일이 많아 기사 속 숫자는 추정일 수 있습니다.",
+      "source_note": "회사 사업보고서 기준",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "가동률이 오르면",
+          "impacts": [
+            {
+              "target": "매출총이익률",
+              "target_id": "gross-margin",
+              "direction": "상승 압력",
+              "mechanism": "고정비가 나뉘어 한 개당 원가가 내려감"
+            },
+            {
+              "target": "설비투자 (CAPEX)",
+              "target_id": "capex",
+              "direction": "확대",
+              "mechanism": "거의 꽉 차면 증설이 거론됨"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "재고순환",
+          "with_id": "inventory-cycle",
+          "aligned_meaning": "가동률이 오르고 재고가 줄면 수요 회복",
+          "diverging_meaning": "가동률은 오르는데 재고도 늘면 과잉생산 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "capex",
+          "relation": "선행",
+          "note": "가동률이 먼저 차고 증설이 뒤따름"
+        },
+        {
+          "target_id": "industrial-production",
+          "relation": "동행",
+          "note": "생산과 함께 움직임"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "사업보고서의 생산능력과 가동률",
+          "query": "가동률"
+        }
+      ],
+      "related": [
+        "operating-leverage",
+        "semicon-cycle"
+      ],
+      "tags": [
+        "제조업",
+        "원가"
+      ],
+      "link_names": [
+        "공장가동률"
+      ]
+    },
+    {
+      "id": "asp",
+      "term": "평균판매단가 (ASP)",
+      "aliases": [
+        "에이에스피",
+        "판가",
+        "P와Q",
+        "객단가",
+        "ARPU"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "제품 하나를 평균 얼마에 팔았는지 나타내는 값입니다.",
+      "how_to_read": "매출이 변한 까닭을 가격(P)과 물량(Q)으로 나눠 볼 때 씁니다.",
+      "usage_context": "매출이 양 때문인지 값 때문인지 나눌 때 나옵니다.",
+      "flow_signal": "단가와 물량이 함께 오르면 이익이 빠르게 늘어나는 흐름입니다.",
+      "caveat": "비싼 제품의 비율이 바뀌기만 해도 평균은 변합니다.",
+      "source_note": "재무 분석 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "비싼 제품 비중이 늘면",
+          "impacts": [
+            {
+              "target": "매출총이익률",
+              "target_id": "gross-margin",
+              "direction": "상승 압력",
+              "mechanism": "같은 양을 팔아도 마진이 넓어질 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "매출액",
+          "with_id": "revenue",
+          "aligned_meaning": "단가와 매출이 같이 오르면 가격이 이끄는 성장",
+          "diverging_meaning": "단가는 오르는데 매출이 줄면 물량이 크게 빠진 것"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "gross-margin",
+          "relation": "선행",
+          "note": "가격 변화가 마진에 먼저 반영"
+        },
+        {
+          "target_id": "inventory-cycle",
+          "relation": "후행",
+          "note": "재고가 줄어든 뒤 단가가 움직이는 편"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "주요 제품 가격변동 추이",
+          "query": "가격변동추이"
+        }
+      ],
+      "related": [
+        "gross-margin",
+        "memory-chips"
+      ],
+      "tags": [
+        "가격",
+        "매출"
+      ]
+    },
+    {
+      "id": "order-backlog",
+      "term": "수주잔고",
+      "aliases": [
+        "백로그",
+        "수주잔액",
+        "북투빌",
+        "BB율"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "주문을 받았지만 아직 납품하지 않아 매출로 잡히지 않은 금액입니다.",
+      "how_to_read": "한 해 매출의 몇 배인지, 언제까지 납품하는지 봅니다. 신규 주문을 매출로 나눈 값은 BB율입니다.",
+      "usage_context": "조선, 방산, 건설, 장비 회사의 앞날을 볼 때 나옵니다.",
+      "flow_signal": "늘어나면 앞으로의 매출이 쌓이는 흐름입니다.",
+      "caveat": "취소나 지연이 있을 수 있고, 원가가 오르면 낮은 이익률의 일감이 될 수도 있습니다.",
+      "source_note": "회사 사업보고서 기준",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "일감 증가",
+          "range_text": "북투빌(수주/매출) 1보다 큼",
+          "basis_note": "1은 정의상 경계. 분기마다 크게 흔들리므로 여러 분기 평균으로 보고, 취소될 수 있는 계약이나 낮은 값에 받은 일감이 섞였는지 확인",
+          "typical_reading": "새로 받은 일이 처리한 일보다 많은 구간"
+        },
+        {
+          "label": "일감 감소",
+          "range_text": "북투빌 1보다 작음",
+          "basis_note": "1은 정의상 경계. 분기마다 크게 흔들리므로 여러 분기 평균으로 보고, 취소될 수 있는 계약이나 낮은 값에 받은 일감이 섞였는지 확인",
+          "typical_reading": "쌓아 둔 일감을 쓰는 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "수주잔고가 늘면",
+          "impacts": [
+            {
+              "target": "매출액",
+              "target_id": "revenue",
+              "direction": "상승 압력",
+              "mechanism": "몇 해에 걸쳐 매출로 바뀔 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "매출총이익률",
+          "with_id": "gross-margin",
+          "aligned_meaning": "잔고와 이익률이 같이 오르면 좋은 값에 받은 일감",
+          "diverging_meaning": "잔고는 느는데 이익률이 낮으면 저가 수주 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "revenue",
+          "relation": "선행",
+          "note": "수주가 먼저, 매출이 나중"
+        },
+        {
+          "target_id": "supply-contract",
+          "relation": "후행",
+          "note": "계약 공시가 쌓인 결과"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "수주 상황 표의 납기와 잔고",
+          "query": "수주잔고"
+        }
+      ],
+      "related": [
+        "contract-liability",
+        "shipbuilding"
+      ],
+      "tags": [
+        "수주",
+        "선행"
+      ]
+    },
+    {
+      "id": "operating-leverage",
+      "term": "영업 레버리지",
+      "aliases": [
+        "고정비효과",
+        "손익분기점",
+        "BEP",
+        "고정비",
+        "변동비"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "고정비가 큰 회사에서 매출이 변할 때 이익이 더 크게 변하는 효과입니다.",
+      "how_to_read": "고정비와 변동비의 비율, 손익분기점이 되는 매출이나 가동률을 봅니다.",
+      "usage_context": "매출이 조금 늘었는데 이익이 크게 뛴 까닭을 설명할 때 나옵니다.",
+      "flow_signal": "손익분기점을 넘어서면 이익이 매출보다 빠르게 늘어납니다.",
+      "caveat": "매출이 줄 때는 이익이 더 빠르게 나빠집니다.",
+      "source_note": "재무 분석 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "고정비가 큰 회사의 매출이 줄면",
+          "impacts": [
+            {
+              "target": "영업이익",
+              "target_id": "operating-profit",
+              "direction": "하락 압력",
+              "mechanism": "이익이 매출보다 더 크게 줄 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "매출액",
+          "with_id": "revenue",
+          "aligned_meaning": "매출과 이익률이 함께 오르면 효과가 나타나는 모습",
+          "diverging_meaning": "매출은 느는데 이익률이 제자리면 변동비가 큰 구조"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "economies-of-scale",
+          "relation": "동행",
+          "note": "고정비를 나누는 같은 원리"
+        },
+        {
+          "target_id": "operating-profit",
+          "relation": "전이·파급",
+          "note": "이익의 진폭을 키움"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "고정비와 변동비 비중 어림",
+          "query": "영업이익률"
+        }
+      ],
+      "related": [
+        "capacity-utilization",
+        "sga"
+      ],
+      "tags": [
+        "이익",
+        "구조"
+      ]
+    },
+    {
+      "id": "moat",
+      "term": "경제적 해자",
+      "aliases": [
+        "해자",
+        "경쟁우위",
+        "진입장벽",
+        "전환비용",
+        "가격결정력"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "경쟁사가 쉽게 따라오지 못하게 하는 회사의 오래가는 강점입니다.",
+      "how_to_read": "특허, 상표, 바꾸기 어려운 정도, 규모, 네트워크 효과 가운데 무엇인지 봅니다.",
+      "usage_context": "오래 돈을 잘 버는 회사의 까닭을 설명할 때 나옵니다.",
+      "flow_signal": "높은 이익률과 점유율이 여러 해 이어지면 강점이 있다는 근거로 봅니다.",
+      "caveat": "기술이 바뀌면 빠르게 사라질 수 있습니다.",
+      "source_note": "경영·투자 관용 표현",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "진입장벽이 단단하면",
+          "impacts": [
+            {
+              "target": "매출총이익률",
+              "target_id": "gross-margin",
+              "direction": "상승 압력",
+              "mechanism": "값을 지키기 쉬워 마진이 유지될 수 있음"
+            },
+            {
+              "target": "ROIC (투하자본이익률)",
+              "target_id": "roic",
+              "direction": "상승 압력",
+              "mechanism": "높은 수익률이 오래갈 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "ROIC (투하자본이익률)",
+          "with_id": "roic",
+          "aligned_meaning": "해자를 말하고 ROIC도 오래 높으면 근거가 있는 편",
+          "diverging_meaning": "말은 있는데 수익률이 평범하면 근거를 다시 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "roic",
+          "relation": "선행",
+          "note": "경쟁우위가 수익률로 드러남"
+        },
+        {
+          "target_id": "monopoly",
+          "relation": "동행",
+          "note": "지나치면 규제 문제가 됨"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "회사 IR 자료",
+          "why": "점유율·재계약률·가격 인상 이력",
+          "query": "경쟁우위"
+        }
+      ],
+      "related": [
+        "monopoly",
+        "economies-of-scale"
+      ],
+      "tags": [
+        "경쟁",
+        "질"
+      ]
+    },
+    {
+      "id": "esg",
+      "term": "ESG",
+      "aliases": [
+        "이에스지",
+        "지속가능경영",
+        "탄소배출권",
+        "기업지배구조"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "환경(E), 사회(S), 지배구조(G)의 측면에서 회사를 보는 기준입니다.",
+      "how_to_read": "평가 등급뿐 아니라 탄소 배출량, 사고, 이사회 구성 같은 원래 자료를 봅니다.",
+      "usage_context": "기관투자가의 투자 기준이나 공시 의무 기사에 나옵니다.",
+      "flow_signal": "규제가 강해지면 탄소 배출이 많은 업종의 비용이 늘 수 있습니다.",
+      "caveat": "평가 기관마다 기준이 달라 같은 회사의 등급이 엇갈립니다.",
+      "source_note": "경영·투자 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "지배구조 평가가 낮으면",
+          "impacts": [
+            {
+              "target": "지주사 할인과 NAV",
+              "target_id": "holding-discount",
+              "direction": "상승 압력",
+              "mechanism": "주주 몫이 새어 나갈 걱정에 싸게 매겨질 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "최대주주와 특수관계인",
+          "with_id": "largest-shareholder",
+          "aligned_meaning": "평가가 좋고 주주환원도 좋으면 맞물림",
+          "diverging_meaning": "점수는 높은데 일반주주에게 불리한 결정이 있으면 점수의 한계 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "value-up",
+          "relation": "동행",
+          "note": "주주를 대하는 태도라는 점에서 겹침"
+        },
+        {
+          "target_id": "fund-types",
+          "relation": "전이·파급",
+          "note": "ESG 기준으로 고르는 펀드가 있음"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "KRX 정보데이터시스템",
+          "why": "ESG 등급과 지배구조보고서",
+          "query": "기업지배구조보고서"
+        }
+      ],
+      "related": [
+        "value-up",
+        "fiduciary-duty"
+      ],
+      "tags": [
+        "지배구조",
+        "평가"
+      ]
+    },
+    {
+      "id": "venture-unicorn",
+      "term": "벤처 투자 용어",
+      "aliases": [
+        "스타트업",
+        "유니콘",
+        "시리즈A",
+        "시드",
+        "VC",
+        "프리IPO",
+        "엑시트"
+      ],
+      "category": "기업·회계",
+      "scope": "general",
+      "summary": "새로 생긴 회사가 단계별로 투자를 받을 때 쓰는 말로, 기업가치가 10억 달러를 넘는 비상장 회사를 유니콘이라고 합니다.",
+      "how_to_read": "투자 단계(시드, 시리즈 A·B 등), 투자 전후의 기업가치, 상환 조건을 봅니다.",
+      "usage_context": "비상장 회사의 투자 유치와 상장 준비 기사에 나옵니다.",
+      "flow_signal": "금리가 낮고 상장이 활발하면 투자금이 늘어나는 경향이 있습니다.",
+      "caveat": "비상장 회사의 가치는 몇몇 투자자의 거래로 정해져 실제와 차이가 클 수 있습니다.",
+      "source_note": "경영·투자 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "돈줄이 마르면",
+          "impacts": [
+            {
+              "target": "밸류에이션",
+              "target_id": "valuation",
+              "direction": "하락 압력",
+              "mechanism": "다음 투자에서 몸값이 낮아질 수 있음"
+            },
+            {
+              "target": "기업공개 (IPO)",
+              "target_id": "ipo",
+              "direction": "축소",
+              "mechanism": "상장을 미루는 회사가 늘 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "기업공개 (IPO)",
+          "with_id": "ipo",
+          "aligned_meaning": "투자와 상장이 함께 활발하면 자금이 도는 모습",
+          "diverging_meaning": "투자는 느는데 상장이 막히면 회수가 밀리는 상태"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "interest-rate",
+          "relation": "후행",
+          "note": "금리가 오른 뒤 투자가 줄어드는 편"
+        },
+        {
+          "target_id": "ipo",
+          "relation": "선행",
+          "note": "여러 단계 투자를 거쳐 상장"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "상장 전 투자 단가와 우선주 조건",
+          "query": "주주구성"
+        }
+      ],
+      "related": [
+        "ipo",
+        "lockup"
+      ],
+      "tags": [
+        "비상장",
+        "투자"
+      ]
+    },
+    {
+      "id": "stock",
+      "term": "주식과 주가",
+      "aliases": [
+        "주식",
+        "주가",
+        "주당가격",
+        "주주",
+        "증시",
+        "배당청구권"
+      ],
+      "category": "주식·밸류에이션",
+      "scope": "general",
+      "summary": "회사의 주인 몫을 잘게 나눈 것이 주식이고, 그 한 조각이 거래되는 값이 주가입니다.",
+      "how_to_read": "한 주의 값이 아니라 주식 수를 곱한 시가총액으로 회사 크기를 견줍니다.",
+      "usage_context": "모든 증시 기사의 바탕이 되는 말입니다.",
+      "flow_signal": "길게는 이익과 금리가, 짧게는 수급과 심리가 많이 거론됩니다.",
+      "caveat": "한 주의 값이 싸다고 회사가 싸게 거래되는 것은 아닙니다.",
+      "source_note": "일반 금융 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "이익 기대가 높아지면",
+          "impacts": [
+            {
+              "target": "시가총액",
+              "target_id": "market-cap",
+              "direction": "상승 압력",
+              "mechanism": "같은 배수라도 값이 오를 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "EPS (주당순이익)",
+          "with_id": "eps",
+          "aligned_meaning": "이익 추정과 주가가 같이 오르면 실적이 받치는 모습",
+          "diverging_meaning": "주가만 오르면 배수가 커진 것"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "csi",
+          "relation": "선행",
+          "note": "주가가 심리와 소비에 영향을 주기도 함"
+        },
+        {
+          "target_id": "interest-rate",
+          "relation": "후행",
+          "note": "할인율이 바뀌면 뒤따라 다시 매겨짐"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "KRX 정보데이터시스템",
+          "why": "시세와 상장주식수",
+          "query": "상장주식수"
+        }
+      ],
+      "related": [
+        "market-cap",
+        "valuation"
+      ],
+      "tags": [
+        "기초",
+        "주식"
+      ]
+    },
+    {
+      "id": "valuation",
+      "term": "밸류에이션",
+      "aliases": [
+        "가치평가",
+        "고평가",
+        "저평가",
+        "리레이팅",
+        "디레이팅",
+        "멀티플확장"
+      ],
+      "category": "주식·밸류에이션",
+      "scope": "general",
+      "summary": "회사의 값이 이익·자산·현금에 견줘 얼마나 비싼지 재는 일입니다.",
+      "how_to_read": "같은 업종, 그 회사의 지난 몇 해, 시장 전체 세 가지와 견줍니다.",
+      "usage_context": "주가가 비싼지 싼지 말하는 모든 글에 나옵니다.",
+      "flow_signal": "이익이 그대로인데 배수가 올라 값이 오르면 '리레이팅'이라고 합니다.",
+      "caveat": "싸 보이는 데에는 이익이 줄 것이라는 예상이 이미 들어 있을 수 있습니다.",
+      "source_note": "일반 금융 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "금리가 오르면",
+          "impacts": [
+            {
+              "target": "PER (주가수익비율)",
+              "target_id": "per",
+              "direction": "하락 압력",
+              "mechanism": "먼 이익의 지금 값어치가 줄어 배수가 낮아질 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "EPS (주당순이익)",
+          "with_id": "eps",
+          "aligned_meaning": "배수와 이익이 같이 오르면 기대와 실적이 맞물림",
+          "diverging_meaning": "배수만 오르면 기대가 앞선 상태"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "interest-rate",
+          "relation": "후행",
+          "note": "금리가 바뀐 뒤 배수가 조정되는 편"
+        },
+        {
+          "target_id": "equity-risk-premium",
+          "relation": "동행",
+          "note": "요구하는 보상이 줄면 배수가 커짐"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "KRX 정보데이터시스템",
+          "why": "업종별 PER·PBR",
+          "query": "투자지표"
+        }
+      ],
+      "related": [
+        "per",
+        "pbr",
+        "dcf"
+      ],
+      "tags": [
+        "기초",
+        "평가"
+      ]
+    },
+    {
+      "id": "market-cap",
+      "term": "시가총액",
+      "aliases": [
+        "시총",
+        "대형주",
+        "중형주",
+        "소형주"
+      ],
+      "category": "주식·밸류에이션",
+      "scope": "general",
+      "summary": "주가에 발행한 주식 수를 곱한 값으로, 시장이 매긴 회사 전체의 크기입니다.",
+      "how_to_read": "주가가 낮아도 주식 수가 많으면 큰 회사이므로 주가만으로 크기를 견주지 않습니다.",
+      "usage_context": "회사 크기를 견주고 지수 비중을 볼 때 나옵니다.",
+      "flow_signal": "순위 변화를 보면 시장의 관심이 어느 산업으로 옮겨 가는지 알 수 있습니다.",
+      "caveat": "빚은 들어 있지 않으며, 전환사채 등으로 앞으로 늘어날 주식 수도 따로 확인해야 합니다.",
+      "source_note": "시장 자료(한국거래소 등)",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "시가총액이 커지면",
+          "impacts": [
+            {
+              "target": "지수 편입과 편출",
+              "target_id": "index-rebalancing",
+              "direction": "상승 압력",
+              "mechanism": "지수에 새로 들어갈 가능성이 거론됨"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "밸류에이션",
+          "with_id": "valuation",
+          "aligned_meaning": "시총과 이익이 같이 크면 자연스러움",
+          "diverging_meaning": "시총만 크면 미래 기대가 많이 담긴 상태"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "index-rebalancing",
+          "relation": "선행",
+          "note": "편입 여부를 정하는 기준"
+        },
+        {
+          "target_id": "index-types",
+          "relation": "동행",
+          "note": "지수에서 차지하는 비중을 정함"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "KRX 정보데이터시스템",
+          "why": "유통주식 비율",
+          "query": "시가총액"
+        }
+      ],
+      "related": [
+        "stock",
+        "index-types"
+      ],
+      "tags": [
+        "기초",
+        "크기"
+      ]
+    },
+    {
+      "id": "per",
+      "term": "PER (주가수익비율)",
+      "aliases": [
+        "피이알",
+        "P/E",
+        "피이",
+        "선행PER",
+        "후행PER",
+        "멀티플"
+      ],
+      "category": "주식·밸류에이션",
+      "scope": "general",
+      "summary": "주가를 주당순이익(EPS)으로 나눈 값으로, 지금 이익의 몇 배에 거래되는지를 나타냅니다.",
+      "how_to_read": "지난 이익으로 계산했는지(후행) 예상 이익으로 계산했는지(선행)를 구분하고, 같은 업종끼리 견줍니다.",
+      "usage_context": "이익에 견줘 주가가 몇 배인지 말할 때 가장 많이 쓰입니다.",
+      "flow_signal": "이익이 그대로인데 높아지면 기대가 커진 것이고, 낮아지면 기대가 줄어든 것입니다.",
+      "caveat": "적자 기업에는 쓸 수 없고, 일회성 이익이 있으면 실제보다 낮게 보입니다.",
+      "source_note": "재무 비율 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "이익 추정이 내려가면",
+          "impacts": [
+            {
+              "target": "PER (주가수익비율)",
+              "target_id": "per",
+              "direction": "상승 압력",
+              "mechanism": "주가가 그대로여도 배수가 올라 보임"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "EPS (주당순이익)",
+          "with_id": "eps",
+          "aligned_meaning": "배수가 낮고 이익이 늘면 덜 비싼 상태일 수 있음",
+          "diverging_meaning": "배수가 낮은데 이익이 줄 전망이면 업황 꼭대기의 착시일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "eps",
+          "relation": "후행",
+          "note": "이익 추정이 바뀌면 값이 달라짐"
+        },
+        {
+          "target_id": "peg",
+          "relation": "동행",
+          "note": "성장률까지 함께 보는 짝"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "KRX 정보데이터시스템",
+          "why": "업종 평균과 5년 범위",
+          "query": "PER"
+        }
+      ],
+      "related": [
+        "peg",
+        "cape",
+        "eps"
+      ],
+      "tags": [
+        "배수",
+        "이익"
+      ]
+    },
+    {
+      "id": "peg",
+      "term": "PEG (주가이익성장비율)",
+      "aliases": [
+        "피이지",
+        "PEG비율",
+        "성장조정PER"
+      ],
+      "category": "주식·밸류에이션",
+      "scope": "general",
+      "summary": "PER를 이익 성장률로 나눠, 성장 속도까지 셈에 넣고 비싼지 보는 값입니다.",
+      "how_to_read": "PER 20배, 이익 성장률 20%면 1입니다. 어떤 기간의 성장률을 썼는지 확인합니다.",
+      "usage_context": "성장주의 PER가 높은 까닭을 설명할 때 나옵니다.",
+      "flow_signal": "같은 PER라도 성장률이 높으면 값이 낮아집니다.",
+      "caveat": "성장률이 추정치라 전망이 틀리면 함께 틀리고, 이익이 줄거나 적자인 회사에는 쓸 수 없습니다.",
+      "source_note": "일반 투자 지표 정의",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "성장에 견줘 낮은 편",
+          "range_text": "1 미만",
+          "basis_note": "1과 2는 투자서에서 퍼진 관행 기준. 금리 수준과 성장의 지속 기간을 담지 않으며, 예상 성장률의 출처에 따라 값이 크게 달라짐",
+          "typical_reading": "성장 속도보다 배수가 낮은 구간"
+        },
+        {
+          "label": "성장에 견줘 높은 편",
+          "range_text": "2 초과",
+          "basis_note": "1과 2는 투자서에서 퍼진 관행 기준. 금리 수준과 성장의 지속 기간을 담지 않으며, 예상 성장률의 출처에 따라 값이 크게 달라짐",
+          "typical_reading": "성장 속도보다 배수가 높은 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "성장률 추정이 낮아지면",
+          "impacts": [
+            {
+              "target": "PEG (주가이익성장비율)",
+              "target_id": "peg",
+              "direction": "상승 압력",
+              "mechanism": "분모가 줄어 비싸 보이게 됨"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "컨센서스",
+          "with_id": "consensus",
+          "aligned_meaning": "추정이 여러 곳에서 비슷하면 값을 믿기 쉬움",
+          "diverging_meaning": "추정이 크게 갈리면 단독 판정 보류"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "per",
+          "relation": "동행",
+          "note": "성장률로 고쳐 본 PER"
+        },
+        {
+          "target_id": "guidance",
+          "relation": "후행",
+          "note": "회사 전망이 바뀌면 달라짐"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "회사 IR 자료",
+          "why": "회사 전망과 시장 추정의 성장률",
+          "query": "EPS 성장률"
+        }
+      ],
+      "related": [
+        "per",
+        "growth-value"
+      ],
+      "tags": [
+        "배수",
+        "성장"
+      ]
+    },
+    {
+      "id": "cape",
+      "term": "CAPE (경기조정 PER)",
+      "aliases": [
+        "실러PER",
+        "쉴러PER",
+        "Shiller PE",
+        "케이프"
+      ],
+      "category": "주식·밸류에이션",
+      "scope": "general",
+      "summary": "물가를 고려한 지난 10년 평균 이익으로 나눈 PER로, 경기에 따른 이익의 출렁임을 줄인 값입니다.",
+      "how_to_read": "지금 값이 그 시장의 긴 역사에서 어느 자리인지 봅니다.",
+      "usage_context": "미국 시장 전체가 비싼지 말할 때 나옵니다.",
+      "flow_signal": "값이 높았던 때 뒤로 10년가량의 수익률이 낮았던 경향이 연구에서 거론됩니다.",
+      "caveat": "몇 달이나 한두 해의 방향을 알려 주지 않으며, 회계 기준이 달라져 옛날과 그대로 견주기 어렵습니다.",
+      "source_note": "로버트 실러 교수 공개 자료 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "금리가 오래 낮으면",
+          "impacts": [
+            {
+              "target": "CAPE (경기조정 PER)",
+              "target_id": "cape",
+              "direction": "상승 압력",
+              "mechanism": "할인율이 낮아 높은 배수가 이어질 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "주식 위험 프리미엄 (ERP)",
+          "with_id": "equity-risk-premium",
+          "aligned_meaning": "CAPE가 높고 위험프리미엄이 낮으면 비싸다는 해석과 맞음",
+          "diverging_meaning": "CAPE는 높은데 금리가 아주 낮으면 상대적 부담은 덜할 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "per",
+          "relation": "동행",
+          "note": "한 해 이익 대신 10년 평균을 쓴 값"
+        },
+        {
+          "target_id": "ytm",
+          "relation": "후행",
+          "note": "금리 수준에 따라 알맞은 높이가 달라짐"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "미국 세인트루이스 연은(FRED)",
+          "why": "실러 자료의 장기 평균",
+          "query": "Shiller CAPE"
+        }
+      ],
+      "related": [
+        "per",
+        "equity-risk-premium"
+      ],
+      "tags": [
+        "배수",
+        "장기"
+      ]
+    },
+    {
+      "id": "pbr",
+      "term": "PBR (주가순자산비율)",
+      "aliases": [
+        "피비알",
+        "P/B",
+        "저PBR",
+        "청산가치"
+      ],
+      "category": "주식·밸류에이션",
+      "scope": "both",
+      "summary": "주가를 주당순자산(BPS)으로 나눈 값입니다.",
+      "how_to_read": "1배면 시가총액이 장부상 순자산과 같다는 뜻이고, 은행처럼 자산이 중요한 업종에서 많이 봅니다.",
+      "usage_context": "저PBR 업종과 밸류업 기사에 나옵니다.",
+      "flow_signal": "자기자본이익률(ROE)이 높아지면 PBR도 높아지는 경향이 있습니다.",
+      "caveat": "장부 가치와 실제로 팔 수 있는 값은 다르고, 낮은 PBR이 오래 이어지는 회사도 많습니다.",
+      "source_note": "재무 비율 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "장부가보다 낮음",
+          "range_text": "1배 미만",
+          "basis_note": "1배는 장부가와 같다는 뜻의 정의상 경계. 장부에 없는 기술·브랜드나 팔리지 않는 자산 때문에 업종마다 알맞은 높이가 다름",
+          "typical_reading": "시가총액이 순자산보다 작은 구간"
+        },
+        {
+          "label": "장부가보다 높음",
+          "range_text": "1배 초과",
+          "basis_note": "1배는 장부가와 같다는 뜻의 정의상 경계. 장부에 없는 기술·브랜드나 팔리지 않는 자산 때문에 업종마다 알맞은 높이가 다름",
+          "typical_reading": "순자산보다 비싸게 매겨진 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "ROE가 높아지면",
+          "impacts": [
+            {
+              "target": "PBR (주가순자산비율)",
+              "target_id": "pbr",
+              "direction": "상승 압력",
+              "mechanism": "자본을 잘 굴린다는 평가가 반영될 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "ROE (자기자본이익률)",
+          "with_id": "roe",
+          "aligned_meaning": "PBR도 ROE도 낮으면 낮은 수익성이 까닭일 수 있음",
+          "diverging_meaning": "PBR은 낮은데 ROE가 높으면 지배구조나 업황 걱정 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "roe",
+          "relation": "후행",
+          "note": "수익성이 바뀐 뒤 따라가는 편"
+        },
+        {
+          "target_id": "holding-discount",
+          "relation": "동행",
+          "note": "지주회사는 대개 낮게 매겨짐"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "KRX 정보데이터시스템",
+          "why": "업종 평균 PBR",
+          "query": "PBR"
+        }
+      ],
+      "related": [
+        "roe",
+        "value-up",
+        "bps"
+      ],
+      "tags": [
+        "배수",
+        "자산"
+      ]
+    },
+    {
+      "id": "psr",
+      "term": "PSR (주가매출비율)",
+      "aliases": [
+        "피에스알",
+        "P/S",
+        "매출배수"
+      ],
+      "category": "주식·밸류에이션",
+      "scope": "general",
+      "summary": "시가총액을 매출액으로 나눈 값입니다.",
+      "how_to_read": "아직 이익이 나지 않는 성장 기업을 견줄 때 보조로 씁니다.",
+      "usage_context": "아직 이익이 없는 성장 회사를 견줄 때 나옵니다.",
+      "flow_signal": "매출이 빠르게 늘면 같은 주가에서 값이 낮아집니다.",
+      "caveat": "이익률이 다른 회사끼리는 매출이 같아도 가치가 크게 다릅니다.",
+      "source_note": "재무 비율 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "매출 성장이 느려지면",
+          "impacts": [
+            {
+              "target": "PSR (주가매출비율)",
+              "target_id": "psr",
+              "direction": "하락 압력",
+              "mechanism": "기대가 식어 배수가 빨리 낮아질 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "매출총이익률",
+          "with_id": "gross-margin",
+          "aligned_meaning": "배수가 높고 마진도 높으면 이해되는 면이 있음",
+          "diverging_meaning": "마진이 얇은데 배수가 높으면 이익 전환 가능성 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "per",
+          "relation": "동행",
+          "note": "이익 대신 매출로 견주는 짝"
+        },
+        {
+          "target_id": "revenue",
+          "relation": "후행",
+          "note": "매출 전망에 따라 달라짐"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "최근 네 분기 매출 합",
+          "query": "매출액"
+        }
+      ],
+      "related": [
+        "revenue",
+        "growth-value"
+      ],
+      "tags": [
+        "배수",
+        "매출"
+      ]
+    },
+    {
+      "id": "ev-ebitda",
+      "term": "EV/EBITDA",
+      "aliases": [
+        "이브이에비타",
+        "에비타",
+        "EBITDA",
+        "기업가치",
+        "상각전영업이익"
+      ],
+      "category": "주식·밸류에이션",
+      "scope": "general",
+      "summary": "시가총액에 순차입금을 더한 기업가치(EV)를 이자·세금·감가상각을 빼기 전 이익(EBITDA)으로 나눈 값입니다.",
+      "how_to_read": "빚의 크기가 다른 회사를 같은 잣대로 견주기 좋습니다.",
+      "usage_context": "빚이 다른 회사끼리 견주거나 인수 가격을 볼 때 나옵니다.",
+      "flow_signal": "값이 낮아지면 현금을 버는 힘에 견줘 기업가치가 작아진 것입니다.",
+      "caveat": "설비 투자가 많이 드는 회사는 EBITDA만 보면 실제보다 여유 있어 보입니다.",
+      "source_note": "재무 비율 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "순차입금이 늘면",
+          "impacts": [
+            {
+              "target": "EV/EBITDA",
+              "target_id": "ev-ebitda",
+              "direction": "상승 압력",
+              "mechanism": "주가가 그대로여도 EV가 커짐"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "PER (주가수익비율)",
+          "with_id": "per",
+          "aligned_meaning": "두 배수가 모두 낮으면 해석이 같음",
+          "diverging_meaning": "EV/EBITDA만 낮으면 상각이나 이자 부담이 큰 회사일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "per",
+          "relation": "동행",
+          "note": "빚과 상각을 다르게 다루는 짝"
+        },
+        {
+          "target_id": "merger",
+          "relation": "동행",
+          "note": "인수 가격을 견주는 잣대"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "순차입금과 감가상각비",
+          "query": "EBITDA"
+        }
+      ],
+      "related": [
+        "per",
+        "depreciation"
+      ],
+      "tags": [
+        "배수",
+        "인수"
+      ]
+    },
+    {
+      "id": "consensus",
+      "term": "컨센서스",
+      "aliases": [
+        "시장예상치",
+        "어닝서프라이즈",
+        "어닝쇼크",
+        "추정치"
+      ],
+      "category": "주식·밸류에이션",
+      "scope": "general",
+      "summary": "증권사들이 내놓은 실적 예상치의 평균입니다.",
+      "how_to_read": "몇 곳이 냈는지, 최근 한두 달 사이 올라갔는지 내려갔는지를 봅니다.",
+      "usage_context": "실적 발표 뒤 '예상보다 좋았다'의 기준이 되는 숫자입니다.",
+      "flow_signal": "실적이 예상보다 크게 좋으면 어닝 서프라이즈, 나쁘면 어닝 쇼크라고 합니다.",
+      "caveat": "참여한 증권사가 적으면 평균의 의미가 작고, 이미 주가에 반영됐을 수 있습니다.",
+      "source_note": "금융시장 관용 표현",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "실적이 예상을 크게 웃돌면",
+          "impacts": [
+            {
+              "target": "EPS (주당순이익)",
+              "target_id": "eps",
+              "direction": "상승 압력",
+              "mechanism": "다음 추정이 올라갈 수 있음"
+            },
+            {
+              "target": "주식과 주가",
+              "target_id": "stock",
+              "direction": "국면 따라 상이",
+              "mechanism": "이미 오른 뒤면 재료가 끝났다는 반응도 나옴"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "가이던스",
+          "with_id": "guidance",
+          "aligned_meaning": "실적과 전망이 모두 예상보다 좋으면 해석이 쉬움",
+          "diverging_meaning": "실적은 좋은데 전망이 약하면 주가가 반대로 가기도 함"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "stock",
+          "relation": "선행",
+          "note": "기대가 먼저 주가에 반영됨"
+        },
+        {
+          "target_id": "guidance",
+          "relation": "후행",
+          "note": "회사 전망 뒤 추정이 고쳐짐"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "회사 IR 자료",
+          "why": "추정 기관 수와 범위",
+          "query": "컨센서스"
+        }
+      ],
+      "related": [
+        "guidance",
+        "target-price"
+      ],
+      "tags": [
+        "실적",
+        "기대"
+      ]
+    },
+    {
+      "id": "guidance",
+      "term": "가이던스",
+      "aliases": [
+        "실적전망",
+        "회사전망치"
+      ],
+      "category": "주식·밸류에이션",
+      "scope": "general",
+      "summary": "회사가 스스로 밝힌 앞으로의 실적 전망입니다.",
+      "how_to_read": "매출과 이익의 범위, 전제로 삼은 환율과 수요를 확인합니다.",
+      "usage_context": "실적 발표 때 주가가 숫자보다 더 크게 반응하는 부분입니다.",
+      "flow_signal": "지난번보다 올리면 회사가 상황을 좋게 보는 것이고, 내리면 반대입니다.",
+      "caveat": "약속이 아니라 전망이며, 보수적으로 말하는 회사도 있습니다.",
+      "source_note": "회사 공시·실적 발표 자료",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "회사가 전망을 낮추면",
+          "impacts": [
+            {
+              "target": "컨센서스",
+              "target_id": "consensus",
+              "direction": "하락 압력",
+              "mechanism": "추정치가 내려감"
+            },
+            {
+              "target": "EPS (주당순이익)",
+              "target_id": "eps",
+              "direction": "하락 압력",
+              "mechanism": "다음 분기 기대가 낮아짐"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "컨센서스",
+          "with_id": "consensus",
+          "aligned_meaning": "회사와 시장이 비슷하면 놀랄 일이 적음",
+          "diverging_meaning": "회사가 훨씬 낮으면 추정이 뒤따라 내려올 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "consensus",
+          "relation": "선행",
+          "note": "회사가 먼저 말하고 추정이 따라옴"
+        },
+        {
+          "target_id": "order-backlog",
+          "relation": "후행",
+          "note": "쌓인 일감이 전망의 근거"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "회사 IR 자료",
+          "why": "범위의 가운데 값과 전제 환율",
+          "query": "실적 전망"
+        }
+      ],
+      "related": [
+        "consensus",
+        "order-backlog"
+      ],
+      "tags": [
+        "실적",
+        "전망"
+      ]
+    },
+    {
+      "id": "target-price",
+      "term": "목표주가와 투자의견",
+      "aliases": [
+        "목표주가",
+        "목표가",
+        "투자의견",
+        "리포트",
+        "애널리스트",
+        "매수의견"
+      ],
+      "category": "주식·밸류에이션",
+      "scope": "general",
+      "summary": "증권사 분석가가 정해진 기간 뒤의 값으로 추정한 가격이 목표주가, 그에 따른 등급이 투자의견입니다.",
+      "how_to_read": "숫자보다 어떤 이익 추정과 배수를 썼는지, 지난번에서 무엇이 바뀌었는지를 봅니다.",
+      "usage_context": "증권사 리포트 기사에서 만나는 말입니다.",
+      "flow_signal": "여러 곳이 같은 쪽으로 고치면 이익 추정이 바뀌고 있다는 단서가 됩니다.",
+      "caveat": "추정일 뿐이며, 좋은 의견이 훨씬 많은 쏠림이 있어 의견 자체보다 근거를 읽습니다.",
+      "source_note": "금융투자협회 공시 양식 기준 일반 개념(이 사전은 특정 종목의 목표주가를 제시하지 않음)",
+      "allow_term_mention": true,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "추정 이익이 낮아지면",
+          "impacts": [
+            {
+              "target": "목표주가와 투자의견",
+              "target_id": "target-price",
+              "direction": "하락 압력",
+              "mechanism": "같은 배수를 써도 값이 내려감"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "EPS (주당순이익)",
+          "with_id": "eps",
+          "aligned_meaning": "이익 추정과 함께 바뀌면 실적에 근거한 조정",
+          "diverging_meaning": "이익은 그대로인데 값만 바뀌면 배수를 바꾼 것"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "stock",
+          "relation": "후행",
+          "note": "주가가 움직인 뒤 따라 고치는 일이 많음"
+        },
+        {
+          "target_id": "consensus",
+          "relation": "후행",
+          "note": "추정치가 바뀌면 다시 계산"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "금융투자협회 통계·공시",
+          "why": "증권사별 투자의견 비율",
+          "query": "투자의견 비율"
+        }
+      ],
+      "related": [
+        "consensus",
+        "valuation"
+      ],
+      "tags": [
+        "리포트",
+        "추정"
+      ]
+    },
+    {
+      "id": "yoy-qoq",
+      "term": "전년 동기 대비와 전 분기 대비",
+      "aliases": [
+        "YoY",
+        "QoQ",
+        "MoM",
+        "전년동기비",
+        "전분기비",
+        "전월비"
+      ],
+      "category": "주식·밸류에이션",
+      "scope": "general",
+      "summary": "YoY는 지난해 같은 기간, QoQ는 바로 앞 분기, MoM은 앞 달과 견준 변화입니다.",
+      "how_to_read": "계절을 타는 업종은 전년 동기 대비를, 최근 방향은 전 분기 대비를 함께 봅니다.",
+      "usage_context": "증감률이 무엇과 견준 것인지 확인할 때 필요합니다.",
+      "flow_signal": "두 값이 함께 좋아지면 개선 흐름이 뚜렷한 것입니다.",
+      "caveat": "지난해 값이 유난히 낮거나 높으면 비율이 크게 왜곡됩니다.",
+      "source_note": "통계 해석 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "계절을 타는 업종이면",
+          "impacts": [
+            {
+              "target": "매출액",
+              "target_id": "revenue",
+              "direction": "국면 따라 상이",
+              "mechanism": "전 분기와 견주면 늘 줄거나 늘어 보일 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "기저효과",
+          "with_id": "base-effect",
+          "aligned_meaning": "두 증가율이 같은 쪽이면 흐름이 뚜렷함",
+          "diverging_meaning": "전년비는 플러스인데 전기비가 마이너스면 꺾이는 중일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "business-cycle",
+          "relation": "선행",
+          "note": "전기비가 전년비보다 먼저 꺾이는 편"
+        },
+        {
+          "target_id": "seasonal-adjust",
+          "relation": "동행",
+          "note": "전기비는 계절조정과 짝"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "분기별 매출 표",
+          "query": "전년동기"
+        }
+      ],
+      "related": [
+        "base-effect",
+        "percent-point"
+      ],
+      "tags": [
+        "읽는법",
+        "통계"
+      ]
+    },
+    {
+      "id": "percent-point",
+      "term": "퍼센트와 퍼센트포인트 (bp)",
+      "aliases": [
+        "%p",
+        "퍼센트포인트",
+        "베이시스포인트",
+        "비피",
+        "bp"
+      ],
+      "category": "주식·밸류에이션",
+      "scope": "general",
+      "summary": "퍼센트는 비율이 변한 정도, 퍼센트포인트는 비율끼리의 차이이고, 1bp는 0.01%포인트입니다.",
+      "how_to_read": "금리가 3%에서 4%가 되면 1%포인트(100bp) 오른 것이며, 비율로는 약 33% 늘어난 것입니다.",
+      "usage_context": "금리와 지지율, 점유율의 변화를 읽을 때 필요합니다.",
+      "flow_signal": "금리와 이익률의 변화는 퍼센트포인트로 말하는 것이 맞습니다.",
+      "caveat": "기사에서 둘을 섞어 쓰는 일이 있어 원래 숫자를 확인합니다.",
+      "source_note": "통계 해석 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "둘을 바꿔 쓰면",
+          "impacts": [
+            {
+              "target": "오해",
+              "direction": "확대",
+              "mechanism": "변화의 크기를 몇 배로 잘못 읽게 됨"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "전년 동기 대비와 전 분기 대비",
+          "with_id": "yoy-qoq",
+          "aligned_meaning": "비율의 변화인지 비율끼리의 차이인지 분명하면 오해가 적음",
+          "diverging_meaning": "기사마다 섞어 쓰면 원래 숫자를 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "interest-rate",
+          "relation": "동행",
+          "note": "금리는 %p와 bp로 말하는 것이 보통"
+        },
+        {
+          "target_id": "credit-spread",
+          "relation": "동행",
+          "note": "스프레드도 %p와 bp로 표시"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "한국은행 경제통계시스템(ECOS)",
+          "why": "금리 표의 단위",
+          "query": "금리"
+        }
+      ],
+      "related": [
+        "yoy-qoq",
+        "interest-rate"
+      ],
+      "tags": [
+        "읽는법",
+        "단위"
+      ]
+    },
+    {
+      "id": "dividend",
+      "term": "배당과 배당수익률",
+      "aliases": [
+        "배당금",
+        "배당률",
+        "시가배당률",
+        "분기배당",
+        "DPS"
+      ],
+      "category": "주식·밸류에이션",
+      "scope": "general",
+      "summary": "배당은 회사가 이익의 일부를 주주에게 나눠 주는 것이고, 배당수익률은 주당 배당금을 주가로 나눈 비율입니다.",
+      "how_to_read": "여러 해 동안 꾸준히 줬는지, 이익과 현금흐름으로 감당할 만한지 봅니다.",
+      "usage_context": "배당주, 고배당 ETF, 연말 배당 기사에 나옵니다.",
+      "flow_signal": "주가가 내려도 배당수익률은 높아지므로 까닭을 나눠 봐야 합니다.",
+      "caveat": "지난해 배당이 올해도 이어진다는 보장은 없습니다.",
+      "source_note": "재무 비율 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "주가가 크게 내리면",
+          "impacts": [
+            {
+              "target": "배당과 배당수익률",
+              "target_id": "dividend",
+              "direction": "상승 압력",
+              "mechanism": "배당금이 그대로여도 수익률이 높아 보임"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "배당성향",
+          "with_id": "payout-ratio",
+          "aligned_meaning": "수익률이 높고 성향이 무리 없으면 이어질 여지",
+          "diverging_meaning": "수익률만 높으면 주가 급락이나 배당 삭감 가능성 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "fcf",
+          "relation": "후행",
+          "note": "남는 현금이 재원"
+        },
+        {
+          "target_id": "interest-rate",
+          "relation": "동행",
+          "note": "예금 금리와 견줘 매력이 달라짐"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "최근 3년 배당 내역",
+          "query": "배당에 관한 사항"
+        }
+      ],
+      "related": [
+        "payout-ratio",
+        "ex-dividend",
+        "tsr"
+      ],
+      "tags": [
+        "배당",
+        "주주환원"
+      ]
+    },
+    {
+      "id": "payout-ratio",
+      "term": "배당성향",
+      "aliases": [
+        "주주환원율",
+        "총주주환원",
+        "배당비율"
+      ],
+      "category": "주식·밸류에이션",
+      "scope": "general",
+      "summary": "순이익 가운데 배당으로 나눠 준 비율입니다.",
+      "how_to_read": "자사주를 사서 없앤 금액까지 더한 총주주환원율과 함께 봅니다.",
+      "usage_context": "배당이 이어질 수 있는지 볼 때 나옵니다.",
+      "flow_signal": "높아지면 주주에게 돌려주는 몫이 커지는 흐름입니다.",
+      "caveat": "100%를 넘으면 번 돈보다 많이 나눠 준 것이라 이어지기 어렵습니다.",
+      "source_note": "재무 비율 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "번 돈 안",
+          "range_text": "100% 이하",
+          "basis_note": "100%는 정의상 경계. 리츠처럼 이익 대부분을 나누게 돼 있는 상품이나 상각비가 큰 회사는 뜻이 다르므로 현금 기준도 함께 봄",
+          "typical_reading": "이익 안에서 나눠 주는 구간"
+        },
+        {
+          "label": "번 돈보다 많음",
+          "range_text": "100% 초과",
+          "basis_note": "100%는 정의상 경계. 리츠처럼 이익 대부분을 나누게 돼 있는 상품이나 상각비가 큰 회사는 뜻이 다르므로 현금 기준도 함께 봄",
+          "typical_reading": "쌓아 둔 돈이나 빚으로 주는 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "이익이 줄었는데 배당을 지키면",
+          "impacts": [
+            {
+              "target": "배당성향",
+              "target_id": "payout-ratio",
+              "direction": "상승 압력",
+              "mechanism": "비율이 올라 여유가 줄어듦"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "잉여현금흐름 (FCF)",
+          "with_id": "fcf",
+          "aligned_meaning": "비율이 낮고 현금이 남으면 여유가 있음",
+          "diverging_meaning": "비율은 낮은데 현금이 모자라면 배당이 부담일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "dividend",
+          "relation": "선행",
+          "note": "여력이 먼저, 배당 변화가 나중"
+        },
+        {
+          "target_id": "net-income",
+          "relation": "후행",
+          "note": "이익에 따라 크게 달라짐"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "현금배당성향",
+          "query": "배당성향"
+        }
+      ],
+      "related": [
+        "dividend",
+        "fcf"
+      ],
+      "tags": [
+        "배당",
+        "주주환원"
+      ]
+    },
+    {
+      "id": "tsr",
+      "term": "총주주수익률 (TSR)",
+      "aliases": [
+        "TSR",
+        "총주주환원율",
+        "주주환원",
+        "주주환원율"
+      ],
+      "category": "주식·밸류에이션",
+      "scope": "general",
+      "summary": "주가가 오른 몫과 받은 배당을 합쳐 주주가 실제로 얻은 수익률입니다.",
+      "how_to_read": "같은 기간의 지수나 같은 업종 회사와 견줍니다.",
+      "usage_context": "밸류업 계획과 경영진 보상 기준에 나옵니다.",
+      "flow_signal": "배당과 자사주 소각이 늘면 주가가 그대로여도 값이 나아집니다.",
+      "caveat": "시작점을 바닥으로 잡으면 좋아 보이므로 기간을 여러 개로 봅니다.",
+      "source_note": "기업가치 제고 계획 등에서 쓰는 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "자사주를 사서 없애면",
+          "impacts": [
+            {
+              "target": "총주주수익률 (TSR)",
+              "target_id": "tsr",
+              "direction": "상승 압력",
+              "mechanism": "주당 가치가 늘어 수익률에 보탬이 될 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "ROE (자기자본이익률)",
+          "with_id": "roe",
+          "aligned_meaning": "TSR과 ROE가 같이 좋으면 이익이 받치는 모습",
+          "diverging_meaning": "TSR만 좋으면 기대로 오른 몫이 큼"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "buyback",
+          "relation": "후행",
+          "note": "환원 결정 뒤 드러남"
+        },
+        {
+          "target_id": "dividend",
+          "relation": "동행",
+          "note": "수익률의 한 축"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "기업가치 제고 계획",
+          "query": "주주환원율"
+        }
+      ],
+      "related": [
+        "dividend",
+        "buyback",
+        "value-up"
+      ],
+      "tags": [
+        "주주환원",
+        "수익률"
+      ]
+    },
+    {
+      "id": "growth-value",
+      "term": "성장주와 가치주",
+      "aliases": [
+        "가치투자",
+        "그로스",
+        "밸류",
+        "경기민감주",
+        "방어주"
+      ],
+      "category": "주식·밸류에이션",
+      "scope": "general",
+      "summary": "성장주는 앞으로 이익이 크게 늘 것으로 기대되는 주식, 가치주는 지금 이익이나 자산에 견줘 낮게 거래되는 주식입니다.",
+      "how_to_read": "경기를 많이 타는 경기민감주와 덜 타는 방어주로 나누기도 합니다.",
+      "usage_context": "금리가 바뀔 때 어느 쪽이 유리했는지 말할 때 나옵니다.",
+      "flow_signal": "금리가 오르면 먼 미래의 이익에 기대는 성장주가 더 크게 흔들리는 경향이 있습니다.",
+      "caveat": "한 회사가 시기에 따라 성장주도 가치주도 될 수 있습니다.",
+      "source_note": "금융시장 관용 표현",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "장기금리가 내리면",
+          "impacts": [
+            {
+              "target": "업종 순환 (순환매)",
+              "target_id": "sector-rotation",
+              "direction": "국면 따라 상이",
+              "mechanism": "성장주에 우호적이라는 해석이 많지만 침체 걱정으로 내릴 때는 다를 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "실질금리",
+          "with_id": "real-rate",
+          "aligned_meaning": "실질금리와 반대로 성장주가 움직이면 흔한 해석",
+          "diverging_meaning": "금리가 올라도 이익이 더 빨리 늘면 성장주가 강할 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "ytm",
+          "relation": "후행",
+          "note": "금리 변화에 뒤따라 평가가 바뀌는 편"
+        },
+        {
+          "target_id": "sector-rotation",
+          "relation": "동행",
+          "note": "순환매의 큰 줄기"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "KRX 정보데이터시스템",
+          "why": "성장·가치 지수 비교",
+          "query": "스타일지수"
+        }
+      ],
+      "related": [
+        "per",
+        "peg",
+        "sector-rotation"
+      ],
+      "tags": [
+        "스타일",
+        "분류"
+      ]
+    },
+    {
+      "id": "dcf",
+      "term": "DCF (현금흐름할인법)",
+      "aliases": [
+        "디씨에프",
+        "현재가치",
+        "WACC",
+        "가중평균자본비용",
+        "영구성장률"
+      ],
+      "category": "주식·밸류에이션",
+      "scope": "general",
+      "summary": "앞으로 벌어들일 현금을 할인율로 나눠 오늘의 가치로 바꾼 뒤 더하는 평가 방법입니다.",
+      "how_to_read": "성장률, 할인율(WACC), 먼 미래의 영구성장률을 어떻게 잡았는지가 핵심입니다.",
+      "usage_context": "회사의 이론적 값을 계산하는 대표 방법입니다.",
+      "flow_signal": "할인율이 오르면 같은 현금흐름이라도 현재 가치는 작아집니다.",
+      "caveat": "가정을 조금만 바꿔도 결과가 크게 달라져 정답이 아니라 범위로 봐야 합니다.",
+      "source_note": "재무 분석 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "할인율을 1%포인트 높이면",
+          "impacts": [
+            {
+              "target": "밸류에이션",
+              "target_id": "valuation",
+              "direction": "하락 압력",
+              "mechanism": "멀리 있는 현금일수록 지금 값이 크게 줄어듦"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "잉여현금흐름 (FCF)",
+          "with_id": "fcf",
+          "aligned_meaning": "가정한 현금흐름이 지난 실적과 이어지면 납득하기 쉬움",
+          "diverging_meaning": "가정만 크게 뛰면 결과를 그대로 믿기 어려움"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "real-rate",
+          "relation": "후행",
+          "note": "할인율의 바탕"
+        },
+        {
+          "target_id": "roic",
+          "relation": "동행",
+          "note": "자본비용보다 더 버는지가 값을 정함"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "손상 검사 주석의 할인율과 성장률",
+          "query": "할인율"
+        }
+      ],
+      "related": [
+        "discount-rate",
+        "fcf",
+        "roic"
+      ],
+      "tags": [
+        "평가",
+        "이론"
+      ]
+    },
+    {
+      "id": "discount-rate",
+      "term": "할인율과 자본비용",
+      "aliases": [
+        "할인율",
+        "요구수익률",
+        "자기자본비용",
+        "자본비용",
+        "무위험수익률"
+      ],
+      "category": "주식·밸류에이션",
+      "scope": "general",
+      "summary": "미래의 돈을 지금 값으로 바꿀 때 쓰는 비율로, 돈을 댄 사람이 바라는 수익률과 같은 뜻입니다.",
+      "how_to_read": "안전한 국채 금리에 위험 몫을 더해 어림합니다.",
+      "usage_context": "금리가 오르면 왜 주가 평가가 낮아지는지 설명할 때 나옵니다.",
+      "flow_signal": "할인율이 내려가면 같은 이익이라도 지금 값어치가 커집니다.",
+      "caveat": "위험 몫은 눈에 보이지 않아 사람마다 다르게 잡습니다.",
+      "source_note": "재무론 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "국채 금리가 오르면",
+          "impacts": [
+            {
+              "target": "DCF (현금흐름할인법)",
+              "target_id": "dcf",
+              "direction": "하락 압력",
+              "mechanism": "미래 현금의 지금 값이 줄어듦"
+            },
+            {
+              "target": "성장주와 가치주",
+              "target_id": "growth-value",
+              "direction": "하락 압력",
+              "mechanism": "이익이 먼 미래에 몰린 회사가 더 민감한 편"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "신용 스프레드",
+          "with_id": "credit-spread",
+          "aligned_meaning": "국채 금리와 스프레드가 함께 오르면 할인율 부담이 겹침",
+          "diverging_meaning": "금리만 오르고 스프레드가 좁으면 경기 자신감일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "ytm",
+          "relation": "후행",
+          "note": "국채 금리를 바탕으로 정해짐"
+        },
+        {
+          "target_id": "valuation",
+          "relation": "선행",
+          "note": "평가 배수보다 먼저 움직임"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "한국은행 경제통계시스템(ECOS)",
+          "why": "국고채 10년 금리",
+          "query": "국고채"
+        }
+      ],
+      "related": [
+        "dcf",
+        "equity-risk-premium"
+      ],
+      "tags": [
+        "평가",
+        "금리"
+      ]
+    },
+    {
+      "id": "equity-risk-premium",
+      "term": "주식 위험 프리미엄 (ERP)",
+      "aliases": [
+        "ERP",
+        "위험프리미엄",
+        "주식위험프리미엄",
+        "일드갭",
+        "이익수익률"
+      ],
+      "category": "주식·밸류에이션",
+      "scope": "general",
+      "summary": "안전한 국채 대신 주식을 들고 있는 대가로 바라는 추가 수익입니다.",
+      "how_to_read": "어림할 때는 이익수익률(PER를 뒤집은 값)에서 국채 금리를 뺍니다.",
+      "usage_context": "주식과 채권 가운데 무엇이 상대적으로 비싼지 말할 때 나옵니다.",
+      "flow_signal": "값이 작아지면 주식의 상대적 매력이 줄었다고 말하는 일이 많습니다.",
+      "caveat": "이익 추정과 어떤 금리를 쓰는지에 따라 크게 다르고, 낮은 상태가 몇 해 이어지기도 합니다.",
+      "source_note": "재무론 일반 개념(간이 산식은 시장 관행)",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "국채보다 이익수익률이 높음",
+          "range_text": "0%p보다 큼",
+          "basis_note": "0은 간이 산식의 경계일 뿐. 이익 성장과 물가를 담지 않아 1990년대 미국처럼 오래 마이너스였던 때도 있음",
+          "typical_reading": "주식 쪽 어림 수익률이 더 큰 구간"
+        },
+        {
+          "label": "국채보다 낮음",
+          "range_text": "0%p보다 작음",
+          "basis_note": "0은 간이 산식의 경계일 뿐. 이익 성장과 물가를 담지 않아 1990년대 미국처럼 오래 마이너스였던 때도 있음",
+          "typical_reading": "주식 쪽이 더 비싸게 매겨진 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "불안이 커지면",
+          "impacts": [
+            {
+              "target": "할인율과 자본비용",
+              "target_id": "discount-rate",
+              "direction": "상승 압력",
+              "mechanism": "더 큰 보상을 바라 할인율이 오름"
+            },
+            {
+              "target": "밸류에이션",
+              "target_id": "valuation",
+              "direction": "하락 압력",
+              "mechanism": "배수가 낮아질 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "VIX (변동성지수)",
+          "with_id": "vix",
+          "aligned_meaning": "프리미엄과 변동성이 같이 오르면 불안 해석과 맞음",
+          "diverging_meaning": "프리미엄은 낮은데 이익이 빠르게 늘면 부담이 덜할 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "ytm",
+          "relation": "후행",
+          "note": "국채 금리가 오르면 줄어드는 편"
+        },
+        {
+          "target_id": "valuation",
+          "relation": "선행",
+          "note": "배수의 높이를 좌우"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '투자지표' 탭",
+          "why": "S&P 500과 미국 10년 금리 카드",
+          "query": "미국 10년"
+        }
+      ],
+      "related": [
+        "cape",
+        "discount-rate"
+      ],
+      "tags": [
+        "평가",
+        "위험"
+      ]
+    },
+    {
+      "id": "beta",
+      "term": "베타 (주가 민감도)",
+      "aliases": [
+        "체계적위험",
+        "시장민감도",
+        "알파",
+        "초과수익"
+      ],
+      "category": "주식·밸류에이션",
+      "scope": "general",
+      "summary": "시장 전체가 1% 움직일 때 어떤 주식이 평균 몇 % 움직였는지를 나타내는 값입니다.",
+      "how_to_read": "1보다 크면 시장보다 크게, 작으면 작게 움직였다는 뜻입니다. 시장보다 더 낸 수익은 알파라고 합니다.",
+      "usage_context": "시장에 견줘 얼마나 출렁이는 종목인지 볼 때 나옵니다.",
+      "flow_signal": "시장이 출렁일 때 베타가 큰 종목은 변동 폭도 커지는 경향이 있습니다.",
+      "caveat": "과거 자료로 계산한 값이라 기간과 비교 지수에 따라 달라집니다.",
+      "source_note": "재무 분석 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "시장보다 크게 움직임",
+          "range_text": "1보다 큼",
+          "basis_note": "1은 정의상 시장 자신의 값. 기간(1년·5년)과 간격(일·주·월), 견주는 지수에 따라 값이 달라지고 사업이 바뀌면 과거 값이 맞지 않음",
+          "typical_reading": "지수보다 진폭이 큰 구간"
+        },
+        {
+          "label": "시장보다 작게 움직임",
+          "range_text": "1보다 작음",
+          "basis_note": "1은 정의상 시장 자신의 값. 기간(1년·5년)과 간격(일·주·월), 견주는 지수에 따라 값이 달라지고 사업이 바뀌면 과거 값이 맞지 않음",
+          "typical_reading": "지수보다 진폭이 작은 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "시장이 크게 내리면",
+          "impacts": [
+            {
+              "target": "주식과 주가",
+              "target_id": "stock",
+              "direction": "하락 압력",
+              "mechanism": "베타가 큰 종목은 더 크게 내린 경향"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "변동성과 최대낙폭 (MDD)",
+          "with_id": "volatility-mdd",
+          "aligned_meaning": "베타와 변동성이 함께 크면 위험이 큰 편",
+          "diverging_meaning": "베타는 낮은데 변동성이 크면 그 회사만의 사건 위험이 큼"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "volatility-mdd",
+          "relation": "동행",
+          "note": "시장 위험만 떼어 본 것이 베타"
+        },
+        {
+          "target_id": "discount-rate",
+          "relation": "전이·파급",
+          "note": "자본비용 계산에 들어감"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "KRX 정보데이터시스템",
+          "why": "기간별 베타",
+          "query": "베타"
+        }
+      ],
+      "related": [
+        "volatility-mdd",
+        "diversification"
+      ],
+      "tags": [
+        "위험",
+        "통계"
+      ]
+    },
+    {
+      "id": "holding-discount",
+      "term": "지주사 할인과 NAV",
+      "aliases": [
+        "순자산가치",
+        "NAV",
+        "지주회사할인",
+        "더블카운팅"
+      ],
+      "category": "주식·밸류에이션",
+      "scope": "general",
+      "summary": "NAV는 회사가 가진 지분과 자산의 가치에서 빚을 뺀 값이고, 지주사는 이보다 낮은 시가총액에 거래되는 일이 많습니다.",
+      "how_to_read": "할인율이 과거 평균보다 큰지, 자회사가 따로 상장돼 있는지 봅니다.",
+      "usage_context": "지주회사 주가가 자회사 가치보다 낮은 까닭을 설명할 때 나옵니다.",
+      "flow_signal": "주주환원이나 지배구조가 좋아지면 할인이 줄어들 수 있습니다.",
+      "caveat": "비상장 자회사의 가치는 평가 방법에 따라 크게 다릅니다.",
+      "source_note": "금융시장 관용 표현",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "자회사를 따로 상장하면",
+          "impacts": [
+            {
+              "target": "지주사 할인과 NAV",
+              "target_id": "holding-discount",
+              "direction": "확대",
+              "mechanism": "모회사를 거칠 까닭이 줄어 할인이 커질 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "인적분할과 물적분할",
+          "with_id": "spin-off",
+          "aligned_meaning": "물적분할 뒤 할인이 커지면 중복 상장 걱정과 맞음",
+          "diverging_meaning": "할인이 줄면 배당·소각 같은 환원이 반영됐을 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "spin-off",
+          "relation": "후행",
+          "note": "자회사 상장 뒤 커지는 편"
+        },
+        {
+          "target_id": "value-up",
+          "relation": "상쇄·충돌",
+          "note": "환원이 늘면 줄어들 수 있음"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "상장 자회사 지분과 순차입금",
+          "query": "타법인출자 현황"
+        }
+      ],
+      "related": [
+        "consolidated",
+        "spin-off"
+      ],
+      "tags": [
+        "지주회사",
+        "평가"
+      ]
+    },
+    {
+      "id": "value-up",
+      "term": "기업가치 제고 계획 (밸류업)",
+      "aliases": [
+        "밸류업",
+        "코리아디스카운트",
+        "주주환원정책"
+      ],
+      "category": "주식·밸류에이션",
+      "scope": "general",
+      "summary": "상장사가 자본 효율과 주주환원 목표를 스스로 정해 알리는 계획입니다.",
+      "how_to_read": "ROE와 주주환원율 같은 숫자 목표와 기한이 있는지, 지난 계획을 지켰는지 봅니다.",
+      "usage_context": "저PBR 업종과 주주환원 정책 기사에 나옵니다.",
+      "flow_signal": "목표를 뚜렷이 밝히고 지킨 것이 확인되면 한국 증시의 저평가를 줄이는 재료로 봅니다.",
+      "caveat": "계획을 밝힌 것과 실제로 지키는 것은 다릅니다.",
+      "source_note": "회사 공시(한국거래소 KIND)",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "환원 계획이 구체적으로 나오면",
+          "impacts": [
+            {
+              "target": "배당성향",
+              "target_id": "payout-ratio",
+              "direction": "상승 압력",
+              "mechanism": "배당과 소각이 늘 수 있음"
+            },
+            {
+              "target": "PBR (주가순자산비율)",
+              "target_id": "pbr",
+              "direction": "상승 압력",
+              "mechanism": "기대가 평가에 반영될 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "ROE (자기자본이익률)",
+          "with_id": "roe",
+          "aligned_meaning": "계획과 ROE 개선이 함께 가면 실체가 있는 편",
+          "diverging_meaning": "계획만 있고 숫자가 그대로면 이행 점검이 먼저"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "buyback",
+          "relation": "선행",
+          "note": "계획 뒤 소각·매입 공시가 뒤따름"
+        },
+        {
+          "target_id": "fiduciary-duty",
+          "relation": "동행",
+          "note": "상법 개정과 함께 거론"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "계획의 목표 수치와 이행 현황",
+          "query": "기업가치 제고 계획"
+        }
+      ],
+      "related": [
+        "tsr",
+        "pbr",
+        "buyback"
+      ],
+      "tags": [
+        "정책",
+        "주주환원"
+      ]
+    },
+    {
+      "id": "index-types",
+      "term": "주요 주가지수",
+      "aliases": [
+        "코스피",
+        "코스닥",
+        "코스피200",
+        "S&P500",
+        "나스닥",
+        "다우존스",
+        "MSCI",
+        "러셀2000",
+        "필라델피아반도체"
+      ],
+      "category": "주식·밸류에이션",
+      "scope": "general",
+      "summary": "여러 종목의 주가를 묶어 시장의 움직임을 하나의 숫자로 나타낸 것입니다.",
+      "how_to_read": "코스피와 S&P 500은 시가총액이 큰 종목의 영향이 크고, 다우지수는 주가가 비싼 종목의 영향이 큽니다.",
+      "usage_context": "시장 전체 흐름을 말할 때 기준이 됩니다.",
+      "flow_signal": "지수는 오르는데 오른 종목 수가 적으면 몇몇 대형주에 쏠린 흐름입니다.",
+      "caveat": "지수에 종목이 들어가고 빠지는 때에는 따라가는 자금 때문에 거래가 몰립니다.",
+      "source_note": "산출 기관: 한국거래소, S&P 다우존스, 나스닥, MSCI 등",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "큰 종목 몇 개가 크게 오르면",
+          "impacts": [
+            {
+              "target": "주요 주가지수",
+              "target_id": "index-types",
+              "direction": "상승 압력",
+              "mechanism": "오른 종목이 적어도 지수는 오를 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "시장 폭 (등락 종목 비율)",
+          "with_id": "market-breadth",
+          "aligned_meaning": "지수와 오른 종목 수가 같이 늘면 고른 상승",
+          "diverging_meaning": "지수만 오르면 몇 종목이 끌어올린 것"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "market-cap",
+          "relation": "동행",
+          "note": "시가총액 가중이 보통"
+        },
+        {
+          "target_id": "etf",
+          "relation": "선행",
+          "note": "지수가 있어야 따라가는 상품이 생김"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "KRX 정보데이터시스템",
+          "why": "지수 구성 종목과 비중",
+          "query": "코스피200"
+        }
+      ],
+      "related": [
+        "index-rebalancing",
+        "market-breadth"
+      ],
+      "tags": [
+        "지수",
+        "기초"
+      ],
+      "link_names": [
+        "코스피",
+        "코스닥"
+      ]
+    },
+    {
+      "id": "diversification",
+      "term": "분산투자와 상관관계",
+      "aliases": [
+        "자산배분",
+        "포트폴리오",
+        "상관계수",
+        "리밸런싱"
+      ],
+      "category": "주식·밸류에이션",
+      "scope": "general",
+      "summary": "서로 다르게 움직이는 자산에 나눠 담아 한 곳의 손실이 전체에 주는 영향을 줄이는 방법입니다.",
+      "how_to_read": "종목 수보다 자산끼리 얼마나 함께 움직이는지(상관계수)를 봅니다.",
+      "usage_context": "여러 자산을 나눠 담을 때의 효과를 설명하는 말입니다.",
+      "flow_signal": "상관관계가 높아지면 나눠 담아도 함께 흔들리는 정도가 커집니다.",
+      "caveat": "위기 때는 평소에 따로 움직이던 자산도 함께 내리는 일이 많습니다.",
+      "source_note": "재무 분석 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "같이 움직임",
+          "range_text": "상관계수가 1에 가까움",
+          "basis_note": "상관계수는 -1~1의 정의상 범위. 잰 기간에 따라 달라지고 위기 때 갑자기 높아지는 일이 많아 과거 값이 이어진다고 보지 않음",
+          "typical_reading": "나눠 담는 효과가 작은 구간"
+        },
+        {
+          "label": "따로 움직임",
+          "range_text": "상관계수가 0에 가까움",
+          "basis_note": "상관계수는 -1~1의 정의상 범위. 잰 기간에 따라 달라지고 위기 때 갑자기 높아지는 일이 많아 과거 값이 이어진다고 보지 않음",
+          "typical_reading": "서로 관계가 약한 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "시장이 급락하면",
+          "impacts": [
+            {
+              "target": "자산끼리의 상관관계",
+              "target_id": "diversification",
+              "direction": "확대",
+              "mechanism": "평소 따로 움직이던 자산이 함께 내리는 일이 많음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "변동성과 최대낙폭 (MDD)",
+          "with_id": "volatility-mdd",
+          "aligned_meaning": "상관이 낮고 전체 변동도 작으면 분산 효과가 나타난 모습",
+          "diverging_meaning": "종목 수는 많은데 함께 움직이면 이름만 분산"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "volatility-mdd",
+          "relation": "선행",
+          "note": "나눠 담은 정도가 전체 출렁임을 정함"
+        },
+        {
+          "target_id": "beta",
+          "relation": "상쇄·충돌",
+          "note": "시장 전체 위험은 나눠도 없어지지 않음"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "KRX 정보데이터시스템",
+          "why": "자산별 수익률 자료",
+          "query": "상관계수"
+        }
+      ],
+      "related": [
+        "beta",
+        "etf"
+      ],
+      "tags": [
+        "위험",
+        "기초"
+      ]
+    },
+    {
+      "id": "sector-rotation",
+      "term": "업종 순환 (순환매)",
+      "aliases": [
+        "섹터로테이션",
+        "순환매",
+        "주도주",
+        "테마주",
+        "섹터"
+      ],
+      "category": "주식·밸류에이션",
+      "scope": "general",
+      "summary": "시장의 관심과 돈이 한 업종에서 다른 업종으로 차례로 옮겨 가는 현상입니다.",
+      "how_to_read": "업종별 등락률과 거래대금, 투자자별 순매수가 어디로 옮겨 가는지 봅니다.",
+      "usage_context": "오르는 업종이 차례로 바뀌는 흐름을 말할 때 나옵니다.",
+      "flow_signal": "오르는 업종이 넓어지면 온기가 퍼지는 흐름, 줄면 쏠림이 커지는 흐름입니다.",
+      "caveat": "지나고 나서야 뚜렷해지는 일이 많고, 테마는 실적과 상관없이 움직이기도 합니다.",
+      "source_note": "금융시장 관용 표현",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "금리와 경기 기대가 바뀌면",
+          "impacts": [
+            {
+              "target": "성장주와 가치주",
+              "target_id": "growth-value",
+              "direction": "국면 따라 상이",
+              "mechanism": "앞서던 업종과 뒤처진 업종의 자리가 바뀔 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "투자자별 수급",
+          "with_id": "investor-flows",
+          "aligned_meaning": "업종 상승과 기관·외국인 매입이 겹치면 흐름이 뚜렷",
+          "diverging_meaning": "거래대금 없이 오르면 하루이틀에 그칠 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "business-cycle",
+          "relation": "후행",
+          "note": "국면 변화에 뒤따르는 편"
+        },
+        {
+          "target_id": "market-breadth",
+          "relation": "동행",
+          "note": "여러 업종으로 퍼지는지 확인"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '국내 테마' 탭",
+          "why": "기간별 테마 등락과 대표 회사",
+          "query": "테마"
+        }
+      ],
+      "related": [
+        "growth-value",
+        "business-cycle"
+      ],
+      "tags": [
+        "업종",
+        "수급"
+      ]
+    },
+    {
+      "id": "trend-correction",
+      "term": "상승장·하락장과 조정",
+      "aliases": [
+        "불마켓",
+        "베어마켓",
+        "강세장",
+        "약세장",
+        "조정장",
+        "기술적반등",
+        "데드캣바운스"
+      ],
+      "category": "주식·밸류에이션",
+      "scope": "general",
+      "summary": "주가가 오래 오르는 장을 상승장(강세장), 오래 내리는 장을 하락장(약세장)이라고 합니다.",
+      "how_to_read": "고점에서 10% 넘게 내리면 조정, 20% 넘게 내리면 약세장이라고 부르는 관행이 있습니다.",
+      "usage_context": "하락폭에 이름을 붙일 때 나옵니다.",
+      "flow_signal": "내린 뒤 잠깐 오르는 것을 기술적 반등이라고 합니다.",
+      "caveat": "10%와 20%는 관행일 뿐이며 지나고 나서야 분명해집니다.",
+      "source_note": "금융시장 관용 표현",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "조정",
+          "range_text": "고점에서 10% 넘게 하락",
+          "basis_note": "10%·20%는 언론과 증권가의 관행 기준(지수 종가 기준). 코스닥이나 코인처럼 출렁임이 큰 시장에는 그대로 맞지 않음",
+          "typical_reading": "관행으로 조정이라 부르는 구간"
+        },
+        {
+          "label": "약세장",
+          "range_text": "고점에서 20% 넘게 하락",
+          "basis_note": "10%·20%는 언론과 증권가의 관행 기준(지수 종가 기준). 코스닥이나 코인처럼 출렁임이 큰 시장에는 그대로 맞지 않음",
+          "typical_reading": "관행으로 약세장이라 부르는 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "하락이 깊어지면",
+          "impacts": [
+            {
+              "target": "자산효과",
+              "target_id": "wealth-effect",
+              "direction": "하락 압력",
+              "mechanism": "소비 심리에 부담이 될 수 있음"
+            },
+            {
+              "target": "반대매매",
+              "target_id": "margin-credit",
+              "direction": "상승 압력",
+              "mechanism": "담보가 모자라 강제로 파는 물량이 나올 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "시장 폭 (등락 종목 비율)",
+          "with_id": "market-breadth",
+          "aligned_meaning": "지수와 상승 종목 수가 함께 나빠지면 약세가 넓게 퍼진 모습",
+          "diverging_meaning": "지수만 내리면 큰 종목 몇 개의 문제일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "vix",
+          "relation": "후행",
+          "note": "변동성이 먼저 뛰는 때가 많음"
+        },
+        {
+          "target_id": "volatility-mdd",
+          "relation": "동행",
+          "note": "같은 하락을 재는 잣대"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "KRX 정보데이터시스템",
+          "why": "고점 대비 등락률",
+          "query": "지수 추이"
+        }
+      ],
+      "related": [
+        "volatility-mdd",
+        "moving-average"
+      ],
+      "tags": [
+        "국면",
+        "시장"
+      ]
+    },
+    {
+      "id": "preferred-stock",
+      "term": "보통주와 우선주",
+      "aliases": [
+        "우선주",
+        "보통주",
+        "전환우선주",
+        "CPS",
+        "RCPS",
+        "상환전환우선주"
+      ],
+      "category": "주식·밸류에이션",
+      "scope": "general",
+      "summary": "의결권이 있는 것이 보통주, 의결권 대신 배당 등을 먼저 받는 것이 우선주입니다.",
+      "how_to_read": "두 주식의 값 차이(괴리율)와 배당 차이, 거래량을 봅니다.",
+      "usage_context": "우선주 급등 기사나 비상장 투자 조건에 나옵니다.",
+      "flow_signal": "의결권의 값어치가 커지는 때(경영권 다툼)에는 차이가 벌어질 수 있습니다.",
+      "caveat": "거래가 아주 적은 우선주는 적은 돈에도 값이 크게 뛰고 떨어집니다.",
+      "source_note": "상법상 종류주식 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "전환우선주가 보통주로 바뀌면",
+          "impacts": [
+            {
+              "target": "오버행",
+              "target_id": "overhang",
+              "direction": "상승 압력",
+              "mechanism": "새로 거래될 물량이 늚"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "배당과 배당수익률",
+          "with_id": "dividend",
+          "aligned_meaning": "값 차이가 크고 배당이 같으면 수익률이 높아 보임",
+          "diverging_meaning": "거래가 거의 없으면 숫자대로 사고팔기 어려움"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "treasury-voting",
+          "relation": "동행",
+          "note": "의결권 유무가 차이를 만듦"
+        },
+        {
+          "target_id": "convertible-bond",
+          "relation": "동행",
+          "note": "주식으로 바뀐다는 점이 비슷"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "KRX 정보데이터시스템",
+          "why": "우선주 괴리율",
+          "query": "종류주식"
+        }
+      ],
+      "related": [
+        "dividend",
+        "overhang"
+      ],
+      "tags": [
+        "주식종류",
+        "권리"
+      ]
+    },
+    {
+      "id": "stock-option",
+      "term": "스톡옵션과 RSU",
+      "aliases": [
+        "주식매수선택권",
+        "양도제한조건부주식",
+        "주식보상"
+      ],
+      "category": "주식·밸류에이션",
+      "scope": "general",
+      "summary": "임직원에게 회사 주식을 정한 값에 살 권리(스톡옵션)나 조건을 채우면 주식 자체(RSU)를 주는 보상입니다.",
+      "how_to_read": "행사 가격, 쓸 수 있는 때, 전체 주식에 견준 수량을 봅니다.",
+      "usage_context": "임직원 보상과 주식 수 증가를 볼 때 나옵니다.",
+      "flow_signal": "행사하면 새 주식이 생기거나 자기주식이 나가 유통 물량이 늘 수 있습니다.",
+      "caveat": "주식보상비용은 현금이 나가지 않아도 이익을 줄입니다.",
+      "source_note": "회사 공시(DART·SEC)",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "많은 물량이 행사되면",
+          "impacts": [
+            {
+              "target": "오버행",
+              "target_id": "overhang",
+              "direction": "상승 압력",
+              "mechanism": "새 주식이 시장에 나올 수 있음"
+            },
+            {
+              "target": "EPS (주당순이익)",
+              "target_id": "eps",
+              "direction": "하락 압력",
+              "mechanism": "주식 수가 늘어 주당 몫이 줄 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "자기주식 매입과 소각",
+          "with_id": "buyback",
+          "aligned_meaning": "행사분만큼 자사주로 메우면 희석이 작음",
+          "diverging_meaning": "새 주식으로 주면 주식 수가 늚"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "overhang",
+          "relation": "선행",
+          "note": "행사 기간이 시작되면 물량 가능성이 생김"
+        },
+        {
+          "target_id": "sga",
+          "relation": "동행",
+          "note": "주식보상비로 비용 처리"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "미행사 수량과 행사 가격",
+          "query": "주식매수선택권"
+        }
+      ],
+      "related": [
+        "eps",
+        "overhang"
+      ],
+      "tags": [
+        "보상",
+        "희석"
+      ]
+    }
+  ]
+}
