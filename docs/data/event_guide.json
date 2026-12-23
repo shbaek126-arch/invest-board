@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T21:45:00+09:00",
+ "updated": "2026-12-23T22:25:00+09:00",
  "items": [
   {
    "id": "fomc",
@@ -1709,6 +1709,188 @@
   {
    "name": "하이일드 스프레드 고점",
    "source_url": "https://rpc.cfainstitute.org/blogs/enterprising-investor/2025/think-weve-seen-the-last-1000-bps-high-yield-spread-think-again"
+  }
+ ],
+ "planned": [
+  {
+   "id": "kr_credit",
+   "name": "국내 신용 (회사채·기업어음)",
+   "mkt": "kr",
+   "status": "준비 중",
+   "what": "국내 회사들이 나라보다 이자를 얼마나 더 내고 돈을 빌리는지, 짧은 돈은 잘 도는지를 봐요.",
+   "why": "지금 국면 판정의 돈줄 층은 미국 회사채만 봐요. 국내 돈줄이 막히는지는 이 값이 있어야 알 수 있어요.",
+   "look": [
+    "회사채 AA- 3년과 국고채 3년의 금리 차이가 벌어지는지",
+    "기업어음 91일 금리가 기준금리보다 빠르게 오르는지",
+    "둘이 함께 나빠지는지, 한쪽만 움직이는지"
+   ],
+   "metrics": [
+    {
+     "name": "회사채 AA- 3년과 국고채 3년의 금리 차이",
+     "unit": "%p",
+     "v": null,
+     "resolved": false,
+     "source_tier": "PENDING_SOURCE",
+     "source_url": "https://www.index.go.kr/unity/potal/main/EachDtlPageDetail.do?idx_cd=1073",
+     "source_name": "e-나라지표 시장금리 추이(한국은행 자료)",
+     "as_of_timestamp": "2026-12-23T22:25:00+09:00",
+     "max_age_hours": 120
+    },
+    {
+     "name": "기업어음(CP) 91일 금리",
+     "unit": "%",
+     "v": null,
+     "resolved": false,
+     "source_tier": "PENDING_SOURCE",
+     "source_url": null,
+     "source_name": "자료 주소 확인 전",
+     "as_of_timestamp": "2026-12-23T22:25:00+09:00",
+     "max_age_hours": 120
+    }
+   ]
+  },
+  {
+   "id": "kr_jobs",
+   "name": "국내 고용 (취업자·실업률)",
+   "mkt": "kr",
+   "status": "준비 중",
+   "what": "한국에서 일하는 사람이 1년 전보다 얼마나 늘었는지와 실업률이에요.",
+   "why": "지금 국면 판정의 일자리는 미국 숫자만 봐요. 국내 소비가 버틸 힘이 있는지는 국내 고용으로 확인해야 해요.",
+   "look": [
+    "취업자 증가가 줄고 있는지, 몇 달째인지",
+    "제조업·건설업·청년층 가운데 어디서 줄었는지",
+    "실업률은 계절을 많이 타서 지난해 같은 달과 견주기"
+   ],
+   "metrics": [
+    {
+     "name": "취업자 증감(1년 전 대비)",
+     "unit": "만 명",
+     "v": null,
+     "resolved": false,
+     "source_tier": "PENDING_SOURCE",
+     "source_url": "https://mods.go.kr/",
+     "source_name": "국가데이터처",
+     "as_of_timestamp": "2026-12-23T22:25:00+09:00",
+     "max_age_hours": 1200
+    },
+    {
+     "name": "실업률",
+     "unit": "%",
+     "v": null,
+     "resolved": false,
+     "source_tier": "PENDING_SOURCE",
+     "source_url": "https://mods.go.kr/",
+     "source_name": "국가데이터처",
+     "as_of_timestamp": "2026-12-23T22:25:00+09:00",
+     "max_age_hours": 1200
+    }
+   ]
+  },
+  {
+   "id": "us_treasury",
+   "name": "미국 국채 발행 계획(QRA)·입찰",
+   "mkt": "us",
+   "status": "준비 중",
+   "what": "미국 재무부가 앞으로 석 달 동안 국채를 얼마나 어떤 만기로 팔지 알리는 발표와, 실제 입찰 결과예요.",
+   "why": "긴 만기 국채가 많이 나오거나 입찰에서 덜 팔리면 장기 금리가 오르고, 성장주와 코인에도 부담이 될 수 있어요.",
+   "look": [
+    "만기가 긴 국채의 입찰 규모를 늘리는지",
+    "빌리려는 돈이 앞선 발표보다 늘었는지",
+    "입찰에서 응찰률이 낮아졌는지, 예상보다 높은 금리에 팔렸는지"
+   ],
+   "metrics": [
+    {
+     "name": "분기 국채 발행 계획",
+     "unit": "십억 달러",
+     "v": null,
+     "resolved": false,
+     "source_tier": "PENDING_SOURCE",
+     "source_url": "https://home.treasury.gov/policy-issues/financing-the-government/quarterly-refunding/most-recent-quarterly-refunding-documents/",
+     "source_name": "미국 재무부",
+     "as_of_timestamp": "2026-12-23T22:25:00+09:00",
+     "max_age_hours": 2400
+    },
+    {
+     "name": "10년·30년물 입찰 응찰률",
+     "unit": "배",
+     "v": null,
+     "resolved": false,
+     "source_tier": "PENDING_SOURCE",
+     "source_url": "https://home.treasury.gov/policy-issues/financing-the-government/quarterly-refunding/treasury-quarterly-refunding-process/",
+     "source_name": "미국 재무부",
+     "as_of_timestamp": "2026-12-23T22:25:00+09:00",
+     "max_age_hours": 1000
+    }
+   ],
+   "next_date": {
+    "d": "2027-02-03",
+    "t": "다음 분기 발행 계획 발표(미국 날짜)",
+    "resolved": true,
+    "source_tier": "official_schedule",
+    "source_url": "https://home.treasury.gov/news/press-releases/sb0678",
+    "as_of_timestamp": "2026-12-23T22:25:00+09:00",
+    "max_age_hours": 1440
+   }
+  },
+  {
+   "id": "tsmc_rev",
+   "name": "TSMC 월간 매출",
+   "mkt": "world",
+   "status": "준비 중",
+   "what": "세계에서 가장 큰 반도체 위탁생산 회사가 달마다 알리는 매출이에요.",
+   "why": "AI 반도체 수요를 분기 실적보다 먼저 보여 줘요. 한국 반도체 수출과 방향이 같은지 견줄 수 있어요.",
+   "look": [
+    "1년 전 대비 증가율이 앞선 두세 달과 견줘 이어지는지",
+    "한 달 전과 견준 숫자는 달마다 들쭉날쭉해서 석 달을 묶어 보기",
+    "한국 반도체 수출과 방향이 같은지"
+   ],
+   "metrics": [
+    {
+     "name": "월간 매출(1년 전 대비)",
+     "unit": "%",
+     "v": null,
+     "resolved": false,
+     "source_tier": "PENDING_SOURCE",
+     "source_url": "https://investor.tsmc.com/english/monthly-revenue/2026",
+     "source_name": "TSMC 투자자 정보",
+     "as_of_timestamp": "2026-12-23T22:25:00+09:00",
+     "max_age_hours": 1200
+    }
+   ]
+  }
+ ],
+ "bundles": [
+  {
+   "id": "us_pce_gdp",
+   "ids": [
+    "us_pce",
+    "us_gdp"
+   ],
+   "name": "미국 물가(PCE)와 성장률(GDP)이 같은 시각에 나와요",
+   "note": "하나만 보면 반대로 읽기 쉬워요. 물가를 먼저, 성장률을 다음에 보고 둘을 맞춰 읽어요.",
+   "look": [
+    "근원 PCE 물가가 앞선 달보다 높아졌는지",
+    "GDP 안의 소비와 기업 투자가 늘었는지",
+    "두 숫자가 같은 이야기를 하는지, 엇갈리는지"
+   ],
+   "cases": [
+    {
+     "when": "물가 낮아짐 · 성장 버팀",
+     "mean": "물가가 잡히면서 경기도 버티는 모양이에요. 금리 부담이 줄 수 있어요."
+    },
+    {
+     "when": "물가 높아짐 · 성장 버팀",
+     "mean": "경기가 뜨거워 금리가 높게 오래 갈 수 있어요."
+    },
+    {
+     "when": "물가 낮아짐 · 성장 약해짐",
+     "mean": "금리 부담은 줄지만 기업 이익이 줄어드는지 함께 확인해야 해요."
+    },
+    {
+     "when": "물가 높아짐 · 성장 약해짐",
+     "mean": "물가와 경기가 함께 나빠지는 모양이라 가장 조심해서 볼 경우예요."
+    }
+   ]
   }
  ]
 }

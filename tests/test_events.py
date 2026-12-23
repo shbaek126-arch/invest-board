@@ -118,21 +118,72 @@ def export(v):
 
 
 big = export(100.0)
-assert big["st"] == "정상" and big["flags"] == ["이상치·기저효과 확인"] and "+25.0%" in big["flag_note"] and "낮은 기저만으로는" in big["flag_note"], big
+assert big["st"] == "정상" and big["flags"] == ["이상치·기저효과 점검"] and "+25.0%" in big["flag_note"] and "낮은 기저만으로는" in big["flag_note"], big
+assert "두세 달 이어지는지" in big["flag_note"]
 assert "flags" not in export(12.0)
+t3 = {"months": [{"ym": f"2026-{m}", "exp": 100, "exp_yoy": v} for m, v in (("09", 10.0), ("10", 50.0), ("11", 100.0))]}
+assert "9월 +10.0%, 10월 +50.0%, 11월 +100.0%" in E.base_note(t3) and "두세 달 이어지는지" in E.base_note(t3)
+t3["months"][0]["exp_yoy"] = 83.5
+assert "석 달째 큰 폭" in E.base_note(t3)
+
+# 금리 역전 둘을 나란히: 한쪽을 못 받아도 다른 쪽은 그대로
+two = (0, "지금 차이 +0.17%p", "2026-12-23", "https://x", 120)
+c3 = {"v": -0.2, "inv": 20, "at": "2026-12-22", "max_age_hours": 120, "source_url": "https://y", "held": False}
+p = E.curve_pair(two, c3, now)
+assert [q["st"] for q in p["pair"]] == ["정상", "경고"] and "엇갈려요" in p["pair_note"], p
+for c in (None, {"v": None}, dict(c3, at="2026-11-01")):
+    p = E.curve_pair(two, c, now)
+    assert p["pair"][0]["vt"] == "+0.17%p" and p["pair"][1]["st"] == "미확인" and "10년-2년만" in p["pair_note"], p
+assert E.curve_pair(None, c3, now)["pair"][1]["v"] == -0.2 and "둘 다 이번에" in E.curve_pair(None, None, now)["pair_note"]
+import fredcache  # noqa: E402
+fredcache.get_csv = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("막힘"))
+assert E.fetch3m({}, now)["source_tier"] == "PENDING_SOURCE" and E.fetch3m({"curve3m": c3}, now)["held"] is True
+fredcache.get_csv = lambda *a, **k: "observation_date,T10Y3M\n" + "\n".join(f"2026-11-{d:02d},{0.1 if d > 5 else -0.1}" for d in range(1, 26)) + "\n"
+assert E.fetch3m({}, now)["inv"] == 0 and E.fetch3m({}, now)["v"] == 0.1
+
+# 일정 상태 나누기·휴일 규칙·함께 나오는 지표
+st = {(r["id"], r["d"]): r for r in CAL["items"]}
+assert all(r["review_status"] == "unannounced" for r in CAL["items"] if r["id"] in ("kr_cpi", "kr_ip") and r["d"] >= "2027")
+assert st["us_opex", "2027-06-17"]["tags"] == [E.SHIFT] and "tags" not in st["us_opex", "2027-03-19"] and st["us_claims", "2027-11-10"]["tags"] == [E.SHIFT] and "tags" not in st["us_claims", "2026-12-31"]
+assert all(r.get("bundle") == "us_pce_gdp" for r in CAL["items"] if r["id"] in ("us_pce", "us_gdp")) and CAL["unannounced"] >= 1
+
+# 준비 중 항목은 값 없이, 보류 목록은 빠짐없이
+BL = E.load(E.G / "event_backlog.json")
+assert E.check_backlog(G, CAL, AI, BL, BL) == [], E.check_backlog(G, CAL, AI, BL, BL)
+assert {"kr_credit", "kr_jobs", "us_treasury", "tsmc_rev"} <= {g["id"] for g in G["planned"]} | {g["id"] for g in G["items"]}
+
+
+def bl(want, fn):
+    b = copy.deepcopy(BL)
+    fn(b["items"])
+    P = E.check_backlog(G, CAL, AI, b, BL)
+    assert any(want in p for p in P), (want, P)
+
+
+bl("보류 목록에 없어요: schedule:kr_cpi", lambda L: next(x for x in L if x["id"] == "schedule:kr_cpi").update(status="확인 끝"))
+bl("지워졌어요", lambda L: L.pop(0))
+bl("원문 주소가 필요", lambda L: L[0].update(status="확인 끝", resolved=True))
+bl("resolved false", lambda L: L[0].update(resolved=True))
 
 # 미검증 배지: 발표 기관 원문을 연 기록이 없으면 언론이 여럿이어도 미검증
 B = E.badges(AI)
-assert B == AI["badges"] and B["kr_export10|12월 1~20일"] == B["kr_cpi|2026년 11월"] == B["bok|11월"] == "미검증" and B["ecb|12월"] == "일부 확인"
+assert B == AI["badges"] and set(B.values()) <= set(E.BADGE)
 x = copy.deepcopy(AI)
+x["source_checks"] = AI["source_checks"][:3]     # 뒤에 더해지는 대조와 상관없이 첫 세 줄로 시험
+B = E.badges(x)
+assert B["kr_export10|12월 1~20일"] == B["kr_cpi|2026년 11월"] == B["bok|11월"] == "미검증"
+assert B["us_retail|2026년 11월"] == B["ecb|12월"] == B["boj|12월"] == "부분 미확인", "원문에서 못 찾은 숫자가 있으면 부분 미확인"
 x["source_checks"] = []
 assert E.badges(x)["ecb|12월"] == E.badges(x)["boj|12월"] == "미검증"
-broken("--stamp", lambda g, c, a: a["badges"].update({"kr_export10|12월 1~20일": "공식 확인"}))
+broken("--stamp", lambda g, c, a: a["badges"].update({"kr_export10|12월 1~20일": "모름"}))
 broken("원문을 연 것만", lambda g, c, a: a["source_checks"][0].update(source_tier="TIER_2_PRESS"))
 broken("지난 source_checks", lambda g, c, a: a["source_checks"].pop(0), AI)
 broken("지난 insight_log", lambda g, c, a: a["insight_log"].clear(), AI)
-broken("해석 칸으로", lambda g, c, a: a["insight"]["points"][1].update(t="이익보다 앞날에 매긴 값이 낮아진 쪽에 가까워요."))
-broken("limit", lambda g, c, a: a["insight"]["points"][2].pop("limit"))
+broken("해석 칸으로", lambda g, c, a: next(p for p in a["insight"]["points"] if p["kind"] == "사실").update(t="이익보다 앞날에 매긴 값이 낮아진 쪽에 가까워요."))
+broken("limit", lambda g, c, a: a["insight"]["points"].append({"kind": "해석", "h": "가", "t": "나"}))
+
+broken("PENDING_SOURCE 로 둬요", lambda g, c, a: g["planned"][0]["metrics"][0].update(v=0.5))
+broken("bundles", lambda g, c, a: g["bundles"].clear())
 
 # 결과가 나왔는데 풀이가 없는 발표만 찾아요
 L = E.due(CAL, {"readings": []}, G, datetime(2027, 1, 13, 22, 29, tzinfo=E.KST))
@@ -147,7 +198,7 @@ F = C.Facts(DAY)
 C._event_reads(F, AI)
 C._event_dates(F, CAL)
 assert F.v
-assert {f"docs/data/event_{n}.json" for n in ("guide", "calendar", "ai")} <= datasync.MAIN_ONLY and "docs/events.json" not in datasync.MAIN_ONLY
+assert {f"docs/data/event_{n}.json" for n in ("guide", "calendar", "ai", "backlog")} <= datasync.MAIN_ONLY and "docs/events.json" not in datasync.MAIN_ONLY
 wf = (ROOT / ".github/workflows/indicators.yml").read_text(encoding="utf-8")
 assert "collector/events.py ||" in wf and "docs/events.json" in wf
 assert "/docs/events.json" in (ROOT / ".gitignore").read_text(encoding="utf-8")
