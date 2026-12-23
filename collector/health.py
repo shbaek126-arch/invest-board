@@ -26,6 +26,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import events  # noqa: E402
 import factbase  # noqa: E402
 from screener import track  # noqa: E402
 
@@ -347,6 +348,16 @@ def check_analysis():
     old_i = [k for k, x in ((factbase.load("industry_ai.json") or {}).get("items") or {}).items() if not ts(x.get("updated_at")) or NOW - ts(x["updated_at"]) > timedelta(days=10)]
     if old_i:
         prob("ai:industry_ai", "warn", "분석", f"🩺 산업 진단이 10일 넘게 안 바뀐 산업 {len(old_i)}개", ", ".join(old_i), "수·토 03:17(베트남 01:17) 예약 작업이 돌았는지 확인해야 해요")
+
+    # 🗓️ 지표해석 (2026-12-23): 국면 점검판이 멈췄는지, 일정표가 곧 끝나는지, 결과 풀이가 밀렸는지
+    ev, cal = factbase.load("events.json") or {}, factbase.load("data/event_calendar.json") or {}
+    if not ts(ev.get("updated")) or hours_since(ev["updated"]) > 12:
+        prob("src:events", "warn", "수집", "🗓️ 지표해석 국면 점검판이 12시간 넘게 안 바뀌었어요", f"마지막 {kst(ev.get('updated'))}", "'투자지표' 작업이 다시 돌면 채워져요")
+    if (cal.get("until") or "") < (NOW + timedelta(days=60)).date().isoformat():
+        prob("cal:events", "warn", "분석", "🗓️ 지표해석 일정표가 두 달 안에 끝나요", f"마지막 일정 {cal.get('until')}", "다음 해 공식 일정을 collector/events.py SCHED 에 넣어야 해요")
+    late = events.due(cal, factbase.load("data/event_ai.json") or {}, factbase.load("data/event_guide.json") or {}, NOW.astimezone(KST) - timedelta(days=3))
+    if late:
+        prob("ai:events", "info", "분석", f"🗓️ 결과 풀이가 사흘 넘게 밀린 발표 {len(late)}건", ", ".join(f"{r['id']} {r['d']}" for r in late[:8]), "보이토스가 결과를 확인해 docs/data/event_ai.json 에 덧붙여야 해요")
 
     # 근거 단계·딥리서치 숫자/날짜 정합성 (2026-12-18, factbase.evidence_check)
     ec = factbase.evidence_check()

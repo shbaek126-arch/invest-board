@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["collector/indicators.py", "collector/indicators_guide.py", "collector/indicators_guide_more.py"]
+    paths: ["collector/indicators.py", "collector/indicators_guide.py", "collector/indicators_guide_more.py", "collector/events.py", "docs/data/event_guide.json", "docs/data/event_calendar.json"]
 
 permissions:
   contents: write
@@ -32,4 +32,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python collector/datasync.py pull
           python collector/indicators.py
-          python collector/datasync.py push "투자지표 업데이트" docs/indicators.json data/indicators_hist.json
+          python collector/events.py || echo "::warning::지표해석 국면 점검판을 계산하지 못했어요(지난 값 유지)"
+          python collector/datasync.py push "투자지표 업데이트" docs/indicators.json docs/events.json data/indicators_hist.json
