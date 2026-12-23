@@ -872,8 +872,8 @@ td.h>a[href]::after{content:"↗";display:inline-block;margin-left:5px;font-size
 :is(tr.sr,tr.wsr,tr.orow,tr.xr)>td:first-child::before{content:"▸";float:left;color:var(--tap);font-weight:700;margin-right:5px;line-height:inherit}
 :is(tr.orow.on,tr.sr.on,tr.wsr.on,tr.xr.on)>td:first-child::before{content:"▾"}
 .tkr.wt .n{text-decoration:underline dotted var(--tapline);text-underline-offset:3px}
-/* 📖 경제용어: 분석 줄 끝의 용어사전 링크 (옆 단추와 같은 모양) */
-.filters .gls{flex:0 0 auto;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--gold) 45%,var(--rule2));border-radius:3px;padding:5px 10px;font-size:13px;line-height:1.35;color:inherit;text-align:center;text-decoration:none;white-space:nowrap}
+/* 📖 경제용어: 분석 줄 끝의 용어사전 링크 (옆 단추와 같은 모양, 테두리만 보라색으로 구분. 2026-12-23 사용자 요청) */
+.filters .gls{flex:0 0 auto;box-sizing:border-box;border:1px solid #a78bfa;border-radius:3px;padding:5px 10px;font-size:13px;line-height:1.35;color:inherit;text-align:center;text-decoration:none;white-space:nowrap}
 .filters .gls:hover{background:var(--hi)}
 @media(max-width:760px){.filters .gls{padding:6px 10px}}
 </style>
