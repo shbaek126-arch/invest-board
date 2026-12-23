@@ -106,6 +106,18 @@ test("분석 묶음·뉴스분야·세 항목", { skip: chromium ? false : "play
       const y = p.url(); await click("#mon .evchips [data-c]"); assert.equal(p.url(), y);
       await click('#filters [data-topic="금리·정책·규제"]'); assert.match(await p.textContent("#news"), /기준금리 동결/);
       await click('#filters [data-c="vinv"]'); await p.waitForFunction(() => /가설 검증·모의투자 연습 도구/.test(document.getElementById("vpv").textContent));
+      // 머리글 뉴스 검색: 분석 화면에서 쳐도 뉴스 목록으로 옮겨 결과를 보이고, 보던 화면으로 돌아가요 (2026-12-23 사용자 신고)
+      await click('#filters [data-c="policy"]'); await p.waitForFunction(() => !document.getElementById("mon").hidden);
+      if (viewport.width <= 760) await p.click("#qbtn");
+      await p.click("#q"); await p.keyboard.type("전고체"); await p.keyboard.press("Enter");
+      assert.equal(await p.evaluate(() => document.getElementById("mon").hidden), true);
+      assert.match(await p.textContent("#news"), /전고체 배터리 양산/); assert.doesNotMatch(await p.textContent("#news"), /기준금리/);
+      assert.match(await p.textContent("#nfil"), /검색어 전고체.*정책·규제·관세 레이더 화면으로 돌아가기/s);
+      await click("[data-qback]"); assert.equal(await p.evaluate(() => document.getElementById("mon").hidden), false); assert.equal(await p.inputValue("#q"), "");
+      // 뉴스 한 분류에서 찾은 게 없으면 모든 뉴스로 넓혀요. 분석 화면으로 가면 검색어는 비워요
+      await click('#filters [data-c="국내주식"]'); await p.fill("#q", "축제"); assert.match(await p.textContent("#news"), /기사가 없어요/);
+      await click("[data-qall]"); assert.match(await p.textContent("#news"), /축제 소식/); assert.equal(await p.$("[data-qback]"), null);
+      await click('#filters [data-c="policy"]'); assert.equal(await p.inputValue("#q"), "");
       // 자료를 하나도 못 받으면 준비 중
       feeds = false; await p.reload(); await p.waitForSelector('#filters [data-c="earn"]', { state: "attached" }); await click('#filters [data-c="earn"]'); await p.waitForSelector("#mon [data-mons]");
       assert.equal(await p.textContent("[data-monst]"), "준비 중"); assert.match(await txt(), /최종 갱신 시각 미확인/); assert.equal((await p.$$("[data-monoff]")).length, 4);
