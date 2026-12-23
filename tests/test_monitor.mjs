@@ -112,7 +112,7 @@ test("분석 묶음·뉴스분야·세 항목", { skip: chromium ? false : "play
       await p.click("#q"); await p.keyboard.type("전고체"); await p.keyboard.press("Enter");
       assert.equal(await p.evaluate(() => document.getElementById("mon").hidden), true);
       assert.match(await p.textContent("#news"), /전고체 배터리 양산/); assert.doesNotMatch(await p.textContent("#news"), /기준금리/);
-      assert.match(await p.textContent("#nfil"), /검색어 전고체.*정책·규제·관세 레이더 화면으로 돌아가기/s);
+      assert.match(await p.textContent("#nfil"), /검색어 전고체.*검색 전 화면.*전고체 관련 항목/s);
       await click("[data-qback]"); assert.equal(await p.evaluate(() => document.getElementById("mon").hidden), false); assert.equal(await p.inputValue("#q"), "");
       // 뉴스 한 분류에서 찾은 게 없으면 모든 뉴스로 넓혀요. 분석 화면으로 가면 검색어는 비워요
       await click('#filters [data-c="국내주식"]'); await p.fill("#q", "축제"); assert.match(await p.textContent("#news"), /기사가 없어요/);
