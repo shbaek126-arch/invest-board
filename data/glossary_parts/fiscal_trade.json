@@ -1,0 +1,2066 @@
+{
+  "order": 4,
+  "categories": [
+    "무역·원자재",
+    "재정·세제"
+  ],
+  "terms": [
+    {
+      "id": "trade-balance",
+      "term": "무역수지",
+      "aliases": [
+        "수출입",
+        "무역흑자",
+        "무역적자",
+        "통관수출"
+      ],
+      "category": "무역·원자재",
+      "scope": "both",
+      "summary": "상품 수출액에서 수입액을 뺀 값입니다.",
+      "how_to_read": "통관 기준이라 국제수지의 상품수지와 시점과 금액 기준이 다릅니다.",
+      "usage_context": "매달 1일 수출입 동향 발표의 결론 숫자입니다.",
+      "flow_signal": "수출이 늘어 흑자가 커지면 제조업 경기가 좋아지는 신호로 봅니다.",
+      "caveat": "에너지 가격에 따라 수입액이 크게 변하고, 조업일수에 따라 증가율이 달라집니다.",
+      "source_note": "작성 기관: 관세청·산업통상부",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "흑자",
+          "range_text": "0보다 큼",
+          "basis_note": "0은 정의상 경계. 수출이 줄어도 수입이 더 줄면 흑자가 커지는 '불황형 흑자'가 있어 수출·수입 방향을 함께 봄",
+          "typical_reading": "수출이 더 많은 구간"
+        },
+        {
+          "label": "적자",
+          "range_text": "0보다 작음",
+          "basis_note": "0은 정의상 경계. 수출이 줄어도 수입이 더 줄면 흑자가 커지는 '불황형 흑자'가 있어 수출·수입 방향을 함께 봄",
+          "typical_reading": "수입이 더 많은 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "수출이 수입보다 빨리 늘면",
+          "impacts": [
+            {
+              "target": "경상수지",
+              "target_id": "current-account",
+              "direction": "상승 압력",
+              "mechanism": "상품 쪽 벌이가 늘어남"
+            },
+            {
+              "target": "환율",
+              "target_id": "exchange-rate",
+              "direction": "하락 압력",
+              "mechanism": "달러 공급이 늘면 원화가 강해질 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "국제유가 (WTI·브렌트·두바이)",
+          "with_id": "oil-price",
+          "aligned_meaning": "유가 하락과 흑자 확대가 겹치면 수입액이 준 덕분",
+          "diverging_meaning": "유가가 올랐는데 흑자가 크면 수출이 이끄는 모습"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "current-account",
+          "relation": "선행",
+          "note": "같은 달 경상수지보다 먼저 발표"
+        },
+        {
+          "target_id": "export-signal",
+          "relation": "후행",
+          "note": "품목별 수출 흐름이 모인 결과"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '수출입 동향' 탭",
+          "why": "수출·수입 증가율과 품목",
+          "query": "무역수지"
+        }
+      ],
+      "related": [
+        "current-account",
+        "early-exports"
+      ],
+      "tags": [
+        "무역",
+        "월간"
+      ]
+    },
+    {
+      "id": "early-exports",
+      "term": "1~20일 수출과 조업일수",
+      "aliases": [
+        "관세청수출",
+        "10일수출",
+        "20일수출",
+        "일평균수출",
+        "조업일수",
+        "통관수출잠정치"
+      ],
+      "category": "무역·원자재",
+      "scope": "general",
+      "summary": "관세청이 매달 10일과 20일까지의 수출을 먼저 모아 발표하는 잠정 숫자입니다.",
+      "how_to_read": "일한 날 수(조업일수)가 작년과 다르면 하루 평균 수출로 견줍니다.",
+      "usage_context": "한 달이 끝나기 전에 수출 흐름을 미리 볼 때 나옵니다.",
+      "flow_signal": "하루 평균 수출이 여러 달 늘면 한 달 전체 수출이 나아질 가능성을 살핍니다.",
+      "caveat": "선박처럼 큰 건이 들어간 날에 따라 크게 흔들리고, 월 전체와 방향이 다를 수 있습니다.",
+      "source_note": "관세청 수출입현황 잠정치 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "초순 수출이 크게 늘면",
+          "impacts": [
+            {
+              "target": "무역수지",
+              "target_id": "trade-balance",
+              "direction": "국면 따라 상이",
+              "mechanism": "명절 시점과 조업일수에 따라 월 전체와 다를 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "수출 품목 신호 (보드 지표)",
+          "with_id": "export-signal",
+          "aligned_meaning": "품목 흐름과 같은 방향이면 이어지는 흐름",
+          "diverging_meaning": "합계만 좋고 반도체 한 품목에 기댔으면 쏠림 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "trade-balance",
+          "relation": "선행",
+          "note": "월간 발표보다 먼저"
+        },
+        {
+          "target_id": "semicon-cycle",
+          "relation": "동행",
+          "note": "반도체 비중이 커 업황 단서가 됨"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "관세청 수출입 현황",
+          "why": "하루 평균 수출액",
+          "query": "1일~20일 수출입 현황"
+        }
+      ],
+      "related": [
+        "trade-balance",
+        "seasonal-adjust"
+      ],
+      "tags": [
+        "무역",
+        "선행"
+      ]
+    },
+    {
+      "id": "terms-of-trade",
+      "term": "교역조건",
+      "aliases": [
+        "순상품교역조건지수",
+        "소득교역조건",
+        "수출단가",
+        "교역조건지수"
+      ],
+      "category": "무역·원자재",
+      "scope": "general",
+      "summary": "수출하는 물건 하나로 수입 물건을 얼마나 살 수 있는지를 나타낸 값입니다.",
+      "how_to_read": "수출 단가를 수입 단가로 나누어 지수로 만듭니다.",
+      "usage_context": "성장률은 괜찮은데 소득이 안 느는 까닭을 설명할 때 나옵니다.",
+      "flow_signal": "값이 오르면 같은 양을 팔아도 더 많이 사 올 수 있어 실질 소득에 도움이 됩니다.",
+      "caveat": "물량이 크게 늘면 교역조건이 나빠도 벌이는 늘 수 있어 소득교역조건을 함께 봅니다.",
+      "source_note": "한국은행 교역조건지수 정의",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "기준 연도보다 유리",
+          "range_text": "100보다 높음",
+          "basis_note": "100은 한국은행이 정한 기준 연도(5년마다 개편)의 값. 기준이 바뀌면 옛 수치와 바로 잇지 않음",
+          "typical_reading": "같은 수출로 더 많이 살 수 있는 구간"
+        },
+        {
+          "label": "기준 연도보다 불리",
+          "range_text": "100보다 낮음",
+          "basis_note": "100은 한국은행이 정한 기준 연도(5년마다 개편)의 값. 기준이 바뀌면 옛 수치와 바로 잇지 않음",
+          "typical_reading": "같은 수출로 덜 살 수 있는 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "유가가 크게 오르면",
+          "impacts": [
+            {
+              "target": "교역조건",
+              "target_id": "terms-of-trade",
+              "direction": "하락 압력",
+              "mechanism": "사 오는 값이 비싸져 교역조건이 나빠질 수 있음"
+            },
+            {
+              "target": "GNI (국민총소득)",
+              "target_id": "gni",
+              "direction": "하락 압력",
+              "mechanism": "실질 소득이 덜 늘 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "무역수지",
+          "with_id": "trade-balance",
+          "aligned_meaning": "교역조건과 무역수지가 같이 좋아지면 값과 양이 함께 나아진 것",
+          "diverging_meaning": "교역조건은 나쁜데 흑자면 물량으로 버는 상태"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "gni",
+          "relation": "선행",
+          "note": "실질 소득에 먼저 영향을 주는 값"
+        },
+        {
+          "target_id": "oil-price",
+          "relation": "후행",
+          "note": "유가 변화에 크게 반응"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "한국은행 경제통계시스템(ECOS)",
+          "why": "순상품과 소득 교역조건 비교",
+          "query": "교역조건지수"
+        }
+      ],
+      "related": [
+        "import-price",
+        "gni"
+      ],
+      "tags": [
+        "무역",
+        "소득"
+      ]
+    },
+    {
+      "id": "tariff",
+      "term": "관세",
+      "aliases": [
+        "타리프",
+        "상호관세",
+        "보복관세",
+        "무역전쟁"
+      ],
+      "category": "무역·원자재",
+      "scope": "general",
+      "summary": "수입품에 매기는 세금입니다.",
+      "how_to_read": "어느 품목과 나라에 얼마의 세율이 언제부터 매겨지는지, 예외가 있는지 확인합니다.",
+      "usage_context": "미국 통상 정책 발표일에 업종별 영향 기사로 나옵니다.",
+      "flow_signal": "세율이 오르면 수입 가격이 오르고 수출 기업의 물량이나 이익률이 줄 수 있습니다.",
+      "caveat": "발표와 실제 시행이 다르고, 협상과 소송으로 바뀌는 일이 잦습니다.",
+      "source_note": "각국 정부 고시(한국: 관세청·산업통상부)",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "수입국이 관세를 올리면",
+          "impacts": [
+            {
+              "target": "수입물가와 수출물가",
+              "target_id": "import-price",
+              "direction": "상승 압력",
+              "mechanism": "수입국 소비자 가격에 일부 옮겨질 수 있음"
+            },
+            {
+              "target": "무역수지",
+              "target_id": "trade-balance",
+              "direction": "하락 압력",
+              "mechanism": "물량이 줄거나 수출기업이 값을 깎을 수 있음"
+            },
+            {
+              "target": "공급망",
+              "target_id": "supply-chain",
+              "direction": "국면 따라 상이",
+              "mechanism": "생산지를 옮기는 움직임이 나올 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "매출총이익률",
+          "with_id": "gross-margin",
+          "aligned_meaning": "관세와 마진 하락이 겹치면 기업이 떠안은 모습",
+          "diverging_meaning": "마진이 그대로면 가격에 옮겼거나 면제 품목일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "import-price",
+          "relation": "선행",
+          "note": "물가보다 정책이 먼저"
+        },
+        {
+          "target_id": "fta",
+          "relation": "동행",
+          "note": "협정에 따라 세율이 달라짐"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "산업통상부 통상·수출입 자료",
+          "why": "품목 번호별 세율과 시행일",
+          "query": "통상 관세"
+        }
+      ],
+      "related": [
+        "fta",
+        "supply-chain",
+        "subsidy-policy"
+      ],
+      "tags": [
+        "무역",
+        "정책"
+      ]
+    },
+    {
+      "id": "fta",
+      "term": "자유무역협정과 무역 규제",
+      "aliases": [
+        "FTA",
+        "WTO",
+        "반덤핑",
+        "수출통제",
+        "세이프가드",
+        "보호무역"
+      ],
+      "category": "무역·원자재",
+      "scope": "general",
+      "summary": "나라 사이에 관세와 장벽을 낮추기로 한 약속(FTA)과, 반대로 수입이나 수출을 막는 조치들입니다.",
+      "how_to_read": "대상 품목, 원산지 기준, 시행일과 예외를 봅니다.",
+      "usage_context": "관세 혜택, 반덤핑 조사, 수출 통제 기사에 두루 나옵니다.",
+      "flow_signal": "규제가 늘면 공급처를 바꾸는 비용이 생기고 대체 공급자의 매출이 늘 수 있습니다.",
+      "caveat": "조사 개시, 예비 판정, 최종 판정은 서로 다른 단계입니다.",
+      "source_note": "각국 정부 고시, WTO",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "규제나 조사가 시작되면",
+          "impacts": [
+            {
+              "target": "매출액",
+              "target_id": "revenue",
+              "direction": "국면 따라 상이",
+              "mechanism": "수출길이 좁아지는 회사와 반사 이익을 보는 경쟁사가 갈릴 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "관세",
+          "with_id": "tariff",
+          "aligned_meaning": "협정이 있고 세율이 낮으면 비용 이점",
+          "diverging_meaning": "협정이 있어도 원산지 조건을 못 맞추면 혜택이 없음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "tariff",
+          "relation": "동행",
+          "note": "협정과 조치가 실제 세율을 정함"
+        },
+        {
+          "target_id": "supply-chain",
+          "relation": "전이·파급",
+          "note": "수출통제가 부품 조달에 영향"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "산업통상부 통상·수출입 자료",
+          "why": "조사 개시와 최종 판정 일정",
+          "query": "무역구제"
+        }
+      ],
+      "related": [
+        "tariff",
+        "rare-earth"
+      ],
+      "tags": [
+        "무역",
+        "제도"
+      ]
+    },
+    {
+      "id": "subsidy-policy",
+      "term": "산업 보조금과 산업정책",
+      "aliases": [
+        "산업정책",
+        "보조금",
+        "세액공제",
+        "IRA",
+        "칩스법",
+        "CHIPS",
+        "AMPC",
+        "첨단제조세액공제"
+      ],
+      "category": "무역·원자재",
+      "scope": "general",
+      "summary": "정부가 특정 산업의 투자나 생산에 돈을 주거나 세금을 깎아 주는 정책입니다.",
+      "how_to_read": "받는 조건(생산지·부품 원산지·기간)과 실적에 이미 들어간 금액을 봅니다.",
+      "usage_context": "이차전지·반도체·태양광 회사 실적에서 나옵니다.",
+      "flow_signal": "보조금이 이익의 큰 몫이면 정책이 바뀔 때 이익도 크게 달라집니다.",
+      "caveat": "정권과 예산에 따라 줄거나 없어질 수 있어 영구적인 이익으로 보지 않습니다.",
+      "source_note": "미국 IRA·칩스법 등 공개 법령 기준 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "세액공제가 줄면",
+          "impacts": [
+            {
+              "target": "영업이익",
+              "target_id": "operating-profit",
+              "direction": "하락 압력",
+              "mechanism": "보조금 몫이 큰 회사의 이익이 줄 수 있음"
+            },
+            {
+              "target": "설비투자 (CAPEX)",
+              "target_id": "capex",
+              "direction": "축소",
+              "mechanism": "새 공장 계획을 미룰 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "영업이익",
+          "with_id": "operating-profit",
+          "aligned_meaning": "공제를 빼도 이익이 나면 체력이 있는 상태",
+          "diverging_meaning": "공제를 빼면 적자면 정책 의존이 큰 상태"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "capex",
+          "relation": "선행",
+          "note": "투자 결정보다 정책이 먼저"
+        },
+        {
+          "target_id": "battery",
+          "relation": "동행",
+          "note": "이차전지 업종 이익에 직접 영향"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "회사 IR 자료",
+          "why": "실적 발표의 공제 금액 항목",
+          "query": "AMPC"
+        }
+      ],
+      "related": [
+        "battery",
+        "semicon-cycle"
+      ],
+      "tags": [
+        "정책",
+        "산업"
+      ]
+    },
+    {
+      "id": "supply-chain",
+      "term": "공급망",
+      "aliases": [
+        "서플라이체인",
+        "리쇼어링",
+        "프렌드쇼어링",
+        "병목"
+      ],
+      "category": "무역·원자재",
+      "scope": "general",
+      "summary": "원료 조달부터 생산, 운송, 판매까지 이어지는 연결망입니다.",
+      "how_to_read": "특정 나라나 업체에 얼마나 기대고 있는지, 대체할 곳이 있는지 봅니다.",
+      "usage_context": "부품 부족, 생산지 이전, 지정학 뉴스에 나옵니다.",
+      "flow_signal": "막히면 납기가 늦어지고 원가가 오르며, 풀리면 재고가 한꺼번에 늘 수 있습니다.",
+      "caveat": "공급망 재편은 비용이 크고 오래 걸려 발표와 실제 이전 사이에 차이가 있습니다.",
+      "source_note": "경제 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "공급이 막히면",
+          "impacts": [
+            {
+              "target": "원자재",
+              "target_id": "commodity",
+              "direction": "상승 압력",
+              "mechanism": "모자란 품목 값이 뛸 수 있음"
+            },
+            {
+              "target": "매출액",
+              "target_id": "revenue",
+              "direction": "하락 압력",
+              "mechanism": "만들지 못해 매출이 미뤄질 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "발틱운임지수",
+          "with_id": "baltic-dry",
+          "aligned_meaning": "운임과 납기가 같이 나빠지면 막힘 해석과 맞음",
+          "diverging_meaning": "운임은 안정인데 부품이 모자라면 특정 품목 문제"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "inflation",
+          "relation": "선행",
+          "note": "물가보다 먼저 막히는 편"
+        },
+        {
+          "target_id": "inventory-cycle",
+          "relation": "전이·파급",
+          "note": "불안하면 재고를 미리 쌓게 됨"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "미국 세인트루이스 연은(FRED)",
+          "why": "뉴욕 연은 공급망 압력 지수",
+          "query": "Global Supply Chain Pressure Index"
+        }
+      ],
+      "related": [
+        "baltic-dry",
+        "rare-earth"
+      ],
+      "tags": [
+        "무역",
+        "생산"
+      ]
+    },
+    {
+      "id": "commodity",
+      "term": "원자재",
+      "aliases": [
+        "커머디티",
+        "구리",
+        "닥터코퍼",
+        "금속",
+        "곡물"
+      ],
+      "category": "무역·원자재",
+      "scope": "general",
+      "summary": "원유, 금속, 곡물처럼 다른 제품을 만드는 데 쓰이는 기초 재료입니다.",
+      "how_to_read": "수요, 공급, 재고, 달러 가치를 나눠 가격이 움직인 까닭을 봅니다.",
+      "usage_context": "경기, 달러, 업종 원가를 한꺼번에 읽을 때 나옵니다.",
+      "flow_signal": "구리처럼 산업에 두루 쓰이는 금속은 경기 기대를 비추는 거울로 여겨지기도 합니다.",
+      "caveat": "날씨와 전쟁, 수출 통제 같은 공급 요인으로도 크게 움직입니다.",
+      "source_note": "시장 가격(LME, CME 등)",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "원자재값이 오르면",
+          "impacts": [
+            {
+              "target": "PPI (생산자물가지수)",
+              "target_id": "ppi",
+              "direction": "상승 압력",
+              "mechanism": "기업의 재료비가 늚"
+            },
+            {
+              "target": "영업이익",
+              "target_id": "operating-profit",
+              "direction": "국면 따라 상이",
+              "mechanism": "캐는 쪽은 좋아지고 쓰는 쪽은 부담이 커짐"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "PMI (구매관리자지수)",
+          "with_id": "pmi",
+          "aligned_meaning": "원자재와 PMI가 같이 오르면 수요가 이끄는 해석",
+          "diverging_meaning": "원자재만 오르면 공급 차질이나 투기 수요 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "ppi",
+          "relation": "선행",
+          "note": "생산자물가보다 먼저"
+        },
+        {
+          "target_id": "dollar-index",
+          "relation": "상쇄·충돌",
+          "note": "달러와 반대로 움직이는 일이 많음"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '투자지표' 탭",
+          "why": "구리/금 비율 카드",
+          "query": "구리/금"
+        }
+      ],
+      "related": [
+        "copper-gold",
+        "oil-price"
+      ],
+      "tags": [
+        "원자재",
+        "경기"
+      ]
+    },
+    {
+      "id": "oil-price",
+      "term": "국제유가 (WTI·브렌트·두바이)",
+      "aliases": [
+        "유가",
+        "원유",
+        "WTI",
+        "브렌트유",
+        "두바이유",
+        "OPEC"
+      ],
+      "category": "무역·원자재",
+      "scope": "both",
+      "summary": "국제 시장에서 거래되는 원유 가격으로, 서부텍사스산(WTI)과 브렌트유, 두바이유가 대표 기준입니다.",
+      "how_to_read": "한국은 중동산을 많이 들여와 두바이유의 영향이 큽니다.",
+      "usage_context": "물가와 무역수지, 정유·항공·화학 업종을 말할 때 나옵니다.",
+      "flow_signal": "오르면 물가와 운송·화학 업종의 원가 부담이 커지고, 산유국과 정유·자원 업종의 매출은 늘 수 있습니다.",
+      "caveat": "수요가 늘어 오른 것과 공급이 막혀 오른 것은 경제에 주는 뜻이 다릅니다.",
+      "source_note": "시장 가격(NYMEX, ICE 등)",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "유가가 급히 오르면",
+          "impacts": [
+            {
+              "target": "CPI (소비자물가지수)",
+              "target_id": "cpi",
+              "direction": "상승 압력",
+              "mechanism": "기름값과 운송비를 거쳐 물가에 반영"
+            },
+            {
+              "target": "무역수지",
+              "target_id": "trade-balance",
+              "direction": "하락 압력",
+              "mechanism": "수입액이 커짐"
+            },
+            {
+              "target": "영업이익",
+              "target_id": "operating-profit",
+              "direction": "국면 따라 상이",
+              "mechanism": "정유는 재고 이익, 항공·화학은 비용 부담으로 갈림"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "원자재",
+          "with_id": "commodity",
+          "aligned_meaning": "유가와 구리가 같이 오르면 수요 쪽",
+          "diverging_meaning": "유가만 오르면 지정학이나 감산 같은 공급 쪽"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "import-price",
+          "relation": "선행",
+          "note": "수입물가에 빠르게 반영"
+        },
+        {
+          "target_id": "inflation",
+          "relation": "선행",
+          "note": "헤드라인 물가의 방향을 먼저 바꿈"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '투자지표' 탭",
+          "why": "WTI 유가 카드",
+          "query": "WTI"
+        }
+      ],
+      "related": [
+        "commodity",
+        "terms-of-trade"
+      ],
+      "tags": [
+        "원자재",
+        "에너지"
+      ]
+    },
+    {
+      "id": "natural-gas",
+      "term": "천연가스와 LNG",
+      "aliases": [
+        "천연가스",
+        "LNG",
+        "헨리허브",
+        "JKM",
+        "TTF",
+        "가스요금"
+      ],
+      "category": "무역·원자재",
+      "scope": "general",
+      "summary": "난방과 발전에 쓰는 가스로, 배로 나르려고 차갑게 액체로 만든 것이 LNG입니다.",
+      "how_to_read": "미국(헨리허브), 유럽(TTF), 아시아(JKM) 값이 서로 크게 다르므로 어느 시장인지 봅니다.",
+      "usage_context": "전기요금, 유틸리티, 조선(LNG 운반선) 기사에 나옵니다.",
+      "flow_signal": "아시아 가격이 오르면 발전 비용과 가스 요금 부담이 커질 수 있습니다.",
+      "caveat": "날씨와 저장량에 따라 짧은 기간에 크게 흔들립니다.",
+      "source_note": "에너지 시장 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "가스값이 오르면",
+          "impacts": [
+            {
+              "target": "PPI (생산자물가지수)",
+              "target_id": "ppi",
+              "direction": "상승 압력",
+              "mechanism": "발전과 화학 원료 비용이 늚"
+            },
+            {
+              "target": "발전·가스 회사 이익",
+              "direction": "하락 압력",
+              "mechanism": "요금에 못 옮기면 발전·가스 회사 부담이 커짐"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "국제유가 (WTI·브렌트·두바이)",
+          "with_id": "oil-price",
+          "aligned_meaning": "유가와 함께 오르면 에너지 전반의 흐름",
+          "diverging_meaning": "가스만 뛰면 날씨나 설비 사고 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "oil-price",
+          "relation": "동행",
+          "note": "장기 계약은 유가에 연동된 것이 많음"
+        },
+        {
+          "target_id": "shipbuilding",
+          "relation": "전이·파급",
+          "note": "LNG 수요가 운반선 발주로 이어질 수 있음"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "미국 에너지정보청(EIA)",
+          "why": "주간 저장량",
+          "query": "natural gas storage"
+        }
+      ],
+      "related": [
+        "oil-price",
+        "shipbuilding"
+      ],
+      "tags": [
+        "원자재",
+        "에너지"
+      ]
+    },
+    {
+      "id": "gold",
+      "term": "금 (국제 금 가격)",
+      "aliases": [
+        "금값",
+        "국제금",
+        "골드",
+        "금시세",
+        "금ETF",
+        "온스"
+      ],
+      "category": "무역·원자재",
+      "scope": "both",
+      "summary": "이자는 없지만 오래 값어치를 지녀 온 것으로 여겨지는 귀금속으로, 한 온스당 달러로 값을 매깁니다.",
+      "how_to_read": "실질금리, 달러, 중앙은행의 매입을 함께 봅니다.",
+      "usage_context": "안전자산 흐름과 물가 걱정을 말할 때 나옵니다.",
+      "flow_signal": "실질금리와 달러가 내리면 오르기 쉬운 편이고, 불안이 커질 때 찾는 사람이 늘기도 합니다.",
+      "caveat": "급락장에서는 현금을 구하려고 금도 함께 팔리는 일이 있습니다.",
+      "source_note": "국제 금 선물 시세 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "불안이 커지면",
+          "impacts": [
+            {
+              "target": "금 (국제 금 가격)",
+              "target_id": "gold",
+              "direction": "상승 압력",
+              "mechanism": "안전 수요가 늘 수 있음"
+            },
+            {
+              "target": "비트코인",
+              "target_id": "bitcoin",
+              "direction": "국면 따라 상이",
+              "mechanism": "'디지털금'으로 함께 거론되나 위험자산처럼 움직이는 때도 많음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "실질금리",
+          "with_id": "real-rate",
+          "aligned_meaning": "실질금리와 반대로 가면 흔한 관계",
+          "diverging_meaning": "함께 오르면 중앙은행 매입·지정학 수요 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "dollar-index",
+          "relation": "상쇄·충돌",
+          "note": "통상 반대로 움직이는 편"
+        },
+        {
+          "target_id": "safe-haven",
+          "relation": "동행",
+          "note": "대표적인 안전자산"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '투자지표' 탭",
+          "why": "국제 금 가격 카드",
+          "query": "금"
+        }
+      ],
+      "related": [
+        "real-rate",
+        "copper-gold"
+      ],
+      "tags": [
+        "원자재",
+        "안전자산"
+      ]
+    },
+    {
+      "id": "copper-gold",
+      "term": "구리/금 비율",
+      "aliases": [
+        "구리금비율",
+        "닥터코퍼비율",
+        "구리가격"
+      ],
+      "category": "무역·원자재",
+      "scope": "board",
+      "summary": "경기에 민감한 구리 값을 안전자산인 금 값으로 나눈 비율로, 보드 투자지표에 카드가 있습니다.",
+      "how_to_read": "절대 수준보다 몇 달 동안의 방향을 봅니다.",
+      "usage_context": "미국 장기금리와 경기 기대를 견줄 때 나옵니다.",
+      "flow_signal": "비율이 오르면 경기 기대가, 내리면 조심하는 분위기가 우세한 쪽으로 읽습니다.",
+      "caveat": "중앙은행이 금을 많이 사면 경기와 상관없이 비율이 내려갈 수 있습니다.",
+      "source_note": "시장에서 쓰는 어림 지표(구리·금 선물 가격으로 계산)",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "비율이 이어서 내리면",
+          "impacts": [
+            {
+              "target": "만기수익률 (YTM)",
+              "target_id": "ytm",
+              "direction": "국면 따라 상이",
+              "mechanism": "과거에는 장기금리와 함께 움직인 때가 많았으나 최근 관계가 약해졌다는 지적이 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "만기수익률 (YTM)",
+          "with_id": "ytm",
+          "aligned_meaning": "금리와 같이 오르면 경기 기대 해석과 맞음",
+          "diverging_meaning": "금리는 오르는데 비율이 내리면 금 수요나 재정 걱정 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "pmi",
+          "relation": "동행",
+          "note": "제조업 분위기와 함께 움직이는 편"
+        },
+        {
+          "target_id": "gold",
+          "relation": "후행",
+          "note": "금값이 급등하면 비율이 내려감"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '투자지표' 탭",
+          "why": "구리/금 비율 카드",
+          "query": "구리/금"
+        }
+      ],
+      "related": [
+        "gold",
+        "commodity"
+      ],
+      "tags": [
+        "원자재",
+        "경기",
+        "비율"
+      ]
+    },
+    {
+      "id": "rare-earth",
+      "term": "희토류와 핵심광물",
+      "aliases": [
+        "핵심광물",
+        "희토류",
+        "리튬",
+        "니켈",
+        "코발트",
+        "갈륨",
+        "수출허가"
+      ],
+      "category": "무역·원자재",
+      "scope": "general",
+      "summary": "자석, 배터리, 반도체에 조금씩이지만 꼭 들어가는 광물들입니다.",
+      "how_to_read": "캐는 나라보다 정제하는 나라가 어디에 몰려 있는지를 봅니다.",
+      "usage_context": "미중 갈등과 이차전지·방산·전기차 기사에 나옵니다.",
+      "flow_signal": "수출 허가가 까다로워지면 재고가 적은 업종부터 생산 차질이 거론됩니다.",
+      "caveat": "시장이 작아 값이 몇 배씩 뛰기도 하고, 정책 하나로 빨리 식기도 합니다.",
+      "source_note": "국제에너지기구·미국 지질조사국 자료 기준 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "수출이 통제되면",
+          "impacts": [
+            {
+              "target": "원자재",
+              "target_id": "commodity",
+              "direction": "상승 압력",
+              "mechanism": "해당 광물 값이 뛸 수 있음"
+            },
+            {
+              "target": "이차전지 (배터리)",
+              "target_id": "battery",
+              "direction": "국면 따라 상이",
+              "mechanism": "원료를 미리 확보한 회사와 아닌 회사가 갈림"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "공급망",
+          "with_id": "supply-chain",
+          "aligned_meaning": "값과 납기가 같이 나빠지면 공급 차질",
+          "diverging_meaning": "값만 뛰고 생산이 정상이면 기대 심리일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "supply-chain",
+          "relation": "선행",
+          "note": "통제가 먼저, 부품 차질이 나중"
+        },
+        {
+          "target_id": "battery",
+          "relation": "동행",
+          "note": "리튬·니켈 값이 판매 가격에 연동"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "산업통상부 통상·수출입 자료",
+          "why": "핵심광물 수급 동향",
+          "query": "핵심광물"
+        }
+      ],
+      "related": [
+        "battery",
+        "fta"
+      ],
+      "tags": [
+        "원자재",
+        "지정학"
+      ]
+    },
+    {
+      "id": "baltic-dry",
+      "term": "발틱운임지수",
+      "aliases": [
+        "BDI",
+        "벌크운임",
+        "SCFI",
+        "해상운임"
+      ],
+      "category": "무역·원자재",
+      "scope": "general",
+      "summary": "철광석, 석탄, 곡물 등을 나르는 벌크선의 운임을 나타내는 지수입니다.",
+      "how_to_read": "컨테이너 운임을 나타내는 SCFI와는 나르는 화물이 다릅니다.",
+      "usage_context": "해운 업황이나 세계 교역의 온도를 볼 때 나옵니다.",
+      "flow_signal": "오르면 원자재 물동량이 늘었거나 배가 모자란 상태로 봅니다.",
+      "caveat": "선박 공급과 항만 적체, 계절에 따라 크게 출렁입니다.",
+      "source_note": "산출 기관: 발틱해운거래소",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "운임이 오르면",
+          "impacts": [
+            {
+              "target": "매출액",
+              "target_id": "revenue",
+              "direction": "상승 압력",
+              "mechanism": "해운사 매출이 늘 수 있음"
+            },
+            {
+              "target": "수입물가와 수출물가",
+              "target_id": "import-price",
+              "direction": "상승 압력",
+              "mechanism": "수입 비용에 보태질 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "원자재",
+          "with_id": "commodity",
+          "aligned_meaning": "운임과 철광석·곡물이 같이 오르면 교역 수요 해석과 맞음",
+          "diverging_meaning": "운임만 뛰면 항로 차질이나 배 부족 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "shipbuilding",
+          "relation": "선행",
+          "note": "운임이 좋은 시기가 이어진 뒤 새 배 주문이 느는 편"
+        },
+        {
+          "target_id": "supply-chain",
+          "relation": "동행",
+          "note": "막힘이 운임에 드러남"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "산업통상부 통상·수출입 자료",
+          "why": "컨테이너(SCFI)와 벌크(BDI)를 나눠 보기",
+          "query": "해운 운임지수"
+        }
+      ],
+      "related": [
+        "shipbuilding",
+        "supply-chain"
+      ],
+      "tags": [
+        "해운",
+        "무역"
+      ]
+    },
+    {
+      "id": "fiscal-policy",
+      "term": "재정정책",
+      "aliases": [
+        "추경",
+        "추가경정예산",
+        "재정지출",
+        "확장재정",
+        "긴축재정"
+      ],
+      "category": "재정·세제",
+      "scope": "general",
+      "summary": "정부가 세금과 지출을 조절해 경기에 영향을 주는 정책입니다.",
+      "how_to_read": "지출 규모뿐 아니라 어디에 언제 쓰이는지, 재원이 국채인지 봅니다.",
+      "usage_context": "예산안, 추경, 경기 부양 논쟁에서 나옵니다.",
+      "flow_signal": "지출이 늘면 단기 수요를 받치지만 국채 발행이 늘어 금리에 부담이 될 수 있습니다.",
+      "caveat": "발표한 금액이 모두 새로운 지출은 아닐 수 있습니다.",
+      "source_note": "경제학 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "정부 지출이 늘면",
+          "impacts": [
+            {
+              "target": "GDP (국내총생산)",
+              "target_id": "gdp",
+              "direction": "상승 압력",
+              "mechanism": "수요를 직접 보탤 수 있음"
+            },
+            {
+              "target": "국채 발행",
+              "target_id": "treasury-auction",
+              "direction": "상승 압력",
+              "mechanism": "국채 발행이 늘 수 있음"
+            },
+            {
+              "target": "만기수익률 (YTM)",
+              "target_id": "ytm",
+              "direction": "상승 압력",
+              "mechanism": "공급 부담이 금리를 밀어 올릴 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "통화정책",
+          "with_id": "monetary-policy",
+          "aligned_meaning": "재정과 통화가 같은 방향이면 효과가 커짐",
+          "diverging_meaning": "재정은 풀고 통화는 조이면 효과가 서로 깎이고 장기금리가 오르기 쉬움"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "government-debt",
+          "relation": "선행",
+          "note": "지출이 먼저, 빚이 쌓이는 것은 나중"
+        },
+        {
+          "target_id": "fiscal-multiplier",
+          "relation": "전이·파급",
+          "note": "지출이 성장을 얼마나 키우는지의 문제로 이어짐"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "정부 재정·법령 공개 자료",
+          "why": "총지출 증가율과 적자국채 규모",
+          "query": "예산안"
+        }
+      ],
+      "related": [
+        "fiscal-balance",
+        "fiscal-multiplier"
+      ],
+      "tags": [
+        "재정",
+        "경기"
+      ]
+    },
+    {
+      "id": "fiscal-multiplier",
+      "term": "재정승수",
+      "aliases": [
+        "승수효과",
+        "재정지출효과",
+        "이전지출"
+      ],
+      "category": "재정·세제",
+      "scope": "general",
+      "summary": "정부가 돈을 1만큼 더 썼을 때 GDP가 얼마나 늘어나는지를 나타낸 값입니다.",
+      "how_to_read": "직접 짓고 사는 지출과 나눠 주는 돈(이전지출)의 승수가 다르다는 점을 봅니다.",
+      "usage_context": "추경이 성장률을 얼마나 올릴지 말할 때 나옵니다.",
+      "flow_signal": "경기가 나쁘고 놀고 있는 일손이 많을수록 승수가 커지는 편입니다.",
+      "caveat": "추정 방법에 따라 값이 크게 달라 한 숫자를 그대로 믿기 어렵습니다.",
+      "source_note": "거시경제학 기본 개념",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "지출보다 큰 효과",
+          "range_text": "1보다 큼",
+          "basis_note": "1은 정의상 경계. 추정값은 나라·시기·지출 종류마다 다르고 한국의 이전지출은 1보다 작게 추정된 연구가 많음",
+          "typical_reading": "쓴 돈보다 GDP가 더 느는 구간"
+        },
+        {
+          "label": "지출보다 작은 효과",
+          "range_text": "1보다 작음",
+          "basis_note": "1은 정의상 경계. 추정값은 나라·시기·지출 종류마다 다르고 한국의 이전지출은 1보다 작게 추정된 연구가 많음",
+          "typical_reading": "일부가 저축·수입으로 새거나 민간을 밀어내는 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "불황에 지출을 늘리면",
+          "impacts": [
+            {
+              "target": "GDP (국내총생산)",
+              "target_id": "gdp",
+              "direction": "상승 압력",
+              "mechanism": "놀던 설비와 일손이 움직일 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "구축효과",
+          "with_id": "crowding-out",
+          "aligned_meaning": "금리가 안정된 채 지출이 늘면 승수가 커질 여지",
+          "diverging_meaning": "금리가 함께 뛰면 구축효과로 작아질 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "fiscal-policy",
+          "relation": "후행",
+          "note": "지출 결정 뒤에 나타나는 효과"
+        },
+        {
+          "target_id": "crowding-out",
+          "relation": "상쇄·충돌",
+          "note": "민간 투자가 밀려나면 상쇄"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "정부 재정·법령 공개 자료",
+          "why": "예산정책처의 승수 추정",
+          "query": "재정승수"
+        }
+      ],
+      "related": [
+        "fiscal-policy",
+        "crowding-out"
+      ],
+      "tags": [
+        "재정",
+        "이론"
+      ]
+    },
+    {
+      "id": "fiscal-balance",
+      "term": "통합재정수지와 관리재정수지",
+      "aliases": [
+        "재정수지",
+        "재정적자",
+        "관리재정수지",
+        "통합재정수지",
+        "기초재정수지"
+      ],
+      "category": "재정·세제",
+      "scope": "general",
+      "summary": "정부가 거둔 돈에서 쓴 돈을 뺀 값이 통합재정수지, 여기서 국민연금 같은 사회보장기금을 뺀 것이 관리재정수지입니다.",
+      "how_to_read": "나라 살림의 실제 형편은 관리재정수지로 보는 일이 많고, GDP에 대한 비율로 견줍니다.",
+      "usage_context": "월간 재정동향과 예산안 기사에 나옵니다.",
+      "flow_signal": "적자가 이어지면 국채 발행과 국가채무가 늘어납니다.",
+      "caveat": "경기가 나쁘면 세금이 줄어 적자가 저절로 커지므로 정책 때문인지 나눠 봐야 합니다.",
+      "source_note": "국가재정 통계 정의",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "흑자",
+          "range_text": "0보다 큼",
+          "basis_note": "0은 정의상 경계. 'GDP의 3%' 같은 관리 목표는 나라와 정부마다 다르고 바뀔 수 있음",
+          "typical_reading": "거둔 돈이 더 많은 구간"
+        },
+        {
+          "label": "적자",
+          "range_text": "0보다 작음",
+          "basis_note": "0은 정의상 경계. 'GDP의 3%' 같은 관리 목표는 나라와 정부마다 다르고 바뀔 수 있음",
+          "typical_reading": "쓴 돈이 더 많은 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "적자가 커지면",
+          "impacts": [
+            {
+              "target": "국가채무",
+              "target_id": "government-debt",
+              "direction": "상승 압력",
+              "mechanism": "모자란 돈을 국채로 메움"
+            },
+            {
+              "target": "기간 프리미엄",
+              "target_id": "term-premium",
+              "direction": "상승 압력",
+              "mechanism": "장기 국채의 보상이 커질 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "세수와 세수 결손",
+          "with_id": "tax-shortfall",
+          "aligned_meaning": "적자와 세수 부족이 겹치면 경기 탓 비중이 큼",
+          "diverging_meaning": "세수는 좋은데 적자면 지출이 는 탓"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "government-debt",
+          "relation": "선행",
+          "note": "해마다의 적자가 쌓여 빚이 됨"
+        },
+        {
+          "target_id": "fiscal-policy",
+          "relation": "후행",
+          "note": "지출 결정의 결과"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "정부 재정·법령 공개 자료",
+          "why": "월간 재정동향",
+          "query": "관리재정수지"
+        }
+      ],
+      "related": [
+        "government-debt",
+        "fiscal-rule"
+      ],
+      "tags": [
+        "재정",
+        "통계"
+      ]
+    },
+    {
+      "id": "government-debt",
+      "term": "국가채무",
+      "aliases": [
+        "정부부채",
+        "국가부채"
+      ],
+      "category": "재정·세제",
+      "scope": "general",
+      "summary": "정부가 갚아야 할 빚의 총액입니다.",
+      "how_to_read": "금액보다 GDP에 견준 비율과 늘어나는 속도, 이자 부담을 봅니다.",
+      "usage_context": "나라 빚이 너무 많은지 논쟁할 때 나옵니다.",
+      "flow_signal": "빠르게 늘면 국채 공급이 많아져 장기 금리가 오르는 요인이 됩니다.",
+      "caveat": "포함하는 기관의 범위에 따라 수치가 달라 나라 사이 비교에는 기준 확인이 필요합니다.",
+      "source_note": "경제학 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "빚이 빨리 늘면",
+          "impacts": [
+            {
+              "target": "기간 프리미엄",
+              "target_id": "term-premium",
+              "direction": "상승 압력",
+              "mechanism": "국채를 사 줄 사람이 더 높은 보상을 요구할 수 있음"
+            },
+            {
+              "target": "국가신용등급",
+              "target_id": "credit-rating-sovereign",
+              "direction": "국면 따라 상이",
+              "mechanism": "성장과 자산에 따라 평가가 다름"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "GDP (국내총생산)",
+          "with_id": "gdp",
+          "aligned_meaning": "빚보다 명목 성장이 빠르면 비율이 안정",
+          "diverging_meaning": "성장이 느린데 금리가 높으면 비율이 저절로 커질 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "fiscal-balance",
+          "relation": "후행",
+          "note": "적자가 쌓인 결과"
+        },
+        {
+          "target_id": "crowding-out",
+          "relation": "선행",
+          "note": "국채가 많이 나오면 민간 자금이 밀릴 수 있음"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "정부 재정·법령 공개 자료",
+          "why": "국가채무(D1)와 일반정부 부채(D2) 구분",
+          "query": "국가채무"
+        }
+      ],
+      "related": [
+        "fiscal-balance",
+        "treasury-auction"
+      ],
+      "tags": [
+        "재정",
+        "부채"
+      ]
+    },
+    {
+      "id": "fiscal-rule",
+      "term": "재정준칙",
+      "aliases": [
+        "재정규율",
+        "채무한도",
+        "재정건전성"
+      ],
+      "category": "재정·세제",
+      "scope": "general",
+      "summary": "적자나 나라 빚이 일정 수준을 넘지 않게 미리 정해 두는 규칙입니다.",
+      "how_to_read": "법으로 묶였는지, 예외로 둔 상황이 무엇인지 봅니다.",
+      "usage_context": "독일 부채 제동장치나 한국 재정준칙 도입 논의에 나옵니다.",
+      "flow_signal": "준칙이 단단하면 장기 국채에 대한 믿음에 도움이 된다는 평가가 있습니다.",
+      "caveat": "불황에도 지출을 못 늘려 경기를 더 나쁘게 할 수 있다는 반론이 있습니다.",
+      "source_note": "재정학 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "준칙을 느슨하게 하면",
+          "impacts": [
+            {
+              "target": "만기수익률 (YTM)",
+              "target_id": "ytm",
+              "direction": "상승 압력",
+              "mechanism": "국채 공급이 늘 수 있다는 기대가 금리에 반영될 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "국가채무",
+          "with_id": "government-debt",
+          "aligned_meaning": "준칙이 있고 빚 비율도 안정이면 지켜지는 모습",
+          "diverging_meaning": "준칙은 있는데 예외가 잦으면 힘이 약한 상태"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "fiscal-policy",
+          "relation": "동행",
+          "note": "재정 지출의 한도 노릇"
+        },
+        {
+          "target_id": "credit-rating-sovereign",
+          "relation": "전이·파급",
+          "note": "신용평가에서 참고하는 요소"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "국제통화기금(IMF) 자료",
+          "why": "나라별 재정준칙 자료",
+          "query": "fiscal rules dataset"
+        }
+      ],
+      "related": [
+        "fiscal-balance",
+        "debt-ceiling"
+      ],
+      "tags": [
+        "재정",
+        "제도"
+      ]
+    },
+    {
+      "id": "debt-ceiling",
+      "term": "부채한도와 정부 셧다운",
+      "aliases": [
+        "부채한도",
+        "셧다운",
+        "연방정부폐쇄",
+        "임시예산안",
+        "CR",
+        "X-date"
+      ],
+      "category": "재정·세제",
+      "scope": "general",
+      "summary": "미국이 빌릴 수 있는 돈의 한도와, 예산이 통과되지 않아 정부 일부가 문을 닫는 일입니다.",
+      "how_to_read": "빌리지 못해 돈이 떨어지는 날(X-date)과 예산 마감일은 서로 다른 일정입니다.",
+      "usage_context": "미국 예산 시즌에 되풀이되는 기사입니다.",
+      "flow_signal": "마감이 다가오면 그 무렵 만기인 단기 국채 금리가 튀는 일이 있습니다.",
+      "caveat": "지금까지는 막판에 합의한 일이 많았지만 통계 발표가 늦어지는 부작용이 있습니다.",
+      "source_note": "미국 재무부·의회 절차 일반 설명",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "정부가 문을 닫으면",
+          "impacts": [
+            {
+              "target": "CPI (소비자물가지수)",
+              "target_id": "cpi",
+              "direction": "국면 따라 상이",
+              "mechanism": "통계 조사와 발표가 늦어지거나 빠질 수 있음"
+            },
+            {
+              "target": "GDP (국내총생산)",
+              "target_id": "gdp",
+              "direction": "하락 압력",
+              "mechanism": "길어지면 분기 성장률에 부담"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "TGA (미국 재무부 일반계정)",
+          "with_id": "tga",
+          "aligned_meaning": "한도에 걸리고 계정이 줄면 X-date가 가까워지는 모습",
+          "diverging_meaning": "한도는 남았는데 문을 닫았으면 예산 문제"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "tga",
+          "relation": "선행",
+          "note": "한도 해결 뒤 계정을 다시 채움"
+        },
+        {
+          "target_id": "treasury-auction",
+          "relation": "전이·파급",
+          "note": "해결 뒤 국채 발행이 몰릴 수 있음"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "미국 세인트루이스 연은(FRED)",
+          "why": "재무부 계정 잔액",
+          "query": "WTREGEN"
+        }
+      ],
+      "related": [
+        "tga",
+        "fiscal-policy"
+      ],
+      "tags": [
+        "미국재정",
+        "일정"
+      ]
+    },
+    {
+      "id": "treasury-auction",
+      "term": "국채 입찰",
+      "aliases": [
+        "응찰률",
+        "국채발행",
+        "테일",
+        "재무부",
+        "국고채"
+      ],
+      "category": "재정·세제",
+      "scope": "general",
+      "summary": "정부가 새 국채를 경쟁 방식으로 파는 일입니다.",
+      "how_to_read": "응찰률(사려는 금액÷파는 금액), 낙찰 금리, 해외 수요의 비율을 봅니다.",
+      "usage_context": "장기금리가 갑자기 움직인 날 원인으로 자주 나옵니다.",
+      "flow_signal": "수요가 약하면 금리가 예상보다 높게 정해지고 시장 금리도 따라 오르기 쉽습니다.",
+      "caveat": "한 번의 결과로 수요의 큰 흐름을 판단하기는 어렵습니다.",
+      "source_note": "기획재정 당국·미국 재무부",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "입찰 수요가 약하면",
+          "impacts": [
+            {
+              "target": "만기수익률 (YTM)",
+              "target_id": "ytm",
+              "direction": "상승 압력",
+              "mechanism": "더 높은 금리를 줘야 팔림"
+            },
+            {
+              "target": "기간 프리미엄",
+              "target_id": "term-premium",
+              "direction": "상승 압력",
+              "mechanism": "공급 부담 걱정이 커질 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "기간 프리미엄",
+          "with_id": "term-premium",
+          "aligned_meaning": "부진한 입찰과 함께 오르면 공급 걱정 해석과 맞음",
+          "diverging_meaning": "입찰은 좋은데 금리가 오르면 물가·정책 쪽 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "ytm",
+          "relation": "선행",
+          "note": "입찰 결과가 그날 금리를 움직임"
+        },
+        {
+          "target_id": "fiscal-balance",
+          "relation": "후행",
+          "note": "적자가 커지면 발행이 늘어남"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "정부 재정·법령 공개 자료",
+          "why": "응찰률과 낙찰 금리",
+          "query": "국고채 경쟁입찰"
+        }
+      ],
+      "related": [
+        "term-premium",
+        "government-debt"
+      ],
+      "tags": [
+        "국채",
+        "일정"
+      ]
+    },
+    {
+      "id": "crowding-out",
+      "term": "구축효과",
+      "aliases": [
+        "크라우딩아웃",
+        "국채공급"
+      ],
+      "category": "재정·세제",
+      "scope": "general",
+      "summary": "정부가 돈을 많이 빌려 금리가 오르고, 그 때문에 민간의 투자가 줄어드는 현상입니다.",
+      "how_to_read": "국채 발행이 늘 때 회사채 금리와 스프레드도 오르는지 봅니다.",
+      "usage_context": "정부가 빚을 늘리면 민간 투자가 줄어든다는 주장에 쓰입니다.",
+      "flow_signal": "나타나면 재정 지출의 경기 효과가 일부 줄어듭니다.",
+      "caveat": "경기가 나빠 민간이 돈을 빌리지 않을 때는 잘 나타나지 않습니다.",
+      "source_note": "경제학 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "국채가 많이 나오면",
+          "impacts": [
+            {
+              "target": "금리 (이자율)",
+              "target_id": "interest-rate",
+              "direction": "상승 압력",
+              "mechanism": "자금을 두고 다퉈 금리가 오를 수 있음"
+            },
+            {
+              "target": "설비투자 (CAPEX)",
+              "target_id": "capex",
+              "direction": "축소",
+              "mechanism": "기업 투자가 밀릴 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "회사채 발행과 수요예측",
+          "with_id": "corporate-bond-issuance",
+          "aligned_meaning": "국채가 늘고 회사채 발행이 막히면 해석과 맞음",
+          "diverging_meaning": "둘 다 잘 팔리면 여유 자금이 많은 상태"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "fiscal-policy",
+          "relation": "후행",
+          "note": "지출 확대 뒤 나타날 수 있음"
+        },
+        {
+          "target_id": "fiscal-multiplier",
+          "relation": "상쇄·충돌",
+          "note": "지출 효과를 깎는 쪽"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "한국은행 경제통계시스템(ECOS)",
+          "why": "국고채와 회사채 발행액",
+          "query": "채권 발행"
+        }
+      ],
+      "related": [
+        "treasury-auction",
+        "fiscal-multiplier"
+      ],
+      "tags": [
+        "재정",
+        "금리"
+      ]
+    },
+    {
+      "id": "tax-shortfall",
+      "term": "세수와 세수 결손",
+      "aliases": [
+        "세수결손",
+        "국세수입",
+        "세수펑크",
+        "초과세수",
+        "세입경정"
+      ],
+      "category": "재정·세제",
+      "scope": "general",
+      "summary": "정부가 걷은 세금이 세수이고, 예산에서 잡은 것보다 적게 걷히면 세수 결손입니다.",
+      "how_to_read": "법인세·소득세·부가가치세 가운데 무엇이 모자랐는지를 나눠 봅니다.",
+      "usage_context": "월간 재정동향, 추경, 지방교부세 기사에 나옵니다.",
+      "flow_signal": "기업 이익이 줄어든 이듬해에 법인세가 줄어드는 시차가 있습니다.",
+      "caveat": "결손은 전망이 틀린 정도라서 세금이 절대적으로 줄었다는 뜻이 아닐 수 있습니다.",
+      "source_note": "국세수입 통계 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "세수가 모자라면",
+          "impacts": [
+            {
+              "target": "재정정책",
+              "target_id": "fiscal-policy",
+              "direction": "하락 압력",
+              "mechanism": "쓰기로 한 돈을 줄이거나 미룰 수 있음"
+            },
+            {
+              "target": "국가채무",
+              "target_id": "government-debt",
+              "direction": "상승 압력",
+              "mechanism": "국채로 메우면 빚이 늘 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "법인세와 유효세율",
+          "with_id": "corporate-tax",
+          "aligned_meaning": "법인세 감소와 겹치면 기업 이익이 원인",
+          "diverging_meaning": "법인세는 괜찮은데 모자라면 자산 거래세·소비세 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "net-income",
+          "relation": "후행",
+          "note": "기업 이익이 준 뒤 이듬해에 나타남"
+        },
+        {
+          "target_id": "fiscal-balance",
+          "relation": "선행",
+          "note": "적자를 키우는 요인"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "정부 재정·법령 공개 자료",
+          "why": "세목별 진도율",
+          "query": "국세수입 현황"
+        }
+      ],
+      "related": [
+        "corporate-tax",
+        "fiscal-balance"
+      ],
+      "tags": [
+        "재정",
+        "세금"
+      ]
+    },
+    {
+      "id": "corporate-tax",
+      "term": "법인세와 유효세율",
+      "aliases": [
+        "법인세",
+        "유효세율",
+        "법인세율",
+        "세액공제효과",
+        "최저한세",
+        "글로벌최저한세"
+      ],
+      "category": "재정·세제",
+      "scope": "general",
+      "summary": "회사가 번 이익에 내는 세금이고, 실제로 낸 비율이 유효세율입니다.",
+      "how_to_read": "법에 적힌 세율보다 회사가 실제로 낸 유효세율을 봅니다.",
+      "usage_context": "세법 개정안과 순이익이 영업이익과 다르게 움직인 까닭을 볼 때 나옵니다.",
+      "flow_signal": "세율이 오르면 같은 영업이익이라도 순이익이 줄어듭니다.",
+      "caveat": "한 해의 유효세율은 공제와 이연법인세 때문에 크게 흔들립니다.",
+      "source_note": "재무제표 주석의 법인세 항목 기준",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "세율이 오르면",
+          "impacts": [
+            {
+              "target": "순이익",
+              "target_id": "net-income",
+              "direction": "하락 압력",
+              "mechanism": "세금을 뺀 이익이 줄어듦"
+            },
+            {
+              "target": "배당과 배당수익률",
+              "target_id": "dividend",
+              "direction": "하락 압력",
+              "mechanism": "나눠 줄 재원이 줄 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "순이익",
+          "with_id": "net-income",
+          "aligned_meaning": "영업이익과 순이익이 같이 늘면 세금 영향이 평소 수준",
+          "diverging_meaning": "순이익만 튀면 세금 환급이나 일회성 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "tax-shortfall",
+          "relation": "선행",
+          "note": "기업 이익이 세수로 이어지는 통로"
+        },
+        {
+          "target_id": "deferred-tax",
+          "relation": "동행",
+          "note": "회계상 세금과 실제 낸 세금의 차이"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "주석의 법인세비용과 유효세율",
+          "query": "법인세비용"
+        }
+      ],
+      "related": [
+        "deferred-tax",
+        "net-income"
+      ],
+      "tags": [
+        "세금",
+        "기업"
+      ]
+    },
+    {
+      "id": "income-vat-tax",
+      "term": "소득세와 부가가치세 (직접세·간접세)",
+      "aliases": [
+        "소득세",
+        "부가가치세",
+        "부가세",
+        "직접세",
+        "간접세",
+        "누진세",
+        "개별소비세",
+        "유류세"
+      ],
+      "category": "재정·세제",
+      "scope": "general",
+      "summary": "번 사람이 바로 내는 세금이 직접세(소득세), 물건값에 얹어 내는 세금이 간접세(부가가치세)입니다.",
+      "how_to_read": "소득이 많을수록 세율이 높아지는지(누진), 누가 실제로 부담하는지를 봅니다.",
+      "usage_context": "세제 개편, 유류세 인하, 물가 대책 기사에 나옵니다.",
+      "flow_signal": "유류세나 개별소비세를 내리면 물가 상승률이 잠시 낮게 나올 수 있습니다.",
+      "caveat": "깎아 주던 세금이 끝나면 물가가 다시 올라 보일 수 있습니다.",
+      "source_note": "세법 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "유류세를 내리면",
+          "impacts": [
+            {
+              "target": "CPI (소비자물가지수)",
+              "target_id": "cpi",
+              "direction": "하락 압력",
+              "mechanism": "주유소 가격을 거쳐 물가에 반영"
+            },
+            {
+              "target": "세수",
+              "target_id": "tax-shortfall",
+              "direction": "하락 압력",
+              "mechanism": "걷는 세금이 줄어듦"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "CPI (소비자물가지수)",
+          "with_id": "cpi",
+          "aligned_meaning": "세금 인하와 물가 하락이 겹치면 정책 효과가 섞인 것",
+          "diverging_meaning": "세금은 내렸는데 물가가 안 내리면 국제 가격이나 환율 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "gini",
+          "relation": "전이·파급",
+          "note": "누진 정도가 소득 분배에 영향"
+        },
+        {
+          "target_id": "tax-shortfall",
+          "relation": "선행",
+          "note": "세수의 큰 줄기"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "정부 재정·법령 공개 자료",
+          "why": "세법개정안 시행 시기",
+          "query": "세제개편안"
+        }
+      ],
+      "related": [
+        "stock-tax",
+        "corporate-tax"
+      ],
+      "tags": [
+        "세금",
+        "가계"
+      ]
+    },
+    {
+      "id": "stock-tax",
+      "term": "주식 관련 세금",
+      "aliases": [
+        "증권거래세",
+        "양도소득세",
+        "배당소득세",
+        "금융소득종합과세"
+      ],
+      "category": "재정·세제",
+      "scope": "general",
+      "summary": "주식을 팔 때의 거래세, 번 돈에 매기는 양도소득세, 배당에 매기는 배당소득세를 묶어 부르는 말입니다.",
+      "how_to_read": "국내 주식인지 해외 주식인지, 대주주에 해당하는지에 따라 달라집니다. 금융투자소득세(금투세)는 시행되기 전에 폐지됐습니다.",
+      "usage_context": "매매 비용과 배당 실수령액, 연말 수급을 말할 때 나옵니다.",
+      "flow_signal": "대주주 기준일이 있는 연말이나 세율이 바뀌는 때에는 거래가 몰릴 수 있습니다.",
+      "caveat": "세율과 기준은 해마다 바뀔 수 있어 최신 법령을 확인해야 합니다.",
+      "source_note": "국세청, 소득세법·증권거래세법",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "세금 제도가 바뀌면",
+          "impacts": [
+            {
+              "target": "투자자별 수급",
+              "target_id": "investor-flows",
+              "direction": "국면 따라 상이",
+              "mechanism": "시행 전후로 거래 시점이 앞당겨지거나 미뤄질 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "배당락과 배당기준일",
+          "with_id": "ex-dividend",
+          "aligned_meaning": "배당소득세와 배당락을 함께 보면 세후 결과를 어림할 수 있음",
+          "diverging_meaning": "세전 수익률만 보면 실제 받는 돈과 달라짐"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "investor-flows",
+          "relation": "선행",
+          "note": "제도 변경이 연말 수급에 먼저 반영되기도 함"
+        },
+        {
+          "target_id": "dividend",
+          "relation": "동행",
+          "note": "세후 배당을 정함"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "국세청 안내",
+          "why": "올해 적용 세율과 과세 기준",
+          "query": "주식 양도소득세"
+        }
+      ],
+      "related": [
+        "dividend",
+        "income-vat-tax"
+      ],
+      "tags": [
+        "세금",
+        "주식"
+      ]
+    },
+    {
+      "id": "inheritance-tax",
+      "term": "상속세와 증여세",
+      "aliases": [
+        "상속세",
+        "증여세",
+        "최대주주할증",
+        "가업승계",
+        "연부연납"
+      ],
+      "category": "재정·세제",
+      "scope": "general",
+      "summary": "재산을 물려받거나 거저 받을 때 내는 세금입니다.",
+      "how_to_read": "상장회사에서는 최대주주 쪽이 세금을 어떻게 마련하는지를 봅니다.",
+      "usage_context": "지배주주 지분 변화나 지주회사 기사에 나옵니다.",
+      "flow_signal": "세금을 마련하려고 지분을 팔거나, 주식을 담보로 빌리거나, 배당을 늘리는 일이 거론됩니다.",
+      "caveat": "승계 때문에 주가를 누른다는 식의 추측은 공시로 확인되지 않는 한 사실로 보지 않습니다.",
+      "source_note": "상속세 및 증여세법 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "큰 상속세를 나눠 내게 되면",
+          "impacts": [
+            {
+              "target": "오버행",
+              "target_id": "overhang",
+              "direction": "상승 압력",
+              "mechanism": "지분 매각 물량이 나올 가능성이 거론됨"
+            },
+            {
+              "target": "배당과 배당수익률",
+              "target_id": "dividend",
+              "direction": "국면 따라 상이",
+              "mechanism": "배당을 늘려 재원을 마련하기도 함"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "최대주주와 특수관계인",
+          "with_id": "largest-shareholder",
+          "aligned_meaning": "지분 공시와 담보 공시가 함께 나오면 재원 마련 해석과 맞음",
+          "diverging_meaning": "공시 없이 소문만 있으면 판단 보류"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "block-deal",
+          "relation": "선행",
+          "note": "세금 납부 시기 앞뒤로 지분 거래가 나오기도 함"
+        },
+        {
+          "target_id": "largest-shareholder",
+          "relation": "동행",
+          "note": "승계 과정에서 지분율이 바뀜"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '지분구조' 탭",
+          "why": "최대주주 지분과 담보 현황",
+          "query": "최대주주 변동"
+        }
+      ],
+      "related": [
+        "largest-shareholder",
+        "block-deal"
+      ],
+      "tags": [
+        "세금",
+        "지배구조"
+      ]
+    }
+  ]
+}
