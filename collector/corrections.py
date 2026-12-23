@@ -1,7 +1,7 @@
 """정정 이력 장부 (2026-12-22 사용자 요청) — 무료, AI 없음
 
 왜: 보드 자료는 새 값으로 덮어쓰기 때문에, 출처가 지난 값을 고치거나 보이토스가 글을 다시 써도 예전 내용이 사라졌어요.
-이 모듈은 16개 분석 항목에서 '이미 정해진 값'(지난 날짜의 숫자, 같은 날 브리핑, 종목별 한 줄 정리 …)을 지난번과 견줘
+이 모듈은 19개 분석 항목에서 '이미 정해진 값'(지난 날짜의 숫자, 같은 날 브리핑, 종목별 한 줄 정리 …)을 지난번과 견줘
 바뀐 것만 장부에 한 줄씩 더해요. 한 번 적은 줄은 고치거나 지우지 않아요(append-only).
 
   python collector/corrections.py            견주고 장부·화면 파일 저장 (health.yml 이 1시간마다)
@@ -37,8 +37,9 @@ SNAP = ROOT / "data" / "corrections_snap.json"
 KST = timezone(timedelta(hours=9))
 
 CATS = {"advisor": "보이토스 비서 브리핑", "insight": "보이토스 인사이트", "gauge": "투자지표", "events": "지표해석", "crypto": "가상자산 동향", "industry": "산업 흐름",
-        "trade": "수출입 동향", "money": "기관·수급", "theme": "국내 테마", "vinv": "가상투자", "track": "종목 감시", "own": "지분구조",
-        "profile": "회사 프로필", "discover": "종목 발굴", "review": "투자검토", "xrp": "XRP 추적"}
+        "trade": "수출입 동향", "money": "기관·수급", "theme": "국내 테마", "vinv": "가상투자(모의투자)", "track": "종목 감시", "own": "지분구조",
+        "profile": "회사 프로필", "discover": "종목 발굴", "review": "투자검토", "xrp": "XRP 추적",
+        "liq": "신용·유동성 모니터", "policy": "정책·규제·관세 레이더", "earn": "실적·가이던스 캘린더"}
 KEEP_VIEW = 30     # 화면 파일에 항목마다 싣는 최근 줄 수(전체는 월별 장부)
 MAX_PER_RUN = 80   # 한 번에 항목마다 적는 줄 수. 넘으면 나머지는 한 줄로 묶어 건수를 적어요
 SETTLE = 2         # 오늘·어제 값은 아직 바뀌는 중이라 이 날수보다 지난 값만 견줘요
@@ -230,6 +231,18 @@ def _event_reads(F, j):
             F.put(x["event"], f"{x['period']} {lb}", x["released"], x[k], x["sources"][0]["url"])
 
 
+def _monitor(cat):
+    """세 항목의 읽는 법(monitor_guide.json). 숫자는 투자지표·일정 쪽 장부에 이미 남으므로 여기서는 글과 자료 연결 상태만 봐요."""
+    def run(F, j):
+        for x in j["items"]:
+            if x["id"] == cat:
+                for r in x["risk"]:
+                    F.put(x["name"], f"조건 {r['when']}", "", r["then"], x["source_url"])
+                for f in x["feeds"]:
+                    F.put(x["name"], f"자료 연결 {f['name']}", "", {"linked": "연결됨", "planned": "준비 중"}[f["state"]], f.get("source_url") or x["source_url"])
+    return run
+
+
 def _horizons(F, j):
     for x in j["log"]:   # 주마다 쌓는 기간별 판독. 지난 줄은 바뀌면 안 돼요
         for h, t in x["tags"].items():
@@ -318,6 +331,7 @@ PLAN = {
     "review": [("review.json", _fin, 24 * 9, API, None, "재무 자료의 지난 값이 바뀜(사유 미확인)"),
                ("review_ai.json", _ai_lines([("status", "단계"), ("why", "보는 이유"), ("now", "지금 상황")]), 24 * 9, AI, None, AI_WHY)],
     "xrp": [("briefing_ai.json", _brief("xrp"), 48, AI, None, AI_WHY), ("xrp.json", _xrp, 3, API, "https://xrp-insights.com/", SRC_WHY)],
+    **{c: [("data/monitor_guide.json", _monitor(c), 24 * 90, AI, None, AI_WHY)] for c in ("liq", "policy", "earn")},
 }
 
 

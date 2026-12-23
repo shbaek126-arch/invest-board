@@ -27,7 +27,7 @@ with tempfile.TemporaryDirectory() as td:
     r = run("collector/postclose.py", "--bundle", B, "--out", O)
     check("사후 점검 실행", r.returncode == 0)
     j = json.loads((O / "audit_bundle.json").read_text(encoding="utf-8"))
-    check("D1 은 미확인으로 남김", j["1_D1과 16개 항목"]["판정"].startswith("미확인"))
+    check("D1 은 미확인으로 남김", j["1_D1과 19개 항목"]["판정"].startswith("미확인"))
     check("gate 를 안 돌린 묶음은 통과로 적지 않음", j["머지 전 검사"].startswith("미확인"))
     p = B / "7_검수로그" / "등급_미확인_대기열.csv"
     with p.open(encoding="utf-8-sig", newline="") as f:
