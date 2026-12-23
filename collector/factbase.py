@@ -13,6 +13,7 @@
    보이토스가 쓴 브리핑의 숫자가 그 탭 자료 묶음(DIR/<탭>.json)에 실제로 있는지 하나씩 대조해요.
    자료에 없는 숫자는 '확인 안 됨'으로 알려 주고, --write 를 주면 결과를 브리핑 파일의 tabs.<탭>.fact_check 에 적어요.
    보이토스가 직접 계산한 숫자는 calc 에, 보드 밖(웹)에서 확인한 사실은 checked 에 적으면 통과로 봐요.
+   대본에 '서명할지 말하지 않았어요'처럼 귀로 들으면 헷갈리는 말이 있어도 알려 줘요.
 4) 비서 노트 대조  --check-advisor DIR [docs/advisor.json] [--write]
 """
 import json
@@ -541,6 +542,19 @@ def texts_of(x, tab=None):
     return out
 
 
+# '서명할지 말하지 않았어요'는 귀로 들으면 '서명하지 말하지'처럼 들려요(2026-12-23 사용자 요청) → '서명 여부를 밝히지 않았어요'
+HARD_TO_HEAR = re.compile(r"([가-힣]+)지\s+(?:아직\s+)?(?:말하|밝히|말씀하|언급하)지\s+(?:않|못)[가-힣]*")
+
+
+def hard_to_hear(text):
+    """소리로 들으면 헷갈리는 '…ㄹ지 말하지 않았어요' 꼴을 찾아요. '오르지 …'처럼 ㄹ 받침이 없는 말은 빼요."""
+    return [m.group(0) for m in HARD_TO_HEAR.finditer(text or "") if (ord(m.group(1)[-1]) - 0xAC00) % 28 == 8]
+
+
+def spoken_bad(x):
+    return [(where, s) for where, t in texts_of(x) + [("script", x.get("script") or "")] for s in hard_to_hear(t)]
+
+
 def check_one(x, pool, valid_sources):
     extra = []
     for c in x.get("calc") or []:
@@ -602,6 +616,9 @@ def check_briefing(folder, path, write=False):
             print(f"   ✗ {m['num']}  ({m['where']}) {m['text']}")
         for m in r["basis_bad"]:
             print(f"   ✗ {m}")
+        for where, s in spoken_bad(x):
+            bad += 1
+            print(f"   ✗ 귀로 들으면 헷갈리는 문장  ({where}) '{s}' → '…할지' 대신 '… 여부를'로 고쳐 주세요")
         if write:
             x["fact_check"] = r
     if write:
@@ -634,10 +651,13 @@ def check_advisor(folder, path, write=False):
     print(f"[비서 노트 {n.get('date')}] 숫자 {r['numbers']}개 중 {r['matched']}개가 자료와 맞음")
     for m in r["unmatched"]:
         print(f"   ✗ {m['num']}  ({m['where']}) {m['text']}")
+    heard = spoken_bad(n)
+    for where, s in heard:
+        print(f"   ✗ 귀로 들으면 헷갈리는 문장  ({where}) '{s}' → '…할지' 대신 '… 여부를'로 고쳐 주세요")
     if write:
         n["fact_check"] = r
         path.write_text(json.dumps(A, ensure_ascii=False, indent=1), encoding="utf-8")
-    return len(r["unmatched"])
+    return len(r["unmatched"]) + len(heard)
 
 
 def main():
