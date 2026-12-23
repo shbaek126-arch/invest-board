@@ -29,6 +29,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import krclose
 import techins
 import feedparser
 import requests
@@ -315,7 +316,8 @@ def prices(it):
 
 
 def _quote(j):
-    """네이버 공식 시세(화면 시세 표와 같은 값): 정규장 종가·전일 대비 등락률·날짜.
+    """네이버 공식 시세(화면 시세 표와 같은 값): 종가·전일 대비 등락률·날짜.
+    국내는 15:40 뒤 저녁 거래까지 섞여서 one() 이 krclose 의 정규장 마감 값으로 바꾼다 (2026-12-24).
     일봉 차트는 넥스트레이드(NXT) 시간외 값이 섞이고 배당락 기준가를 반영하지 않아 등락률이 화면과 달라진다 (2026-12-18)."""
     try:
         px = float(str(j.get("closePrice")).replace(",", ""))
@@ -766,7 +768,12 @@ def xrp_extra():
     def exb(d):
         return sum((days[d].get("exb") or {}).values()) if d in days else None
     ex_now = exb(ds[-1]) if ds else None
-    back = lambda n: exb(ds[-1 - n]) if len(ds) > n else None  # noqa: E731
+
+    def back(n):
+        """n일 전 기록. 옛 기록은 1주 간격이라 줄 수가 아니라 날짜로 찾는다(그날이 없으면 바로 앞 기록, 일주일 넘게 차이 나면 없음)"""
+        day = datetime.fromisoformat(ds[-1]) - timedelta(days=n)
+        d = next((x for x in reversed(ds) if x <= day.strftime("%Y-%m-%d")), None) if ds else None
+        return exb(d) if d and (day - datetime.fromisoformat(d)).days < 7 else None
     mk = x.get("market", [])
     return {"etf5": round(sum(r[3] for r in tot[-5:])) if tot else None, "etf20": round(sum(r[3] for r in tot[-20:])) if tot else None,
             "etf_days": [[r[0], r[3]] for r in tot[-30:]],
@@ -983,6 +990,23 @@ def bench_for(it, info, cache):
     return key, rows
 
 
+COIN_DAYS = {"5d": 7, "20d": 30, "60d": 90, "250d": 365}
+
+
+def spans(rows, chg, typ):
+    """하루·1주·1개월·3개월·1년 등락률. 주식은 거래일 수(5·20·60·250), 쉬는 날이 없는 코인은 달력 날짜(7·30·90·365일)로 견준다"""
+    out = {"1d": chg(1)}
+    for k, n in COIN_DAYS.items():
+        if typ != "coin":
+            out[k] = chg(int(k[:-1]))
+            continue
+        day = (datetime.fromisoformat(rows[-1][0]) - timedelta(days=n)).strftime("%Y-%m-%d") if rows else ""
+        base = next((r for r in reversed(rows) if r[0] <= day), None)
+        late = base and (datetime.fromisoformat(day) - datetime.fromisoformat(base[0])).days > 3
+        out[k] = pct(rows[-1][1], base[1]) if base and not late else None
+    return out
+
+
 def one(it, status, cache, bench_cache):
     iid = it["id"]
     old = cache.get(iid, {})
@@ -1002,6 +1026,14 @@ def one(it, status, cache, bench_cache):
         print("시세 실패", iid, e, file=sys.stderr)
         miss("시세", e)
         rows = old.get("rows", [])
+    chg_basis = None
+    if it["type"] == "kr":   # 저녁 거래가 섞이기 전의 정규장 마감 값으로 (추세·급등락·등락률 모두 같은 값을 쓰게 맨 앞에서)
+        shut = krclose.load()
+        rows = krclose.fix_rows(rows, iid, shut)
+        v = shut[0].get(iid)
+        if v and info.get("q") and info["q"]["d"] == shut[1]:
+            info["q"].update(px=v[0], r=v[1])
+        chg_basis = "regular_close" if v else krclose.phase()
     news = news_for(it, old.get("news", [])) if status == "current" else old.get("news", [])
     disc = old.get("disc", [])
     try:
@@ -1113,7 +1145,7 @@ def one(it, status, cache, bench_cache):
                 "after": pct(c[-1], endp) if endp else None}
     out = {"id": iid, "type": it["type"], "name": it["name"], "status": status, "cfg": it, "memo": it.get("memo", ""), "mk": info.get("mk"), "bench": bkey,
            "last": c[-1] if c else None, "date": rows[-1][0] if rows else None,
-           "chg": {"1d": chg(1), "5d": chg(5), "20d": chg(20), "60d": chg(60), "250d": chg(250)},
+           "chg": spans(rows, chg, it["type"]), "chg_basis": chg_basis,
            "trend": tr, "signals": sig, "moves": moves[:25], "hold": hold_ret, "missing": hold,
            "chart": [[r[0], r[1], r[2]] for r in rows[-260:]],
            "news": [dict({k: n.get(k) for k in ("t", "u", "s", "time", "sent", "g", "b", "subj", "mix", "sent_rule")},
