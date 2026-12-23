@@ -95,6 +95,7 @@ def sectors(perf, research, ins):
             phase = "회복 시도"
         else:
             phase = "소외"
+        # 기준을 바꾸면 화면 설명(index.html lensHelp, read_guide.json 렌즈)도 함께 바꿔요
         lens = [
             ("주가", y1 is not None and y1 > 0),
             ("리포트", rep_chg is not None and rep_chg >= 15),
@@ -125,7 +126,7 @@ def sector_say(s):
     if s["news_chg"] is not None and abs(s["news_chg"]) >= 15:
         bits.append(f"오늘 뉴스 관심은 평소보다 {abs(int(s['news_chg']))}% {'높아요' if s['news_chg'] > 0 else '낮아요'}")
     if len(s["lens"]) == 3:
-        bits.append("주가·리포트·뉴스 세 렌즈가 모두 같은 방향이에요")
+        bits.append("주가·리포트·뉴스 세 렌즈가 모두 켜졌어요")
     return ". ".join(bits) + "." if bits else ""
 
 
