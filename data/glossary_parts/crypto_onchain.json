@@ -1032,19 +1032,19 @@
       "usage_context": "코인 선물의 쏠림을 볼 때 나옵니다.",
       "flow_signal": "펀딩비와 미결제약정이 함께 높아지면 한쪽으로 쏠린 빚 투자가 많아진 흐름입니다.",
       "caveat": "거래소마다 계산 주기와 방식이 달라 같은 기준으로 바꿔 견줘야 합니다.",
-      "source_note": "각 거래소 자료",
+      "source_note": "각 거래소 자료. 기본 이자율은 바이낸스(https://www.binance.com/en/support/faq/introduction-to-binance-futures-funding-rates-360033525031), 바이비트(https://www.bybit.com/en/help-center/article/Introduction-to-Funding-Rate), OKX(https://www.okx.com/help/360053909272), 하이퍼리퀴드(https://hyperliquid.gitbook.io/hyperliquid-docs/trading/funding), 데리비트(https://support.deribit.com/hc/en-us/articles/31424939178397-Funding-Specifications) 안내로 확인",
       "allow_term_mention": false,
       "regime_bands": [
         {
           "label": "롱이 냄",
           "range_text": "0보다 큼",
-          "basis_note": "0은 정의상 경계. 거래소 대부분이 8시간마다 0.01% 안팎(연 11%가량)을 기본값으로 두므로 조금 플러스인 것이 보통. 지금 값과 하루 평균, 거래소별 값이 서로 다름",
+          "basis_note": "0은 정의상 경계. 바이낸스·바이비트·OKX·하이퍼리퀴드는 계산식에 기본 이자율 0.01%(8시간 기준, 연 11%가량)를 넣으므로 조금 플러스인 것이 보통. 데리비트처럼 이 항목이 없는 곳도 있음. 지금 값과 하루 평균, 거래소별 값이 서로 다름",
           "typical_reading": "오른다는 쪽이 비용을 내는 구간"
         },
         {
           "label": "숏이 냄",
           "range_text": "0보다 작음",
-          "basis_note": "0은 정의상 경계. 거래소 대부분이 8시간마다 0.01% 안팎(연 11%가량)을 기본값으로 두므로 조금 플러스인 것이 보통. 지금 값과 하루 평균, 거래소별 값이 서로 다름",
+          "basis_note": "0은 정의상 경계. 바이낸스·바이비트·OKX·하이퍼리퀴드는 계산식에 기본 이자율 0.01%(8시간 기준, 연 11%가량)를 넣으므로 조금 플러스인 것이 보통. 데리비트처럼 이 항목이 없는 곳도 있음. 지금 값과 하루 평균, 거래소별 값이 서로 다름",
           "typical_reading": "내린다는 쪽이 비용을 내는 구간"
         }
       ],
@@ -1883,26 +1883,26 @@
       "usage_context": "비트코인이 긴 흐름에서 비싼 편인지 말할 때 인용됩니다.",
       "flow_signal": "값이 크게 높아지면 이익을 챙기려는 매도가 늘 수 있다고 봅니다.",
       "caveat": "거래소 안에서 사고판 것은 체인에 남지 않고, 잃어버린 코인도 섞여 있습니다.",
-      "source_note": "온체인 분석에서 쓰는 일반 정의",
+      "source_note": "온체인 분석에서 쓰는 일반 정의. 3.5는 글래스노드 안내(https://docs.glassnode.com/guides-and-tutorials/metric-guides/mvrv/mvrv-ratio), 3.7은 크립토퀀트 안내(https://userguide.cryptoquant.com/cryptoquant-metrics/market/mvrv-ratio), 순환별 고점은 크립토퀀트 2026-11-20 글(https://cryptoquant.com/blog/6b0039fe25900016f06619e9-How-to-Spot-Bitcoin-Cycle-Tops-with-MVRV)로 확인",
       "allow_term_mention": false,
       "regime_bands": [
         {
           "label": "평균 손실",
           "range_text": "1 미만",
-          "basis_note": "1은 정의상 경계, 3.5는 과거 몇 번의 순환에서 어림한 값. 순환마다 꼭대기의 값이 낮아져 왔고 ETF 보관 비중이 커져 앞으로도 같다고 보기 어려움",
+          "basis_note": "1은 정의상 경계, 3.5는 과거 몇 번의 순환에서 어림한 값(분석 업체에 따라 3.7로 보기도 함). 순환마다 꼭대기의 값이 낮아져 왔고 2024년 고점은 3.5에 닿지 않았음. ETF 보관 비중이 커져 앞으로도 같다고 보기 어려움",
           "typical_reading": "갖고 있는 쪽이 평균으로 손해인 구간"
         },
         {
           "label": "평균 이익",
           "range_text": "1 이상",
-          "basis_note": "1은 정의상 경계, 3.5는 과거 몇 번의 순환에서 어림한 값. 순환마다 꼭대기의 값이 낮아져 왔고 ETF 보관 비중이 커져 앞으로도 같다고 보기 어려움",
+          "basis_note": "1은 정의상 경계, 3.5는 과거 몇 번의 순환에서 어림한 값(분석 업체에 따라 3.7로 보기도 함). 순환마다 꼭대기의 값이 낮아져 왔고 2024년 고점은 3.5에 닿지 않았음. ETF 보관 비중이 커져 앞으로도 같다고 보기 어려움",
           "typical_reading": "평균으로 이익인 구간"
         },
         {
           "label": "과거 과열 참고",
           "range_text": "3.5 안팎 이상",
-          "basis_note": "1은 정의상 경계, 3.5는 과거 몇 번의 순환에서 어림한 값. 순환마다 꼭대기의 값이 낮아져 왔고 ETF 보관 비중이 커져 앞으로도 같다고 보기 어려움",
-          "typical_reading": "지난 몇 번의 꼭대기 무렵에 나타난 구간"
+          "basis_note": "1은 정의상 경계, 3.5는 과거 몇 번의 순환에서 어림한 값(분석 업체에 따라 3.7로 보기도 함). 순환마다 꼭대기의 값이 낮아져 왔고 2024년 고점은 3.5에 닿지 않았음. ETF 보관 비중이 커져 앞으로도 같다고 보기 어려움",
+          "typical_reading": "2021년까지의 꼭대기 무렵에 나타난 구간"
         }
       ],
       "transmission": [
