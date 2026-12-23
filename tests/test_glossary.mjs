@@ -131,6 +131,12 @@ test("화면(브라우저): 이어 열고 새로고침해도 뒤로·닫기가 �
     };
     const closed = { path: "/glossary.html", open: false, step: 0 };
 
+    // 출처에 적힌 원문 주소는 새 창 링크로 보여요
+    await page.goto(`${base}/glossary.html?q=${encodeURIComponent("서킷브레이커")}`);
+    const link = page.locator(".card", { hasText: "서킷브레이커" }).locator(".foot a").first();
+    assert.match(await link.getAttribute("href"), /^https:\/\/global\.krx\.co\.kr\/\S+\.jsp$/);
+    assert.equal(await link.getAttribute("target"), "_blank");
+
     await start();
     await page.click("#dclose");
     await settle(0);
