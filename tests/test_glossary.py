@@ -29,6 +29,7 @@ if advice_hits("목표주가는 추정입니다", True) or not advice_hits("목�
 
 EDGE = {"target_id": "b", "relation": "동행", "note": "설명"}
 BAND = {"label": "높음", "range_text": "70 이상", "basis_note": "1978년에 나온 관행 기준", "typical_reading": "설명"}
+EX = {"case": "값 10", "level": "낮은 편", "read": "설명"}
 CROSS = {"with_indicator": "나 용어", "aligned_meaning": "설명", "diverging_meaning": "설명"}
 
 
@@ -39,7 +40,7 @@ def trans(direction="확대"):
 def term(**kw):
     base = {k: "설명" for k in ("summary", "how_to_read", "usage_context", "flow_signal", "caveat", "source_note")}
     return {**base, "id": "a", "term": "가 용어", "category": "분류", "scope": "general", "allow_term_mention": False, "aliases": ["가나"],
-            "regime_bands": [], "transmission": trans(), "cross_checks": [CROSS], "network_edges": [EDGE],
+            "examples": [EX], "regime_bands": [], "transmission": trans(), "cross_checks": [CROSS], "network_edges": [EDGE],
             "co_watch": [{"name": "자료", "why": "설명", "query": "말"}], "related": ["b"], "tags": ["꼬리표"], **kw}
 
 
@@ -75,6 +76,11 @@ for name, terms, code, word in (
     ("구간에 기준 설명 없음", [term(regime_bands=[{**BAND, "basis_note": ""}]), other()], 1, "'basis_note' 누락"),
     ("구간 기준 설명이 너무 짧음", [term(regime_bands=[{**BAND, "basis_note": "관 행 기 준 으 로 씀"}]), other()], 1, "너무 짧아요"),
     ("구간 기준 있음", [term(regime_bands=[BAND]), other()], 0, ""),
+    ("예시 없음", [term(examples=[]), other()], 1, "'examples' 가 비어"),
+    ("예시 꼬리표 없음", [term(examples=[{**EX, "level": ""}]), other()], 1, "examples[0] 'level' 누락"),
+    ("예시 꼬리표가 너무 김", [term(examples=[{**EX, "level": "아주 많이 낮은 편에 드는 상태"}]), other()], 1, "너무 길어요"),
+    ("예시가 너무 많음", [term(examples=[EX] * 4), other()], 1, "3개까지"),
+    ("예시 속 권유 표현", [term(examples=[{**EX, "read": "지금 사세요"}]), other()], 1, "중립성 위반"),
     ("모르는 방향", [term(transmission=trans("오름")), other()], 1, "direction '오름'"),
     ("모르는 관계", [term(network_edges=[{**EDGE, "relation": "친구"}]), other()], 1, "relation '친구'"),
     ("깨진 연결", [term(network_edges=[{**EDGE, "target_id": "zz"}]), other()], 1, "깨진 참조 'zz'"),
@@ -88,6 +94,7 @@ for name, terms, code, word in (
 
 # 경고: 그냥 돌리면 만들되 알려 주고, 게이트(--strict)에서는 멈춰요
 for name, terms, word in (
+    ("구간은 둘인데 예시가 하나", [term(regime_bands=[BAND, BAND]), other()], "예시도 둘 이상"),
     ("엇갈릴 때의 뜻 없음", [term(cross_checks=[{**CROSS, "diverging_meaning": ""}]), other()], "diverging_meaning"),
     ("구간 없는 숫자 문턱", [term(how_to_read="70 이상이면 높은 편"), other()], "숫자 문턱"),
     *((f"구간 없는 숫자 문턱: {s}", [term(how_to_read=s), other()], "숫자 문턱") for s in ("20을 넘으면 높은 편", "50보다 높으면 확장", "1배보다 낮으면 부족", "3% 오르면 부담", "100 선을 내리면 약한 편")),
