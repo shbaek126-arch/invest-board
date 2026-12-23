@@ -1,6 +1,9 @@
 __pycache__/
 # 수집 자료는 'data' 브랜치에 있어요 (CLAUDE.md 참고). main 에는 커밋하지 않아요.
-/data/
+/data/*
+# 용어사전 원본은 사람이 직접 쓰는 글이라 main 에 둬요 (수집 자료 아님)
+!/data/glossary_parts/
+!/data/glossary.json
 /docs/market/
 /docs/audio/*
 !/docs/audio/sample-*.mp3
