@@ -671,6 +671,11 @@ def check(guide, cal, ai, prev_ai=None, today=None):
             if not all(c.get(k) for k in ("when", "mean", "first", "after")):
                 P.append(f"{i}: 경우마다 when·mean·first·after 가 있어야 해요")
         P += [f"{i}: 이어 볼 지표 {n} 가 없어요" for n in g.get("next") or [] if n not in I]
+    for kind, f in (("items", "look"), ("bundles", "look"), ("planned", "look"), ("shocks", "first")):   # 확인 순서마다 '이런 결과면 이렇게'가 둘 이상
+        for g in guide.get(kind) or []:
+            o = g.get(f + "_if") or []
+            if len(o) != len(g.get(f) or []) or not all(len(x) >= 2 and all(y.get("when") and y.get("then") for y in x) for x in o):
+                P.append(f"{g.get('id') or g.get('name')}: 확인 순서({f})마다 결과별 풀이({f}_if)가 둘 이상 있어야 해요")
     B = guide.get("bundles") or []
     if {b.get("id"): tuple(b.get("ids") or []) for b in B} != BUNDLE or not all(b.get(k) for b in B for k in ("name", "note", "look", "cases")):
         P.append("함께 나오는 지표(bundles)가 BUNDLE 과 다르거나 칸이 비었어요")
