@@ -73,15 +73,27 @@
     .dbody { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
     .dbody > * { flex: none; }
     @media (prefers-reduced-motion: no-preference) { .drawer { animation: slide 0.16s ease-out; } @keyframes slide { from { transform: translateX(24px); opacity: 0; } } }
+    details.notice > summary { padding: 0; color: #dbeafe; }
+    /* 보드 본문 칸 안에서 열렸을 때: 보드 색에 맞추고, 겹치는 제목과 돌아가기 단추를 빼요 */
+    .embed { --bg: #0d182b; --card: #13233d; --deep: #0f1c33; --line: #2a3b5c; --accent: #3cc6b6; color-scheme: dark; }
+    .embed .back, .embed h1 { display: none; }
+    .embed .wrap { max-width: none; padding: 12px 14px 40px; }
+    .embed .notice { background: #10203a; border-color: var(--line); margin-bottom: 12px; padding: 8px 12px; }
+    .embed .chips { margin-bottom: 12px; }
+    .embed .ex .lv { background: #14504d; color: #d5fff8; }
+    @media (max-width: 560px) { .embed .chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; } .embed .chip { flex: none; white-space: nowrap; } }
   </style>
+  <script>if (window.top !== window.self) document.documentElement.classList.add("embed");</script>
 </head>
 <body>
   <div class="wrap" id="page">
     <a class="back" href="./">← 인베스트 보드로 돌아가기</a>
     <h1>알기 쉬운 경제·지표 용어사전</h1>
-    <div class="notice">
-      뉴스·공시·투자에서 만나는 경제용어를 한곳에 모은 사전입니다. <b>점선 밑줄이 있는 말을 누르면</b> 읽던 자리는 그대로 두고 옆 창에서 뜻을 볼 수 있습니다. 예시의 숫자는 제도의 기준을 빼면 이해를 돕기 위한 가상의 값이라 지금 시세나 전망이 아니며, 높고 낮음은 업종과 시기에 따라 달라집니다. 구간과 파급 경로는 통상적인 참고이며 국면에 따라 달라질 수 있습니다. 뜻과 읽는 법만 안내하며, 매수·매도 추천이나 목표가·비중 조언은 제공하지 않습니다.
-    </div>
+    <details class="notice" id="notice" open>
+      <summary><b>점선 밑줄이 있는 말을 누르면</b> 읽던 자리는 그대로 두고 옆 창에서 뜻을 볼 수 있습니다.</summary>
+      뉴스·공시·투자에서 만나는 경제용어를 한곳에 모은 사전입니다. 예시의 숫자는 제도의 기준을 빼면 이해를 돕기 위한 가상의 값이라 지금 시세나 전망이 아니며, 높고 낮음은 업종과 시기에 따라 달라집니다. 구간과 파급 경로는 통상적인 참고이며 국면에 따라 달라질 수 있습니다. 뜻과 읽는 법만 안내하며, 매수·매도 추천이나 목표가·비중 조언은 제공하지 않습니다.
+    </details>
+    <script>if (document.documentElement.classList.contains("embed")) document.getElementById("notice").open = false;</script>
 
     <div class="toolbar">
       <input id="q" type="search" aria-label="용어 검색" placeholder="용어, 초성(예: ㄱㅈㄱㄹ, ㅎㅇ), 영문, 흐름 키워드 검색..." autocomplete="off" />
