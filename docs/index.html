@@ -916,6 +916,12 @@ td.h>a[href]::after{content:"↗";display:inline-block;margin-left:5px;font-size
 /* ↕ 표 정렬·📖 읽는 법 */
 .srtx{all:unset;cursor:pointer;color:var(--tap);font:inherit;font-weight:700;border-radius:3px;word-break:keep-all}.srtx>i,.sri{font-style:normal;font-size:10px;margin-left:2px;opacity:.6;white-space:nowrap}.srtx:focus-visible{outline:2px solid var(--teal)}
 th[aria-sort=ascending] .srtx,th[aria-sort=descending] .srtx{color:var(--gold)}th[aria-sort=ascending] i,th[aria-sort=descending] i{opacity:1}
+/* 표 맞춤 통일 (2026-12-23): 글 왼쪽 · 짧은 표시 가운데 · 숫자 오른쪽, 칸 제목은 아래 값과 같은 쪽. 어느 칸이 무엇인지는 alTable 이 정해요 */
+:is(th,td).al-l{text-align:left!important}:is(th,td).al-c{text-align:center!important}:is(th,td).al-r{text-align:right!important}
+table.al-m>:is(tbody,tfoot)>tr>td{vertical-align:middle}th.al-r .srtx>i{margin:0 2px 0 0}.srtx>i::after{content:"\2060"}.srtx>i::before{content:"\2060"}
+.vpt th.al-in{padding-right:13px}.vpt .vpin{margin:0}@media(max-width:760px){.vpt th.al-in{padding-right:6px}}
+/* 숫자 뒤에 붙는 짧은 표시는 폭을 맞춰 숫자끼리 같은 선에 와요 */
+.prf .otab td.al-r :is(.gt,.mono+.sm){display:inline-block;min-width:4.6em;margin-right:0;text-align:center}
 .srtb{flex-wrap:wrap}.rgcap{caption-side:top;text-align:left;padding:0 0 6px;font-weight:400;white-space:normal}
 .rgcap details{margin:4px 0}.rgcap summary{font-size:13px;color:var(--tap)}.rgnow{border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);border-radius:6px;padding:7px 11px;background:color-mix(in srgb,var(--gold) 6%,transparent)}.rgnow>summary b{color:var(--gold);font-size:14px}
 .rgcap h5{margin:10px 0 2px;font-size:13px;color:var(--gold)}
@@ -1138,7 +1144,7 @@ $("wreset").addEventListener("click",()=>{store.set("colw",{});colApply()});addE
 let mkS=null;const mkVal={name:x=>x.name,price:x=>x.price==null?null:x.usd||x.t==="us"?srtWon(x.price,"us"):x.price,ratio:x=>x.ratio,value:x=>{if(x.vmil)return x.vmil*1e6;const n=srtNum(String(x.value||""));return typeof n==="number"?n:null}};
 function mkSort(L){if(!mkS)return L;const f=mkVal[mkS[0]],d=mkS[1],s=A=>A.map((x,i)=>[x,f(x)??null,i]).sort((a,b)=>a[1]==null||b[1]==null?(a[1]==null)-(b[1]==null)||a[2]-b[2]:(typeof a[1]==="string"?a[1].localeCompare(b[1],"ko"):a[1]-b[1])*d||a[2]-b[2]).map(x=>x[0]);
   if(seg!=="idx"||$("fq").value.trim())return s(L);const g=new Map();for(const x of L){if(!g.has(x.group))g.set(x.group,[]);g.get(x.group).push(x)}return [...g.values()].flatMap(s)}
-function mkHead(vol){$("mkh").querySelector('[data-mks="ratio"]').dataset.sub=vol;for(const th of $("mkh").querySelectorAll("[data-mks]")){const on=mkS&&mkS[0]===th.dataset.mks,l=th.id==="volh"?vol:th.textContent.replace(/[▲▼↕]/g,"").trim();th.setAttribute("aria-sort",on?(mkS[1]<0?"descending":"ascending"):"none");const h=`<button type="button" class="srtx">${l}<i aria-hidden="true">${on?(mkS[1]<0?"▼":"▲"):"↕"}</i></button>`;if(th.innerHTML!==h)th.innerHTML=h}}
+function mkHead(vol){$("mkh").querySelector('[data-mks="ratio"]').dataset.sub=vol;for(const th of $("mkh").querySelectorAll("[data-mks]")){const on=mkS&&mkS[0]===th.dataset.mks,l=th.id==="volh"?vol:th.textContent.replace(/[▲▼↕]/g,"").trim();th.setAttribute("aria-sort",on?(mkS[1]<0?"descending":"ascending"):"none");const ic=`<i aria-hidden="true">${on?(mkS[1]<0?"▼":"▲"):"↕"}</i>`,h=`<button type="button" class="srtx">${th.classList.contains("r")?ic+l:l+ic}</button>`;if(th.innerHTML!==h)th.innerHTML=h}}
 function renderMkt(){
   try{renderToday()}catch{}
   if(dragK)return;
@@ -3175,8 +3181,8 @@ function vpFoot(L){const t=vpTotal(L);if(!t.n)return `<tr><td colspan="8" class=
 const vpKind=c=>c.type==="kr"?"국내주식":c.type==="us"?"미국주식":"코인",vpUnit=c=>c.type==="us"?"달러($)":"원";
 function vpRows(c,ok){const L=vpLots(c.id),multi=L.length>1,dis=ok?"":"disabled",k=esc(c.id);
   const add=ok&&L.length<VP_LOTS?`<button class="vpadd" data-vpaddlot="${k}" title="같은 종목을 다른 계좌로 따로 넣기">＋ 계좌</button>`:"";
-  const inQ=(i,l)=>`<td><input class="vpin mono" inputmode="decimal" data-vpq="${k}|${i}" value="${esc(String(l.q??""))}" placeholder="수량" aria-label="${esc(c.name)} 수량" ${dis}></td>`;
-  const inA=(i,l)=>`<td><input class="vpin mono" inputmode="decimal" data-vpa="${k}|${i}" value="${esc(String(l.a??""))}" placeholder="${vpUnit(c)}" aria-label="${esc(c.name)} 평단가(${vpUnit(c)})" ${dis}></td>`;
+  const inQ=(i,l)=>`<td class="r"><input class="vpin mono" inputmode="decimal" data-vpq="${k}|${i}" value="${esc(String(l.q??""))}" placeholder="수량" aria-label="${esc(c.name)} 수량" ${dis}></td>`;
+  const inA=(i,l)=>`<td class="r"><input class="vpin mono" inputmode="decimal" data-vpa="${k}|${i}" value="${esc(String(l.a??""))}" placeholder="${vpUnit(c)}" aria-label="${esc(c.name)} 평단가(${vpUnit(c)})" ${dis}></td>`;
   if(!multi)return `<tr data-vprow="${k}|0"><td class="nm"><b>${esc(c.name)}</b>${mkb(c.id,c.name)}<small>${vpKind(c)}</small>${add}</td>${inQ(0,L[0])}${inA(0,L[0])}${vpOut(vpLotCalc(c,L[0]))}</tr>`;
   return `<tr class="vphead"><td class="nm" colspan="8"><b>${esc(c.name)}</b>${mkb(c.id,c.name)}<small>${vpKind(c)} · 계좌 ${L.length}개</small>${add}</td></tr>`+
     L.map((l,i)=>`<tr class="vplot" data-vprow="${k}|${i}"><td class="nm"><span class="vpln"><input class="vpname" maxlength="12" data-vpn="${k}|${i}" value="${esc(l.n||"")}" placeholder="계좌 ${i+1}" aria-label="${esc(c.name)} 계좌 이름" ${dis}>${ok?`<button class="vpdel" data-vpdellot="${k}|${i}" title="이 계좌 줄 빼기">✕</button>`:""}</span></td>${inQ(i,l)}${inA(i,l)}${vpOut(vpLotCalc(c,l))}</tr>`).join("")+
@@ -3187,7 +3193,7 @@ function vpSection(L){if(!canEdit()||!L.current.length)return"";const V=VPF||{ok
   return `<div class="wide vpf"><h3>💼 모의투자 연습 <small class="sm">내 감시 종목에 가정한 수량·평단가를 넣어 보기</small></h3>
     <div class="vpnote"><b>조건</b> ${VP_WHAT} 여기에 넣는 수량·평단가는 <b>가상투자 값</b>이에요. 본인이 실제로 투자한다고 가정하고 연습해 보는 곳이며, 실제 계좌·주문과는 연결되지 않아요. 넣은 값은 내 아이디에만 저장되고 다른 사용자에게는 보이지 않아요. 손익은 지금 시세로 계산한 참고 값이에요.
       <label class="vpok"><input type="checkbox" data-vpok ${ok?"checked":""}> 위 조건을 이해했고, 가상투자로 써 볼게요</label></div>
-    <div class="vpwrap"><table class="vpt srt"><thead><tr><th>종목</th><th data-ns>수량</th><th data-ns>평단가</th><th class="r vph">현재가</th><th class="r vph">매입금액</th><th class="r vph">평가금액</th><th class="r">손익</th><th class="r">수익률</th></tr></thead>
+    <div class="vpwrap"><table class="vpt srt"><thead><tr><th>종목</th><th class="r" data-ns>수량</th><th class="r" data-ns>평단가</th><th class="r vph">현재가</th><th class="r vph">매입금액</th><th class="r vph">평가금액</th><th class="r">손익</th><th class="r">수익률</th></tr></thead>
     <tbody>${rows}</tbody><tfoot id="vpfoot">${vpFoot(L)}</tfoot></table></div>
     <div class="vpbar"><button class="wadd" data-vpsave ${ok?"":"disabled"}>저장</button><small class="sm">국내주식·코인 평단가는 원, 미국주식은 달러로 넣어요. 계좌가 여러 개면 종목 옆 ＋ 계좌로 줄을 나눠 넣어요(종목마다 ${VP_LOTS}개까지). 저장하지 않으면 새로 고칠 때 사라져요.</small>${vpMsg?`<small class="wmsg">${esc(vpMsg)}</small>`:""}</div></div>`}
 function vpDirty(){vpMsg="저장하지 않은 값이 있어요.";const m=document.querySelector(".vpbar .wmsg");if(m)m.textContent=vpMsg;else document.querySelector(".vpbar")?.insertAdjacentHTML("beforeend",`<small class="wmsg">${vpMsg}</small>`)}
@@ -4904,6 +4910,40 @@ function srtInit(t){t.__s=1;const tb=t.tBodies[0];if(!t.tHead||!tb)return;t.__k=
   srtApply(t)}
 const srtScan=()=>document.querySelectorAll("table.srt").forEach(t=>{if(!t.__s)srtInit(t)});
 new MutationObserver(srtScan).observe(document.body,{childList:true,subtree:true});srtScan();
+/* ---------- 표 맞춤 통일 (2026-12-23 사용자 요청): 모든 표가 같은 규칙을 써요 ----------
+   글 왼쪽(al-l) · 배지·단추·작은 그래프·순위 가운데(al-c) · 숫자 오른쪽(al-r). 칸 제목도 아래 값과 같은 쪽이에요.
+   칸의 값으로 정하고, 값이 아직 없으면 표에 적힌 class="r" 을 따라요. 꼭 정해야 하는 칸은 th 에 data-al="l|c|r" 을 써요(회귀 테스트 tests/test_table_align.mjs). */
+const AL_NONE=/^(?:[-–—·?*]+|(아직|채점 전|비공개|미확인|집계 안 함|자료 없음|해당 없음|없음).*)$/,AL_RANK=/^(#|순위|No\.?)$/i;
+const AL_DAY=/^\(?(\d{4}\s*[-./년]|\d{2}[-./]\d{1,2}[-./]\d|\d{1,2}월|\d{1,2}:\d\d)|^\d+\s*(차|분기|단계|번째|일선|부|호)(?![가-힣])/;
+/* 칸 하나의 종류: n 숫자 · c 짧은 표시 · t 글 · T 긴 글 · null 값 없음 */
+function alKind(td){if(td.querySelector(".vpin"))return"n";const s=td.childElementCount?srtRaw(td):td.textContent.replace(/\s+/g," ").trim();
+  if(td.textContent.trim().length>40)return"T";if(!s)return td.querySelector("svg,button,img,input,.spk,.mkb")?"c":null;
+  if(AL_NONE.test(s))return null;if(/^[●○◐◑★☆✓✔✕✗✅❌⬤\s]+$/.test(s))return"c";
+  if(!AL_DAY.test(s)&&s.length<=26&&/^[^\d가-힣A-Za-z]*(약|최대|US|누적|늘림|줄임)?[^\d가-힣A-Za-z]*\d/.test(s)&&(s.match(/[가-힣]/g)||[]).length<=7&&!/[A-Za-z]{4}/.test(s))return"n";
+  if(s.length<=10&&td.childElementCount===1&&td.textContent.trim()===td.firstElementChild.textContent.trim()){const e=td.firstElementChild,c=getComputedStyle(e);
+    if(e.tagName==="A"||parseFloat(c.borderTopWidth)>0||!/^(transparent|rgba\(.*, 0\))$/.test(c.backgroundColor))return"c"}
+  return s.length>30?"T":"t"}
+/* 합친 칸(rowspan·colspan)까지 세어 [칸, 세로줄 번호] 목록을 만들어요 */
+function alGrid(rows){const out=[],busy=[];for(const r of rows){let i=0;const L=[];for(const c of r.cells){while(busy[i]>0)busy[i++]--;L.push([c,i]);for(let k=0;k<c.colSpan;k++)busy[i++]=c.rowSpan-1}
+    for(;i<busy.length;i++)if(busy[i]>0)busy[i]--;out.push(L)}
+  return out}
+function alSet(c,a){const k="al-"+a;if(c.classList.contains(k))return;c.classList.remove("al-l","al-c","al-r");c.classList.add(k)}
+function alTable(t){const body=alGrid([...t.tBodies].flatMap(b=>[...b.rows])),foot=t.tFoot?alGrid(t.tFoot.rows):[],head=t.tHead?alGrid(t.tHead.rows):[];if(!body.length)return;
+  const H=[],K=[],R=[];let long=false;
+  for(const [c,i] of head.flat())if(c.colSpan===1)H[i]=c;
+  for(const [c,i] of body.slice(0,60).flat()){if(c.colSpan>1)continue;const k=alKind(c);(K[i]=K[i]||{n:0,c:0,t:0,T:0,N:0});if(c.classList.contains("r"))R[i]=1;if(k){K[i][k]++;K[i].N++}if(k==="T")long=true}
+  const A=[];for(let i=0;i<Math.max(H.length,K.length);i++){const h=H[i],k=K[i]||{N:0},lab=h?srtLab(h):"";
+    A[i]=h&&h.dataset.al?h.dataset.al:AL_RANK.test(lab)||k.N&&k.c>=k.N*.6?"c":i===0?"l":!k.N?(R[i]||h&&h.classList.contains("r")?"r":h&&h.classList.contains("spkh")?"c":"l"):k.n>=k.N*.6&&k.T<k.N*.2?"r":"l"}
+  for(const [c,i] of head.flat()){if(c.colSpan>1){alSet(c,"c");continue}alSet(c,A[i]);const b=c.querySelector(":scope>.srtx"),ic=b&&b.querySelector(":scope>i[aria-hidden]");if(ic&&A[i]==="r"&&b.firstChild!==ic)b.prepend(ic)}
+  for(const [c,i] of [...body,...foot].flat())if(c.colSpan===1)alSet(c,A[i]);
+  t.querySelectorAll("tbody .vpin").forEach(x=>{const h=H[x.closest("td").cellIndex];if(h)h.classList.add("al-in")});
+  t.classList.toggle("al-m",!long)}
+{const run=S=>S.forEach(t=>{if(t.isConnected)alTable(t)});
+  new MutationObserver(M=>{const S=new Set();for(const m of M){if(!m.addedNodes.length)continue;const e=m.target,t=e.closest&&e.closest("table");
+      if(t&&!e.closest("td,th,caption"))S.add(t);
+      for(const n of m.addedNodes)if(n.nodeType===1){if(n.tagName==="TABLE")S.add(n);else if(n.firstElementChild)n.querySelectorAll("table").forEach(x=>S.add(x))}}
+    run(S)}).observe(document.body,{childList:true,subtree:true});
+  run(new Set(document.querySelectorAll("table")))}
 document.addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&"rgnow" in d.dataset&&d.isConnected){rgOpen=d.open?1:0;store.set("rgopen",rgOpen)}},true);
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-srth]"),k=e.target.closest("[data-srtk]");
