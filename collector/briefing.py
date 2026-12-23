@@ -834,7 +834,7 @@ def pick_scripts():
             nm = c.get("name_kr") if c.get("mk") == "us" and c.get("name_kr") else c.get("name")
             L.append(f"{nm}. {a.get('one_line') or (c.get('insight') or {}).get('line') or ''}".strip())
         if d.get("hold"):
-            L.append(f"공시를 못 읽어 보류한 회사가 {len(d['hold'])}곳 있어요.")
+            L.append(f"확인할 자료를 못 읽어 보류한 회사가 {len(d['hold'])}곳 있어요.")
         if d.get("near"):
             L.append(f"조건 하나만 아깝게 못 넘은 회사도 {len(d['near'])}곳 있어요.")
         out["discover"] = L
