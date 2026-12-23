@@ -59,6 +59,10 @@ test("지표해석", { skip: chromium ? false : "playwright 없음", timeout: 90
         assert.doesNotMatch(t, /undefined|NaN|null|PENDING/, g.id);
         await click("[data-evx]");
       }
+      // 이유와 시장 반응은 다른 칸, 다른 색
+      const W = await p.evaluate(() => { const c = [...document.querySelectorAll(".evres>div")].find((x) => /12월 회의/.test(x.textContent)), q = (s) => c.querySelector(s), k = (s) => getComputedStyle(q(s)).color; return { why: q(".evwy").textContent, mk: q(".evmr").textContent, wc: k(".evwy"), mc: k(".evmr b"), pc: k("p:not([class])"), all: document.querySelector("#evt").innerText }; });
+      assert.match(W.why, /^이유 물가가 아직 높다고 봤어요\.$/); assert.match(W.mk, /^시장 반응 .*세 지수/);
+      assert.equal(new Set([W.wc, W.mc, W.pc]).size, 3); assert.doesNotMatch(W.all, /까닭/);
       // 거르기: 국내만, 중요도, 달력
       await click('[data-evf="kr"]');
       assert.deepEqual(await p.evaluate(() => [...new Set([...document.querySelectorAll(".evl .evmk")].map((x) => x.textContent))]), ["국내"]);
