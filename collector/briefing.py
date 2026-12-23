@@ -9,6 +9,7 @@
 import sys as _sys, pathlib as _pl
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
 from ttsnorm import TTS_NORM_VER, speak  # noqa: E402
+import cardswap  # noqa: E402
 import asyncio
 import json
 import os
@@ -808,10 +809,13 @@ def pick_scripts():
             a = ai.get(c.get("id")) or {}
             nm = c.get("name_kr") if c.get("mk") == "us" and c.get("name_kr") else c.get("name")
             L.append(f"{nm}. {a.get('one_line') or (c.get('insight') or {}).get('line') or ''}".strip())
+        if d.get("hold"):
+            L.append(f"공시를 못 읽어 보류한 회사가 {len(d['hold'])}곳 있어요.")
         if d.get("near"):
             L.append(f"조건 하나만 아깝게 못 넘은 회사도 {len(d['near'])}곳 있어요.")
         out["discover"] = L
-    C = list(((load("review_ai.json", {}) or {}).get("cards") or {}).values())
+    rai = load("review_ai.json", {}) or {}
+    C = list((rai.get("cards") or {}).values())
     if C:
         L = [f"보이토스와 함께 지켜보는 회사는 {len(C)}곳이에요."]
         for st in ["투자 가능", "검토", "관찰", "보류"]:
@@ -821,6 +825,7 @@ def pick_scripts():
         n = len((load("review.json", {}) or {}).get("items") or [])
         if n:
             L.append(f"이번 주 새싹 후보는 {n}곳이에요.")
+        L += cardswap.lines(rai, datetime.now(timezone.utc))
         out["review"] = L
     return out
 
