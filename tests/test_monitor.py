@@ -1,0 +1,54 @@
+"""분석 묶음·세 항목 읽는 법(monitor_guide.json)·뉴스분야 묶음"""
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "collector"))
+import boardcheck  # noqa: E402
+import corrections as C  # noqa: E402
+import news_brief as N  # noqa: E402
+
+page = (ROOT / "docs/index.html").read_text(encoding="utf-8")
+cut = lambda a, b: page[page.index(a) + len(a):page.index(b, page.index(a))]  # noqa: E731
+
+# 1) 모든 분석 항목이 묶음 하나에만 들어 있다
+G = json.loads(cut("const AGRP=", ";\n"))
+cats = re.findall(r'\["(\w+)","[^"]+","분석"\]', page)
+flat = [k for _, L in G for k in L]
+assert [g[0] for g in G] == ["거시·해석", "산업·수급", "종목·기업·검증", "디지털자산"]
+assert sorted(flat) == sorted(cats + ["gls"]), set(flat) ^ set(cats)
+D = dict(G)
+assert D["디지털자산"] == ["crypto", "xrp"] and "vinv" in D["종목·기업·검증"]
+assert set(json.loads(cut("const ANA=", ";"))) == set(cats)
+assert "실제 코인·종목 매매가 아닌 가설 검증·모의투자 연습 도구" in page and "api/vpf" in page
+
+# 2) 세 항목: 칸이 다 있고, 숫자·권유가 없고, 준비 중은 값 없이 표시
+j = json.loads((ROOT / "docs/data/monitor_guide.json").read_text(encoding="utf-8"))
+assert [x["id"] for x in j["items"]] == ["liq", "policy", "earn"]
+for x in j["items"]:
+    assert all(x.get(k) for k in ("name", "ask", "as_of_timestamp", "max_age_hours", "source_tier", "source_url")), x["id"]
+    assert len(x["risk"]) >= 3 and all(r["when"].endswith("때") and r["then"] for r in x["risk"]) and len(x["next"]) >= 3
+    text = json.dumps([x["ask"], x["risk"], x["next"], [f.get("need") for f in x["feeds"]]], ensure_ascii=False)
+    assert not boardcheck.DIRECT.search(text) and not re.search(r"목표가|\d", text), x["id"]
+    for f in x["feeds"]:
+        assert f["state"] in ("linked", "planned")
+        if f["state"] == "planned":
+            assert f["resolved"] is False and f["source_tier"] == "PENDING_SOURCE" and f["need"] and "v" not in f
+    assert x["name"] == C.CATS[x["id"]]
+    F = C.Facts(__import__("datetime").date(2026, 12, 23))
+    C.PLAN[x["id"]][0][1](F, j)
+    assert len(F.v) == len(x["risk"]) + len(x["feeds"])
+
+# 3) 뉴스분야 묶음: 음성 쪽 낱말과 같고, 있는 분야만 묶는다
+T = json.loads(cut("const TGROUPS=", "\n  ].map(([n,k,x])") + "]")
+assert [t[0] for t in T] == ["반도체·AI", "배터리·에너지", "수소·모빌리티", "금리·정책·규제", "원자재·환율"]
+assert [[n, x] for n, k, x in T if not k] == [[n, r] for n, _, r in N.GROUPS]
+assert {c for _, k, _ in T for c in k} <= {n for n, _, _ in N.TOPICS} and "전고체 배터리" in T[1][1]
+assert len({s for _, s, _ in N.TOPICS + N.GROUPS}) == len(N.TOPICS + N.GROUPS)
+for title, want in [("한은, 기준금리 동결", {"금리·정책·규제"}), ("원/달러 환율 급등", {"원자재·환율"}), ("美 반도체 관세 검토", {"금리·정책·규제"}),
+                    ("국제유가 하락", {"원자재·환율"}), ("유가증권시장 상장", set()), ("유가족 면담", set()), ("관세청 직원 채용", set()),
+                    ("주방세제 할인", set()), ("현금값 논란", set()), ("신라면 출시", set()), ("Fed holds interest rate", {"금리·정책·규제"})]:
+    assert {n for n, _, _ in N.GROUPS if N.TOPIC_RX[n].search(title)} == want, title
+print("ok 분석 묶음·세 항목·뉴스분야")

@@ -7,7 +7,7 @@
   `python3 collector/datasync.py pull` 을 실행해서 최신 자료를 받아 오세요.
   (`briefing.py --dump`, `hangyeol.py` 는 Actions 밖에서 돌리면 알아서 한 번 받아 와요.)
 - main 에서 사람이·예약 작업이 직접 쓰는 파일만 main 에 커밋해요:
-  `docs/index.html`, `docs/advisor.json`, `docs/briefing_ai.json`, `docs/news_why.json`, `docs/coins.json`, `docs/discover_ai.json`, `docs/review_ai.json`, `docs/profile_ai.json`, `docs/checks_ai.json`(보이토스 확인 보고), `docs/watch_ai.json`(🧭 종목별 종합 점검), `docs/watch_research.json`(🔬 종목 딥리서치·교차검증), `docs/industry_ai.json`(🩺 산업 진단), `docs/data/event_guide.json`·`event_calendar.json`·`event_ai.json`·`event_backlog.json`(🗓️ 지표해석), `docs/tts_lexicon.json`(음성 발음 사전), 코드(collector/, relay/, .github/).
+  `docs/index.html`, `docs/advisor.json`, `docs/briefing_ai.json`, `docs/news_why.json`, `docs/coins.json`, `docs/discover_ai.json`, `docs/review_ai.json`, `docs/profile_ai.json`, `docs/checks_ai.json`(보이토스 확인 보고), `docs/watch_ai.json`(🧭 종목별 종합 점검), `docs/watch_research.json`(🔬 종목 딥리서치·교차검증), `docs/industry_ai.json`(🩺 산업 진단), `docs/data/event_guide.json`·`event_calendar.json`·`event_ai.json`·`event_backlog.json`(🗓️ 지표해석), `docs/data/monitor_guide.json`(신용·정책·실적 세 항목의 읽는 법), `docs/tts_lexicon.json`(음성 발음 사전), 코드(collector/, relay/, .github/).
   그 밖의 수집 자료 파일은 main 에 커밋하지 마세요.
 - 수집 workflow 는 `python collector/datasync.py pull` → 수집 → `python collector/datasync.py push "메시지" 파일...` 순서로 돌아요.
 - 화면은 Cloudflare 워커(relay/worker.js)가 raw.githubusercontent.com 의 data 브랜치 → main 순서로 찾아서 보여 줘요.
@@ -58,14 +58,14 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
    - 각주 본문·핵심투자위험 알림문을 못 읽었으면 `am.unread` 로 남기고 화면·음성 모두 '원문 미확인(알림문/각주 별도 확인)'을 꼭 보여요. 음성은 `watch.json` 의 `briefing_lines`(정정된 핵심 항목 요약). 화면 목록(최근 40건)보다 앞선 정정은 `amend_out` → '조회 기간 외 정정 N건 존재(별도 확인 필요)'.
 
 7. **정정 이력(append-only)·보류 표기 (2026-12-22 사용자 요청)**
-   - 16개 분석 항목의 지난 값이 바뀌면 `collector/corrections.py`(health.yml, 1시간마다, AI 없음)가 `docs/corrections/YYYY-MM.json`(data 브랜치)에 일시·항목·사유·전/후와 출처 4칸을 한 줄씩 더해요. **앞 줄은 고치거나 지우지 않아요**(`datasync.py push` 가 거절). 새 분석 항목·자료 파일을 만들면 `PLAN` 에도 넣어요.
+   - 19개 분석 항목의 지난 값이 바뀌면 `collector/corrections.py`(health.yml, 1시간마다, AI 없음)가 `docs/corrections/YYYY-MM.json`(data 브랜치)에 일시·항목·사유·전/후와 출처 4칸을 한 줄씩 더해요. **앞 줄은 고치거나 지우지 않아요**(`datasync.py push` 가 거절). 새 분석 항목·자료 파일을 만들면 `PLAN` 에도 넣어요.
    - 사유를 모르면 '사유 미확인'. 2026-12-22 뒤 줄(`v: 2`)에는 `round`·`by`·`parsed`·`prev_ref`(바로 앞 서류 주소 또는 이전 값의 sha256 앞자리)가 꼭 있어요. 옛 줄에는 뒤늦게 채우지 않아요. 가상투자 수량·평단가 등 개인 값은 넣지 않아요.
    - 수집 실패를 조용히 지난 값으로 메우지 않아요: `watch.json` 의 `missing`(보류·미확인), 화면 '⏸ 이번에 못 받은 자료'. 회귀 테스트 `tests/test_corrections.py`(게이트 6/7).
    - DART 접수번호 날짜와 접수일이 다음 영업일로 어긋난 출처는 `date_check`(사유·`status: 보류`·`resolved: false`)를 적어야 `--check` 경고가 사라져요.
 
 8. **외부 검토에 로그인 정보를 주지 않기 (2026-12-22 사용자 요청)**
    - 외부 AI(Gemini 등)나 외부 사람에게 아이디·비밀번호를 주지 않아요. 한시적 계정·비밀번호, 로그인 쿠키, 토큰, 로그인된 브라우저를 넘기는 방식도 쓰지 않아요.
-   - 대신 `python3 collector/boardcheck.py --out 폴더` 로 만든 점검 묶음(전체 종목·16개 항목 상태·검사·토큰/캐시·로그인 없는 화면·음성 글·`7_검수로그`(등급 사유, 권유성 표현))을 줘요. 먼저 `datasync.py pull`, 결과는 저장소에 커밋하지 않아요.
+   - 대신 `python3 collector/boardcheck.py --out 폴더` 로 만든 점검 묶음(전체 종목·19개 항목 상태·검사·토큰/캐시·로그인 없는 화면·음성 글·`7_검수로그`(등급 사유, 권유성 표현))을 줘요. 먼저 `datasync.py pull`, 결과는 저장소에 커밋하지 않아요.
    - 묶음의 글은 `boardcheck.mask` 가 이메일·인증 머리글·서비스 열쇠·비밀값 칸·전화번호·가상투자 값·환경 비밀값을 가리고, 남은 것이 있으면 zip 을 만들지 않아요. 그림은 로그인하지 않은 로컬 화면만 찍어요. 누가 무엇을 갖고 있는지 드러나는 말('보유' 이름표·종목 메모)은 `boardshots.js` 가 빼고, 남아 있으면 그 탭은 찍지 않아요. 규칙을 느슨하게 바꾸지 말고, 새 개인 값이 생기면 `RULES` 에 더해요.
    - 로그인해야 보이는 곳은 `ROUTES` 체크리스트로 빠진 채 적어요. 워커에 경로를 더하면 `ROUTES` 에도 넣어요(회귀 테스트 `tests/test_boardcheck.py`, 게이트 7/7). 꼭 화면이 필요하면 로컬에서 지어낸 값으로, 이름·숫자를 가려 찍어요.
 
@@ -121,3 +121,9 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
    - **지표로 보는 인사이트 (2026-12-23 사용자 요청)**: 지표해석 탭 안의 둘째 칸이에요. 발표 하나가 아니라 주간·월간·분기·6개월·1년 동안 쌓인 방향을 `collector/horizons.py`(indicators.yml, AI 없음)가 `docs/horizons.json`(data 브랜치)에 적어요. 기간의 처음 값이 없거나 오래된 값은 채우지 않고 `missing_or_pending_count` 로 세요.
    - 층의 지표가 최소 수(`LAYER`)에 못 미치거나, 발표 결과 풀이가 그 기간을 다 덮지 못하거나, 국내 신용·고용처럼 아직 잇지 못한 줄에는 '누적 표본 부족(보류 N건 포함)'을 꼭 붙여요. 변화로 보는 폭(`ITEMS`·`HZ`)은 보드가 정한 선이에요. 처음보다 올랐어도 고점에서 20% 넘게 밀렸으면 '나아짐'으로 세지 않아요.
    - 주마다 한 줄씩 쌓는 판독(`log`)은 고치거나 지우지 않아요. 읽는 법은 페이지를 옮기지 않고 그 자리에서 열고, 닫으면 읽던 자리로 돌아가요. `planned` 의 국내 지표를 이으면 `ITEMS` 에 넣고 `PLAN` 에서 빼요. 회귀 테스트 `tests/test_horizons.py`·`tests/test_horizons.mjs`(게이트 9/11).
+
+16. **분석 묶음·준비 중 항목·뉴스분야 (2026-12-23 사용자 요청)**
+   - 분석 항목은 화면 `AGRP` 의 네 상자(거시·해석 / 산업·수급 / 종목·기업·검증 / 디지털자산)로 묶어요. 새 분석 항목은 `CATS`·`AGRP`·`ANA`·`corrections.py` `CATS`(와 `PLAN`)에 함께 넣어요. 폭 1600px 아래와 휴대폰은 상자를 옆으로 넘겨요.
+   - `가상투자(모의투자)`는 디지털자산이 아니라 종목·기업·검증 쪽이에요. "실제 코인·종목 매매가 아닌 가설 검증·모의투자 연습 도구"라는 설명(`VP_WHAT`)을 빼지 않고, 화면 열쇠 `vinv` 와 저장 열쇠 `vpf` 는 바꾸지 않아요.
+   - 신용·유동성 모니터(`liq`), 정책·규제·관세 레이더(`policy`), 실적·가이던스 캘린더(`earn`)는 모두 [사실 요약 / 전이·리스크 조건 / 다음 확인 포인트]예요. 글과 자료 연결 상태는 `docs/data/monitor_guide.json`(main 에 직접 커밋)에 두고 숫자는 적지 않아요. 아직 잇지 않은 자료는 `state: planned`·`PENDING_SOURCE`(화면 '준비 중', 최종 갱신 시각 미확인)로 두고, 이으면 `linked` 로 바꿔요. 관세율은 공식 고시를 잇기 전에는 숫자를 적지 않아요.
+   - 뉴스분야 묶음은 화면 `TGROUPS` 다섯 개(늘 보임, 분석 화면에서도)이고, 사용자가 고른 분야는 `내 분야` 줄에 따로 있어요(계정 저장은 내 분야만). 작은 분야가 없는 두 묶음의 낱말은 `news_brief.py` `GROUPS` 와 똑같이 맞춰요. 숫자를 세는 기준 안내(`cntNote`)와 0건 표시를 없애지 않아요. 회귀 테스트 `tests/test_monitor.py`·`tests/test_monitor.mjs`(게이트 9/11).
