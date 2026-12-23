@@ -1,4 +1,4 @@
-"""용어사전 병합 검사 회귀 테스트: 권유 표현·중복 id·필수 항목.   python3 tests/test_glossary.py"""
+"""용어사전 병합 검사 회귀 테스트: 권유 표현·중복 id·필수 항목·구간 기준·연결망·본문 링크.   python3 tests/test_glossary.py"""
 import json
 import subprocess
 import sys
@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-from build_glossary import advice_hits  # noqa: E402
+from build_glossary import advice_hits, build_inline_refs  # noqa: E402
 
 BAD = """지금 사세요|빨리 파세요|담으세요|조금씩 담으십시오|매수 하세요|매도하시기 바랍니다|손절하세요|보유하세요
 비중을 늘리세요|비중을 조금 줄이세요|비중 확대하세요|비중을 낮추십시오|나눠 담으세요|나눠서 사세요
@@ -21,32 +21,100 @@ GOOD = """단기 매수 우위 흐름|과매수|과매도|매수세가 강해요
 fails = [f"못 잡음: {t}" for t in BAD if not advice_hits(t)] + [f"잘못 잡음: {t} {advice_hits(t)}" for t in GOOD if advice_hits(t)]
 
 
+if advice_hits("목표주가는 추정입니다", True) or not advice_hits("목표주가를 보고 매수하세요", True):
+    fails.append("allow_term_mention: 낱말 설명은 통과하고 권하는 말은 막아야 해요")
+
+EDGE = {"target_id": "b", "relation": "동행", "note": "설명"}
+BAND = {"label": "높음", "range_text": "70 이상", "basis_note": "관행 기준", "typical_reading": "설명"}
+CROSS = {"with_indicator": "나 용어", "aligned_meaning": "설명", "diverging_meaning": "설명"}
+
+
+def trans(direction="확대"):
+    return [{"trigger": "설명", "impacts": [{"target": "나 용어", "direction": direction, "mechanism": "설명"}]}]
+
+
 def term(**kw):
-    return {**{k: "설명" for k in ("term", "category", "summary", "how_to_read", "flow_signal", "caveat", "source_note")}, "id": "a", "category": "거시경제", **kw}
+    base = {k: "설명" for k in ("summary", "how_to_read", "usage_context", "flow_signal", "caveat", "source_note")}
+    return {**base, "id": "a", "term": "가 용어", "category": "분류", "scope": "general", "allow_term_mention": False, "aliases": ["가나"],
+            "regime_bands": [], "transmission": trans(), "cross_checks": [CROSS], "network_edges": [EDGE],
+            "co_watch": [{"name": "자료", "why": "설명", "query": "말"}], "related": ["b"], "tags": ["꼬리표"], **kw}
 
 
-def build(terms):
+def other(**kw):
+    return term(**{"id": "b", "term": "나 용어", "aliases": ["나다"], "network_edges": [{**EDGE, "target_id": "a"}], "related": ["a"], **kw})
+
+
+def build(terms, strict=False, cats=("분류",)):
     with tempfile.TemporaryDirectory() as td:
         d = Path(td)
         (d / "p").mkdir()
-        (d / "p" / "1.json").write_text(json.dumps({"terms": terms}, ensure_ascii=False), encoding="utf-8")
-        r = subprocess.run([sys.executable, str(ROOT / "scripts/build_glossary.py"), "--parts-dir", str(d / "p"), "--out", str(d / "o.json")], capture_output=True, text=True)
+        (d / "p" / "1.json").write_text(json.dumps({"categories": list(cats), "terms": terms}, ensure_ascii=False), encoding="utf-8")
+        r = subprocess.run([sys.executable, str(ROOT / "scripts/build_glossary.py"), "--parts-dir", str(d / "p"), "--out", str(d / "o.json")]
+                           + (["--strict"] if strict else []), capture_output=True, text=True)
         return r.returncode, r.stderr, (d / "o.json").exists()
 
 
+ISLAND = term(id="c", term="다 용어", aliases=["다라"], network_edges=[{**EDGE, "target_id": "d"}], related=["d"])
+ISLAND2 = term(id="d", term="라 용어", aliases=["라마"], network_edges=[{**EDGE, "target_id": "c"}], related=["c"])
 for name, terms, code, word in (
-    ("정상", [term(), term(id="b", term="다른 이름")], 0, ""),
-    ("중복 id", [term(), term()], 1, "중복 id"),
-    ("중복 용어 이름", [term(), term(id="b")], 1, "중복 용어"),
-    ("없는 분류", [term(category="기타")], 1, "분류 목록에 없는"),
-    ("빈 필수 항목", [term(caveat=" ")], 1, "'caveat' 누락"),
-    ("id 없음", [term(id=None)], 1, "'id' 누락"),
+    ("정상", [term(), other()], 0, ""),
+    ("중복 id", [term(), other(id="a")], 1, "중복 id"),
+    ("중복 용어 이름", [term(), other(term="가 용어")], 1, "중복 용어"),
+    ("없는 분류", [term(category="기타"), other()], 1, "분류 목록에 없는"),
+    ("빈 필수 항목", [term(caveat=" "), other()], 1, "'caveat' 누락"),
+    ("id 없음", [term(id=None), other()], 1, "'id' 누락"),
     ("객체가 아닌 항목", ["글자"], 1, "객체가 아닙니다"),
-    ("권유 표현", [term(summary="지금 사세요")], 1, "중립성 위반"),
+    ("권유 표현", [term(summary="지금 사세요"), other()], 1, "중립성 위반"),
+    ("새 칸 속 권유 표현", [term(network_edges=[{**EDGE, "note": "비중을 줄이세요"}]), other()], 1, "중립성 위반"),
+    ("단정하는 말", [term(summary="이러면 반드시 오른다"), other()], 1, "단정하는 말"),
+    ("없는 scope", [term(scope="x"), other()], 1, "scope"),
+    ("구간에 기준 설명 없음", [term(regime_bands=[{**BAND, "basis_note": ""}]), other()], 1, "'basis_note' 누락"),
+    ("구간 기준 있음", [term(regime_bands=[BAND]), other()], 0, ""),
+    ("모르는 방향", [term(transmission=trans("오름")), other()], 1, "direction '오름'"),
+    ("모르는 관계", [term(network_edges=[{**EDGE, "relation": "친구"}]), other()], 1, "relation '친구'"),
+    ("깨진 연결", [term(network_edges=[{**EDGE, "target_id": "zz"}]), other()], 1, "깨진 참조 'zz'"),
+    ("깨진 참고 용어", [term(related=["zz"]), other()], 1, "related 깨진 참조 'zz'"),
+    ("이름으로 가리킨 연결", [term(network_edges=[{"target_term": "나 용어", "relation": "선행", "note": "설명"}]), other()], 0, ""),
+    ("없는 이름으로 가리킨 연결", [term(network_edges=[{"target_term": "없는 용어", "relation": "선행", "note": "설명"}]), other()], 1, "이름이 같은 용어가 없어요"),
 ):
     c, err, made = build(terms)
     if c != code or word not in err or made != (code == 0):
         fails.append(f"{name}: 종료 코드 {c}, {err.strip()}")
+
+# 경고: 그냥 돌리면 만들되 알려 주고, 게이트(--strict)에서는 멈춰요
+for name, terms, word in (
+    ("엇갈릴 때의 뜻 없음", [term(cross_checks=[{**CROSS, "diverging_meaning": ""}]), other()], "diverging_meaning"),
+    ("구간 없는 숫자 문턱", [term(how_to_read="70 이상이면 높은 편"), other()], "숫자 문턱"),
+    ("끊긴 그래프", [term(), other(), ISLAND, ISLAND2], "그래프가 끊겨"),
+    ("앞뒤가 뒤집힌 선행", [term(network_edges=[{**EDGE, "relation": "선행"}]), other(network_edges=[{**EDGE, "target_id": "a", "relation": "선행"}])], "반대예요"),
+):
+    c, err, made = build(terms)
+    if c != 0 or word not in err or not made:
+        fails.append(f"{name}: 경고가 나와야 해요. 종료 코드 {c}, {err.strip()}")
+    if build(terms, strict=True)[0] != 1:
+        fails.append(f"{name}: --strict 에서 멈춰야 해요")
+
+# 본문 링크: 조사는 떼고, 다른 낱말의 일부·자기 자신·한 글자·임자가 둘인 이름은 잇지 않아요
+x = term(summary="가나가 오르면 나다는 내려요. 나다르크와 빅나다는 달라요. 둘말과 다 는 빼요.", aliases=["가나", "둘말"])
+y = other(aliases=["나다", "둘말", "다"])
+build_inline_refs([x, y])
+got = [(r["text"], r["id"], x["summary"][r["start"]:r["end"]]) for r in x["inline_refs"].get("summary", [])]
+if got != [("나다", "b", "나다")]:
+    fails.append(f"본문 링크: {got}")
+
+# 실제 자료: 사이트용 복사본이 원본과 같고, 본문 링크의 자리가 글과 맞는지
+site = json.loads((ROOT / "docs/data/glossary.json").read_text(encoding="utf-8"))
+if site != json.loads((ROOT / "data/glossary.json").read_text(encoding="utf-8")):
+    fails.append("docs/data/glossary.json 과 data/glossary.json 이 달라요")
+for t in site["terms"]:
+    for addr, refs in t["inline_refs"].items():
+        node = t
+        for k in addr.split("."):
+            node = node[int(k)] if k.isdigit() else node[k]
+        raw = node.encode("utf-16-le")
+        for r in refs:
+            if raw[r["start"] * 2:r["end"] * 2].decode("utf-16-le") != r["text"] or r["id"] == t["id"]:
+                fails.append(f"본문 링크 자리 어긋남: {t['id']} {addr} {r}")
 
 if fails:
     print("\n".join(fails))

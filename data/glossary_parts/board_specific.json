@@ -1,0 +1,1592 @@
+{
+  "order": 12,
+  "categories": [
+    "보드 지표·규칙"
+  ],
+  "terms": [
+    {
+      "id": "market-thermo",
+      "term": "시장 온도 (보드 지표)",
+      "aliases": [
+        "시장온도",
+        "온도계",
+        "보드온도"
+      ],
+      "category": "보드 지표·규칙",
+      "scope": "board",
+      "summary": "가격 흐름, 외국인 수급, 대기 자금, 뉴스 분위기, 상승 폭, 오늘 시장 충격, VIX를 0~100점으로 바꿔 평균 낸 보드의 국내 시장 온도입니다.",
+      "how_to_read": "총점과 함께 어느 재료가 끌어올리거나 내렸는지를 봅니다. 빚투 열기는 따로 보여 주고 평균에는 넣지 않습니다.",
+      "usage_context": "보드의 종합 분석 화면과 짧은 브리핑에 나옵니다.",
+      "flow_signal": "온도가 여러 날 이어서 오르면 분위기가 밝아지는 쪽, 내리면 식는 쪽으로 읽습니다.",
+      "caveat": "이미 일어난 일을 모은 값이라 앞날을 알려 주지 않습니다.",
+      "source_note": "인베스트 보드 내부 산식(코스피가 하루 2%, 코스닥이 2.5% 넘게 움직이면 그날 충격을 3배로 반영)",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "뜨거움",
+          "range_text": "75 이상",
+          "basis_note": "보드 내부 기준(2026년 12월). 2026년 12월 9일 이전 온도는 나중에 다시 계산한 값이며 산식은 바뀔 수 있음",
+          "typical_reading": "재료 대부분이 밝은 구간"
+        },
+        {
+          "label": "따뜻함",
+          "range_text": "58~74",
+          "basis_note": "보드 내부 기준(2026년 12월). 2026년 12월 9일 이전 온도는 나중에 다시 계산한 값이며 산식은 바뀔 수 있음",
+          "typical_reading": "밝은 재료가 더 많은 구간"
+        },
+        {
+          "label": "보통",
+          "range_text": "42~57",
+          "basis_note": "보드 내부 기준(2026년 12월). 2026년 12월 9일 이전 온도는 나중에 다시 계산한 값이며 산식은 바뀔 수 있음",
+          "typical_reading": "섞여 있는 구간"
+        },
+        {
+          "label": "서늘함",
+          "range_text": "25~41",
+          "basis_note": "보드 내부 기준(2026년 12월). 2026년 12월 9일 이전 온도는 나중에 다시 계산한 값이며 산식은 바뀔 수 있음",
+          "typical_reading": "어두운 재료가 더 많은 구간"
+        },
+        {
+          "label": "차가움",
+          "range_text": "24 이하",
+          "basis_note": "보드 내부 기준(2026년 12월). 2026년 12월 9일 이전 온도는 나중에 다시 계산한 값이며 산식은 바뀔 수 있음",
+          "typical_reading": "재료 대부분이 어두운 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "하루에 크게 떨어지면",
+          "impacts": [
+            {
+              "target": "시장 온도 (보드 지표)",
+              "target_id": "market-thermo",
+              "direction": "하락 압력",
+              "mechanism": "그날 충격 몫이 세 배로 반영되어 빠르게 식음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "시장 폭 (등락 종목 비율)",
+          "with_id": "market-breadth",
+          "aligned_meaning": "온도와 상승 폭이 같이 오르면 고르게 밝은 모습",
+          "diverging_meaning": "온도는 높은데 빚투 열기도 높으면 과열 여부를 따로 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "index-types",
+          "relation": "후행",
+          "note": "지수가 움직인 뒤 따라 변하는 재료가 많음"
+        },
+        {
+          "target_id": "fear-greed",
+          "relation": "동행",
+          "note": "심리를 한 숫자로 줄인다는 점이 비슷"
+        },
+        {
+          "target_id": "investor-flows",
+          "relation": "동행",
+          "note": "외국인 수급이 재료"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '보이토스 인사이트' 탭",
+          "why": "재료별 점수와 설명",
+          "query": "시장 온도"
+        }
+      ],
+      "related": [
+        "fear-greed",
+        "vix",
+        "deposit-money"
+      ],
+      "tags": [
+        "보드",
+        "심리",
+        "종합"
+      ]
+    },
+    {
+      "id": "stance",
+      "term": "판단 스탠스 (보드 규칙)",
+      "aliases": [
+        "공시확인대기",
+        "조건점검구간",
+        "수급약화경계",
+        "스탠스"
+      ],
+      "category": "보드 지표·규칙",
+      "scope": "board",
+      "summary": "종목 감시의 RSI·OBV 판정을 지금 얼마나 믿을 수 있는지 세 가지 상태로 적은 말입니다.",
+      "how_to_read": "'공시 확인 대기'는 원문이 먼저, '조건 점검 구간'은 조건을 보고 다시 판단, '수급 약화 경계'는 가격과 수급이 어긋난 상태입니다.",
+      "usage_context": "종목 감시 카드의 해석 문장 아래에 나옵니다.",
+      "flow_signal": "상태가 바뀐 날과 까닭 한 줄을 함께 읽습니다.",
+      "caveat": "사고팔라는 말이 아니라 판정의 상태를 적은 것입니다.",
+      "source_note": "인베스트 보드 내부 규칙(종목 감시 카드)",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "공시나 기사로 거래가 갑자기 늘면",
+          "impacts": [
+            {
+              "target": "이벤트 드리븐 (원문 확인 우선)",
+              "target_id": "event-driven",
+              "direction": "상승 압력",
+              "mechanism": "차트 판정보다 원문 확인이 먼저가 됨"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "무효화 조건 (보드 규칙)",
+          "with_id": "invalidation",
+          "aligned_meaning": "스탠스와 무효화 조건을 함께 읽으면 무엇이 바뀌면 판정을 버리는지 알 수 있음",
+          "diverging_meaning": "스탠스만 읽으면 언제까지 맞는지 알 수 없음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "rsi-14",
+          "relation": "후행",
+          "note": "판독 결과에서 나옴"
+        },
+        {
+          "target_id": "obv",
+          "relation": "후행",
+          "note": "평균선 위·아래가 재료"
+        },
+        {
+          "target_id": "score-board",
+          "relation": "선행",
+          "note": "바뀐 날이 판정 성적에 기록됨"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '종목 감시' 탭",
+          "why": "스탠스 이름과 까닭 줄",
+          "query": "스탠스"
+        }
+      ],
+      "related": [
+        "invalidation",
+        "event-driven",
+        "liquidity-void"
+      ],
+      "tags": [
+        "보드",
+        "판독"
+      ]
+    },
+    {
+      "id": "invalidation",
+      "term": "무효화 조건 (보드 규칙)",
+      "aliases": [
+        "무효화조건",
+        "판정무효",
+        "무효화"
+      ],
+      "category": "보드 지표·규칙",
+      "scope": "board",
+      "summary": "이 일이 생기면 지금 판정을 버린다고 미리 숫자로 적어 둔 한 줄입니다.",
+      "how_to_read": "'20일 최저 종가 이탈'처럼 확인할 수 있는 숫자와 종가 기준인지를 봅니다.",
+      "usage_context": "종목 감시 카드에서 스탠스 바로 아래에 나옵니다.",
+      "flow_signal": "조건이 생기면 판정을 고집하지 않고 새로 읽습니다.",
+      "caveat": "손절 가격이나 매매 지시가 아니라 해석이 틀렸는지 가리는 기준입니다.",
+      "source_note": "인베스트 보드 내부 규칙(종목 감시 카드)",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "조건이 생기면",
+          "impacts": [
+            {
+              "target": "판단 스탠스 (보드 규칙)",
+              "target_id": "stance",
+              "direction": "국면 따라 상이",
+              "mechanism": "앞의 해석을 거두고 다시 판독"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "지지선과 저항선",
+          "with_id": "support-resistance",
+          "aligned_meaning": "무효화 숫자가 지지선과 가까우면 뜻이 겹침",
+          "diverging_meaning": "장중에만 닿고 종가로 지키면 아직 무효가 아님"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "stance",
+          "relation": "동행",
+          "note": "스탠스마다 하나씩 붙음"
+        },
+        {
+          "target_id": "obv",
+          "relation": "후행",
+          "note": "OBV 평균선 이탈이 자주 쓰이는 조건"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '종목 감시' 탭",
+          "why": "무효화 조건 줄",
+          "query": "무효화"
+        }
+      ],
+      "related": [
+        "stance",
+        "moving-average"
+      ],
+      "tags": [
+        "보드",
+        "판독"
+      ]
+    },
+    {
+      "id": "event-driven",
+      "term": "이벤트 드리븐 (원문 확인 우선)",
+      "aliases": [
+        "이벤트드리븐",
+        "원문확인대기",
+        "사건주도",
+        "이벤트주도"
+      ],
+      "category": "보드 지표·규칙",
+      "scope": "board",
+      "summary": "공시나 기사 같은 사건 때문에 거래가 갑자기 늘어 차트만으로 읽기 어려운 상태입니다.",
+      "how_to_read": "먼저 공시 원문에서 까닭을 찾고, 까닭이 확인되기 전에는 차트 판정을 미룹니다.",
+      "usage_context": "종목 감시 카드에 '공시 확인 대기'가 뜰 때 함께 나옵니다.",
+      "flow_signal": "까닭이 확인되면 평소 판독으로 돌아갑니다.",
+      "caveat": "거래가 늘었는데 까닭을 못 찾으면 '원인 미확인'으로 두고 추측하지 않습니다.",
+      "source_note": "인베스트 보드 내부 규칙(일반 금융 용어로는 합병 등 사건을 이용하는 투자 전략을 뜻하기도 함)",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "사건이 켜지면",
+          "impacts": [
+            {
+              "target": "RSI (상대강도지수)",
+              "target_id": "rsi-14",
+              "direction": "국면 따라 상이",
+              "mechanism": "과거 통계나 과열 구간 해석이 잘 맞지 않을 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "주요사항보고서와 수시공시",
+          "with_id": "material-report",
+          "aligned_meaning": "공시와 거래 급증이 맞으면 까닭 확인",
+          "diverging_meaning": "공시가 없는데 거래만 늘면 소문이나 수급 쏠림 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "rvol",
+          "relation": "후행",
+          "note": "거래가 갑자기 는 것을 보고 켜짐"
+        },
+        {
+          "target_id": "stance",
+          "relation": "선행",
+          "note": "스탠스를 '공시 확인 대기'로 바꿈"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "그날 접수된 공시",
+          "query": "수시공시"
+        }
+      ],
+      "related": [
+        "stance",
+        "material-report"
+      ],
+      "tags": [
+        "보드",
+        "사건"
+      ]
+    },
+    {
+      "id": "liquidity-void",
+      "term": "유동성 공백 (보드 규칙)",
+      "aliases": [
+        "유동성공백",
+        "유동성얇음",
+        "거래공백",
+        "거래얇음"
+      ],
+      "category": "보드 지표·규칙",
+      "scope": "board",
+      "summary": "거래대금이 20일 평균의 절반도 안 되어 신호를 믿기 어려운 상태에 붙이는 말입니다.",
+      "how_to_read": "RVOL 숫자와 함께 '유동성 얇음' 꼬리표가 붙었는지 봅니다.",
+      "usage_context": "종목 감시 카드에 신뢰도가 낮다고 나올 때 까닭이 됩니다.",
+      "flow_signal": "거래가 평소 수준으로 돌아오면 판정을 다시 읽습니다.",
+      "caveat": "거래가 적은 것이 나쁜 소식이 있다는 뜻은 아닙니다.",
+      "source_note": "인베스트 보드 내부 기준",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "공백",
+          "range_text": "RVOL 0.5배 미만",
+          "basis_note": "보드 내부 기준(20일 평균 거래대금 대비, 2026년 12월). 휴장 전날이나 상장 직후에는 뜻이 달라짐",
+          "typical_reading": "신뢰도 낮음으로 적는 구간"
+        },
+        {
+          "label": "얇음",
+          "range_text": "RVOL 0.5~1.0배",
+          "basis_note": "보드 내부 기준(20일 평균 거래대금 대비, 2026년 12월). 휴장 전날이나 상장 직후에는 뜻이 달라짐",
+          "typical_reading": "동행 판정에 '확인 필요'를 붙이는 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "거래가 얇으면",
+          "impacts": [
+            {
+              "target": "값의 흔들림",
+              "target_id": "atr",
+              "direction": "확대",
+              "mechanism": "작은 주문에도 값이 크게 움직여 신호가 흐려짐"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "호가와 스프레드",
+          "with_id": "orderbook",
+          "aligned_meaning": "거래도 적고 호가 간격도 넓으면 해석과 맞음",
+          "diverging_meaning": "거래는 적은데 간격이 좁으면 잠시 쉬는 날일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "rvol",
+          "relation": "후행",
+          "note": "RVOL로 정함"
+        },
+        {
+          "target_id": "stance",
+          "relation": "선행",
+          "note": "스탠스를 '조건 점검 구간'으로 둠"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '종목 감시' 탭",
+          "why": "유동성 얇음 꼬리표",
+          "query": "RVOL"
+        }
+      ],
+      "related": [
+        "rvol",
+        "stance"
+      ],
+      "tags": [
+        "보드",
+        "유동성"
+      ]
+    },
+    {
+      "id": "amend-grade",
+      "term": "정정 등급 (고위험 정정·다중 정정)",
+      "aliases": [
+        "고위험정정",
+        "다중정정",
+        "다중정정주의",
+        "내용확인전",
+        "정정등급"
+      ],
+      "category": "보드 지표·규칙",
+      "scope": "board",
+      "summary": "같은 공시가 거듭 고쳐졌을 때 무엇이 바뀌었는지에 따라 보드가 붙이는 세 단계 표시입니다.",
+      "how_to_read": "'고위험 정정'은 당국의 정정요구나 비율·발행가액 같은 핵심 변경, '다중 정정 주의'는 날짜 위주 변경, '내용 확인 전'은 본문을 못 읽은 상태입니다.",
+      "usage_context": "종목 감시의 공시 칸과 브리핑에 나옵니다.",
+      "flow_signal": "등급과 함께 적힌 까닭 한 줄과 정정 전·후 표를 봅니다.",
+      "caveat": "고위험은 확인할 것이 많다는 뜻이지 회사가 나쁘다거나 주가가 내린다는 뜻이 아닙니다.",
+      "source_note": "인베스트 보드 내부 규칙(DART 정정신고 원문 기준)",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "큰 지연",
+          "range_text": "날짜가 365일 이상 늦춰짐",
+          "basis_note": "보드 내부 기준(2026년 12월 22일 확정). 당국의 공식 등급이 아니며 원문 확인이 먼저",
+          "typical_reading": "서류 종류와 상관없이 고위험으로 보는 구간(금전대여·보증 연장은 제외)"
+        },
+        {
+          "label": "작은 지연",
+          "range_text": "납입일과 뒤따르는 날짜만 365일 미만 변경",
+          "basis_note": "보드 내부 기준(2026년 12월 22일 확정). 당국의 공식 등급이 아니며 원문 확인이 먼저",
+          "typical_reading": "주의로 보는 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "당국이 정정을 요구하면",
+          "impacts": [
+            {
+              "target": "정정 등급 (고위험 정정·다중 정정)",
+              "target_id": "amend-grade",
+              "direction": "상승 압력",
+              "mechanism": "그 이력만으로 고위험 정정이 됨"
+            },
+            {
+              "target": "유상증자",
+              "target_id": "rights-offering",
+              "direction": "국면 따라 상이",
+              "mechanism": "일정이 밀릴 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "증권신고서와 투자설명서",
+          "with_id": "registration-statement",
+          "aligned_meaning": "등급과 원문 위험 문구가 함께 바뀌면 확인할 까닭이 분명",
+          "diverging_meaning": "본문 미확인이면 등급을 낮춰 읽지 않음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "dart-amendment",
+          "relation": "후행",
+          "note": "정정 내용을 읽은 뒤 정해짐"
+        },
+        {
+          "target_id": "missing-data",
+          "relation": "동행",
+          "note": "본문을 못 읽으면 보류로 둠"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '종목 감시' 탭",
+          "why": "공시 칸의 정정 차수와 주체",
+          "query": "고위험 정정"
+        }
+      ],
+      "related": [
+        "dart-amendment",
+        "missing-data"
+      ],
+      "tags": [
+        "보드",
+        "공시"
+      ]
+    },
+    {
+      "id": "source-tier",
+      "term": "출처 등급과 확인 단계",
+      "aliases": [
+        "출처등급",
+        "TIER1",
+        "TIER2",
+        "TIER3",
+        "교차확인",
+        "단독보도",
+        "루머",
+        "소문"
+      ],
+      "category": "보드 지표·규칙",
+      "scope": "board",
+      "summary": "어떤 말이 공식 서류에서 나왔는지, 언론인지, 소문인지를 나눠 적은 표시입니다.",
+      "how_to_read": "공시·통계 원문이 가장 위, 언론 보도가 그다음, 텔레그램 같은 소문이 마지막입니다. 여러 곳에서 확인됐는지도 함께 봅니다.",
+      "usage_context": "딥리서치와 가상자산 판정의 근거 목록에 나옵니다.",
+      "flow_signal": "등급이 높고 확인된 곳이 많을수록 사실로 다루고, 소문은 단서로만 둡니다.",
+      "caveat": "공식 서류에도 회사 쪽 주장이 들어 있을 수 있습니다.",
+      "source_note": "인베스트 보드 내부 규칙(근거 공통 형식)",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "한 매체만 보도했으면",
+          "impacts": [
+            {
+              "target": "판단 스탠스 (보드 규칙)",
+              "target_id": "stance",
+              "direction": "국면 따라 상이",
+              "mechanism": "확정된 사실로 올리지 않고 보조 참고로만 씀"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "DART (전자공시시스템)",
+          "with_id": "dart",
+          "aligned_meaning": "보도와 공시가 같으면 확인된 사실",
+          "diverging_meaning": "보도만 있으면 단독 보도로 남겨 둠"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "as-of",
+          "relation": "동행",
+          "note": "언제 자료인지와 함께 믿을 정도를 정함"
+        },
+        {
+          "target_id": "model-disagreement",
+          "relation": "전이·파급",
+          "note": "출처가 갈리면 이견으로 남김"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "기사 내용의 원문",
+          "query": "공시검색"
+        }
+      ],
+      "related": [
+        "as-of",
+        "pending-source",
+        "dart"
+      ],
+      "tags": [
+        "보드",
+        "출처"
+      ]
+    },
+    {
+      "id": "as-of",
+      "term": "기준일과 유효 시간",
+      "aliases": [
+        "기준일",
+        "as_of",
+        "유효시간",
+        "max_age_hours",
+        "자료나이"
+      ],
+      "category": "보드 지표·규칙",
+      "scope": "board",
+      "summary": "그 숫자가 언제 것인지(기준일)와 몇 시간까지 새 자료로 볼지(유효 시간)를 적은 것입니다.",
+      "how_to_read": "화면에 보이는 때가 아니라 자료의 기준일을 먼저 봅니다.",
+      "usage_context": "보드 카드의 기준월·기준일 표시로 나옵니다.",
+      "flow_signal": "유효 시간을 넘기면 판정에서 빼거나 오래됐다고 적습니다.",
+      "caveat": "매달 한 번 나오는 통계는 몇 주 지나도 가장 새 자료일 수 있습니다.",
+      "source_note": "인베스트 보드 내부 규칙(자료마다 네 가지 출처 칸)",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "공식·온체인 자료",
+          "range_text": "6시간",
+          "basis_note": "가상자산 v2 엔진의 임시 보관 시간(2026년 12월 보드 내부 기준). 주식·거시 자료는 지표마다 유효 시간이 따로 있음",
+          "typical_reading": "보드가 새로 받아야 한다고 보는 기준"
+        },
+        {
+          "label": "집계 API",
+          "range_text": "1시간",
+          "basis_note": "가상자산 v2 엔진의 임시 보관 시간(2026년 12월 보드 내부 기준). 주식·거시 자료는 지표마다 유효 시간이 따로 있음",
+          "typical_reading": "보드가 새로 받아야 한다고 보는 기준"
+        },
+        {
+          "label": "언론 요약",
+          "range_text": "24시간",
+          "basis_note": "가상자산 v2 엔진의 임시 보관 시간(2026년 12월 보드 내부 기준). 주식·거시 자료는 지표마다 유효 시간이 따로 있음",
+          "typical_reading": "참고로만 두고 판정에는 넣지 않는 자료"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "유효 시간을 넘기면",
+          "impacts": [
+            {
+              "target": "만료 잠금 (STALE_DATA_WARNING)",
+              "target_id": "stale-lock",
+              "direction": "상승 압력",
+              "mechanism": "만료된 지표로 세어 확대 허용을 잠금"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "보류·미확인 표기",
+          "with_id": "missing-data",
+          "aligned_meaning": "기준일이 새롭고 빠진 자료도 없으면 믿기 쉬움",
+          "diverging_meaning": "기준일이 없으면 보류로 다룸"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "stale-lock",
+          "relation": "선행",
+          "note": "나이를 재야 만료를 앎"
+        },
+        {
+          "target_id": "source-tier",
+          "relation": "동행",
+          "note": "출처와 함께 적는 짝"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '투자지표' 탭",
+          "why": "카드의 기준일",
+          "query": "기준일"
+        }
+      ],
+      "related": [
+        "stale-lock",
+        "source-tier"
+      ],
+      "tags": [
+        "보드",
+        "출처"
+      ]
+    },
+    {
+      "id": "pending-source",
+      "term": "근거 대기와 추정 표시 (PENDING_SOURCE)",
+      "aliases": [
+        "PENDING_SOURCE",
+        "ESTIMATE",
+        "resolved",
+        "근거대기",
+        "추정치",
+        "미확정"
+      ],
+      "category": "보드 지표·규칙",
+      "scope": "board",
+      "summary": "믿을 만한 원문을 아직 찾지 못했거나 추정으로 만든 값에 붙이는 보드의 표시입니다.",
+      "how_to_read": "이 표시가 있으면 숫자가 비어 있거나 '예상'이라고 적혀 있는 것이 정상입니다.",
+      "usage_context": "가상자산 판정, 일정, 투자지표 카드에서 만납니다.",
+      "flow_signal": "원문이 확인되면 표시가 사라지고 값과 출처가 채워집니다.",
+      "caveat": "값이 없다는 것이 0이라는 뜻은 아닙니다.",
+      "source_note": "인베스트 보드 내부 규칙",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "필요한 값이 근거 대기면",
+          "impacts": [
+            {
+              "target": "규제 연동 위험 (보드 지표)",
+              "target_id": "reg-coupling",
+              "direction": "국면 따라 상이",
+              "mechanism": "코인별 판정을 내지 않고 까닭만 보여 줌"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "출처 등급과 확인 단계",
+          "with_id": "source-tier",
+          "aligned_meaning": "공식 출처가 붙으면 확정으로 바뀜",
+          "diverging_meaning": "언론 요약만 있으면 대기로 남김"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "missing-data",
+          "relation": "동행",
+          "note": "못 받은 것과 근거가 없는 것은 다른 상태"
+        },
+        {
+          "target_id": "kill-criteria",
+          "relation": "선행",
+          "note": "기준도 근거 확정 전에는 비워 둠"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '가상자산 동향' 탭",
+          "why": "근거 대기 항목의 까닭",
+          "query": "근거 대기"
+        }
+      ],
+      "related": [
+        "missing-data",
+        "source-tier",
+        "kill-criteria"
+      ],
+      "tags": [
+        "보드",
+        "상태"
+      ]
+    },
+    {
+      "id": "missing-data",
+      "term": "보류·미확인 표기",
+      "aliases": [
+        "보류",
+        "미확인",
+        "이번에못받은자료",
+        "원문미확인",
+        "수집실패"
+      ],
+      "category": "보드 지표·규칙",
+      "scope": "board",
+      "summary": "자료를 받지 못했을 때 지난 값으로 조용히 메우지 않고 '보류'나 '미확인'으로 적는 규칙입니다.",
+      "how_to_read": "'이번에 못 받은 자료' 목록에서 무엇이 빠졌는지 확인합니다.",
+      "usage_context": "종목 감시와 공시 정정 목록에 나옵니다.",
+      "flow_signal": "다음 수집에서 받으면 채워지고, 바뀐 값은 정정 이력에 남습니다.",
+      "caveat": "빠진 종목을 '문제없음'으로 읽으면 안 됩니다.",
+      "source_note": "인베스트 보드 내부 규칙",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "수집이 실패하면",
+          "impacts": [
+            {
+              "target": "판단 스탠스 (보드 규칙)",
+              "target_id": "stance",
+              "direction": "국면 따라 상이",
+              "mechanism": "빠진 재료를 뺀 채 판정하므로 믿을 정도가 낮아짐"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "기준일과 유효 시간",
+          "with_id": "as-of",
+          "aligned_meaning": "기준일이 오래됐고 보류도 있으면 해석을 미룸",
+          "diverging_meaning": "하나만 빠지고 나머지가 새것이면 빠진 부분만 조심"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "pending-source",
+          "relation": "동행",
+          "note": "근거가 없는 상태와 나눠 적음"
+        },
+        {
+          "target_id": "model-disagreement",
+          "relation": "선행",
+          "note": "빠진 자료 때문에 의견이 갈리기도 함"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '종목 감시' 탭",
+          "why": "이번에 못 받은 자료 칸",
+          "query": "보류"
+        }
+      ],
+      "related": [
+        "pending-source",
+        "as-of"
+      ],
+      "tags": [
+        "보드",
+        "상태"
+      ]
+    },
+    {
+      "id": "stale-lock",
+      "term": "만료 잠금 (STALE_DATA_WARNING)",
+      "aliases": [
+        "STALE_DATA_WARNING",
+        "만료지표",
+        "확대잠금",
+        "allow_weight_increase"
+      ],
+      "category": "보드 지표·규칙",
+      "scope": "board",
+      "summary": "유효 시간이 지난 지표가 하나라도 있으면 가상자산 판정에서 '확대 허용'을 꺼 두는 안전장치입니다.",
+      "how_to_read": "경고가 있으면 어떤 지표가 얼마나 오래됐는지 목록을 봅니다.",
+      "usage_context": "가상자산 동향의 판정 결과에 나옵니다.",
+      "flow_signal": "자료가 새로 들어오면 경고가 풀립니다.",
+      "caveat": "경고는 자료의 문제를 말할 뿐, 코인 값이 내린다는 뜻이 아닙니다.",
+      "source_note": "인베스트 보드 가상자산 v2 엔진 규칙",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "경고",
+          "range_text": "만료 지표 1건 이상",
+          "basis_note": "보드 내부 규칙(2026년 12월). 언론 요약의 만료는 세지 않으며, 비중 조언이 아니라 자료 상태 표시임",
+          "typical_reading": "확대 허용을 잠그는 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "만료 지표가 생기면",
+          "impacts": [
+            {
+              "target": "상한과 밴드 (CAP_BREACH_REBALANCE)",
+              "target_id": "cap-band",
+              "direction": "국면 따라 상이",
+              "mechanism": "다른 값이 좋아도 확대 허용은 꺼진 채로 남음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "기준일과 유효 시간",
+          "with_id": "as-of",
+          "aligned_meaning": "기준일이 모두 새것이면 경고가 없음",
+          "diverging_meaning": "한 지표만 늦어도 켜지므로 까닭 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "as-of",
+          "relation": "후행",
+          "note": "유효 시간을 넘긴 뒤 켜짐"
+        },
+        {
+          "target_id": "cap-band",
+          "relation": "동행",
+          "note": "함께 나오는 다른 경고"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '가상자산 동향' 탭",
+          "why": "만료 지표 목록",
+          "query": "만료"
+        }
+      ],
+      "related": [
+        "as-of",
+        "cap-band"
+      ],
+      "tags": [
+        "보드",
+        "가상자산"
+      ]
+    },
+    {
+      "id": "cap-band",
+      "term": "상한과 밴드 (CAP_BREACH_REBALANCE)",
+      "aliases": [
+        "CAP_BREACH_REBALANCE",
+        "상한밴드",
+        "리밸런싱밴드",
+        "상한초과"
+      ],
+      "category": "보드 지표·규칙",
+      "scope": "board",
+      "summary": "출렁임이 큰 자산의 몫이 스스로 정한 상한에 여유 폭(밴드)을 더한 값을 넘었는지 알리는 표시입니다.",
+      "how_to_read": "상한과 밴드는 사용자가 정한 값이며, 넘었는지만 셈합니다.",
+      "usage_context": "가상자산 동향의 판정 결과에 나옵니다.",
+      "flow_signal": "값이 오르기만 해도 몫이 커져 켜질 수 있습니다.",
+      "caveat": "사거나 팔라는 말이 아니라 스스로 정한 기준을 넘었다는 알림입니다.",
+      "source_note": "인베스트 보드 가상자산 v2 엔진 규칙",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "상한 초과",
+          "range_text": "몫이 상한과 밴드의 합보다 큼",
+          "basis_note": "상한과 밴드는 사용자 입력값이라 사람마다 다름. 이 사전은 알맞은 상한을 제시하지 않음",
+          "typical_reading": "스스로 정한 기준을 다시 확인하라는 표시가 켜지는 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "코인 값이 빨리 오르면",
+          "impacts": [
+            {
+              "target": "상한과 밴드 (CAP_BREACH_REBALANCE)",
+              "target_id": "cap-band",
+              "direction": "상승 압력",
+              "mechanism": "사지 않아도 전체에서 차지하는 몫이 커져 상한에 가까워짐"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "변동성과 최대낙폭 (MDD)",
+          "with_id": "volatility-mdd",
+          "aligned_meaning": "변동성이 크고 상한도 넘었으면 전체 출렁임이 커진 상태",
+          "diverging_meaning": "상한 안이어도 함께 움직이는 자산이 많으면 위험이 클 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "bitcoin",
+          "relation": "후행",
+          "note": "값이 움직인 뒤 몫이 달라짐"
+        },
+        {
+          "target_id": "diversification",
+          "relation": "동행",
+          "note": "나눠 담은 정도를 지키려는 생각과 이어짐"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '가상자산 동향' 탭",
+          "why": "판정 까닭 줄",
+          "query": "상한"
+        }
+      ],
+      "related": [
+        "stale-lock",
+        "diversification"
+      ],
+      "tags": [
+        "보드",
+        "가상자산"
+      ]
+    },
+    {
+      "id": "kill-criteria",
+      "term": "킬 크라이테리아 (논리 폐기 기준)",
+      "aliases": [
+        "킬크라이테리아",
+        "Kill Criteria",
+        "논리폐기기준",
+        "투자논리"
+      ],
+      "category": "보드 지표·규칙",
+      "scope": "board",
+      "summary": "이런 일이 확인되면 처음의 생각을 버린다고 미리 정해 두는 기준입니다.",
+      "how_to_read": "어떤 원문으로 확인할지와 기준 숫자가 정해졌는지를 봅니다.",
+      "usage_context": "가상자산 판정과 딥리서치의 점검 목록에 나옵니다.",
+      "flow_signal": "보드의 XRP·솔라나·스텔라 기준은 원문 근거가 정해지기 전까지 비워 둡니다.",
+      "caveat": "비어 있다는 것은 위험이 없다는 뜻이 아니라 아직 기준을 확정하지 않았다는 뜻입니다.",
+      "source_note": "인베스트 보드 가상자산 v2 엔진 규칙(일반 용어로는 사업·투자 중단 기준)",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "근거가 확정되면",
+          "impacts": [
+            {
+              "target": "근거 대기와 추정 표시 (PENDING_SOURCE)",
+              "target_id": "pending-source",
+              "direction": "국면 따라 상이",
+              "mechanism": "대기 표시가 풀리고 기준 숫자가 채워짐"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "무효화 조건 (보드 규칙)",
+          "with_id": "invalidation",
+          "aligned_meaning": "긴 논리의 폐기 기준과 짧은 차트 판정의 무효화 조건은 기간이 다름",
+          "diverging_meaning": "둘을 섞으면 짧은 흔들림에 긴 논리를 버리게 됨"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "pending-source",
+          "relation": "후행",
+          "note": "원문 근거가 있어야 켜짐"
+        },
+        {
+          "target_id": "invalidation",
+          "relation": "동행",
+          "note": "미리 정해 둔다는 점이 같음"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '가상자산 동향' 탭",
+          "why": "코인별 기준의 상태",
+          "query": "킬 크라이테리아"
+        }
+      ],
+      "related": [
+        "pending-source",
+        "invalidation"
+      ],
+      "tags": [
+        "보드",
+        "가상자산"
+      ]
+    },
+    {
+      "id": "net-supply-pressure",
+      "term": "순공급 압력 변화 (보드 지표)",
+      "aliases": [
+        "순공급압력",
+        "공급압력",
+        "순발행"
+      ],
+      "category": "보드 지표·규칙",
+      "scope": "board",
+      "summary": "코인의 유통량이 늘어나는 속도가 앞선 30일보다 느려졌는지 빨라졌는지를 보는 보드의 값입니다.",
+      "how_to_read": "산식: 앞 30일 유통량 증가율(%) − 최근 30일 유통량 증가율(%). 플러스면 새로 풀리는 속도가 줄어든 것, 마이너스면 빨라진 것입니다.",
+      "usage_context": "가상자산 동향의 코인별 칸에 나옵니다.",
+      "flow_signal": "플러스 쪽이면 공급 부담이 덜해지는 것으로 읽습니다.",
+      "caveat": "이름과 달리 숫자가 클수록 부담이 줄었다는 뜻이라 헷갈리기 쉽고, 풀린 물량이 모두 팔리는 것도 아닙니다.",
+      "source_note": "인베스트 보드 가상자산 v2 지표(재단·체인 자료 우선, 없으면 시가총액÷가격으로 유통량 계산)",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "부담 완화",
+          "range_text": "0보다 큼",
+          "basis_note": "0은 산식의 정의상 경계(2026년 12월 보드 내부 산식). 30일 창이라 다달이 한 번 풀리는 물량의 날짜에 따라 흔들릴 수 있음",
+          "typical_reading": "새로 풀리는 속도가 줄어든 구간"
+        },
+        {
+          "label": "부담 확대",
+          "range_text": "0보다 작음",
+          "basis_note": "0은 산식의 정의상 경계(2026년 12월 보드 내부 산식). 30일 창이라 다달이 한 번 풀리는 물량의 날짜에 따라 흔들릴 수 있음",
+          "typical_reading": "새로 풀리는 속도가 빨라진 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "최근 한 달에 물량이 더 빨리 풀리면",
+          "impacts": [
+            {
+              "target": "순공급 압력 변화 (보드 지표)",
+              "target_id": "net-supply-pressure",
+              "direction": "축소",
+              "mechanism": "값이 마이너스 쪽으로 가 부담이 커진 것으로 읽음"
+            },
+            {
+              "target": "거래소 보유량과 고래",
+              "target_id": "exchange-reserve",
+              "direction": "국면 따라 상이",
+              "mechanism": "거래소로 옮겨지면 팔 준비일 수 있고 다시 묶이면 덜함"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "거래소 보유량과 고래",
+          "with_id": "exchange-reserve",
+          "aligned_meaning": "풀리는 속도가 빨라지고 거래소 보유량도 늘면 부담 해석",
+          "diverging_meaning": "풀렸는데 거래소로 안 가면 바로 팔 물량은 아님"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "token-unlock",
+          "relation": "후행",
+          "note": "풀리는 일정이 값을 바꿈"
+        },
+        {
+          "target_id": "stablecoin-coupling",
+          "relation": "동행",
+          "note": "함께 코인별 판정에 들어감"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '가상자산 동향' 탭",
+          "why": "코인별 순공급 압력",
+          "query": "순공급"
+        }
+      ],
+      "related": [
+        "token-unlock",
+        "mining-staking",
+        "stablecoin-coupling"
+      ],
+      "tags": [
+        "보드",
+        "공급"
+      ]
+    },
+    {
+      "id": "stablecoin-coupling",
+      "term": "스테이블코인·시총 괴리 (보드 지표)",
+      "aliases": [
+        "커플링갭",
+        "유동성괴리",
+        "온체인"
+      ],
+      "category": "보드 지표·규칙",
+      "scope": "board",
+      "summary": "체인 내 스테이블코인 변화율과 자산 시가총액 변화율의 차이를 비교해 자금 유입 대비 가격 위치를 보는 보조 지표입니다.",
+      "how_to_read": "산식: 토큰 시가총액 30일 변화율(%) − 그 체인 스테이블코인 30일 변화율(%), 단위 %p. 양수면 시가총액이 스테이블코인보다 더 늘었고, 음수면 스테이블코인 증가를 시가총액이 따라가지 못한 상태입니다. 공식 표준 지표가 아니므로 산식(기준 기간·체인 범위)과 결측 여부를 먼저 확인합니다.",
+      "usage_context": "보드 가상자산 동향에서 체인의 돈과 토큰 값이 함께 가는지 볼 때 씁니다.",
+      "flow_signal": "괴리가 커질수록 유동성 지속 여부나 규제·시장 심리 변수를 교차 검증해야 합니다.",
+      "caveat": "거래소별 유동성 편차와 데이터 수집 지연이 반영될 수 있습니다.",
+      "source_note": "인베스트 보드 정의 지표(시가총액: CoinGecko, 체인별 스테이블코인: DefiLlama)",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "확대 경보",
+          "range_text": "-10%p 이하",
+          "basis_note": "보드 가상자산 v2 엔진의 내부 기준(30일 변화율 차이, 2026년 12월). 공인된 기준이 아니며 산식이나 문턱이 바뀔 수 있음",
+          "typical_reading": "보드가 디커플링 확대로 적는 구간"
+        },
+        {
+          "label": "개선 조건",
+          "range_text": "-5%p 초과",
+          "basis_note": "보드 가상자산 v2 엔진의 내부 기준(30일 변화율 차이, 2026년 12월). 공인된 기준이 아니며 산식이나 문턱이 바뀔 수 있음",
+          "typical_reading": "공급 압력 조건까지 맞으면 개선으로 적는 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "체인의 스테이블코인만 빨리 늘면",
+          "impacts": [
+            {
+              "target": "스테이블코인·시총 괴리 (보드 지표)",
+              "target_id": "stablecoin-coupling",
+              "direction": "축소",
+              "mechanism": "괴리가 마이너스 쪽으로 벌어져 가치가 토큰으로 옮겨 가지 않는 상태로 읽음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "순공급 압력 변화 (보드 지표)",
+          "with_id": "net-supply-pressure",
+          "aligned_meaning": "괴리가 줄고 공급 부담도 줄면 개선 해석",
+          "diverging_meaning": "괴리만 줄고 공급이 늘면 단독 판정 보류"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "stablecoin",
+          "relation": "후행",
+          "note": "스테이블코인 증가율이 재료"
+        },
+        {
+          "target_id": "reg-coupling",
+          "relation": "동행",
+          "note": "코인별 판정에 함께 쓰는 지표"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '가상자산 동향' 탭",
+          "why": "코인별 괴리 값과 산식",
+          "query": "괴리"
+        }
+      ],
+      "related": [
+        "stablecoin",
+        "net-supply-pressure"
+      ],
+      "tags": [
+        "보드",
+        "괴리"
+      ]
+    },
+    {
+      "id": "reg-coupling",
+      "term": "규제 연동 위험 (보드 지표)",
+      "aliases": [
+        "규제커플링위험",
+        "규제연동위험",
+        "regulatory_coupling_risk"
+      ],
+      "category": "보드 지표·규칙",
+      "scope": "board",
+      "summary": "규제 변화가 그 코인에 얼마나 직접 영향을 주는지 0~100점으로 적으려고 만든 칸입니다.",
+      "how_to_read": "공식 기준이 정해지지 않아 지금은 값이 비어 있고 '근거 대기'로 표시됩니다.",
+      "usage_context": "가상자산 동향에서 코인별 판정이 왜 안 나오는지 설명할 때 나옵니다.",
+      "flow_signal": "기준과 원문이 확정되면 값이 채워지고 코인별 판정이 나올 수 있습니다.",
+      "caveat": "비어 있다고 위험이 0이라는 뜻이 아닙니다.",
+      "source_note": "인베스트 보드 가상자산 v2 지표",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "확대 경보 문턱",
+          "range_text": "70점 이상",
+          "basis_note": "보드 내부에서 미리 정한 문턱(2026년 12월). 점수를 매길 공식 기준이 없어 아직 쓰이지 않음",
+          "typical_reading": "값이 생겼을 때 경보로 보기로 한 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "값이 비어 있으면",
+          "impacts": [
+            {
+              "target": "코인별 판정",
+              "direction": "국면 따라 상이",
+              "mechanism": "코인별 판정을 내지 않음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "가상자산 규제 용어",
+          "with_id": "crypto-regulation",
+          "aligned_meaning": "법의 진행과 점수 근거가 함께 확정되면 뜻이 생김",
+          "diverging_meaning": "기사만으로는 점수를 매기지 않음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "genius-act",
+          "relation": "후행",
+          "note": "규칙이 확정되어야 근거가 생김"
+        },
+        {
+          "target_id": "stablecoin-coupling",
+          "relation": "동행",
+          "note": "코인별 판정의 다른 재료"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '가상자산 동향' 탭",
+          "why": "규제 연동 위험 칸의 상태",
+          "query": "규제 연동"
+        }
+      ],
+      "related": [
+        "pending-source",
+        "crypto-regulation"
+      ],
+      "tags": [
+        "보드",
+        "규제"
+      ]
+    },
+    {
+      "id": "score-board",
+      "term": "판정 성적 (보드 기록)",
+      "aliases": [
+        "판정성적",
+        "적중률",
+        "사후점검",
+        "판정기록"
+      ],
+      "category": "보드 지표·규칙",
+      "scope": "board",
+      "summary": "보드가 내놓은 판정이 5·20·60거래일 뒤 어떻게 됐는지를 시장 등락과 견줘 적은 기록입니다.",
+      "how_to_read": "오른 비율만이 아니라 같은 기간 지수와의 차이와 몇 건인지를 함께 봅니다.",
+      "usage_context": "종목 발굴, 투자검토, RSI·OBV 판정의 뒷이야기로 나옵니다.",
+      "flow_signal": "기록이 쌓일수록 어떤 판정이 덜 맞는지 알 수 있습니다.",
+      "caveat": "지난 성적이 앞으로도 이어진다는 뜻이 아니며, 적은 판정은 나중에 고치지 않습니다.",
+      "source_note": "인베스트 보드 내부 기록(판정 시각 전에 끝난 종가 기준)",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "표본이 10건을 넘으면",
+          "impacts": [
+            {
+              "target": "표본 수와 통계적 유의성",
+              "target_id": "sample-size",
+              "direction": "국면 따라 상이",
+              "mechanism": "참고용 표시가 빠지지만 여전히 겹친 기간에 주의"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "표본 수와 통계적 유의성",
+          "with_id": "sample-size",
+          "aligned_meaning": "건수가 많고 지수보다 나으면 참고 가치가 커짐",
+          "diverging_meaning": "몇 건뿐이면 우연일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "stance",
+          "relation": "후행",
+          "note": "스탠스가 바뀐 날부터 셈"
+        },
+        {
+          "target_id": "beta",
+          "relation": "동행",
+          "note": "시장 전체가 오른 몫을 빼고 봄"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '종목 발굴' 탭",
+          "why": "판정 뒤 결과 표",
+          "query": "판정 성적"
+        }
+      ],
+      "related": [
+        "sample-size",
+        "stance"
+      ],
+      "tags": [
+        "보드",
+        "통계"
+      ]
+    },
+    {
+      "id": "export-signal",
+      "term": "수출 품목 신호 (보드 지표)",
+      "aliases": [
+        "품목신호",
+        "수출품목추세",
+        "품목별수출"
+      ],
+      "category": "보드 지표·규칙",
+      "scope": "board",
+      "summary": "산업통상부가 매달 내는 품목별 수출액으로 늘어나는 중인지 줄어드는 중인지를 나눠 붙인 표시입니다.",
+      "how_to_read": "1년 전 대비 증가율과 최근 3개월 평균, 12개월 기울기, 몇 달째 이어졌는지를 봅니다.",
+      "usage_context": "수출입 동향 탭의 '품목 신호 한눈에'에 나옵니다.",
+      "flow_signal": "3개월 평균이 그 앞 3개월보다 나아지면 흐름이 좋아지는 쪽으로 읽습니다.",
+      "caveat": "금액이라 단가가 올라 늘었는지 물량이 늘었는지는 따로 확인해야 합니다.",
+      "source_note": "인베스트 보드 계산(원자료: 산업통상부 월간 수출입 동향 보도자료)",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "큰 품목이 꺾이면",
+          "impacts": [
+            {
+              "target": "무역수지",
+              "target_id": "trade-balance",
+              "direction": "하락 압력",
+              "mechanism": "수출이 한 품목에 몰려 있으면 전체가 크게 흔들림"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "반도체 업황 사이클",
+          "with_id": "semicon-cycle",
+          "aligned_meaning": "반도체 신호와 업황이 같은 쪽이면 맞물림",
+          "diverging_meaning": "금액은 느는데 단가만 올랐으면 물량 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "revenue",
+          "relation": "선행",
+          "note": "품목 수출이 관련 회사 매출보다 먼저 드러나기도 함"
+        },
+        {
+          "target_id": "early-exports",
+          "relation": "동행",
+          "note": "초순 수출로 미리 짐작"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '수출입 동향' 탭",
+          "why": "품목 신호 한눈에",
+          "query": "품목 신호"
+        }
+      ],
+      "related": [
+        "trade-balance",
+        "early-exports",
+        "base-effect"
+      ],
+      "tags": [
+        "보드",
+        "수출"
+      ]
+    },
+    {
+      "id": "flow-asof",
+      "term": "종목별 수급의 기준일 (보드 규칙)",
+      "aliases": [
+        "수급기준일",
+        "오늘수급",
+        "20일누적",
+        "외국인20일누적"
+      ],
+      "category": "보드 지표·규칙",
+      "scope": "board",
+      "summary": "기관이 종목마다 얼마나 샀는지는 그날 저녁에야 확정되므로, 언제 자료인지 함께 적는 규칙입니다.",
+      "how_to_read": "'오늘'이라고 적힌 목록이라도 기준일이 오늘인지 앞 거래일인지 봅니다.",
+      "usage_context": "기관·수급 탭의 순위 목록에 나옵니다.",
+      "flow_signal": "하루 값은 크게 흔들리므로 20일 누적의 방향을 함께 봅니다.",
+      "caveat": "장중에 도는 수급 숫자는 어림이라 저녁에 달라질 수 있습니다.",
+      "source_note": "인베스트 보드 내부 규칙(한국 시간 저녁에 바뀌는 자료의 늦음 표시)",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "기준일이 앞 거래일이면",
+          "impacts": [
+            {
+              "target": "투자자별 수급",
+              "target_id": "investor-flows",
+              "direction": "국면 따라 상이",
+              "mechanism": "오늘 수급으로 읽지 않고 근거 대기로 둠"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "투자자별 수급",
+          "with_id": "investor-flows",
+          "aligned_meaning": "하루 값과 20일 누적이 같은 쪽이면 흐름이 이어지는 모습",
+          "diverging_meaning": "엇갈리면 하루짜리일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "investor-flows",
+          "relation": "선행",
+          "note": "기준일을 확인해야 수급을 읽을 수 있음"
+        },
+        {
+          "target_id": "as-of",
+          "relation": "동행",
+          "note": "모든 자료에 쓰는 기준일 규칙의 하나"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '기관·수급' 탭",
+          "why": "순위 목록의 기준일",
+          "query": "기준일"
+        }
+      ],
+      "related": [
+        "as-of",
+        "investor-flows"
+      ],
+      "tags": [
+        "보드",
+        "수급"
+      ]
+    },
+    {
+      "id": "model-disagreement",
+      "term": "교차 검증 이견",
+      "aliases": [
+        "모델이견",
+        "model_disagreements",
+        "교차검증",
+        "제미니이견"
+      ],
+      "category": "보드 지표·규칙",
+      "scope": "board",
+      "summary": "서로 다른 AI가 같은 자료를 다르게 읽었을 때 그 차이를 지우지 않고 남겨 두는 기록입니다.",
+      "how_to_read": "무엇이 달랐는지(숫자·해석·기간)와 원문으로 어떻게 풀렸는지를 봅니다.",
+      "usage_context": "종목 딥리서치의 교차 검증 칸에 나옵니다.",
+      "flow_signal": "원문으로 풀려도 기록은 남아 나중에 다시 확인할 수 있습니다.",
+      "caveat": "의견이 같다고 사실이 되는 것은 아니며, 같은 기사를 읽었을 수도 있습니다.",
+      "source_note": "인베스트 보드 내부 규칙(종목 딥리서치)",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "이견이 있으면",
+          "impacts": [
+            {
+              "target": "출처 등급과 확인 단계",
+              "target_id": "source-tier",
+              "direction": "국면 따라 상이",
+              "mechanism": "원문을 다시 확인해 등급과 확인 단계를 고칠 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "출처 등급과 확인 단계",
+          "with_id": "source-tier",
+          "aligned_meaning": "공식 원문이 한쪽을 뒷받침하면 풀린 이견",
+          "diverging_meaning": "둘 다 언론에 기대면 열어 둠"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "source-tier",
+          "relation": "후행",
+          "note": "출처를 견줘 정리"
+        },
+        {
+          "target_id": "consensus",
+          "relation": "동행",
+          "note": "의견이 모였는지 본다는 점이 비슷"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '종목 감시' 탭",
+          "why": "딥리서치의 이견 기록",
+          "query": "이견"
+        }
+      ],
+      "related": [
+        "source-tier",
+        "missing-data"
+      ],
+      "tags": [
+        "보드",
+        "검증"
+      ]
+    },
+    {
+      "id": "discover-screen",
+      "term": "종목 발굴 조건 (퀀트 스크리닝)",
+      "aliases": [
+        "스크리닝",
+        "퀀트",
+        "종목발굴",
+        "스크리너",
+        "조건검색"
+      ],
+      "category": "보드 지표·규칙",
+      "scope": "board",
+      "summary": "정해 둔 숫자 조건으로 많은 종목을 차례로 걸러 몇 개만 남기는 방법입니다.",
+      "how_to_read": "어느 단계에서 몇 개가 떨어졌는지와 조건의 까닭을 함께 봅니다.",
+      "usage_context": "종목 발굴 탭의 단계별 표에 나옵니다.",
+      "flow_signal": "보드는 재무, 공시 위험, 거래대금, 배수의 차례로 거릅니다.",
+      "caveat": "지난 숫자로 거른 것이라 앞날을 보장하지 않고, 조건을 통과한 것이 사라는 뜻도 아닙니다.",
+      "source_note": "인베스트 보드 내부 조건(일반적인 퀀트 스크리닝 방식)",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "새 분기 실적이 나오면",
+          "impacts": [
+            {
+              "target": "종목 발굴 조건 (퀀트 스크리닝)",
+              "target_id": "discover-screen",
+              "direction": "국면 따라 상이",
+              "mechanism": "재무 조건을 다시 셈해 통과 종목이 바뀜"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "현금흐름표",
+          "with_id": "cash-flow",
+          "aligned_meaning": "통과한 회사의 현금흐름과 공시도 깨끗하면 맞물림",
+          "diverging_meaning": "숫자는 좋은데 일회성 이익이면 본문 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "periodic-report",
+          "relation": "후행",
+          "note": "분기 보고서가 나온 뒤 바뀜"
+        },
+        {
+          "target_id": "score-board",
+          "relation": "선행",
+          "note": "통과한 날부터 결과를 기록"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '종목 발굴' 탭",
+          "why": "단계별 통과 수",
+          "query": "종목 발굴"
+        }
+      ],
+      "related": [
+        "roe",
+        "roic",
+        "score-board"
+      ],
+      "tags": [
+        "보드",
+        "선별"
+      ]
+    }
+  ]
+}
