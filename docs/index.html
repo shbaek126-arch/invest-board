@@ -872,6 +872,10 @@ td.h>a[href]::after{content:"↗";display:inline-block;margin-left:5px;font-size
 :is(tr.sr,tr.wsr,tr.orow,tr.xr)>td:first-child::before{content:"▸";float:left;color:var(--tap);font-weight:700;margin-right:5px;line-height:inherit}
 :is(tr.orow.on,tr.sr.on,tr.wsr.on,tr.xr.on)>td:first-child::before{content:"▾"}
 .tkr.wt .n{text-decoration:underline dotted var(--tapline);text-underline-offset:3px}
+/* 📖 경제용어: 분석 줄 끝의 용어사전 링크 (옆 단추와 같은 모양) */
+.filters .gls{flex:0 0 auto;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--gold) 45%,var(--rule2));border-radius:3px;padding:5px 10px;font-size:13px;line-height:1.35;color:inherit;text-align:center;text-decoration:none;white-space:nowrap}
+.filters .gls:hover{background:var(--hi)}
+@media(max-width:760px){.filters .gls{padding:6px 10px}}
 </style>
 </head>
 <body>
@@ -1102,7 +1106,7 @@ function renderNews(){
   const q=$("q").value.trim().toLowerCase();const pickW=pick&&all.get(pick)?termRx(all.get(pick).terms||[all.get(pick).name]):null;
   const counts={all:0,gen:0,every:items.length,watch:0};const hitsById=new Map();const tRx=!ANA.includes(cat)&&tsel.length?selRx():null;if(ANA.includes(cat))$("tpbox").hidden=true;
   for(const it of items){const m=mkt(it);counts[m]=(counts[m]||0)+1;counts[INVEST.includes(m)?"all":"gen"]++;if(it.breaking)counts.breaking=(counts.breaking||0)+1;const h=watchHits(it);if(h.length){hitsById.set(it.id,h);counts.watch++}}
-  const fRow=(g,lb)=>`<div class="frow${g==="분석"?" fana":""}"><span>${lb}</span><div>${CATS.filter(c=>c[2]===g).map(([k,l])=>`${k==="vinv"?'<span class="fbr" aria-hidden="true"></span>':""}<button aria-pressed="${k===cat}" data-c="${k}">${l}${g==="분석"?"":`<i>${counts[k]||0}</i>`}</button>`).join("")}</div></div>`;
+  const fRow=(g,lb)=>`<div class="frow${g==="분석"?" fana":""}"><span>${lb}</span><div>${CATS.filter(c=>c[2]===g).map(([k,l])=>`${k==="vinv"?'<span class="fbr" aria-hidden="true"></span>':""}<button aria-pressed="${k===cat}" data-c="${k}">${l}${g==="분석"?"":`<i>${counts[k]||0}</i>`}</button>`).join("")}${g==="분석"?'<a class="gls" href="./glossary.html" title="알기 쉬운 경제·지표 용어사전">📖 경제용어</a>':""}</div></div>`;
   $("filters").innerHTML=`<div class="fgrp fga"><b class="fgl">분석</b><div class="fgr">${fRow("분석","분석 항목")}</div></div><div class="fgrp fgn"><b class="fgl">NEWS</b><div class="fgr">${fRow("투자","투자뉴스")}${fRow("일반","일반뉴스")}${topicRow()}</div></div>`;
   $("cyc").innerHTML=cycLine();$("nfil").hidden=true;const isIns=cat==="insight",isInd=cat==="industry",isM=cat==="money",isT=cat==="theme",isX=cat==="xrp",isA=cat==="advisor",isK=cat==="track",isR=cat==="trade",isD=cat==="discover",isV=cat==="review",isG=cat==="gauge",isC=cat==="crypto",isO=cat==="own",isP=cat==="profile",isVP=cat==="vinv";$("vpv").hidden=!isVP;$("own").hidden=!isO;$("prf").hidden=!isP;$("gau").hidden=!isG;$("cry").hidden=!isC;$("rvw").hidden=!isV;$("trk").hidden=!isK;$("trd").hidden=!isR;$("dsc").hidden=!isD;$("adv").hidden=!isA;$("xrpv").hidden=!isX;$("ins").hidden=!isIns;$("ind").hidden=!isInd;$("mny").hidden=!isM;$("thm").hidden=!isT;$("newsgrid").querySelector("table").hidden=isIns||isInd||isM||isT||isX||isA||isK||isR||isD||isV||isG||isC||isO||isP||isVP;
   BRFN.hidden=false;fadeF();if(BRFN.previousElementSibling!==$("filters"))$("filters").after(BRFN);if(!(isIns||isInd||isM||isT||isX||isA||isK||isR||isD||isV||isG||isO||isP||isVP)&&!NB)loadNB();$("brief").hidden=!(isIns||isInd||isM||isT||isX||isR||isC);if(!$("brief").hidden)renderBrief();brBtns();
