@@ -501,7 +501,7 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
 /* ---- 다듬기: 머리띠 ---- */
 .mast{background:linear-gradient(180deg,#0d1c33,#0a1424);gap:14px;padding-top:calc(9px + env(safe-area-inset-top,0px));padding-bottom:9px}
 .mast h1{display:flex;align-items:center;gap:10px}.mast h1 .logo{width:46px;height:46px;display:grid;place-items:center;border:0;background:none;margin:0 -2px 0 -6px}.mast h1 .logo svg{width:46px;height:46px;filter:drop-shadow(0 0 4px #d9b25a55)}.mast h1 .logo .beam{animation:beam 3.2s ease-in-out infinite}@keyframes beam{0%,100%{opacity:.35}50%{opacity:.95}}@media(prefers-reduced-motion:reduce){.mast h1 .logo .beam{animation:none;opacity:.7}}
-.mast h1 .brand{width:auto;height:auto;background:none;margin:0;display:flex;flex-direction:column;line-height:1.15;font-size:18px;letter-spacing:.01em}.mast h1 .brand small{margin:2px 0 0;font-size:12px;letter-spacing:.06em}
+.mast h1 .brand{width:auto;height:auto;background:none;margin:0;display:flex;flex-direction:column;line-height:1.15;font-size:18px;letter-spacing:.01em}.mast h1 .brand small{margin:9px 0 0;font-size:12px;letter-spacing:.06em}
 .clock{display:flex;flex-direction:column;line-height:1.2;padding-left:14px;border-left:1px solid var(--mastline)}.clock small{font-size:12px;color:var(--mastmute)}.clock b{font-size:15px;font-weight:600;color:var(--mastink);letter-spacing:.03em}
 .search{border-radius:4px;transition:border-color .15s}.search:focus-within{border-color:#3cc4b4}
 .stat{border:1px solid var(--mastline);border-radius:12px;padding:3px 10px}
@@ -928,6 +928,9 @@ table.al-m>:is(tbody,tfoot)>tr>td{vertical-align:middle}th.al-r .srtx>i{margin:0
 .rgd{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px;margin:6px 0 2px;font-size:13px;line-height:1.6}.rgd dt{color:var(--mute);font-weight:700}.rgd dd{margin:0;color:var(--ink)}
 .rgck{margin-top:1px}.rgck summary{font-size:12px}.rgck p{margin:3px 0 4px;font-size:13px;line-height:1.6;color:var(--ink)}
 @media(max-width:760px){.rgd{grid-template-columns:1fr;gap:0}.rgd dd{margin-bottom:5px}.srton{display:table-cell!important}table.srtw{display:block;overflow-x:auto}.rgcap details{max-width:calc(100vw - 60px)}.wctl .srtb{display:flex}}
+/* 투자 책임 안내(2026-12-24 사용자 요청): 넓은 화면은 맨 아래 한 줄로 늘 보이고, 좁은 화면은 본문 위에 있어 내리면 같이 올라가요. 문구는 relay/worker.js DUTY 와 같게 */
+.duty{margin:0;padding:6px 14px;font-size:12px;line-height:1.5;color:var(--mute);text-align:center;word-break:keep-all;border-bottom:1px solid var(--rule)}
+@media(min-width:1101px){.duty{order:9;flex:none;padding:0 20px 4px;border:0}main{padding-bottom:4px}}
 </style>
 </head>
 <body>
@@ -939,6 +942,7 @@ table.al-m>:is(tbody,tfoot)>tr>td{vertical-align:middle}th.al-r .srtx>i{margin:0
   <span class="stat" id="stat"><b></b>불러오는 중</span><button class="rf" id="rf" title="뉴스와 시세 지금 새로 받기">↻ 새로고침</button><span class="acct" id="acct" hidden></span>
 </div>
 <div class="today" id="today" aria-label="오늘 한눈에"></div>
+<p class="duty" id="duty" role="note" aria-label="투자 책임 안내">인베스트 보드의 모든 내용은 투자 참고용 정보이며, 투자를 권유하는 것이 아닙니다. 투자 결정과 그 결과에 대한 책임은 투자자 본인에게 있습니다.</p>
 <main>
   <button class="mkopen" id="mkopen" type="button" aria-label="시세 칸 펼치기"><b>시세 펼치기 ▶&#xFE0E;</b><span id="mkmini" aria-hidden="true"></span></button>
   <section class="sheet mkp">
