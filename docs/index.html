@@ -872,10 +872,18 @@ td.h>a[href]::after{content:"↗";display:inline-block;margin-left:5px;font-size
 :is(tr.sr,tr.wsr,tr.orow,tr.xr)>td:first-child::before{content:"▸";float:left;color:var(--tap);font-weight:700;margin-right:5px;line-height:inherit}
 :is(tr.orow.on,tr.sr.on,tr.wsr.on,tr.xr.on)>td:first-child::before{content:"▾"}
 .tkr.wt .n{text-decoration:underline dotted var(--tapline);text-underline-offset:3px}
-/* 📖 경제용어: 분석 줄 끝의 용어사전 링크 (옆 단추와 같은 모양) */
-.filters .gls{flex:0 0 auto;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--gold) 45%,var(--rule2));border-radius:3px;padding:5px 10px;font-size:13px;line-height:1.35;color:inherit;text-align:center;text-decoration:none;white-space:nowrap}
-.filters .gls:hover{background:var(--hi)}
-@media(max-width:760px){.filters .gls{padding:6px 10px}}
+/* 📖 경제용어 (2026-12-23 사용자 요청: 간섭받지 않고 잘 보이는 빈 자리)
+   넓은 화면 = 뉴스·분석 칸 오른쪽 '속도' 아래 빈 자리, 좁은 화면(휴대폰·태블릿) = 머리글 둘째 줄의 빈 자리. 둘 중 하나만 보여요 */
+.gls{display:none;box-sizing:border-box;align-items:center;justify-content:center;border:1px solid #d9b25a;border-radius:6px;background:#d9b25a1f;color:#f0d48a;font-weight:700;text-decoration:none;white-space:nowrap}
+.gls:hover{background:#d9b25a33}
+@media(min-width:1101px){
+ .news>header{grid-template-rows:auto auto 1fr}.news>header>h2,.news>header>.filters{grid-row:1/4}
+ .news>header>.gls{display:flex;grid-column:3;grid-row:2;margin:0 -8px 0 0;height:34px;font-size:13.5px}
+ .news>header>#cnt{grid-row:3}
+}
+@media(max-width:1100px){.mast .gls{display:flex;order:8;flex:0 0 auto;height:50px;padding:0 16px;font-size:14.5px}}
+@media(min-width:761px) and (max-width:819px){.mast .gls{width:70px;padding:0 6px;font-size:13px;line-height:1.3;white-space:normal;text-align:center}}
+@media(max-width:760px){.mast .gls{height:28px;padding:0 12px;font-size:13px;margin:-5px 0 -5px auto}}
 </style>
 </head>
 <body>
@@ -884,7 +892,7 @@ td.h>a[href]::after{content:"↗";display:inline-block;margin-left:5px;font-size
   <span class="clock" id="clock"></span><span class="sess" id="sess" aria-label="시장 시간"></span>
   <button class="qbtn" id="qbtn" type="button" aria-label="뉴스 검색 열기">🔍</button>
   <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="뉴스 검색 (예: ETF, 테슬라)" autocomplete="off"></label>
-  <span class="stat" id="stat"><b></b>불러오는 중</span><button class="rf" id="rf" title="뉴스와 시세 지금 새로 받기">↻ 새로고침</button><span class="acct" id="acct" hidden></span>
+  <span class="stat" id="stat"><b></b>불러오는 중</span><button class="rf" id="rf" title="뉴스와 시세 지금 새로 받기">↻ 새로고침</button><span class="acct" id="acct" hidden></span><a class="gls" href="./glossary.html" title="알기 쉬운 경제·지표 용어사전">📖 경제용어</a>
 </div>
 <div class="today" id="today" aria-label="오늘 한눈에"></div>
 <main>
@@ -898,7 +906,7 @@ td.h>a[href]::after{content:"↗";display:inline-block;margin-left:5px;font-size
     </table></div>
   </section>
   <section class="sheet news">
-    <header><h2 class="nwh">뉴스 · 분석</h2><div class="filters" id="filters"></div><small id="cnt"></small><span class="brf" id="brf" hidden><button id="brfgo" type="button">🔊 브리핑 듣기</button><button class="brtxt" data-brtxt type="button">📄 브리핑 내용</button><button id="brfrate" type="button" title="읽는 속도" aria-label="읽는 속도 바꾸기">속도 1.0배</button></span></header>
+    <header><h2 class="nwh">뉴스 · 분석</h2><div class="filters" id="filters"></div><small id="cnt"></small><span class="brf" id="brf" hidden><button id="brfgo" type="button">🔊 브리핑 듣기</button><button class="brtxt" data-brtxt type="button">📄 브리핑 내용</button><button id="brfrate" type="button" title="읽는 속도" aria-label="읽는 속도 바꾸기">속도 1.0배</button></span><a class="gls" href="./glossary.html" title="알기 쉬운 경제·지표 용어사전">📖 경제용어</a></header>
     <div class="tpbox" id="tpbox" hidden></div>
     <div class="scroll" id="newsgrid"><div class="nowbar" id="nowbar" hidden><div><small>지금 보는 종목</small><b id="nwnm"></b><span id="nwmk"></span><span class="mono" id="nwx"></span><button id="nwup" type="button" title="이 종목 맨 위로 올라가기">↑ 종목 맨 위로</button></div></div><p class="cyc" id="cyc"></p><div class="nfil" id="nfil" hidden></div><table>
       <thead><tr><th>기사 시각<small>한국 시간</small></th><th>분류</th><th>헤드라인 · 요약</th><th class="s">출처<button class="ngtop" id="ngtop" type="button" hidden title="뉴스 맨 위로 올라가기">▲ 맨 위로</button></th></tr></thead>
@@ -1106,7 +1114,7 @@ function renderNews(){
   const q=$("q").value.trim().toLowerCase();const pickW=pick&&all.get(pick)?termRx(all.get(pick).terms||[all.get(pick).name]):null;
   const counts={all:0,gen:0,every:items.length,watch:0};const hitsById=new Map();const tRx=!ANA.includes(cat)&&tsel.length?selRx():null;if(ANA.includes(cat))$("tpbox").hidden=true;
   for(const it of items){const m=mkt(it);counts[m]=(counts[m]||0)+1;counts[INVEST.includes(m)?"all":"gen"]++;if(it.breaking)counts.breaking=(counts.breaking||0)+1;const h=watchHits(it);if(h.length){hitsById.set(it.id,h);counts.watch++}}
-  const fRow=(g,lb)=>`<div class="frow${g==="분석"?" fana":""}"><span>${lb}</span><div>${CATS.filter(c=>c[2]===g).map(([k,l])=>`${k==="vinv"?'<span class="fbr" aria-hidden="true"></span>':""}<button aria-pressed="${k===cat}" data-c="${k}">${l}${g==="분석"?"":`<i>${counts[k]||0}</i>`}</button>`).join("")}${g==="분석"?'<a class="gls" href="./glossary.html" title="알기 쉬운 경제·지표 용어사전">📖 경제용어</a>':""}</div></div>`;
+  const fRow=(g,lb)=>`<div class="frow${g==="분석"?" fana":""}"><span>${lb}</span><div>${CATS.filter(c=>c[2]===g).map(([k,l])=>`${k==="vinv"?'<span class="fbr" aria-hidden="true"></span>':""}<button aria-pressed="${k===cat}" data-c="${k}">${l}${g==="분석"?"":`<i>${counts[k]||0}</i>`}</button>`).join("")}</div></div>`;
   $("filters").innerHTML=`<div class="fgrp fga"><b class="fgl">분석</b><div class="fgr">${fRow("분석","분석 항목")}</div></div><div class="fgrp fgn"><b class="fgl">NEWS</b><div class="fgr">${fRow("투자","투자뉴스")}${fRow("일반","일반뉴스")}${topicRow()}</div></div>`;
   $("cyc").innerHTML=cycLine();$("nfil").hidden=true;const isIns=cat==="insight",isInd=cat==="industry",isM=cat==="money",isT=cat==="theme",isX=cat==="xrp",isA=cat==="advisor",isK=cat==="track",isR=cat==="trade",isD=cat==="discover",isV=cat==="review",isG=cat==="gauge",isC=cat==="crypto",isO=cat==="own",isP=cat==="profile",isVP=cat==="vinv";$("vpv").hidden=!isVP;$("own").hidden=!isO;$("prf").hidden=!isP;$("gau").hidden=!isG;$("cry").hidden=!isC;$("rvw").hidden=!isV;$("trk").hidden=!isK;$("trd").hidden=!isR;$("dsc").hidden=!isD;$("adv").hidden=!isA;$("xrpv").hidden=!isX;$("ins").hidden=!isIns;$("ind").hidden=!isInd;$("mny").hidden=!isM;$("thm").hidden=!isT;$("newsgrid").querySelector("table").hidden=isIns||isInd||isM||isT||isX||isA||isK||isR||isD||isV||isG||isC||isO||isP||isVP;
   BRFN.hidden=false;fadeF();if(BRFN.previousElementSibling!==$("filters"))$("filters").after(BRFN);if(!(isIns||isInd||isM||isT||isX||isA||isK||isR||isD||isV||isG||isO||isP||isVP)&&!NB)loadNB();$("brief").hidden=!(isIns||isInd||isM||isT||isX||isR||isC);if(!$("brief").hidden)renderBrief();brBtns();
