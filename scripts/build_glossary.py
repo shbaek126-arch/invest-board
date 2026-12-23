@@ -57,6 +57,8 @@ BASIS_MIN = 10  # basis_note 의 최소 글자 수(공백 빼고). '관행'처�
 
 EXAMPLES_MAX = 3  # 카드에 바로 보이는 칸이라 길어지지 않게
 LEVEL_MAX = 14  # '낮은 편' 같은 꼬리표의 최대 글자 수
+# 높고 낮음을 말하는 용어는 '무엇에 견줘서'인지 baseline(화면의 '기준' 줄)에 꼭 적어요
+RELATIVE = re.compile(r"(?:높은|낮은|많은|적은|큰|작은|넓은|좁은|비싼) 편|보다 (?:높|낮|크|큼|작)|높아짐|낮아짐")
 
 # 같은 뜻의 다른 말투. 뜻풀이('기관이 비중을 늘리면', '현금을 지급')는 걸리지 않게 권하는 말끝까지 함께 봐요.
 _TRADE = r"(?:(?:매수|매도|손절|익절|매매|보유|진입|청산)\s*하|(?<![가-힣])(?:사|파)|담|갈아타|올라타)"
@@ -150,6 +152,12 @@ def check_item(item: dict, where: str) -> tuple[list[str], list[str]]:
         errors.append(f"{where}: examples 는 {EXAMPLES_MAX}개까지예요")
     if len(rows("regime_bands")) > 1 and len(rows("examples")) == 1:
         warns.append(f"{where}: 해석 구간이 둘 이상이면 예시도 둘 이상 적어 주세요 (낮은 예와 높은 예)")
+    base = item.get("baseline")
+    if base is not None and (not isinstance(base, str) or not base.strip()):
+        errors.append(f"{where}: baseline 은 비워 둘 수 없어요 (견줄 기준이 없는 용어면 칸을 빼 주세요)")
+    levels = [str(r.get("level") or "") for r in rows("examples") if isinstance(r, dict)]
+    if not base and (rows("regime_bands") or any(RELATIVE.search(x) for x in levels)):
+        errors.append(f"{where}: 'baseline' 누락 (높고 낮음을 무엇에 견주는지 적어 주세요)")
     for i, r in enumerate(rows("regime_bands")):
         for k in _need(r, ("label", "range_text", "basis_note", "typical_reading")):
             errors.append(f"{where}: regime_bands[{i}] '{k}' 누락 (기준 시기·전제 없이 숫자 구간을 둘 수 없어요)")
@@ -191,7 +199,7 @@ def check_item(item: dict, where: str) -> tuple[list[str], list[str]]:
     for m in CERTAIN.finditer(joined):
         errors.append(f"{where}: 단정하는 말 '{m.group(0)}' (조건부로 적어 주세요)")
     if not item.get("regime_bands"):
-        for k in ("summary", "how_to_read", "flow_signal"):
+        for k in ("summary", "how_to_read", "baseline", "flow_signal"):
             m = THRESHOLD.search(str(item.get(k) or ""))
             if m:
                 warns.append(f"{where}: {k} 에 숫자 문턱 '{m.group(0)}' 이 있는데 regime_bands(basis_note)가 없어요")
@@ -309,7 +317,7 @@ def check_graph(terms: list[dict]) -> tuple[list[str], list[str], dict]:
 
 
 # ---------- 본문 속 용어 찾기(inline_refs): 화면에서 눌러 볼 수 있게 하는 보조 자료 ----------
-INLINE_FIELDS = ("summary", "how_to_read", "usage_context", "flow_signal", "caveat", "regime_bands", "transmission", "cross_checks", "network_edges")
+INLINE_FIELDS = ("summary", "how_to_read", "baseline", "usage_context", "flow_signal", "caveat", "regime_bands", "transmission", "cross_checks", "network_edges")
 INLINE_SKIP = re.compile(r"\.(?:direction|relation|target|target_id|target_term|with_indicator|with_id|label|range_text)$")
 # 여느 문장에서 다른 뜻으로도 흔히 쓰여 잘못 이어지기 쉬운 말. 검색(aliases)에는 그대로 쓰여요.
 INLINE_STOP = frozenset(STOP_WORDS)
@@ -343,7 +351,7 @@ def build_inline_refs(terms: list[dict]) -> tuple[int, dict[str, list[str]]]:
     total = 0
     for t in terms:
         refs: dict[str, list[dict]] = {}
-        for addr, text in texts_of({k: t[k] for k in INLINE_FIELDS}).items():
+        for addr, text in texts_of({k: t[k] for k in INLINE_FIELDS if k in t}).items():
             if INLINE_SKIP.search(addr) or rx is None:
                 continue
             seen: set[str] = set()
