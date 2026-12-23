@@ -3464,7 +3464,7 @@ const SWK={risk:"위험 공시가 나왔어요",quit:"위험 신호가 확인됐
 function swBox(){const S=(RAI&&RAI.swaps)||[];const li=s=>`<li><b>${esc(s.out.name)}</b>에서 <b class="up">${esc(s.in.name)}</b>${josa(s.in.name,"으로","로")} 바꿨어요 <small class="sm">${tkMk(s.mk)} · ${esc(s.d)}</small><br><b class="sm">뺀 이유</b> ${esc(SWK[s.kind]||"")} (${esc(s.out_why)})<br><b class="sm">들어온 이유</b> ${esc(s.in_why)}<br><small class="sm">${esc(s.in.name)}${josa(s.in.name,"은","는")} 관찰 카드로 이동했어요. ${esc(s.out.name)}${josa(s.out.name,"은","는")} 아래 '지난 관찰 카드'에서 되살릴 수 있어요. 자료 ${esc((s.as_of_timestamp||"").slice(0,10))} 기준${s.source_url?` · <a href="${esc(s.source_url)}" target="_blank" rel="noopener">출처</a>`:""}</small></li>`;
   const now=S.filter(s=>tkDay(s.d,8)),old=S.filter(s=>!tkDay(s.d,8));
   return `<div class="wide sigbox"><h3>🔁 자동으로 바뀐 관찰 카드 <small class="sm">${now.length?`최근 7일 ${now.length}곳`:"최근 7일 동안 바뀐 곳이 없어요"}</small></h3>${now.length?`<ul class="tkl">${now.map(li).join("")}</ul>`:""}${old.length?`<details><summary class="sm">지난 교체 ${old.length}건</summary><ul class="tkl">${old.map(li).join("")}</ul></details>`:""}
-    <p class="note">매주 일요일에 위험 공시가 나왔거나, 위험 신호가 확인됐거나, 두 주 연속 후보 조건에 안 맞거나, 8주 동안 확인된 조건이 없는 회사를 새싹 후보와 바꿔요. 한 주에 3곳까지이고, 📌 직접 고른 회사는 바꾸지 않아요.</p></div>`}
+    <p class="note">매주 일요일에 위험 공시가 나왔거나, 위험 신호가 확인됐거나, 두 주 연속 후보 조건에 안 맞거나, 8주 동안 확인된 조건이 없는 회사를, 공시와 최근 분기 실적까지 확인된 새싹 후보와 바꿔요. 한 주에 3곳까지이고, 📌 직접 고른 회사는 바꾸지 않아요.</p></div>`}
 const rvPin=c=>!!c.pin||(c.log||[]).some(x=>/보드에서 (요청|다시)/.test(x.note||""));
 function renderReview(){const box=$("rvw");if(box.hidden)return;if(!WRSL){WRSL=true;loadWRS().then(wrsRerender)}
   if(!RAI&&!RVW){box.innerHTML='<p class="empty">불러오는 중이에요.</p>';return}
