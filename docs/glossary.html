@@ -6,112 +6,301 @@
   <title>알기 쉬운 경제·지표 용어사전</title>
   <style>
     :root {
-      --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8;
-      --line: #334155; --accent: #38bdf8; --warn: #fbbf24;
+      --bg: #0f172a; --card: #1e293b; --deep: #162033; --text: #f8fafc; --body: #e2e8f0; --muted: #94a3b8;
+      --line: #334155; --accent: #38bdf8; --warn: #fbbf24; --board: #a78bfa;
     }
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+    html { scrollbar-gutter: stable; }
+    body { margin: 0; font-family: "Malgun Gothic", "Apple SD Gothic Neo", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); word-break: keep-all; overflow-wrap: anywhere; }
+    body.locked { overflow: hidden; }
+    button { font: inherit; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
     .back { display: inline-block; padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--accent); font-size: 14px; text-decoration: none; }
     .back:hover { border-color: var(--accent); }
-    .notice { background: #172554; border: 1px solid #1d4ed8; padding: 10px 14px; border-radius: 8px; font-size: 13px; color: #dbeafe; margin-bottom: 16px; }
+    h1 { font-size: 26px; line-height: 1.3; }
+    .notice { background: #172554; border: 1px solid #1d4ed8; padding: 10px 14px; border-radius: 8px; font-size: 13px; line-height: 1.6; color: #dbeafe; margin-bottom: 16px; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
-    input[type="search"] { flex: 1 1 280px; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: 15px; }
+    input[type="search"] { flex: 1 1 280px; min-width: 0; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: 16px; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
     .chip { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--muted); cursor: pointer; font-size: 13px; }
     .chip.active { background: var(--accent); color: #082f49; border-color: var(--accent); font-weight: 700; }
     .meta { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 12px; }
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
-    .cat { font-size: 12px; color: var(--accent); font-weight: 600; }
-    .title { margin: 0; font-size: 17px; }
-    .row { font-size: 13.5px; line-height: 1.5; color: #e2e8f0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 12px; align-items: start; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; }
+    .cat { color: var(--accent); font-weight: 600; }
+    .scope { padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+    .scope.board { border-color: var(--board); color: #ddd6fe; }
+    .scope.both { border-color: var(--accent); color: #bae6fd; }
+    .title { margin: 0; font-size: 17px; line-height: 1.4; }
+    .row { font-size: 13.5px; line-height: 1.6; color: var(--body); }
     .row strong { color: var(--muted); font-weight: 600; }
-    .caveat { font-size: 12.5px; color: var(--warn); background: rgba(251, 191, 36, 0.08); padding: 8px 10px; border-radius: 8px; }
-    .foot { margin-top: auto; font-size: 11.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; }
+    .caveat { font-size: 13px; line-height: 1.6; color: var(--warn); background: rgba(251, 191, 36, 0.08); padding: 8px 10px; border-radius: 8px; }
+    .foot { font-size: 12px; line-height: 1.5; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; }
+    /* 본문 속 용어: 누르면 옆 창이 열리고 이 화면은 그대로 있어요 */
+    .t { display: inline; padding: 0; margin: 0; border: 0; background: none; color: inherit; font-size: inherit; line-height: inherit; cursor: pointer; text-decoration: underline dotted var(--accent); text-underline-offset: 3px; text-align: inherit; }
+    .t:hover { color: var(--accent); }
+    .sec { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 4px; font-size: 13.5px; line-height: 1.6; color: var(--body); }
+    .sec h3 { margin: 0 0 6px; font-size: 13.5px; color: var(--accent); }
+    .sec h4 { margin: 8px 0 4px; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+    .sec ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+    .sec li { background: var(--deep); border-radius: 8px; padding: 8px 10px; }
+    .sec small { display: block; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .sec b { font-weight: 700; color: var(--text); }
+    .guard { font-size: 12.5px; color: var(--warn); margin: 0 0 6px; }
+    .tag { display: inline-block; padding: 0 7px; margin-right: 4px; border-radius: 6px; background: #334155; color: #e2e8f0; font-size: 12px; white-space: nowrap; }
+    .refs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ref { padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--deep); color: var(--body); cursor: pointer; font-size: 12.5px; text-align: left; }
+    .ref:hover { border-color: var(--accent); color: var(--accent); }
+    details > summary { cursor: pointer; font-size: 13px; color: var(--accent); padding: 4px 0; }
+    details[open] > summary { margin-bottom: 6px; }
+    .more { display: flex; flex-direction: column; gap: 8px; }
+    /* 옆 창 */
+    .shade { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.6); z-index: 10; }
+    .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(520px, calc(100vw - 40px)); z-index: 11; background: var(--card); border-left: 1px solid var(--line); box-shadow: -12px 0 32px rgba(0, 0, 0, 0.4); display: flex; flex-direction: column; }
+    .shade[hidden], .drawer[hidden] { display: none; }
+    .dhead { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+    .dbtn { min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--deep); color: var(--text); cursor: pointer; font-size: 14px; white-space: nowrap; }
+    .dbtn:hover { border-color: var(--accent); }
+    .trail { flex: 1; min-width: 0; font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left; }
+    .trail bdi { unicode-bidi: isolate; direction: ltr; }
+    .dbody { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+    .dbody > * { flex: none; }
+    @media (prefers-reduced-motion: no-preference) { .drawer { animation: slide 0.16s ease-out; } @keyframes slide { from { transform: translateX(24px); opacity: 0; } } }
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <div class="wrap" id="page">
     <a class="back" href="./">← 인베스트 보드로 돌아가기</a>
     <h1>알기 쉬운 경제·지표 용어사전</h1>
     <div class="notice">
-      뉴스·공시·투자에서 만나는 경제용어를 한곳에 모은 사전입니다. 인베스트 보드가 직접 만든 지표는 이름에 '(보드 지표)'라고 적고 산식과 한계를 함께 표시합니다. 뜻과 읽는 법만 안내하며, 매수·매도 추천이나 목표가·비중 조언은 제공하지 않습니다.
+      뉴스·공시·투자에서 만나는 경제용어를 한곳에 모은 사전입니다. <b>점선 밑줄이 있는 말을 누르면</b> 읽던 자리는 그대로 두고 옆 창에서 뜻을 볼 수 있습니다. 구간과 파급 경로는 통상적인 참고이며 국면에 따라 달라질 수 있습니다. 뜻과 읽는 법만 안내하며, 매수·매도 추천이나 목표가·비중 조언은 제공하지 않습니다.
     </div>
 
     <div class="toolbar">
-      <input id="q" type="search" placeholder="용어, 초성(예: ㅇㅇㅅㅇ, ㄱㄹ), 영문, 흐름 키워드 검색..." autocomplete="off" />
+      <input id="q" type="search" aria-label="용어 검색" placeholder="용어, 초성(예: ㄱㅈㄱㄹ, ㅎㅇ), 영문, 흐름 키워드 검색..." autocomplete="off" />
     </div>
     <div id="chips" class="chips"></div>
-    <div id="meta" class="meta"></div>
+    <div id="meta" class="meta" role="status">용어를 불러오는 중입니다.</div>
     <div id="grid" class="grid"></div>
   </div>
+
+  <div id="shade" class="shade" hidden></div>
+  <aside id="drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="dtitle" hidden>
+    <div class="dhead">
+      <button type="button" class="dbtn" id="dback">← 뒤로</button>
+      <div class="trail"><bdi id="trail"></bdi></div>
+      <button type="button" class="dbtn" id="dclose" aria-label="닫기">✕ 닫기</button>
+    </div>
+    <div class="dbody" id="dbody" tabindex="-1"></div>
+  </aside>
 
   <script type="module">
     import { GlossaryEngine } from "./glossary.js";
 
-    const res = await fetch("../data/glossary.json");
-    const data = await res.json();
+    const $ = (id) => document.getElementById(id);
+    const qEl = $("q"), chipsEl = $("chips"), metaEl = $("meta"), gridEl = $("grid");
+    const pageEl = $("page"), shadeEl = $("shade"), drawerEl = $("drawer"), bodyEl = $("dbody");
+
+    // 이 화면과 같은 폴더의 data/ 를 읽어요. 사이트(/glossary.html)에서도, 저장소를 그대로 연 곳(/docs/glossary.html)에서도 docs/data/glossary.json 이에요.
+    let data;
+    try {
+      const res = await fetch("./data/glossary.json");
+      if (!res.ok) throw new Error(res.status);
+      data = await res.json();
+    } catch (e) {
+      metaEl.textContent = "용어 자료를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.";
+      throw e;
+    }
     const engine = new GlossaryEngine(data.terms || []);
     const categories = ["전체", ...(data.categories || [])];
-
     let activeCat = "전체";
-    const qEl = document.getElementById("q");
-    const chipsEl = document.getElementById("chips");
-    const metaEl = document.getElementById("meta");
-    const gridEl = document.getElementById("grid");
+    qEl.value = new URLSearchParams(location.search).get("q") || "";
 
-    const params = new URLSearchParams(location.search);
-    if (params.get("q")) {
-      qEl.value = params.get("q");
+    // ---------- 글 그리기 ----------
+    const SCOPE = { general: "일반 용어", board: "보드 전용", both: "일반·보드 공통" };
+    const ARROW = { "상승 압력": "▲", "하락 압력": "▼", "확대": "↔", "축소": "→←", "국면 따라 상이": "◇" };
+    const REL = {
+      "선행": "선행 · 이 용어가 먼저", "후행": "후행 · 상대가 먼저", "동행": "동행 · 함께 움직임", "상쇄·충돌": "상쇄·충돌",
+      "전이·파급": ["파급 · 영향을 줌", "파급 · 영향을 받음"],
+    };
+    const relText = (r, reverse) => (Array.isArray(REL[r]) ? REL[r][reverse ? 1 : 0] : REL[r] || r);
+
+    function esc(s = "") {
+      return String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+    const termBtn = (id, text, cls = "t") => `<button type="button" class="${cls}" data-term="${esc(id)}">${esc(text)}</button>`;
+    // 짧은 이름표: 다른 용어를 가리키면 누를 수 있게
+    const label = (item, id, text) => (id && id !== item.id && engine.get(id) ? termBtn(id, text) : esc(text));
+
+    // 본문 한 칸: 빌드 때 찾아 둔 자리(inline_refs)를 누를 수 있는 말로 바꿔요
+    function rich(item, addr, text) {
+      const refs = (item.inline_refs || {})[addr] || [];
+      let out = "", at = 0;
+      for (const r of refs) {
+        if (r.start < at || text.slice(r.start, r.end) !== r.text || !engine.get(r.id)) continue;
+        out += esc(text.slice(at, r.start)) + termBtn(r.id, r.text);
+        at = r.end;
+      }
+      return out + esc(text.slice(at));
     }
 
+    function headHtml(item, titleId = "") {
+      const f = (k) => rich(item, k, item[k]);
+      return `
+        <div class="top"><span class="cat">${esc(item.category)}</span><span class="scope ${esc(item.scope)}">${esc(SCOPE[item.scope] || item.scope)}</span></div>
+        <h2 class="title"${titleId ? ` id="${titleId}"` : ""}>${esc(item.term)}</h2>
+        <div class="row"><strong>뜻:</strong> ${f("summary")}</div>
+        <div class="row"><strong>읽는 법:</strong> ${f("how_to_read")}</div>
+        <div class="row"><strong>만나는 곳:</strong> ${f("usage_context")}</div>
+        <div class="row"><strong>흐름·방향:</strong> ${f("flow_signal")}</div>
+        <div class="caveat"><strong>주의:</strong> ${f("caveat")}</div>`;
+    }
+
+    function refsHtml(item) {
+      const links = engine.connections(item.id).forward.filter((l) => l.via === "related");
+      if (!links.length) return "";
+      return `<div class="sec"><h3>참고 용어</h3><div class="refs">${links.map((l) => termBtn(l.id, l.term, "ref")).join("")}</div></div>`;
+    }
+
+    function moreHtml(item) {
+      const out = [];
+      const bands = item.regime_bands || [];
+      if (bands.length) {
+        // 기준 설명이 모두 같으면 한 번만 적어요
+        const same = new Set(bands.map((b) => b.basis_note)).size === 1;
+        out.push(`<div class="sec"><h3>해석 구간</h3><p class="guard">통상 참고 구간입니다. 이 숫자 하나로 확정하지 말고 아래 교차 확인과 함께 읽습니다.</p><ul>${bands.map((b, i) => `
+          <li><b>${esc(b.label)}</b> <span class="tag">${esc(b.range_text)}</span><br>${rich(item, `regime_bands.${i}.typical_reading`, b.typical_reading)}${same ? "" : `<small>기준: ${rich(item, `regime_bands.${i}.basis_note`, b.basis_note)}</small>`}</li>`).join("")}</ul>${same ? `<h4>기준 시기·전제</h4><div>${rich(item, "regime_bands.0.basis_note", bands[0].basis_note)}</div>` : ""}</div>`);
+      }
+      const trans = item.transmission || [];
+      if (trans.length) {
+        out.push(`<div class="sec"><h3>연쇄 파급</h3><p class="guard">통상적으로 거론되는 경로이며, 국면에 따라 다르거나 반대로 나타날 수 있습니다.</p>${trans.map((t, i) => `
+          <h4>${rich(item, `transmission.${i}.trigger`, t.trigger)}</h4><ul>${t.impacts.map((m, j) => `
+          <li><b>${label(item, m.target_id, m.target)}</b> <span class="tag">${ARROW[m.direction] || ""} ${esc(m.direction)}</span><br>${rich(item, `transmission.${i}.impacts.${j}.mechanism`, m.mechanism)}</li>`).join("")}</ul>`).join("")}</div>`);
+      }
+      const cross = item.cross_checks || [];
+      if (cross.length) {
+        out.push(`<div class="sec"><h3>교차 확인·충돌 신호</h3><ul>${cross.map((c, i) => `
+          <li><b>${label(item, c.with_id, c.with_indicator)}</b><br><span class="tag">같은 쪽이면</span>${rich(item, `cross_checks.${i}.aligned_meaning`, c.aligned_meaning)}<br><span class="tag">엇갈리면</span>${rich(item, `cross_checks.${i}.diverging_meaning`, c.diverging_meaning || "")}</li>`).join("")}</ul></div>`);
+      }
+      const { forward, reverse } = engine.connections(item.id);
+      const edge = (l, rev, note) => `<li>${termBtn(l.id, l.term)} <span class="tag">${esc(relText(l.relation, rev))}</span><br>${note}</li>`;
+      const fEdges = forward.filter((l) => l.via === "network_edges");
+      const rEdges = reverse.filter((l) => l.via === "network_edges");
+      const shown = new Set([...forward, ...rEdges].map((l) => l.id));
+      const rRefs = reverse.filter((l) => l.via === "related" && !shown.has(l.id));
+      const noteOf = (l) => { const i = item.network_edges.findIndex((e) => e.target_id === l.id && e.note === l.note); return i < 0 ? esc(l.note) : rich(item, `network_edges.${i}.note`, l.note); };
+      out.push(`<div class="sec"><h3>연결 지표</h3>${fEdges.length ? `<h4>이 용어에서 이어지는 곳</h4><ul>${fEdges.map((l) => edge(l, false, noteOf(l))).join("")}</ul>` : ""}${rEdges.length ? `<h4>이 용어를 가리키는 곳 (역방향)</h4><ul>${rEdges.map((l) => edge(l, true, `<small>'${esc(l.term)}' 쪽 설명: ${esc(l.note)}</small>`)).join("")}</ul>` : ""}${rRefs.length ? `<h4>이 용어를 참고 용어로 둔 곳 (역방향)</h4><div class="refs">${rRefs.map((l) => termBtn(l.id, l.term, "ref")).join("")}</div>` : ""}</div>`);
+      const watch = item.co_watch || [];
+      if (watch.length) {
+        out.push(`<div class="sec"><h3>함께 볼 자료</h3><ul>${watch.map((w) => `<li><b>${esc(w.name)}</b><br>${esc(w.why)}<small>찾을 말: ${esc(w.query)}</small></li>`).join("")}</ul></div>`);
+      }
+      return out.join("");
+    }
+    const footHtml = (item) => `<div class="foot">출처/기준: ${esc(item.source_note || "미기재")}</div>`;
+
+    // ---------- 목록 ----------
     function renderChips() {
       chipsEl.innerHTML = "";
       for (const cat of categories) {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "chip" + (cat === activeCat ? " active" : "");
+        btn.setAttribute("aria-pressed", String(cat === activeCat));
         btn.textContent = cat;
-        btn.onclick = () => {
-          activeCat = cat;
-          renderChips();
-          renderList();
-        };
+        btn.onclick = () => { activeCat = cat; renderChips(); renderList(); };
         chipsEl.appendChild(btn);
       }
-    }
-
-    function escapeHtml(s = "") {
-      return String(s).replace(/[&<>"']/g, (m) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
     }
 
     function renderList() {
       const list = engine.search({ query: qEl.value, category: activeCat });
       metaEl.textContent = `검색 결과 ${list.length}개 (전체 ${engine.items.length}개)`;
-
       if (!list.length) {
         gridEl.innerHTML = `<div class="card"><div class="row">일치하는 용어가 없습니다. 다른 키워드나 초성으로 검색해 보세요.</div></div>`;
         return;
       }
-
       gridEl.innerHTML = list.map((item) => `
-        <article class="card">
-          <div class="cat">${escapeHtml(item.category)}</div>
-          <h2 class="title">${escapeHtml(item.term)}</h2>
-          <div class="row"><strong>뜻:</strong> ${escapeHtml(item.summary)}</div>
-          <div class="row"><strong>읽는 법:</strong> ${escapeHtml(item.how_to_read)}</div>
-          <div class="row"><strong>흐름·방향:</strong> ${escapeHtml(item.flow_signal)}</div>
-          <div class="caveat"><strong>주의:</strong> ${escapeHtml(item.caveat)}</div>
-          <div class="foot">출처/기준: ${escapeHtml(item.source_note || "미기재")}</div>
-        </article>
-      `).join("");
+        <article class="card" data-id="${esc(item.id)}">${headHtml(item)}${refsHtml(item)}
+          <details><summary>구간·파급·교차 확인·연결 보기</summary><div class="more"></div></details>${footHtml(item)}
+        </article>`).join("");
+      if (list.length <= 3) gridEl.querySelectorAll("details").forEach((d) => { d.open = true; });
     }
+    // 펼칠 때 채워요 (처음부터 모두 그리면 화면이 무거워져요)
+    gridEl.addEventListener("toggle", (e) => {
+      const box = e.target.querySelector?.(".more");
+      if (e.target.open && box && !box.childElementCount) box.innerHTML = moreHtml(engine.get(e.target.closest(".card").dataset.id));
+    }, true);
+
+    // ---------- 옆 창: 브라우저 기록에 쌓는 방식이라 휴대폰의 뒤로 가기로도 한 단계씩 돌아와요. 주소는 바뀌지 않아요 ----------
+    let stack = [];          // 지금 열려 있는 용어 id 들 (맨 뒤가 보이는 것)
+    const tops = [];         // 단계마다 읽던 높이
+    let pageY = 0, opener = null;
+
+    function show(next) {
+      const was = stack.length;
+      next = next.filter((id) => engine.get(id));
+      if (!next.length) {
+        stack = [];
+        if (!was) return;
+        drawerEl.hidden = shadeEl.hidden = true;
+        pageEl.inert = false;
+        document.body.classList.remove("locked");
+        window.scrollTo(0, pageY);
+        if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+        opener = null;
+        return;
+      }
+      if (!was) {
+        pageY = window.scrollY;
+        document.body.classList.add("locked");
+        pageEl.inert = true;
+        drawerEl.hidden = shadeEl.hidden = false;
+      }
+      stack = next;
+      const item = engine.get(stack[stack.length - 1]);
+      bodyEl.innerHTML = headHtml(item, "dtitle") + moreHtml(item) + refsHtml(item) + footHtml(item);
+      $("trail").textContent = stack.map((id) => engine.get(id).term).join(" › ");
+      $("dback").textContent = stack.length > 1 ? "← 뒤로" : "← 읽던 곳";
+      bodyEl.scrollTop = tops[stack.length - 1] || 0;
+      bodyEl.focus({ preventScroll: true });
+    }
+
+    function openTerm(id, from) {
+      if (leaving || !engine.get(id) || id === stack[stack.length - 1]) return;
+      if (stack.length) tops[stack.length - 1] = bodyEl.scrollTop;
+      else opener = from;
+      tops.length = stack.length;
+      const next = [...stack, id];
+      history.pushState({ glossary: next }, "");
+      show(next);
+    }
+    // 기록을 되돌리는 동안 또 누르면 사전 밖으로 나가 버리므로, 끝날 때까지 한 번만 받아요
+    let leaving = false;
+    const pop = (n) => { if (n && !leaving) { leaving = true; history.go(-n); } };
+    const goBack = () => pop(stack.length && 1);
+    const closeAll = () => pop(stack.length);
+
+    window.addEventListener("popstate", (e) => {
+      leaving = false;
+      if (stack.length) tops[stack.length - 1] = bodyEl.scrollTop;
+      show(e.state?.glossary || []);
+    });
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-term]");
+      if (b) openTerm(b.dataset.term, b);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && stack.length) { e.preventDefault(); closeAll(); }
+    });
+    shadeEl.addEventListener("click", closeAll);
+    $("dclose").addEventListener("click", closeAll);
+    $("dback").addEventListener("click", goBack);
 
     qEl.addEventListener("input", renderList);
     renderChips();
     renderList();
+    if (history.state?.glossary) show(history.state.glossary); // 옆 창을 연 채 새로고침했을 때
   </script>
 </body>
 </html>

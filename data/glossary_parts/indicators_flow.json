@@ -1,0 +1,2355 @@
+{
+  "order": 8,
+  "categories": [
+    "차트·수급지표"
+  ],
+  "terms": [
+    {
+      "id": "rsi-14",
+      "term": "RSI (상대강도지수)",
+      "aliases": [
+        "알에스아이",
+        "상대강도",
+        "과매수",
+        "과매도"
+      ],
+      "category": "차트·수급지표",
+      "scope": "both",
+      "summary": "일정 기간(보통 14일) 동안 오른 날의 폭과 내린 폭을 비교해 0~100 사이로 나타낸 지표입니다.",
+      "how_to_read": "70 이상이면 단기 상승 탄력이 강했던 구간, 30 이하면 하락 압력이 누적된 구간으로 읽습니다. 단독 매매 신호보다 추세 전환 확인용으로 봅니다.",
+      "usage_context": "보드의 종목 감시 카드와 대부분의 차트 프로그램에서 볼 수 있습니다.",
+      "flow_signal": "50 상회·우상향은 단기 매수 우위 흐름, 50 하회·우하향은 약세 흐름으로 해석합니다.",
+      "caveat": "강한 추세장에서는 70 넘어도 계속 오르거나 30 아래에서도 오래 머물 수 있습니다.",
+      "source_note": "일반 기술적 지표 정의(기준 기간 14일)",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "단기 과열 참고",
+          "range_text": "70 이상",
+          "basis_note": "1978년 웰스 와일더가 제안한 14일 기준의 관행 수치. 강한 추세장에서는 80·20이나 40~80 범위로 옮겨 읽기도 하고, 기간을 바꾸면 값도 달라짐. 단독으로 확정하지 않음",
+          "typical_reading": "오른 힘이 짧은 기간에 몰린 구간"
+        },
+        {
+          "label": "중립",
+          "range_text": "30~70",
+          "basis_note": "1978년 웰스 와일더가 제안한 14일 기준의 관행 수치. 강한 추세장에서는 80·20이나 40~80 범위로 옮겨 읽기도 하고, 기간을 바꾸면 값도 달라짐. 단독으로 확정하지 않음",
+          "typical_reading": "뚜렷한 쏠림이 없는 구간"
+        },
+        {
+          "label": "단기 과매도 참고",
+          "range_text": "30 이하",
+          "basis_note": "1978년 웰스 와일더가 제안한 14일 기준의 관행 수치. 강한 추세장에서는 80·20이나 40~80 범위로 옮겨 읽기도 하고, 기간을 바꾸면 값도 달라짐. 단독으로 확정하지 않음",
+          "typical_reading": "내린 힘이 짧은 기간에 몰린 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "RSI가 70을 넘어선 뒤 꺾이면",
+          "impacts": [
+            {
+              "target": "주식과 주가",
+              "target_id": "stock",
+              "direction": "국면 따라 상이",
+              "mechanism": "단기 열기가 식을 수도, 강한 추세 속 숨 고르기일 수도 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "OBV (거래량균형지표)",
+          "with_id": "obv",
+          "aligned_meaning": "RSI와 OBV가 함께 오르면 가격과 수급이 같은 방향",
+          "diverging_meaning": "RSI는 오르는데 OBV가 꺾이면 거래가 받치지 않는 상승일 수 있어 단독 판정 보류"
+        },
+        {
+          "with_indicator": "RVOL (상대거래량)",
+          "with_id": "rvol",
+          "aligned_meaning": "거래가 평소보다 많을 때의 신호가 믿기 쉬움",
+          "diverging_meaning": "거래가 얇으면 작은 매매에도 값이 튐"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "stochastic",
+          "relation": "동행",
+          "note": "같은 계열의 단기 과열 지표"
+        },
+        {
+          "target_id": "divergence",
+          "relation": "선행",
+          "note": "가격과 꼭지가 엇갈리면 다이버전스로 읽음"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '종목 감시' 탭",
+          "why": "RSI·OBV 판독 칸",
+          "query": "RSI"
+        }
+      ],
+      "related": [
+        "obv",
+        "rvol",
+        "divergence"
+      ],
+      "tags": [
+        "모멘텀",
+        "차트"
+      ]
+    },
+    {
+      "id": "obv",
+      "term": "OBV (거래량균형지표)",
+      "aliases": [
+        "오비브이",
+        "누적거래량",
+        "수급선"
+      ],
+      "category": "차트·수급지표",
+      "scope": "both",
+      "summary": "전일보다 종가가 오른 날의 거래량은 더하고, 내린 날의 거래량은 빼서 누적한 선입니다.",
+      "how_to_read": "가격이 옆으로 기는데 OBV가 올라가면 물량 매집 가능성을, 반대로 가격이 오르는데 OBV가 꺾이면 추세 둔화 가능성을 점검합니다.",
+      "usage_context": "보드 종목 감시에서 RSI와 짝으로 보는 수급 선입니다.",
+      "flow_signal": "이동평균선 회복 여부에 따라 수급 유입·이탈 방향을 확인합니다.",
+      "caveat": "블록딜·시간외 거래·권리락 전후에는 왜곡될 수 있으므로 공시와 함께 봅니다.",
+      "source_note": "일반 수급 지표 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "OBV가 20일 평균선을 다시 넘으면",
+          "impacts": [
+            {
+              "target": "주식과 주가",
+              "target_id": "stock",
+              "direction": "국면 따라 상이",
+              "mechanism": "수급 회복의 단서지만 거래가 얇으면 헛신호일 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "RVOL (상대거래량)",
+          "with_id": "rvol",
+          "aligned_meaning": "OBV가 오르고 RVOL도 1배를 넘으면 동행 해석에 힘",
+          "diverging_meaning": "OBV는 평균선 위인데 RVOL이 낮으면 '약한 동행(확인 필요)'"
+        },
+        {
+          "with_indicator": "투자자별 수급",
+          "with_id": "investor-flows",
+          "aligned_meaning": "외국인·기관 순매수와 같은 방향이면 맞물림",
+          "diverging_meaning": "OBV는 오르는데 큰손이 팔면 단기 개인 거래일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "volume",
+          "relation": "동행",
+          "note": "거래량을 방향에 따라 쌓은 값"
+        },
+        {
+          "target_id": "divergence",
+          "relation": "선행",
+          "note": "가격보다 먼저 꺾이는 때가 있음"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '종목 감시' 탭",
+          "why": "OBV 20일 평균선 위·아래 일수",
+          "query": "OBV"
+        }
+      ],
+      "related": [
+        "rsi-14",
+        "rvol",
+        "mfi"
+      ],
+      "tags": [
+        "수급",
+        "거래량"
+      ]
+    },
+    {
+      "id": "rvol",
+      "term": "RVOL (상대거래량)",
+      "aliases": [
+        "알볼",
+        "거래량비율",
+        "체결강도대용"
+      ],
+      "category": "차트·수급지표",
+      "scope": "both",
+      "summary": "오늘 거래량(또는 거래대금)이 과거 평균(예: 20일) 대비 몇 배인지 보여주는 비율입니다.",
+      "how_to_read": "1.0이면 평균 수준, 1.0 미만이면 평소보다 관심이 줄어든 상태, 2.0 이상이면 이벤트·수급 집중 구간으로 봅니다.",
+      "usage_context": "오늘 거래가 평소보다 많은지 한눈에 볼 때 씁니다.",
+      "flow_signal": "가격 변동과 RVOL이 함께 커지면 방향성 신뢰도가 높고, RVOL이 낮으면 '약한 동행'으로 구분합니다.",
+      "caveat": "장 초반·공휴일 전후·소형주는 일시적으로 튀기 쉽습니다.",
+      "source_note": "보드 내부 기준(RVOL < 1.0 약한 동행)",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "유동성 공백",
+          "range_text": "0.5배 미만",
+          "basis_note": "보드 내부 기준(20일 평균 거래대금 대비, 2026년 12월). 장 초반이나 상장 직후에는 맞지 않고 기준은 바뀔 수 있음",
+          "typical_reading": "보드에서 신뢰도 낮음으로 표시하는 구간"
+        },
+        {
+          "label": "약한 동행",
+          "range_text": "0.5~1.0배",
+          "basis_note": "보드 내부 기준(20일 평균 거래대금 대비, 2026년 12월). 장 초반이나 상장 직후에는 맞지 않고 기준은 바뀔 수 있음",
+          "typical_reading": "신호가 있어도 확인이 필요한 구간"
+        },
+        {
+          "label": "평소 수준 이상",
+          "range_text": "1.0배 이상",
+          "basis_note": "보드 내부 기준(20일 평균 거래대금 대비, 2026년 12월). 장 초반이나 상장 직후에는 맞지 않고 기준은 바뀔 수 있음",
+          "typical_reading": "거래가 받쳐 주는 구간"
+        },
+        {
+          "label": "집중",
+          "range_text": "2.0배 이상",
+          "basis_note": "보드 내부 기준(20일 평균 거래대금 대비, 2026년 12월). 장 초반이나 상장 직후에는 맞지 않고 기준은 바뀔 수 있음",
+          "typical_reading": "사건이나 수급이 몰린 것으로 보고 까닭을 찾는 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "RVOL이 갑자기 뛰면",
+          "impacts": [
+            {
+              "target": "ATR (평균 실제 변동폭)",
+              "target_id": "atr",
+              "direction": "상승 압력",
+              "mechanism": "하루 움직임이 커지기 쉬움"
+            },
+            {
+              "target": "주식과 주가",
+              "target_id": "stock",
+              "direction": "국면 따라 상이",
+              "mechanism": "공시나 기사 같은 까닭을 먼저 확인"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "OBV (거래량균형지표)",
+          "with_id": "obv",
+          "aligned_meaning": "거래가 늘며 OBV가 오르면 들어오는 쪽이 우세",
+          "diverging_meaning": "거래는 느는데 OBV가 내리면 나가는 쪽이 우세할 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "volatility-mdd",
+          "relation": "선행",
+          "note": "거래가 먼저 늘고 출렁임이 커지는 편"
+        },
+        {
+          "target_id": "volume",
+          "relation": "동행",
+          "note": "거래량을 평소와 견준 비율"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '종목 감시' 탭",
+          "why": "RVOL 배수와 '유동성 얇음' 꼬리표",
+          "query": "RVOL"
+        }
+      ],
+      "related": [
+        "volume",
+        "obv",
+        "liquidity-void"
+      ],
+      "tags": [
+        "거래량",
+        "유동성"
+      ]
+    },
+    {
+      "id": "mfi",
+      "term": "MFI (자금흐름지수)",
+      "aliases": [
+        "자금흐름지수",
+        "엠에프아이",
+        "Money Flow Index"
+      ],
+      "category": "차트·수급지표",
+      "scope": "general",
+      "summary": "RSI의 계산에 거래량을 넣어 돈이 들어오고 나간 정도를 0~100으로 나타낸 지표입니다.",
+      "how_to_read": "값이 높으면 오른 날에 거래가 몰렸다는 뜻이고, 낮으면 내린 날에 몰렸다는 뜻입니다.",
+      "usage_context": "RSI만으로 모자랄 때 거래량까지 함께 보려고 씁니다.",
+      "flow_signal": "가격은 새 고점인데 MFI가 낮아지면 돈의 힘이 약해지는지 살핍니다.",
+      "caveat": "거래량이 한 번 크게 튀면 며칠 동안 값이 비뚤어집니다.",
+      "source_note": "일반 기술적 지표 정의(보통 14일)",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "과열 참고",
+          "range_text": "80 이상",
+          "basis_note": "80·20은 14일 기준의 관행 수치. 종목과 시장에 따라 90·10으로 넓혀 쓰기도 하며 단독 판정에 쓰지 않음",
+          "typical_reading": "거래가 오른 날에 크게 몰린 구간"
+        },
+        {
+          "label": "과매도 참고",
+          "range_text": "20 이하",
+          "basis_note": "80·20은 14일 기준의 관행 수치. 종목과 시장에 따라 90·10으로 넓혀 쓰기도 하며 단독 판정에 쓰지 않음",
+          "typical_reading": "거래가 내린 날에 크게 몰린 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "MFI가 높은 곳에서 내려오면",
+          "impacts": [
+            {
+              "target": "주식과 주가",
+              "target_id": "stock",
+              "direction": "국면 따라 상이",
+              "mechanism": "열기가 식는 단서지만 추세가 강하면 다시 오르기도 함"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "RSI (상대강도지수)",
+          "with_id": "rsi-14",
+          "aligned_meaning": "두 지표가 같이 높으면 가격과 거래가 함께 뜨거운 상태",
+          "diverging_meaning": "RSI만 높으면 거래 없이 오른 것일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "rsi-14",
+          "relation": "동행",
+          "note": "거래량을 넣은 RSI"
+        },
+        {
+          "target_id": "obv",
+          "relation": "동행",
+          "note": "둘 다 거래량으로 수급을 어림"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "KRX 정보데이터시스템",
+          "why": "일별 거래대금",
+          "query": "거래대금"
+        }
+      ],
+      "related": [
+        "rsi-14",
+        "obv"
+      ],
+      "tags": [
+        "모멘텀",
+        "거래량"
+      ]
+    },
+    {
+      "id": "moving-average",
+      "term": "이동평균선",
+      "aliases": [
+        "이평선",
+        "20일선",
+        "60일선",
+        "120일선",
+        "200일선",
+        "골든크로스",
+        "데드크로스"
+      ],
+      "category": "차트·수급지표",
+      "scope": "general",
+      "summary": "최근 며칠 동안의 종가 평균을 이어 그린 선입니다.",
+      "how_to_read": "짧은 선(20일)은 단기, 긴 선(120일·200일)은 장기 흐름을 봅니다. 짧은 선이 긴 선을 위로 지나면 골든크로스, 아래로 지나면 데드크로스입니다.",
+      "usage_context": "추세 위·아래를 가장 쉽게 나누는 선입니다.",
+      "flow_signal": "주가가 선 위에 있고 선도 오르면 상승 흐름, 반대면 하락 흐름으로 봅니다.",
+      "caveat": "지난 가격의 평균이라 늦게 움직이고, 옆으로 기는 장에서는 신호가 자주 뒤집힙니다.",
+      "source_note": "일반 기술적 지표 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "주가가 긴 평균선 아래로 내려가면",
+          "impacts": [
+            {
+              "target": "주식과 주가",
+              "target_id": "stock",
+              "direction": "국면 따라 상이",
+              "mechanism": "추세가 약해진 단서지만 횡보장에서는 헛신호가 잦음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "거래량과 거래대금",
+          "with_id": "volume",
+          "aligned_meaning": "거래가 늘며 선을 넘으면 의미가 커짐",
+          "diverging_meaning": "거래 없이 넘으면 되돌려지는 일이 많음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "stock",
+          "relation": "후행",
+          "note": "지난 가격의 평균이라 늦게 움직임"
+        },
+        {
+          "target_id": "macd",
+          "relation": "선행",
+          "note": "MACD를 계산하는 재료"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '투자지표' 탭",
+          "why": "코스피·S&P 500의 200일 평균선 카드",
+          "query": "200일선"
+        }
+      ],
+      "related": [
+        "macd",
+        "disparity",
+        "support-resistance"
+      ],
+      "tags": [
+        "추세",
+        "차트"
+      ]
+    },
+    {
+      "id": "macd",
+      "term": "MACD (이동평균 수렴·확산)",
+      "aliases": [
+        "엠에이씨디",
+        "맥디",
+        "시그널선",
+        "히스토그램"
+      ],
+      "category": "차트·수급지표",
+      "scope": "general",
+      "summary": "짧은 이동평균과 긴 이동평균의 차이로 추세의 방향과 힘을 보는 지표입니다.",
+      "how_to_read": "보통 12일과 26일 지수이동평균의 차이를 쓰고, 그 9일 평균인 시그널선과 견줍니다.",
+      "usage_context": "추세가 바뀌는지 볼 때 이동평균선과 함께 씁니다.",
+      "flow_signal": "MACD가 시그널선 위로 올라서면 상승 힘이 붙는 흐름, 아래로 내려가면 약해지는 흐름으로 봅니다.",
+      "caveat": "추세가 없는 장에서는 엇갈리는 신호가 잦습니다.",
+      "source_note": "일반 기술적 지표 정의",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "단기 평균이 위",
+          "range_text": "0보다 큼",
+          "basis_note": "0은 정의상 경계(12·26일 지수이동평균 기준). 값의 크기는 주가 수준에 따라 달라 종목끼리 견줄 수 없음",
+          "typical_reading": "짧은 평균이 긴 평균보다 높은 구간"
+        },
+        {
+          "label": "단기 평균이 아래",
+          "range_text": "0보다 작음",
+          "basis_note": "0은 정의상 경계(12·26일 지수이동평균 기준). 값의 크기는 주가 수준에 따라 달라 종목끼리 견줄 수 없음",
+          "typical_reading": "짧은 평균이 긴 평균보다 낮은 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "MACD가 시그널선을 위로 넘으면",
+          "impacts": [
+            {
+              "target": "주식과 주가",
+              "target_id": "stock",
+              "direction": "국면 따라 상이",
+              "mechanism": "상승 전환 단서로 읽지만 옆걸음 장에서는 자주 틀림"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "ADX (추세 강도)",
+          "with_id": "adx",
+          "aligned_meaning": "추세 강도도 높으면 신호가 이어지기 쉬움",
+          "diverging_meaning": "강도가 약하면 옆걸음 속 헛신호일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "moving-average",
+          "relation": "후행",
+          "note": "평균선 두 개로 계산해 한발 늦음"
+        },
+        {
+          "target_id": "rsi-14",
+          "relation": "동행",
+          "note": "추세와 단기 열기를 나눠 보는 짝"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "KRX 정보데이터시스템",
+          "why": "일별 종가",
+          "query": "일별시세"
+        }
+      ],
+      "related": [
+        "moving-average",
+        "adx"
+      ],
+      "tags": [
+        "추세",
+        "모멘텀"
+      ]
+    },
+    {
+      "id": "bollinger",
+      "term": "볼린저 밴드",
+      "aliases": [
+        "볼밴",
+        "밴드폭",
+        "스퀴즈"
+      ],
+      "category": "차트·수급지표",
+      "scope": "general",
+      "summary": "이동평균선 위아래로 표준편차만큼 떨어진 선을 그려 가격의 변동 범위를 보는 지표입니다.",
+      "how_to_read": "보통 20일 평균과 표준편차 2배를 쓰며, 밴드의 폭이 변동성을 나타냅니다.",
+      "usage_context": "가격의 출렁임이 커지는지 좁아지는지 볼 때 씁니다.",
+      "flow_signal": "폭이 좁아진 뒤에는 어느 쪽으로든 크게 움직이는 경우가 있습니다.",
+      "caveat": "밴드에 닿았다는 것만으로 방향이 바뀐다고 볼 수 없습니다.",
+      "source_note": "일반 기술적 지표 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "밴드가 아주 좁아진 뒤에는",
+          "impacts": [
+            {
+              "target": "변동성과 최대낙폭 (MDD)",
+              "target_id": "volatility-mdd",
+              "direction": "확대",
+              "mechanism": "움직임이 커지는 일이 잦으나 방향은 알려 주지 않음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "거래량과 거래대금",
+          "with_id": "volume",
+          "aligned_meaning": "밴드를 벗어날 때 거래가 늘면 추세로 이어질 여지",
+          "diverging_meaning": "거래 없이 벗어나면 되돌아오는 일이 많음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "atr",
+          "relation": "선행",
+          "note": "폭이 넓어지기 전 좁아지는 모습이 먼저 보임"
+        },
+        {
+          "target_id": "moving-average",
+          "relation": "동행",
+          "note": "가운데 선이 20일 평균"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "KRX 정보데이터시스템",
+          "why": "일별 고가·저가·종가",
+          "query": "일별시세"
+        }
+      ],
+      "related": [
+        "atr",
+        "volatility-mdd"
+      ],
+      "tags": [
+        "변동성",
+        "차트"
+      ]
+    },
+    {
+      "id": "stochastic",
+      "term": "스토캐스틱",
+      "aliases": [
+        "스토케스틱",
+        "%K",
+        "%D"
+      ],
+      "category": "차트·수급지표",
+      "scope": "general",
+      "summary": "최근 일정 기간의 최고가와 최저가 사이에서 지금 가격이 어디쯤인지 0~100으로 나타낸 지표입니다.",
+      "how_to_read": "80 이상은 범위의 위쪽, 20 이하는 아래쪽에 있다는 뜻입니다.",
+      "usage_context": "짧은 기간의 위치를 빠르게 볼 때 씁니다.",
+      "flow_signal": "%K선이 %D선을 지나는 방향으로 단기 힘의 변화를 봅니다.",
+      "caveat": "움직임이 빨라 잘못된 신호가 많으므로 추세 지표와 함께 봅니다.",
+      "source_note": "일반 기술적 지표 정의",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "범위의 위쪽",
+          "range_text": "80 이상",
+          "basis_note": "80·20은 관행 수치(보통 14일). 추세가 강하면 위나 아래에 오래 붙어 있으므로 옆걸음 장에서 더 맞는 편이며 단독 판정에 쓰지 않음",
+          "typical_reading": "최근 고점 가까이에 있는 구간"
+        },
+        {
+          "label": "범위의 아래쪽",
+          "range_text": "20 이하",
+          "basis_note": "80·20은 관행 수치(보통 14일). 추세가 강하면 위나 아래에 오래 붙어 있으므로 옆걸음 장에서 더 맞는 편이며 단독 판정에 쓰지 않음",
+          "typical_reading": "최근 저점 가까이에 있는 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "높은 곳에서 두 선이 엇갈려 내려오면",
+          "impacts": [
+            {
+              "target": "주식과 주가",
+              "target_id": "stock",
+              "direction": "국면 따라 상이",
+              "mechanism": "단기 열기가 식는 단서지만 강한 추세에서는 자주 틀림"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "이동평균선",
+          "with_id": "moving-average",
+          "aligned_meaning": "큰 추세와 같은 방향의 신호가 이어지기 쉬움",
+          "diverging_meaning": "큰 추세와 반대 신호는 짧게 끝나는 일이 많음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "rsi-14",
+          "relation": "동행",
+          "note": "RSI보다 빠르게 반응하는 같은 계열"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "KRX 정보데이터시스템",
+          "why": "일별 고가·저가·종가",
+          "query": "일별시세"
+        }
+      ],
+      "related": [
+        "rsi-14",
+        "support-resistance"
+      ],
+      "tags": [
+        "모멘텀",
+        "차트"
+      ]
+    },
+    {
+      "id": "adx",
+      "term": "ADX (추세 강도)",
+      "aliases": [
+        "평균방향성지수",
+        "추세강도",
+        "DMI",
+        "+DI",
+        "-DI"
+      ],
+      "category": "차트·수급지표",
+      "scope": "general",
+      "summary": "오르든 내리든 추세가 얼마나 뚜렷한지를 0~100으로 나타낸 지표입니다.",
+      "how_to_read": "방향은 말해 주지 않으므로 함께 나오는 +DI와 -DI 가운데 무엇이 위인지 봅니다.",
+      "usage_context": "추세를 따르는 지표를 믿어도 되는 때인지 가늠할 때 씁니다.",
+      "flow_signal": "값이 오르면 추세가 뚜렷해지고, 내리면 옆걸음이 되는 쪽입니다.",
+      "caveat": "평균을 여러 번 내어 움직임이 끝날 무렵에야 높아지는 일이 있습니다.",
+      "source_note": "웰스 와일더가 만든 일반 기술적 지표(보통 14일)",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "추세가 약함",
+          "range_text": "20 미만",
+          "basis_note": "20·25는 14일 기준의 관행 수치. 시장과 기간에 따라 알맞은 값이 다르고 오르는 중인지 내리는 중인지는 담지 않음",
+          "typical_reading": "옆걸음에 가까운 구간"
+        },
+        {
+          "label": "추세가 뚜렷함",
+          "range_text": "25 이상",
+          "basis_note": "20·25는 14일 기준의 관행 수치. 시장과 기간에 따라 알맞은 값이 다르고 오르는 중인지 내리는 중인지는 담지 않음",
+          "typical_reading": "한 방향 움직임이 이어지는 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "값이 높아지면",
+          "impacts": [
+            {
+              "target": "MACD (이동평균 수렴·확산)",
+              "target_id": "macd",
+              "direction": "국면 따라 상이",
+              "mechanism": "추세를 따르는 신호가 덜 헷갈리는 편이나 끝물일 수도 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "이동평균선",
+          "with_id": "moving-average",
+          "aligned_meaning": "강도가 높고 평균선 배열도 가지런하면 추세 해석과 맞음",
+          "diverging_meaning": "강도만 높고 배열이 엇갈리면 급변동 뒤일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "moving-average",
+          "relation": "후행",
+          "note": "추세가 생긴 뒤 높아짐"
+        },
+        {
+          "target_id": "bollinger",
+          "relation": "동행",
+          "note": "밴드가 넓어지는 때와 자주 겹침"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "KRX 정보데이터시스템",
+          "why": "일별 고가·저가·종가",
+          "query": "일별시세"
+        }
+      ],
+      "related": [
+        "macd",
+        "moving-average"
+      ],
+      "tags": [
+        "추세",
+        "강도"
+      ]
+    },
+    {
+      "id": "ichimoku",
+      "term": "일목균형표",
+      "aliases": [
+        "구름대",
+        "선행스팬",
+        "후행스팬",
+        "전환선",
+        "기준선"
+      ],
+      "category": "차트·수급지표",
+      "scope": "general",
+      "summary": "전환선·기준선과 앞뒤로 옮긴 선으로 추세와 지지대를 한눈에 보려고 만든 일본식 차트입니다.",
+      "how_to_read": "주가가 두 선행스팬 사이의 '구름대' 위에 있는지 아래에 있는지를 봅니다.",
+      "usage_context": "국내 차트 해설에서 '구름대 돌파'라는 말로 나옵니다.",
+      "flow_signal": "구름대가 두꺼우면 그 부근에서 머무는 일이 많다고 읽습니다.",
+      "caveat": "9·26·52라는 숫자는 옛 일본의 거래일을 바탕으로 해 지금 시장에 꼭 맞는다는 근거가 약합니다.",
+      "source_note": "호소다 고이치가 만든 일반 기술적 지표",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "구름대를 위로 벗어나면",
+          "impacts": [
+            {
+              "target": "주식과 주가",
+              "target_id": "stock",
+              "direction": "국면 따라 상이",
+              "mechanism": "추세 전환 단서로 읽으나 거래가 받쳐야 의미가 큼"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "거래량과 거래대금",
+          "with_id": "volume",
+          "aligned_meaning": "거래가 늘며 벗어나면 의미가 커짐",
+          "diverging_meaning": "거래 없이 벗어나면 되돌려지기 쉬움"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "moving-average",
+          "relation": "동행",
+          "note": "여러 기간의 가운데 값을 쓰는 점이 비슷"
+        },
+        {
+          "target_id": "support-resistance",
+          "relation": "동행",
+          "note": "구름대를 지지·저항으로 읽음"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "KRX 정보데이터시스템",
+          "why": "일별 고가·저가",
+          "query": "일별시세"
+        }
+      ],
+      "related": [
+        "moving-average",
+        "support-resistance"
+      ],
+      "tags": [
+        "추세",
+        "차트"
+      ]
+    },
+    {
+      "id": "disparity",
+      "term": "이격도",
+      "aliases": [
+        "이동평균이격도",
+        "20일이격도",
+        "괴리도"
+      ],
+      "category": "차트·수급지표",
+      "scope": "general",
+      "summary": "지금 주가가 이동평균선에서 얼마나 떨어져 있는지를 비율로 나타낸 값입니다.",
+      "how_to_read": "주가를 평균선 값으로 나누어 100을 곱하므로 100이면 평균선 위에 딱 있는 것입니다.",
+      "usage_context": "단기에 너무 빨리 올랐는지 볼 때 나옵니다.",
+      "flow_signal": "크게 벌어지면 평균 쪽으로 되돌아오는 힘이 생기는지 살핍니다.",
+      "caveat": "급등주와 대형주의 보통 범위가 전혀 달라 같은 숫자로 견주지 않습니다.",
+      "source_note": "일반 기술적 지표 정의",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "평균선 위",
+          "range_text": "100보다 높음",
+          "basis_note": "100은 정의상 경계. '105·95' 같은 과열·침체선은 기간(20일·60일)과 종목 성격마다 달라 이 사전에서는 정하지 않음",
+          "typical_reading": "최근 평균보다 비싸게 거래되는 구간"
+        },
+        {
+          "label": "평균선 아래",
+          "range_text": "100보다 낮음",
+          "basis_note": "100은 정의상 경계. '105·95' 같은 과열·침체선은 기간(20일·60일)과 종목 성격마다 달라 이 사전에서는 정하지 않음",
+          "typical_reading": "최근 평균보다 싸게 거래되는 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "이격이 크게 벌어지면",
+          "impacts": [
+            {
+              "target": "주식과 주가",
+              "target_id": "stock",
+              "direction": "국면 따라 상이",
+              "mechanism": "되돌림이 나올 수도, 새 추세의 시작일 수도 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "RSI (상대강도지수)",
+          "with_id": "rsi-14",
+          "aligned_meaning": "이격과 RSI가 같이 높으면 단기 열기 해석과 맞음",
+          "diverging_meaning": "이격은 큰데 RSI가 낮아지면 힘이 빠지는 중일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "moving-average",
+          "relation": "동행",
+          "note": "평균선과의 거리"
+        },
+        {
+          "target_id": "trend-correction",
+          "relation": "선행",
+          "note": "크게 벌어진 뒤 조정이 온 사례가 있음"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "KRX 정보데이터시스템",
+          "why": "일별 종가",
+          "query": "일별시세"
+        }
+      ],
+      "related": [
+        "moving-average",
+        "rsi-14"
+      ],
+      "tags": [
+        "추세",
+        "과열"
+      ]
+    },
+    {
+      "id": "atr",
+      "term": "ATR (평균 실제 변동폭)",
+      "aliases": [
+        "에이티알",
+        "변동폭",
+        "트루레인지"
+      ],
+      "category": "차트·수급지표",
+      "scope": "general",
+      "summary": "갭까지 포함한 하루의 실제 가격 변동 폭을 평균한 값입니다.",
+      "how_to_read": "보통 14일 평균을 쓰고, 주가로 나눠 비율로 보면 종목끼리 견줄 수 있습니다.",
+      "usage_context": "하루에 보통 얼마나 움직이는 종목인지 볼 때 씁니다.",
+      "flow_signal": "커지면 하루에 움직이는 폭이 넓어지는 흐름입니다.",
+      "caveat": "방향은 알려 주지 않습니다.",
+      "source_note": "일반 기술적 지표 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "ATR이 커지면",
+          "impacts": [
+            {
+              "target": "변동성과 최대낙폭 (MDD)",
+              "target_id": "volatility-mdd",
+              "direction": "확대",
+              "mechanism": "같은 수량이라도 손익의 폭이 커짐"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "볼린저 밴드",
+          "with_id": "bollinger",
+          "aligned_meaning": "둘 다 넓어지면 변동이 커진 상태",
+          "diverging_meaning": "ATR만 크면 갭이 큰 며칠의 영향일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "rvol",
+          "relation": "후행",
+          "note": "거래가 몰린 뒤 커지는 편"
+        },
+        {
+          "target_id": "volatility-mdd",
+          "relation": "동행",
+          "note": "출렁임을 재는 다른 방법"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "KRX 정보데이터시스템",
+          "why": "일별 고가·저가",
+          "query": "일별시세"
+        }
+      ],
+      "related": [
+        "volatility-mdd",
+        "bollinger"
+      ],
+      "tags": [
+        "변동성"
+      ]
+    },
+    {
+      "id": "support-resistance",
+      "term": "지지선과 저항선",
+      "aliases": [
+        "지지",
+        "저항",
+        "매물대",
+        "박스권",
+        "돌파"
+      ],
+      "category": "차트·수급지표",
+      "scope": "general",
+      "summary": "지지선은 가격이 내려오다 멈춘 일이 많은 구간, 저항선은 오르다 막힌 일이 많은 구간입니다.",
+      "how_to_read": "거래가 많이 쌓인 가격대(매물대)와 겹치는지 봅니다.",
+      "usage_context": "'몇만 원 선을 지켰다'는 해설에 나옵니다.",
+      "flow_signal": "거래량이 늘면서 넘어서거나 깨지면 흐름이 바뀐 것으로 해석하기도 합니다.",
+      "caveat": "보는 사람과 기간에 따라 선이 달라지고, 잠깐 넘었다가 되돌아오는 일도 많습니다.",
+      "source_note": "일반 기술적 분석 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "거래가 몰렸던 가격대를 벗어나면",
+          "impacts": [
+            {
+              "target": "거래량과 거래대금",
+              "target_id": "volume",
+              "direction": "확대",
+              "mechanism": "지키려는 쪽과 팔려는 쪽이 부딪혀 거래가 늘 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "거래량과 거래대금",
+          "with_id": "volume",
+          "aligned_meaning": "거래가 많았던 자리일수록 의미가 큼",
+          "diverging_meaning": "거래가 적었던 자리는 쉽게 무너지는 편"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "moving-average",
+          "relation": "동행",
+          "note": "평균선이 지지·저항으로 읽히기도 함"
+        },
+        {
+          "target_id": "gap",
+          "relation": "전이·파급",
+          "note": "갭 자리도 같은 구실을 한다고 봄"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "KRX 정보데이터시스템",
+          "why": "가격대별 거래량",
+          "query": "매물대"
+        }
+      ],
+      "related": [
+        "candle",
+        "volume"
+      ],
+      "tags": [
+        "차트",
+        "가격대"
+      ]
+    },
+    {
+      "id": "candle",
+      "term": "캔들 차트",
+      "aliases": [
+        "봉차트",
+        "양봉",
+        "음봉",
+        "시가",
+        "고가",
+        "저가",
+        "종가",
+        "도지"
+      ],
+      "category": "차트·수급지표",
+      "scope": "general",
+      "summary": "시가, 고가, 저가, 종가를 막대 하나로 나타낸 차트입니다.",
+      "how_to_read": "한국에서는 시가보다 종가가 높으면 빨간색(양봉), 낮으면 파란색(음봉)으로 그리는 것이 보통입니다.",
+      "usage_context": "하루 안의 힘겨루기를 그림으로 볼 때 씁니다.",
+      "flow_signal": "긴 꼬리는 그 가격까지 갔다가 되돌아온 흔적입니다.",
+      "caveat": "미국 등에서는 오른 날을 초록색, 내린 날을 빨간색으로 그려 색의 뜻이 다릅니다.",
+      "source_note": "일반 기술적 분석 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "거래가 많은 날 긴 아래꼬리가 생기면",
+          "impacts": [
+            {
+              "target": "주식과 주가",
+              "target_id": "stock",
+              "direction": "국면 따라 상이",
+              "mechanism": "받치는 힘이 있었다는 뜻이나 다음 날 확인이 필요"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "거래량과 거래대금",
+          "with_id": "volume",
+          "aligned_meaning": "모양과 거래량이 함께 두드러지면 참고 가치가 커짐",
+          "diverging_meaning": "거래가 적은 날의 모양은 우연일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "support-resistance",
+          "relation": "선행",
+          "note": "봉의 고가·저가가 지지·저항이 됨"
+        },
+        {
+          "target_id": "gap",
+          "relation": "동행",
+          "note": "봉과 봉 사이의 빈칸이 갭"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "KRX 정보데이터시스템",
+          "why": "일별 시가·고가·저가·종가",
+          "query": "일별시세"
+        }
+      ],
+      "related": [
+        "gap",
+        "volume"
+      ],
+      "tags": [
+        "차트",
+        "기초"
+      ]
+    },
+    {
+      "id": "divergence",
+      "term": "다이버전스",
+      "aliases": [
+        "괴리",
+        "상승다이버전스",
+        "하락다이버전스"
+      ],
+      "category": "차트·수급지표",
+      "scope": "general",
+      "summary": "가격과 보조 지표가 서로 반대 방향으로 움직이는 현상입니다.",
+      "how_to_read": "가격은 새 고점인데 RSI나 OBV의 고점은 낮아졌는지 견줍니다.",
+      "usage_context": "가격과 지표가 엇갈릴 때 붙이는 이름입니다.",
+      "flow_signal": "추세의 힘이 약해지는 신호로 점검합니다.",
+      "caveat": "어긋난 채로 추세가 오래 이어지기도 해 시점을 알려 주지는 못합니다.",
+      "source_note": "일반 기술적 분석 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "가격은 새 고점인데 지표 꼭지가 낮아지면",
+          "impacts": [
+            {
+              "target": "주식과 주가",
+              "target_id": "stock",
+              "direction": "국면 따라 상이",
+              "mechanism": "힘이 약해지는 단서지만 한동안 더 오르기도 함"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "거래량과 거래대금",
+          "with_id": "volume",
+          "aligned_meaning": "거래도 함께 줄면 약화 해석에 힘이 실림",
+          "diverging_meaning": "거래가 다시 늘면 엇갈림이 풀릴 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "rsi-14",
+          "relation": "후행",
+          "note": "RSI와 가격을 견주어 찾음"
+        },
+        {
+          "target_id": "trend-correction",
+          "relation": "선행",
+          "note": "조정보다 먼저 보이는 때가 있음"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '종목 감시' 탭",
+          "why": "수급 약화 경계 스탠스의 까닭 줄",
+          "query": "다이버전스"
+        }
+      ],
+      "related": [
+        "rsi-14",
+        "obv",
+        "stance"
+      ],
+      "tags": [
+        "모멘텀",
+        "엇갈림"
+      ]
+    },
+    {
+      "id": "volume",
+      "term": "거래량과 거래대금",
+      "aliases": [
+        "거래회전율",
+        "회전율",
+        "손바뀜"
+      ],
+      "category": "차트·수급지표",
+      "scope": "general",
+      "summary": "거래량은 사고팔린 주식의 수, 거래대금은 그 금액입니다.",
+      "how_to_read": "주가가 다른 종목끼리는 거래대금이나 회전율로 견주는 편이 정확합니다.",
+      "usage_context": "움직임이 진짜인지 확인할 때 가장 먼저 봅니다.",
+      "flow_signal": "가격이 크게 움직일 때 거래도 함께 늘면 참여한 사람이 많은 움직임입니다.",
+      "caveat": "지수 편입, 만기일, 블록딜로 하루만 크게 늘 수 있습니다.",
+      "source_note": "시장 자료(한국거래소 등)",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "거래대금이 크게 늘면",
+          "impacts": [
+            {
+              "target": "ATR (평균 실제 변동폭)",
+              "target_id": "atr",
+              "direction": "상승 압력",
+              "mechanism": "움직임의 폭이 커지기 쉬움"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "캔들 차트",
+          "with_id": "candle",
+          "aligned_meaning": "오른 날 거래가 늘고 내린 날 줄면 들어오는 힘이 우세",
+          "diverging_meaning": "오르는데 거래가 줄면 힘이 빠지는 중일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "rvol",
+          "relation": "선행",
+          "note": "RVOL을 계산하는 재료"
+        },
+        {
+          "target_id": "investor-flows",
+          "relation": "동행",
+          "note": "누가 거래했는지와 함께 봄"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "KRX 정보데이터시스템",
+          "why": "거래대금과 회전율",
+          "query": "거래대금"
+        }
+      ],
+      "related": [
+        "rvol",
+        "obv",
+        "vwap"
+      ],
+      "tags": [
+        "거래량",
+        "기초"
+      ]
+    },
+    {
+      "id": "vwap",
+      "term": "VWAP (거래량 가중 평균가격)",
+      "aliases": [
+        "브이왑",
+        "거래량가중평균"
+      ],
+      "category": "차트·수급지표",
+      "scope": "general",
+      "summary": "하루 동안의 거래 금액을 거래량으로 나눈 평균 가격입니다.",
+      "how_to_read": "기관이 큰 주문을 얼마나 잘 체결했는지 재는 기준으로 씁니다.",
+      "usage_context": "큰손이 얼마나 유리하게 샀는지 잴 때 기준이 됩니다.",
+      "flow_signal": "지금 가격이 위에 있으면 그날 산 사람들이 평균적으로 이익인 상태입니다.",
+      "caveat": "하루가 지나면 새로 계산하므로 긴 흐름을 보는 데는 맞지 않습니다.",
+      "source_note": "일반 거래 지표 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "주가가 VWAP 위에 머물면",
+          "impacts": [
+            {
+              "target": "주식과 주가",
+              "target_id": "stock",
+              "direction": "국면 따라 상이",
+              "mechanism": "그날 산 사람들이 평균으로 이익인 상태라 매도도 나올 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "거래량과 거래대금",
+          "with_id": "volume",
+          "aligned_meaning": "거래가 많은 때의 VWAP가 더 믿을 만함",
+          "diverging_meaning": "거래가 적으면 몇 건에 값이 치우침"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "volume",
+          "relation": "동행",
+          "note": "거래가 많은 가격에 더 무게를 둔 평균"
+        },
+        {
+          "target_id": "block-deal",
+          "relation": "동행",
+          "note": "대량 거래 가격을 견주는 기준"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "KRX 정보데이터시스템",
+          "why": "당일 거래대금과 거래량",
+          "query": "VWAP"
+        }
+      ],
+      "related": [
+        "volume",
+        "orderbook"
+      ],
+      "tags": [
+        "거래량",
+        "가격"
+      ]
+    },
+    {
+      "id": "trade-strength",
+      "term": "체결강도",
+      "aliases": [
+        "매수체결",
+        "매도체결",
+        "체결량"
+      ],
+      "category": "차트·수급지표",
+      "scope": "general",
+      "summary": "산 쪽이 값을 올려 체결한 양을 판 쪽이 값을 내려 체결한 양으로 나눈 비율입니다.",
+      "how_to_read": "100이면 두 힘이 비슷하고, 높을수록 산 쪽이 서둘렀다는 뜻입니다.",
+      "usage_context": "증권사 앱의 현재가 화면에 나옵니다.",
+      "flow_signal": "주가와 함께 오르면 사려는 힘이 이끄는 모습입니다.",
+      "caveat": "큰 물량을 잘게 나눠 내는 주문 때문에 실제 의도와 다를 수 있습니다.",
+      "source_note": "국내 증권사 화면에서 쓰는 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "산 쪽 우세",
+          "range_text": "100보다 높음",
+          "basis_note": "100은 정의상 경계(하루 누적 기준). 증권사마다 계산과 표시가 다르고 장 초반에는 크게 튐",
+          "typical_reading": "값을 올려 산 체결이 더 많은 구간"
+        },
+        {
+          "label": "판 쪽 우세",
+          "range_text": "100보다 낮음",
+          "basis_note": "100은 정의상 경계(하루 누적 기준). 증권사마다 계산과 표시가 다르고 장 초반에는 크게 튐",
+          "typical_reading": "값을 내려 판 체결이 더 많은 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "체결강도가 급히 높아지면",
+          "impacts": [
+            {
+              "target": "주식과 주가",
+              "target_id": "stock",
+              "direction": "국면 따라 상이",
+              "mechanism": "짧은 시간의 힘일 뿐 이어지는지는 거래대금 확인 필요"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "호가와 스프레드",
+          "with_id": "orderbook",
+          "aligned_meaning": "호가 잔량과 함께 보면 힘의 방향을 짐작",
+          "diverging_meaning": "체결강도는 높은데 주가가 안 오르면 위에서 받는 물량이 많은 것"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "volume",
+          "relation": "동행",
+          "note": "체결된 거래의 방향을 나눈 것"
+        },
+        {
+          "target_id": "candle",
+          "relation": "선행",
+          "note": "그날 봉의 모양보다 먼저 보임"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "KRX 정보데이터시스템",
+          "why": "체결 시세",
+          "query": "체결강도"
+        }
+      ],
+      "related": [
+        "orderbook",
+        "volume"
+      ],
+      "tags": [
+        "단기",
+        "거래"
+      ]
+    },
+    {
+      "id": "investor-flows",
+      "term": "투자자별 수급",
+      "aliases": [
+        "외국인순매수",
+        "기관순매수",
+        "개인순매수",
+        "연기금",
+        "프로그램매매",
+        "수급"
+      ],
+      "category": "차트·수급지표",
+      "scope": "both",
+      "summary": "외국인, 기관, 개인이 각각 산 금액에서 판 금액을 뺀 값입니다.",
+      "how_to_read": "하루 값보다 5일, 20일 누적으로 방향을 보고, 기관은 연기금과 투신, 금융투자로 나눠 봅니다.",
+      "usage_context": "외국인·기관·개인 가운데 누가 사는지 볼 때 나옵니다.",
+      "flow_signal": "한 주체의 순매수가 오래 이어지면 가격에 영향을 주는 흐름으로 봅니다.",
+      "caveat": "장중 값은 잠정치이고, 프로그램 매매나 선물과 연결된 거래는 뜻이 다를 수 있습니다.",
+      "source_note": "시장 자료(한국거래소)",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "외국인이 여러 주 사들이면",
+          "impacts": [
+            {
+              "target": "환율",
+              "target_id": "exchange-rate",
+              "direction": "하락 압력",
+              "mechanism": "원화로 바꾸는 수요가 생길 수 있음"
+            },
+            {
+              "target": "주식과 주가",
+              "target_id": "stock",
+              "direction": "상승 압력",
+              "mechanism": "큰 종목 중심으로 힘이 실릴 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "환율",
+          "with_id": "exchange-rate",
+          "aligned_meaning": "외국인 매수와 원화 강세가 겹치면 자금 유입 해석",
+          "diverging_meaning": "사는데 원화가 약하면 환헤지나 다른 달러 수요 확인"
+        },
+        {
+          "with_indicator": "OBV (거래량균형지표)",
+          "with_id": "obv",
+          "aligned_meaning": "수급과 OBV가 같은 방향이면 맞물림",
+          "diverging_meaning": "엇갈리면 하루 값보다 20일 누적 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "capital-flows",
+          "relation": "후행",
+          "note": "나라 밖 자금 흐름을 따라감"
+        },
+        {
+          "target_id": "index-types",
+          "relation": "선행",
+          "note": "대형주를 거쳐 지수에 영향"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '기관·수급' 탭",
+          "why": "외국인·연기금 20일 누적",
+          "query": "투자자별 매매"
+        }
+      ],
+      "related": [
+        "program-trading",
+        "flow-asof"
+      ],
+      "tags": [
+        "수급"
+      ]
+    },
+    {
+      "id": "short-selling",
+      "term": "공매도",
+      "aliases": [
+        "숏",
+        "숏커버링",
+        "대차거래",
+        "대차잔고",
+        "무차입공매도",
+        "숏스퀴즈"
+      ],
+      "category": "차트·수급지표",
+      "scope": "general",
+      "summary": "주식을 빌려서 먼저 팔고 나중에 사서 갚는 거래입니다.",
+      "how_to_read": "거래대금에서 차지하는 비율과 아직 갚지 않은 잔고를 함께 봅니다.",
+      "usage_context": "주가 하락 압력이나 숏커버링 기사에 나옵니다.",
+      "flow_signal": "잔고가 많은 종목이 갑자기 오르면 되사는 주문(숏커버링)이 몰려 더 크게 움직일 수 있습니다.",
+      "caveat": "대차잔고가 모두 공매도인 것은 아니며, 빌리지 않고 파는 무차입 공매도는 한국에서 금지돼 있습니다.",
+      "source_note": "시장 자료(한국거래소·금융투자협회), 자본시장법",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "빌려 판 사람이 급히 되사면",
+          "impacts": [
+            {
+              "target": "주식과 주가",
+              "target_id": "stock",
+              "direction": "상승 압력",
+              "mechanism": "짧은 기간 오름폭이 커질 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "거래량과 거래대금",
+          "with_id": "volume",
+          "aligned_meaning": "잔고가 줄고 거래와 주가가 늘면 되사기 해석과 맞음",
+          "diverging_meaning": "잔고가 그대로인데 오르면 다른 매수"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "hedge",
+          "relation": "동행",
+          "note": "위험을 줄이려는 공매도도 많음"
+        },
+        {
+          "target_id": "convertible-bond",
+          "relation": "전이·파급",
+          "note": "전환사채를 산 쪽이 주식을 빌려 파는 일이 있음"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "KRX 정보데이터시스템",
+          "why": "종목별 공매도 잔고",
+          "query": "공매도"
+        }
+      ],
+      "related": [
+        "hedge",
+        "orderbook"
+      ],
+      "tags": [
+        "수급",
+        "제도"
+      ]
+    },
+    {
+      "id": "margin-credit",
+      "term": "신용융자와 반대매매",
+      "aliases": [
+        "신용잔고",
+        "빚투",
+        "미수거래",
+        "담보비율",
+        "마진콜"
+      ],
+      "category": "차트·수급지표",
+      "scope": "both",
+      "summary": "신용융자는 증권사에서 돈을 빌려 주식을 사는 것이고, 반대매매는 담보가 모자랄 때 증권사가 강제로 파는 것입니다.",
+      "how_to_read": "잔고의 금액과 함께 시가총액에 견준 비율을 봅니다.",
+      "usage_context": "빚으로 산 주식이 얼마나 쌓였는지 볼 때 나옵니다.",
+      "flow_signal": "주가가 빠르게 내리면 반대매매가 하락을 키울 수 있습니다.",
+      "caveat": "담보 비율과 처분 시점은 증권사와 종목마다 다릅니다.",
+      "source_note": "시장 자료(금융투자협회)",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "주가가 급락하면",
+          "impacts": [
+            {
+              "target": "주식과 주가",
+              "target_id": "stock",
+              "direction": "하락 압력",
+              "mechanism": "담보가 모자란 물량이 강제로 팔려 하락이 커질 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "투자자예탁금",
+          "with_id": "deposit-money",
+          "aligned_meaning": "예탁금과 신용이 같이 늘면 열기 해석",
+          "diverging_meaning": "신용만 늘고 예탁금이 줄면 빚에 기댄 장세일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "index-types",
+          "relation": "후행",
+          "note": "지수가 오른 뒤 늘어나는 편"
+        },
+        {
+          "target_id": "volatility-mdd",
+          "relation": "선행",
+          "note": "많이 쌓이면 하락 때 폭을 키울 수 있음"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '투자지표' 탭",
+          "why": "신용융자 잔고 카드",
+          "query": "신용융자"
+        }
+      ],
+      "related": [
+        "deposit-money",
+        "settlement"
+      ],
+      "tags": [
+        "수급",
+        "빚"
+      ]
+    },
+    {
+      "id": "deposit-money",
+      "term": "투자자예탁금",
+      "aliases": [
+        "고객예탁금",
+        "증시대기자금",
+        "CMA",
+        "MMF"
+      ],
+      "category": "차트·수급지표",
+      "scope": "both",
+      "summary": "투자자가 주식을 사려고 증권사 계좌에 넣어 둔 돈입니다.",
+      "how_to_read": "방향과 함께 신용융자 잔고, 거래대금을 같이 봅니다.",
+      "usage_context": "증시로 들어올 수 있는 대기 자금을 볼 때 나옵니다.",
+      "flow_signal": "늘면 증시 주변의 대기 자금이 많아지는 흐름입니다.",
+      "caveat": "주식을 판 돈이 잠시 남아 있는 것일 수도 있습니다.",
+      "source_note": "시장 자료(금융투자협회)",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "예탁금이 늘면",
+          "impacts": [
+            {
+              "target": "거래량과 거래대금",
+              "target_id": "volume",
+              "direction": "상승 압력",
+              "mechanism": "거래대금이 늘 여지가 생김"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "신용융자와 반대매매",
+          "with_id": "margin-credit",
+          "aligned_meaning": "둘 다 늘면 개인 참여가 뜨거운 상태",
+          "diverging_meaning": "예탁금은 느는데 거래가 줄면 지켜보는 돈일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "index-types",
+          "relation": "후행",
+          "note": "주가가 오른 뒤 느는 편이라 앞선 신호로 보기 어려움"
+        },
+        {
+          "target_id": "volume",
+          "relation": "동행",
+          "note": "거래대금과 함께 움직이는 편"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '투자지표' 탭",
+          "why": "고객 예탁금 카드",
+          "query": "고객 예탁금"
+        }
+      ],
+      "related": [
+        "margin-credit",
+        "volume"
+      ],
+      "tags": [
+        "수급",
+        "대기자금"
+      ]
+    },
+    {
+      "id": "program-trading",
+      "term": "프로그램 매매와 차익거래",
+      "aliases": [
+        "차익거래",
+        "비차익거래"
+      ],
+      "category": "차트·수급지표",
+      "scope": "general",
+      "summary": "미리 짜 둔 조건에 따라 여러 종목을 한꺼번에 사고파는 거래입니다.",
+      "how_to_read": "선물과 현물의 가격 차이(베이시스)를 노린 차익거래와 그렇지 않은 비차익거래로 나눕니다.",
+      "usage_context": "장 막판 지수가 갑자기 움직인 까닭을 찾을 때 나옵니다.",
+      "flow_signal": "선물이 현물보다 비싼 상태를 콘탱고, 싼 상태를 백워데이션이라고 합니다.",
+      "caveat": "기계적인 거래가 많아 기업에 대한 판단으로 보기 어렵습니다.",
+      "source_note": "시장 자료(한국거래소)",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "선물이 현물보다 많이 비싸지면",
+          "impacts": [
+            {
+              "target": "주식과 주가",
+              "target_id": "stock",
+              "direction": "상승 압력",
+              "mechanism": "현물을 사고 선물을 파는 차익거래가 들어올 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "투자자별 수급",
+          "with_id": "investor-flows",
+          "aligned_meaning": "비차익 매수와 외국인 매수가 같으면 바구니째 사는 흐름",
+          "diverging_meaning": "차익만 많으면 만기 때 되돌아 나올 물량"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "basis",
+          "relation": "후행",
+          "note": "가격 차이가 벌어지면 움직임"
+        },
+        {
+          "target_id": "expiration-day",
+          "relation": "선행",
+          "note": "쌓인 차익 물량이 만기에 정리"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "KRX 정보데이터시스템",
+          "why": "차익·비차익 순매수",
+          "query": "프로그램매매"
+        }
+      ],
+      "related": [
+        "basis",
+        "expiration-day"
+      ],
+      "tags": [
+        "수급",
+        "파생"
+      ]
+    },
+    {
+      "id": "vix",
+      "term": "VIX (변동성지수)",
+      "aliases": [
+        "빅스",
+        "공포지수",
+        "VKOSPI",
+        "브이코스피",
+        "내재변동성"
+      ],
+      "category": "차트·수급지표",
+      "scope": "both",
+      "summary": "S&P 500 옵션 가격으로 계산한 앞으로 30일의 예상 변동성입니다.",
+      "how_to_read": "20 안팎을 경계로 낮으면 안정, 높으면 불안이 커진 상태로 읽는 경우가 많습니다. 한국판은 VKOSPI입니다.",
+      "usage_context": "시장의 불안을 한 숫자로 말할 때 나옵니다.",
+      "flow_signal": "급하게 치솟으면 시장이 큰 변동에 대비하는 비용을 많이 치르는 상태입니다.",
+      "caveat": "방향이 아니라 변동의 크기를 나타내고, 낮다고 안전한 것은 아닙니다.",
+      "source_note": "산출 기관: Cboe, 한국거래소",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "평온",
+          "range_text": "20 미만",
+          "basis_note": "20은 1990년 이후 긴 평균에 가까운 값, 30은 관행으로 쓰는 경계. 시대마다 평균이 다르고 급락이 끝날 무렵 가장 높은 일도 많아 방향 신호로 쓰지 않음",
+          "typical_reading": "과거에 안정된 때가 많았던 구간"
+        },
+        {
+          "label": "불안",
+          "range_text": "20~30",
+          "basis_note": "20은 1990년 이후 긴 평균에 가까운 값, 30은 관행으로 쓰는 경계. 시대마다 평균이 다르고 급락이 끝날 무렵 가장 높은 일도 많아 방향 신호로 쓰지 않음",
+          "typical_reading": "경계가 커진 구간"
+        },
+        {
+          "label": "큰 불안",
+          "range_text": "30 이상",
+          "basis_note": "20은 1990년 이후 긴 평균에 가까운 값, 30은 관행으로 쓰는 경계. 시대마다 평균이 다르고 급락이 끝날 무렵 가장 높은 일도 많아 방향 신호로 쓰지 않음",
+          "typical_reading": "충격이 있을 때 넘어서던 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "VIX가 급히 뛰면",
+          "impacts": [
+            {
+              "target": "주식과 주가",
+              "target_id": "stock",
+              "direction": "하락 압력",
+              "mechanism": "위험을 줄이려는 매도가 늘 수 있음"
+            },
+            {
+              "target": "신용 스프레드",
+              "target_id": "credit-spread",
+              "direction": "확대",
+              "mechanism": "신용시장까지 번지는지 확인"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "신용 스프레드",
+          "with_id": "credit-spread",
+          "aligned_meaning": "둘이 같이 오르면 위험 회피 해석에 힘",
+          "diverging_meaning": "VIX만 오르면 행사 앞 헤지 수요일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "put-call",
+          "relation": "동행",
+          "note": "옵션으로 보는 심리 지표"
+        },
+        {
+          "target_id": "market-thermo",
+          "relation": "동행",
+          "note": "보드 시장 온도의 재료 가운데 하나"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '투자지표' 탭",
+          "why": "VIX 카드의 1년 위치",
+          "query": "VIX"
+        }
+      ],
+      "related": [
+        "put-call",
+        "options-greeks",
+        "volatility-mdd"
+      ],
+      "tags": [
+        "변동성",
+        "심리"
+      ]
+    },
+    {
+      "id": "fear-greed",
+      "term": "공포·탐욕 지수",
+      "aliases": [
+        "피어앤그리드",
+        "투자심리",
+        "시장심리"
+      ],
+      "category": "차트·수급지표",
+      "scope": "both",
+      "summary": "여러 시장 지표를 모아 투자 심리를 0(공포)에서 100(탐욕)으로 나타낸 지수입니다.",
+      "how_to_read": "주식용(CNN)과 가상자산용(Alternative.me)은 만드는 곳과 재료가 다릅니다.",
+      "usage_context": "주식과 코인 심리를 한마디로 말할 때 나옵니다.",
+      "flow_signal": "한쪽 끝으로 치우치면 심리가 쏠렸다고 봅니다.",
+      "caveat": "극단에 있는 상태가 오래 이어질 수 있어 시점을 알려 주지는 못합니다.",
+      "source_note": "산출 기관: CNN, Alternative.me",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "극단적 공포",
+          "range_text": "25 미만",
+          "basis_note": "CNN(주식)과 alternative.me(코인)가 쓰는 구간 이름의 어림값. 둘은 재료가 달라 같은 숫자라도 뜻이 다르고, 제공처가 산식을 바꿀 수 있음",
+          "typical_reading": "심리가 크게 움츠러든 구간"
+        },
+        {
+          "label": "중립",
+          "range_text": "45~55",
+          "basis_note": "CNN(주식)과 alternative.me(코인)가 쓰는 구간 이름의 어림값. 둘은 재료가 달라 같은 숫자라도 뜻이 다르고, 제공처가 산식을 바꿀 수 있음",
+          "typical_reading": "어느 쪽도 뚜렷하지 않은 구간"
+        },
+        {
+          "label": "극단적 탐욕",
+          "range_text": "75 초과",
+          "basis_note": "CNN(주식)과 alternative.me(코인)가 쓰는 구간 이름의 어림값. 둘은 재료가 달라 같은 숫자라도 뜻이 다르고, 제공처가 산식을 바꿀 수 있음",
+          "typical_reading": "심리가 크게 달아오른 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "극단으로 치우치면",
+          "impacts": [
+            {
+              "target": "주식과 주가",
+              "target_id": "stock",
+              "direction": "국면 따라 상이",
+              "mechanism": "되돌림이 나온 사례가 있으나 극단이 몇 주 이어지기도 함"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "VIX (변동성지수)",
+          "with_id": "vix",
+          "aligned_meaning": "공포와 변동성 상승이 겹치면 해석과 맞음",
+          "diverging_meaning": "탐욕인데 변동성이 오르면 불안이 숨어 있을 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "stock",
+          "relation": "후행",
+          "note": "주가가 움직인 뒤 따라 변하는 재료가 많음"
+        },
+        {
+          "target_id": "vix",
+          "relation": "동행",
+          "note": "재료 가운데 하나로 쓰임"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '투자지표' 탭",
+          "why": "코인 공포·탐욕 지수 카드",
+          "query": "공포·탐욕"
+        }
+      ],
+      "related": [
+        "vix",
+        "market-thermo"
+      ],
+      "tags": [
+        "심리"
+      ]
+    },
+    {
+      "id": "put-call",
+      "term": "풋/콜 비율",
+      "aliases": [
+        "풋콜레이쇼",
+        "P/C"
+      ],
+      "category": "차트·수급지표",
+      "scope": "general",
+      "summary": "풋옵션 거래량을 콜옵션 거래량으로 나눈 값입니다.",
+      "how_to_read": "평소 평균과 견줘 높은지 낮은지를 봅니다.",
+      "usage_context": "옵션 시장의 심리를 볼 때 나옵니다.",
+      "flow_signal": "높아지면 하락에 대비하는 거래가 늘어난 흐름입니다.",
+      "caveat": "보유 주식을 지키려는 거래도 섞여 있어 모두 하락을 예상한 것은 아닙니다.",
+      "source_note": "일반 거래 지표 정의(미국 자료: Cboe)",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "풋이 더 많음",
+          "range_text": "1보다 큼",
+          "basis_note": "1은 정의상 경계. 지수 옵션은 헤지 때문에 평소에도 1을 넘고 개별주 옵션은 낮아, 어느 시장의 비율인지와 그 시장의 평소 평균을 함께 봄",
+          "typical_reading": "하락 대비 거래가 더 많은 구간"
+        },
+        {
+          "label": "콜이 더 많음",
+          "range_text": "1보다 작음",
+          "basis_note": "1은 정의상 경계. 지수 옵션은 헤지 때문에 평소에도 1을 넘고 개별주 옵션은 낮아, 어느 시장의 비율인지와 그 시장의 평소 평균을 함께 봄",
+          "typical_reading": "상승 쪽 거래가 더 많은 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "풋 거래가 크게 늘면",
+          "impacts": [
+            {
+              "target": "주식과 주가",
+              "target_id": "stock",
+              "direction": "국면 따라 상이",
+              "mechanism": "하락을 걱정한다는 뜻이면서, 이미 대비했다는 뜻이기도 함"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "VIX (변동성지수)",
+          "with_id": "vix",
+          "aligned_meaning": "둘이 같이 오르면 불안 해석과 맞음",
+          "diverging_meaning": "비율만 오르면 특정 만기나 큰손의 헤지일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "vix",
+          "relation": "동행",
+          "note": "같은 옵션 시장에서 나온 심리 지표"
+        },
+        {
+          "target_id": "black-swan",
+          "relation": "후행",
+          "note": "사건 뒤 크게 튐"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "KRX 정보데이터시스템",
+          "why": "콜·풋 거래대금",
+          "query": "옵션 거래실적"
+        }
+      ],
+      "related": [
+        "derivatives",
+        "vix"
+      ],
+      "tags": [
+        "심리",
+        "옵션"
+      ]
+    },
+    {
+      "id": "market-breadth",
+      "term": "시장 폭 (등락 종목 비율)",
+      "aliases": [
+        "ADR",
+        "등락비율",
+        "상승종목수",
+        "신고가",
+        "신저가"
+      ],
+      "category": "차트·수급지표",
+      "scope": "general",
+      "summary": "오른 종목 수와 내린 종목 수를 견줘 시장의 움직임이 얼마나 넓게 퍼졌는지 보는 지표입니다.",
+      "how_to_read": "52주 신고가와 신저가를 낸 종목 수도 함께 봅니다.",
+      "usage_context": "지수 상승이 고르게 퍼졌는지 볼 때 나옵니다.",
+      "flow_signal": "지수와 함께 오른 종목 수가 늘면 넓게 퍼진 상승, 줄면 쏠린 상승입니다.",
+      "caveat": "등락비율의 약자 ADR은 주식예탁증서(ADR)와 글자가 같아 헷갈리기 쉽습니다.",
+      "source_note": "일반 거래 지표 정의",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "오른 종목이 많음",
+          "range_text": "ADR 100%보다 높음",
+          "basis_note": "100%는 정의상 경계(20일 누적). 120%·75%를 과열·침체로 부르는 관행이 있으나 시장과 시기마다 맞지 않는 때가 많음",
+          "typical_reading": "최근 20일 오른 종목이 더 많은 구간"
+        },
+        {
+          "label": "내린 종목이 많음",
+          "range_text": "ADR 100%보다 낮음",
+          "basis_note": "100%는 정의상 경계(20일 누적). 120%·75%를 과열·침체로 부르는 관행이 있으나 시장과 시기마다 맞지 않는 때가 많음",
+          "typical_reading": "내린 종목이 더 많은 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "오르는 종목이 줄며 지수만 오르면",
+          "impacts": [
+            {
+              "target": "주요 주가지수",
+              "target_id": "index-types",
+              "direction": "국면 따라 상이",
+              "mechanism": "쏠림이 풀리며 흔들릴 수도, 더 이어질 수도 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "주요 주가지수",
+          "with_id": "index-types",
+          "aligned_meaning": "지수와 폭이 같이 좋아지면 고른 상승",
+          "diverging_meaning": "지수는 오르는데 폭이 나쁘면 쏠림"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "index-types",
+          "relation": "선행",
+          "note": "폭이 먼저 나빠지는 때가 있음"
+        },
+        {
+          "target_id": "sector-rotation",
+          "relation": "동행",
+          "note": "여러 업종으로 퍼지는지 보여 줌"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "KRX 정보데이터시스템",
+          "why": "상승·하락 종목 수",
+          "query": "등락 종목수"
+        }
+      ],
+      "related": [
+        "index-types",
+        "sector-rotation"
+      ],
+      "tags": [
+        "시장폭",
+        "심리"
+      ]
+    },
+    {
+      "id": "volatility-mdd",
+      "term": "변동성과 최대낙폭 (MDD)",
+      "aliases": [
+        "엠디디",
+        "표준편차",
+        "샤프지수",
+        "위험조정수익률"
+      ],
+      "category": "차트·수급지표",
+      "scope": "general",
+      "summary": "변동성은 수익률이 흔들리는 정도, 최대낙폭은 고점에서 가장 크게 내린 폭입니다.",
+      "how_to_read": "수익률을 볼 때 위험을 얼마나 졌는지(샤프지수 등)를 함께 봅니다.",
+      "usage_context": "수익률을 견줄 때 위험을 함께 보려고 씁니다.",
+      "flow_signal": "변동성이 커지면 오르내림의 폭이 모두 커지는 흐름입니다.",
+      "caveat": "기간을 어디서 끊느냐에 따라 값이 달라지고, 앞으로 더 큰 낙폭이 나올 수 있습니다.",
+      "source_note": "재무 분석 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "변동성이 커지면",
+          "impacts": [
+            {
+              "target": "VIX (변동성지수)",
+              "target_id": "vix",
+              "direction": "상승 압력",
+              "mechanism": "옵션값이 비싸질 수 있음"
+            },
+            {
+              "target": "반대매매",
+              "target_id": "margin-credit",
+              "direction": "상승 압력",
+              "mechanism": "빚낸 투자자의 담보가 모자라기 쉬움"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "베타 (주가 민감도)",
+          "with_id": "beta",
+          "aligned_meaning": "변동이 크고 베타도 크면 시장 탓이 큼",
+          "diverging_meaning": "베타는 낮은데 변동이 크면 그 종목만의 사건"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "black-swan",
+          "relation": "후행",
+          "note": "사건 뒤 커짐"
+        },
+        {
+          "target_id": "atr",
+          "relation": "동행",
+          "note": "하루 폭으로 재는 방법"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "KRX 정보데이터시스템",
+          "why": "기간별 등락률",
+          "query": "변동성"
+        }
+      ],
+      "related": [
+        "beta",
+        "diversification"
+      ],
+      "tags": [
+        "위험",
+        "통계"
+      ]
+    },
+    {
+      "id": "orderbook",
+      "term": "호가와 스프레드",
+      "aliases": [
+        "호가창",
+        "매수호가",
+        "매도호가",
+        "슬리피지",
+        "시장가",
+        "지정가",
+        "유동성"
+      ],
+      "category": "차트·수급지표",
+      "scope": "general",
+      "summary": "호가는 사거나 팔겠다고 내놓은 가격이고, 스프레드는 가장 높은 사는 값과 가장 낮은 파는 값의 차이입니다.",
+      "how_to_read": "호가마다 쌓인 물량과 스프레드로 거래가 얼마나 쉬운지 봅니다.",
+      "usage_context": "주문이 어떤 값에 얼마나 쌓였는지 볼 때 나옵니다.",
+      "flow_signal": "스프레드가 벌어지면 거래할 사람이 줄어든 상태입니다.",
+      "caveat": "호가는 언제든 취소될 수 있어 쌓인 물량이 모두 체결되지는 않습니다.",
+      "source_note": "일반 거래 용어",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "호가 간격이 벌어지면",
+          "impacts": [
+            {
+              "target": "거래 비용",
+              "target_id": "orderbook",
+              "direction": "상승 압력",
+              "mechanism": "사고팔 때 드는 숨은 비용이 커짐"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "거래량과 거래대금",
+          "with_id": "volume",
+          "aligned_meaning": "거래가 많고 간격이 좁으면 거래하기 쉬운 상태",
+          "diverging_meaning": "거래는 많은데 간격이 넓으면 급변동 중일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "candle",
+          "relation": "선행",
+          "note": "주문이 쌓이고 체결되어 봉이 됨"
+        },
+        {
+          "target_id": "market-maker",
+          "relation": "동행",
+          "note": "조성자가 간격을 좁혀 줌"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "KRX 정보데이터시스템",
+          "why": "호가 잔량",
+          "query": "호가"
+        }
+      ],
+      "related": [
+        "market-maker",
+        "trade-strength"
+      ],
+      "tags": [
+        "거래",
+        "유동성"
+      ]
+    },
+    {
+      "id": "gap",
+      "term": "갭 상승과 갭 하락",
+      "aliases": [
+        "갭",
+        "갭상승",
+        "갭하락",
+        "갭메우기"
+      ],
+      "category": "차트·수급지표",
+      "scope": "general",
+      "summary": "전날의 가격 범위를 뛰어넘어 시작해 차트에 빈 구간이 생기는 것입니다.",
+      "how_to_read": "밤사이 나온 실적, 공시, 해외 시장의 움직임 가운데 까닭을 찾습니다.",
+      "usage_context": "밤사이 소식이 아침 가격에 한꺼번에 나타날 때 나옵니다.",
+      "flow_signal": "거래량이 함께 늘면 새 정보가 크게 반영된 것으로 봅니다.",
+      "caveat": "빈 구간이 반드시 메워진다는 법칙은 없고, 권리락이나 배당락 때문에 생기기도 합니다.",
+      "source_note": "일반 기술적 분석 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "큰 소식으로 높게 시작하면",
+          "impacts": [
+            {
+              "target": "거래량과 거래대금",
+              "target_id": "volume",
+              "direction": "확대",
+              "mechanism": "장 초반 거래가 몰림"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "RVOL (상대거래량)",
+          "with_id": "rvol",
+          "aligned_meaning": "거래가 크게 늘며 생긴 갭은 오래가는 편",
+          "diverging_meaning": "거래가 얇은 갭은 금세 메워지는 일이 많음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "ats-nxt",
+          "relation": "후행",
+          "note": "시간외와 해외 시장의 움직임이 반영"
+        },
+        {
+          "target_id": "candle",
+          "relation": "동행",
+          "note": "봉 사이의 빈 구간"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "KRX 정보데이터시스템",
+          "why": "시가와 전일 종가",
+          "query": "일별시세"
+        }
+      ],
+      "related": [
+        "candle",
+        "support-resistance"
+      ],
+      "tags": [
+        "차트",
+        "가격"
+      ]
+    },
+    {
+      "id": "sample-size",
+      "term": "표본 수와 통계적 유의성",
+      "aliases": [
+        "표본",
+        "유의성",
+        "n수",
+        "과최적화",
+        "백테스트",
+        "생존편향"
+      ],
+      "category": "차트·수급지표",
+      "scope": "both",
+      "summary": "과거에 몇 번 일어난 일을 바탕으로 한 말인지, 우연이 아니라고 볼 만한지를 따지는 개념입니다.",
+      "how_to_read": "'10번 중 8번 올랐다'와 '3번 중 3번 올랐다'는 믿을 만한 정도가 다릅니다.",
+      "usage_context": "'과거에 이럴 때 올랐다'는 말을 만났을 때 먼저 확인할 것입니다.",
+      "flow_signal": "횟수가 늘수록 비율이 덜 흔들립니다.",
+      "caveat": "사라진 회사를 빼고 세거나 잘 맞는 기간만 고르면 결과가 좋아 보입니다.",
+      "source_note": "통계학 일반 개념, 보드 기준(10건 미만은 참고용)",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "참고용",
+          "range_text": "10건 미만",
+          "basis_note": "10건은 보드 내부 기준(2026년 12월)이며 통계학의 정해진 경계가 아님. 10건을 넘어도 서로 겹치는 기간이면 실제 표본은 더 적음",
+          "typical_reading": "보드에서 판정에 쓰지 않고 각주로만 보이는 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "표본이 적으면",
+          "impacts": [
+            {
+              "target": "RSI (상대강도지수)",
+              "target_id": "rsi-14",
+              "direction": "국면 따라 상이",
+              "mechanism": "상승 비율이 한두 건에 크게 바뀌어 판정 근거로 쓰기 어려움"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "변동성과 최대낙폭 (MDD)",
+          "with_id": "volatility-mdd",
+          "aligned_meaning": "표본이 많고 결과도 고르면 참고 가치가 커짐",
+          "diverging_meaning": "평균은 좋은데 최악의 경우가 크면 평균만 보기 어려움"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "score-board",
+          "relation": "전이·파급",
+          "note": "판정 성적을 읽을 때 같은 기준을 씀"
+        },
+        {
+          "target_id": "divergence",
+          "relation": "동행",
+          "note": "과거 사례 통계의 한계를 보여 줌"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '종목 감시' 탭",
+          "why": "과거 통계 표본 n 표시",
+          "query": "표본"
+        }
+      ],
+      "related": [
+        "score-board",
+        "rsi-14"
+      ],
+      "tags": [
+        "통계",
+        "읽는법"
+      ]
+    }
+  ]
+}
