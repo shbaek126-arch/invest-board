@@ -320,6 +320,27 @@ def theme_bundle():
     return out
 
 
+def xrp_more(m):
+    """에스크로 일정·RLUSD·선물·비트코인 대비 (xrpmore.py). 기준 시각을 함께 넘겨 오래된 값을 지금 값처럼 쓰지 않게."""
+    today, out = day(0), {}
+    if m.get("supply"):
+        s = m["supply"]
+        out["발행량"] = {"전체": s["total"], "에스크로": s["escrow"], "유통량(전체-에스크로)": round(s["total"] - s["escrow"]) if s.get("escrow") else None, "기준": s["as_of_timestamp"]}
+    if m.get("unlock"):
+        out["다음 에스크로 풀림(원장 기록, [한국 날짜, XRP])"] = {"일정": [r for r in m["unlock"]["rows"] if r[0] >= today][:3], "기준": m["unlock"]["as_of_timestamp"],
+                                                 "읽는 법": "풀린 양이 모두 팔리는 것은 아니고, 리플은 대부분을 다시 묶어 왔어요"}
+    if m.get("rlusd"):
+        s = m["rlusd"]
+        out["RLUSD"] = {"전체 발행량": s["rows"][-1], "30일 전": s["rows"][-31] if len(s["rows"]) > 30 else None, "XRP 원장 위": (s.get("xrpl") or [None])[-1], "기준": s["as_of_timestamp"]}
+    if m.get("deriv"):
+        s = m["deriv"]
+        out["선물(OKX)"] = {"펀딩비 연 환산%": s["year"], "미결제약정(달러)": s["oi"][-1:], "30일 전 미결제약정": s["oi"][-31:-30], "롱숏 계정 비율": s["ls"][-1:], "기준": s["as_of_timestamp"]}
+    if m.get("rel"):
+        R = m["rel"]["rows"]
+        out["비트코인보다 더 오르거나 내린 폭(%p)"] = {p: round((R[-1][1] / R[-1 - n][1] - R[-1][2] / R[-1 - n][2]) * 100, 1) for p, n in (("1주", 7), ("1개월", 30), ("3개월", 90)) if len(R) > n}
+    return out
+
+
 def xrp_bundle():
     X = load("xrp.json", {}) or {}
     M = X.get("market") or []
@@ -328,7 +349,9 @@ def xrp_bundle():
     tot = lambda d: sum((Dd[d].get("exb") or {}).values())
     kr = lambda d: sum(v for k, v in (Dd[d].get("exb") or {}).items() if k in (X.get("kr_ex") or []))
     E = (X.get("etf") or {}).get("totals") or []
-    N = X.get("news") or []
+    N = [x for x in X.get("news") or [] if not x.get("g")]  # 같은 소식을 쓴 기사는 처음 것 하나만
+    own = lambda d: (Dd[d].get("rb") or 0) + Dd[d]["escrow"] if Dd[d].get("escrow") else None  # noqa: E731  리플 지갑+에스크로(다시 묶은 양은 판 것이 아님)
+    more = X.get("more") or {}
     per = {}
     for p, n in PERIODS[1:]:
         f = day(n - 1)
@@ -344,12 +367,13 @@ def xrp_bundle():
                   "평균 김프%": r1(statistics.mean([r[7] for r in m if r[7] is not None]), 2) if [r for r in m if r[7] is not None] else None,
                   "거래소 보유 변화(XRP)": round(tot(ds[-1]) - tot(c0)) if c0 and ds and c0 != ds[-1] else None,
                   "한국 거래소 변화": round(kr(ds[-1]) - kr(c0)) if c0 and ds and c0 != ds[-1] else None,
-                  "리플 지갑 변화": round((Dd[ds[-1]].get("rb") or 0) - (Dd[c0].get("rb") or 0)) if c0 and ds and c0 != ds[-1] else None,
+                  "리플 지갑+에스크로 변화": round(own(ds[-1]) - own(c0)) if c0 and ds and c0 != ds[-1] and own(ds[-1]) is not None and own(c0) is not None else None,
                   "ETF 순유입(달러)": round(sum(r[4] or 0 for r in e)) if e else None,
                   "기사 수": len(news), "사건": cnt("e"), "나라": cnt("c"), "금융권": cnt("i"), "주제": cnt("t")}
-    return {"설명": "거래소 보유 감소=거래소 밖으로 빠짐(매집 쪽). ETF 순유입+=기관 매수. 기사 분류는 제목 기반. 시세 전망 기사는 주제 '시세·전망'.",
+    return {"설명": "거래소 보유 감소=거래소 밖으로 빠짐(매집 쪽). ETF 순유입+=기관 매수. 리플 지갑+에스크로가 줄면 리플이 밖으로 내보낸 것(에스크로가 풀리기만 한 것은 변화 없음). 기사 분류는 제목 기반, 같은 소식은 한 건. 시세 전망 기사는 주제 '시세·전망'.",
             "현재": {"가격$": M[-1][1] if M else None, "CMF20": M[-1][4] if M else None, "ETF 보유 XRP": E[-1][1] if E else None,
                    "에스크로": Dd[ds[-1]].get("escrow") if ds else None},
+            "보완 자료": xrp_more(more), "이번에 못 받은 자료": X.get("missing") or [],
             "기간별": per,
             "최근 기사(시세 전망 제외)": [f"{x['time'][5:10]} {x['title']} [{','.join(x.get('c', []) + x.get('i', []) + x.get('e', []))}]" for x in N if "시세·전망" not in x.get("t", [])][:35],
             "가상자산 시장(가상자산 동향 탭)": crypto_lines(), "코인 지표": ind_cards(mkts={"coin"}),

@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["collector/xrp.py"]
+    paths: ["collector/xrp.py", "collector/xrpmore.py"]
 
 permissions:
   contents: write
