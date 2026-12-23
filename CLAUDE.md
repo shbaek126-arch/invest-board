@@ -7,7 +7,7 @@
   `python3 collector/datasync.py pull` 을 실행해서 최신 자료를 받아 오세요.
   (`briefing.py --dump`, `hangyeol.py` 는 Actions 밖에서 돌리면 알아서 한 번 받아 와요.)
 - main 에서 사람이·예약 작업이 직접 쓰는 파일만 main 에 커밋해요:
-  `docs/index.html`, `docs/advisor.json`, `docs/briefing_ai.json`, `docs/news_why.json`, `docs/coins.json`, `docs/discover_ai.json`, `docs/review_ai.json`, `docs/profile_ai.json`, `docs/checks_ai.json`(보이토스 확인 보고), `docs/watch_ai.json`(🧭 종목별 종합 점검), `docs/watch_research.json`(🔬 종목 딥리서치·교차검증), `docs/tts_lexicon.json`(음성 발음 사전), 코드(collector/, relay/, .github/).
+  `docs/index.html`, `docs/advisor.json`, `docs/briefing_ai.json`, `docs/news_why.json`, `docs/coins.json`, `docs/discover_ai.json`, `docs/review_ai.json`, `docs/profile_ai.json`, `docs/checks_ai.json`(보이토스 확인 보고), `docs/watch_ai.json`(🧭 종목별 종합 점검), `docs/watch_research.json`(🔬 종목 딥리서치·교차검증), `docs/industry_ai.json`(🩺 산업 진단), `docs/tts_lexicon.json`(음성 발음 사전), 코드(collector/, relay/, .github/).
   그 밖의 수집 자료 파일은 main 에 커밋하지 마세요.
 - 수집 workflow 는 `python collector/datasync.py pull` → 수집 → `python collector/datasync.py push "메시지" 파일...` 순서로 돌아요.
 - 화면은 Cloudflare 워커(relay/worker.js)가 raw.githubusercontent.com 의 data 브랜치 → main 순서로 찾아서 보여 줘요.
@@ -102,3 +102,9 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
 13. **표 정렬과 읽는 법 (2026-12-23 사용자 요청)**
    - 머리글이 있는 표는 `class` 에 `srt`(머리글을 누르면 정렬) 또는 `nst`(날짜 기록·연도별 실적처럼 정렬할 뜻이 없음)를 꼭 달아요. 칸 글자만으로 값을 알 수 없으면 `td` 에 `data-v`, 원화·달러가 섞이면 `srtWon` 을 써요. 자료 없음은 늘 맨 아래, 일부만 보여 주는 표는 `data-part`(보이는 줄 안에서만 정렬했다는 안내).
    - 정렬 단추·표의 칸·발굴 조건을 새로 만들면 `docs/data/read_guide.json`(main 에 직접 커밋)에 읽는 법도 함께 넣어요: 무엇인지 / 높은·낮은 순의 뜻 / 참고하는 법 / 조심할 점. 상태와 확인할 점만 적고 사고팔라는 말투는 쓰지 않아요. 용어사전과 뜻이 어긋나지 않게 해요. 회귀 테스트 `tests/test_read_guide.py`·`tests/test_table_sort.mjs`(게이트 11/11).
+
+14. **산업 진단 (2026-12-23 사용자 요청)**
+   - 산업 흐름 탭의 첫 화면이에요. 산업마다 커지는지 멈췄는지(`확대`·`확대 둔화`·`정체`·`위축`·`엇갈림`·`상용화 전`)와 그 까닭을 `docs/industry_ai.json`(main 에 직접 커밋)에 적어요. 기사 건수나 주가로 판정하지 않고, 업계 전문지와 공식 자료의 본문을 열어 읽어요.
+   - 까닭은 여섯 가지(비용·가격 / 법과 정책 / 인프라 / 수요 / 기업·경쟁 / 기술·양산)를 빠짐없이 따져요. 확인하지 못한 까닭은 `미확인`으로 두고 `gaps` 에 적어요. 판정과 `주된 까닭`은 서로 다른 매체 두 곳 이상이 뒷받침할 때만 써요. 출처마다 다른 숫자는 `conflicts` 에 함께 남겨요.
+   - 지난 판정(`history`)은 고치거나 지우지 않고 덧붙이기만 해요.
+   - 예약 작업이 매주 수요일·토요일 03:17(KST)에 오래된 산업부터 두 곳씩 다시 조사해요: `python3 collector/industry.py --dump 파일 --n 2` → 조사 → `--check`. 10일 넘게 묵으면 `health.py` 가 알려요. 산업을 더할 때는 `items` 에 같은 모양으로 넣고, 이름은 `topicnews.py` 의 분야 이름과 맞춰요. 산업이 늘면 예약 작업의 `--n` 이나 횟수도 함께 늘려요. 회귀 테스트 `tests/test_industry.py`(게이트 9/11).
