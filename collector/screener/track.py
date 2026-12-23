@@ -55,13 +55,18 @@ def first(name, key):
         return None
 
 
-def state(old, mk, ok, now, held=0, reason=""):
+def state(old, mk, ok, now, held=0, reason="", src=None, blank=0):
     """시장 하나의 재검색 상태"""
     prev = (old.get("markets") or {}).get(mk) or {}
     t = now.isoformat()
     s = {"ok": ok, "tried": t, "as_of_timestamp": t if ok else prev.get("as_of_timestamp") or old.get("updated"), "held": held,
          "max_age_hours": MAX_AGE_H, "source_tier": "aggregator_api", "source_url": SRC[mk]}
+    if ok and src:
+        s.update(source_url=src["url"], list=src["name"], backup=src["backup"])
+    if ok and blank:
+        s["blank"] = blank   # 보류 가운데 업종·상장 시기를 못 채운 곳
     if not ok:
+        s.update({k: prev[k] for k in ("list", "backup", "blank") if k in prev})
         s.update(reason=reason[:160], held=prev.get("held", 0))
     return s
 
