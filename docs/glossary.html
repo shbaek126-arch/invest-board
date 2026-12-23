@@ -36,6 +36,12 @@
     .row { font-size: 13.5px; line-height: 1.6; color: var(--body); }
     .row strong { color: var(--muted); font-weight: 600; }
     .caveat { font-size: 13px; line-height: 1.6; color: var(--warn); background: rgba(251, 191, 36, 0.08); padding: 8px 10px; border-radius: 8px; }
+    .ex { background: var(--deep); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; padding: 8px 10px; font-size: 13.5px; line-height: 1.6; color: var(--body); }
+    .ex h3 { margin: 0 0 4px; font-size: 13px; color: var(--accent); }
+    .ex h3 small { color: var(--muted); font-size: 12px; font-weight: 400; }
+    .ex ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+    .ex b { color: var(--text); }
+    .ex .lv { display: inline-block; padding: 0 8px; border-radius: 6px; background: #0c4a6e; color: #e0f2fe; font-size: 12px; font-weight: 700; white-space: nowrap; }
     .foot { font-size: 12px; line-height: 1.5; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; }
     .foot a { color: var(--accent); }
     /* 본문 속 용어: 누르면 옆 창이 열리고 이 화면은 그대로 있어요 */
@@ -74,7 +80,7 @@
     <a class="back" href="./">← 인베스트 보드로 돌아가기</a>
     <h1>알기 쉬운 경제·지표 용어사전</h1>
     <div class="notice">
-      뉴스·공시·투자에서 만나는 경제용어를 한곳에 모은 사전입니다. <b>점선 밑줄이 있는 말을 누르면</b> 읽던 자리는 그대로 두고 옆 창에서 뜻을 볼 수 있습니다. 구간과 파급 경로는 통상적인 참고이며 국면에 따라 달라질 수 있습니다. 뜻과 읽는 법만 안내하며, 매수·매도 추천이나 목표가·비중 조언은 제공하지 않습니다.
+      뉴스·공시·투자에서 만나는 경제용어를 한곳에 모은 사전입니다. <b>점선 밑줄이 있는 말을 누르면</b> 읽던 자리는 그대로 두고 옆 창에서 뜻을 볼 수 있습니다. 예시의 숫자는 제도의 기준을 빼면 이해를 돕기 위한 가상의 값이라 지금 시세나 전망이 아니며, 높고 낮음은 업종과 시기에 따라 달라집니다. 구간과 파급 경로는 통상적인 참고이며 국면에 따라 달라질 수 있습니다. 뜻과 읽는 법만 안내하며, 매수·매도 추천이나 목표가·비중 조언은 제공하지 않습니다.
     </div>
 
     <div class="toolbar">
@@ -145,6 +151,14 @@
       return out + esc(text.slice(at));
     }
 
+    // 숫자나 상황을 넣은 예시. 꼬리표는 '낮은 편·높은 편' 같은 상태 표현이에요
+    function exHtml(item) {
+      const list = item.examples || [];
+      if (!list.length) return "";
+      return `<div class="ex"><h3>예시 <small>이해를 돕는 예 · 지금 시세가 아님</small></h3><ul>${list.map((x) => `
+          <li><b>${esc(x.case)}</b> <span class="lv">${esc(x.level)}</span><br>${esc(x.read)}</li>`).join("")}</ul></div>`;
+    }
+
     function headHtml(item, titleId = "") {
       const f = (k) => rich(item, k, item[k]);
       return `
@@ -152,6 +166,7 @@
         <h2 class="title"${titleId ? ` id="${titleId}"` : ""}>${esc(item.term)}</h2>
         <div class="row"><strong>뜻:</strong> ${f("summary")}</div>
         <div class="row"><strong>읽는 법:</strong> ${f("how_to_read")}</div>
+        ${exHtml(item)}
         <div class="row"><strong>만나는 곳:</strong> ${f("usage_context")}</div>
         <div class="row"><strong>흐름·방향:</strong> ${f("flow_signal")}</div>
         <div class="caveat"><strong>주의:</strong> ${f("caveat")}</div>`;
