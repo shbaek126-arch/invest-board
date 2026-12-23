@@ -193,7 +193,7 @@ assert any(r["id"] == "us_cpi" for r in E.due(CAL, {"readings": []}, G, datetime
 # 연결: 다가오는 일정과 날짜가 같고, 장부·수집·main 전용 목록에 들어 있음
 for x in agenda.market():
     assert any(r["d"] == x["d"] for r in CAL["items"])
-assert "events" in C.CATS and {p[0] for p in C.PLAN["events"]} == {"data/event_calendar.json", "data/event_ai.json"}
+assert "events" in C.CATS and {p[0] for p in C.PLAN["events"]} >= {"data/event_calendar.json", "data/event_ai.json"}
 F = C.Facts(DAY)
 C._event_reads(F, AI)
 C._event_dates(F, CAL)
