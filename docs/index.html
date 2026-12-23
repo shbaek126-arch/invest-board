@@ -616,7 +616,7 @@ details.mustread[open]>summary{border-bottom:1px solid color-mix(in srgb,var(--g
 .snav .si.zero:not([aria-pressed=true]){opacity:.55}.snav .sf{font-weight:700}.snav .sf.has{color:var(--teal)}.snav .sl{padding-left:10px;border-left:1px solid var(--rule2);margin:0 0 4px 10px}.snav .sl[hidden]{display:none}
 .snav .tpset{color:var(--gold)}.snav .cntn{margin:8px 4px 0}
 .mbar{display:none}
-.mkfold,.mkopen{font:inherit;color:var(--gold);background:transparent;border:1px solid color-mix(in srgb,var(--gold) 45%,var(--rule2));border-radius:4px;cursor:pointer}.mkfold{font-size:12px;padding:3px 9px}.mkopen{display:none}
+.mkfold,.mkopen{font:inherit;color:var(--gold);background:transparent;border:1px solid color-mix(in srgb,var(--gold) 45%,var(--rule2));border-radius:4px;cursor:pointer}.mkfold{flex:none;padding:9px 14px;border-color:var(--gold);background:var(--gold);color:var(--sheet);font-size:14px;font-weight:700;line-height:1.3;white-space:nowrap}.mkfold:hover{filter:brightness(1.1)}.mkfold:focus-visible,.mkopen:focus-visible{outline:2px solid var(--teal);outline-offset:2px}.mkopen{display:none}
 .news>header{display:flex!important;align-items:center;gap:6px 12px;padding:8px 14px}
 .news>header>h2{font-size:16.5px;margin:0;color:var(--gold)}
 .news>header>#cnt{order:2;margin:0;max-width:none;text-align:left;align-self:center;font-size:12px}
@@ -924,9 +924,9 @@ th[aria-sort=ascending] .srtx,th[aria-sort=descending] .srtx{color:var(--gold)}t
 </div>
 <div class="today" id="today" aria-label="오늘 한눈에"></div>
 <main>
-  <button class="mkopen" id="mkopen" type="button" aria-label="시세 칸 펼치기"><b>시세 펼치기 ▸</b><span id="mkmini" aria-hidden="true"></span></button>
+  <button class="mkopen" id="mkopen" type="button" aria-label="시세 칸 펼치기"><b>시세 펼치기 ▶&#xFE0E;</b><span id="mkmini" aria-hidden="true"></span></button>
   <section class="sheet mkp">
-    <header><h2>시세<small>관심종목 · 시장 가격</small></h2><small id="pxsrc"></small><button type="button" class="mkfold" id="mkfold" title="시세 칸을 접고 본문을 넓게 봐요">◂ 접기</button><button type="button" class="wedb" id="wedb" aria-pressed="false" hidden>✎ 편집</button></header>
+    <header><h2>시세<small>관심종목 · 시장 가격</small></h2><small id="pxsrc"></small><button type="button" class="mkfold" id="mkfold" title="시세 칸을 접고 본문을 넓게 봐요">◀&#xFE0E; 시세 접기</button><button type="button" class="wedb" id="wedb" aria-pressed="false" hidden>✎ 편집</button></header>
     <div class="segs" id="segs"></div>
     <form class="find" id="findf"><input id="fq" type="search" placeholder="종목명 또는 코드 (예: 삼성전자, 005930, AAPL, BTC)" autocomplete="off"><button type="button" id="fclr" hidden>지우기</button></form><p class="mkpl" id="mklg"></p>
     <div class="scroll" id="mkscroll"><table class="mk nst"><thead><tr id="mkh"><th></th><th data-mks="name">종목</th><th class="r" data-mks="price">현재가</th><th class="r" data-mks="ratio">등락률</th><th class="r vol" data-mks="value" id="volh" title="해외지표는 거래대금 대신 전일 대비 변동폭: 지수 p(포인트), 환율 원, 금리 %p, 금속·에너지 달러">거래대금</th></tr></thead>
