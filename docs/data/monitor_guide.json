@@ -1,0 +1,68 @@
+{
+ "updated": "2026-12-23T23:30:00+09:00",
+ "note": "분석 탭 세 항목(신용·유동성 / 정책·규제·관세 / 실적·가이던스)의 읽는 법과 자료 연결 상태. 숫자는 여기 적지 않고 화면이 수집 자료에서 읽어요. 조건(risk)은 보드가 정리한 해석이라 매번 그렇게 된다는 뜻이 아니에요.",
+ "items": [
+  {
+   "id": "liq",
+   "name": "신용·유동성 모니터",
+   "ask": "회사와 시장에 돈이 잘 도는지, 막히기 시작했는지를 봐요.",
+   "as_of_timestamp": "2026-12-23T23:30:00+09:00", "max_age_hours": 2160, "source_tier": "board_summary", "source_url": "https://github.com/shbaek126-arch/invest-board/blob/main/docs/data/monitor_guide.json",
+   "feeds": [
+    {"id": "cards", "name": "하이일드 금리 차이·연준 보유 증권·예탁금·신용융자·스테이블코인", "state": "linked", "from": "indicators.json", "cards": ["hy", "fedbs", "deposit", "credit", "stable"]},
+    {"id": "kr_credit", "name": "국내 신용 (회사채·기업어음 금리)", "state": "planned", "need": "국내 회사채와 기업어음의 하루 금리", "resolved": false, "source_tier": "PENDING_SOURCE", "source_url": "https://ecos.bok.or.kr/"},
+    {"id": "us_treasury", "name": "미국 국채 발행 계획과 입찰 결과", "state": "planned", "need": "분기 발행 계획과 입찰 응찰률", "resolved": false, "source_tier": "PENDING_SOURCE", "source_url": "https://www.treasurydirect.gov/"}
+   ],
+   "risk": [
+    {"when": "부도 위험이 큰 회사채의 금리 차이가 몇 주 이어서 벌어질 때", "then": "빚이 많은 회사부터 돈을 빌리기 어려워질 수 있어요. 주가가 버티고 있어도 신용이 먼저 나빠지는 경우가 있어요."},
+    {"when": "주가는 떨어지는데 금리 차이는 그대로일 때", "then": "아직은 주식시장 안의 흔들림일 가능성이 있어요. 신용으로 번지는지가 갈림길이에요."},
+    {"when": "신용융자가 많은 상태에서 주가가 빠르게 떨어질 때", "then": "빌린 돈으로 산 주식이 강제로 팔리면서 하락이 더 커질 수 있어요."},
+    {"when": "예탁금과 스테이블코인이 함께 줄어들 때", "then": "기다리는 돈이 줄어드는 모습이라, 반등이 나와도 힘이 약할 수 있어요."}
+   ],
+   "next": ["금리 차이가 벌어지는 날이 하루로 끝나는지, 몇 주 이어지는지", "주가, 신용, 일자리 가운데 몇 곳이 함께 나빠지는지", "국내 회사채 금리는 아직 자료가 없어 이 화면만으로는 국내 신용을 판단할 수 없다는 점"],
+   "dates": ["fomc", "bok", "us_jobs"],
+   "go": [["gauge", "📐 투자지표"], ["events", "🗓️ 지표해석"]], "topic": "금리·정책·규제"
+  },
+  {
+   "id": "policy",
+   "name": "정책·규제·관세 레이더",
+   "ask": "금리 결정, 규제 시행, 관세 절차가 어느 단계인지를 봐요.",
+   "as_of_timestamp": "2026-12-23T23:30:00+09:00", "max_age_hours": 2160, "source_tier": "board_summary", "source_url": "https://github.com/shbaek126-arch/invest-board/blob/main/docs/data/monitor_guide.json",
+   "feeds": [
+    {"id": "banks", "name": "중앙은행 금리 결정 결과", "state": "linked", "from": "data/event_ai.json", "readings": ["fomc", "bok", "ecb", "boj"]},
+    {"id": "law", "name": "규제·관세 일정", "state": "linked", "from": "agenda.json"},
+    {"id": "tariff", "name": "관세율 공식 고시", "state": "planned", "need": "품목과 나라별로 확정된 세율과 시행일. 원문을 잇기 전에는 세율 숫자를 적지 않아요", "resolved": false, "source_tier": "PENDING_SOURCE", "source_url": "https://www.federalregister.gov/"},
+    {"id": "kr_rule", "name": "국내 입법예고·규제 변경", "state": "planned", "need": "법안과 시행령의 단계와 시행일", "resolved": false, "source_tier": "PENDING_SOURCE", "source_url": "https://opinion.lawmaking.go.kr/"}
+   ],
+   "risk": [
+    {"when": "말이나 법안 단계일 때", "then": "내용이 바뀌거나 없던 일이 될 수 있어요. 주가가 먼저 움직였다가 되돌리는 경우도 있어요."},
+    {"when": "서명이 끝나고 시행일이 정해질 때", "then": "실제 매출과 원가에 영향을 줄 수 있어요. 시행 전에 주문이 몰렸다가 뒤에 비는 경우도 있어요."},
+    {"when": "관심 종목의 매출에서 걸린 나라의 비중이 클 때", "then": "세금이나 규제 비용을 값에 넘기지 못하면 이익률이 낮아질 수 있어요."},
+    {"when": "중앙은행이 예상보다 금리를 더 올리겠다고 할 때", "then": "빚이 많은 회사와 이익이 먼 미래에 있는 성장주가 먼저 눌릴 수 있어요."}
+   ],
+   "next": ["발의, 통과, 서명, 시행 가운데 지금 어느 단계인지", "공식 문서에 적힌 품목, 나라, 시행일이 보도와 같은지", "한국 회사가 빠지는 예외가 있는지"],
+   "dates": ["fomc", "bok", "boj", "ecb"],
+   "go": [["events", "🗓️ 지표해석"], ["crypto", "🪙 가상자산 동향"]], "topic": "금리·정책·규제"
+  },
+  {
+   "id": "earn",
+   "name": "실적·가이던스 캘린더",
+   "ask": "실적이 언제 나오고, 나오면 무엇을 볼지를 모았어요.",
+   "as_of_timestamp": "2026-12-23T23:30:00+09:00", "max_age_hours": 2160, "source_tier": "board_summary", "source_url": "https://github.com/shbaek126-arch/invest-board/blob/main/docs/data/monitor_guide.json",
+   "feeds": [
+    {"id": "dates", "name": "실적·보고서 일정", "state": "linked", "from": "agenda.json", "calendar": ["samsung", "nvidia"]},
+    {"id": "guidance", "name": "회사가 알린 전망치(가이던스)", "state": "planned", "need": "회사가 공시나 실적 발표 자료에 직접 적은 전망치", "resolved": false, "source_tier": "PENDING_SOURCE", "source_url": "https://kind.krx.co.kr/"},
+    {"id": "consensus", "name": "시장 예상치(컨센서스)", "state": "planned", "need": "여러 증권사 전망의 평균과 셈한 날짜", "resolved": false, "source_tier": "PENDING_SOURCE", "source_url": null},
+    {"id": "tsmc_rev", "name": "TSMC 월간 매출", "state": "planned", "need": "회사가 달마다 알리는 매출", "resolved": false, "source_tier": "PENDING_SOURCE", "source_url": "https://investor.tsmc.com/"}
+   ],
+   "risk": [
+    {"when": "실적은 좋은데 다음 분기 전망을 낮출 때", "then": "지난 숫자보다 앞으로의 전망에 주가가 더 크게 움직일 수 있어요."},
+    {"when": "이익은 늘었는데 영업으로 번 현금이 줄어들 때", "then": "외상 매출이나 재고가 쌓였을 수 있어요. 다음 분기에 이익이 꺾이는지 봐야 해요."},
+    {"when": "같은 업종의 큰 회사가 주문이 줄었다고 말할 때", "then": "부품과 장비를 대는 회사의 실적으로 몇 달 뒤 번질 수 있어요."},
+    {"when": "발표가 예정보다 늦어질 때", "then": "감사 의견이나 숫자 확정에 문제가 있는지 공시 원문을 확인해야 해요. 단순한 일정 변경인 경우도 있어요."}
+   ],
+   "next": ["'예상'이 붙은 날짜가 회사 공시로 확정됐는지", "매출과 이익이 지난해 같은 분기와 견줘 어떤지", "일회성 이익이나 손실을 뺀 숫자는 어떤지"],
+   "dates": [],
+   "go": [["track", "🔭 종목 감시"], ["profile", "🏢 회사 프로필"]], "topic": null
+  }
+ ]
+}

@@ -99,7 +99,6 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .filters{display:flex;flex-direction:column;gap:5px}
 .frow{display:flex;align-items:stretch;gap:8px}.frow>span{flex:0 0 auto;width:30px;font-size:12px;color:var(--mute);padding-top:7px;font-weight:700}
 .frow>div{display:flex;flex-wrap:wrap;border:1px solid var(--rule2)}
-.frow.fana .fbr{flex:0 0 100%;height:0}
 .filters button{border:0;border-right:1px solid var(--rule2);background:transparent;padding:6px 11px;cursor:pointer;font-size:13px;white-space:nowrap}
 .filters button:last-child{border-right:0}
 .filters button[aria-pressed=true]{background:var(--teal);color:var(--sheet);font-weight:700}
@@ -510,7 +509,7 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
  .stat{font-size:12px}.rf{font-size:0;padding:4px 9px}.rf::before{content:"↻";font-size:14px}
  .today{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 8px;padding:11px 10px 6px;font-size:12px}.today .tt{grid-column:1/-1;justify-self:end;flex-direction:row;height:auto;padding:2px 12px;gap:6px;font-size:12px}.today .tt b{font-size:13px}.tkbox{height:70px}.tkc{height:56px}.tkpg{bottom:-10px}.tkbox{grid-template-columns:minmax(0,1fr)!important}.tkc{padding:0 8px;border-left:0}.tkc:not(.on){display:none}.tkr{grid-template-columns:minmax(0,1fr) auto auto;gap:5px;font-size:12px;line-height:18px}.tks{font-size:12px;line-height:16px}
  body{padding-bottom:calc(58px + env(safe-area-inset-bottom,0px))}.mnav{display:grid}
- .frow.fana .fbr{display:none} .frow>div{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.frow>div::-webkit-scrollbar{display:none}.filters button{flex:0 0 auto!important;padding:7px 10px}
+ .frow>div{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.frow>div::-webkit-scrollbar{display:none}.filters button{flex:0 0 auto!important;padding:7px 10px}
 }
 /* ---- 다듬기: 머리띠 ---- */
 .mast{background:linear-gradient(180deg,#0d1c33,#0a1424);gap:14px;padding-top:calc(9px + env(safe-area-inset-top,0px));padding-bottom:9px}
@@ -639,6 +638,23 @@ details.mustread[open]>summary{border-bottom:1px solid color-mix(in srgb,var(--g
  .fgl{flex-basis:38px;font-size:13px;margin-right:6px}.fgn .fgl{font-size:11px;letter-spacing:0}
  .filters .frow>span,.filters .frow.fana>span{flex-basis:48px;width:48px!important;min-width:48px;font-size:11px;padding:0;letter-spacing:-.3px}
  .filters .frow.fana>div{align-self:auto}
+}
+/* 분석 항목 묶음 상자(2026-12-23): 넓으면 2x2, 1600px 아래와 휴대폰은 상자를 옆으로 넘기고 상자 안은 두 줄 */
+.filters .frow.fana>div.agw{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:14px 10px;padding-top:9px;flex:1 1 auto;min-width:0}
+.agb{position:relative;border:1px solid var(--rule2);border-radius:6px;padding:13px 8px 8px;min-width:0}
+.agl{position:absolute;top:-9px;left:10px;padding:0 6px;background:var(--sheet);color:var(--gold);font-size:12px;line-height:18px;white-space:nowrap}
+.agc{display:flex;flex-wrap:wrap;gap:5px}.agc>*{white-space:nowrap}
+.filters button.zero{opacity:.55}.cntn{font-size:12px;color:var(--mute)}.cntn summary{cursor:pointer}.cntn p{margin:4px 0 0;line-height:1.6}
+.mon3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.mon3>section{border:1px solid var(--rule2);border-radius:6px;padding:12px 14px;min-width:0}
+.evt .monl{list-style:none;padding:0}.monl>li{padding:7px 0;border-bottom:1px dashed var(--rule)}.monl>li:last-child{border-bottom:0}.monl small{color:var(--mute);font-size:12px}.monv{font-size:14px}.monr{margin:0}.monr>div{padding:7px 0;border-bottom:1px dashed var(--rule)}.monr dt{color:var(--teal);font-weight:700;font-size:13.5px;line-height:1.6}.monr dd{margin:0;font-size:13.5px;line-height:1.65}
+/* 분석 상자가 늘어 머리가 길어진 만큼, 창이 낮으면 아래 내용이 눌리지 않게 최소 높이를 두고 바깥이 함께 넘어가요 */
+@media(min-width:1201px){main{overflow-y:auto}.sheet.news{overflow:visible}.sheet.news>.scroll{flex:1 1 0px;min-height:min(56vh,460px)}}
+.tpw{display:flex;flex-wrap:wrap;gap:6px 16px}.tpw>.frow{flex:0 1 auto;max-width:100%}
+@media(max-width:760px){.tpw>.frow{flex-basis:100%}}
+@media(max-width:1000px){.mon3{grid-template-columns:1fr}}
+@media(max-width:1600px){
+ .filters .frow.fana>div.agw{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;padding-bottom:4px;scrollbar-width:thin}
+ .agb{flex:0 0 auto}.agl{position:sticky;left:8px;top:auto;display:block;width:max-content;margin:-22px 0 4px 2px}.agc{display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:max-content}
 }
 /* 2. 관심종목 편집 */
 .wedb{display:none;margin-left:auto;font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--teal);border-radius:4px;background:transparent;color:var(--teal);cursor:pointer}
@@ -944,7 +960,7 @@ th[aria-sort=ascending] .srtx,th[aria-sort=descending] .srtx{color:var(--gold)}t
     <div class="tpbox" id="tpbox" hidden></div>
     <div class="scroll" id="newsgrid"><div class="nowbar" id="nowbar" hidden><div><small>지금 보는 종목</small><b id="nwnm"></b><span id="nwmk"></span><span class="mono" id="nwx"></span><button id="nwup" type="button" title="이 종목 맨 위로 올라가기">↑ 종목 맨 위로</button></div></div><p class="cyc" id="cyc"></p><div class="nfil" id="nfil" hidden></div><table class="nst"><thead><tr><th>기사 시각<small>한국 시간</small></th><th>분류</th><th>헤드라인 · 요약</th><th class="s">출처<button class="ngtop" id="ngtop" type="button" hidden title="뉴스 맨 위로 올라가기">▲ 맨 위로</button></th></tr></thead>
       <tbody id="news"></tbody>
-    </table><div class="brcard" id="brief" hidden></div><div class="ins" id="ins" hidden></div><div class="ind" id="ind" hidden></div><div class="mny" id="mny" hidden></div><div class="mny thm" id="thm" hidden></div><div class="mny xrpv" id="xrpv" hidden></div><div class="mny trk" id="trk" hidden></div><div class="mny trk" id="vpv" hidden></div><div class="mny trd" id="trd" hidden></div><div class="mny gau" id="gau" hidden></div><div class="mny evt" id="evt" hidden></div><div class="mny cry" id="cry" hidden></div><div class="mny own" id="own" hidden></div><div class="mny own prf" id="prf" hidden></div><div class="mny trd dsc" id="dsc" hidden></div><div class="mny trd dsc rvw" id="rvw" hidden></div><div class="adv" id="adv" hidden></div></div>
+    </table><div class="brcard" id="brief" hidden></div><div class="ins" id="ins" hidden></div><div class="ind" id="ind" hidden></div><div class="mny" id="mny" hidden></div><div class="mny thm" id="thm" hidden></div><div class="mny xrpv" id="xrpv" hidden></div><div class="mny trk" id="trk" hidden></div><div class="mny trk" id="vpv" hidden></div><div class="mny trd" id="trd" hidden></div><div class="mny gau" id="gau" hidden></div><div class="mny evt" id="evt" hidden></div><div class="mny evt" id="mon" hidden></div><div class="mny cry" id="cry" hidden></div><div class="mny own" id="own" hidden></div><div class="mny own prf" id="prf" hidden></div><div class="mny trd dsc" id="dsc" hidden></div><div class="mny trd dsc rvw" id="rvw" hidden></div><div class="adv" id="adv" hidden></div></div>
   </section>
 </main>
 <script>
@@ -987,6 +1003,9 @@ const CYC={advisor:"비서 노트는 매일 20:50(베트남 18:50)에 새로 써
   insight:"통계는 10분마다 다시 세요. AI 흐름 브리핑과 음성은 매일 20:50(베트남 18:50) 뒤에 새로 만들어요.",
   gauge:"2시간마다 다시 계산해요. 지표마다 발표 주기(매일·매주·매월)가 달라서 카드에 날짜와 주기를 적어 뒀어요.",
   events:"일정은 발표 기관 일정표를 옮겨 둔 것이고, 국면 점검판과 최근 값은 2시간마다 다시 계산해요. 결과 풀이는 보이토스가 정리한 날짜를 함께 적어요.",
+  liq:"값은 투자지표와 같은 자료라 2시간마다 다시 계산해요. 자료마다 발표 주기가 달라서 줄마다 기준일을 적어 뒀어요.",
+  policy:"규제·관세 일정은 1시간마다 정리하고, 금리 결정 풀이는 새 발표가 있을 때 보이토스가 더해요.",
+  earn:"실적·보고서 일정은 1시간마다 다시 정리해요.",
   crypto:"30분마다 새로 모아요. 화면은 켜 둔 동안 3분마다 새 자료가 있는지 확인해요. ETF는 미국 장 마감 뒤(한국·베트남 아침) 하루 늦게, 기업·국가 보유는 하루 몇 번 바뀌어요.",
   industry:"산업 진단은 매주 수요일·토요일 03:17(베트남 01:17)에 두 산업씩 다시 조사해요. 분야 통계·기관 기사는 10분마다 다시 세요. AI 흐름 브리핑과 음성은 매일 20:50(베트남 18:50) 뒤에 새로 만들어요.",
   trade:"하루 한 번 확인해요. 산업통상부가 매달 1일에 발표하니, 1~2일에는 3시간마다 확인해요.",
@@ -1003,8 +1022,13 @@ const CYC={advisor:"비서 노트는 매일 20:50(베트남 18:50)에 새로 써
 function cycLine(){const c=CYC[cat],t=c==null?NEWS_CYC:typeof c==="string"?c:(c[msub]||"");return (t?`<b>🔄 업데이트 주기</b>${t}${/베트남/.test(t)?" <small>(시각은 한국 시간, 괄호 안은 베트남 시간)</small>":""}`:"")+MKLG}
 const CATS=[["all","전체","투자"],["breaking","⚡ 속보","투자"],["국내주식","국내주식","투자"],["미국주식","미국주식","투자"],["가상자산","가상자산","투자"],["watch","★ 관심종목","투자"],
   ["gen","일반 전체","일반"],["경제","경제","일반"],["부동산","부동산","일반"],["정치","정치","일반"],["사회","사회","일반"],["국제","국제","일반"],["IT·과학","IT·과학","일반"],["문화·생활","문화·생활","일반"],["every","투자+일반 모두","일반"],
-  ["advisor","🧑‍💼 보이토스 비서 브리핑","분석"],["insight","📊 보이토스 인사이트","분석"],["gauge","📐 투자지표","분석"],["events","🗓️ 지표해석 (이벤트 일정)","분석"],["crypto","🪙 가상자산 동향","분석"],["industry","🏭 산업 흐름","분석"],["trade","🚢 수출입 동향","분석"],["money","🏦 기관·수급","분석"],["theme","🧩 국내 테마","분석"],["vinv","💼 가상투자","분석"],["track","🔭 종목 감시","분석"],["own","👥 지분구조","분석"],["profile","🏢 회사 프로필","분석"],["discover","🔎 종목 발굴","분석"],["review","🌱 투자검토","분석"],["xrp","💠 XRP 추적","분석"]];
+  ["advisor","🧑‍💼 보이토스 비서 브리핑","분석"],["insight","📊 보이토스 인사이트","분석"],["gauge","📐 투자지표","분석"],["events","🗓️ 지표해석 (이벤트 일정)","분석"],["liq","💧 신용·유동성 모니터","분석"],["policy","⚖️ 정책·규제·관세 레이더","분석"],["crypto","🪙 가상자산 동향","분석"],["industry","🏭 산업 흐름","분석"],["trade","🚢 수출입 동향","분석"],["money","🏦 기관·수급","분석"],["theme","🧩 국내 테마","분석"],["vinv","💼 가상투자(모의투자)","분석"],["track","🔭 종목 감시","분석"],["own","👥 지분구조","분석"],["profile","🏢 회사 프로필","분석"],["discover","🔎 종목 발굴","분석"],["review","🌱 투자검토","분석"],["earn","🗂️ 실적·가이던스 캘린더","분석"],["xrp","💠 XRP 추적","분석"]];
+/* 분석 항목 묶음(2026-12-23 사용자 요청). 분석 항목을 새로 만들면 여기에도 꼭 넣어요. "gls" 는 경제용어 사전 링크 */
+const AGRP=[["거시·해석",["advisor","insight","gauge","events","gls","liq","policy"]],["산업·수급",["industry","trade","money","theme"]],["종목·기업·검증",["track","own","profile","discover","review","earn","vinv"]],["디지털자산",["crypto","xrp"]]];
+/* 가상투자는 연습 도구예요(2026-12-23 사용자 요청). 이름·설명만 바꾸고 화면 열쇠 vinv 와 저장 열쇠(vpf 등)는 그대로 둬요 */
+const VP_WHAT="실제 코인·종목 매매가 아닌 가설 검증·모의투자 연습 도구예요.";
 /* 내 분야: 기사 제목·요약의 낱말로 분야를 나눠요. 보이는 분야는 사용자가 ✎ 분야 편집에서 최대 10개 골라요. */
+const MONC=["liq","policy","earn"];
 const TOPICS=[["반도체","반도체|HBM|D램|DRAM|낸드|NAND|파운드리|하이닉스|삼성전자|엔비디아|TSMC|마이크론|웨이퍼|(?<!블루)칩 |팹리스|EUV|ASML|유리기판|인텔(?!리)|[Ss]emiconductor|[Cc]hipmaker|N(?:vidia|VIDIA)"],
   ["AI","\\bAI\\b|인공지능|챗GPT|ChatGPT|오픈AI|OpenAI|생성형|데이터센터|LLM"],
   ["2차전지","2차전지|이차전지|배터리|양극재|음극재|전해질|분리막|리튬|에코프로|LG에너지솔루션|LG엔솔|삼성SDI|SK온(?!스)|포스코퓨처엠|엘앤에프|에너지저장장치|SKIET|CATL|(?<![A-Za-z])(?:ESS|LFP)(?![A-Za-z])|[Ll]ithium|[Bb]atter(?:y|ies)"],
@@ -1021,15 +1045,25 @@ const TOPICS=[["반도체","반도체|HBM|D램|DRAM|낸드|NAND|파운드리|하
   ["소비·유통","유통(?!량)|식품|화장품|면세|편의점|백화점|이커머스|쿠팡"],
   ["통신·보안","통신|5G|6G|보안|해킹|SK텔레콤|KT|LG유플러스"],
   ["건설·부동산","건설|부동산|분양|재건축|아파트|PF(?![A-Za-z])"]].map(([n,r])=>[n,new RegExp(r)]);
+/* 뉴스분야 묶음(2026-12-23 사용자 요청): 늘 보이는 큰 분야. 안의 작은 분야 낱말을 합치고 묶음만의 낱말(셋째 칸)을 더해요. 셋째 칸은 news_brief.py 의 GROUPS 와 똑같이 맞춰요 */
+const TGROUPS=[["반도체·AI",["반도체","AI"],""],
+  ["배터리·에너지",["2차전지","전고체 배터리","원전·전력"],"태양광|풍력|재생에너지|열병합|에너지 ?(?:전환|안보|정책)"],
+  ["수소·모빌리티",["수소","자동차·전기차"],"모빌리티|(?<![A-Za-z])UAM(?![A-Za-z])|도심항공"],
+  ["금리·정책·규제",[],"금리|연준|(?<![A-Za-z])(?:FOMC|Fed)(?![A-Za-z])|한국은행|(?<![가-힣])한은(?![가-힣])|금통위|통화정책|관세(?!청)|규제|수출 ?통제|무역 ?(?:협상|협정|분쟁|전쟁)|통상 ?(?:교섭|협상|압박|마찰|정책)|세제 ?(?:개편|혜택|지원)|세법|금융위원회|(?<![가-힣])금융위(?![가-힣])|금감원|공정위|입법|법안|시행령|(?:재정|산업|부동산|금융|에너지|경제) ?정책|[Tt]ariff|[Rr]ate (?:cut|hike)|[Ii]nterest rate"],
+  ["원자재·환율",[],"원자재|국제유가|(?<![가-힣])유가(?!증권|족|공|치)|(?<![A-Za-z])WTI(?![A-Za-z])|브렌트|(?<![가-힣])(?:금|은|구리)값|국제 ?금|금 ?시세|구리 ?가격|천연가스|철광석|니켈|환율|원.?달러|달러.?원|달러 ?(?:인덱스|지수)|강달러|엔화|엔저|위안화|[Oo]il price|[Gg]old price|[Cc]rude"]
+  ].map(([n,k,x])=>[n,k,new RegExp([...k.map(c=>TOPICS.find(t=>t[0]===c)[1].source),x].filter(Boolean).join("|"))]);
+const isTG=n=>TGROUPS.some(g=>g[0]===n);
 const TOPIC_MAX=10;
-let myTopics=store.get("mytopics",["반도체","2차전지","전고체 배터리","수소"]).filter(n=>TOPICS.some(t=>t[0]===n)),tsel=(()=>{const v=store.get("topics",null);if(Array.isArray(v))return v;const o=store.get("topic",null);return o?[o]:[]})().filter(n=>myTopics.includes(n)),topicSet=false;
-const topicRx=n=>(TOPICS.find(t=>t[0]===n)||[])[1];
+let myTopics=store.get("mytopics",["반도체","2차전지","전고체 배터리","수소"]).filter(n=>TOPICS.some(t=>t[0]===n)),tsel=(()=>{const v=store.get("topics",null);if(Array.isArray(v))return v;const o=store.get("topic",null);return o?[o]:[]})().filter(n=>isTG(n)||myTopics.includes(n)),topicSet=false;
+const topicRx=n=>(TOPICS.find(t=>t[0]===n)||[])[1]||(TGROUPS.find(g=>g[0]===n)||[])[2];
 const selRx=()=>{const rs=tsel.map(topicRx).filter(Boolean);return rs.length?{test:t=>rs.some(r=>r.test(t))}:null};
 /* 분야 기사: 보드 뉴스 + 따로 찾아 7일 보관한 네 분야 기사(topic_news.json, 2026-12-23). 분야를 고르면 '투자 전체'에서도 일반뉴스에 실린 기사를 함께 보여요 */
 let TN=[],tnPool=null;const tnKey=t=>(t||"").replace(/[^\p{L}\p{N}]/gu,"").toLowerCase().slice(0,60);
 function topicPool(){if(tnPool&&tnPool.a===items&&tnPool.b===TN)return tnPool.L;const have=new Set();items.forEach(i=>{have.add(i.id);have.add(tnKey(i.title))});
   const L=items.filter(i=>!/히트맵/.test(i.title)).concat(TN.filter(i=>!have.has(i.id)&&!have.has(tnKey(i.title)))).sort((x,y)=>new Date(y.time)-new Date(x.time));tnPool={a:items,b:TN,L};return L}
-const catOk=(it,topic)=>cat==="watch"?watchHits(it).length>0:cat==="breaking"?!!it.breaking:cat==="all"?topic||INVEST.includes(mkt(it)):cat==="gen"?!INVEST.includes(mkt(it)):cat==="every"||mkt(it)===cat;
+const catOk=(it,topic,cat=curCat())=>cat==="watch"?watchHits(it).length>0:cat==="breaking"?!!it.breaking:cat==="all"?topic||INVEST.includes(mkt(it)):cat==="gen"?!INVEST.includes(mkt(it)):cat==="every"||mkt(it)===cat;
+/* 분석 화면에서 분야 줄의 숫자는 투자 전체 기준이에요(누르면 그리로 가요) */
+const curCat=()=>ANA.includes(cat)?"all":cat;
 async function loadTN(){try{const j=await getNew("topic_news.json");if(j)TN=j.items||[]}catch{}}
 const saveSel=()=>store.set("topics",tsel);
 const INVEST=["국내주식","미국주식","가상자산"],GENCLS={"경제":"g1","부동산":"g2","정치":"g3","사회":"g4","국제":"g5","IT·과학":"g6","문화·생활":"g7"};
@@ -1149,22 +1183,38 @@ const vnHM=x=>{const d=new Date(x);if(isNaN(d))return"";const v=new Date(d.getTi
 const brOld=b=>{if(!b||!b.ai||!b.date)return"";const h=(Date.now()-new Date(`${b.date}T${b.time||"00:00"}:00+09:00`))/36e5;return h>20?` · <span style="color:var(--warn,#d9a441)">${h>30?"분석이 늦어지고 있어요 · ":""}새 분석은 매일 20:50(한국)·18:50(베트남)에 써요</span>`:""};
 const dtW=(date,time)=>date?(time?ymdhm(`${date}T${time}:00+09:00`):ymdOnly(date)):"";
 function hl(s,q){s=esc(s);return q?s.replace(new RegExp(reEsc(esc(q)),"gi"),m=>`<mark>${m}</mark>`):s}
-function topicRow(){if(ANA.includes(cat))return"";
-  const q=$("q").value.trim().toLowerCase();const base=topicPool().filter(it=>catOk(it,true)).map(it=>it.title+" "+(it.summary||"")).filter((t,i,a)=>!q||(t+" ").toLowerCase().includes(q));const n=k=>{const r=topicRx(k);let c=0;for(const t of base)if(r.test(t))c++;return c};
-  return `<div class="frow ftopic"><span>뉴스분야</span><div><button class="tpset" data-tpset aria-pressed="false" aria-expanded="${!$("tpbox").hidden}" title="보고 싶은 분야 고르기(최대 ${TOPIC_MAX}개)">✎ 분야 편집</button>${myTopics.map(k=>`<button aria-pressed="${tsel.includes(k)}" data-topic="${esc(k)}" title="${tsel.includes(k)?"다시 누르면 빠져요":"누르면 이 분야를 더해요(여러 개 함께 고를 수 있어요)"}">${esc(k)}<i>${n(k)}</i></button>`).join("")}</div></div>`}
+let tpC={};
+function topicRow(){
+  const q=$("q").value.trim().toLowerCase(),pool=topicPool(),ck=curCat()+"|"+q+"|"+watch.join();
+  if(tpC.pool!==pool||tpC.ck!==ck||cat==="watch")tpC={pool,ck,n:{},base:pool.filter(it=>catOk(it,true)).filter(it=>!q||(it.title+" "+(it.summary||"")+" "+it.source).toLowerCase().includes(q)).map(it=>it.title+" "+(it.summary||""))};
+  const n=k=>{if(tpC.n[k]==null){const r=topicRx(k);let c=0;for(const t of tpC.base)if(r.test(t))c++;tpC.n[k]=c}return tpC.n[k]},ana=ANA.includes(cat);
+  const bt=(k,tip)=>`<button class="${n(k)?"":"zero"}" aria-pressed="${!ana&&tsel.includes(k)}" data-topic="${esc(k)}" title="${esc(tip)}">${esc(k)}<i>${n(k)}</i></button>`;
+  const tip=k=>!ana&&tsel.includes(k)?"다시 누르면 빠져요":"누르면 이 분야를 더해요(여러 개 함께 고를 수 있어요)";
+  return `<div class="tpw"><div class="frow ftopic" data-fk="tg"><span>뉴스분야</span><div>${TGROUPS.map(([k,c])=>bt(k,(c.length?`${c.join(", ")} 기사를 묶었어요. `:"")+tip(k))).join("")}</div></div><div class="frow ftopic" data-fk="my"><span>내 분야</span><div><button class="tpset" data-tpset aria-pressed="false" aria-expanded="${!$("tpbox").hidden}" title="보고 싶은 분야 고르기(최대 ${TOPIC_MAX}개)">✎ 분야 편집</button>${myTopics.map(k=>bt(k,tip(k))).join("")}</div></div></div>`}
+/* 숫자를 세는 기준. 투자·일반뉴스와 뉴스분야가 세는 대상이 달라서 함께 적어요 */
+let cntOpen=false;
+const cntNote=()=>`<details class="cntn"${cntOpen?" open":""}><summary>숫자는 같은 소식을 묶기 전 기사 수예요 · 보관 중인 최근 ${items.length.toLocaleString()}건 대상</summary><p>투자뉴스·일반뉴스는 지금 보관 중인 최근 기사 ${items.length.toLocaleString()}건을 세요. 뉴스분야·내 분야는 여기에 최근 7일치 분야 기사를 더해 제목이 똑같은 기사는 한 번만 세고, ${ANA.includes(cat)?"투자 '전체'를 눌렀을 때":"지금 고른 분류"} 기준이에요. 한 기사가 여러 분야에 들어갈 수 있어서 분야 숫자를 더해도 전체와 같지 않아요. 아래 목록은 최근 400건(분야를 고르면 1,000건)까지 같은 소식을 묶어 보여 줘서 건수가 더 적을 수 있어요. 0은 그 분류에 해당하는 기사가 없다는 뜻이에요.</p></details>`;
+/* 버튼 줄을 다시 그려도 옆으로 넘겨 둔 자리를 지키고, 화면을 옮겼을 때만 고른 버튼이 보이게 넘겨요 */
+let fCat=null;
+function drawFilters(h){const F=$("filters"),pos={};F.querySelectorAll("[data-fk]").forEach(x=>pos[x.dataset.fk]=x.querySelector(":scope>div").scrollLeft);F.innerHTML=h;
+  F.querySelectorAll("[data-fk]").forEach(x=>{x.querySelector(":scope>div").scrollLeft=pos[x.dataset.fk]||0});
+  if(fCat!==cat){fCat=cat;const b=F.querySelector('[data-c][aria-pressed="true"]'),d=b&&b.closest(".frow").querySelector(":scope>div");if(d&&d.scrollWidth>d.clientWidth){const r=b.getBoundingClientRect(),R=d.getBoundingClientRect();if(r.left<R.left||r.right>R.right)d.scrollLeft+=r.left-R.left-(R.width-r.width)/2}}}
+document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("cntn"))cntOpen=e.target.open},true);
 function renderTopicBox(){const b=$("tpbox");
-  b.innerHTML=`<div class="tph"><b>보고 싶은 분야를 고르세요 <small>(최대 ${TOPIC_MAX}개 · ${myTopics.length}개 골랐어요)</small></b><button data-tpclose type="button" aria-label="닫기">✕</button></div><div class="tpg">${TOPICS.map(([k])=>{const on=myTopics.includes(k);return `<label${!on&&myTopics.length>=TOPIC_MAX?' class="off"':""}><input type="checkbox" data-tpk="${esc(k)}"${on?" checked":""}${!on&&myTopics.length>=TOPIC_MAX?" disabled":""}>${esc(k)}</label>`}).join("")}</div><p>고른 분야만 버튼으로 나와요. 기사 제목·요약에 그 분야 낱말이 있으면 골라 보여 주고, 일반뉴스에 실린 기사도 함께 나와요. 반도체·2차전지·전고체 배터리·수소는 이름으로 따로 찾고, 모든 분야는 업계 전문 매체(가스신문·디일렉 등) 기사까지 더해 최근 7일치를 보여 줘요.${acct?" 로그인 계정에 저장돼서 다른 기기에서도 똑같이 보여요.":""}</p>`}
-function setTopics(L){myTopics=TOPICS.map(t=>t[0]).filter(n=>L.includes(n));topicSet=true;store.set("mytopics",myTopics);store.set("mytopicsset",true);tsel=tsel.filter(n=>myTopics.includes(n));saveSel();pushWatch();renderTopicBox();renderNews()}
+  b.innerHTML=`<div class="tph"><b>보고 싶은 분야를 고르세요 <small>(최대 ${TOPIC_MAX}개 · ${myTopics.length}개 골랐어요)</small></b><button data-tpclose type="button" aria-label="닫기">✕</button></div><div class="tpg">${TOPICS.map(([k])=>{const on=myTopics.includes(k);return `<label${!on&&myTopics.length>=TOPIC_MAX?' class="off"':""}><input type="checkbox" data-tpk="${esc(k)}"${on?" checked":""}${!on&&myTopics.length>=TOPIC_MAX?" disabled":""}>${esc(k)}</label>`}).join("")}</div><p>고른 분야는 '내 분야' 줄에 버튼으로 나와요. 위의 '뉴스분야' 다섯 묶음은 늘 보여요. 기사 제목·요약에 그 분야 낱말이 있으면 골라 보여 주고, 일반뉴스에 실린 기사도 함께 나와요. 반도체·2차전지·전고체 배터리·수소는 이름으로 따로 찾고, 모든 분야는 업계 전문 매체(가스신문·디일렉 등) 기사까지 더해 최근 7일치를 보여 줘요.${acct?" 로그인 계정에 저장돼서 다른 기기에서도 똑같이 보여요.":""}</p>`}
+function setTopics(L){myTopics=TOPICS.map(t=>t[0]).filter(n=>L.includes(n));topicSet=true;store.set("mytopics",myTopics);store.set("mytopicsset",true);tsel=tsel.filter(n=>isTG(n)||myTopics.includes(n));saveSel();pushWatch();renderTopicBox();renderNews()}
 function renderNews(){
   const q=$("q").value.trim().toLowerCase();const pickW=pick&&all.get(pick)?termRx(all.get(pick).terms||[all.get(pick).name]):null;
-  const counts={all:0,gen:0,every:items.length,watch:0};const hitsById=new Map();const tRx=!ANA.includes(cat)&&tsel.length?selRx():null;if(ANA.includes(cat))$("tpbox").hidden=true;
+  const counts={all:0,gen:0,every:items.length,watch:0};const hitsById=new Map();const tRx=!ANA.includes(cat)&&tsel.length?selRx():null;if(ANA.includes(cat)&&fCat!==cat)$("tpbox").hidden=true;
   for(const it of items){const m=mkt(it);counts[m]=(counts[m]||0)+1;counts[INVEST.includes(m)?"all":"gen"]++;if(it.breaking)counts.breaking=(counts.breaking||0)+1;const h=watchHits(it);if(h.length){hitsById.set(it.id,h);counts.watch++}}
-  const fRow=(g,lb)=>`<div class="frow${g==="분석"?" fana":""}"><span>${lb}</span><div>${CATS.filter(c=>c[2]===g).map(([k,l])=>`${k==="vinv"?'<span class="fbr" aria-hidden="true"></span>':""}<button aria-pressed="${k===cat}" data-c="${k}">${l}${g==="분석"?"":`<i>${counts[k]||0}</i>`}</button>`).join("")}${g==="분석"?'<a class="gls" href="./glossary.html" title="알기 쉬운 경제·지표 용어사전">📖 경제용어</a>':""}</div></div>`;
-  $("filters").innerHTML=`<div class="fgrp fga"><b class="fgl">분석</b><div class="fgr">${fRow("분석","분석 항목")}</div></div><div class="fgrp fgn"><b class="fgl">NEWS</b><div class="fgr">${fRow("투자","투자뉴스")}${fRow("일반","일반뉴스")}${topicRow()}</div></div>`;
-  $("cyc").innerHTML=cycLine();$("nfil").hidden=true;const isIns=cat==="insight",isInd=cat==="industry",isM=cat==="money",isT=cat==="theme",isX=cat==="xrp",isA=cat==="advisor",isK=cat==="track",isR=cat==="trade",isD=cat==="discover",isV=cat==="review",isG=cat==="gauge",isC=cat==="crypto",isO=cat==="own",isP=cat==="profile",isVP=cat==="vinv",isE=cat==="events";$("evt").hidden=!isE;$("vpv").hidden=!isVP;$("own").hidden=!isO;$("prf").hidden=!isP;$("gau").hidden=!isG;$("cry").hidden=!isC;$("rvw").hidden=!isV;$("trk").hidden=!isK;$("trd").hidden=!isR;$("dsc").hidden=!isD;$("adv").hidden=!isA;$("xrpv").hidden=!isX;$("ins").hidden=!isIns;$("ind").hidden=!isInd;$("mny").hidden=!isM;$("thm").hidden=!isT;$("newsgrid").querySelector("table").hidden=isIns||isInd||isM||isT||isX||isA||isK||isR||isD||isV||isG||isC||isO||isP||isVP||isE;
-  BRFN.hidden=false;fadeF();if(BRFN.previousElementSibling!==$("filters"))$("filters").after(BRFN);if(!(isIns||isInd||isM||isT||isX||isA||isK||isR||isD||isV||isG||isO||isP||isVP||isE)&&!NB)loadNB();$("brief").hidden=!(isIns||isInd||isM||isT||isX||isR||isC)||(isInd&&indV()==="diag");if(!$("brief").hidden)renderBrief();brBtns();
+  const cb=([k,l,g])=>`<button aria-pressed="${k===cat}" data-c="${k}">${l}${g==="분석"?"":`<i>${counts[k]||0}</i>`}</button>`,GL='<a class="gls" href="./glossary.html" title="알기 쉬운 경제·지표 용어사전">📖 경제용어</a>';
+  const fRow=(g,lb)=>`<div class="frow" data-fk="${g}"><span>${lb}</span><div>${CATS.filter(c=>c[2]===g).map(cb).join("")}</div></div>`;
+  const aRow=`<div class="frow fana" data-fk="ana"><span>분석 항목</span><div class="agw">${AGRP.map(([n,L])=>`<div class="agb" role="group" aria-label="${n}"><b class="agl">${n}</b><div class="agc">${L.map(k=>k==="gls"?GL:cb(CATS.find(c=>c[0]===k))).join("")}</div></div>`).join("")}</div></div>`;
+  drawFilters(`<div class="fgrp fga"><b class="fgl">분석</b><div class="fgr">${aRow}</div></div><div class="fgrp fgn"><b class="fgl">NEWS</b><div class="fgr">${fRow("투자","투자뉴스")}${fRow("일반","일반뉴스")}${topicRow()}${cntNote()}</div></div>`);
+  $("cyc").innerHTML=cycLine();$("nfil").hidden=true;const isIns=cat==="insight",isInd=cat==="industry",isM=cat==="money",isT=cat==="theme",isX=cat==="xrp",isA=cat==="advisor",isK=cat==="track",isR=cat==="trade",isD=cat==="discover",isV=cat==="review",isG=cat==="gauge",isC=cat==="crypto",isO=cat==="own",isP=cat==="profile",isVP=cat==="vinv",isE=cat==="events",isMN=MONC.includes(cat);$("evt").hidden=!isE;$("mon").hidden=!isMN;$("vpv").hidden=!isVP;$("own").hidden=!isO;$("prf").hidden=!isP;$("gau").hidden=!isG;$("cry").hidden=!isC;$("rvw").hidden=!isV;$("trk").hidden=!isK;$("trd").hidden=!isR;$("dsc").hidden=!isD;$("adv").hidden=!isA;$("xrpv").hidden=!isX;$("ins").hidden=!isIns;$("ind").hidden=!isInd;$("mny").hidden=!isM;$("thm").hidden=!isT;$("newsgrid").querySelector("table").hidden=isIns||isInd||isM||isT||isX||isA||isK||isR||isD||isV||isG||isC||isO||isP||isVP||isE||isMN;
+  BRFN.hidden=false;fadeF();if(BRFN.previousElementSibling!==$("filters"))$("filters").after(BRFN);if(!(isIns||isInd||isM||isT||isX||isA||isK||isR||isD||isV||isG||isO||isP||isVP||isE||isMN)&&!NB)loadNB();$("brief").hidden=!(isIns||isInd||isM||isT||isX||isR||isC)||(isInd&&indV()==="diag");if(!$("brief").hidden)renderBrief();brBtns();
   try{renderCorr()}catch{}
-  if(isIns){renderInsights();return}if(isInd){renderIndustry();return}if(isM){renderMoney();if(!flows)loadMoney();return}if(isT){renderThemes();if(!themes)loadThemes();return}if(isX){renderXrp();return}if(isA){renderAdvisor();return}if(isK){renderTrack();return}if(isVP){renderVinv();return}if(isR){renderTrade();if(!TRD)loadTrade();return}if(isD){renderDiscover();if(!DSC)loadDiscover();return}if(isV){renderReview();if(!RVW)loadReview();return}if(isG){renderGauge();if(!GAU)loadGauge();return}if(isE){renderEvents();return}if(isC){renderCrypto();if(!CRY)loadCrypto();return}if(isO){renderOwn();if(!OWN)loadOwn();return}if(isP){renderPrf();if(!PRF)loadPrf();return}
+  if(isIns){renderInsights();return}if(isInd){renderIndustry();return}if(isM){renderMoney();if(!flows)loadMoney();return}if(isT){renderThemes();if(!themes)loadThemes();return}if(isX){renderXrp();return}if(isA){renderAdvisor();return}if(isK){renderTrack();return}if(isVP){renderVinv();return}if(isR){renderTrade();if(!TRD)loadTrade();return}if(isD){renderDiscover();if(!DSC)loadDiscover();return}if(isV){renderReview();if(!RVW)loadReview();return}if(isG){renderGauge();if(!GAU)loadGauge();return}if(isE){renderEvents();return}if(isMN){renderMon();return}if(isC){renderCrypto();if(!CRY)loadCrypto();return}if(isO){renderOwn();if(!OWN)loadOwn();return}if(isP){renderPrf();if(!PRF)loadPrf();return}
   const full=(tRx?topicPool():items).filter(it=>{const text=it.title+" "+(it.summary||"");
     if(!catOk(it,!!tRx))return false;
     if(tRx&&!tRx.test(text))return false;
@@ -1217,7 +1267,7 @@ async function initAccount(){
     try{buildWatchRx();renderSegs();renderMkt();renderTopicBox();renderNews()}catch{}}
   store.set("owner",acct.id);
   try{const j=await getJSON("api/watch");
-    if(Array.isArray(j.list)){const tp=j.list.filter(x=>x.startsWith("topic:")).map(x=>x.slice(6));watch=j.list.filter(x=>!x.startsWith("topic:"));store.set("watch2",watch);if(j.list.includes("topic:!")||tp.length){myTopics=tp.filter(n=>TOPICS.some(t=>t[0]===n));store.set("mytopics",myTopics);tsel=tsel.filter(n=>myTopics.includes(n));saveSel();renderNews()}}
+    if(Array.isArray(j.list)){const tp=j.list.filter(x=>x.startsWith("topic:")).map(x=>x.slice(6));watch=j.list.filter(x=>!x.startsWith("topic:"));store.set("watch2",watch);if(j.list.includes("topic:!")||tp.length){myTopics=tp.filter(n=>TOPICS.some(t=>t[0]===n));store.set("mytopics",myTopics);tsel=tsel.filter(n=>isTG(n)||myTopics.includes(n));saveSel();renderNews()}}
     else{pushWatch()}  // 처음 로그인: 이 기기에 있던 관심종목을 계정으로 옮김
   }catch{}
 }
@@ -1295,7 +1345,7 @@ function failPop(keep){let el=$("failpop");if(!el){el=document.createElement("di
   const r=$("stat").getBoundingClientRect();el.style.top=(r.bottom+6)+"px";el.style.right=Math.max(8,innerWidth-r.right)+"px";el.hidden=false}
 const failWhy=e=>!e?"":/429/.test(e)?"너무 자주 불러 잠깐 막힘":/403/.test(e)?"사이트가 접속을 막음":/404/.test(e)?"주소가 바뀜":/timed?\s?out|Timeout/i.test(e)?"응답이 늦음":"연결 오류";
 async function loadNews(){
-  loadHealth();loadTN().then(()=>{if(TN.length&&!(tnPool&&tnPool.b===TN)&&!ANA.includes(cat))renderNews()});
+  loadHealth();loadTN().then(()=>{if(TN.length&&!(tnPool&&tnPool.b===TN))renderNews()});
   try{const j=await getNew("news.json");if(!j){renderNews();return}items=j.items||[];SRC=j.sources||[];if($("failpop")&&!$("failpop").hidden)failPop(true);const bad=(j.sources||[]).filter(s=>!s.ok&&(s.fails||0)>=3).map(s=>s.source);
     NST={t:"뉴스 "+hhmm(new Date(j.updated))+" 갱신"+(bad.length?" · 수집 실패 "+bad.length+"곳":""),bad:bad.length>0};showStat();try{$("stat").title="눌러서 수집·분석 점검 결과 보기";$("stat").style.cursor="pointer"}catch{}}
   catch{setStat("뉴스를 불러오지 못함",true)}
@@ -1752,14 +1802,14 @@ function brMarkets(b){const M=b.markets||null,sp=M?null:brSplit(b.summary);
     if(!body&&!w.length&&!e.length&&!r.length)return"";
     return `<div class="${cls}"><h4>${label}</h4>${body}${w.length?`<h5>👀 관심 가져볼 곳</h5>${li(w)}`:""}${e.length?`<h5>🌱 아직 이른 곳</h5>${li(e)}`:""}${r.length?`<h5>⚠ 조심할 점</h5>${li(r)}`:""}</div>`};
   return `<div class="brmk">${box("국내주식","국내주식","k-kr")}${box("미국주식","해외주식 (미국)","k-us")}${box("가상자산","가상자산 (코인)","k-coin")}${box("all","시장 전체","k-all")}</div>`}
-const BRFN=document.getElementById("brf");const ANA=["advisor","insight","gauge","events","crypto","industry","money","theme","vinv","track","own","profile","xrp","trade","discover","review"];let NB=null;
+const BRFN=document.getElementById("brf");const ANA=["advisor","insight","gauge","events","crypto","industry","money","theme","vinv","track","own","profile","xrp","trade","discover","review","liq","policy","earn"];let NB=null;
 async function loadNB(){try{NB=await getJSON("news_brief.json")}catch{}}
 const nbOf=()=>{if(ANA.includes(cat)||!NB)return null;
   /* 분야를 골랐으면 고른 분야 브리핑을 차례로 이어 붙여요 */
-  const T=NB.topics||{},L=tsel.map(k=>T[k]).filter(Boolean);
+  const T=NB.topics||{},KS=[...new Set(tsel.flatMap(k=>T[k]?[k]:(TGROUPS.find(g=>g[0]===k)||[0,[]])[1]))].filter(k=>T[k]),L=KS.map(k=>T[k]);
   if(tsel.length&&L.length){if(L.length===1)return L[0];
-    const lines=[`고르신 ${tsel.filter(k=>T[k]).join(", ")} 분야 뉴스를 차례로 정리해 드릴게요.`];L.forEach(b=>lines.push(...b.lines.filter(l=>!/^자세한 내용은/.test(l))));lines.push("자세한 내용은 목록에서 기사를 눌러 보세요.");
-    return {label:tsel.filter(k=>T[k]).join("·")+" 분야",hours:Math.max(...L.map(b=>b.hours)),n:L.reduce((a,b)=>a+b.n,0),lines,stories:L.flatMap(b=>b.stories||[]),audios:L.map(b=>b.audio).filter(Boolean)}}
+    const lines=[`고르신 ${KS.join(", ")} 분야 뉴스를 차례로 정리해 드릴게요.`];L.forEach(b=>lines.push(...b.lines.filter(l=>!/^자세한 내용은/.test(l))));lines.push("자세한 내용은 목록에서 기사를 눌러 보세요.");
+    return {label:KS.join("·")+" 분야",hours:Math.max(...L.map(b=>b.hours)),n:L.reduce((a,b)=>a+b.n,0),lines,stories:L.flatMap(b=>b.stories||[]),audios:L.map(b=>b.audio).filter(Boolean)}}
   return (NB.cats||{})[cat]};
 function catItems(){return items.filter(it=>catOk(it,false))}
 async function briefText(){if(cat==="advisor"){if(!nowOk())await loadNow();if(nowOk())return nowText()}const nb=nbOf();if(nb)return newsText(nb);const b=cat==="advisor"?advB():ANA.includes(cat)&&BRF&&!(cat==="industry"&&indV()==="diag")&&(BRF.tabs||{})[cat];const lines=speakLines();const sp=ttsSpans(lines);
@@ -1987,6 +2037,7 @@ function briefLines(){
   else if(cat==="trade")return tradeLines();
   else if(cat==="gauge")return gaugeLines();
   else if(cat==="events")return eventLines();
+  else if(MONC.includes(cat))return monLines();
   else if(cat==="crypto")return cryptoLines();
   else if(cat==="own")return ownLines();
   else if(cat==="profile")return prfLines();
@@ -2171,7 +2222,7 @@ function sbPieces(lines){const out=[];lines.forEach(l=>{const n0=out.length,ss=n
   if(out.length)out[out.length-1][1]=0;return out.slice(0,140)}
 /* SBPIECES-END */
 /* ---------- 🧾 정정 이력 (corrections.json, 2026-12-22 사용자 요청) ----------
-   collector/corrections.py 가 1시간마다 지난 값과 견줘 바뀐 것만 더해요(고치거나 지우지 않음). 16개 분석 항목마다 최근 이력과 보류·미확인 목록을 보여요. */
+   collector/corrections.py 가 1시간마다 지난 값과 견줘 바뀐 것만 더해요(고치거나 지우지 않음). 19개 분석 항목마다 최근 이력과 보류·미확인 목록을 보여요. */
 let CORR=null,corrAt=0,corrBad=false;
 const corrV=v=>v==null||v===""?'<span class="need">미확인</span>':typeof v==="number"?v.toLocaleString("ko-KR",{maximumFractionDigits:4}):esc(v);
 async function loadCorr(){corrAt=Date.now();try{CORR=await getJSON("corrections.json");corrBad=false}catch{corrBad=true}renderCorr()}
@@ -3122,8 +3173,8 @@ function vpRows(c,ok){const L=vpLots(c.id),multi=L.length>1,dis=ok?"":"disabled"
 function vpAvgTxt(c){const r=vpCalc(c);return r.buy?`${(+r.q.toFixed(8)).toLocaleString("ko-KR")}${c.type==="kr"||c.type==="us"?"주":"개"} · 평균 ${vpMoney(r.a,r.usd)}`:""}
 function vpSection(L){if(!canEdit()||!L.current.length)return"";const V=VPF||{ok:false,pos:{}};const ok=V.ok;
   const rows=L.current.map(c=>vpRows(c,ok)).join("");
-  return `<div class="wide vpf"><h3>💼 가상투자 <small class="sm">내 감시 종목으로 실제처럼 투자해 보기</small></h3>
-    <div class="vpnote"><b>조건</b> 여기에 넣는 수량·평단가는 <b>가상투자 값</b>이에요. 본인이 실제로 투자한다고 가정하고 연습해 보는 곳이며, 실제 계좌·주문과는 연결되지 않아요. 넣은 값은 내 아이디에만 저장되고 다른 사용자에게는 보이지 않아요. 손익은 지금 시세로 계산한 참고 값이에요.
+  return `<div class="wide vpf"><h3>💼 모의투자 연습 <small class="sm">내 감시 종목에 가정한 수량·평단가를 넣어 보기</small></h3>
+    <div class="vpnote"><b>조건</b> ${VP_WHAT} 여기에 넣는 수량·평단가는 <b>가상투자 값</b>이에요. 본인이 실제로 투자한다고 가정하고 연습해 보는 곳이며, 실제 계좌·주문과는 연결되지 않아요. 넣은 값은 내 아이디에만 저장되고 다른 사용자에게는 보이지 않아요. 손익은 지금 시세로 계산한 참고 값이에요.
       <label class="vpok"><input type="checkbox" data-vpok ${ok?"checked":""}> 위 조건을 이해했고, 가상투자로 써 볼게요</label></div>
     <div class="vpwrap"><table class="vpt srt"><thead><tr><th>종목</th><th data-ns>수량</th><th data-ns>평단가</th><th class="r vph">현재가</th><th class="r vph">매입금액</th><th class="r vph">평가금액</th><th class="r">손익</th><th class="r">수익률</th></tr></thead>
     <tbody>${rows}</tbody><tfoot id="vpfoot">${vpFoot(L)}</tfoot></table></div>
@@ -3151,8 +3202,8 @@ const vpRender=()=>cat==="vinv"?renderVinv():renderTrack();
 function renderVinv(){const box=$("vpv");if(!box)return;$("cnt").textContent="";
   if(!WT){box.innerHTML='<p class="empty">가상투자 자료를 불러오는 중이에요.</p>';loadWatch();return}
   const L=trkList();
-  if(!canEdit()){box.innerHTML='<p class="empty">로그인하면 나만의 가상투자를 해 볼 수 있어요.</p>';return}
-  const head=`<div class="tq wide"><h3 style="margin:0">💼 가상투자</h3><small class="sm">${acct?`👤 ${esc(acct.id)} · `:""}🔭 종목 감시에 넣은 내 종목으로 실제처럼 투자해 보기 · 시세는 실시간(국내·미국 네이버, 코인 업비트)</small></div>`;
+  if(!canEdit()){box.innerHTML=`<h3 style="margin:0">💼 가상투자(모의투자)</h3><p class="empty">${VP_WHAT}<br>로그인하면 나만의 모의투자를 연습해 볼 수 있어요.</p>`;return}
+  const head=`<div class="tq wide"><h3 style="margin:0">💼 가상투자(모의투자)</h3><small class="sm">${VP_WHAT}<br>${acct?`👤 ${esc(acct.id)} · `:""}🔭 종목 감시에 넣은 내 종목으로 연습해 보기 · 시세는 실시간(국내·미국 네이버, 코인 업비트)</small></div>`;
   if(!L.current.length){box.innerHTML=head+`<p class="empty wide">${L.loading?"내 종목을 불러오는 중이에요.":"아직 감시하는 종목이 없어요. 먼저 🔭 종목 감시에서 종목을 넣어 주세요."} <button class="lnk" data-c="track">🔭 종목 감시 열기</button></p>`;return}
   box.innerHTML=head+vpSection(L)+vpTrend(L)+vpRisk(L)+vpInfo(L)+`<p class="insnote wide">종목을 더하거나 빼려면 <button class="lnk" data-c="track">🔭 종목 감시</button>에서 바꿔요. 순서도 종목 감시의 ▲▼ 순서를 따라요.</p>`}
 /* ---------- 🔗 묶어서 보는 위험 (2026-12-22): 내 종목이 얼마나 같은 방향으로 움직이나 ----------
@@ -3307,6 +3358,41 @@ document.addEventListener("click",e=>{if(cat!=="events"||!$("evt").contains(e.ta
   if(d.evx!=null){evOpen="";if(evBackY!=null){const y=evBackY,n=$("newsgrid");evBackY=null;const go=()=>{scrollTo({top:y[0],behavior:"instant"});n.scrollTo({top:y[1],behavior:"instant"})};renderEvents();go();requestAnimationFrame(go);return}}else if(d.evg){const hz=evS()==="hz";if(hz&&!evOpen)evBackY=[scrollY,$("newsgrid").scrollTop];   /* PC 는 안쪽 칸이, 휴대폰은 화면이 움직여요 */evOpen=(hz?"z:":"g:")+d.evg;go=true}else if(d.evv)store.set("evv",d.evv);else if(d.evf){store.set("evf",d.evf);evMore=false}else if(d.evi)store.set("evi",+d.evi);
   else if(d.evm){const [y,m]=evMon.split("-").map(Number);evMon=new Date(Date.UTC(y,m-1+ +d.evm,1)).toISOString().slice(0,7)}else if(d.evmore!=null)evMore=!evMore;else if(d.evo){evOpen=evOpen===d.evo?"":d.evo;go=!!evOpen}
   renderEvents();if(go){const x=$("evd");if(x)x.scrollIntoView({behavior:"smooth",block:"start"})}});
+/* ---------- 신용·유동성 / 정책·규제·관세 / 실적·가이던스 (2026-12-23 사용자 요청, docs/data/monitor_guide.json) ----------
+   세 화면 모두 [사실 요약 / 전이·리스크 조건 / 다음 확인 포인트]. 사실은 이미 모으는 자료에서만 읽고, 못 받은 것과 아직 잇지 않은 것은 '준비 중'으로 두고 값을 채우지 않아요. */
+var MON=null;
+async function loadMon(){MON={wait:true};const J=u=>getJSON(u).catch(()=>null);const [g,ind,ag,cal,ai,eg]=await Promise.all(["data/monitor_guide.json","indicators.json","agenda.json","data/event_calendar.json","data/event_ai.json","data/event_guide.json"].map(J));
+  MON={g,f:{"indicators.json":ind,"agenda.json":ag,"data/event_calendar.json":cal,"data/event_ai.json":ai},eg,at:Date.now()};if(MONC.includes(cat)){renderMon();brBtns()}}
+const monEnd=x=>x.prec==="month"?agMonEnd(x.d):x.d,monDay=x=>x.prec==="month"?`${+x.d.slice(0,4)}년 ${+x.d.slice(5,7)}월 중`:ymdOnly(x.d),monNm=id=>((MON.eg&&MON.eg.items||[]).find(g=>g.id===id)||{}).name||"";
+const monCal=ids=>((MON.f["data/event_calendar.json"]||{}).items||[]).filter(x=>ids.includes(x.id)&&monNm(x.id)&&monEnd(x)>=todayK()&&!evDone(x));
+/* 연결된 자료 하나에서 사실 줄을 뽑아요. null 이면 파일을 못 받은 것 */
+function monFeed(m,f){const j=MON.f[f.from];if(!j)return null;const src=x=>({at:x.as_of_timestamp,max:x.max_age_hours,tier:x.source_tier,url:x.source_url});
+  if(f.cards)return f.cards.map(id=>(j.cards||[]).find(c=>c.id===id)).filter(c=>c&&c.value!=null).map(c=>({n:c.name,v:c.vtxt,sub:c.chg&&c.chg.m?`한 달 전보다 ${c.chg.m}`:"",...src(c)}));
+  if(f.readings)return f.readings.map(id=>(j.readings||[]).filter(r=>r.id===id).sort((a,b)=>b.released.localeCompare(a.released))[0]).filter(Boolean).map(r=>{const b=(j.badges||{})[r.id+"|"+r.period]||"미검증",s=(r.sources||[])[0]||{};return{n:r.event,v:r.actual,sub:`${ymdOnly(r.released)} 결정`,tag:b==="공식 확인"?"":b==="미검증"?"공식 원문 확인 전":b,...src(r),tier:s.source_tier,url:s.url}});
+  const law=m.id==="policy",hit=x=>law?x.kind==="규제"||/관세|규제|스테이블코인법/.test(x.t):x.kind==="실적"||/실적|사업보고서|분기보고서|감사보고서/.test(x.t);
+  const A=(j.items||[]).filter(x=>hit(x)&&monEnd(x)>=todayK()),mk=new Set(A.filter(x=>x.id==="market").map(x=>x.d));
+  return A.filter(x=>x.id==="market"||!mk.has(x.d)||!law).map(x=>({...x,nm:x.name,tx:x.t})).concat(monCal(f.calendar||[]).map(x=>({...x,nm:monNm(x.id),tx:x.p}))).sort((a,b)=>monEnd(a).localeCompare(monEnd(b)))
+    .map(x=>({n:x.nm,v:x.tx,sub:monDay(x)+(x.prec==="month"?"":agDays(x.d)===0?" · 오늘":` · D-${agDays(x.d)}`),tag:x.guess||x.resolved===false?"예상":/PRESS|media/.test(x.source_tier||"")?"언론 보도 · 원문 확인 필요":"",day:true,...src(x)}))}
+function monData(){const m=MON&&MON.g&&(MON.g.items||[]).find(x=>x.id===cat);if(!m)return null;const F=m.feeds.map(f=>({...f,rows:f.state==="linked"?monFeed(m,f):null}));
+  const T=F.filter(f=>f.rows).map(f=>MON.f[f.from].updated).filter(Boolean).map(t=>Date.parse(t)).filter(t=>!isNaN(t));
+  return{m,F,on:F.filter(f=>f.rows),off:F.filter(f=>!f.rows),rows:F.flatMap(f=>f.rows||[]),at:T.length?Math.min(...T):null}}
+const MON_T={official_schedule:"공식 일정표",primary_filing:"공시·통계 원문",aggregator_api:"집계 자료",media_summary:"언론 보도",TIER_1_OFFICIAL:"공식 발표",TIER_1_FILING_TRADE:"공시·전문지",TIER_2_PRESS:"언론 보도",ESTIMATE:"짐작한 날"};
+function renderMon(){const box=$("mon");if(box.hidden)return;$("cnt").textContent="";
+  if(!MON||(!MON.wait&&Date.now()-MON.at>6e5))loadMon();if(MON.wait){if(!box.innerHTML||box.dataset.c!==cat)box.innerHTML='<p class="empty">불러오는 중이에요.</p>';return}
+  const D=monData();box.dataset.c=cat;if(!D){box.innerHTML='<h3>준비 중이에요</h3><p>화면 자료를 받지 못했어요. 최종 갱신 시각은 미확인이에요. 새로고침하면 다시 받아요.</p>';return}
+  const {m,F,on,off,rows,at}=D,old=r=>r.max&&!r.day&&Date.now()-Date.parse(r.at)>r.max*36e5;
+  const li=r=>`<li><div><b>${esc(r.n)}</b>${r.tag?` <span class="trtag">${esc(r.tag)}</span>`:""}${old(r)?' <span class="trtag">오래된 값</span>':""}</div><div class="monv${r.day?"":" mono"}">${esc(r.v)}</div><small>${esc([r.sub,r.at?`${r.day?"확인":"기준"} ${ymdOnly(r.at)}`:"기준일 미확인",MON_T[r.tier]||"등급 미확인"].filter(Boolean).join(" · "))} · ${r.url?evLk(r.url):"출처 주소 없음"}</small></li>`;
+  const up=m.dates.map(id=>monCal([id]).sort((a,b)=>monEnd(a).localeCompare(monEnd(b)))[0]).filter(Boolean).sort((a,b)=>monEnd(a).localeCompare(monEnd(b)));
+  box.innerHTML=`<div class="evtop ${on.length?"m":"b"}"><h3>${esc(m.name)} <i class="evst" data-monst>${on.length?(off.length?"일부 준비 중":"연결됨"):"준비 중"}</i></h3><p>${esc(m.ask)}</p><p class="note">최종 갱신 시각 <b>${at?ymdhm(new Date(at)):"미확인"}</b> · 연결된 자료 ${on.length}가지, 준비 중 ${off.length}가지</p></div>
+    <div class="mon3"><section data-mons="fact"><h3>📌 사실 요약</h3>${rows.length?`<ul class="monl">${rows.slice(0,8).map(li).join("")}</ul>${rows.length>8?`<details class="sigbox"><summary><b>나머지 ${rows.length-8}건 더 보기</b></summary><ul class="monl">${rows.slice(8).map(li).join("")}</ul></details>`:""}`:`<p class="empty">${on.length?"지금 해당하는 자료가 없어요(0건).":"준비 중이에요. 자료를 이으면 여기에 나와요."}</p>`}</section>
+    <section data-mons="risk"><h3>🔀 전이·리스크 조건 <small>보드가 정리한 해석</small></h3><dl class="monr">${m.risk.map(r=>`<div><dt>${esc(r.when)}</dt><dd>${esc(r.then)}</dd></div>`).join("")}</dl></section>
+    <section data-mons="next"><h3>🔎 다음 확인 포인트</h3><ul>${m.next.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>${up.length?`<h4>가까운 발표</h4><ul>${up.map(x=>`<li><b>${monDay(x)}</b> ${esc(monNm(x.id))}${x.guess?' <span class="trtag">예상일</span>':/media/.test(x.source_tier)?' <span class="trtag">언론 확인</span>':""} ${evLk(x.source_url)}</li>`).join("")}</ul>`:""}
+    <div class="evchips">${m.go.map(([k,l])=>`<button data-c="${k}">${esc(l)}</button>`).join("")}${m.topic?`<button data-topic="${esc(m.topic)}">📰 ${esc(m.topic)} 뉴스</button>`:""}</div></section></div>
+    ${off.length?`<div><h3>🛠️ 준비 중인 자료 ${off.length}가지 <small>값이 들어오기 전에는 숫자를 적지 않아요</small></h3><ul class="monl">${off.map(f=>`<li data-monoff><b>${esc(f.name)}</b> <span class="trtag">준비 중</span><br><small>${f.state==="linked"?"이번에 자료를 받지 못했어요":`필요한 자료: ${esc(f.need)}`} · 최종 갱신 시각 미확인 ${f.source_url?"· "+evLk(f.source_url,"받을 곳(예정)"):""}</small></li>`).join("")}</ul></div>`:""}
+    <p class="insnote">투자 판단을 돕는 참고 정보예요. 조건은 그렇게 되는 때가 있다는 뜻이고, 날짜는 한국 시간이에요.</p>`}
+function monLines(){const D=MON&&!MON.wait&&monData();if(!D)return["아직 준비 중이에요. 자료를 받으면 들려 드릴게요.",BRIEF_END_REF];const {m,off,rows}=D;
+  return[`${m.name}예요. ${m.ask}`,...(rows.length?rows.slice(0,4).map(r=>r.day?`${r.sub.split(" · ")[0]}에는 ${r.n}, ${r.v} 일정이 있어요.${r.tag==="예상"?" 아직 예상한 날짜예요.":r.tag?" 언론 보도라 원문 확인이 필요해요.":""}`:`${r.n.replace(/\s*\(.*\)/,"")} 값은 ${jo(r.v,"이에요","예요")}.${r.tag?" 공식 원문은 아직 다 확인하지 못했어요.":""}`):["지금 보여 드릴 자료는 아직 없어요."]),
+    ...m.risk.slice(0,2).map(r=>`${r.when}는 ${r.then}`),`다음에는 ${jo(m.next[0],"을","를")} 확인해요.`,...(off.length?[`아직 준비 중인 자료가 ${off.length}가지 있어요.`]:[]),BRIEF_END_REF]}
 /* ---------- 📅 다가오는 일정 (2026-12-22, collector/agenda.py → agenda.json) ---------- */
 let AGD=null,agAll=store.get("agall",false),agMore=false;
 const agDays=d=>Math.round((Date.parse(d+"T00:00:00Z")-Date.parse(todayK()+"T00:00:00Z"))/864e5); // 한국 시간 날짜끼리의 차이
@@ -3464,8 +3550,8 @@ function vpInfoBody(c,it){const t=it.trend||{},ma=t.ma||{},{p:pxNow,usd}=vpPx(c)
   const sum=`<div class="vpsec vpsum2"><h4>🧭 근거 정리 <small class="sm">위 자료를 규칙으로 나눈 거예요. 같은 근거라도 투자 기간에 따라 무게가 달라요</small></h4><div class="vpbb"><div class="g"><b>▲ 강세 쪽 근거 ${bull.length}</b><ul>${bull.map(x=>`<li>${esc(x)}</li>`).join("")||"<li>없음</li>"}</ul></div><div class="b"><b>▼ 약세 쪽 근거 ${bear.length}</b><ul>${bear.map(x=>`<li>${esc(x)}</li>`).join("")||"<li>없음</li>"}</ul></div></div>${note.length?`<p class="sm">참고: ${note.map(esc).join(" · ")}</p>`:""}
     <p class="note">⚠ 매수·매도·보유를 권하는 게 아니에요. 근거와 가격대를 보고 직접 판단하는 데 쓰세요. 가상투자 값은 이 화면에서만 계산해요.</p></div>`;
   return `<div class="vpihd"><b>${esc(c.name)}</b>${mkb(c.id,c.name)} ${wtBadge(t)} <span class="mono">${F(px)}</span> <span class="mono ${sgn(it.chg["1d"])}">${wpc(it.chg["1d"])}</span> <small class="sm">${it.date?wday(it.date)+" 종가 기준":""}</small> <button class="lnk" data-wtgo="${esc(c.id)}">🔭 종목 감시에서 자세히</button></div>${my}${sum}<div class="vpgrid">${map}${sig}${val}${flow}${rel}${th}${disc}</div>`}
-function vinvLines(){const L=trkList();const t=vpTotal(L);if(!t.n)return["가상투자에 아직 넣은 종목이 없어요."];
-  const w=v=>Math.round(v).toLocaleString("ko-KR")+"원";const out=[`가상투자 ${t.n}종목, 매입금액 ${w(t.buy)}, 지금 평가금액 ${w(t.val)}이에요.`,`손익은 ${t.pl>=0?"플러스":"마이너스"} ${w(Math.abs(t.pl))}, 수익률 ${t.pct.toFixed(1)}퍼센트예요.`];
+function vinvLines(){const L=trkList();const t=vpTotal(L);if(!t.n)return[VP_WHAT,"가상투자에 아직 넣은 종목이 없어요."];
+  const w=v=>Math.round(v).toLocaleString("ko-KR")+"원";const out=[VP_WHAT,`가상투자 ${t.n}종목, 매입금액 ${w(t.buy)}, 지금 평가금액 ${w(t.val)}이에요.`,`손익은 ${t.pl>=0?"플러스":"마이너스"} ${w(Math.abs(t.pl))}, 수익률 ${t.pct.toFixed(1)}퍼센트예요.`];
   for(const c of L.current){const r=vpCalc(c);if(r.pct!=null)out.push(`${c.name.replace(/\s*\(.*\)/,"")} ${r.pct>=0?"플러스":"마이너스"} ${Math.abs(r.pct).toFixed(1)}퍼센트.`)}return out}
 function renderTrack(){const box=$("trk");$("cnt").textContent="";
   if(!WT){box.innerHTML='<p class="empty">감시 자료를 불러오는 중이에요.</p>';loadWatch();return}
@@ -3474,7 +3560,7 @@ function renderTrack(){const box=$("trk");$("cnt").textContent="";
   const alerts=cur.flatMap(x=>(x.signals||[]).filter(s=>s[0]).map(s=>[x,s]));
   let h=`<div class="tq wide"><h3 style="margin:0">🔭 종목 감시</h3><small class="sm">${ymdhm(WT.updated)} 갱신 · 1시간마다</small></div>
     ${wtBar(LL)}<div class="wide">${LL.current.length?`<div class="wgrid">${LL.current.map(c=>wtWrap(c)).join("")}</div>`:`<p class="empty">${LL.loading?"내 감시 목록을 불러오는 중이에요.":"아직 감시하는 종목이 없어요. 위의 ＋ 종목 추가로 내 종목을 넣어 보세요. 넣은 종목은 나만 보여요."}</p>`}</div>
-    ${canEdit()&&LL.current.length?`<p class="note wide">💼 수량·평단가를 넣어 손익을 보는 가상투자는 따로 떼어 냈어요. <button class="lnk" data-c="vinv">💼 가상투자 바로가기</button></p>`:""}
+    ${canEdit()&&LL.current.length?`<p class="note wide">💼 수량·평단가를 넣어 손익을 보는 가상투자(모의투자 연습)는 따로 떼어 냈어요. <button class="lnk" data-c="vinv">💼 가상투자(모의투자) 바로가기</button></p>`:""}
     ${alerts.length?`<details class="wide sigbox"${store.get("sigopen",false)?" open":""}><summary><b>지금 걸린 신호 모아 보기</b> <span class="up">좋음 ${alerts.filter(a=>a[1][0]>0).length}</span> · <span class="down">주의 ${alerts.filter(a=>a[1][0]<0).length}</span> <small class="sm">눌러서 펼치기</small></summary><ul class="wsig">${alerts.slice(0,12).map(([x,[lv,t]])=>`<li class="${lv>0?"g":"b"}"><i>${lv>0?"좋음":"주의"}</i><span><b data-wt="${esc(x.id)}" class="wlink">${esc(x.name)}</b>${x.type!=="coin"?mkb(x.id,x.name,null,true):""} ${esc(t)}</span></li>`).join("")}</ul></details>`:""}`;
   h+=agBox()+coMatrix()+scBox("techins");
   if(it){if(it.type==="coin")h+=`<p class="note wide">XRP는 💠 XRP 추적 탭에서 ETF·거래소 지갑·도입 소식까지 더 자세히 볼 수 있어요. <button class="lnk" data-c="xrp">XRP 추적 열기</button></p>`;
@@ -4824,7 +4910,7 @@ $("mkt").addEventListener("drop",e=>{const tr=e.target.closest("tr[draggable]");
 $("mkt").addEventListener("dragend",()=>{dragK=null;document.querySelectorAll("#mkt tr.drag,#mkt tr.over").forEach(x=>x.classList.remove("drag","over"))});
 function saveWatch(){store.set("watch2",watch);pushWatch();buildWatchRx();renderSegs();renderMkt();renderNews()}
 document.addEventListener("input",e=>{if(e.target.id==="wtq")wtSearch(e.target.value);if(e.target.id==="rvq")rvSearch(e.target.value);const v=e.target.closest&&e.target.closest("[data-vpq],[data-vpa],[data-vpn]");if(v)vpInput(v)});
-document.addEventListener("wheel",e=>{const d=e.target.closest(".ftopic>div");if(d&&d.scrollWidth>d.clientWidth&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){d.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
+document.addEventListener("wheel",e=>{const d=e.target.closest(".ftopic>div,.agw");if(d&&d.scrollWidth>d.clientWidth&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){d.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
 document.addEventListener("change",e=>{if(e.target.matches("[data-tpk]")){const k=e.target.dataset.tpk;setTopics(e.target.checked?myTopics.concat(k):myTopics.filter(x=>x!==k));return}if(e.target.matches("[data-npss]")){npsS=e.target.value||null;renderMoney()}});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-sbr]");if(!b)return;e.preventDefault();e.stopPropagation();stockBriefPlay(b.dataset.sbr,b.dataset.sbn)},true);
 document.addEventListener("click",e=>{
@@ -4924,7 +5010,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-nunpick]")){pick=null;renderMkt();renderNews();return}
   if(e.target.closest("[data-nunq]")){$("q").value="";renderNews();return}
   if(e.target.closest("[data-nunt]")){tsel=[];saveSel();renderNews();return}
-  const tpb=e.target.closest("[data-topic]");if(tpb){const k=tpb.dataset.topic;tsel=tsel.includes(k)?tsel.filter(x=>x!==k):myTopics.filter(x=>x===k||tsel.includes(x));saveSel();if(tsel.length&&pick){pick=null;renderMkt()}renderNews();$("newsgrid").scrollTop=0;return}
+  const tpb=e.target.closest("[data-topic]");if(tpb){const k=tpb.dataset.topic;if(ANA.includes(cat)){cat="all";store.set("cat",cat);tsel=[k]}else tsel=tsel.includes(k)?tsel.filter(x=>x!==k):[...TGROUPS.map(g=>g[0]),...myTopics].filter(x=>x===k||tsel.includes(x));saveSel();if(tsel.length&&pick){pick=null;renderMkt()}renderNews();$("newsgrid").scrollTop=0;return}
   if(e.target.closest("[data-tpset]")){const b=$("tpbox");b.hidden=!b.hidden;if(!b.hidden)renderTopicBox();renderNews();return}
   if(e.target.closest("[data-tpclose]")){$("tpbox").hidden=true;renderNews();return}
   const f=e.target.closest("[data-c]");if(f){cat=f.dataset.c;if(["all","gen","every"].includes(cat)){if(tsel.length){tsel=[];saveSel()}if(pick){pick=null;renderMkt()}}store.set("cat",cat);renderNews();$("newsgrid").scrollTop=0;return}
