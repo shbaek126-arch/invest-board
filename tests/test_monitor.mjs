@@ -25,7 +25,7 @@ test("분석 묶음·뉴스분야·세 항목", { skip: chromium ? false : "play
   const server = createServer((req, res) => {
     const path = req.url.split("?")[0];
     try {
-      if (!feeds && ["/indicators.json", "/agenda.json", "/data/event_ai.json", "/data/event_calendar.json"].includes(path)) throw 0;
+      if (!feeds && ["/feeds.json", "/indicators.json", "/agenda.json", "/data/event_ai.json", "/data/event_calendar.json"].includes(path)) throw 0;
       const body = DATA[path] ? JSON.stringify(DATA[path]) : readFileSync(new URL(`../docs${path}`, import.meta.url));
       res.setHeader("content-type", `${types[path.split(".").pop()] || "text/plain"}; charset=utf-8`); res.end(body);
     } catch { res.statusCode = 404; res.end(); }

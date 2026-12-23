@@ -13,7 +13,7 @@ rows = [A("2027-01-12", "10-Year", "null"), A("2026-12-09", "9-Year 11-Month", "
         A("2026-10-10", "9-Year 10-Month", "2.600000"), A("2026-09-10", "9-Year 11-Month", "2.700000"), A("2026-12-20", "10-Year", "9", inflation_index_security="Yes"),
         A("2026-12-20", "2-Year", "3", floating_rate="Yes"), A("2026-12-01", "2-Year", "2.610000")]
 t = {x["id"]: x for x in F.treasury(rows, "2026-12-23")}
-assert set(t) == {"ust10", "ust2"} and t["ust10"]["v"] == "2.50배" and t["ust10"]["sub"] == "12월 9일 입찰 · 낙찰 금리 4.100% · 앞선 3번 평균 2.57배"
+assert set(t) == {"ust10", "ust2"} and t["ust10"]["v"] == "2.50배" and t["ust10"]["sub"] == "12월 9일(미국 날짜) 입찰 · 낙찰 금리 4.100% · 앞선 3번 평균 2.57배"
 assert "평균" not in t["ust2"]["sub"], "견줄 입찰이 모자라면 평균을 말하지 않는다"
 try:
     F.treasury([A("2026-12-09", "10-Year", "null")], "2026-12-23")

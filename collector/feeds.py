@@ -68,7 +68,7 @@ def treasury(rows, today):
             continue
         r, prev = T[0], [num(x["bid_to_cover_ratio"]) for x in T[1:1 + BACK]]
         d, b, hy = r["auction_date"][:10], num(r["bid_to_cover_ratio"]), num(r.get("high_yield"))
-        sub = [f"{md(d)} 입찰"] + ([f"낙찰 금리 {hy:.3f}%"] if hy else [])
+        sub = [f"{md(d)}(미국 날짜) 입찰"] + ([f"낙찰 금리 {hy:.3f}%"] if hy else [])
         if len(prev) >= MIN_BACK:
             sub.append(f"앞선 {len(prev)}번 평균 {sum(prev) / len(prev):.2f}배")
         out.append({"id": f"ust{y}", "n": f"미국 국채 {y}년물 입찰 응찰률", "v": f"{b:.2f}배", "value": b, "period": d, "sub": " · ".join(sub), **src(f"{d}T13:00:00-05:00", 24 * 45, TRE_PAGE)})
