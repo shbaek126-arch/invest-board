@@ -50,6 +50,8 @@ test("분석 묶음·뉴스분야·세 항목", { skip: chromium ? false : "play
       assert.deepEqual(G.map((g) => g.n), ["거시·해석", "산업·수급", "종목·기업·검증", "디지털자산", "NEWS"]);
       assert.deepEqual(G[3].k, ["crypto", "xrp"]); assert.ok(G[2].k.includes("vinv"));
       assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+      // 묶음 제목은 항목 글씨보다 커야 해요(2026-12-24 사용자 요청)
+      assert.ok(await p.evaluate(() => { const f = (q) => parseFloat(getComputedStyle(document.querySelector(q)).fontSize); return f("#filters h6") >= f("#filters .si") + 2; }));
       if (wide) {
         const box = () => p.evaluate(() => { const r = (q) => document.querySelector(q).getBoundingClientRect(), s = r("#side"), n = r("#newsgrid"), h = r(".sheet.news"); return { left: s.right <= h.left, h: Math.min(n.bottom, innerHeight) - n.top, w: n.width, over: [...document.querySelectorAll("#filters .si")].some((x) => x.offsetParent && x.scrollWidth > x.clientWidth + 1) }; });
         const b0 = await box(); assert.ok(b0.left && b0.h > viewport.height * 0.6 && !b0.over, JSON.stringify(b0));
