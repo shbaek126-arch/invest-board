@@ -42,7 +42,6 @@ node --test tests/test_horizons.mjs
 python3 tests/test_xrp.py
 python3 tests/test_monitor.py
 node --test tests/test_monitor.mjs
-if [ -f docs/a.html ]; then node --test tests/test_view_a.mjs; fi  # 임시 A안 화면
 python3 tests/test_indicators.py
 python3 tests/test_postclose.py
 node --test tests/test_worker_auth.mjs
