@@ -2107,7 +2107,7 @@
       "usage_context": "원자재와 신흥국 흐름을 달러로 설명할 때 나옵니다.",
       "flow_signal": "오르면 신흥국 통화와 원자재 가격에 부담이 되기 쉽습니다.",
       "caveat": "유로의 비중이 절반을 넘고 원화는 들어 있지 않습니다.",
-      "source_note": "산출 기관: ICE",
+      "source_note": "산출 기관: ICE. 기준 시점과 통화 비중은 ICE 산출 방법서(https://www.ice.com/publicdocs/data/ICE_FX_Indexes_Methodology.pdf)로 확인",
       "allow_term_mention": false,
       "regime_bands": [
         {
@@ -2540,19 +2540,19 @@
       "usage_context": "외환위기 가능성을 따지는 기사에 나옵니다.",
       "flow_signal": "단기외채 비율이 빨리 오르면 달러가 마를 때의 위험이 커진 것으로 봅니다.",
       "caveat": "해외 주식 투자가 늘어 순자산이 커져도 위기 때 바로 쓸 수 있는 달러는 아닙니다.",
-      "source_note": "한국은행 국제투자대조표 정의",
+      "source_note": "한국은행 국제투자대조표 정의. 기도티 규칙은 1999년 4월 29일 그린스펀 당시 연준 의장 연설(https://www.federalreserve.gov/boarddocs/speeches/1999/19990429.htm)로 확인",
       "allow_term_mention": false,
       "regime_bands": [
         {
           "label": "보유액으로 갚을 수 있음",
           "range_text": "단기외채가 외환보유액의 100%보다 작음",
-          "basis_note": "100%는 국제통화기금 등에서 쓰는 관행 기준(기도티 규칙). 은행 외채의 성격과 스와프 유무에 따라 뜻이 달라짐",
+          "basis_note": "100%는 1년 안에 갚을 외채만큼은 보유액이 있어야 한다는 관행 기준(기도티 규칙). 은행 외채의 성격과 스와프 유무에 따라 뜻이 달라짐",
           "typical_reading": "1년 안의 빚을 보유액으로 갚고 남는 구간"
         },
         {
           "label": "보유액보다 많음",
           "range_text": "단기외채가 외환보유액의 100%보다 큼",
-          "basis_note": "100%는 국제통화기금 등에서 쓰는 관행 기준(기도티 규칙). 은행 외채의 성격과 스와프 유무에 따라 뜻이 달라짐",
+          "basis_note": "100%는 1년 안에 갚을 외채만큼은 보유액이 있어야 한다는 관행 기준(기도티 규칙). 은행 외채의 성격과 스와프 유무에 따라 뜻이 달라짐",
           "typical_reading": "달러 조달에 기대야 하는 구간"
         }
       ],
