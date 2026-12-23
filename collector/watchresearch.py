@@ -293,11 +293,11 @@ def universe():
             if v is not None and u.get(k) is None:
                 u[k] = v
     ds = load(D / "discover.json", {}) or {}
-    for grp, lb in (("passed", "종목 발굴"), ("near", "종목 발굴(아깝게 빠짐)")):
+    for grp, lb in (("passed", "종목 발굴"), ("hold", "종목 발굴(보류)"), ("near", "종목 발굴(아깝게 빠짐)")):
         for c in ds.get(grp) or []:
             put(c.get("id"), c.get("name_kr") or c.get("name"), lb, last=c.get("price"), mk=c.get("market"), summary=c.get("summary"))
     rv = load(D / "review.json", {}) or {}
-    for c in rv.get("items") or []:
+    for c in (rv.get("items") or []) + (rv.get("hold") or []):
         put(c.get("id"), c.get("name_kr") or c.get("name"), "투자검토(새싹 후보)", last=c.get("price"), mk=c.get("market"))
     rai = load(ROOT / "docs" / "review_ai.json", {}) or {}
     for cid, c in (rai.get("cards") or {}).items():

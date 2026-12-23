@@ -27,6 +27,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import factbase  # noqa: E402
+from screener import track  # noqa: E402
+
+MK = {"kr": "국내주식", "us": "미국주식"}
 
 ROOT = Path(__file__).resolve().parent.parent
 D = ROOT / "docs"
@@ -351,6 +354,20 @@ def check_analysis():
         prob("ai:research_numbers", "info", "분석", f"🔬 딥리서치 숫자·날짜 경고 {len(ec['딥리서치 숫자·날짜 경고'])}개", " / ".join(ec["딥리서치 숫자·날짜 경고"][:3]),
              "watchresearch.py --check 경고를 보고 원문과 대조해요")
 
+    # 재검색이 덜 끝난 곳(한쪽 시장 실패·공시 못 읽어 보류): 두 시간마다, 한 주에 네 번까지 다시 찾아요 (2026-12-23)
+    for f, name in (("discover.json", "새 종목 발굴"), ("review.json", "투자검토 새싹 후보")):
+        d = factbase.load(f) or {}
+        mk = d.get("markets") or {}
+        if not track.incomplete(mk):
+            continue
+        what = [f"{MK[k]} 재검색 실패({m.get('reason') or '이유 미확인'}, 보이는 결과는 {kst(m.get('as_of_timestamp'))} 것)" for k, m in mk.items() if not m.get("ok")]
+        what += [f"{MK[k]} {m['held']}곳은 공시를 못 읽어 보류" for k, m in mk.items() if m.get("held")]
+        n = (d.get("retry") or {}).get("n", 0)
+        more = 0 < n < track.RETRY_MAX
+        prob(f"screen:{f}", "warn", "분석", f"{name}: 재검색이 덜 끝났어요", " · ".join(what),
+             f"자동으로 다시 찾아요(지금까지 {n}번, 한 주 {track.RETRY_MAX}번까지)" if more else "다시 찾아도 안 풀려요. 다음 일요일에 처음부터 다시 찾고, 계속되면 코드를 고쳐야 해요",
+             auto=track.due(d, NOW))
+
     for f, name, days in (("discover.json", "새 종목 발굴 스크리닝", 8), ("discover_ai.json", "종목 발굴 4단계 정성 평가", 8),
                           ("review.json", "투자검토 후보", 8), ("review_ai.json", "투자검토 관찰 카드", 8)):
         d = factbase.load(f) or {}
@@ -396,6 +413,8 @@ def act(stale_wfs, runs_by_wf, prev):
         want.add("briefing.yml")
     if any(p["key"] in ("ai:news_brief", "ai:evidence") for p in PROBS):
         want.add("news_audio.yml")
+    if any(p["key"].startswith("screen:") and p["auto"] for p in PROBS):
+        want.add("discover.yml")
     for wf in sorted(want):
         dispatch(wf, runs_by_wf, {"dispatch_log": log}, log)
     return log

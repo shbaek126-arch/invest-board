@@ -1238,7 +1238,7 @@ def universe():
             us.setdefault(tk, x["name"]); tags[tk].add("감시")
     for f, tg in (("docs/discover.json", "발굴"), ("docs/review.json", "검토")):
         d = load(f, {}) or {}
-        L = (d.get("passed") or []) + (d.get("near") or []) + (d.get("items") or []) + (d.get("watch") or [])
+        L = (d.get("passed") or []) + (d.get("near") or []) + (d.get("hold") or []) + (d.get("items") or []) + (d.get("watch") or [])
         for x in L:
             if not isinstance(x, dict):
                 continue

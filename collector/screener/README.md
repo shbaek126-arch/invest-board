@@ -10,7 +10,7 @@ python collector/discover.py               # 한국·미국 전체 (30~60분)
 python collector/discover.py --market kr --limit 50   # 시험: 한국 시가총액 상위 50곳
 python collector/discover.py --ai-dump /tmp/ai.json   # 4단계 채점이 필요한 회사 글 모으기
 ```
-GitHub Actions `새 종목 발굴`(.github/workflows/discover.yml)이 매주 일요일 아침 6시 17분(한국 시간)에 돌아요.
+GitHub Actions `새 종목 발굴`(.github/workflows/discover.yml)이 매주 일요일 새벽 3시 17분(한국 시간)에 돌아요. 한쪽 시장을 못 받았거나 공시를 못 읽은 회사가 있으면 보이토스 점검(health.py)이 두 시간마다, 한 주에 네 번까지 다시 돌려요.
 Actions 화면에서 `Run workflow` 로 바로 돌릴 수도 있어요.
 
 ## 조건 바꾸기·추가하기
