@@ -13,10 +13,13 @@ BAD = """지금 사세요|빨리 파세요|담으세요|조금씩 담으십시�
 비중을 늘리세요|비중을 조금 줄이세요|비중 확대하세요|비중을 낮추십시오|나눠 담으세요|나눠서 사세요
 이럴 때는 사는 것이 좋습니다|매수하는 게 유리합니다|비중을 줄이는 편이 안전합니다
 지금 사야 합니다|매도해야 합니다|비중을 늘려야 합니다|사지 마세요|매수하지 않는 것이 좋습니다
-지금이 살 때입니다|매수 기회로 봅니다|매수 추천|강력 매수|추격 매수|목표가 10만 원|목표 주가는 5만 원|적정 주가는 3만 원""".replace("\n", "|").split("|")
+지금이 살 때입니다|매수 기회로 봅니다|매수 추천|강력 매수|추격 매수|목표가 10만 원|목표 주가는 5만 원|적정 주가는 3만 원
+분할 매수로 접근하는 전략이 유효합니다|비중 확대가 바람직합니다|지금이 저점이라 담아 두면 좋습니다|매수 관점에서 접근|사 두는 편이 낫습니다
+매수를 고려할 만합니다|손절이 필요합니다|관심을 가질 만한 구간입니다|비중 축소가 필요합니다|매도로 대응""".replace("\n", "|").split("|")
 GOOD = """단기 매수 우위 흐름|과매수|과매도|매수세가 강해요|매도 물량이 늘어나는 구간|기관이 채권 비중을 늘리면 금리가 내려요
 회사가 현금을 지급합니다|중앙은행이 채권을 사는 것이 QE입니다|중앙은행이 채권을 사서 돈을 풉니다|유동성을 줄여야 하는 국면
-원문을 확인하세요|회사는 것이|조사하세요|파악하세요|수출 비중이 높아집니다|단독 매매 신호로 쓰지 않습니다|물가 목표는 2%입니다|주가를 이익으로 나눠 구합니다""".replace("\n", "|").split("|")
+원문을 확인하세요|회사는 것이|조사하세요|파악하세요|수출 비중이 높아집니다|단독 매매 신호로 쓰지 않습니다|물가 목표는 2%입니다|주가를 이익으로 나눠 구합니다
+위험자산 비중 확대가 나타나는 국면|매수와 매도가 만나는 호가|자금이 필요합니다|원문을 모아 두면 견주기 좋습니다|회사가 자사주를 사 두는 제도""".replace("\n", "|").split("|")
 
 fails = [f"못 잡음: {t}" for t in BAD if not advice_hits(t)] + [f"잘못 잡음: {t} {advice_hits(t)}" for t in GOOD if advice_hits(t)]
 
@@ -66,6 +69,7 @@ for name, terms, code, word in (
     ("객체가 아닌 항목", ["글자"], 1, "객체가 아닙니다"),
     ("권유 표현", [term(summary="지금 사세요"), other()], 1, "중립성 위반"),
     ("새 칸 속 권유 표현", [term(network_edges=[{**EDGE, "note": "비중을 줄이세요"}]), other()], 1, "중립성 위반"),
+    ("다른 단정하는 말", [term(summary="오를 수밖에 없다"), other()], 1, "단정하는 말"),
     ("단정하는 말", [term(summary="이러면 반드시 오른다"), other()], 1, "단정하는 말"),
     ("없는 scope", [term(scope="x"), other()], 1, "scope"),
     ("구간에 기준 설명 없음", [term(regime_bands=[{**BAND, "basis_note": ""}]), other()], 1, "'basis_note' 누락"),
@@ -86,13 +90,34 @@ for name, terms, word in (
     ("엇갈릴 때의 뜻 없음", [term(cross_checks=[{**CROSS, "diverging_meaning": ""}]), other()], "diverging_meaning"),
     ("구간 없는 숫자 문턱", [term(how_to_read="70 이상이면 높은 편"), other()], "숫자 문턱"),
     ("끊긴 그래프", [term(), other(), ISLAND, ISLAND2], "그래프가 끊겨"),
-    ("앞뒤가 뒤집힌 선행", [term(network_edges=[{**EDGE, "relation": "선행"}]), other(network_edges=[{**EDGE, "target_id": "a", "relation": "선행"}])], "반대예요"),
+    ("앞뒤가 뒤집힌 선행", [term(network_edges=[{**EDGE, "relation": "선행"}]), other(network_edges=[{**EDGE, "target_id": "a", "relation": "선행"}])], "맞지 않아요"),
+    ("한쪽은 동행, 한쪽은 후행", [term(), other(network_edges=[{**EDGE, "target_id": "a", "relation": "후행"}])], "맞지 않아요"),
 ):
     c, err, made = build(terms)
     if c != 0 or word not in err or not made:
         fails.append(f"{name}: 경고가 나와야 해요. 종료 코드 {c}, {err.strip()}")
     if build(terms, strict=True)[0] != 1:
         fails.append(f"{name}: --strict 에서 멈춰야 해요")
+
+# 같은 순서를 다른 말로 적은 것(파급 ↔ 후행)과 서로 파급은 경고하지 않아요
+for back in ("후행", "전이·파급"):
+    if build([term(network_edges=[{**EDGE, "relation": "전이·파급"}]), other(network_edges=[{**EDGE, "target_id": "a", "relation": back}])], strict=True)[0] != 0:
+        fails.append(f"파급 ↔ {back}: 경고하지 않아야 해요")
+
+# --check: 원본만 고치고 다시 만들지 않으면 실패하고, 파일을 대신 고치지 않아요
+with tempfile.TemporaryDirectory() as td:
+    d = Path(td)
+    (d / "p").mkdir()
+    cmd = [sys.executable, str(ROOT / "scripts/build_glossary.py"), "--parts-dir", str(d / "p"), "--out", str(d / "o.json")]
+    run = lambda *a: subprocess.run([*cmd, *a], capture_output=True, text=True).returncode  # noqa: E731
+    put = lambda s: (d / "p" / "1.json").write_text(json.dumps({"categories": ["분류"], "terms": [term(summary=s), other()]}, ensure_ascii=False), encoding="utf-8")  # noqa: E731
+    put("처음")
+    steps = [run("--check"), run(), run("--check")]
+    put("고침")
+    before = (d / "o.json").read_bytes()
+    steps.append(run("--check"))
+    if steps != [1, 0, 0, 1] or before != (d / "o.json").read_bytes():
+        fails.append(f"--check: {steps}")
 
 # 본문 링크: 조사는 떼고, 다른 낱말의 일부·자기 자신·한 글자·임자가 둘인 이름은 잇지 않아요
 x = term(summary="가나가 오르면 나다는 내려요. 나다르크와 빅나다는 달라요. 둘말과 다 는 빼요.", aliases=["가나", "둘말"])

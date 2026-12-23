@@ -125,8 +125,8 @@
         },
         {
           "target_id": "audit-opinion",
-          "relation": "동행",
-          "note": "사업보고서에 감사보고서가 붙음"
+          "relation": "후행",
+          "note": "앞서 나온 감사보고서가 사업보고서에 붙음"
         }
       ],
       "co_watch": [
@@ -1391,8 +1391,8 @@
         },
         {
           "target_id": "major-holding",
-          "relation": "동행",
-          "note": "5% 보고로 준비 움직임이 드러나기도 함"
+          "relation": "후행",
+          "note": "준비 움직임이 5% 보고로 먼저 드러나기도 함"
         }
       ],
       "co_watch": [
@@ -2247,8 +2247,8 @@
         },
         {
           "target_id": "unfair-trading",
-          "relation": "동행",
-          "note": "이상 거래 감시와 이어짐"
+          "relation": "선행",
+          "note": "이상 거래 경고가 조사로 이어지기도 함"
         }
       ],
       "co_watch": [
@@ -3055,8 +3055,8 @@
         },
         {
           "target_id": "orderbook",
-          "relation": "선행",
-          "note": "호가를 먼저 채워 줌"
+          "relation": "동행",
+          "note": "호가를 채워 간격을 좁혀 줌"
         }
       ],
       "co_watch": [
@@ -3185,7 +3185,7 @@
       "network_edges": [
         {
           "target_id": "settlement",
-          "relation": "후행",
+          "relation": "동행",
           "note": "결제일 때문에 기준일보다 앞서 사야 함"
         },
         {
