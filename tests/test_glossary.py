@@ -15,11 +15,11 @@ BAD = """지금 사세요|빨리 파세요|담으세요|조금씩 담으십시�
 지금 사야 합니다|매도해야 합니다|비중을 늘려야 합니다|사지 마세요|매수하지 않는 것이 좋습니다
 지금이 살 때입니다|매수 기회로 봅니다|매수 추천|강력 매수|추격 매수|목표가 10만 원|목표 주가는 5만 원|적정 주가는 3만 원
 분할 매수로 접근하는 전략이 유효합니다|비중 확대가 바람직합니다|지금이 저점이라 담아 두면 좋습니다|매수 관점에서 접근|사 두는 편이 낫습니다
-매수를 고려할 만합니다|손절이 필요합니다|관심을 가질 만한 구간입니다|비중 축소가 필요합니다|매도로 대응""".replace("\n", "|").split("|")
+매수를 고려할 만합니다|손절이 필요합니다|관심을 가질 만한 구간입니다|비중 축소가 필요합니다|매도로 대응|"사세요|(파세요)""".replace("\n", "|").split("|")
 GOOD = """단기 매수 우위 흐름|과매수|과매도|매수세가 강해요|매도 물량이 늘어나는 구간|기관이 채권 비중을 늘리면 금리가 내려요
 회사가 현금을 지급합니다|중앙은행이 채권을 사는 것이 QE입니다|중앙은행이 채권을 사서 돈을 풉니다|유동성을 줄여야 하는 국면
 원문을 확인하세요|회사는 것이|조사하세요|파악하세요|수출 비중이 높아집니다|단독 매매 신호로 쓰지 않습니다|물가 목표는 2%입니다|주가를 이익으로 나눠 구합니다
-위험자산 비중 확대가 나타나는 국면|매수와 매도가 만나는 호가|자금이 필요합니다|원문을 모아 두면 견주기 좋습니다|회사가 자사주를 사 두는 제도""".replace("\n", "|").split("|")
+위험자산 비중 확대가 나타나는 국면|매수와 매도가 만나는 호가|자금이 필요합니다|원문을 모아 두면 견주기 좋습니다|회사가 자사주를 사 두는 제도|감사세요|돌파세요|조사십시오""".replace("\n", "|").split("|")
 
 fails = [f"못 잡음: {t}" for t in BAD if not advice_hits(t)] + [f"잘못 잡음: {t} {advice_hits(t)}" for t in GOOD if advice_hits(t)]
 
@@ -28,7 +28,7 @@ if advice_hits("목표주가는 추정입니다", True) or not advice_hits("목�
     fails.append("allow_term_mention: 낱말 설명은 통과하고 권하는 말은 막아야 해요")
 
 EDGE = {"target_id": "b", "relation": "동행", "note": "설명"}
-BAND = {"label": "높음", "range_text": "70 이상", "basis_note": "관행 기준", "typical_reading": "설명"}
+BAND = {"label": "높음", "range_text": "70 이상", "basis_note": "1978년에 나온 관행 기준", "typical_reading": "설명"}
 CROSS = {"with_indicator": "나 용어", "aligned_meaning": "설명", "diverging_meaning": "설명"}
 
 
@@ -73,6 +73,7 @@ for name, terms, code, word in (
     ("단정하는 말", [term(summary="이러면 반드시 오른다"), other()], 1, "단정하는 말"),
     ("없는 scope", [term(scope="x"), other()], 1, "scope"),
     ("구간에 기준 설명 없음", [term(regime_bands=[{**BAND, "basis_note": ""}]), other()], 1, "'basis_note' 누락"),
+    ("구간 기준 설명이 너무 짧음", [term(regime_bands=[{**BAND, "basis_note": "관 행 기 준 으 로 씀"}]), other()], 1, "너무 짧아요"),
     ("구간 기준 있음", [term(regime_bands=[BAND]), other()], 0, ""),
     ("모르는 방향", [term(transmission=trans("오름")), other()], 1, "direction '오름'"),
     ("모르는 관계", [term(network_edges=[{**EDGE, "relation": "친구"}]), other()], 1, "relation '친구'"),
@@ -89,6 +90,7 @@ for name, terms, code, word in (
 for name, terms, word in (
     ("엇갈릴 때의 뜻 없음", [term(cross_checks=[{**CROSS, "diverging_meaning": ""}]), other()], "diverging_meaning"),
     ("구간 없는 숫자 문턱", [term(how_to_read="70 이상이면 높은 편"), other()], "숫자 문턱"),
+    *((f"구간 없는 숫자 문턱: {s}", [term(how_to_read=s), other()], "숫자 문턱") for s in ("20을 넘으면 높은 편", "50보다 높으면 확장", "1배보다 낮으면 부족", "3% 오르면 부담", "100 선을 내리면 약한 편")),
     ("끊긴 그래프", [term(), other(), ISLAND, ISLAND2], "그래프가 끊겨"),
     ("앞뒤가 뒤집힌 선행", [term(network_edges=[{**EDGE, "relation": "선행"}]), other(network_edges=[{**EDGE, "target_id": "a", "relation": "선행"}])], "맞지 않아요"),
     ("한쪽은 동행, 한쪽은 후행", [term(), other(network_edges=[{**EDGE, "target_id": "a", "relation": "후행"}])], "맞지 않아요"),

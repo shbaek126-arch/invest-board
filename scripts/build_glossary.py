@@ -49,14 +49,18 @@ MENTION_ONLY = re.compile(r"^(?:추격\s*매수|강력\s*매수|추격\s*매도|
 CERTAIN = re.compile(r"무조건|틀림없이|확실히\s*(?:오르|내리|상승|하락)|반드시\s*(?:오르|오른|내리|내린|상승|하락)|100%\s*(?:오르|내리|확실)|(?:오를|내릴|상승할|하락할)\s*수밖에\s*없")
 
 # 숫자 문턱을 말하는 문장("70 이상이면"). regime_bands(기준 시기·전제 포함)가 없으면 경고해요.
-THRESHOLD = re.compile(r"\d[\d,.]*\s*(?:%p|%|퍼센트포인트|배|점|bp)?\s*(?:이상|이하|미만|초과)(?:이면|은|는|에서는)")
+THRESHOLD = re.compile(
+    r"\d[\d,.]*\s*(?:%p|%|퍼센트포인트|배|점|bp)?\s*"
+    r"(?:(?:이상|이하|미만|초과)(?:이면|은|는|에서는)|(?:선)?(?:을|를|보다|이|가)?\s*(?:넘으면|높으면|낮으면|오르면|내리면))"
+)
+BASIS_MIN = 10  # basis_note 의 최소 글자 수(공백 빼고). '관행'처럼 기준 시기·전제를 알 수 없는 한마디를 막아요
 
 # 같은 뜻의 다른 말투. 뜻풀이('기관이 비중을 늘리면', '현금을 지급')는 걸리지 않게 권하는 말끝까지 함께 봐요.
 _TRADE = r"(?:(?:매수|매도|손절|익절|매매|보유|진입|청산)\s*하|(?<![가-힣])(?:사|파)|담|갈아타|올라타)"
 _WEIGHT = r"비중(?:을|은)?\s*(?:조금|더|좀|크게|일부)?\s*"
 ADVICE_PATTERNS = tuple(re.compile(p) for p in (
-    # …하세요 / …하십시오 / …하시길
-    r"(?:(?:매수|매도|손절|익절|매매|보유|진입|청산)\s*하|사|파|담으|갈아타|올라타)(?:세요|십시오|시길|시기\s*바랍)",
+    # …하세요 / …하십시오 / …하시길. '감사세요·돌파세요'처럼 다른 낱말의 끝은 빼요
+    r"(?:(?:매수|매도|손절|익절|매매|보유|진입|청산)\s*하|(?<![가-힣])(?:사|파)|담으|갈아타|올라타)(?:세요|십시오|시길|시기\s*바랍)",
     _WEIGHT + r"(?:줄이|늘리|낮추|높이|확대\s*하|축소\s*하|유지\s*하|조절\s*하)(?:세요|십시오|시길|시기\s*바랍)",
     r"나눠\s*(?:서\s*)?(?:사|파|담으|매수\s*하|매도\s*하)(?:세요|십시오|시길)",
     # …는 것이 좋다 / …는 게 유리하다
@@ -137,6 +141,9 @@ def check_item(item: dict, where: str) -> tuple[list[str], list[str]]:
     for i, r in enumerate(rows("regime_bands")):
         for k in _need(r, ("label", "range_text", "basis_note", "typical_reading")):
             errors.append(f"{where}: regime_bands[{i}] '{k}' 누락 (기준 시기·전제 없이 숫자 구간을 둘 수 없어요)")
+        basis = re.sub(r"\s", "", str(r.get("basis_note") or "")) if isinstance(r, dict) else ""
+        if basis and len(basis) < BASIS_MIN:
+            errors.append(f"{where}: regime_bands[{i}] 'basis_note' 가 너무 짧아요 (공백 빼고 {len(basis)}자, 최소 {BASIS_MIN}자)")
     for i, r in enumerate(rows("transmission")):
         for k in _need(r, ("trigger",)):
             errors.append(f"{where}: transmission[{i}] '{k}' 누락")
