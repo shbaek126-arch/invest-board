@@ -238,6 +238,8 @@ def _monitor(cat):
             if x["id"] == cat:
                 for r in x["risk"]:
                     F.put(x["name"], f"조건 {r['when']}", "", r["then"], x["source_url"])
+                for t in x.get("tracks") or []:   # 날짜가 없는 진행 중 법안·조치의 단계
+                    F.put(t["name"], "단계", "", t["stage"], t["source_url"])
                 for f in x["feeds"]:
                     F.put(x["name"], f"자료 연결 {f['name']}", "", {"linked": "연결됨", "planned": "준비 중"}[f["state"]], f.get("source_url") or x["source_url"])
     return run

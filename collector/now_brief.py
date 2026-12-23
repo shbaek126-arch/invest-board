@@ -118,7 +118,17 @@ def upbit():
         return {}
 
 
-def part1(now, idx):
+def coin24(crypto, now):
+    """가상자산 화면과 같은 '24시간 동안' 등락률 {BTC: (원화 값, %)}. 2시간 넘게 묵었으면 비운다"""
+    try:
+        if now - datetime.fromisoformat(str(crypto["updated"]).replace("Z", "+00:00")) > timedelta(hours=2):
+            return {}
+        return {c["s"]: (c.get("krw"), c["d1"]) for c in crypto.get("core") or [] if c.get("d1") is not None}
+    except Exception:
+        return {}
+
+
+def part1(now, idx, coin=None):
     kr, us, *_ = sessions(now)
     rows = {r[0]: r for r in (idx or {}).get("rows", [])}
     g = lambda n: rows.get(n, [None] * 7)  # noqa: E731
@@ -154,14 +164,16 @@ def part1(now, idx):
     fx = g("원/달러 환율")
     if fx[3] is not None:
         L.append(f"원 달러 환율은 {round(fx[3]):,}원이에요.")
-    c = upbit()
+    c, span = coin or {}, "24시간 동안"
+    if not c:   # 예비: 업비트 등락률은 한국 시간 오전 9시부터 센 값이라 그렇게 말한다
+        c, span = {k[4:]: v for k, v in upbit().items()}, "오전 9시부터 지금까지"
     if c:
-        b, x = c.get("KRW-BTC"), c.get("KRW-XRP")
+        b, x = c.get("BTC"), c.get("XRP")
         t = []
         if b:
-            t.append(f"비트코인은 하루 사이 {moved(b[1], '고' if x else '어요')}")
+            t.append(f"비트코인은 {span} {moved(b[1], '고' if x else '어요')}")
         if x:
-            t.append(f"엑스알피는 {x[0]:,.0f}원으로 {moved(x[1])}")
+            t.append((f"엑스알피는 {x[0]:,.0f}원으로 " if x[0] else "엑스알피는 ") + ("" if b else f"{span} ") + moved(x[1]))
         if t:
             L.append(("코인은 주말에도 움직였는데요, " if weekend else "코인 쪽은 ") + ", ".join(t) + ".")
     vix = g("VIX 공포지수")
@@ -170,10 +182,13 @@ def part1(now, idx):
     return " ".join(L)
 
 
-def part2(watch):
+def part2(watch, coin=None):
     items = (watch or {}).get("items", [])
     if any((it.get("cfg") or {}).get("adm") for it in items):  # 다른 사용자 감시 종목은 빼고 관리자 목록만 (2026-12-14)
         items = [it for it in items if (it.get("cfg") or {}).get("adm")]
+    for it in items:   # 코인은 ①과 같은 24시간 값으로 (감시 자료의 당일은 오전 9시부터 센 값이라 숫자가 엇갈렸다)
+        if it.get("type") == "coin" and coin and it["id"] in coin:
+            it["chg"] = {**(it.get("chg") or {}), "1d": coin[it["id"]][1]}
     if not items:
         return "보유·감시 종목 자료가 아직 없어요."
     cut = (datetime.now(KST) - timedelta(days=2)).strftime("%Y-%m-%d")
@@ -288,8 +303,9 @@ def main():
     idx = load("market/idx.json", {})
     watch = load("watch.json", {})
     thermo = (load("hangyeol.json", {}) or {}).get("thermo")
-    secs = [{"h": "① 장 상황과 지수", "text": part1(now, idx)},
-            {"h": "② 보유·감시 종목", "text": part2(watch)},
+    coin = coin24(load("crypto.json", {}) or {}, now)
+    secs = [{"h": "① 장 상황과 지수", "text": part1(now, idx, coin)},
+            {"h": "② 보유·감시 종목", "text": part2(watch, coin)},
             {"h": "③ 체크포인트", "text": part3(now, idx, thermo)}]
     res = {"updated": now.isoformat(timespec="seconds"), "sections": secs, "marks": [], "audio": None}
     if not a.no_audio:
