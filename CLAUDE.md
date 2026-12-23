@@ -93,3 +93,7 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
    - 숫자 구간(`regime_bands`)에는 `basis_note`(기준 시기·전제·변동 가능성, 공백 빼고 10자 이상)가 꼭 있고, 파급·연결은 조건부로 써요. 매매 추천·목표가·비중 조언은 넣지 않아요.
    - 역방향 연결은 `network_edges`·`related` 로만 계산해요. `inline_refs`(본문 링크)는 누르기 보조용이에요.
    - 화면에서 용어를 누르면 페이지를 옮기지 않고(`location.href`·`?term=` 금지) `history.pushState` 스택의 옆 창으로 열어 읽던 자리를 지켜요. 닫기·뒤로는 `canGo` 로 돌아갈 곳이 사전 화면인지 확인하고, 아니면 그 자리에서 닫아요. 회귀 테스트 `tests/test_glossary.py`·`tests/test_glossary.mjs`(게이트 10/10).
+
+13. **표 정렬과 읽는 법 (2026-12-23 사용자 요청)**
+   - 머리글이 있는 표는 `class` 에 `srt`(머리글을 누르면 정렬) 또는 `nst`(날짜 기록·연도별 실적처럼 정렬할 뜻이 없음)를 꼭 달아요. 칸 글자만으로 값을 알 수 없으면 `td` 에 `data-v`, 원화·달러가 섞이면 `srtWon` 을 써요. 자료 없음은 늘 맨 아래, 일부만 보여 주는 표는 `data-part`(보이는 줄 안에서만 정렬했다는 안내).
+   - 정렬 단추·표의 칸·발굴 조건을 새로 만들면 `docs/data/read_guide.json`(main 에 직접 커밋)에 읽는 법도 함께 넣어요: 무엇인지 / 높은·낮은 순의 뜻 / 참고하는 법 / 조심할 점. 상태와 확인할 점만 적고 사고팔라는 말투는 쓰지 않아요. 용어사전과 뜻이 어긋나지 않게 해요. 회귀 테스트 `tests/test_read_guide.py`·`tests/test_table_sort.mjs`(게이트 11/11).
