@@ -132,7 +132,7 @@ def rss(url, name, market):
 
 
 CONTENT_RULES = {
-    "가상자산": re.compile(r"비트코인|이더리움|가상자산|암호화폐|가상화폐|스테이블코인|알트코인|밈코인|리플|솔라나|도지코인|업비트|빗썸|코인베이스|바이낸스|디파이|(?<![A-Za-z])(BTC|ETH|XRP|SOL|USDT|USDC|DeFi|Bitcoin|Ethereum|crypto)(?![A-Za-z])", re.I),
+    "가상자산": re.compile(r"비트코인|이더리움|가상자산|암호화폐|가상화폐|스테이블코인|알트코인|밈코인|(?<![가-힣])리플(?!레이|렛)|솔라나|도지코인|업비트|빗썸|코인베이스|바이낸스|디파이|(?<![A-Za-z])(BTC|ETH|XRP|SOL|USDT|USDC|DeFi|Bitcoin|Ethereum|crypto)(?![A-Za-z])", re.I),
     "국내주식": re.compile(r"코스피|코스닥|유가증권시장|외국인 순매(수|도)|기관 순매(수|도)|삼성전자|SK하이닉스|현대차|한국거래소|금감원|금융위"),
     "미국주식": re.compile(r"뉴욕증시|나스닥|다우존스|다우지수|S&P\s?500|월가|연준|\bFed\b|FOMC|엔비디아|테슬라|마이크로소프트|아마존|알파벳|Wall Street|Nasdaq", re.I),
 }
