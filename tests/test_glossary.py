@@ -38,7 +38,7 @@ def trans(direction="확대"):
 
 
 def term(**kw):
-    base = {k: "설명" for k in ("summary", "how_to_read", "usage_context", "flow_signal", "caveat", "source_note")}
+    base = {k: "설명" for k in ("summary", "how_to_read", "baseline", "usage_context", "flow_signal", "caveat", "source_note")}
     return {**base, "id": "a", "term": "가 용어", "category": "분류", "scope": "general", "allow_term_mention": False, "aliases": ["가나"],
             "examples": [EX], "regime_bands": [], "transmission": trans(), "cross_checks": [CROSS], "network_edges": [EDGE],
             "co_watch": [{"name": "자료", "why": "설명", "query": "말"}], "related": ["b"], "tags": ["꼬리표"], **kw}
@@ -80,6 +80,9 @@ for name, terms, code, word in (
     ("예시 꼬리표 없음", [term(examples=[{**EX, "level": ""}]), other()], 1, "examples[0] 'level' 누락"),
     ("예시 꼬리표가 너무 김", [term(examples=[{**EX, "level": "아주 많이 낮은 편에 드는 상태"}]), other()], 1, "너무 길어요"),
     ("예시가 너무 많음", [term(examples=[EX] * 4), other()], 1, "3개까지"),
+    ("높낮이 꼬리표인데 기준 없음", [term(baseline=None), other()], 1, "'baseline' 누락"),
+    ("빈 기준", [term(baseline=" "), other()], 1, "baseline 은 비워"),
+    ("기준 속 권유 표현", [term(baseline="지금 사세요"), other()], 1, "중립성 위반"),
     ("예시 속 권유 표현", [term(examples=[{**EX, "read": "지금 사세요"}]), other()], 1, "중립성 위반"),
     ("모르는 방향", [term(transmission=trans("오름")), other()], 1, "direction '오름'"),
     ("모르는 관계", [term(network_edges=[{**EDGE, "relation": "친구"}]), other()], 1, "relation '친구'"),

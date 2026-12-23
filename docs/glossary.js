@@ -80,7 +80,7 @@ export class GlossaryEngine {
   constructor(terms = []) {
     const nameOf = new Map(terms.map((t) => [t.id, t.term]));
     this.items = terms.map((item) => {
-      const core = [item.term, ...(item.aliases || []), item.category, item.summary, item.how_to_read, item.flow_signal, item.caveat];
+      const core = [item.term, ...(item.aliases || []), item.category, item.summary, item.how_to_read, item.baseline, item.flow_signal, item.caveat];
       const edges = (item.network_edges || []).map((e) => ({ ...e, _name: nameOf.get(e.target_id) || "" }));
       const blob = normalize([...core, ...deepText({ ...item, network_edges: edges })].join(" "));
       const base = item.term.replace(/\([^)]*\)/g, "");
