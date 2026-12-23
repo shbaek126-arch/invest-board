@@ -179,7 +179,8 @@ def google(q, lang):
     return out
 
 
-def collect_news(old_items):
+def collect_news(old_items, missing=None):
+    """missing: 검색이 막히면 '뉴스 검색 N곳 중 M곳'을 적어 화면에 보이게 한다 (못 받은 것을 '새 기사 없음'으로 보이지 않게)"""
     items = {i["id"]: i for i in old_items}
     got, fails = 0, 0
     for q in Q_EN:
@@ -214,6 +215,8 @@ def collect_news(old_items):
     except Exception:
         pass
     print("뉴스 새로", got, "실패 검색", fails)
+    if fails * 3 >= len(Q_EN) + len(Q_KO) and missing is not None:  # 한두 개는 다음 수집(지난 7일치를 다시 찾음)에서 메워짐
+        missing.append(f"뉴스 검색 {len(Q_EN) + len(Q_KO)}개 중 {fails}개")
     cut = (datetime.now(timezone.utc) - timedelta(days=KEEP_DAYS)).isoformat()
     return reclassify(sorted((i for i in items.values() if i["time"] >= cut), key=lambda i: i["time"], reverse=True)[:6000])
 
@@ -495,8 +498,9 @@ def main():
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     out, missing, at = {"updated": now}, [], dict(old.get("at") or {})  # at: 묶음마다 마지막으로 받은 시각
     try:
-        out["news"] = collect_news(old.get("news", []))
-        at["news"] = now
+        out["news"] = collect_news(old.get("news", []), missing)
+        if not missing:
+            at["news"] = now
     except Exception as e:  # noqa: BLE001
         print("[실패] 뉴스", e)
         missing.append("뉴스")

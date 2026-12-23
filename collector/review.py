@@ -485,6 +485,24 @@ def us_deep(c, rv):
     return c
 
 
+def recent(c):
+    """최근 분기와 올해 누적 실적(cardcheck.facts 모양). 후보 점수는 연간 실적으로만 매겨서, 자동 교체 전에 따로 봐요 (2026-12-23)"""
+    if c["mk"] == "kr":
+        p = {"mk": "kr", "fin_q": kr.fin_rows(kr.naver_annual(c["code"], "quarter")), "fin_y": kr.fin_rows(kr.naver_annual(c["code"]))}
+    else:
+        import company  # noqa: PLC0415  (무거워서 미국 후보가 있을 때만)
+        fx = us.facts(c["cik"])
+        ry, oy = company.us_series(fx, "rev"), company.us_series(fx, "op")
+        p = {"mk": "us", "fin_q": company.us_quarters(fx),
+             "fin_y": [[d[:7].replace("-", "."), round(ry[d] / 1e6, 1), None if oy.get(d) is None else round(oy[d] / 1e6, 1)] for d in sorted(ry)]}
+    f = cardcheck.facts(p)
+    if not f:
+        return None
+    return dict(f, as_of_timestamp=iso_now(), source_tier="aggregator_api" if c["mk"] == "kr" else "primary_filing",
+                source_url=f"https://m.stock.naver.com/domestic/stock/{c['code']}/finance/quarter" if c["mk"] == "kr"
+                else f"https://data.sec.gov/api/xbrl/companyfacts/CIK{c['cik']:010d}.json")
+
+
 # ======================= 마무리 =======================
 def links(c):
     if c["mk"] == "kr":
@@ -504,7 +522,7 @@ def item_out(c, rv):
             "signals": c.get("signals") or [], "cautions": c.get("cautions") or [], "risk": c.get("risk") or [],
             "drop": c.get("drop") or [], "unread": bool(c.get("unread")),
             "cand": is_candidate(c, rv, c["mk"]), "not_cand": None if is_candidate(c, rv, c["mk"]) else not_cand(c, rv, c["mk"]),
-            "badges": badges(c, rv), "score": score(c), "links": links(c)}
+            "badges": badges(c, rv), "score": score(c), "links": links(c), **({"q": c["recent_q"]} if c.get("recent_q") else {})}
 
 
 def ai_dump(path):
@@ -625,6 +643,10 @@ def main():
         pool = sorted([c for c in ok if id(c) in cset and not c.get("drop")], key=lambda c: -score(c))
         got = [c for c in pool if not c.get("unread")][:rv["show_max"]]
         hd = [c for c in pool if c.get("unread")][:rv["show_max"]]   # 공시를 못 읽은 곳은 후보가 아니라 보류
+        if not a.offline:   # 관찰 카드로 들어올 수 있는 앞쪽 후보만 최근 분기를 확인
+            def quarter(c):
+                c["recent_q"] = safe(lambda: recent(c), c["name"], "최근 분기 실적")
+            pmap(quarter, [c for c in got if c["id"] not in watch][:cardswap.LOOK], 4)
         items += [item_out(c, rv) for c in got]
         hold += [item_out(c, rv) for c in hd]
         markets[mk] = track.state(old, mk, True, now, held=len(hd))

@@ -21,7 +21,7 @@ REQUIRED_FIELDS = (
     "caveat",
     "source_note",
 )
-LIST_FIELDS = ("aliases", "regime_bands", "transmission", "cross_checks", "network_edges", "co_watch", "related", "tags")
+LIST_FIELDS = ("aliases", "examples", "regime_bands", "transmission", "cross_checks", "network_edges", "co_watch", "related", "tags")
 MAY_BE_EMPTY = ("regime_bands",)  # 개념·제도 항목은 숫자 구간이 없어도 돼요
 
 SCOPES = ("general", "board", "both")
@@ -54,6 +54,9 @@ THRESHOLD = re.compile(
     r"(?:(?:이상|이하|미만|초과)(?:이면|은|는|에서는)|(?:선)?(?:을|를|보다|이|가)?\s*(?:넘으면|높으면|낮으면|오르면|내리면))"
 )
 BASIS_MIN = 10  # basis_note 의 최소 글자 수(공백 빼고). '관행'처럼 기준 시기·전제를 알 수 없는 한마디를 막아요
+
+EXAMPLES_MAX = 3  # 카드에 바로 보이는 칸이라 길어지지 않게
+LEVEL_MAX = 14  # '낮은 편' 같은 꼬리표의 최대 글자 수
 
 # 같은 뜻의 다른 말투. 뜻풀이('기관이 비중을 늘리면', '현금을 지급')는 걸리지 않게 권하는 말끝까지 함께 봐요.
 _TRADE = r"(?:(?:매수|매도|손절|익절|매매|보유|진입|청산)\s*하|(?<![가-힣])(?:사|파)|담|갈아타|올라타)"
@@ -138,6 +141,15 @@ def check_item(item: dict, where: str) -> tuple[list[str], list[str]]:
         errors.append(f"{where}: 'allow_term_mention' 은 true/false 여야 해요")
 
     rows = lambda f: item[f] if isinstance(item.get(f), list) else []  # noqa: E731
+    for i, r in enumerate(rows("examples")):
+        for k in _need(r, ("case", "level", "read")):
+            errors.append(f"{where}: examples[{i}] '{k}' 누락 (숫자나 상황 / 낮은 편·높은 편 같은 꼬리표 / 읽는 법)")
+        if isinstance(r, dict) and len(str(r.get("level") or "")) > LEVEL_MAX:
+            errors.append(f"{where}: examples[{i}] 'level' 이 너무 길어요 (최대 {LEVEL_MAX}자)")
+    if len(rows("examples")) > EXAMPLES_MAX:
+        errors.append(f"{where}: examples 는 {EXAMPLES_MAX}개까지예요")
+    if len(rows("regime_bands")) > 1 and len(rows("examples")) == 1:
+        warns.append(f"{where}: 해석 구간이 둘 이상이면 예시도 둘 이상 적어 주세요 (낮은 예와 높은 예)")
     for i, r in enumerate(rows("regime_bands")):
         for k in _need(r, ("label", "range_text", "basis_note", "typical_reading")):
             errors.append(f"{where}: regime_bands[{i}] '{k}' 누락 (기준 시기·전제 없이 숫자 구간을 둘 수 없어요)")

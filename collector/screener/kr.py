@@ -187,8 +187,9 @@ def wr_ratio(code, enc):
 
 
 # ---------------- 네이버 연간 실적 (FnGuide 대신) ----------------
-def naver_annual(code):
-    j = get(f"https://m.stock.naver.com/api/stock/{code}/finance/annual", NAVER).json()
+def naver_annual(code, kind="annual"):
+    """kind 'quarter' 면 분기 표 (칸 이름 '2026/09')"""
+    j = get(f"https://m.stock.naver.com/api/stock/{code}/finance/{kind}", NAVER).json()
     fi = j.get("financeInfo") or j
     keys = []
     for t in fi.get("trTitleList", []):
@@ -201,6 +202,12 @@ def naver_annual(code):
         cols = row.get("columns") or {}
         out[lab] = {p: num((cols.get(k) or {}).get("value")) for k, p in keys}
     return out
+
+
+def fin_rows(tab):
+    """네이버 표 -> [[기간 '2026.09', 매출, 영업이익]] 억 원, 추정치(E) 빼고"""
+    rev, op = pick(tab, "매출액", "영업수익"), pick(tab, "영업이익")
+    return [[p.replace("/", "."), rev[p], op.get(p)] for p in sorted(rev) if not p.endswith("E") and rev[p] is not None]
 
 
 # ---------------- 표준 재무 묶음 ----------------
