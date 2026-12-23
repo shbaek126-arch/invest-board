@@ -199,6 +199,14 @@ def _agenda(F, j):
             F.put(x["name"], f"일정 {x['t']}", "", x["d"], x.get("source_url"))
 
 
+def _feeds(key):
+    """공식 자료(feeds.json)의 입찰 응찰률·월 매출. 같은 입찰일·같은 달의 값이 바뀌면 정정으로 봐요."""
+    def run(F, j):
+        for x in (j.get("items") or {}).get(key) or []:
+            F.put(re.sub(r" \d+월", "", x["n"]), "발표 값", x["period"], x["v"], x["source_url"])
+    return run
+
+
 def _research(F, j):
     for k, x in j["items"].items():
         n = x.get("name") or k
@@ -335,6 +343,8 @@ PLAN = {
     "xrp": [("briefing_ai.json", _brief("xrp"), 48, AI, None, AI_WHY), ("xrp.json", _xrp, 3, API, "https://xrp-insights.com/", SRC_WHY)],
     **{c: [("data/monitor_guide.json", _monitor(c), 24 * 90, AI, None, AI_WHY)] for c in ("liq", "policy", "earn")},
 }
+for _c, _k, _u in (("liq", "us_treasury", "https://fiscaldata.treasury.gov/"), ("earn", "tsmc_rev", "https://openapi.twse.com.tw/")):
+    PLAN[_c].append(("feeds.json", _feeds(_k), 12, FIL, _u, SRC_WHY))
 
 
 # ---------------------------------------------------------------- 견주기

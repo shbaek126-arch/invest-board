@@ -302,10 +302,19 @@ def check_analysis():
              "'뉴스 음성 브리핑·종합 분석' 작업을 다시 돌려요", auto=True)
 
     # 📅 일정(agenda.json, watch.yml 1시간마다) · 🎯 판정 성적(score.json, perf.yml 하루 1번) — 2026-12-22. 첫 수집 전에는 세지 않아요
-    for f, lim, nm, wf in (("agenda.json", 6, "일정 모으기", "보유 종목 감시"), ("score.json", 96, "판정 성적 기록", "테마 기간 수익률")):
+    for f, lim, nm, wf in (("agenda.json", 6, "일정 모으기", "보유 종목 감시"), ("score.json", 96, "판정 성적 기록", "테마 기간 수익률"), ("feeds.json", 12, "국채 입찰·관세 문서·TSMC 매출", "투자지표")):
         j = factbase.load(f) or {}
         if j and (hours_since(j.get("updated")) or 999) > lim:
             prob(f"ai:{f[:-5]}", "warn", "분석", f"{nm}({f})이 {lim}시간 넘게 안 바뀌었어요", f"마지막 {kst(j.get('updated'))}", f"'{wf}' 작업이 도는지 확인해야 해요")
+
+    fd = factbase.load("feeds.json") or {}
+    late = [k for k in fd.get("errors") or {} if (hours_since((fd.get("ok_at") or {}).get(k)) or 999) > 48]
+    if late:
+        prob("collect:feeds", "warn", "수집", f"공식 자료 {len(late)}가지를 이틀 넘게 못 받았어요", ", ".join(late), "collector/feeds.py 의 주소와 응답 모양을 확인해야 해요")
+
+    old = [x["n"] for L in (fd.get("items") or {}).values() for x in L if (hours_since(x["as_of_timestamp"]) or 0) > x["max_age_hours"]]
+    if old:
+        prob("collect:feeds_old", "warn", "수집", f"공식 자료 {len(old)}건이 오래된 값이에요", ", ".join(old[:4]), "발표 기관이 자료를 새로 올리지 않은 것이에요. 다시 올라오면 저절로 바뀌어요")
 
     # 🧬 바이오·제약 전문 언론사 기사 (bio_news.json, 2026-12-21): watch.yml 이 1시간마다 biopress.py 로 모아요
     bn = factbase.load("bio_news.json") or {}
