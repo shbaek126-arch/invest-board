@@ -62,8 +62,7 @@
     .dhead { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
     .dbtn { min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--deep); color: var(--text); cursor: pointer; font-size: 14px; white-space: nowrap; }
     .dbtn:hover { border-color: var(--accent); }
-    .trail { flex: 1; min-width: 0; font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left; }
-    .trail bdi { unicode-bidi: isolate; direction: ltr; }
+    .trail { flex: 1; min-width: 0; font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .dbody { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
     .dbody > * { flex: none; }
     @media (prefers-reduced-motion: no-preference) { .drawer { animation: slide 0.16s ease-out; } @keyframes slide { from { transform: translateX(24px); opacity: 0; } } }
@@ -89,7 +88,7 @@
   <aside id="drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="dtitle" hidden>
     <div class="dhead">
       <button type="button" class="dbtn" id="dback">← 뒤로</button>
-      <div class="trail"><bdi id="trail"></bdi></div>
+      <div class="trail" id="trail"></div>
       <button type="button" class="dbtn" id="dclose" aria-label="닫기">✕ 닫기</button>
     </div>
     <div class="dbody" id="dbody" tabindex="-1"></div>
@@ -189,7 +188,7 @@
       const rEdges = reverse.filter((l) => l.via === "network_edges");
       const shown = new Set([...forward, ...rEdges].map((l) => l.id));
       const rRefs = reverse.filter((l) => l.via === "related" && !shown.has(l.id));
-      const noteOf = (l) => { const i = item.network_edges.findIndex((e) => e.target_id === l.id && e.note === l.note); return i < 0 ? esc(l.note) : rich(item, `network_edges.${i}.note`, l.note); };
+      const noteOf = (l) => rich(item, `network_edges.${l._idx}.note`, l.note);
       out.push(`<div class="sec"><h3>연결 지표</h3>${fEdges.length ? `<h4>이 용어에서 이어지는 곳</h4><ul>${fEdges.map((l) => edge(l, false, noteOf(l))).join("")}</ul>` : ""}${rEdges.length ? `<h4>이 용어를 가리키는 곳 (역방향)</h4><ul>${rEdges.map((l) => edge(l, true, `<small>'${esc(l.term)}' 쪽 설명: ${esc(l.note)}</small>`)).join("")}</ul>` : ""}${rRefs.length ? `<h4>이 용어를 참고 용어로 둔 곳 (역방향)</h4><div class="refs">${rRefs.map((l) => termBtn(l.id, l.term, "ref")).join("")}</div>` : ""}</div>`);
       const watch = item.co_watch || [];
       if (watch.length) {
@@ -261,7 +260,8 @@
         pageEl.inert = false;
         document.body.classList.remove("locked");
         window.scrollTo(0, pageY);
-        if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+        // 새로고침했거나 목록이 바뀌어 누른 자리가 없으면 검색창으로 돌아가요
+        (opener && opener.isConnected ? opener : qEl).focus({ preventScroll: true });
         opener = null;
         return;
       }
@@ -274,7 +274,9 @@
       stack = next;
       const item = engine.get(stack[stack.length - 1]);
       bodyEl.innerHTML = headHtml(item, "dtitle") + moreHtml(item) + refsHtml(item) + footHtml(item);
-      $("trail").textContent = stack.map((id) => engine.get(id).term).join(" › ");
+      // 길면 가운데를 줄여요. 화면에 보이는 순서와 읽어 주는 순서가 같아요(처음 → 지금)
+      const names = stack.map((id) => engine.get(id).term);
+      $("trail").textContent = (names.length > 3 ? [names[0], "…", ...names.slice(-2)] : names).join(" › ");
       $("dback").textContent = stack.length > 1 ? "← 뒤로" : "← 읽던 곳";
       bodyEl.scrollTop = tops[stack.length - 1] || 0;
       bodyEl.focus({ preventScroll: true });
@@ -286,17 +288,40 @@
       else opener = from;
       tops.length = stack.length;
       const next = [...stack, id];
-      history.pushState({ glossary: next }, "");
+      depth += 1;
+      history.pushState({ glossary: next, depth }, "");
       show(next);
     }
     // 기록을 되돌리는 동안 또 누르면 사전 밖으로 나가 버리므로, 끝날 때까지 한 번만 받아요
-    let leaving = false;
-    const pop = (n) => { if (n && !leaving) { leaving = true; history.go(-n); } };
-    const goBack = () => pop(stack.length && 1);
-    const closeAll = () => pop(stack.length);
+    let leaving = false, waiting = 0;
+    let depth = 0;           // 이 화면에서 기록에 쌓은 단계 수 (새로고침해도 기록에 남아 있어요)
+    const depthOf = (state) => state?.depth ?? state?.glossary?.length ?? 0;
+    // n 단계 앞이 정말 이 사전 화면인지. 브라우저는 기록을 50개쯤만 남겨서, 오래 이어 보면 첫 단계가 지워져 있을 수 있어요
+    function canGo(n) {
+      const nav = window.navigation;
+      if (!nav?.currentEntry) return n < history.length;
+      return nav.entries()[nav.currentEntry.index - n]?.url === document.URL;
+    }
+    // 기록으로 돌아갈 수 없을 때는 페이지를 옮기지 않고 그 자리에서 닫거나 한 단계 돌아가요
+    function stay(next) {
+      depth = next.length ? depth : 0;
+      history.replaceState(next.length ? { glossary: next, depth } : null, "");
+      show(next);
+    }
+    function pop(n, next) {
+      if (!n || leaving) return;
+      if (!canGo(n)) return stay(next);
+      leaving = true;
+      waiting = setTimeout(() => { leaving = false; stay(next); }, 1000); // 브라우저가 움직이지 않으면 단추가 먹통이 되지 않게
+      history.go(-n);
+    }
+    const goBack = () => pop(stack.length && 1, stack.slice(0, -1));
+    const closeAll = () => pop(stack.length && depth, []);
 
     window.addEventListener("popstate", (e) => {
+      clearTimeout(waiting);
       leaving = false;
+      depth = depthOf(e.state);
       if (stack.length) tops[stack.length - 1] = bodyEl.scrollTop;
       show(e.state?.glossary || []);
     });
@@ -319,6 +344,7 @@
     renderList(again);
     if (again) window.scrollTo(0, Number(sessionStorage.getItem("glossary-y")) || 0);
     window.addEventListener("pagehide", () => sessionStorage.setItem("glossary-y", stack.length ? pageY : window.scrollY));
+    depth = depthOf(history.state);
     if (history.state?.glossary) show(history.state.glossary); // 옆 창을 연 채 새로고침했을 때
   </script>
 </body>
