@@ -126,3 +126,40 @@ test("분석 묶음·뉴스분야·세 항목", { skip: chromium ? false : "play
     }
   } finally { await browser.close(); server.close(); }
 });
+
+test("경제용어는 본문 칸에서 열려요", { skip: chromium ? false : "playwright 없음", timeout: 90000 }, async () => {
+  const types = { html: "text/html", js: "text/javascript", json: "application/json" };
+  const server = createServer((req, res) => {
+    const path = req.url.split("?")[0];
+    try { const b = readFileSync(new URL(`../docs${path}`, import.meta.url)); res.setHeader("content-type", `${types[path.split(".").pop()] || "text/plain"}; charset=utf-8`); res.end(b); } catch { res.statusCode = 404; res.end(); }
+  });
+  await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
+  const browser = await chromium.launch(), url = `http://127.0.0.1:${server.address().port}/index.html`;
+  try {
+    for (const viewport of [{ width: 1920, height: 950 }, { width: 390, height: 844 }]) {
+      const p = await browser.newPage({ viewport }), errors = [], wide = viewport.width > 1100;
+      p.on("pageerror", (e) => errors.push(e.message)); await p.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort()); await p.goto(url);
+      const go = async (c) => { if (!wide) await p.click("#mbar"); await p.click(`#filters [data-c="${c}"]`); };
+      const vis = (q) => p.evaluate((q) => !!document.querySelector(q).offsetParent, q);
+      await p.waitForSelector('#filters [data-c="gls"]', { state: "attached" }); await go("gls");
+      const el = await p.waitForSelector("#gls iframe"), f = await el.contentFrame(); await f.waitForSelector(".card");
+      assert.equal(p.url(), url); assert.match(await p.textContent("#nttl"), /경제용어/);
+      assert.deepEqual([await vis("#gls"), await vis("#newsgrid"), await vis("#brf")], [true, false, false]);
+      assert.equal(await f.evaluate(() => [...document.querySelectorAll(".back, h1")].some((x) => x.offsetParent)), false);
+      assert.equal(await f.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      const box = await el.boundingBox(); assert.ok(box.height >= 420 && box.width > (wide ? 1000 : 330), JSON.stringify(box));
+      if (!wide) assert.ok(await f.evaluate(() => document.querySelector(".card").getBoundingClientRect().top) < 320);
+      // 뜻은 칸 안의 옆 창으로 열리고, 뒤로 가면 검색하던 곳으로 돌아와요
+      await f.fill("#q", "PER"); await f.waitForFunction(() => /PER/.test(document.querySelector(".card .title").textContent));
+      await f.click(".card [data-term]"); assert.equal(await f.isVisible("#drawer"), true);
+      await p.evaluate(() => history.back()); await f.waitForSelector("#drawer", { state: "hidden" }); assert.equal(p.url(), url);
+      // 다른 항목에 다녀와도 검색어가 남고, 새로고침해도 사전이 열려요
+      await go("liq"); assert.deepEqual([await vis("#gls"), await vis("#newsgrid"), await vis("#mon")], [false, true, true]);
+      await go("gls"); assert.equal(await f.inputValue("#q"), "PER"); assert.equal(await p.locator("#gls iframe").count(), 1);
+      await p.reload(); await p.waitForSelector("#gls iframe"); assert.equal(await vis("#newsgrid"), false);
+      // 위쪽 뉴스 검색을 하면 결과가 보여야 해요
+      if (wide) { await p.fill("#q", "금리"); await p.waitForFunction(() => document.querySelector("#newsgrid").offsetParent); assert.equal(await vis("#gls"), false); }
+      assert.deepEqual(errors, []); await p.close();
+    }
+  } finally { await browser.close(); server.close(); }
+});
