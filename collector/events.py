@@ -3,6 +3,8 @@
   python3 collector/events.py --build   발표 일정표 docs/data/event_calendar.json 만들기 (아래 SCHED 를 고친 뒤. main 에 커밋)
   python3 collector/events.py           최근 값·지금 국면 docs/events.json 만들기 (indicators.yml, data 브랜치, AI 없음)
   python3 collector/events.py --dump F  결과 풀이가 아직 없는 발표와 쓰는 법 (보이토스가 docs/data/event_ai.json 에 덧붙일 때)
+  python3 collector/events.py --verify  일정표 자동 검증: 요일·휴장·겹침·빠진 분기·소관 기관 (--build·--check 도 함께 씀)
+  python3 collector/events.py --stamp   결과 풀이마다 원문 확인 배지를 다시 붙이기(event_ai.json 의 badges)
   python3 collector/events.py --check   해석 글·일정·결과 풀이 점검 (게이트)
 
 파일은 넷이에요.
@@ -34,9 +36,10 @@ ET, CET = ZoneInfo("America/New_York"), ZoneInfo("Europe/Berlin")
 
 BLS = "https://www.bls.gov/schedule/2027/home.htm"
 BEA = "https://www.bea.gov/news/schedule/next-year"
-PFEI = "https://www.whitehouse.gov/wp-content/uploads/2026/10/FY2027-PFEI.pdf"
+CENSUS = "https://census.gov/retail/release_schedule.html"   # 백악관 예산관리국 2027년 일정표(FY2027-PFEI.pdf)와도 12건 모두 같음(2026-12-23 대조)
 FED = "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
 SBS = "https://biz.sbs.co.kr/amp/article/20000343023"
+# 국가데이터처(2025년 10월 통계청에서 이름이 바뀜)가 mods.go.kr 의 임자예요. 이 표는 2026년 발표분까지만 있어요
 MODS = "https://www.mods.go.kr/ansk/file/schedule_2026.pdf"
 KRX_OPT = "https://global.krx.co.kr/contents/GLB/02/0201/0201040202/GLB0201040202.jsp"
 Y27 = 2027
@@ -56,6 +59,8 @@ M11 = ["2026년 11월"] + M12[:11]
 Q4 = ["2026년 4분기", "2027년 1분기", "2027년 2분기", "2027년 3분기"]
 QGDP = [f"{q} {k}" for q in Q4 for k in ("속보치", "잠정치", "확정치")]
 # 한국 증시 휴장일(목요일 만기일이 휴장이면 앞 거래일로). economybloc.com 2027년 증시 휴장일 정리(2026-12-23 확인)
+US_MKT = set(_md("2026.12.25 1.1 1.18 2.15 3.26 5.31 6.18 7.5 9.6 11.25 12.24"))   # 뉴욕증권거래소 2027년 휴장일(ir.theice.com, 2026-12-23 확인)
+US_OFF = US_MKT - set(_md("3.26")) | set(_md("10.11 11.11"))                         # 연방 휴일(성금요일은 아님)
 KR_OFF = set(_md("1.1 2.8 2.9 3.1 5.3 5.5 5.13 7.19 8.16 9.14 9.15 9.16 10.4 10.11 12.27 12.31"))
 
 # (지표 id, 날짜들, 어느 달 분, 현지 시각, 시간대, 근거, 주소)
@@ -66,13 +71,14 @@ SCHED = [
     ("us_ppi", _md("1.14 2.12 3.12 4.14 5.13 6.11 7.15 8.10 9.10 10.15 11.12 12.15"), M12, "08:30", ET, "official", BLS),
     ("us_jolts", _md("1.5 2.2 3.9 3.30 5.4 6.2 6.29 8.3 8.31 10.5 11.2 12.1"), M11, "10:00", ET, "official", BLS),
     ("us_pce", _md("2026.12.23 1.28 2.25 3.31 4.29 5.27 6.25 7.29 8.25 9.30 10.28 11.24 12.22"), M11[:1] + M12, "08:30", ET, "official", BEA),
+    ("us_gdp", _md("2026.12.23"), ["2026년 3분기 확정치"], "08:30", ET, "official", "https://www.bea.gov/news/schedule"),
     ("us_gdp", _md("1.28 2.25 3.31 4.29 5.27 6.25 7.29 8.25 9.30 10.28 11.24 12.22"), QGDP, "08:30", ET, "official", BEA),
-    ("us_retail", _md("1.15 2.17 3.16 4.16 5.14 6.16 7.16 8.16 9.16 10.15 11.16 12.15"), M12, "08:30", ET, "official", PFEI),
+    ("us_retail", _md("1.15 2.17 3.16 4.16 5.14 6.16 7.16 8.16 9.16 10.15 11.16 12.15"), M12, "08:30", ET, "official", CENSUS),
     ("us_umich", _md("1.8 2.12 3.12 4.9 5.7 6.11 7.16 8.13 9.10 10.8 11.5 12.3"), [f"2027년 {m}월 예비치" for m in range(1, 13)], "10:00", ET, "official",
      "https://data.sca.isr.umich.edu/fetchdoc.php?docid=81621"),
     ("ism_mfg", _md("1.5"), M12[:1], "10:00", ET, "official", "https://www.ismworld.org/supply-management-news-and-reports/reports/ism-pmi-reports/pmi/november/"),
     ("ism_mfg", _md("2.1 3.1 4.1 5.3 6.1 7.1 8.2 9.1 10.1 11.1 12.1"), M12[1:], "10:00", ET, "rule", "https://planttopipeline.com/manufacturing-indicators-2027-release-calendar/"),
-    ("us_opex", _md("3.19 6.17 9.17 12.17"), ["3월물", "6월물", "9월물", "12월물"], None, ET, "media", "https://www.cmelitegroup.com/knowledge-hub/options-expiration-calendar/"),
+    ("us_opex", _md("3.19 6.17 9.17 12.17"), ["3월물 · 미국 날짜", "6월물 · 미국 날짜, 18일 휴장이라 하루 앞", "9월물 · 미국 날짜", "12월물 · 미국 날짜"], None, ET, "media", "https://www.cmelitegroup.com/knowledge-hub/options-expiration-calendar/"),
     ("bok", _md("1.14 2.25 4.9 5.27 7.15 8.26 10.15 11.25"), [f"2027년 {m}월" for m in (1, 2, 4, 5, 7, 8, 10, 11)], None, KST, "media", SBS),
     ("kr_cpi", _md("2026.12.31"), M12[:1], "08:00", KST, "official", MODS),
     ("kr_ip", _md("2026.12.30"), M11[:1], "08:00", KST, "official", MODS),
@@ -80,8 +86,8 @@ SCHED = [
     ("kr_csi", _md("1.26"), ["2027년 1월"], "06:00", KST, "media", "https://newerakorea.com/news/2026/12/bok-6afc01da22ac042f"),
     ("ecb", _md("2.4 3.18 4.29 6.10 7.22 9.9 10.28 12.16"), [f"2027년 {m}월" for m in (2, 3, 4, 6, 7, 9, 10, 12)], "14:15", CET, "official", "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html"),
     ("boj", _md("1.22 3.18 4.28 6.11 7.22 9.22 10.29 12.17"), [f"2027년 {m}월" for m in (1, 3, 4, 6, 7, 9, 10, 12)], None, KST, "official", "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm"),
-    ("cn_gdp", _md("1.18"), ["2026년 4분기"], "11:00", KST, "media", "https://www.financecalendar.com/china-gdp/"),
-    ("cn_gdp", _md("4.16 7.15"), ["2027년 1분기", "2027년 2분기"], "11:00", KST, "rule", "https://www.financecalendar.com/china-gdp/"),
+    ("us_claims", _md("2026.12.23"), ["지난주 · 성탄 연휴로 하루 앞"], "08:30", ET, "media", "https://www.financecalendar.com/event/us-initial-jobless-claims-december-24-2026/"),
+    ("cn_gdp", _md("1.18 4.16 7.15"), ["2026년 4분기", "2027년 1분기", "2027년 2분기"], "11:00", KST, "rule", "https://www.financecalendar.com/china-gdp/"),
     ("msci", _md("2.9 5.10 8.12 11.11"), ["2월 발표", "5월 발표", "8월 발표", "11월 발표"], None, CET, "official", "https://www.msci.com/eqb/pressreleases/archive/ir_dates.pdf"),
     ("samsung", _md("1.8"), ["2026년 4분기 잠정치"], "09:00", KST, "rule", "https://www.knowingasset.com/app/calendar/13581"),
     ("genius", _md("1.18"), None, None, KST, "media", "https://financefeeds.com/genius-act-takes-effect-january-18-with-one-month-remaining-and-key-final-rules-still-pending/"),
@@ -90,6 +96,7 @@ SCHED = [
 MONTHS = [
     ("kr_cpi", [(m, f"{p}분 · 달 첫 주 무렵") for m, p in zip(range(2, 13), M12[1:])], MODS),
     ("kr_ip", [(m, f"{p}분 · 달 끝 무렵") for m, p in zip(range(1, 13), M12)], MODS),
+    ("cn_gdp", [(10, "2027년 3분기 · 달 중순 무렵")], "https://www.stats.gov.cn/english/PressRelease/ReleaseCalendar/202512/t20251226_1962154.html"),
     ("nvidia", [(2, "2027 회계연도 4분기 · 2월 하순~3월 초 추정")], "https://leverageshares.com/us/insights/nvidia-q4-fy2027-earnings-date/"),
 ]
 
@@ -104,7 +111,7 @@ def _rules():
     out = []
     d = date(2026, 12, 31)
     while d.year <= Y27:
-        x = d - timedelta(days=1) if (d.month, d.day) == (11, 25) else d
+        x = d - timedelta(days=1) if d in US_OFF else d   # 목요일이 연방 휴일이면 하루 앞(재향군인의 날·추수감사절)
         out.append(("us_claims", x, "지난주", "08:30", ET, "rule", "https://www.dol.gov/ui/data.pdf"))
         d += timedelta(days=7)
     for x in [date(2026, 12, 9)] + SCHED[0][1]:
@@ -126,7 +133,78 @@ def _rules():
 
 
 TIER = {"official": "official_schedule", "media": "media_summary", "rule": "ESTIMATE"}
-CHECKED = "2026-12-23T21:45:00+09:00"   # SCHED 의 주소를 마지막으로 열어 확인한 때. 일정을 고치면 함께 바꿔요
+CHECKED = "2026-12-23T22:15:00+09:00"   # SCHED 의 주소를 마지막으로 열어 확인한 때. 일정을 고치면 함께 바꿔요
+
+
+# 날짜를 정하는 기관의 누리집. 여기 없는 주소로 '공식 일정'이라고 적으면 검증에서 걸려요
+OWNER = {"fomc": "federalreserve.gov", "us_jobs": "bls.gov", "us_cpi": "bls.gov", "us_ppi": "bls.gov", "us_jolts": "bls.gov", "us_pce": "bea.gov", "us_gdp": "bea.gov", "us_retail": "census.gov",
+         "us_umich": "umich.edu", "ism_mfg": "ismworld.org", "kr_cpi": "mods.go.kr", "kr_ip": "mods.go.kr", "ecb": "ecb.europa.eu", "boj": "boj.or.jp", "msci": "msci.com"}
+COVER = {MODS: 2026}      # 이 주소의 일정표가 담은 마지막 해
+
+
+def _host(u):
+    return re.sub(r"^https?://(www\.)?", "", u or "").split("/")[0]
+
+
+def verify(rows, now=None):
+    """일정표 자동 검증 -> [(줄 열쇠, 'error' 날짜·출처가 틀림 | 'review' 원문으로 확정하지 못함, 까닭)]. error 는 게이트를 막고 review 는 화면에 '확인 필요'로 보여요"""
+    now = now or datetime.fromisoformat(CHECKED)
+    out, seen, per, by = [], {}, {}, {}
+
+    def bad(r, kind, why):
+        out.append((f"{r['id']}|{r['d']}", kind, why))
+    for r in rows:
+        by.setdefault(r["id"], []).append(r)
+        i, k = r["id"], (r["id"], r["d"])
+        if k in seen:
+            bad(r, "error", "같은 날짜가 두 번 있어요")
+        seen[k] = r
+        if r["p"] and i != "us_claims":
+            if (i, r["p"]) in per:
+                bad(r, "error", f"같은 발표({r['p']})가 {per[i, r['p']]}에도 있어요")
+            per[i, r["p"]] = r["d"]
+        if r["source_tier"] == "official_schedule" and i in OWNER and not ("." + _host(r["source_url"])).endswith("." + OWNER[i]):
+            bad(r, "error", f"소관 기관({OWNER[i]})의 주소가 아니에요")
+        if COVER.get(r["source_url"], 9999) < int(r["d"][:4]):
+            bad(r, "error" if r["resolved"] else "review", f"출처 일정표가 {COVER[r['source_url']]}년까지라 이 날짜는 원문으로 확인하지 못했어요")
+        if r["prec"] != "day":
+            continue
+        d = date.fromisoformat(r["d"])
+        if f"{r['d']}T{r['tm'] or '23:59'}" < now.strftime("%Y-%m-%dT%H:%M"):
+            bad(r, "error", "일정표를 확인한 때보다 앞선 날짜예요")
+        us = date(d.year, int(r["loc"][:2]), int(r["loc"][3:5])) if r.get("loc") else d    # 현지 날짜
+        if i.startswith("us_") or i in ("fomc", "fomc_min", "ism_mfg"):
+            if us.weekday() > 4 or us in (US_MKT if i == "us_opex" else US_OFF):
+                bad(r, "error", "미국 휴일이나 주말이에요")
+        if i == "us_opex":
+            x = nth(us.year, us.month, 4, 3)
+            x -= timedelta(days=x in US_MKT)
+            if us != x:
+                bad(r, "error", f"셋째 금요일(휴장이면 하루 앞)인 {x} 와 달라요")
+        if i == "us_claims":
+            t = us + timedelta(days=3 - us.weekday())
+            if us.weekday() != 3 and t not in US_OFF and not (t == date(2026, 12, 24) and r["resolved"]):
+                bad(r, "error", "목요일이 아닌데 휴일 까닭도 없어요")
+            elif us.weekday() != 3 and not r["resolved"]:
+                bad(r, "review", "휴일 때문에 하루 앞으로 셈한 날이에요. 노동부 공지로 확인해야 해요")
+        if i == "us_jobs" and us.weekday() != 4:
+            bad(r, "error", "금요일이 아니에요")
+        if i in ("kr_export", "kr_export10", "kr_cpi", "kr_ip", "cn_pmi") and not r["resolved"] and (d.weekday() > 4 or (i[:2] == "kr" and d in KR_OFF)):
+            bad(r, "review", "주말이나 휴일이라 발표일이 옮겨질 수 있어요")
+    # 빠진 것: 매주 실업수당, 네 분기 GDP, 같은 날 함께 나오는 GDP·PCE
+    w = {(lambda x: x - timedelta(days=x.weekday()))(date.fromisoformat(r["d"])) for r in by.get("us_claims") or []}
+    d = now.date() - timedelta(days=now.date().weekday())
+    while w and d <= max(w):
+        if d not in w:
+            out.append((f"us_claims|{d}", "error", f"{d} 주의 발표가 빠졌어요"))
+        d += timedelta(days=7)
+    for i in ("us_gdp", "cn_gdp"):
+        P = " ".join(r["p"] for r in by.get(i) or [])
+        out += [(f"{i}|{q}", "error", f"{q} 발표가 빠졌어요") for q in Q4 if by.get(i) and q not in P]
+    a, b = ({r["d"] for r in by.get(i) or []} for i in ("us_gdp", "us_pce"))
+    out += [(f"{'us_pce' if x in a else 'us_gdp'}|{x}", "error", "경제분석국은 GDP 와 PCE 를 같은 날 내는데 한쪽만 있어요") for x in sorted(a ^ b) if a and b]
+    out += [(f"cn_gdp|{r['d']}", "review", "중국 국가통계국의 2027년 일정표가 아직 없어요") for r in by.get("cn_gdp") or [] if r["d"] >= "2027" and not r["resolved"]]
+    return out
 
 
 def calendar_rows():
@@ -152,11 +230,20 @@ def calendar_rows():
     for i, L, url in MONTHS:
         for m, p in L:
             add(i, f"{Y27}-{m:02d}", p, None, None, "rule", url, "month")
-    return sorted(R, key=lambda r: (r["d"] if len(r["d"]) > 7 else r["d"] + "-99", r["tm"] or "99", r["id"]))
+    R.sort(key=lambda r: (r["d"] if len(r["d"]) > 7 else r["d"] + "-99", r["tm"] or "99", r["id"]))
+    why = {}
+    for k, _, w in verify(R):
+        why.setdefault(k, []).append(w)
+    for r in R:
+        w = why.get(f"{r['id']}|{r['d']}")
+        if w:
+            r.update(needs_review=True, review=" / ".join(w), resolved=False)
+    return R
 
 
 def build():
-    return {"checked": CHECKED, "until": max(r["d"] for r in calendar_rows() if r["prec"] == "day"), "items": calendar_rows()}
+    R = calendar_rows()
+    return {"checked": CHECKED, "needs_review": sum(bool(r.get("needs_review")) for r in R), "until": max(r["d"] for r in R if r["prec"] == "day"), "items": R}
 
 
 # ---------------------------------------------------------------- 최근 값과 지금 국면
@@ -251,6 +338,34 @@ RULES = [
 ]
 
 
+SCOPE = "미국·외부 지표 기준이에요. 국내 신용과 고용은 들어 있지 않고, 국내 실물은 수출만 봐요."   # 국면 이름 옆에 늘 보여요
+MEMO = {   # 점검표 줄에 붙이는 읽는 법 메모
+    10: ("보드는 10년-2년, 뉴욕 연은 모형은 10년-3개월 금리 차이를 써요. 10년-2년이 더 일찍 뒤집히는 편이라 두 결과가 다를 수 있어요.", "https://www.newyorkfed.org/medialibrary/media/research/capital_markets/ycfaq.pdf"),
+    11: ("엔화 강세는 시장이 흔들린다는 신호이지 신용이 막혔다는 뜻이 아니라서 주가·변동성 층에 둬요. 신용으로 번지는지는 하이일드 스프레드에서 따로 봐요.", None),
+}
+DEEP = 1.5       # 하락 폭이 경고선의 1.5배(30%)를 넘으면 '낙폭 심화' (보드가 정한 선)
+LONG = 90        # 고점에서 90일이 넘으면 '석 달 넘게 이어짐' (보드가 정한 선)
+ODD = 50         # 1년 전 대비 ±50%를 넘는 값은 '이상치·기저효과 확인' (보드가 정한 선)
+ODD_TAG = "이상치·기저효과 확인"
+
+
+def base_note(trade):
+    """수출이 크게 뛴 달: 1년 전 같은 달이 낮았는지, 반도체를 빼면 어떤지. 자료가 없으면 빈 글"""
+    M = {m["ym"]: m for m in trade.get("months") or [] if m.get("exp")}
+    if not M:
+        return ""
+    a = max(M)
+    b = f"{int(a[:4]) - 1}{a[4:]}"
+    o = []
+    if (M.get(b) or {}).get("exp_yoy") is not None:
+        y = M[b]["exp_yoy"]
+        o.append(f"1년 전 같은 달도 {y:+.1f}%라 " + ("낮은 기저만으로는 설명되지 않아요" if y > 0 else "기저효과가 섞여 있을 수 있어요"))
+    s = {r[0]: r[1] for r in next((x["ser"] for x in trade.get("items") or [] if x["name"] == "반도체"), [])}
+    if b in M and s.get(a) and s.get(b):
+        o.append(f"반도체를 뺀 수출은 {((M[a]['exp'] - s[a]) / (M[b]['exp'] - s[b]) - 1) * 100:+.1f}%(보드가 셈한 값)")
+    return ". ".join(o)
+
+
 NEG = {3: "오르지 않음", 4: "오르지 않음", 6: "줄지 않음", 7: "줄지 않음", 9: "벌어지지 않음", 11: "강해지지 않음"}   # 값이 음수면 반대쪽이라 숫자 대신 말로
 
 
@@ -339,23 +454,31 @@ def decide(rows):
     return ("swing" if P["warn"] or P["watch"] else "calm"), n
 
 
-def phase(ind, hist, series, now):
+def phase(ind, hist, series, now, trade=None):
     V, rows = _vals(ind, hist, series, now), []
     for i, (layer, name, w, a, unit, why) in enumerate(RULES):
         x = V.get(i)
+        memo = {"memo": MEMO[i][0], "memo_url": MEMO[i][1]} if i in MEMO else {}
         old = bool(x) and now - datetime.fromisoformat(str(x[2])[:10] + "T00:00:00+09:00") > timedelta(hours=x[4])
         if not x or old:
             rows.append({"layer": layer, "name": name, "v": None, "unit": unit, "w": w, "a": a, "st": "미확인", "why": why, "note": "오래된 값이라 뺐어요" if old else "이번에 못 받았어요", "resolved": False,
-                         "as_of_timestamp": (x[2][:10] + "T00:00:00+09:00") if x else now.isoformat(timespec="seconds"), "max_age_hours": x[4] if x else 120, "source_tier": "PENDING_SOURCE", "source_url": x[3] if x else None})
+                         "as_of_timestamp": (x[2][:10] + "T00:00:00+09:00") if x else now.isoformat(timespec="seconds"), "max_age_hours": x[4] if x else 120, "source_tier": "PENDING_SOURCE", "source_url": x[3] if x else None, **memo})
             continue
         v, note, at, url, age = x
         hit = (lambda t: v > t) if w == 0 else (lambda t: v >= t)
+        ex = {}
+        if i < 2 and v >= w:
+            top = re.search(r"고점 (\S+)", note)[1]
+            n = (date.fromisoformat(at[:10]) - date.fromisoformat(top)).days
+            ex = {"depth": {"tag": "낙폭 심화" if v >= a * DEEP else "낙폭 확대", "ratio": round(v / a, 1), "peak": top, "days": n, "span": f"고점 뒤 {n}일째" + (", 석 달 넘게 이어짐" if n >= LONG else ", 석 달 안")}}
+        if i == 7 and abs(v) >= ODD:
+            ex = {"flags": [ODD_TAG], "flag_note": base_note(trade or {})}
         rows.append({"layer": layer, "name": name, "v": v, "vt": f"{v:,g}{unit}" if v >= 0 else NEG.get(i, f"{v:,g}{unit}"), "unit": unit, "w": w, "a": a, "st": "경고" if v >= a else "살핌" if hit(w) else "정상", "why": why, "note": note, "resolved": True,
-                     "as_of_timestamp": at[:10] + "T00:00:00+09:00", "max_age_hours": age, "source_tier": "aggregator_api", "source_url": url})
+                     "as_of_timestamp": at[:10] + "T00:00:00+09:00", "max_age_hours": age, "source_tier": "aggregator_api", "source_url": url, **ex, **memo})
     rows.sort(key=lambda r: list(LAYERS).index(r["layer"]))
     k, n = decide(rows)
     name, tone, text = STATES[k]
-    return {"state": k, "name": name, "tone": tone, "text": text, "n": n, "rows": rows}
+    return {"state": k, "name": name, "tone": tone, "text": text, "scope": SCOPE, "n": n, "rows": rows}
 
 
 def collect(now=None):
@@ -366,7 +489,11 @@ def collect(now=None):
     C = {c["id"]: c for c in ind.get("cards") or [] if not c.get("missing")}
     link = {k: [{"cid": i, "name": C[i]["name"], "vtxt": C[i]["vtxt"], "date": C[i]["date"], "ser": C[i]["ser"][-13:], "as_of_timestamp": C[i]["as_of_timestamp"], "max_age_hours": C[i]["max_age_hours"],
                  "source_tier": C[i]["source_tier"], "source_url": C[i]["source_url"]} for i in v if i in C] for k, v in FROM_IND.items()}
-    ph = phase(ind, hist, S, now)
+    ph = phase(ind, hist, S, now, load(D / "trade.json"))
+    for i in ("export", "semi"):
+        for x in link.get("kr_export") or []:
+            if x["cid"] == i and abs(C[i]["value"]) >= ODD:
+                x["flags"] = [ODD_TAG]
     # 국면이 바뀐 날만 덧붙여요. 앞 줄은 고치지 않아요
     H = list(prev.get("history") or [])
     if ph["state"] != "hold" and (not H or H[-1]["state"] != ph["state"]):
@@ -376,7 +503,28 @@ def collect(now=None):
 
 # ---------------------------------------------------------------- 점검
 IMPACT = ("영향 작음", "단기 변동", "추세 확인 필요", "추세 변화 신호", "위기 점검")
+GUESSY = re.compile(r"멀티플|배수|기대가|매긴 값|에 가까워요|것으로 보여요|때문이에요|탓이에요")   # 사실 칸에 넣지 않는 풀이 말투
 READ_NEED = ("id", "event", "period", "released", "actual", "prev", "read", "impact", "why", "next", "sources", "written")
+
+
+BADGE = ("공식 확인", "일부 확인", "미검증")
+
+
+def rkey(r):
+    return f"{r['id']}|{r['period']}"
+
+
+def badges(ai):
+    """결과 풀이마다 원문 확인 배지. 발표 기관 원문을 연 적이 없으면 언론 몇 곳이 같아도 '미검증'이에요"""
+    C = {}
+    for c in ai.get("source_checks") or []:
+        C[f"{c['id']}|{c['period']}"] = c     # 뒤에 더한 확인이 앞의 것을 대신함
+    out = {}
+    for r in ai.get("readings") or []:
+        c = C.get(rkey(r))
+        first = r.get("resolved") is not False and any(s.get("source_tier") == "TIER_1_OFFICIAL" and s.get("read") == "본문" for s in r.get("sources") or [])
+        out[rkey(r)] = {"일치": BADGE[0], "일부 일치": BADGE[1]}.get(c["result"], BADGE[2]) if c else BADGE[0] if first else BADGE[2]
+    return out
 
 
 def _texts(x):
@@ -384,7 +532,7 @@ def _texts(x):
         yield x
     elif isinstance(x, dict):
         for k, v in x.items():
-            if k not in ("sources", "source_url", "url"):
+            if k not in ("sources", "source_url", "url", "insight_log"):
                 yield from _texts(v)
     elif isinstance(x, list):
         for v in x:
@@ -431,12 +579,33 @@ def check(guide, cal, ai, prev_ai=None, today=None):
                 P.append(f"{w}: 본문을 연 출처만 적어요")
         if not any(s.get("source_tier") == "TIER_1_OFFICIAL" for s in r.get("sources") or []) and len({s.get("outlet") for s in r.get("sources") or []}) < 2 and r.get("resolved") is not False:
             P.append(f"{w}: 공식 자료가 없고 매체도 한 곳이면 resolved: false 로 적어요")
+    P += [f"일정 {k}: {w}" for k, kind, w in verify(cal.get("items") or []) if kind == "error"]
+    P += [f"일정 {r['id']} {r['d']}: 확인 필요한 날짜를 확정으로 적었어요" for r in cal.get("items") or [] if r.get("needs_review") and r.get("resolved")]
+    if ai.get("badges") != badges(ai):
+        P.append("원문 확인 배지가 출처와 달라요. python3 collector/events.py --stamp 를 돌려 주세요")
+    for c in ai.get("source_checks") or []:
+        w = f"원문 대조 {c.get('id')} {c.get('period')}"
+        if not any(rkey(r) == f"{c.get('id')}|{c.get('period')}" for r in ai.get("readings") or []):
+            P.append(f"{w}: 짝이 되는 결과 풀이가 없어요")
+        if c.get("result") not in ("일치", "일부 일치", "다름") or c.get("read") != "본문" or c.get("source_tier") != "TIER_1_OFFICIAL" or not re.match(r"https?://", str(c.get("source_url"))) or not c.get("t") or not c.get("note"):
+            P.append(f"{w}: 발표 기관 원문을 연 것만 result·note·t·source_url 과 함께 적어요")
+    for x in (ai.get("insight") or {}).get("points") or []:
+        if x.get("kind") not in ("사실", "해석", "조건"):
+            P.append(f"큰 흐름 '{x.get('h')}': kind 를 사실·해석·조건 중 하나로 적어요")
+        elif x["kind"] == "사실" and GUESSY.search(x.get("t", "")):
+            P.append(f"큰 흐름 '{x['h']}': 풀이가 섞였어요. 해석 칸으로 나눠 적어요")
+        elif x["kind"] == "해석" and not x.get("limit"):
+            P.append(f"큰 흐름 '{x['h']}': 해석에는 무엇을 확인하지 못했는지(limit) 적어요")
     for h in guide.get("history") or []:
         if not h.get("source_url") or not h.get("lesson"):
             P.append(f"과거 사례 {h.get('name')}: 출처·배울 점 확인")
     old = (prev_ai or {}).get("readings") or []
     if (ai.get("readings") or [])[:len(old)] != old:
         P.append("지난 결과 풀이를 고치거나 지웠어요(뒤에만 더해요)")
+    for k in ("source_checks", "insight_log"):
+        o = (prev_ai or {}).get(k) or []
+        if (ai.get(k) or [])[:len(o)] != o:
+            P.append(f"지난 {k} 기록을 고치거나 지웠어요(뒤에만 더해요)")
     if len((ai.get("insight") or {}).get("sources") or []) < 2:
         P.append("큰 흐름(insight)에는 출처가 둘 이상 필요해요")
     for t in list(_texts(guide)) + list(_texts(ai)):
@@ -453,7 +622,9 @@ HOW = """발표가 끝난 지표마다 '무엇이 나왔고, 예상과 얼마나
 2. guide 의 cases 가운데 어디에 가까운지 정하고 impact 를 하나 골라요: """ + " / ".join(IMPACT) + """. 한 번의 발표로 '추세 변화 신호'를 고르지 않아요(같은 방향이 두세 달 이어질 때만).
 3. phase(지금 국면)의 세 층(주가·변동성 / 일자리·수출 / 돈줄·신용)과 맞춰 단기 흔들림인지, 장기 하락인지, 위기인지 적어요.
 4. why 에는 까닭, next 에는 다음에 볼 발표와 그때 확인할 숫자를 적어요. 사고팔라는 말은 쓰지 않아요.
-5. docs/data/event_ai.json 의 readings 뒤에만 더하고(앞 줄은 그대로), 큰 흐름이 달라졌으면 insight 를 새로 쓰고 updated 를 고쳐요. 끝나면 --check."""
+5. docs/data/event_ai.json 의 readings 뒤에만 더하고(앞 줄은 그대로), 큰 흐름이 달라졌으면 insight 를 새로 쓰고 updated 를 고쳐요. 
+6. 큰 흐름(insight.points)은 kind 를 '사실'(확인한 숫자)·'해석'(왜 그런지에 대한 풀이, 확인 못 한 것은 limit 에)·'조건'(이러면 이렇게)으로 나눠요. 주가가 왜 내렸는지 같은 풀이는 사실 칸에 섞지 않아요.
+7. 미검증 풀이의 발표 기관 원문을 나중에 열었으면 readings 는 그대로 두고 source_checks 뒤에 대조 결과를 더해요. 끝나면 --stamp 로 배지를 붙이고 --check."""
 
 
 def due(cal, ai, guide, now):
@@ -475,6 +646,17 @@ def main(a):
     if "--build" in a:
         (G / "event_calendar.json").write_text(json.dumps(build(), ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
         print("저장 docs/data/event_calendar.json", len(calendar_rows()), "건")
+    elif "--verify" in a:
+        V = verify(json.loads(Path(a[-1]).read_text(encoding="utf-8"))["items"] if a[-1].endswith(".json") else cal.get("items") or [])
+        for k, kind, w in V:
+            print("✗" if kind == "error" else "?", k, w)
+        n = sum(k == "error" for _, k, _ in V)
+        print(f"일정·출처 오류 {n}건, 확인 필요 {len({k for k, kind, _ in V if kind == 'review'})}건")
+        return 1 if n else 0
+    elif "--stamp" in a:
+        ai["badges"] = badges(ai)
+        (G / "event_ai.json").write_text(json.dumps(ai, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print("원문 확인 배지", ", ".join(f"{k} {v}" for k, v in ai["badges"].items()))
     elif "--check" in a:
         P = check(guide, cal, ai, head("docs/data/event_ai.json"))
         print("\n".join("✗ " + p for p in P) if P else f"지표해석 문제 없음 (읽는 법 {len(guide['items'])}개, 일정 {len(cal['items'])}건, 결과 풀이 {len(ai['readings'])}건)")
