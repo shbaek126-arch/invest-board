@@ -146,8 +146,13 @@ def _host(u):
     return re.sub(r"^https?://(www\.)?", "", u or "").split("/")[0]
 
 
+SHIFT = "rule_based_holiday_shift"   # 정해진 요일이 휴일이라 규칙대로 하루 앞당긴 날
+BUNDLE = {"us_pce_gdp": ("us_pce", "us_gdp")}   # 같은 시각에 함께 나오는 지표. 읽는 법은 event_guide.json 의 bundles
+
+
 def verify(rows, now=None):
-    """일정표 자동 검증 -> [(줄 열쇠, 'error' 날짜·출처가 틀림 | 'review' 원문으로 확정하지 못함, 까닭)]. error 는 게이트를 막고 review 는 화면에 '확인 필요'로 보여요"""
+    """일정표 자동 검증 -> [(줄 열쇠, 종류, 까닭)]. error 날짜·출처가 틀림(게이트를 막음) / unannounced 기관이 그해 일정을 아직 내지 않음('일정 미고시') /
+    review 그 밖에 원문으로 확정하지 못함('확인 필요')"""
     now = now or datetime.fromisoformat(CHECKED)
     out, seen, per, by = [], {}, {}, {}
 
@@ -166,7 +171,7 @@ def verify(rows, now=None):
         if r["source_tier"] == "official_schedule" and i in OWNER and not ("." + _host(r["source_url"])).endswith("." + OWNER[i]):
             bad(r, "error", f"소관 기관({OWNER[i]})의 주소가 아니에요")
         if COVER.get(r["source_url"], 9999) < int(r["d"][:4]):
-            bad(r, "error" if r["resolved"] else "review", f"출처 일정표가 {COVER[r['source_url']]}년까지라 이 날짜는 원문으로 확인하지 못했어요")
+            bad(r, "error" if r["resolved"] else "unannounced", f"출처 일정표가 {COVER[r['source_url']]}년까지라 이 날짜는 원문으로 확인하지 못했어요")
         if r["prec"] != "day":
             continue
         d = date.fromisoformat(r["d"])
@@ -203,7 +208,7 @@ def verify(rows, now=None):
         out += [(f"{i}|{q}", "error", f"{q} 발표가 빠졌어요") for q in Q4 if by.get(i) and q not in P]
     a, b = ({r["d"] for r in by.get(i) or []} for i in ("us_gdp", "us_pce"))
     out += [(f"{'us_pce' if x in a else 'us_gdp'}|{x}", "error", "경제분석국은 GDP 와 PCE 를 같은 날 내는데 한쪽만 있어요") for x in sorted(a ^ b) if a and b]
-    out += [(f"cn_gdp|{r['d']}", "review", "중국 국가통계국의 2027년 일정표가 아직 없어요") for r in by.get("cn_gdp") or [] if r["d"] >= "2027" and not r["resolved"]]
+    out += [(f"cn_gdp|{r['d']}", "unannounced", "중국 국가통계국의 2027년 일정표가 아직 없어요") for r in by.get("cn_gdp") or [] if r["d"] >= "2027" and not r["resolved"]]
     return out
 
 
@@ -232,18 +237,29 @@ def calendar_rows():
             add(i, f"{Y27}-{m:02d}", p, None, None, "rule", url, "month")
     R.sort(key=lambda r: (r["d"] if len(r["d"]) > 7 else r["d"] + "-99", r["tm"] or "99", r["id"]))
     why = {}
-    for k, _, w in verify(R):
-        why.setdefault(k, []).append(w)
+    for k, kind, w in verify(R):
+        why.setdefault(k, []).append((kind, w))
+    at = {}
+    for r in R:
+        at.setdefault((r["d"], r["tm"]), {})[r["id"]] = r
+    for b, L in BUNDLE.items():
+        for g in at.values():
+            if set(L) <= set(g):
+                for i in L:
+                    g[i]["bundle"] = b
     for r in R:
         w = why.get(f"{r['id']}|{r['d']}")
         if w:
-            r.update(needs_review=True, review=" / ".join(w), resolved=False)
+            r.update(needs_review=True, review=" / ".join(x for _, x in w), review_status="unannounced" if any(k == "unannounced" for k, _ in w) else "review", resolved=False)
+        us = date(int(r["d"][:4]), int(r["loc"][:2]), int(r["loc"][3:5])) if r["loc"] else None
+        if (r["id"] == "us_opex" and date.fromisoformat(r["d"]).weekday() != 4) or (r["id"] == "us_claims" and r["guess"] and us.weekday() != 3):
+            r["tags"] = [SHIFT]
     return R
 
 
 def build():
     R = calendar_rows()
-    return {"checked": CHECKED, "needs_review": sum(bool(r.get("needs_review")) for r in R), "until": max(r["d"] for r in R if r["prec"] == "day"), "items": R}
+    return {"checked": CHECKED, "needs_review": sum(bool(r.get("needs_review")) for r in R), "unannounced": sum(r.get("review_status") == "unannounced" for r in R), "until": max(r["d"] for r in R if r["prec"] == "day"), "items": R}
 
 
 # ---------------------------------------------------------------- 최근 값과 지금 국면
@@ -313,6 +329,37 @@ def fetch(prev, now):
     return out
 
 
+def fetch3m(prev, now):
+    """미국 10년-3개월 금리 차이(FRED T10Y3M, 날마다). 못 받으면 지난 값을 held 로, 그것도 없으면 빈 값. 10년-2년 판독에는 영향을 주지 않아요"""
+    from fredcache import get_csv  # noqa: PLC0415
+    base = {"id": "curve3m", "name": "10년-3개월", "unit": "%p", "max_age_hours": 120, "source_url": "https://fred.stlouisfed.org/series/T10Y3M"}
+    try:
+        y = [(r[0], float(r[1])) for r in list(csv.reader(io.StringIO(get_csv("T10Y3M", (now.date() - timedelta(days=60)).isoformat()))))[1:] if len(r) > 1 and r[1] not in ("", ".")][-20:]
+        if len(y) == 20:
+            return dict(base, v=y[-1][1], at=y[-1][0], ser=y, inv=sum(x < 0 for _, x in y), held=False, resolved=True, as_of_timestamp=y[-1][0] + "T00:00:00+09:00", source_tier="aggregator_api")
+        print("  10년-3개월 값이 모자람:", len(y))
+    except Exception as e:  # noqa: BLE001
+        print("  못 받음: 10년-3개월", type(e).__name__)
+    old = prev.get("curve3m") or {}
+    if old.get("v") is not None:
+        return dict(old, held=True)
+    return dict(base, v=None, held=True, resolved=False, as_of_timestamp=now.isoformat(timespec="seconds"), source_tier="PENDING_SOURCE")
+
+
+def curve_pair(two, c3, now):
+    """10년-2년과 10년-3개월을 나란히. 뒤집힌 날 수로 같은 선(1일·20일)을 써요. 못 받았거나 오래된 쪽만 '미확인'"""
+    def one(name, v, inv, at, age, url, held):
+        ok = v is not None and now - datetime.fromisoformat(at[:10] + "T00:00:00+09:00") <= timedelta(hours=age)
+        return {"name": name, "v": v if ok else None, "vt": f"{v:+.2f}%p" if ok else "미확인", "inv": inv if ok else None, "st": "미확인" if not ok else "경고" if inv >= 20 else "살핌" if inv >= 1 else "정상",
+                "held": bool(held), "resolved": ok, "as_of_timestamp": (at[:10] + "T00:00:00+09:00") if at else now.isoformat(timespec="seconds"), "max_age_hours": age, "source_tier": "aggregator_api" if ok else "PENDING_SOURCE", "source_url": url}
+    a = one("10년-2년", float(re.search(r"([+-][\d.]+)%p", two[1])[1]), two[0], two[2], two[4], two[3], False) if two else one("10년-2년", None, None, "", 120, None, True)
+    c3 = c3 or {}
+    b = one("10년-3개월", c3.get("v"), c3.get("inv"), c3.get("at") or "", c3.get("max_age_hours") or 120, c3.get("source_url"), c3.get("held", True))
+    say = "10년-3개월은 이번에 못 받아 10년-2년만 보여요." if a["resolved"] and not b["resolved"] else "10년-2년은 이번에 못 받아 10년-3개월만 보여요." if b["resolved"] and not a["resolved"] else "둘 다 이번에 못 받았어요." if not a["resolved"] else \
+        "둘 다 뒤집히지 않았어요." if a["v"] >= 0 and b["v"] >= 0 else "둘 다 뒤집혀 있어요." if a["v"] < 0 and b["v"] < 0 else "둘이 엇갈려요. 한쪽만 뒤집힌 때라 다른 쪽도 따라오는지 확인해요."
+    return {"pair": [a, b], "pair_note": say}
+
+
 # 국면 점검표: 값 v 가 w 를 넘으면 '살핌', a 를 넘으면 '경고'. sign -1 은 아래로 내려갈 때
 LAYERS = {
     "price": ("주가·변동성", "가격만 흔들리는지"),
@@ -340,13 +387,13 @@ RULES = [
 
 SCOPE = "미국·외부 지표 기준이에요. 국내 신용과 고용은 들어 있지 않고, 국내 실물은 수출만 봐요."   # 국면 이름 옆에 늘 보여요
 MEMO = {   # 점검표 줄에 붙이는 읽는 법 메모
-    10: ("보드는 10년-2년, 뉴욕 연은 모형은 10년-3개월 금리 차이를 써요. 10년-2년이 더 일찍 뒤집히는 편이라 두 결과가 다를 수 있어요.", "https://www.newyorkfed.org/medialibrary/media/research/capital_markets/ycfaq.pdf"),
+    10: ("두 가지를 나란히 봐요. 뉴욕 연은 모형은 10년-3개월을 쓰고, 10년-2년은 그보다 일찍 뒤집히는 편이라 결과가 다를 수 있어요. 둘 다 국면 판정에는 넣지 않아요.", "https://www.newyorkfed.org/medialibrary/media/research/capital_markets/ycfaq.pdf"),
     11: ("엔화 강세는 시장이 흔들린다는 신호이지 신용이 막혔다는 뜻이 아니라서 주가·변동성 층에 둬요. 신용으로 번지는지는 하이일드 스프레드에서 따로 봐요.", None),
 }
 DEEP = 1.5       # 하락 폭이 경고선의 1.5배(30%)를 넘으면 '낙폭 심화' (보드가 정한 선)
 LONG = 90        # 고점에서 90일이 넘으면 '석 달 넘게 이어짐' (보드가 정한 선)
-ODD = 50         # 1년 전 대비 ±50%를 넘는 값은 '이상치·기저효과 확인' (보드가 정한 선)
-ODD_TAG = "이상치·기저효과 확인"
+ODD = 50         # 1년 전 대비 ±50%를 넘는 값은 '이상치·기저효과 점검' (보드가 정한 선)
+ODD_TAG = "이상치·기저효과 점검"
 
 
 def base_note(trade):
@@ -363,6 +410,11 @@ def base_note(trade):
     s = {r[0]: r[1] for r in next((x["ser"] for x in trade.get("items") or [] if x["name"] == "반도체"), [])}
     if b in M and s.get(a) and s.get(b):
         o.append(f"반도체를 뺀 수출은 {((M[a]['exp'] - s[a]) / (M[b]['exp'] - s[b]) - 1) * 100:+.1f}%(보드가 셈한 값)")
+    L = sorted(M)[-3:]
+    if len(L) == 3 and all(M[m].get("exp_yoy") is not None for m in L):
+        o.append("최근 석 달은 " + ", ".join(f"{int(m[5:])}월 {M[m]['exp_yoy']:+.1f}%" for m in L))
+    big = len(L) == 3 and all((M[m].get("exp_yoy") or 0) >= ODD for m in L)
+    o.append("석 달째 큰 폭이에요. 다음 두세 달에도 이어지는지 확인해요" if big else "한 달 숫자로 추세라고 보지 않고, 두세 달 이어지는지 확인해요")
     return ". ".join(o)
 
 
@@ -454,11 +506,13 @@ def decide(rows):
     return ("swing" if P["warn"] or P["watch"] else "calm"), n
 
 
-def phase(ind, hist, series, now, trade=None):
+def phase(ind, hist, series, now, trade=None, c3=None):
     V, rows = _vals(ind, hist, series, now), []
     for i, (layer, name, w, a, unit, why) in enumerate(RULES):
         x = V.get(i)
         memo = {"memo": MEMO[i][0], "memo_url": MEMO[i][1]} if i in MEMO else {}
+        if i == 10:
+            memo.update(curve_pair(x, c3, now))
         old = bool(x) and now - datetime.fromisoformat(str(x[2])[:10] + "T00:00:00+09:00") > timedelta(hours=x[4])
         if not x or old:
             rows.append({"layer": layer, "name": name, "v": None, "unit": unit, "w": w, "a": a, "st": "미확인", "why": why, "note": "오래된 값이라 뺐어요" if old else "이번에 못 받았어요", "resolved": False,
@@ -489,7 +543,8 @@ def collect(now=None):
     C = {c["id"]: c for c in ind.get("cards") or [] if not c.get("missing")}
     link = {k: [{"cid": i, "name": C[i]["name"], "vtxt": C[i]["vtxt"], "date": C[i]["date"], "ser": C[i]["ser"][-13:], "as_of_timestamp": C[i]["as_of_timestamp"], "max_age_hours": C[i]["max_age_hours"],
                  "source_tier": C[i]["source_tier"], "source_url": C[i]["source_url"]} for i in v if i in C] for k, v in FROM_IND.items()}
-    ph = phase(ind, hist, S, now, load(D / "trade.json"))
+    c3 = fetch3m(prev, now)
+    ph = phase(ind, hist, S, now, load(D / "trade.json"), c3)
     for i in ("export", "semi"):
         for x in link.get("kr_export") or []:
             if x["cid"] == i and abs(C[i]["value"]) >= ODD:
@@ -498,7 +553,7 @@ def collect(now=None):
     H = list(prev.get("history") or [])
     if ph["state"] != "hold" and (not H or H[-1]["state"] != ph["state"]):
         H.append({"t": now.isoformat(timespec="seconds"), "state": ph["state"], "name": ph["name"]})
-    return {"updated": now.isoformat(timespec="seconds"), "phase": ph, "layers": {k: {"name": a, "ask": b} for k, (a, b) in LAYERS.items()}, "history": H[-60:], "series": S, "linked": link}
+    return {"updated": now.isoformat(timespec="seconds"), "phase": ph, "layers": {k: {"name": a, "ask": b} for k, (a, b) in LAYERS.items()}, "history": H[-60:], "series": S, "curve3m": c3, "linked": link}
 
 
 # ---------------------------------------------------------------- 점검
@@ -507,7 +562,7 @@ GUESSY = re.compile(r"멀티플|배수|기대가|매긴 값|에 가까워요|것
 READ_NEED = ("id", "event", "period", "released", "actual", "prev", "read", "impact", "why", "next", "sources", "written")
 
 
-BADGE = ("공식 확인", "일부 확인", "미검증")
+BADGE = ("공식 확인", "부분 미확인", "미검증")
 
 
 def rkey(r):
@@ -525,6 +580,33 @@ def badges(ai):
         first = r.get("resolved") is not False and any(s.get("source_tier") == "TIER_1_OFFICIAL" and s.get("read") == "본문" for s in r.get("sources") or [])
         out[rkey(r)] = {"일치": BADGE[0], "일부 일치": BADGE[1]}.get(c["result"], BADGE[2]) if c else BADGE[0] if first else BADGE[2]
     return out
+
+
+def gaps(guide, cal, ai):
+    """보류 목록(event_backlog.json)에 꼭 있어야 하는 것: 확인 필요한 일정, 준비 중인 지표, 원문을 다 못 본 풀이 -> {열쇠: 설명}"""
+    out = {f"schedule:{r['id']}": r["review"] for r in cal.get("items") or [] if r.get("needs_review")}
+    out.update({f"planned:{g['id']}": f"{g['name']} 자료 연동" for g in guide.get("planned") or []})
+    out.update({f"reading:{k}": f"{k.replace('|', ' ')} 결과 풀이: 발표 기관 원문 대조({b})" for k, b in badges(ai).items() if b != BADGE[0]})
+    return out
+
+
+def open_items(bl):
+    return [x for x in bl.get("items") or [] if x.get("status") == "보류"]
+
+
+def check_backlog(guide, cal, ai, bl, prev=None):
+    P, X = [], bl.get("items") or []
+    if len({x.get("id") for x in X}) != len(X):
+        P.append("보류 목록: id 가 겹쳐요")
+    for x in X:
+        if not all(x.get(k) for k in ("id", "q", "title", "need", "opened")) or x.get("status") not in ("보류", "확인 끝") or x.get("priority") != "secondary":
+            P.append(f"보류 목록 {x.get('id')}: 칸을 확인해 주세요")
+        if x.get("status") == "보류" and x.get("resolved") is not False or x.get("status") == "확인 끝" and not (x.get("closed") and x.get("result") and re.match(r"https?://", str(x.get("source_url")))):
+            P.append(f"보류 목록 {x.get('id')}: 보류는 resolved false, 확인 끝은 closed·result·원문 주소가 필요해요")
+    have, op = {x.get("id") for x in X}, {x["id"] for x in open_items(bl)}
+    P += [f"보류 목록에 없어요: {k}" for k in gaps(guide, cal, ai) if k not in op and not k.startswith("reading:")]   # 풀이는 --stamp 가 채워요
+    P += [f"보류 목록에서 지워졌어요: {x['id']} (끝난 것도 '확인 끝'으로 남겨요)" for x in (prev or {}).get("items") or [] if x["id"] not in have]
+    return P
 
 
 def _texts(x):
@@ -565,6 +647,15 @@ def check(guide, cal, ai, prev_ai=None, today=None):
             if not all(c.get(k) for k in ("when", "mean", "first", "after")):
                 P.append(f"{i}: 경우마다 when·mean·first·after 가 있어야 해요")
         P += [f"{i}: 이어 볼 지표 {n} 가 없어요" for n in g.get("next") or [] if n not in I]
+    B = guide.get("bundles") or []
+    if {b.get("id"): tuple(b.get("ids") or []) for b in B} != BUNDLE or not all(b.get(k) for b in B for k in ("name", "note", "look", "cases")):
+        P.append("함께 나오는 지표(bundles)가 BUNDLE 과 다르거나 칸이 비었어요")
+    for g in guide.get("planned") or []:
+        if g.get("id") in I or not all(g.get(k) for k in ("id", "name", "mkt", "status", "what", "why", "look", "metrics")):
+            P.append(f"준비 중 {g.get('id')}: 칸이 비었거나 읽는 법과 id 가 겹쳐요")
+        for m in g.get("metrics") or []:
+            if not m.get("name") or m.get("v") is not None or m.get("resolved") is not False or m.get("source_tier") != "PENDING_SOURCE" or not m.get("as_of_timestamp") or not m.get("max_age_hours") or "source_url" not in m:
+                P.append(f"준비 중 {g.get('id')}: 연동 전에는 값을 넣지 않고 PENDING_SOURCE 로 둬요")
     ids = {(r["id"]) for r in ai.get("readings") or []}
     P += [f"결과 풀이: 모르는 지표 {i}" for i in ids if i not in I]
     for r in ai.get("readings") or []:
@@ -624,7 +715,8 @@ HOW = """발표가 끝난 지표마다 '무엇이 나왔고, 예상과 얼마나
 4. why 에는 까닭, next 에는 다음에 볼 발표와 그때 확인할 숫자를 적어요. 사고팔라는 말은 쓰지 않아요.
 5. docs/data/event_ai.json 의 readings 뒤에만 더하고(앞 줄은 그대로), 큰 흐름이 달라졌으면 insight 를 새로 쓰고 updated 를 고쳐요. 
 6. 큰 흐름(insight.points)은 kind 를 '사실'(확인한 숫자)·'해석'(왜 그런지에 대한 풀이, 확인 못 한 것은 limit 에)·'조건'(이러면 이렇게)으로 나눠요. 주가가 왜 내렸는지 같은 풀이는 사실 칸에 섞지 않아요.
-7. 미검증 풀이의 발표 기관 원문을 나중에 열었으면 readings 는 그대로 두고 source_checks 뒤에 대조 결과를 더해요. 끝나면 --stamp 로 배지를 붙이고 --check."""
+7. 미검증 풀이의 발표 기관 원문을 나중에 열었으면 readings 는 그대로 두고 source_checks 뒤에 대조 결과를 더해요. 끝나면 --stamp 로 배지를 붙이고 --check. 원문에서 못 찾은 숫자가 하나라도 있으면 result 는 '일부 일치'(화면 '부분 미확인')예요.
+8. --stamp 는 원문을 다 못 본 풀이를 docs/data/event_backlog.json 에 보류로 더해요. 바뀌었으면 event_ai.json 과 함께 커밋해요."""
 
 
 def due(cal, ai, guide, now):
@@ -651,15 +743,24 @@ def main(a):
         for k, kind, w in V:
             print("✗" if kind == "error" else "?", k, w)
         n = sum(k == "error" for _, k, _ in V)
-        print(f"일정·출처 오류 {n}건, 확인 필요 {len({k for k, kind, _ in V if kind == 'review'})}건")
+        print(f"일정·출처 오류 {n}건, 확인 필요 {len({k for k, kind, _ in V if kind == 'review'})}건, 일정 미고시 {len({k for k, kind, _ in V if kind == 'unannounced'})}건")
         return 1 if n else 0
     elif "--stamp" in a:
         ai["badges"] = badges(ai)
         (G / "event_ai.json").write_text(json.dumps(ai, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        bl = load(G / "event_backlog.json")
+        have = {x["id"] for x in bl.get("items") or []}
+        new = [{"id": k, "q": "Q1", "title": t, "need": "발표 기관 원문을 열어 숫자를 대조", "status": "보류", "priority": "secondary", "resolved": False, "opened": now.isoformat(timespec="seconds")} for k, t in gaps(guide, cal, ai).items() if k.startswith("reading:") and k not in have]
+        if new:
+            bl.setdefault("items", []).extend(new)
+            bl["updated"] = now.isoformat(timespec="seconds")
+            (G / "event_backlog.json").write_text(json.dumps(bl, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print("보류 목록에 더함", len(new), "건, 남은 보류", len(open_items(bl)), "건")
         print("원문 확인 배지", ", ".join(f"{k} {v}" for k, v in ai["badges"].items()))
     elif "--check" in a:
-        P = check(guide, cal, ai, head("docs/data/event_ai.json"))
-        print("\n".join("✗ " + p for p in P) if P else f"지표해석 문제 없음 (읽는 법 {len(guide['items'])}개, 일정 {len(cal['items'])}건, 결과 풀이 {len(ai['readings'])}건)")
+        bl = load(G / "event_backlog.json")
+        P = check(guide, cal, ai, head("docs/data/event_ai.json")) + check_backlog(guide, cal, ai, bl, head("docs/data/event_backlog.json"))
+        print("\n".join("✗ " + p for p in P) if P else f"지표해석 문제 없음 (읽는 법 {len(guide['items'])}개, 일정 {len(cal['items'])}건, 결과 풀이 {len(ai['readings'])}건, 준비 중 {len(guide.get('planned') or [])}개, 보류 {len(open_items(bl))}건)")
         return 1 if P else 0
     elif "--dump" in a:
         L = due(cal, ai, guide, now)
