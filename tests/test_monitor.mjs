@@ -63,6 +63,22 @@ test("분석 묶음·뉴스분야·세 항목", { skip: chromium ? false : "play
         const st = await p.evaluate(() => ({ w: document.querySelector("#mkopen").offsetWidth, t: document.querySelector("#mkopen>b").textContent, n: document.querySelectorAll("#mkmini>i").length }));
         assert.ok(st.w >= 120 && /펼치기/.test(st.t) && st.n > 0, JSON.stringify(st));
         await p.click("#mkopen"); assert.equal(await vis(".mkp"), true); assert.equal(await p.evaluate(() => localStorage.getItem("mkoff")), "false");
+        // 칸 폭 조절: 끌면 바뀌고 기억하며, 너무 좁아지지 않고, 처음 폭으로 돌아가요
+        const W = () => p.evaluate(() => [".mkp", "#side", ".sheet.news"].map((q) => document.querySelector(q).offsetWidth));
+        const drag = async (k, dx) => { const r = await p.locator(`[data-spl="${k}"]`).boundingBox(); await p.mouse.move(r.x + 7, r.y + 300); await p.mouse.down(); await p.mouse.move(r.x + 7 + dx / 2, r.y + 300); await p.mouse.move(r.x + 7 + dx, r.y + 300); await p.mouse.up(); };
+        const w0 = await W(); assert.equal(await vis("#wreset"), false);
+        await drag("s", 40); let w = await W(); assert.deepEqual([w[0], w[1], w[2]], [w0[0], w0[1] + 40, w0[2] - 40]);
+        await drag("m", 30); w = await W(); assert.deepEqual([w[0], w[1]], [w0[0] + 30, w0[1] + 40]);
+        assert.deepEqual(await p.evaluate(() => JSON.parse(localStorage.getItem("colw"))), { m: w0[0] + 30, s: w0[1] + 40 });
+        await drag("m", 2000); assert.ok((await W())[2] >= 480, "본문이 눌리지 않아요"); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+        await drag("m", -2000); await drag("s", -2000); w = await W(); assert.deepEqual([w[0], w[1]], [380, 170]);
+        // 등락률·거래대금은 칸 폭과 상관없이 둘 중 한 자리에 꼭 보여요
+        const val = () => p.evaluate(() => { seedRow(); const t = document.querySelector("#mkt tr.row"), v = [".volin", "td.vol"].map((q) => !!t.querySelector(q)?.offsetParent), s = document.querySelector("#mkscroll"); return { v, fit: s.scrollWidth <= s.clientWidth + 1 }; });
+        await p.evaluate(() => { window.seedRow = () => { document.querySelector("#mkt").innerHTML = '<tr class="row"><td class="st"></td><td class="nm"><b><span class="nmt">가나전자</span></b></td><td class="r px mono">1,187,000원</td><td class="r"><span class="chg mono up">▲ 10.53%</span><small class="volin mono">1조 3,145억원</small></td><td class="r vol mono">1조 3,145억원</td></tr>'; }; });
+        assert.deepEqual(await val(), { v: [true, false], fit: true }); await drag("m", 200); assert.deepEqual(await val(), { v: [false, true], fit: true });
+        await p.dblclick('[data-spl="m"]'); await p.dblclick('[data-spl="s"]'); assert.equal((await W())[1], w0[1]);
+        await p.focus('[data-spl="s"]'); await p.keyboard.press("ArrowRight"); assert.equal((await W())[1], w0[1] + 20);
+        await p.click("#wreset"); assert.deepEqual(await W(), w0); assert.equal(await vis("#wreset"), false);
         const f = '[data-sf="일반"]'; assert.equal(await p.getAttribute(f, "aria-expanded"), "false"); await p.click(f); assert.equal(await vis('#filters [data-c="경제"]'), true); await p.click(f); assert.equal(await vis('#filters [data-c="경제"]'), false);
       } else {
         assert.equal(await vis("#filters"), false); await p.click("#mbar"); assert.equal(await vis('#filters [data-c="liq"]'), true); await p.click('#filters [data-c="gauge"]'); assert.equal(await vis("#filters"), false); assert.match(await p.textContent("#mbar"), /투자지표/); await p.waitForTimeout(900); const top = await p.evaluate(() => document.querySelector("#side").getBoundingClientRect().top); assert.ok(top >= 0 && top < 260, `고른 뒤 메뉴 줄이 보여야 해요: ${top}`); await click('#filters [data-c="all"]'); await click("#filters [data-topic='수소']");

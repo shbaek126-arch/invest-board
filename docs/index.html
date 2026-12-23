@@ -615,7 +615,7 @@ details.mustread[open]>summary{border-bottom:1px solid color-mix(in srgb,var(--g
 .snav .si[aria-pressed=true]{background:var(--teal);color:var(--sheet);font-weight:700}.snav .si i,.snav .sf i{font-style:normal;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}.snav .si[aria-pressed=true] i{color:inherit}
 .snav .si.zero:not([aria-pressed=true]){opacity:.55}.snav .sf{font-weight:700}.snav .sf.has{color:var(--teal)}.snav .sl{padding-left:10px;border-left:1px solid var(--rule2);margin:0 0 4px 10px}.snav .sl[hidden]{display:none}
 .snav .tpset{color:var(--gold)}.snav .cntn{margin:8px 4px 0}
-.mbar{display:none}
+.mbar,.spl,.wreset{display:none}
 .mkfold,.mkopen{font:inherit;color:var(--gold);background:transparent;border:1px solid color-mix(in srgb,var(--gold) 45%,var(--rule2));border-radius:4px;cursor:pointer}.mkfold{flex:none;padding:9px 14px;border-color:var(--gold);background:var(--gold);color:var(--sheet);font-size:14px;font-weight:700;line-height:1.3;white-space:nowrap}.mkfold:hover{filter:brightness(1.1)}.mkfold:focus-visible,.mkopen:focus-visible{outline:2px solid var(--teal);outline-offset:2px}.mkopen{display:none}
 .news>header{display:flex!important;align-items:center;gap:6px 12px;padding:8px 14px}
 .news>header>h2{font-size:16.5px;margin:0;color:var(--gold)}
@@ -623,8 +623,14 @@ details.mustread[open]>summary{border-bottom:1px solid color-mix(in srgb,var(--g
 .news>header>.brf{order:4;flex-direction:row;margin:0 0 0 auto;align-self:center;gap:6px}.news>header>.brf button{width:auto;min-width:0;padding:5px 12px}
 .news>header>.corr{order:3;margin:0}.news>header>.corr>summary{padding:4px 10px;font-size:12px}.news>header>.corr[open]{order:5;flex:1 0 100%}
 @media(min-width:1101px){
- main{grid-template-columns:minmax(380px,21%) 206px minmax(0,1fr)}
- body.mkoff main{grid-template-columns:132px 206px minmax(0,1fr)}body.mkoff .mkp{display:none}
+ main{position:relative;grid-template-columns:var(--wm,minmax(380px,21%)) var(--ws,222px) minmax(0,1fr)}
+ body.mkoff main{grid-template-columns:132px var(--ws,222px) minmax(0,1fr)}
+ /* 칸 사이 틈을 끌어 폭을 바꿔요(2026-12-24 사용자 요청) */
+ .spl{display:block;position:absolute;grid-row:1;top:0;bottom:0;left:-14px;width:14px;z-index:4;cursor:col-resize;touch-action:none}.spl[data-spl=m]{grid-column:2}.spl[data-spl=s]{grid-column:3}body.mkoff .spl[data-spl=m]{display:none}
+ .spl::before{content:"";position:absolute;left:4px;top:calc(50% - 32px);width:6px;height:64px;border-radius:3px;background:color-mix(in srgb,var(--gold) 65%,var(--rule2))}
+ .spl:hover::before,.spl:focus-visible::before,.spl.on::before{top:0;height:100%;background:var(--gold)}.spl:focus-visible{outline:none}
+ body.spling{cursor:col-resize;user-select:none;-webkit-user-select:none}body.spling main>:not(.spl){pointer-events:none}
+ .wreset:not([hidden]){display:block;position:sticky;top:0;z-index:1;width:100%;padding:7px 8px;border:0;border-bottom:1px solid var(--rule2);background:#13233d;color:var(--gold);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}.wreset:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}body.mkoff .mkp{display:none}
  /* 접어도 폭 132px 을 남겨 펼치기 단추와 지금 고른 시세의 이름·등락률이 보여요(2026-12-23 사용자 요청) */
  body.mkoff .mkopen{display:flex;flex-direction:column;gap:8px;padding:8px;background:var(--sheet);min-height:0;overflow:hidden;text-align:left}.mkopen>b{flex:none;padding:9px 4px;border-radius:4px;background:var(--gold);color:var(--sheet);font-size:14px;text-align:center;white-space:nowrap}
  .mkopen:hover>b{filter:brightness(1.1)}#mkmini{flex:1;min-height:0;overflow:hidden;color:var(--ink);font-size:13px}#mkmini>i{display:block;font-style:normal;padding:5px 3px;border-bottom:1px solid var(--rule);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mkmini .mono{display:block;font-size:12.5px}#mkmini .up{color:var(--up)}#mkmini .down{color:var(--down)}
@@ -765,7 +771,11 @@ th.spkh,td.spkc{width:56px;text-align:center;white-space:nowrap}td.spkc .spk{mar
 .mk td.nm b .nmt{overflow:hidden;text-overflow:ellipsis;min-width:0}.mk td.nm b .delb{flex:none}
 .mk td.nm small{white-space:normal;overflow:visible;text-overflow:clip;display:block;word-break:keep-all}
 .mk td.px,.mk td.r{white-space:nowrap}
-@container (max-width:440px){.mk td.vol,.mk th.vol{display:none}.mk td,.mk th{padding-left:5px;padding-right:5px}.chg{min-width:58px;padding:2px 4px}}
+/* 칸이 좁으면 거래대금 줄을 따로 두지 않고 등락률 아래에 보여요(2026-12-24 사용자 요청: 등락률·거래대금이 늘 보이게) */
+.volin{display:none;font-size:12px;color:var(--mute);line-height:1.5;white-space:nowrap}
+@media(max-width:1100px){.mk .volin{display:block}#mkh [data-sub]::after{content:"\A" attr(data-sub);white-space:pre;font-size:12px;font-weight:400;color:var(--mute)}}
+@container (max-width:529px){.mk .volin{display:block}#mkh [data-sub]::after{content:"\A" attr(data-sub);white-space:pre;font-size:12px;font-weight:400;color:var(--mute)}.mk td.vol,.mk th.vol{display:none}}
+@container (max-width:440px){.mk td,.mk th{padding-left:5px;padding-right:5px}.chg{min-width:58px;padding:2px 4px}}
 /* 2026-12-21 사용자 요청: 띠에서 종목 이름과 시장(코스닥 KQ)이 붙어 '알지노믹스코스닥KQ'처럼 보였어요.
    이름 글자에서 시장 표시를 빼고, 시장은 다른 화면과 같은 테두리 상자(#nwmk)로 따로 붙여요. */
 /* 지금 보는 종목 띠: 분석 탭에서 종목 자세히 보기를 아래로 내려도 이름이 위에 남아요 (2026-12-09 사용자 요청) */
@@ -933,7 +943,7 @@ th[aria-sort=ascending] .srtx,th[aria-sort=descending] .srtx{color:var(--gold)}t
       <tbody id="mkt"></tbody>
     </table></div>
   </section>
-  <nav class="sheet side" id="side" aria-label="분석·뉴스 메뉴"><button class="mbar" id="mbar" type="button" aria-expanded="false" aria-controls="filters"></button><div class="snav" id="filters" data-open="0"></div></nav>
+  <nav class="sheet side" id="side" aria-label="분석·뉴스 메뉴"><button class="mbar" id="mbar" type="button" aria-expanded="false" aria-controls="filters"></button><button class="wreset" id="wreset" type="button" hidden>↔ 처음 폭으로 되돌리기</button><div class="snav" id="filters" data-open="0"></div></nav>
   <section class="sheet news">
     <header><h2 id="nttl">뉴스 · 분석</h2><small id="cnt"></small><span class="brf" id="brf" hidden><button id="brfgo" type="button">🔊 브리핑 듣기</button><button class="brtxt" data-brtxt type="button">📄 브리핑 내용</button><button id="brfrate" type="button" title="읽는 속도" aria-label="읽는 속도 바꾸기">속도 1.0배</button></span></header>
     <div class="tpbox" id="tpbox" hidden></div>
@@ -941,6 +951,8 @@ th[aria-sort=ascending] .srtx,th[aria-sort=descending] .srtx{color:var(--gold)}t
       <tbody id="news"></tbody>
     </table><div class="brcard" id="brief" hidden></div><div class="ins" id="ins" hidden></div><div class="ind" id="ind" hidden></div><div class="mny" id="mny" hidden></div><div class="mny thm" id="thm" hidden></div><div class="mny xrpv" id="xrpv" hidden></div><div class="mny trk" id="trk" hidden></div><div class="mny trk" id="vpv" hidden></div><div class="mny trd" id="trd" hidden></div><div class="mny gau" id="gau" hidden></div><div class="mny evt" id="evt" hidden></div><div class="mny evt" id="mon" hidden></div><div class="mny cry" id="cry" hidden></div><div class="mny own" id="own" hidden></div><div class="mny own prf" id="prf" hidden></div><div class="mny trd dsc" id="dsc" hidden></div><div class="mny trd dsc rvw" id="rvw" hidden></div><div class="adv" id="adv" hidden></div></div>
   </section>
+  <div class="spl" data-spl="m" role="separator" aria-orientation="vertical" tabindex="0" aria-label="시세 칸 폭 조절" title="끌어서 폭을 조절해요. 두 번 누르면 처음 폭으로 돌아가요"></div>
+  <div class="spl" data-spl="s" role="separator" aria-orientation="vertical" tabindex="0" aria-label="메뉴 칸 폭 조절" title="끌어서 폭을 조절해요. 두 번 누르면 처음 폭으로 돌아가요"></div>
 </main>
 <script>
 {
@@ -1092,7 +1104,7 @@ function row(it,showKind,addBtn,order){
   const mv=order?`<span class="mv"><button data-mv="-1" data-key="${esc(key)}" aria-label="위로" ${order==="first"||order==="only"?"disabled":""}>▲</button><button data-mv="1" data-key="${esc(key)}" aria-label="아래로" ${order==="last"||order==="only"?"disabled":""}>▼</button></span>`:"";
   return `<tr class="row${pick===key?" on":""}" data-k="${esc(key)}"${order?' draggable="true"':""}><td class="st">${order?'<span class="grip" title="끌어서 순서 바꾸기">⋮⋮</span>':""}<button class="star${on?" on":""}" data-star="${esc(key)}" aria-label="관심종목 ${on?"해제":"추가"}">${on?"★":"☆"}</button>${mv}</td>
   <td class="nm k-${it.t}"><b><span class="nmt" title="${esc(it.name)}">${esc(it.name)}</span>${it.t==="kr"||it.t==="us"?mkb(it.code,it.name,it.mk,true):""}${order?`<button class="delb" data-del="${esc(key)}" aria-label="${esc(it.name)} 관심종목에서 삭제" title="관심종목에서 삭제">✕</button>`:""}</b><small>${showKind&&seg!=="wkr"?`<span style="color:var(--c)">${KLABEL[it.t]}</span> · `:""}${esc(it.sub||"")}<a href="${esc(link(it))}" target="_blank" rel="noopener">${linkLabel(it)}</a></small>${addBtn?`<button class="addb${on?" on":""}" data-star="${esc(key)}">${on?"✓ 관심종목에 있음":"+ 관심종목 추가"}</button>`:""}</td>
-  <td class="r px mono">${fmtPrice(it)}</td><td class="r"><span class="chg mono ${cls}">${r==null?"-":(r>0?"▲ ":r<0?"▼ ":"")+Math.abs(r).toFixed(2)+"%"}</span></td><td class="r vol mono">${esc(it.value||"-")}</td></tr>`;
+  <td class="r px mono">${fmtPrice(it)}</td><td class="r"><span class="chg mono ${cls}">${r==null?"-":(r>0?"▲ ":r<0?"▼ ":"")+Math.abs(r).toFixed(2)+"%"}</span>${it.value?`<small class="volin mono" title="${seg==="idx"?"전일 대비":"거래대금"}">${esc(it.value)}</small>`:""}</td><td class="r vol mono">${esc(it.value||"-")}</td></tr>`;
 }
 function currentRows(){
   const q=$("fq").value.trim();
@@ -1106,14 +1118,27 @@ function currentRows(){
   return{rows:lists[seg],kind:false};
 }
 /* 시세 칸 접기. 고른 적이 없으면 창이 좁을 때(1500px 아래)만 접어 둬요 */
-function mkFold(v){if(v!=null)store.set("mkoff",v);const o=store.get("mkoff",null);document.body.classList.toggle("mkoff",o==null?innerWidth<=1500:!!o)}
+function mkFold(v){if(v!=null)store.set("mkoff",v);const o=store.get("mkoff",null);document.body.classList.toggle("mkoff",o==null?innerWidth<=1500:!!o);if(v!=null)colApply()}
 $("mkfold").addEventListener("click",()=>{mkFold(true);$("mkopen").focus()});$("mkopen").addEventListener("click",()=>{mkFold(false);$("mkfold").focus()});addEventListener("resize",()=>mkFold());mkFold();
 function renderSegs(){$("segs").innerHTML=SEGS.map(([k,l])=>`<button class="k-${isW(k)?"watch w":k}" aria-pressed="${k===seg}" data-seg="${k}">${l}${isW(k)?` <i>${watch.filter(WG[k]).length}</i>`:""}</button>`).join("")}
+/* 칸 폭 조절(PC). 고른 폭은 이 브라우저에 기억하고, 창이 좁아지면 본문이 COL_BODY 아래로 눌리지 않게 화면에서만 줄여요 */
+const COL={m:[380,760],s:[170,380]},COL_BODY=480;
+const colEl=k=>k==="m"?document.querySelector(".mkp"):$("side"),colMax=k=>{const M=document.querySelector("main"),cs=getComputedStyle(M),o=k==="m"?$("side"):document.body.classList.contains("mkoff")?$("mkopen"):document.querySelector(".mkp");return Math.max(COL[k][0],Math.min(COL[k][1],M.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-28-COL_BODY-o.offsetWidth))};
+function colApply(){const c=store.get("colw",null)||{},M=document.querySelector("main");$("wreset").hidden=!(c.m||c.s);for(const k of ["m","s"])M.style.removeProperty("--w"+k);if(innerWidth<=1100)return;
+  for(const k of ["s","m"]){const mx=colMax(k),h=document.querySelector(`.spl[data-spl="${k}"]`);if(c[k])M.style.setProperty("--w"+k,Math.max(COL[k][0],Math.min(mx,c[k]))+"px");h.setAttribute("aria-valuemin",COL[k][0]);h.setAttribute("aria-valuemax",Math.round(mx));h.setAttribute("aria-valuenow",Math.round(colEl(k).offsetWidth))}}
+const colSet=(k,w)=>{const c={...(store.get("colw",null)||{})};if(w==null)delete c[k];else c[k]=Math.round(Math.max(COL[k][0],Math.min(colMax(k),w)));store.set("colw",c);colApply()};
+document.querySelectorAll(".spl").forEach(h=>{const k=h.dataset.spl;let d=null;
+  h.addEventListener("pointerdown",e=>{if(e.button)return;d={x:e.clientX,w:colEl(k).offsetWidth};h.setPointerCapture(e.pointerId);h.classList.add("on");document.body.classList.add("spling")});
+  h.addEventListener("pointermove",e=>{if(d&&(d.go||Math.abs(e.clientX-d.x)>2)){d.go=true;colSet(k,d.w+e.clientX-d.x)}});
+  const end=()=>{if(!d)return;d=null;h.classList.remove("on");document.body.classList.remove("spling")};h.addEventListener("pointerup",end);h.addEventListener("pointercancel",end);h.addEventListener("lostpointercapture",end);
+  h.addEventListener("dblclick",()=>colSet(k,null));
+  h.addEventListener("keydown",e=>{const n={ArrowLeft:-20,ArrowRight:20}[e.key];if(n){e.preventDefault();colSet(k,colEl(k).offsetWidth+n)}else if(e.key==="Home"){e.preventDefault();colSet(k,null)}})});
+$("wreset").addEventListener("click",()=>{store.set("colw",{});colApply()});addEventListener("resize",colApply);colApply();
 /* 시세 표 정렬: 목록이 길어 잘라 보여 주므로 자르기 전에 정렬해요. 지수·원자재는 갈래(지수·환율·금리) 안에서만. ▲▼로 순서를 바꾸면 정렬은 풀려요 */
 let mkS=null;const mkVal={name:x=>x.name,price:x=>x.price==null?null:x.usd||x.t==="us"?srtWon(x.price,"us"):x.price,ratio:x=>x.ratio,value:x=>{if(x.vmil)return x.vmil*1e6;const n=srtNum(String(x.value||""));return typeof n==="number"?n:null}};
 function mkSort(L){if(!mkS)return L;const f=mkVal[mkS[0]],d=mkS[1],s=A=>A.map((x,i)=>[x,f(x)??null,i]).sort((a,b)=>a[1]==null||b[1]==null?(a[1]==null)-(b[1]==null)||a[2]-b[2]:(typeof a[1]==="string"?a[1].localeCompare(b[1],"ko"):a[1]-b[1])*d||a[2]-b[2]).map(x=>x[0]);
   if(seg!=="idx"||$("fq").value.trim())return s(L);const g=new Map();for(const x of L){if(!g.has(x.group))g.set(x.group,[]);g.get(x.group).push(x)}return [...g.values()].flatMap(s)}
-function mkHead(vol){for(const th of $("mkh").querySelectorAll("[data-mks]")){const on=mkS&&mkS[0]===th.dataset.mks,l=th.id==="volh"?vol:th.textContent.replace(/[▲▼↕]/g,"").trim();th.setAttribute("aria-sort",on?(mkS[1]<0?"descending":"ascending"):"none");const h=`<button type="button" class="srtx">${l}<i aria-hidden="true">${on?(mkS[1]<0?"▼":"▲"):"↕"}</i></button>`;if(th.innerHTML!==h)th.innerHTML=h}}
+function mkHead(vol){$("mkh").querySelector('[data-mks="ratio"]').dataset.sub=vol;for(const th of $("mkh").querySelectorAll("[data-mks]")){const on=mkS&&mkS[0]===th.dataset.mks,l=th.id==="volh"?vol:th.textContent.replace(/[▲▼↕]/g,"").trim();th.setAttribute("aria-sort",on?(mkS[1]<0?"descending":"ascending"):"none");const h=`<button type="button" class="srtx">${l}<i aria-hidden="true">${on?(mkS[1]<0?"▼":"▲"):"↕"}</i></button>`;if(th.innerHTML!==h)th.innerHTML=h}}
 function renderMkt(){
   try{renderToday()}catch{}
   if(dragK)return;
