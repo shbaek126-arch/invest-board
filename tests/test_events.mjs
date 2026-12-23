@@ -10,16 +10,16 @@ try { ({ chromium } = createRequire(import.meta.url)("playwright")); } catch { /
 const J = (n) => JSON.parse(readFileSync(new URL(`../docs/data/event_${n}.json`, import.meta.url)));
 const row = (layer, st) => ({ layer, name: layer + st, v: 1, vt: "1%", unit: "%", w: 1, a: 2, st, why: "까닭", note: "", resolved: true, as_of_timestamp: "2026-12-23T00:00:00+09:00", source_url: "https://example.com" });
 const EV = { updated: "2026-12-23T12:00:00Z", layers: { price: { name: "주가·변동성", ask: "" }, real: { name: "일자리·수출", ask: "" }, credit: { name: "돈줄·신용", ask: "" } }, history: [], series: [], linked: {},
-  phase: { state: "swing", name: "단기 흔들림", tone: "m", text: "흔들려요.", rows: [row("price", "살핌"), row("real", "정상"), row("credit", "정상")], n: { price: { warn: 0, watch: 1, na: 0, all: 1 }, real: { warn: 0, watch: 0, na: 0, all: 1 }, credit: { warn: 0, watch: 0, na: 0, all: 1 } } } };
+  phase: { state: "swing", name: "단기 흔들림", tone: "m", text: "흔들려요.", rows: [row("price", "살핌"), { ...row("real", "정상"), depth: { tag: "낙폭 심화", ratio: 2.1, span: "고점 뒤 184일째" }, flags: ["이상치·기저효과 확인"], memo: "메모예요" }, row("credit", "정상")], n: { price: { warn: 0, watch: 1, na: 0, all: 1 }, real: { warn: 0, watch: 0, na: 0, all: 1 }, credit: { warn: 0, watch: 0, na: 0, all: 1 } } } };
 
 test("지표해석", { skip: chromium ? false : "playwright 없음", timeout: 90000 }, async () => {
   const types = { html: "text/html", js: "text/javascript", json: "application/json" };
-  let ev = true;
+  let ev = true, strip = false;
   const server = createServer((req, res) => {
     const path = req.url.split("?")[0];
     try {
       if (path === "/events.json" && !ev) throw 0;
-      const body = path === "/events.json" ? JSON.stringify(EV) : readFileSync(new URL(`../docs${path}`, import.meta.url));
+      const body = path === "/events.json" ? JSON.stringify(EV) : strip && path === "/data/event_ai.json" ? JSON.stringify({ ...J("ai"), badges: undefined }) : readFileSync(new URL(`../docs${path}`, import.meta.url));
       res.setHeader("content-type", `${types[path.split(".").pop()] || "text/plain"}; charset=utf-8`); res.end(body);
     } catch { res.statusCode = 404; res.end(); }
   });
@@ -39,6 +39,11 @@ test("지표해석", { skip: chromium ? false : "playwright 없음", timeout: 90
       const txt = () => p.textContent("#evt");
       assert.match(await txt(), /지금 국면.*단기 흔들림.*발표 일정.*최근 나온 결과와 풀이.*달력에 없는 사건/s);
       assert.match(await p.textContent(".evl tr[data-evo]"), /오늘/);
+      // 범위 한계·보조 표시·미검증 배지·확인 필요
+      assert.match(await txt(), /국내 신용과 고용은 들어 있지 않고/); assert.match(await txt(), /낙폭 심화.*경고선의 2\.1배.*고점 뒤 184일째/s);
+      assert.match(await txt(), /이상치·기저효과 확인/); assert.match(await txt(), /메모예요/); assert.match(await txt(), /확인 필요/); assert.match(await txt(), /해석 왜 주가만 내렸을까.*확인 못 한 것/s);
+      const bg = () => p.evaluate(() => [...document.querySelectorAll("[data-evbg]")].map((x) => x.textContent));
+      assert.deepEqual((await bg()).sort(), Object.values(J("ai").badges).sort());
       // 모든 지표의 해석 카드가 빈칸 없이 열림
       for (const g of guide.items) {
         await click(`[data-evg="${g.id}"]`);
@@ -60,6 +65,9 @@ test("지표해석", { skip: chromium ? false : "playwright 없음", timeout: 90
       // 첫 수집 전에도 일정과 읽는 법은 보임
       await p.evaluate(() => localStorage.clear()); ev = false; await p.reload(); await open();
       assert.match(await txt(), /첫 계산이 끝나면/);
+      // 배지 자료가 빠져도 확인된 것처럼 보이지 않고 모두 미검증
+      strip = true; ev = true; await p.evaluate(() => localStorage.clear()); await p.reload(); await open();
+      assert.ok((await bg()).length && (await bg()).every((x) => x === "미검증")); strip = false;
       assert.deepEqual(errors, []); await p.close();
     }
   } finally { await browser.close(); server.close(); }

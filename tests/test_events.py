@@ -68,6 +68,72 @@ broken("고치거나 지웠어요", lambda g, c, a: a["readings"][0].update(read
 broken("권유로 읽힐", lambda g, c, a: g["items"][0]["act"].append("지금 비중을 줄이세요"))
 assert any("45일" in p for p in E.check(G, CAL, AI, AI, date(2027, 12, 20)))
 
+# 일정표 자동 검증: 틀린 것은 막고, 원문으로 확정하지 못한 것은 '확인 필요'
+def caught(want, i, d, fn):
+    c = copy.deepcopy(CAL["items"])
+    fn(c, next(r for r in c if (r["id"], r["d"]) == (i, d)))
+    V = [(k, w) for k, kind, w in E.verify(c) if kind == "error"]
+    assert any(want in w for _, w in V), (want, V)
+
+
+assert not [v for v in E.verify(CAL["items"]) if v[1] == "error"]
+caught("소관 기관", "us_retail", "2027-01-15", lambda c, r: r.update(source_url="https://www.whitehouse.gov/x.pdf"))
+caught("소관 기관", "us_retail", "2027-01-15", lambda c, r: r.update(source_url="https://notcensus.gov/x"))
+caught("셋째 금요일", "us_opex", "2027-06-17", lambda c, r: r.update(d="2027-06-24"))
+caught("휴일", "us_opex", "2027-06-17", lambda c, r: r.update(d="2027-06-18"))
+caught("앞선 날짜", "us_claims", "2026-12-23", lambda c, r: r.update(d="2026-12-17"))
+caught("두 번", "us_claims", "2026-12-31", lambda c, r: c.append(dict(r)))
+caught("주의 발표가 빠졌", "us_claims", "2026-12-31", lambda c, r: c.remove(r))
+caught("휴일", "us_claims", "2027-11-10", lambda c, r: r.update(d="2027-11-11", loc=None))
+caught("2027년 3분기 발표가 빠졌", "cn_gdp", "2027-10", lambda c, r: c.remove(r))
+caught("한쪽만", "us_gdp", "2026-12-23", lambda c, r: c.remove(r))
+caught("년까지라", "kr_cpi", "2027-02", lambda c, r: r.update(resolved=True))
+for r in CAL["items"]:
+    assert bool(r.get("needs_review")) == bool(r.get("review")) and not (r.get("needs_review") and r["resolved"]), r
+    if r["id"] in ("kr_cpi", "kr_ip"):
+        assert bool(r.get("needs_review")) == (r["d"] >= "2027"), r
+assert CAL["needs_review"] == sum(bool(r.get("needs_review")) for r in CAL["items"])
+
+# 국면 보조 표시: 범위 한계, 메모, 낙폭 심화, 기저효과. 상태 이름은 그대로예요
+def dips(now_v):
+    days = [(date(2026, 6, 22) + E.timedelta(days=i)).isoformat() for i in range(0, 185)]
+    return {"kospi": [[d, 100 if i == 0 else now_v] for i, d in enumerate(days)]}
+
+
+def kospi(v):
+    c = {"id": "kospi", "value": v, "date": "2026-12-23", "max_age_hours": 120, "source_url": "https://x"}
+    return next(r for r in E.phase({"cards": [c]}, dips(v), [], now)["rows"] if r["name"].startswith("코스피"))
+
+
+assert "국내 신용" in old["scope"] and sum(bool(r.get("memo")) for r in old["rows"]) == 2
+deep, mild, calm = kospi(57), kospi(75), kospi(99)
+assert deep["st"] == "경고" and deep["depth"]["tag"] == "낙폭 심화" and deep["depth"]["days"] == 184 and "석 달 넘게" in deep["depth"]["span"], deep
+assert mild["st"] == "경고" and mild["depth"]["tag"] == "낙폭 확대" and "depth" not in calm
+
+
+def export(v):
+    c = {"id": "export", "value": v, "date": "2026-11-30", "max_age_hours": 1080, "source_url": "https://x"}
+    t = {"months": [{"ym": "2025-11", "exp": 100, "exp_yoy": 8.0}, {"ym": "2026-11", "exp": 200, "exp_yoy": v}], "items": [{"name": "반도체", "ser": [["2025-11", 20, 1], ["2026-11", 100, 400]]}]}
+    return next(r for r in E.phase({"cards": [c]}, {}, [], now, t)["rows"] if r["name"].startswith("한국 수출"))
+
+
+big = export(100.0)
+assert big["st"] == "정상" and big["flags"] == ["이상치·기저효과 확인"] and "+25.0%" in big["flag_note"] and "낮은 기저만으로는" in big["flag_note"], big
+assert "flags" not in export(12.0)
+
+# 미검증 배지: 발표 기관 원문을 연 기록이 없으면 언론이 여럿이어도 미검증
+B = E.badges(AI)
+assert B == AI["badges"] and B["kr_export10|12월 1~20일"] == B["kr_cpi|2026년 11월"] == B["bok|11월"] == "미검증" and B["ecb|12월"] == "일부 확인"
+x = copy.deepcopy(AI)
+x["source_checks"] = []
+assert E.badges(x)["ecb|12월"] == E.badges(x)["boj|12월"] == "미검증"
+broken("--stamp", lambda g, c, a: a["badges"].update({"kr_export10|12월 1~20일": "공식 확인"}))
+broken("원문을 연 것만", lambda g, c, a: a["source_checks"][0].update(source_tier="TIER_2_PRESS"))
+broken("지난 source_checks", lambda g, c, a: a["source_checks"].pop(0), AI)
+broken("지난 insight_log", lambda g, c, a: a["insight_log"].clear(), AI)
+broken("해석 칸으로", lambda g, c, a: a["insight"]["points"][1].update(t="이익보다 앞날에 매긴 값이 낮아진 쪽에 가까워요."))
+broken("limit", lambda g, c, a: a["insight"]["points"][2].pop("limit"))
+
 # 결과가 나왔는데 풀이가 없는 발표만 찾아요
 L = E.due(CAL, {"readings": []}, G, datetime(2027, 1, 13, 22, 29, tzinfo=E.KST))
 assert not any(r["id"] == "us_cpi" for r in L) and any(r["id"] == "us_jobs" for r in L)
