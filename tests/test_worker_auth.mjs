@@ -94,3 +94,9 @@ test("하루 한 번 백업, 값은 화면에 안 보이고, 되살리기와 되
   assert.equal((await api(W, E, c, "/api/backup", "POST", { id: "none", day })).status, 404);
   assert.equal((await api(W, E, c, "/admin")).status, 200);
 });
+test("투자 책임 안내: 로그인 화면과 보드 화면의 문구가 같음", async () => {
+  const r = await (await worker()).fetch(new Request(B + "/"), env()), t = await r.text();
+  const board = fs.readFileSync(path.join(ROOT, "docs/index.html"), "utf8").match(/id="duty"[^>]*>([^<]+)</)[1];
+  assert.match(board, /권유하는 것이 아닙니다.*책임은 투자자 본인에게 있습니다/);
+  assert.ok(t.includes(`<p class="duty">${board}</p>`));
+});

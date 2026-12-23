@@ -963,6 +963,8 @@ const escH = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", 
 const fmtN = (v) => v == null ? "-" : Number(v).toLocaleString("en-US", { maximumFractionDigits: v < 100 ? 2 : v < 10000 ? 2 : 0 });
 const pct = (r) => r == null ? `<i>-</i>` : `<i class="${r > 0 ? "u" : r < 0 ? "d" : ""}">${r > 0 ? "▲" : r < 0 ? "▼" : ""}${Math.abs(r).toFixed(2)}%</i>`;
 
+// 투자 책임 안내 문구(2026-12-24 사용자 요청): 보드 화면 docs/index.html 의 #duty 와 같게
+const DUTY = "인베스트 보드의 모든 내용은 투자 참고용 정보이며, 투자를 권유하는 것이 아닙니다. 투자 결정과 그 결과에 대한 책임은 투자자 본인에게 있습니다.";
 async function loginPage(msg, status = 200) {
   const { idx, ins } = await publicData();
   const by = Object.fromEntries(idx.map((r) => [r[0], r]));
@@ -1021,9 +1023,10 @@ i{font-style:normal}.u{color:#ff6f61}.d{color:#64a6ff}
 .card label.keep{display:flex;align-items:center;gap:7px;margin:12px 0 0;font-size:13px;cursor:pointer}.card label.keep input{width:auto;margin:0;accent-color:#d9b25a}.card label.keep small{color:#7f90aa}
 .card input:focus{outline:1px solid #d9b25a;border-color:#d9b25a}
 .card button{margin-top:14px;width:100%;padding:11px;font:inherit;font-weight:700;border:0;background:#d9b25a;color:#0a1424;cursor:pointer}
-.card .err{color:#ff6f61;font-size:13px;margin:10px 0 0}.card .asof{font-size:11px;color:#5f7290;margin-top:12px}
+.card .err{color:#ff6f61;font-size:13px;margin:10px 0 0}.card .asof{font-size:11px;color:#5f7290;margin-top:8px}
+.card .duty{margin:14px 0 0;padding-top:12px;border-top:1px solid #2c4066;font-size:12px;line-height:1.6;color:#aebbd0;word-break:keep-all}
 @media(max-width:1100px){.scene{grid-template-columns:1fr 1fr}.pn.mood{display:none}}
-@media(max-width:760px){body.lg{overflow:auto}.scene{position:relative;grid-template-columns:1fr;padding:14px 14px 340px;min-height:100vh;box-sizing:border-box}
+@media(max-width:760px){body.lg{overflow:auto}.scene{position:relative;grid-template-columns:1fr;padding:14px 14px 440px;min-height:100vh;box-sizing:border-box}
  .brand h1{font-size:26px}.steps{margin-left:0}.pn.heatp{display:none}.veil{background:linear-gradient(180deg,transparent 40%,#040912 85%)}
  .card{left:12px;right:12px;bottom:12px;width:auto}}
 @media(prefers-reduced-motion:reduce){.tk div,.nw div{animation:none}}
@@ -1041,7 +1044,7 @@ i{font-style:normal}.u{color:#ff6f61}.d{color:#64a6ff}
 <label for="i">아이디</label><input id="i" name="id" autocomplete="username" autocapitalize="none" required autofocus>
 <label for="p">비밀번호</label><input id="p" name="pw" type="password" autocomplete="current-password" required>
 <label class="keep"><input type="checkbox" name="keep" value="1">로그인 상태 유지 <small>(내 기기에서만, 90일)</small></label>
-<button type="submit">들어가기</button>${msg ? `<p class="err">${msg}</p>` : ""}<div class="asof">배경의 지수·뉴스는 공개 자료예요.</div></form>`;
+<button type="submit">들어가기</button>${msg ? `<p class="err">${msg}</p>` : ""}<p class="duty">${DUTY}</p><div class="asof">배경의 지수·뉴스는 공개 자료예요.</div></form>`;
   return page("로그인 · 인베스트 보드", inner, status, head, "lg");
 }
 
