@@ -112,5 +112,5 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
 15. **지표해석·이벤트 일정 (2026-12-23 사용자 요청)**
    - 국내·해외 발표 일정과 읽는 법을 모은 탭이에요. 발표마다 확인 순서 / 결과별 뜻 / 단기 흔들림·장기 하락·경제위기 구분 / 대응 전 점검 순서 / 헷갈리기 쉬운 점을 빠짐없이 적어요(`docs/data/event_guide.json`, main 에 직접 커밋). '대응'은 점검할 것만 적고 사고팔라는 말투는 쓰지 않아요.
    - 날짜는 `collector/events.py` 의 `SCHED` 한 곳에만 적고 `--build` 로 `event_calendar.json` 을 다시 만들어요(손으로 고치지 않음). 보드의 '다가오는 일정'(`agenda.py`)도 여기서 읽어요. 공식 일정표가 없는 날짜는 예상일(`guess`·`resolved: false`)로 두고, 한국 시간 변환은 코드가 해요.
-   - 국면 판정은 주가·변동성 / 일자리·수출 / 돈줄·신용 세 층의 점검표(`RULES`, AI 없음)로만 정해요. 자료가 절반 넘게 비면 `판독 보류`. 기준 숫자를 바꾸면 화면의 설명도 함께 바꿔요. 결과는 `docs/events.json`(data 브랜치, indicators.yml).
+   - 국면 판정은 주가·변동성 / 일자리·수출 / 돈줄·신용 세 층의 점검표(`RULES`, AI 없음)로만 정해요. 자료가 절반 넘게 비면 `판독 보류`. 장단기 금리 역전은 `앞날 신호`로 따로 두고 판정에 넣지 않으며, 엔화는 주가·변동성 층이에요(2026-12-23). 기준 숫자를 바꾸면 화면의 설명도 함께 바꿔요. 결과는 `docs/events.json`(data 브랜치, indicators.yml).
    - 발표 결과 풀이(`event_ai.json` 의 `readings`)는 뒤에만 더해요. 본문을 연 출처만 쓰고, 한 번의 발표로 '추세 변화 신호'라고 하지 않아요: `python3 collector/events.py --dump 파일` → 조사 → `--check`. 회귀 테스트 `tests/test_events.py`·`tests/test_events.mjs`(게이트 9/11).
