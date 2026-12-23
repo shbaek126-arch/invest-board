@@ -51,6 +51,26 @@ test("검색: 이름 먼저, 새 칸의 글도 찾고, 초성·여러 낱말도 
   }
 });
 
+test("검색: 붙여 써도 찾고, 대표 용어가 먼저 나온다", () => {
+  const ids = (query) => engine.search({ query }).map((t) => t.id);
+  const lost = [];
+  for (const t of data.terms) for (const n of [t.term, ...t.aliases]) {
+    if (!ids(n).includes(t.id) || !ids(n.replace(/\s+/g, "")).includes(t.id)) lost.push(n);
+  }
+  assert.deepEqual(lost, []);
+  // 괄호 앞 이름을 그대로 치면 그 용어가 맨 앞
+  for (const t of data.terms) assert.equal(ids(t.term.replace(/\([^)]*\)/g, "").trim())[0], t.id, t.term);
+  assert.equal(ids("PER")[0], "per");
+  // 결과가 없을 때만 조사·물음표를 떼고, 붙은 두 낱말을 나눠 봐요
+  assert.equal(ids("기준금리란?")[0], "base-rate");
+  assert.ok(ids("미국금리").length > 0);
+  assert.deepEqual(ids("쀍쀍쀍"), []);
+  assert.deepEqual(ids("???"), []);
+  // 띄어쓰기를 넘어 우연히 붙은 글자는 짧은 말에 걸리지 않아요
+  const e = new GlossaryEngine([{ id: "x", term: "보기", summary: "현금 리스크" }]);
+  assert.equal(e.search({ query: "금리" }).length, 0);
+});
+
 test("화면: 용어를 눌러도 페이지를 옮기지 않고, 자료 주소는 사이트와 저장소 양쪽에서 맞다", () => {
   const html = read("docs/glossary.html");
   assert.doesNotMatch(html, /location\s*(\.href\s*)?=[^=]|location\.(assign|replace|reload)|\?term=/);
