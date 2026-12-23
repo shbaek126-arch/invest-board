@@ -1,0 +1,81 @@
+// 분석 묶음·준비 중 항목·뉴스분야 화면 회귀 테스트.   node --test tests/test_monitor.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createServer } from "node:http";
+import { createRequire } from "node:module";
+
+let chromium = null;
+try { ({ chromium } = createRequire(import.meta.url)("playwright")); } catch { /* 브라우저가 없는 곳에서는 건너뛰어요 */ }
+const NOW = "2026-12-23T12:30:00Z", at = "2026-12-23T10:00:00+09:00";
+const art = (n, title, market = "경제") => ({ id: "rss:" + n, time: "2026-12-23T11:00:00Z", title, summary: "", source: "시험신문", url: "https://a.example/" + n, market });
+const card = (id, name, d = at) => ({ id, name, vtxt: "3.57%p", value: 3.57, chg: { m: "-0.19%p" }, as_of_timestamp: d, max_age_hours: 168, source_tier: "aggregator_api", source_url: "https://a.example/s" });
+const ag = (o) => ({ id: "1", name: "가나전자", prec: "day", guess: false, resolved: true, kind: "실적", note: "", as_of_timestamp: at, max_age_hours: 336, source_tier: "primary_filing", source_url: "https://a.example/d", ...o });
+const DATA = {
+  "/news.json": { updated: NOW, sources: [], items: [art(1, "HBM 증설", "국내주식"), art(2, "수전해 설비 확대"), art(3, "한은, 기준금리 동결"), art(4, "축제 소식", "사회")] },
+  "/topic_news.json": { updated: NOW, items: [art(9, "전고체 배터리 양산 준비", "IT·과학")] },
+  "/indicators.json": { updated: "2026-12-23T12:00:00Z", cards: [card("hy", "하이일드 스프레드"), card("credit", "신용융자 잔고", "2026-12-01T00:00:00+09:00")] },
+  "/agenda.json": { updated: "2026-12-23T11:00:00Z", items: [ag({ d: "2027-01-20", t: "4분기 실적 발표" }), ag({ d: "2027-02-02", t: "실적 발표(예상)", guess: true, resolved: false, source_tier: "ESTIMATE", source_url: null }), ag({ d: "2026-12-01", t: "지난 실적" }),
+    ag({ d: "2027-01-25", t: "관세 인상안 공청회", kind: "위험", note: "현재 12.5%에서 15%", source_tier: "TIER_2_PRESS" })] },
+};
+
+test("분석 묶음·뉴스분야·세 항목", { skip: chromium ? false : "playwright 없음", timeout: 90000 }, async () => {
+  const types = { html: "text/html", js: "text/javascript", json: "application/json" };
+  let feeds = true;
+  const server = createServer((req, res) => {
+    const path = req.url.split("?")[0];
+    try {
+      if (!feeds && ["/indicators.json", "/agenda.json", "/data/event_ai.json", "/data/event_calendar.json"].includes(path)) throw 0;
+      const body = DATA[path] ? JSON.stringify(DATA[path]) : readFileSync(new URL(`../docs${path}`, import.meta.url));
+      res.setHeader("content-type", `${types[path.split(".").pop()] || "text/plain"}; charset=utf-8`); res.end(body);
+    } catch { res.statusCode = 404; res.end(); }
+  });
+  await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
+  const browser = await chromium.launch(), url = `http://127.0.0.1:${server.address().port}/index.html`;
+  try {
+    for (const viewport of [{ width: 1920, height: 950 }, { width: 1300, height: 900 }, { width: 390, height: 844 }]) {
+      feeds = true;
+      const p = await browser.newPage({ viewport }), errors = [];
+      await p.clock.setFixedTime(new Date(NOW)); p.on("pageerror", (e) => errors.push(e.message));
+      await p.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+      // 예전에 저장한 내 분야·선택이 그대로 남는지
+      await p.addInitScript(() => { if (!localStorage.getItem("mytopics")) { localStorage.setItem("mytopics", '["수소","로봇"]'); localStorage.setItem("topics", '["수소"]'); } });
+      await p.goto(url);
+      const click = (q) => p.evaluate((q) => document.querySelector(q).click(), q);
+      const n = (k) => p.textContent(`#filters [data-topic="${k}"] i`);
+      await p.waitForFunction(() => document.querySelector('#filters [data-topic="배터리·에너지"] i')?.textContent === "1");
+      // 묶음 상자
+      const G = await p.evaluate(() => [...document.querySelectorAll("#filters .agb")].map((b) => { const r = b.getBoundingClientRect(); return { n: b.querySelector(".agl").textContent, k: [...b.querySelectorAll("[data-c]")].map((x) => x.dataset.c), border: getComputedStyle(b).borderTopWidth, w: r.width, h: r.height, out: [...b.querySelectorAll("button,a")].some((x) => { const q = x.getBoundingClientRect(); return q.right > r.right + 1 || q.bottom > r.bottom + 1 || q.height > 40; }) }; }));
+      assert.deepEqual(G.map((g) => g.n), ["거시·해석", "산업·수급", "종목·기업·검증", "디지털자산"]);
+      assert.deepEqual(G[3].k, ["crypto", "xrp"]); assert.ok(G[2].k.includes("vinv"));
+      for (const g of G) assert.ok(g.border === "1px" && !g.out, g.n + " 버튼이 상자 밖으로 나가거나 줄이 깨짐");
+      assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+      // 뉴스분야: 숫자, 0건, 기준 안내, 예전 선택
+      assert.equal(await p.getAttribute('#filters [data-topic="수소"]', "aria-pressed"), "true");
+      assert.deepEqual([await n("반도체·AI"), await n("수소·모빌리티"), await n("금리·정책·규제"), await n("원자재·환율")], ["1", "1", "1", "0"]);
+      assert.match(await p.textContent(".cntn"), /묶기 전 기사 수.*최근 4건 대상.*7일치/s);
+      await click("[data-nunt], #filters [data-topic='수소']");
+      await click('#filters [data-topic="원자재·환율"]'); assert.match(await p.textContent("#news"), /원자재·환율.*기사가 없어요/s);
+      await click('#filters [data-topic="배터리·에너지"]'); assert.match(await p.textContent("#news"), /전고체 배터리 양산/);
+      assert.equal(await p.evaluate(() => localStorage.getItem("mytopics")), '["수소","로봇"]');
+      // 분석 화면에서도 분야 줄이 보이고, 누르면 뉴스로 가요
+      await click('#filters [data-c="liq"]'); await p.waitForSelector("#mon [data-mons]");
+      assert.equal(await n("금리·정책·규제"), "1");
+      assert.ok(await p.evaluate(() => { const b = document.querySelector('#filters [data-c="liq"]').getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth; }), "고른 항목이 화면 안에 보임");
+      const txt = () => p.textContent("#mon");
+      for (const [id, want] of [["liq", /하이일드 스프레드.*3\.57%p.*신용융자 잔고.*오래된 값/s], ["policy", /연방|FOMC.*관세 인상안 공청회.*2027/s], ["earn", /4분기 실적 발표.*D-28.*예상/s]]) {
+        await click(`#filters [data-c="${id}"]`); await p.waitForFunction((id) => document.getElementById("mon").dataset.c === id, id);
+        assert.deepEqual(await p.$$eval("#mon [data-mons]", (L) => L.map((x) => x.dataset.mons)), ["fact", "risk", "next"]);
+        assert.match(await txt(), want); assert.match(await txt(), /최종 갱신 시각.*2026년.*준비 중인 자료/s); assert.doesNotMatch(await txt(), /undefined|NaN|null|PENDING|12\.5%|지난 실적/);
+      }
+      const y = p.url(); await click("#mon .evchips [data-c]"); assert.equal(p.url(), y);
+      await click('#filters [data-topic="금리·정책·규제"]'); assert.match(await p.textContent("#news"), /기준금리 동결/);
+      await click('#filters [data-c="vinv"]'); await p.waitForFunction(() => /가설 검증·모의투자 연습 도구/.test(document.getElementById("vpv").textContent));
+      // 자료를 하나도 못 받으면 준비 중
+      feeds = false; await p.reload(); await p.waitForSelector('#filters [data-c="earn"]', { state: "attached" }); await click('#filters [data-c="earn"]'); await p.waitForSelector("#mon [data-mons]");
+      assert.equal(await p.textContent("[data-monst]"), "준비 중"); assert.match(await txt(), /최종 갱신 시각 미확인/); assert.equal((await p.$$("[data-monoff]")).length, 4);
+      assert.deepEqual(errors, []);
+      await p.close();
+    }
+  } finally { await browser.close(); server.close(); }
+});
