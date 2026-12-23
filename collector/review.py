@@ -32,8 +32,10 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cardcheck  # noqa: E402
-from screener import common, kr, us  # noqa: E402
+import cardswap  # noqa: E402
+from screener import common, kr, track, us  # noqa: E402
 from screener.common import KST, ROOT, cagr, r1  # noqa: E402
+from screener.rules import money  # noqa: E402
 
 D = ROOT / "docs"
 OUT = D / "review.json"
@@ -199,6 +201,7 @@ def run_kr(rv, spec, cache, watch, near_ids, offline, limit):
     U = [c for c in U if c["code"].isdigit() and c["code"].endswith("0") and not rx.search(c["name"])
          and not re.search(r"etf|etn|reit", c.get("end_type", ""), re.I)]
     F.append(("스팩·리츠·우선주·ETF 제외", len(U)))
+    caps = {c["id"]: c["cap"] for c in U}
     U = [c for c in U if c["cap"] >= rv["kr_cap_min"] or c["id"] in watch or offline]
     U.sort(key=lambda c: -c["cap"])
     if limit:
@@ -255,14 +258,45 @@ def run_kr(rv, spec, cache, watch, near_ids, offline, limit):
     if not offline:
         pmap(lambda c: safe(lambda: kr_deep(c, rv, spec), c["name"], "공시"), deep, 2)
     ok = [c for c in deep if not c.get("drop") or c["id"] in watch]  # 관찰 카드 회사는 위험 공시가 있어도 보여 줘요
-    F.append(("위험 공시 없음(관리종목·감사의견·횡령·최대주주 변경 등)", len([c for c in ok if c in cand and not c.get("drop")])))
-    return F, ok, cand
+    F.append(("위험 공시 없음(관리종목·감사의견·횡령·최대주주 변경 등)", len([c for c in ok if c in cand and not c.get("drop") and not c.get("unread")])))
+    return F, ok, cand, reasons(U, cand, deep, rv, "kr", caps)
+
+
+def reasons(U, cand, deep, rv, mk, caps):
+    """후보 명단에서 빠진 회사의 이유를 찾는 함수: id -> (이유, 확실한가)"""
+    ev, cs, ds = {c["id"]: c for c in U}, {c["id"] for c in cand}, {c["id"] for c in deep}
+
+    def why(i):
+        c = ev.get(i)
+        if not c:
+            cap, lo = caps.get(i) or 0, rv[f"{mk}_cap_min"]
+            if 0 < cap < lo:
+                return f"시가총액 {money(cap, mk)} (기준 {money(lo, mk)} 이상)", True
+            return "이번에 자료를 못 받음", False
+        if c.get("drop"):
+            return "위험 공시: " + ", ".join(c["drop"]), True
+        if i not in cs:
+            return not_cand(c, rv, mk), True
+        return f"조건은 맞지만 점수({score(c)}점)가 상위 {rv['show_max']}곳 밖" + ("" if i in ds else "(공시까지 볼 순위 밖)"), True
+    return why
+
+
+def not_cand(c, rv, mk):
+    """새싹 후보 조건에 안 맞는 이유 한 줄 (is_candidate 와 같은 잣대)"""
+    g = c.get("g") or {}
+    if not g:
+        return "매출 자료 없음"
+    if (g.get("rev") or 0) < rv[f"{mk}_rev_min"]:
+        return "최근 매출이 기준보다 작음"
+    y, a3 = g.get("rev_yoy"), g.get("rev_cagr3")
+    f = lambda v: "자료 없음" if v is None else f"{v:+.1f}%"  # noqa: E731
+    return f"매출 성장이 기준 아래: 최근 1년 {f(y)}(기준 +{rv['rev_yoy_min']:.0f}%), 3년 연평균 {f(a3)}(기준 +{rv['rev_cagr_min']:.0f}%)"
 
 
 def kr_deep(c, rv, spec):
-    res = kr.dart_search(c["name"], 3)
+    c["unread"] = True   # 끝까지 읽어야 풀려요. 중간에 실패하면 '보류'로 남아요 (2026-12-23)
+    res = kr.disclosures(c["code"], c["name"], 3)
     if not res or not res[1]:
-        c["cautions"] = (c.get("cautions") or []) + ["공시 이력을 읽지 못했어요"]
         return c
     rows = res[0]
     cls = kr.classify(rows, 3)
@@ -293,6 +327,7 @@ def kr_deep(c, rv, spec):
     c["cautions"] = cau
     c["risk"] = [dict(e, k=k) for k in ("warn", "delist", "audit", "crime", "owner", "mezz", "rights") for e in (ev[k] if k in ("delist", "audit", "crime") else in3(k))[:2]]
     c["signals"] = signals_kr(rows, rv["signal_months"])
+    c["unread"] = False
     return c
 
 
@@ -329,6 +364,7 @@ def run_us(rv, spec, cache, watch, near_ids, offline, limit):
     rx = re.compile(spec["universe"]["exclude_names"], re.I)
     U = [c for c in U if not rx.search(c["name"]) and not re.search(r"\b(Trust|Fund|Notes?|Depositary Shares? Each|Rights?)\b", c["name"])]
     F.append(("스팩·리츠·우선주·ETF·워런트 제외", len(U)))
+    caps = {c["id"]: c["cap"] for c in U}
     U = [c for c in U if c["cap"] >= rv["us_cap_min"] or c["id"] in watch or offline]
     yr = datetime.now(KST).year
     for c in U:
@@ -388,11 +424,12 @@ def run_us(rv, spec, cache, watch, near_ids, offline, limit):
             c["name_kr"] = c.get("name_kr") or kname.get(c["code"].upper(), "")
         pmap(lambda c: safe(lambda: us_deep(c, rv), c["name"], "공시·시세"), deep, 4)
     ok = [c for c in deep if not c.get("drop") or c["id"] in watch]
-    F.append(("위험 공시 없음(상장 유지 미달·파산·재무 정정 등)", len([c for c in ok if c in cand and not c.get("drop")])))
-    return F, ok, cand
+    F.append(("위험 공시 없음(상장 유지 미달·파산·재무 정정 등)", len([c for c in ok if c in cand and not c.get("drop") and not c.get("unread")])))
+    return F, ok, cand, reasons(U, cand, deep, rv, "us", caps)
 
 
 def us_deep(c, rv):
+    c["unread"] = True
     rows, ric = us.chart(c["code"], c["market"], 400)
     c["ric"] = ric
     c["ret1y"] = ret_1y(rows)
@@ -444,6 +481,7 @@ def us_deep(c, rv):
                     s["ev"].append({"d": day, "t": f"8-K {it} {label}",
                                     "u": f"https://www.sec.gov/Archives/edgar/data/{cls['cik']}/{acc.replace('-', '')}/{doc}"})
     c["signals"] = list(sig.values())
+    c["unread"] = False
     return c
 
 
@@ -464,7 +502,8 @@ def item_out(c, rv):
             "listed": c.get("listed"), "recent": bool(c.get("recent")), "ret1y": c.get("ret1y"),
             "summary": (c.get("summary") or "")[:600], "g": g, "fin": fin_out(c.get("f") or {}, c["mk"]),
             "signals": c.get("signals") or [], "cautions": c.get("cautions") or [], "risk": c.get("risk") or [],
-            "drop": c.get("drop") or [],
+            "drop": c.get("drop") or [], "unread": bool(c.get("unread")),
+            "cand": is_candidate(c, rv, c["mk"]), "not_cand": None if is_candidate(c, rv, c["mk"]) else not_cand(c, rv, c["mk"]),
             "badges": badges(c, rv), "score": score(c), "links": links(c)}
 
 
@@ -496,8 +535,12 @@ def ai_dump(path):
                 "다 쓴 뒤 python collector/cardcheck.py --check 가 통과해야 한다. "
                 "(1-1) requested 는 사용자가 보드에서 직접 '지켜보자'고 고른 회사다. 하나도 빠짐없이 새 카드(status '관찰', log 맨 앞 '보드에서 요청해 관찰 카드 시작')를 만들고 "
                 "requests 목록에서 그 회사를 지운다. data 가 없으면(새싹 후보 자료가 없는 회사) 공개 자료로 확인한 숫자만 쓰고 나머지는 '확인 필요'로 둔다. theme 은 맞는 분야가 없으면 가장 가까운 분야 id 를 쓴다. "
-                "past(사용자가 뺀 카드)는 고치지 않고, 그 회사로 새 카드를 다시 만들지 않는다. "
-                "(2) candidates(이번 주 새싹 후보) 중 분야 지도와 맞고 근거가 뚜렷한 회사를 많아야 3곳 골라 새 카드(status '관찰')를 만든다. 카드는 모두 25곳을 넘기지 않는다(사용자 요청 카드는 이 한도와 상관없이 만든다). "
+                "그런 카드에는 pin=true 도 넣는다(사용자가 고른 회사라 자동 교체에서 빠진다). "
+                "past(뺀 카드)는 손으로 고치지 않고, 그 회사로 새 카드를 다시 만들지 않는다(아래 교체 계획의 options 에 나온 회사만 예외). "
+                "(1-2) 관찰 카드 자동 교체(2026-12-23 사용자 요청): (1)을 저장한 뒤 `python collector/cardswap.py --plan /tmp/swap.json` 을 돌린다. swaps 가 있으면 "
+                "각 항목의 options 가운데 분야 지도와 맞고 근거가 뚜렷한 한 곳을 골라 새 카드(status '관찰')를 만들고, swap 파일의 그 항목에 in=회사 id, in_why=왜 이 회사로 바꿨는지 숫자를 넣은 1~2문장(~요 말투)을 적은 뒤 "
+                "`python collector/cardswap.py --apply /tmp/swap.json` 을 돌린다(빼기·기록은 이 스크립트가 한다. 카드를 손으로 past 에 옮기지 않는다). 맞는 회사가 없으면 in 을 비워 두면 그 카드는 그대로 남는다. "
+                "(2) candidates(이번 주 새싹 후보) 중 분야 지도와 맞고 근거가 뚜렷한 회사를 골라 새 카드(status '관찰')를 만든다. 교체로 들어온 곳까지 합쳐 이번 주 새 카드는 많아야 3곳이다. 카드는 모두 25곳을 넘기지 않는다(사용자 요청 카드는 이 한도와 상관없이 만든다). "
                 "(3) themes_due 가 true 면 themes(유망 분야 지도)를 다시 살펴 고치고 themes_t 를 지금으로 바꾼다. updated 도 고친다. "
                 "숫자는 data 에 있는 것만 쓰고, 모르는 것은 '확인 필요'라고 쓴다. "
                 "매출·영업이익·주가가 크게 바뀌었으면 now 에 '무엇이 얼마나'와 '왜'(공시·실적 발표에 적힌 사실: 어떤 제품·고객·원가·일회성 요인)를 함께 쓰고, 이유를 확인 못 하면 '이유는 확인 필요'라고 밝힌다. 매수·매도 지시는 하지 않는다."),
@@ -522,6 +565,7 @@ CARD_SCHEMA = {"type": "object", "required": ["name", "mk", "theme", "status", "
     "buy_if": {"type": "array", "items": COND, "description": "무엇이 확인되면 투자할 만한가 (2~4개)"},
     "quit_if": {"type": "array", "items": COND, "description": "무엇이 생기면 포기하나 (2~4개)"},
     "log": {"type": "array", "items": {"type": "object", "properties": {"d": {"type": "string"}, "note": {"type": "string"}}}},
+    "pin": {"type": "boolean", "description": "사용자가 직접 고른 회사면 true"},
     "t": {"type": "string"}, "by": {"type": "string"}}}
 THEME_SCHEMA = {"type": "object", "required": ["id", "name", "stage", "why", "outlook", "risks", "watch", "companies"], "properties": {
     "id": {"type": "string"}, "name": {"type": "string"}, "icon": {"type": "string"},
@@ -553,7 +597,13 @@ def main():
     near_ids = {c["id"] for c in disc.get("near", []) if any(re.search(r"상장|적자|ROE|ROIC|이익률|잉여현금|현금흐름|주주 환원|배당|자사주", f) for f in c.get("fails", []))}
     old = load(OUT, {})
     t0 = time.time()
-    res = {}
+    res, bad = {}, {}
+    now = datetime.now(timezone.utc)
+    if not old.get("base"):
+        seed = track.first(OUT.name, "items")
+        if seed:
+            old["base"], old["updated"] = seed
+    base = old.get("base") or track.names(old.get("items", []))
     for mk, fn in (("kr", run_kr), ("us", run_us)):
         if a.market not in ("all", mk):
             continue
@@ -562,29 +612,46 @@ def main():
         except Exception as e:  # noqa: BLE001
             traceback.print_exc()
             ERR.append(f"{mk} 전체 실패: {e}")
-    items, wl = [], []
-    for mk, (F, ok, cand) in res.items():
+            bad[mk] = "종목 목록이나 재무 자료를 받지 못했어요"
+    items, wl, hold, changes = [], [], [], []
+    markets = dict(old.get("markets") or {})
+    for mk in bad:
+        markets[mk] = track.state(old, mk, False, now, reason=bad[mk])
+    for mk, (F, ok, cand, why) in res.items():
         print(f"\n===== {'한국' if mk == 'kr' else '미국'} 새싹 후보 =====")
         for label, n in F:
             print(f"  {n:>6,}곳  {label}")
         cset = {id(c) for c in cand}
-        got = sorted([c for c in ok if id(c) in cset and not c.get("drop")], key=lambda c: -score(c))[:rv["show_max"]]
+        pool = sorted([c for c in ok if id(c) in cset and not c.get("drop")], key=lambda c: -score(c))
+        got = [c for c in pool if not c.get("unread")][:rv["show_max"]]
+        hd = [c for c in pool if c.get("unread")][:rv["show_max"]]   # 공시를 못 읽은 곳은 후보가 아니라 보류
         items += [item_out(c, rv) for c in got]
+        hold += [item_out(c, rv) for c in hd]
+        markets[mk] = track.state(old, mk, True, now, held=len(hd))
+        if not a.limit and not a.offline:
+            rows, base[mk] = track.diff(mk, base.get(mk) or {}, {c["id"]: c.get("name_kr") or c["name"] for c in got}, {c["id"] for c in ok if c.get("unread")},
+                                        lambda i, by={c["id"]: c for c in got}: " · ".join(badges(by[i], rv)) + f" (점수 {score(by[i])})", why, now)
+            changes += rows
         shown = {c["id"] for c in got}
         wl += [item_out(c, rv) for c in ok if c["id"] in watch and c["id"] not in shown]
     items.sort(key=lambda x: (x["mk"], -x["score"]))
+    wl += [x for x in old.get("watch", []) if x["mk"] not in res]
+    items += [x for x in old.get("items", []) if x["mk"] not in res]
+    weak = cardswap.weak(old.get("weak") or {}, {x["id"]: x for x in items + wl if x["mk"] in res}, watch, now)
     out = {
         "updated": iso_now(),
         "funnel": {**{m: v for m, v in (old.get("funnel") or {}).items() if m not in res}, **{mk: r[0] for mk, r in res.items()}},
-        "items": items + [x for x in old.get("items", []) if x["mk"] not in res],
-        "watch": wl + [x for x in old.get("watch", []) if x["mk"] not in res],
+        "items": items,
+        "watch": wl, "hold": hold + [x for x in old.get("hold", []) if x["mk"] not in res],
+        "markets": markets, "base": base, "changes": (changes + (old.get("changes") or []))[:track.KEEP], "weak": weak,
+        "retry": track.retry(old, track.incomplete(markets), now),
         "rules": rule_lines(rv),
         "errors": ERR[:30], "n_errors": len(ERR), "secs": round(time.time() - t0),
     }
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     if not a.offline:
         CACHE.write_text(json.dumps(cache, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"\n새싹 후보 {len(items)}곳, 관찰 카드 회사 {len(wl)}곳, 오류 {len(ERR)}건, {out['secs']}초")
+    print(f"\n새싹 후보 {len(items)}곳, 공시를 못 읽어 보류 {len(hold)}곳, 관찰 카드 회사 {len(wl)}곳, 오류 {len(ERR)}건, {out['secs']}초")
     for e in ERR[:15]:
         print("  오류:", e)
 

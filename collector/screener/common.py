@@ -68,16 +68,21 @@ def _read_all(r, limit):
     return r
 
 
+def hide(s):
+    """오류 글은 공개 자료(errors)에 실리니 주소 속 인증 열쇠를 가려요"""
+    return re.sub(r"((?:crtfc_key|api_?key)=)[^&\s'\"]+", r"\1***", str(s), flags=re.I)
+
+
 def get(url, headers=None, tries=3, timeout=40, method="GET", data=None, params=None):
     host = re.sub(r"^https?://([^/]+).*$", r"\1", url)
     err = None
     for i in range(tries):
         if out_of_time():
             SKIPPED["time"] += 1
-            raise RuntimeError(f"{url} 시간 제한으로 건너뜀")
+            raise RuntimeError(hide(f"{url} 시간 제한으로 건너뜀"))
         if _fails.get(host, 0) >= TRIP and time.time() - _opened.get(host, 0) < COOL:
             SKIPPED["host"] += 1
-            raise RuntimeError(f"{url} {host} 응답이 계속 없어 잠시 건너뜀")
+            raise RuntimeError(hide(f"{url} {host} 응답이 계속 없어 잠시 건너뜀"))
         _throttle(host, GAPS.get(host, 0.05))
         try:
             r = requests.request(method, url, headers=headers or BROWSER, timeout=(15, timeout), data=data, params=params, stream=True)
@@ -101,7 +106,7 @@ def get(url, headers=None, tries=3, timeout=40, method="GET", data=None, params=
                 break
             if i + 1 < tries:
                 time.sleep((6 if "dart" in host else 2) * (i + 1))
-    raise RuntimeError(f"{url} 받기 실패: {err}")
+    raise RuntimeError(hide(f"{url} 받기 실패: {err}"))
 
 
 def num(s):

@@ -24,7 +24,7 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from screener import insight, kr, us  # noqa: E402
+from screener import insight, kr, track, us  # noqa: E402
 from screener import common as cm  # noqa: E402
 from screener.common import ROOT, r1  # noqa: E402
 from screener.rules import CORE, Checker, money, peer_check, score  # noqa: E402
@@ -92,6 +92,20 @@ def pmap(fn, items, workers=6, label=""):
     return out
 
 
+def read_ok(c):
+    """공시 지뢰 검사를 실제로 했는가. 공시를 못 읽으면 통과가 아니라 보류예요 (2026-12-23)"""
+    return any(ch["k"] == "delist" for ch in c["checks"])
+
+
+def why_out(c):
+    """지난번 통과했던 회사가 이번에 못 넘은 조건 -> (이유, 확실한가)"""
+    bad = [ch for _, k in STEPS for ch in fails(c, k)]
+    real = [ch for ch in bad if ch["ok"] is False]
+    if not real:
+        return "이번에 자료를 못 받음", False
+    return ", ".join(f"{ch['t']}: {ch['v']} (기준 {ch['need']})" for ch in real[:3]), True
+
+
 def safe(fn, c, what):
     try:
         return fn()
@@ -100,8 +114,21 @@ def safe(fn, c, what):
         return None
 
 
+def small(U, base, cap_min, mk):
+    """지난번 통과한 회사 중 종목 목록에서 바로 빠진 곳의 이유"""
+    have = {c["id"]: c for c in U}
+    out = {}
+    for i in base:
+        c = have.get(i)
+        if not c:
+            out[i] = ("상장 종목 목록에서 찾지 못함", False)
+        elif c["cap"] < cap_min:
+            out[i] = (f"시가총액 {money(c['cap'], mk)} (기준 {money(cap_min, mk)} 이상)", c["cap"] > 0)
+    return out
+
+
 # ======================= 한국 =======================
-def run_kr(spec, limit, cache):
+def run_kr(spec, limit, cache, base=()):
     F = []
     cm.set_budget(0)   # 종목 목록은 시간 제한 없이 (앞 단계의 제한이 넘어오지 않게)
     U = kr.universe()
@@ -111,6 +138,7 @@ def run_kr(spec, limit, cache):
          and not re.search(r"etf|etn|reit", c.get("end_type", ""), re.I)]
     F.append(("스팩·리츠·우선주·ETF 제외", len(U)))
     m = spec["market"]["KR"]
+    gone = small(U, base, m["market_cap_min"], "kr")
     U = [c for c in U if c["cap"] >= m["market_cap_min"]]
     U.sort(key=lambda c: -c["cap"])
     if limit:
@@ -186,7 +214,7 @@ def run_kr(spec, limit, cache):
         return evaluate_fin(c, d)
 
     pre = pmap(detail, pre, label="[한국] 재무비율")
-    return finish("kr", spec, U, pre, F)
+    return finish("kr", spec, U, pre, F, gone)
 
 
 def kr_deep(c, spec):
@@ -194,7 +222,7 @@ def kr_deep(c, spec):
     ck = c["ck"]
     rows = safe(lambda: kr.chart(c["code"]), c, "시세") or []
     ck.market_data(c, rows, spec["universe"]["min_listed_years"])
-    res = safe(lambda: kr.dart_search(c["name"], 5), c, "DART")
+    res = safe(lambda: kr.disclosures(c["code"], c["name"], 5), c, "DART")
     cls = None
     if res and res[1]:
         c["dart_rows"] = res[0]
@@ -210,7 +238,7 @@ def kr_deep(c, spec):
 
 
 # ======================= 미국 =======================
-def run_us(spec, limit, cache):
+def run_us(spec, limit, cache, base=()):
     F = []
     cm.set_budget(0)   # 종목 목록은 시간 제한 없이 (앞 단계의 제한이 넘어오지 않게)
     U = us.universe()
@@ -219,6 +247,7 @@ def run_us(spec, limit, cache):
     U = [c for c in U if not rx.search(c["name"]) and not re.search(r"\b(Trust|Fund|Notes?|Depositary Shares? Each|Rights?)\b", c["name"])]
     F.append(("스팩·리츠·우선주·ETF·워런트 제외", len(U)))
     m = spec["market"]["US"]
+    gone = small(U, base, m["market_cap_min"], "us")
     U = [c for c in U if c["cap"] >= m["market_cap_min"]]
     U.sort(key=lambda c: -c["cap"])
     seen = set()
@@ -266,7 +295,7 @@ def run_us(spec, limit, cache):
     U = [c for c in U if c.get("f") and c["f"].get("years")]
     F.append(("재무 자료 있음(SEC XBRL)", len(U)))
     pre = [c for c in U if len(fails(c, G3)) <= 1]
-    return finish("us", spec, U, pre, F)
+    return finish("us", spec, U, pre, F, gone)
 
 
 def us_deep(c, spec):
@@ -292,7 +321,7 @@ def us_deep(c, spec):
 
 
 # ======================= 공통 마무리 =======================
-def finish(mk, spec, U, pre, F):
+def finish(mk, spec, U, pre, F, gone):
     """단계별 통과 수 세기 + 후보만 공시·시세 자세히"""
     alive = list(U)
     deep_fn = kr_deep if mk == "kr" else us_deep
@@ -309,15 +338,20 @@ def finish(mk, spec, U, pre, F):
     log(f"[{mk}] 공시·시세 확인 {len(deep)}곳")
     cm.set_budget(BUDGET[f"{mk}_deep"])
     pmap(lambda c: safe(lambda: deep_fn(c, spec), c, "공시·시세"), deep, 2 if mk == "kr" else 4, label=f"[{mk}] 공시·시세")
+    hold = [c for c in alive if not read_ok(c)]   # 공시를 못 읽은 회사는 통과시키지 않고 보류
+    alive = [c for c in alive if read_ok(c)]
     for label, keys in STEPS[3:]:
         alive = [c for c in alive if not fails(c, keys)]
         F.append((label, len(alive)))
+    hold = [c for c in hold if not any(fails(c, k) for _, k in STEPS)]   # 다른 조건은 모두 넘은 곳만
     peer_check(deep, spec)
     passed = [c for c in alive if not any(fails(c, k) for _, k in STEPS)]
-    pid = {id(c) for c in passed}
+    pid = {id(c) for c in passed + hold}
     near = [c for c in deep if id(c) not in pid and sum(len(fails(c, k)) for _, k in STEPS) == 1]
     F.append(("최종 통과", len(passed)))
-    return {"funnel": F, "passed": passed, "near": near}
+    ev = {c["id"]: c for c in U}
+    return {"funnel": F, "passed": passed, "near": near, "hold": hold,
+            "why_out": lambda i: gone.get(i) or (why_out(ev[i]) if i in ev else ("재무 자료를 못 받음", False))}
 
 
 def company_out(c, spec, status):
@@ -400,7 +434,7 @@ def ai_dump(path):
     ai = load(AI, {"items": {}})
     old = (datetime.now(timezone.utc) - timedelta(days=30)).isoformat()
     todo = []
-    for c in (d.get("passed") or []) + (d.get("near") or [])[:10]:
+    for c in (d.get("passed") or []) + (d.get("hold") or []) + (d.get("near") or [])[:10]:
         cur = (ai.get("items") or {}).get(c["id"])
         if cur and cur.get("t", "") > old and (cur.get("story") or {}).get("changes"):
             continue
@@ -426,15 +460,23 @@ def main():
     cache = load(CACHE, {})
     old = load(OUT, {})
     t0 = time.time()
-    res = {}
+    res, bad = {}, {}
+    now = datetime.now(timezone.utc)
+    # 마지막으로 확인된 통과 명단. 기록이 없으면 지난 통과 회사 중 공시까지 읽은 곳
+    if not old.get("base"):
+        seed = track.first(OUT.name, "passed")
+        if seed:
+            old["base"], old["updated"] = seed
+    base = old.get("base") or track.names([c for c in old.get("passed", []) if read_ok(c)])
     for mk, fn in (("kr", run_kr), ("us", run_us)):
         if a.market not in ("all", mk):
             continue
         try:
-            res[mk] = fn(spec, a.limit, cache)
+            res[mk] = fn(spec, a.limit, cache, base.get(mk) or {})
         except Exception as e:  # noqa: BLE001
             traceback.print_exc()
             ERR.append(f"{mk} 전체 실패: {e}")
+            bad[mk] = "종목 목록이나 재무 자료를 받지 못했어요"
     # 단계별 통과 수 (Funnel Report)
     for mk, r in res.items():
         log(f"\n===== {'한국' if mk == 'kr' else '미국'} 단계별 통과 수 =====")
@@ -446,11 +488,12 @@ def main():
     texts_old = load(TEXTS, {})
     texts = {}
     cm.set_budget(BUDGET["texts"])
-    passed, near = [], []
+    passed, near, hold = [], [], []
     for mk, r in res.items():
         top = sorted(r["passed"], key=lambda c: -score(c["metrics"], mk, spec))
         nr = sorted(r["near"], key=lambda c: -score(c["metrics"], mk, spec))[:25]
-        for c in top + nr[:10]:
+        hd = sorted(r["hold"], key=lambda c: -score(c["metrics"], mk, spec))
+        for c in top + hd + nr[:10]:
             if a.no_texts:
                 break
             t = safe(lambda: collect_texts(c, texts_old), c, "사업보고서 글")
@@ -460,11 +503,26 @@ def main():
                 texts[c["id"]] = texts_old[c["id"]]   # 이번에 못 받으면 지난 글
         passed += [company_out(c, spec, "pass") for c in top]
         near += [company_out(c, spec, "near") for c in nr]
+        hold += [company_out(c, spec, "hold") for c in hd]
+    # 들어온 회사·빠진 회사와 이유, 시장별 재검색 상태 (시험 실행 --limit 은 명단을 건드리지 않음)
+    markets, changes = dict(old.get("markets") or {}), []
+    oldfail = {c["id"]: c.get("fails") or [] for c in old.get("near", [])}
+    for mk in bad:
+        markets[mk] = track.state(old, mk, False, now, reason=bad[mk])
+    for mk, r in res.items():
+        markets[mk] = track.state(old, mk, True, now, held=len(r["hold"]))
+        if a.limit:
+            continue
+        rows, base[mk] = track.diff(
+            mk, base.get(mk) or {}, {c["id"]: c.get("name_kr") or c["name"] for c in r["passed"]}, {c["id"] for c in r["hold"]},
+            lambda i: f"지난번에 못 넘은 조건({', '.join(oldfail[i])})까지 모두 통과" if oldfail.get(i) else "모든 조건 통과",
+            r["why_out"], now)
+        changes += rows
     # 4단계 정성 평가: 키가 있으면 바로, 없으면 예약 작업이 docs/discover_ai.json 을 채움
     ai = load(AI, {"items": {}})
     qcfg = spec.get("qualitative") or {}
     n_ai = 0
-    for c in passed + near:
+    for c in passed + hold + near:
         if n_ai >= qcfg.get("max_companies", 40):
             break
         cur = (ai.get("items") or {}).get(c["id"])
@@ -486,6 +544,9 @@ def main():
         "funnel": {**{m: v for m, v in keep_prev.items() if v}, **{mk: r["funnel"] for mk, r in res.items()}},
         "passed": passed + [c for c in old.get("passed", []) if c["mk"] not in res],
         "near": near + [c for c in old.get("near", []) if c["mk"] not in res],
+        "hold": hold + [c for c in old.get("hold", []) if c["mk"] not in res],
+        "markets": markets, "base": base, "changes": (changes + (old.get("changes") or []))[:track.KEEP],
+        "retry": track.retry(old, track.incomplete(markets), now),
         "items": [k for k, *_ in insight.QUAL_ITEMS],
         "qual_items": [{"k": k, "g": g, "n": n, "d": d} for k, g, n, d in insight.QUAL_ITEMS],
         "rules": rule_lines(spec),
@@ -493,10 +554,12 @@ def main():
     }
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     TEXTS.parent.mkdir(parents=True, exist_ok=True)
-    TEXTS.write_text(json.dumps({**{k: v for k, v in texts_old.items() if k in {c["id"] for c in passed + near}}, **texts},
+    TEXTS.write_text(json.dumps({**{k: v for k, v in texts_old.items() if k in {c["id"] for c in passed + hold + near}}, **texts},
                                 ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     CACHE.write_text(json.dumps(cache, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    log(f"\n통과 {len(passed)}곳, 아깝게 빠진 곳 {len(near)}곳, 오류 {len(ERR)}건, {out['secs']}초")
+    for x in changes:
+        log(f"  {'들어옴' if x['act'] == 'in' else '빠짐'}: {x['name']} — {x['why']}")
+    log(f"\n통과 {len(passed)}곳, 공시를 못 읽어 보류 {len(hold)}곳, 아깝게 빠진 곳 {len(near)}곳, 오류 {len(ERR)}건, {out['secs']}초")
     if cm.SKIPPED["time"] or cm.SKIPPED["host"]:
         log(f"  시간 제한으로 건너뛴 요청 {cm.SKIPPED['time']}건, 응답 없는 사이트라 건너뛴 요청 {cm.SKIPPED['host']}건 (그 회사는 지난 자료 사용)")
     for e in ERR[:15]:

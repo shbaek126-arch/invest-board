@@ -426,6 +426,46 @@ def opendart_corp(code):
     return _CORP.get(code)
 
 
+def opendart_list(code, years=5):
+    """공시 목록을 공식 API 로 (dart_search 와 같은 모양). 키·회사 번호가 없으면 None"""
+    key = os.getenv("DART_API_KEY")
+    corp = opendart_corp(code) if key else None
+    if not corp:
+        return None
+    end = datetime.now(KST)
+    out, page, pages = [], 1, 1
+    while page <= min(pages, 20):
+        j = get("https://opendart.fss.or.kr/api/list.json", BROWSER, params={
+            "crtfc_key": key, "corp_code": corp, "bgn_de": (end - timedelta(days=365 * years + 5)).strftime("%Y%m%d"),
+            "end_de": end.strftime("%Y%m%d"), "page_no": str(page), "page_count": "100"}).json()
+        st = str(j.get("status"))
+        if st == "013":   # 조회된 자료 없음
+            break
+        if st != "000":
+            raise RuntimeError(f"OpenDART 목록 {st}")
+        for r in j.get("list") or []:
+            d = r.get("rcept_dt") or ""
+            out.append({"d": f"{d[:4]}-{d[4:6]}-{d[6:]}", "t": clean(r.get("report_nm")), "who": r.get("flr_nm") or "", "rcp": r["rcept_no"]})
+        pages = int(j.get("total_page") or 1)
+        page += 1
+    if page <= pages:
+        raise RuntimeError(f"OpenDART 목록이 너무 길어 끝까지 못 읽음({pages}쪽)")
+    return out
+
+
+def disclosures(code, name, years=5):
+    """공시 목록: OpenDART 먼저, 안 되면 DART 웹 검색. (목록, 읽었는가)
+    DART 웹은 GitHub 서버의 연결을 자주 끊어서(2026-12-20·22 전부 실패) 공식 API 를 앞에 둬요"""
+    try:
+        rows = opendart_list(code, years)
+        if rows:
+            return rows, True
+    except Exception as e:  # noqa: BLE001
+        # 오류 글에 요청 주소(인증 열쇠)가 들어갈 수 있어 종류만 남겨요
+        print(f"  {name} OpenDART 목록 실패({type(e).__name__}) — DART 웹으로", flush=True)
+    return dart_search(name, years)
+
+
 def opendart_audit(code, years=5):
     """최근 5년 감사의견 [(연도, 의견, 강조사항)] — 키가 없으면 None"""
     key = os.getenv("DART_API_KEY")

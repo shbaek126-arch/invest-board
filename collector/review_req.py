@@ -50,6 +50,7 @@ def apply(ai, r, now):
             c.pop("until", None)
             c.pop("out", None)
             c["log"] = ([{"d": today, "note": "보드에서 다시 지켜보기 시작했어요. 다음 주 확인 때 숫자를 새로 봐요."}] + (c.get("log") or []))[:12]
+            c["pin"] = True   # 사용자가 되살린 회사는 자동 교체에서 빼요 (cardswap.py)
             cards[cid] = c
             msg = f"{c.get('name') or r['name']}: 지난 카드를 되살렸어요"
         else:
