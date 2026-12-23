@@ -29,13 +29,16 @@ for r in CAL["items"]:
 
 # 국면 판정: 어느 층이 흔들리는지로 갈라요
 def rows(**st):
-    return [{"layer": l, "st": s} for l in E.LAYERS for s in (st.get(l) or ["정상"] * 3)]
+    return [{"layer": l, "name": E.DROP if i == 0 else "그 밖", "st": s} for l in E.LAYERS for i, s in enumerate(st.get(l) or ["정상"] * 3)]
 
 
 for want, st in {"calm": {}, "swing": {"price": ["살핌", "정상", "정상"]}, "drop": {"price": ["경고", "정상", "정상"]},
                  "slump": {"price": ["경고"] * 3, "real": ["살핌", "살핌", "정상"]}, "credit": {"credit": ["경고", "정상", "정상"]},
                  "crisis": {"real": ["경고", "정상", "정상"], "credit": ["살핌", "살핌", "정상"]}, "hold": {"credit": ["미확인", "미확인", "정상"]}}.items():
     assert E.decide(rows(**st))[0] == want, want
+assert E.decide(rows(lead=["경고", "미확인", "미확인"]))[0] == "calm", "금리 역전만으로 국면이 바뀌거나 보류되지 않아요"
+assert E.decide(rows(price=["정상", "경고", "정상"]))[0] == "swing", "엔화·변동성만 뛰면 단기 흔들림"
+assert {r[1].split(",")[0]: r[0] for r in E.RULES}["엔화"] == "price" and {r[0] for r in E.RULES if "역전" in r[1]} == {"lead"}
 now = datetime(2026, 12, 23, 22, tzinfo=E.KST)
 assert E.phase({}, {}, [], now)["state"] == "hold", "자료가 하나도 없으면 판독 보류"
 old = E.phase({"cards": [{"id": "hy", "value": 9.9, "date": "2026-01-02", "max_age_hours": 120, "source_url": "https://x"}]}, {}, [], now)
