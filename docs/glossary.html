@@ -11,6 +11,8 @@
     }
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
     .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
+    .back { display: inline-block; padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--accent); font-size: 14px; text-decoration: none; }
+    .back:hover { border-color: var(--accent); }
     .notice { background: #172554; border: 1px solid #1d4ed8; padding: 10px 14px; border-radius: 8px; font-size: 13px; color: #dbeafe; margin-bottom: 16px; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
     input[type="search"] { flex: 1 1 280px; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: 15px; }
@@ -30,6 +32,7 @@
 </head>
 <body>
   <div class="wrap">
+    <a class="back" href="./">← 인베스트 보드로 돌아가기</a>
     <h1>알기 쉬운 경제·지표 용어사전</h1>
     <div class="notice">
       사실·해석 기준 안내 전용입니다. 매수·매도 추천이나 목표가·비중 조언을 제공하지 않으며, 보드 고유 지표는 산식과 한계를 함께 표시합니다.
