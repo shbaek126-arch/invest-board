@@ -41,7 +41,8 @@ NOW = datetime(2026, 12, 22, 9, 0, tzinfo=C.KST)
 html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
 
 # 1) 장부: 바뀐 값만, 뒤에만
-check("19개 분석 항목이 모두 장부에 있음", set(C.CATS) == set(re.findall(r'\["(\w+)","[^"]+","분석"\]', html)), str(C.CATS.keys()))
+# gls(경제용어)는 수집 자료가 아니라 사전 화면이라 장부에 없어요
+check("19개 분석 항목이 모두 장부에 있음", set(C.CATS) == set(re.findall(r'\["(\w+)","[^"]+","분석"\]', html)) - {"gls"}, str(C.CATS.keys()))
 trade = {"updated": NOW.isoformat(), "months": [{"ym": m, "exp": v, "imp": 1.0, "bal": 1.0, "exp_yoy": 1.0, "url": "https://www.motir.go.kr/x"} for m, v in
                                                (("2026-08", 100.0), ("2026-10", 120.0), ("2026-11", 130.0))], "items": []}
 files = {"trade.json": trade}
