@@ -1,0 +1,133 @@
+"""재검색 보류·드나든 종목·관찰 카드 자동 교체 회귀 테스트 (인터넷 없음)"""
+import copy
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "collector"))
+import cardswap as W  # noqa: E402
+import discover as D  # noqa: E402
+import review as R  # noqa: E402
+from screener import common, kr, track  # noqa: E402
+
+BAD = []
+
+
+def check(name, ok, info=""):
+    print(("  ✓ " if ok else "  ✗ ") + name + ("" if ok else f" {info}"))
+    if not ok:
+        BAD.append(name)
+
+
+NOW = datetime(2026, 12, 27, 0, 0, tzinfo=timezone.utc)
+
+# ── 재검색 상태
+old = {"updated": "2026-12-16T07:00:00+00:00"}
+s = track.state(old, "us", False, NOW, reason="x")
+check("실패한 시장은 지난 날짜를 그대로 둠", s["as_of_timestamp"] == old["updated"] and not s["ok"])
+check("성공한 시장은 새 날짜", track.state(old, "kr", True, NOW)["as_of_timestamp"] == NOW.isoformat())
+rows, base = track.diff("kr", {"a": "가", "b": "나", "c": "다", "e": "마"}, {"a": "가", "d": "라"}, {"b"}, lambda i: "통과",
+                        lambda i: ("매출 줄어듦", True) if i == "c" else ("자료 없음", False), NOW)
+check("들어옴·빠짐만 적고 보류·자료 없음은 빠짐이 아님", [(r["id"], r["act"]) for r in rows] == [("d", "in"), ("c", "out")], rows)
+check("보류 회사는 견주는 명단에 남음", set(base) == {"a", "b", "d", "e"}, base)
+o, t = {}, NOW
+for _ in range(4):
+    o = {"retry": track.retry(o, True, t)}
+    t += timedelta(hours=3)
+check("한 주 네 번까지만 다시 찾음", o["retry"]["n"] == 4 and not track.due(o, t))
+check("다음 주에는 다시 1번부터", track.retry(o, True, t + timedelta(days=6))["n"] == 1)
+check("두 시간이 지나야 다시 찾음", track.due({"retry": {"n": 1, "last": NOW.isoformat()}}, NOW + timedelta(hours=2)) and not track.due({"retry": {"n": 1, "last": NOW.isoformat()}}, NOW + timedelta(hours=1)))
+check("오류 글의 인증 열쇠를 가림", "abc123" not in common.hide("https://x/api?crtfc_key=abc123&corp=1 실패"))
+
+# ── 발굴: 공시를 못 읽으면 통과가 아니라 보류
+spec = yaml.safe_load((ROOT / "collector/screen_spec.yaml").read_text(encoding="utf-8"))
+ok = lambda k, s=3: {"k": k, "s": s, "t": k, "ok": True, "v": "1", "need": "1", "hard": True}  # noqa: E731
+
+
+def co(i, extra):
+    return {"id": i, "mk": "kr", "code": i[3:], "name": i, "market": "KOSPI", "metrics": {}, "checks": [ok("cap"), ok("roe")], "_x": extra}
+
+
+def deep(c, _):
+    c["checks"] += c["_x"]
+
+
+keep = D.kr_deep, D.peer_check
+D.kr_deep, D.peer_check = deep, lambda *a: None
+U = [co("kr:1", [ok("delist", 1)]), co("kr:2", [{"k": "disc", "s": 1, "t": "DART", "ok": None, "v": "-", "need": "-", "hard": True}]), co("kr:3", []),
+     co("kr:4", [ok("delist", 1), dict(ok("owner", 1), ok=False, v="2회", need="1회 이하")])]
+r = D.finish("kr", spec, U, U, [], {"kr:9": ("시가총액 부족", True)})
+D.kr_deep, D.peer_check = keep
+check("공시를 읽은 회사만 통과", [c["id"] for c in r["passed"]] == ["kr:1"])
+check("공시를 못 읽거나 중간에 실패하면 보류", [c["id"] for c in r["hold"]] == ["kr:2", "kr:3"])
+check("빠진 이유에 값과 기준", r["why_out"]("kr:4") == ("owner: 2회 (기준 1회 이하)", True) and r["why_out"]("kr:9")[1], r["why_out"]("kr:4"))
+
+# ── 투자검토: 공시를 못 읽은 후보
+rv = spec["review"]
+c = {"id": "kr:1", "code": "1", "name": "가", "g": {}}
+real = kr.disclosures
+kr.disclosures = lambda *a: ([], False)
+check("새싹 후보도 공시를 못 읽으면 보류", R.kr_deep(dict(c), rv, spec)["unread"] is True)
+kr.disclosures = lambda *a: ([{"d": "2026-12-01", "t": "최대주주변경", "who": "", "rcp": "1"}, {"d": "2026-11-01", "t": "최대주주변경", "who": "", "rcp": "2"}], True)
+x = R.kr_deep(dict(c), rv, spec)
+check("읽었으면 보류가 풀리고 위험 공시를 셈", x["unread"] is False and x["drop"] == ["최대주주 변경 2회"], x)
+kr.disclosures = real
+
+# ── 카드 교체
+item = lambda i, sc=70, **k: dict({"id": i, "mk": i[:2], "name": i, "score": sc, "cautions": [], "drop": [], "unread": False, "cand": True, "links": [["네이버", "https://x"]]}, **k)  # noqa: E731
+card = lambda n, st="관찰", d="2026-12-06", **k: dict({"name": n, "mk": "kr", "status": st, "buy_if": [{"t": "b", "met": True, "note": ""}], "quit_if": [{"t": "매출이 줄어듦", "met": False, "note": ""}],  # noqa: E731
+                                                     "log": [{"d": d, "note": "관찰 카드 시작"}], "t": NOW.isoformat()}, **k)
+mk = {"kr": {"ok": True, "as_of_timestamp": NOW.isoformat()}, "us": {"ok": False, "as_of_timestamp": "2026-12-16T00:00:00+00:00"}}
+quit_ = [{"t": "매출이 줄어듦", "met": True, "note": "3분기 -52%"}]
+AI = {"cards": {"kr:q": card("위험신호", quit_if=quit_), "kr:p": card("직접고름", quit_if=quit_, pin=True), "kr:l": card("보드요청", quit_if=quit_, log=[{"d": "2026-12-20", "note": "보드에서 요청해 관찰 카드 시작"}]),
+                "kr:w": card("미달"), "kr:g": card("검토미달", "검토"), "kr:s": card("오래됨", d="2026-10-01", buy_if=[{"t": "b", "met": None}]), "kr:r": card("위험공시", "검토"),
+                "kr:u": card("못읽음", quit_if=quit_), "us:x": card("미국", mk="us", quit_if=quit_), "kr:ok": card("그대로")},
+      "past": {"kr:n5": {"name": "뺀곳", "until": "2026-12-01"}, "kr:n6": {"name": "쉬는곳", "until": "2026-12-20", "auto": True}}}
+REV = {"markets": mk, "weak": {"kr:w": {"n": 2}, "kr:g": {"n": 3}, "kr:ok": {"n": 1}},
+       "items": [item("kr:n1", 90), item("kr:n2", 80), item("kr:n3", 95, unread=True), item("kr:n4", 95, cautions=["a", "b"]), item("kr:n5", 99), item("kr:n6", 98), item("us:n9", 99)],
+       "watch": [item("kr:q"), item("kr:p"), item("kr:l"), item("kr:w", cand=False, not_cand="매출 성장이 기준 아래"), item("kr:g", cand=False), item("kr:s"), item("kr:r", drop=["횡령·배임 등 공시"]), item("kr:u", unread=True), item("us:x"), item("kr:ok", cand=False)]}
+p = W.plan(REV, AI, NOW)
+check("위험 공시 → 위험 신호 → 두 주 미달 순서로 3곳", [x["out"] for x in p["swaps"]] == ["kr:r", "kr:q", "kr:w"], [x["out"] for x in p["swaps"]])
+sk = {x["id"] for x in p["skipped"]}
+check("못 읽은 회사·재검색 실패한 시장은 판단하지 않음", {"kr:u", "us:x"} <= sk and "kr:s" in sk, sk)
+check("직접 고른 카드는 빼지 않음", not {"kr:p", "kr:l"} & ({x["out"] for x in p["swaps"]} | sk))
+check("대신할 후보는 확인된 곳만, 뺀 회사·쉬는 회사 제외", [x["id"] for x in p["swaps"][0]["options"]] == ["kr:n1", "kr:n2"], [x["id"] for x in p["swaps"][0]["options"]])
+check("후보가 없으면 그대로", not W.plan(dict(REV, items=[]), AI, NOW)["swaps"])
+
+
+def tries(ai, pl):
+    try:
+        return W.apply(ai, REV, pl, NOW)
+    except ValueError as e:
+        return str(e)
+
+
+p["swaps"][1].update({"in": "kr:n1", "in_why": "최근 1년 매출이 120% 늘고 흑자로 돌아섰어요."})
+check("새 카드가 없으면 적용하지 않음", isinstance(tries(AI, p), str))
+A2 = copy.deepcopy(AI)
+A2["cards"]["kr:n1"] = card("새회사")
+new, recs = tries(A2, p)
+check("옛 카드는 past, 새 카드에 이동 기록", "kr:q" not in new["cards"] and new["past"]["kr:q"]["out"] == "자동 교체 → 새회사" and new["cards"]["kr:n1"]["log"][0]["note"].startswith("'위험신호' 대신 관찰 카드로 이동했어요"))
+check("교체 기록에 뺀 이유·들어온 이유·출처", len(recs) == 1 and "3분기 -52%" in recs[0]["out_why"] and "120%" in recs[0]["in_why"] and all(recs[0].get(k) for k in ("as_of_timestamp", "max_age_hours", "source_tier", "source_url")))
+check("원본은 바뀌지 않음", "kr:q" in A2["cards"])
+check("이번 주 한도에서 이미 바꾼 수를 뺌", len(W.plan(REV, new, NOW)["swaps"]) <= 2)
+q = copy.deepcopy(p)
+q["swaps"][1]["in"] = "kr:n3"
+A3 = copy.deepcopy(A2)
+A3["cards"]["kr:n3"] = card("못읽은곳")
+check("공시를 못 읽은 회사로는 바꾸지 않음", isinstance(tries(A3, q), str))
+check("음성 문장", W.lines(new, NOW) == ["관찰 카드를 위험신호에서 새회사로 바꿨어요. 위험 신호가 확인됐어요."], W.lines(new, NOW))
+check("조사", W.josa("산일", "으로", "로") == "로" and W.josa("파두원", "으로", "로") == "으로" and W.josa("RKLB", "은", "는") == "는")
+k = W.weak({}, {"kr:w": {"cand": False}}, {"kr:w"}, NOW)
+k = W.weak(k, {"kr:w": {"cand": False}}, {"kr:w"}, NOW + timedelta(hours=5))
+check("같은 주에 다시 돌아도 한 번만 셈", k["kr:w"]["n"] == 1)
+check("다음 주에도 미달이면 2", W.weak(k, {"kr:w": {"cand": False}}, {"kr:w"}, NOW + timedelta(days=7))["kr:w"]["n"] == 2)
+check("조건에 다시 맞으면 지움, 못 읽었으면 그대로", not W.weak(k, {"kr:w": {"cand": True}}, {"kr:w"}, NOW) and W.weak(k, {"kr:w": {"cand": False, "unread": True}}, {"kr:w"}, NOW + timedelta(days=7)) == k)
+
+if BAD:
+    print("실패:", BAD)
+    sys.exit(1)
+print("재검색·보류·관찰 카드 교체 테스트 통과")

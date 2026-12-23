@@ -26,6 +26,7 @@ python3 tests/test_boardcheck.py
 echo "== 8/10 투자검토 카드 ↔ 최근 분기 실적"
 python3 tests/test_cardcheck.py
 python3 collector/cardcheck.py --check
+python3 tests/test_cardswap.py
 echo "== 9/10 판정 성적·일정·알림·이름 겹침·종목별 수급 기준일·투자지표 출처 칸·사후 점검, 로그인 잠금·백업"
 python3 tests/test_scoreboard.py
 python3 tests/test_flows.py
