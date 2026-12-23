@@ -4,13 +4,14 @@
   python collector/cardswap.py --apply FILE   FILE 의 in·in_why 를 채운 뒤: 옛 카드를 past 로 옮기고 교체 기록(swaps)을 남김
 
 빼는 까닭 (먼저 나온 것부터)
-  risk   위험 공시(관리종목·감사의견·횡령·최대주주 변경 등)
+  risk   최근 1년 안의 위험 공시(관리종목·감사의견·횡령·최대주주 변경 등). 실질심사 '제외 결정'처럼 풀렸다는 공시가 뒤에 나온 것은 세지 않음
   quit   카드의 위험 신호가 확인됨
   weak   두 주 연속 새싹 후보 조건에 안 맞음 ('검토'·'투자 가능'은 이 이유로 빼지 않음)
   stale  8주 동안 확인된 조건이 하나도 없음 ('관찰'만)
 지키는 것
   - 사용자가 직접 고르거나 되살린 카드(pin)는 자동으로 빼지 않아요.
   - 그 시장의 재검색이 끝나고 공시까지 읽힌 회사로만 판단하고, 같은 시장의 확인된 후보로만 바꿔요. 대신할 곳이 없으면 그대로 둬요.
+  - 후보 점수는 연간 실적이라, 최근 분기도 확인된 곳만 넣어요: 올해 누적 매출이 늘고, 최근 분기 매출이 30% 넘게 줄지 않은 회사.
   - 한 주에 3곳까지. 뺀 카드는 past 에 남아 화면에서 되살릴 수 있어요.
 """
 import json
@@ -26,7 +27,11 @@ MAX_SWAP = 3
 STALE_DAYS = 56
 REST_DAYS = 56        # 자동으로 뺀 회사가 다시 후보로 들어올 수 있을 때까지
 FRESH_DAYS = 9
+RISK_DAYS = 365
+CLEARED = re.compile(r"(심사|상장폐지).{0,12}(대상\s*제외|사유\s*해소)|상장\s*유지\s*결정|개선기간\s*종료.{0,10}유지")
 OPTIONS = 5
+LOOK = 15             # 최근 분기 실적까지 확인하는 앞쪽 후보 수(시장마다)
+Q_DROP = -30          # 최근 분기 매출이 1년 전보다 이만큼 넘게 줄었으면 넣지 않음(%)
 KEEP = 60
 PAST_MAX = 40
 SAY = {"risk": "위험 공시가 나왔어요", "quit": "위험 신호가 확인됐어요", "weak": "두 주 연속 후보 조건에 안 맞았어요", "stale": "8주 동안 확인된 조건이 없었어요"}
@@ -62,10 +67,21 @@ def usable(rev, mk, now):
     return bool(m.get("ok")) and (now - datetime.fromisoformat(m["as_of_timestamp"])).days < FRESH_DAYS
 
 
+def live_risk(it, now):
+    """아직 풀리지 않은 최근 1년 안의 위험 공시. 후보에서 빠지는 이력(drop, 3년)과 달리 지금 걱정할 것만 봐요 (2026-12-23 파두: '제외 결정'을 위험으로 잘못 셈)"""
+    ev = [e for e in it.get("risk") or [] if e["k"] not in ("mezz", "rights") and "예고" not in e["t"]]
+    freed = max((e["d"] for e in ev if CLEARED.search(e["t"])), default="")
+    today = now.astimezone(KST).date()
+    return [e for e in ev if (today - _day(e["d"])).days <= RISK_DAYS and not (e["k"] in ("delist", "crime") and e["d"] <= freed)]
+
+
 def why(cid, c, it, wk, now):
     """이 카드를 빼야 하는 이유 (종류, 글) 또는 None"""
     if it.get("drop"):
-        return "risk", ", ".join(it["drop"])
+        r = live_risk(it, now)
+        if r:
+            e = max(r, key=lambda e: e["d"])
+            return "risk", f"{e['t']} ({e['d']})"
     q = next((x for x in c.get("quit_if") or [] if x.get("met") is True), None)
     if q:
         return "quit", q["t"] + (f" — {q['note']}" if q.get("note") else "")
@@ -80,8 +96,14 @@ def why(cid, c, it, wk, now):
     return None
 
 
+def steady(x):
+    """최근 실적이 꺾이지 않았는가. 분기나 누적 값을 못 받았으면 확인 안 됨으로 봐요"""
+    q = x.get("q") or {}
+    return q.get("ytd_yoy") is not None and q["ytd_yoy"] > 0 and q.get("rev_yoy") is not None and q["rev_yoy"] >= Q_DROP
+
+
 def options(rev, ai, mk, now):
-    """대신 들어올 수 있는 후보: 공시까지 확인됐고 주의 표시가 하나 이하인 곳, 점수순"""
+    """대신 들어올 수 있는 후보: 공시·최근 분기까지 확인됐고 주의 표시가 하나 이하인 곳, 점수순"""
     cards, past = ai.get("cards") or {}, ai.get("past") or {}
     asked = {r.get("id") for r in ai.get("requests") or []}
     today = now.astimezone(KST).date()
@@ -89,7 +111,7 @@ def options(rev, ai, mk, now):
     def resting(i):
         p = past.get(i)
         return p and not (p.get("auto") and (today - _day(p["until"])).days >= REST_DAYS)
-    L = [x for x in rev.get("items") or [] if x["mk"] == mk and x.get("cand", True) and not x.get("unread") and not x.get("drop")
+    L = [x for x in rev.get("items") or [] if x["mk"] == mk and x.get("cand", True) and steady(x) and not x.get("unread") and not x.get("drop")
          and x["id"] not in cards and x["id"] not in asked and not resting(x["id"]) and len(x.get("cautions") or []) <= 1]
     return sorted(L, key=lambda x: -x["score"])
 
@@ -145,7 +167,7 @@ def apply(ai, rev, p, now):
             raise ValueError(f"{s.get('name')}: 지금 규칙으로는 뺄 카드가 아니에요")
         if len(used) >= room:
             raise ValueError(f"한 주에 {MAX_SWAP}곳까지만 바꿔요")
-        if i not in {q["id"] for q in s.get("options") or []} or i in used or i not in data or data[i]["mk"] != x["mk"] or data[i].get("unread") or data[i].get("drop"):
+        if i not in {q["id"] for q in s.get("options") or []} or i in used or i not in data or data[i]["mk"] != x["mk"] or data[i].get("unread") or data[i].get("drop") or not steady(data[i]):
             raise ValueError(f"{i}: 대신 들어올 수 있는 확인된 후보가 아니에요")
         card = (ai.get("cards") or {}).get(i)
         if not card or card.get("status") != "관찰":
