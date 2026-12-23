@@ -1024,9 +1024,11 @@ i{font-style:normal}.u{color:#ff6f61}.d{color:#64a6ff}
 .card input:focus{outline:1px solid #d9b25a;border-color:#d9b25a}
 .card button{margin-top:14px;width:100%;padding:11px;font:inherit;font-weight:700;border:0;background:#d9b25a;color:#0a1424;cursor:pointer}
 .card .err{color:#ff6f61;font-size:13px;margin:10px 0 0}.card .asof{font-size:11px;color:#5f7290;margin-top:8px}
-.card .duty{margin:14px 0 0;padding-top:12px;border-top:1px solid #2c4066;font-size:12px;line-height:1.6;color:#aebbd0;word-break:keep-all}
+.card .duty{margin:14px 0 0;padding:9px 11px;border:1px solid #d9b25a;background:#d9b25a14;font-size:12.5px;font-weight:700;line-height:1.6;color:#d9b25a;word-break:keep-all;text-align:center}
+.card .duty::before{content:"⚠\\FE0E  "}.card .duty::after{content:"  ⚠\\FE0E"}
+@media(prefers-reduced-motion:no-preference){.card .duty{animation:duty 1.6s ease-in-out 1s 3}}@keyframes duty{50%{opacity:.15}}
 @media(max-width:1100px){.scene{grid-template-columns:1fr 1fr}.pn.mood{display:none}}
-@media(max-width:760px){body.lg{overflow:auto}.scene{position:relative;grid-template-columns:1fr;padding:14px 14px 440px;min-height:100vh;box-sizing:border-box}
+@media(max-width:760px){body.lg{overflow:auto}.scene{position:relative;grid-template-columns:1fr;padding:14px 14px 470px;min-height:100vh;box-sizing:border-box}
  .brand h1{font-size:26px}.steps{margin-left:0}.pn.heatp{display:none}.veil{background:linear-gradient(180deg,transparent 40%,#040912 85%)}
  .card{left:12px;right:12px;bottom:12px;width:auto}}
 @media(prefers-reduced-motion:reduce){.tk div,.nw div{animation:none}}

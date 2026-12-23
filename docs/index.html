@@ -928,9 +928,13 @@ table.al-m>:is(tbody,tfoot)>tr>td{vertical-align:middle}th.al-r .srtx>i{margin:0
 .rgd{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px;margin:6px 0 2px;font-size:13px;line-height:1.6}.rgd dt{color:var(--mute);font-weight:700}.rgd dd{margin:0;color:var(--ink)}
 .rgck{margin-top:1px}.rgck summary{font-size:12px}.rgck p{margin:3px 0 4px;font-size:13px;line-height:1.6;color:var(--ink)}
 @media(max-width:760px){.rgd{grid-template-columns:1fr;gap:0}.rgd dd{margin-bottom:5px}.srton{display:table-cell!important}table.srtw{display:block;overflow-x:auto}.rgcap details{max-width:calc(100vw - 60px)}.wctl .srtb{display:flex}}
-/* 투자 책임 안내(2026-12-24 사용자 요청): 넓은 화면은 맨 아래 한 줄로 늘 보이고, 좁은 화면은 본문 위에 있어 내리면 같이 올라가요. 문구는 relay/worker.js DUTY 와 같게 */
-.duty{margin:0;padding:6px 14px;font-size:12px;line-height:1.5;color:var(--mute);text-align:center;word-break:keep-all;border-bottom:1px solid var(--rule)}
+/* 투자 책임 안내(2026-12-24 사용자 요청): 넓은 화면은 맨 아래 한 줄로 늘 보이고, 좁은 화면은 본문 위에 있어 내리면 같이 올라가요. 문구는 relay/worker.js DUTY 와 같게.
+   눈에 띄게 앞뒤 ⚠ 기호와 금색으로 두고, 화면을 열 때 세 번 천천히 깜빡인 뒤 멈춰요(계속 깜빡이면 본문 읽기를 방해해요) */
+.duty{margin:0;padding:6px 14px;font-size:13px;font-weight:700;line-height:1.5;color:var(--gold);text-align:center;word-break:keep-all;border-bottom:1px solid var(--rule)}
+.duty::before{content:"⚠\FE0E  "}.duty::after{content:"  ⚠\FE0E"}
 @media(min-width:1101px){.duty{order:9;flex:none;padding:0 20px 4px;border:0}main{padding-bottom:4px}}
+@media(prefers-reduced-motion:no-preference){.duty{animation:duty 1.6s ease-in-out 1s 3}}
+@keyframes duty{50%{opacity:.15}}
 </style>
 </head>
 <body>
