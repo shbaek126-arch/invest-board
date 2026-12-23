@@ -1,0 +1,1521 @@
+{
+  "order": 6,
+  "categories": [
+    "채권·신용",
+    "은행·가계대출"
+  ],
+  "terms": [
+    {
+      "id": "bond",
+      "term": "채권",
+      "aliases": [
+        "국채",
+        "회사채",
+        "이표채",
+        "쿠폰",
+        "만기"
+      ],
+      "category": "채권·신용",
+      "scope": "general",
+      "summary": "돈을 빌리면서 이자와 갚을 날을 약속한 증서입니다.",
+      "how_to_read": "발행자의 신용, 만기, 표면 이자율, 지금 가격으로 계산한 수익률을 봅니다.",
+      "usage_context": "금리가 오르면 채권 값이 내린다는 설명의 주인공입니다.",
+      "flow_signal": "시장 금리가 오르면 이미 발행된 채권의 가격은 내리고, 금리가 내리면 가격은 오릅니다.",
+      "caveat": "만기까지 갖고 있어도 발행자가 갚지 못하면 손실이 생깁니다.",
+      "source_note": "금융 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "시장금리가 오르면",
+          "impacts": [
+            {
+              "target": "채권 가격",
+              "direction": "하락 압력",
+              "mechanism": "이미 나온 채권의 이자가 상대적으로 낮아 보여 값이 내려감"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "만기수익률 (YTM)",
+          "with_id": "ytm",
+          "aligned_meaning": "값과 수익률이 반대로 움직이면 정상",
+          "diverging_meaning": "회사채 값만 떨어지면 신용 문제 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "ytm",
+          "relation": "동행",
+          "note": "값과 수익률은 거울처럼 반대로 움직임"
+        },
+        {
+          "target_id": "stock",
+          "relation": "상쇄·충돌",
+          "note": "불안할 때 자금이 옮겨 가는 상대편"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "한국은행 경제통계시스템(ECOS)",
+          "why": "국고채와 회사채 금리",
+          "query": "채권 금리"
+        }
+      ],
+      "related": [
+        "ytm",
+        "duration",
+        "credit-spread"
+      ],
+      "tags": [
+        "기초",
+        "채권"
+      ]
+    },
+    {
+      "id": "ytm",
+      "term": "만기수익률 (YTM)",
+      "aliases": [
+        "채권수익률",
+        "와이티엠",
+        "채권금리"
+      ],
+      "category": "채권·신용",
+      "scope": "general",
+      "summary": "채권을 지금 가격에 사서 만기까지 갖고 있을 때의 연간 수익률입니다.",
+      "how_to_read": "뉴스에서 말하는 '국채 금리'는 대부분 이 값입니다.",
+      "usage_context": "뉴스에서 '국채 금리'라고 부르는 숫자가 바로 이것입니다.",
+      "flow_signal": "만기수익률이 오르면 채권 가격은 내린 것입니다.",
+      "caveat": "받은 이자를 같은 금리로 다시 굴린다고 가정한 값입니다.",
+      "source_note": "금융 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "국채 금리가 오르면",
+          "impacts": [
+            {
+              "target": "DCF (현금흐름할인법)",
+              "target_id": "dcf",
+              "direction": "하락 압력",
+              "mechanism": "할인율이 올라 먼 이익의 지금 값이 줄 수 있음"
+            },
+            {
+              "target": "기업 조달 비용",
+              "target_id": "corporate-bond-issuance",
+              "direction": "상승 압력",
+              "mechanism": "회사채 발행 비용도 함께 오르기 쉬움"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "기준금리",
+          "with_id": "base-rate",
+          "aligned_meaning": "정책금리와 같이 움직이면 정책 기대가 이끄는 모습",
+          "diverging_meaning": "정책은 내리는데 장기금리가 오르면 재정·물가 걱정 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "base-rate",
+          "relation": "후행",
+          "note": "기준금리 기대를 반영해 움직임"
+        },
+        {
+          "target_id": "discount-rate",
+          "relation": "선행",
+          "note": "주식 평가의 바탕이 됨"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '투자지표' 탭",
+          "why": "한국·미국 10년 금리 카드",
+          "query": "국채 금리"
+        }
+      ],
+      "related": [
+        "bond",
+        "yield-curve",
+        "term-premium"
+      ],
+      "tags": [
+        "채권",
+        "금리"
+      ]
+    },
+    {
+      "id": "duration",
+      "term": "듀레이션",
+      "aliases": [
+        "채권만기",
+        "금리민감도"
+      ],
+      "category": "채권·신용",
+      "scope": "general",
+      "summary": "채권에 넣은 돈을 되찾는 데 걸리는 평균 기간이자, 금리가 변할 때 가격이 얼마나 움직이는지 나타내는 값입니다.",
+      "how_to_read": "수정 듀레이션이 5면 금리가 1%포인트 오를 때 가격이 약 5% 내린다고 어림합니다.",
+      "usage_context": "장기채 펀드가 왜 더 크게 출렁이는지 설명할 때 나옵니다.",
+      "flow_signal": "듀레이션이 길수록 금리 변화에 가격이 크게 움직입니다.",
+      "caveat": "금리가 크게 변하면 어림값과 실제의 차이가 커집니다.",
+      "source_note": "금융 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "금리가 1%포인트 오르면",
+          "impacts": [
+            {
+              "target": "채권 가격",
+              "direction": "하락 압력",
+              "mechanism": "듀레이션이 길수록 더 크게 내림"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "만기수익률 (YTM)",
+          "with_id": "ytm",
+          "aligned_meaning": "금리 변화와 가격 변화가 계산대로면 금리 요인",
+          "diverging_meaning": "가격이 더 크게 내리면 신용이나 거래 부족 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "term-premium",
+          "relation": "전이·파급",
+          "note": "긴 채권일수록 기간 보상 변화에 민감"
+        },
+        {
+          "target_id": "etf",
+          "relation": "동행",
+          "note": "채권 ETF 설명서의 핵심 숫자"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "KRX 정보데이터시스템",
+          "why": "채권 ETF의 평균 듀레이션",
+          "query": "듀레이션"
+        }
+      ],
+      "related": [
+        "bond",
+        "term-premium"
+      ],
+      "tags": [
+        "채권",
+        "위험"
+      ]
+    },
+    {
+      "id": "credit-spread",
+      "term": "신용 스프레드",
+      "aliases": [
+        "크레딧스프레드",
+        "회사채스프레드",
+        "하이일드스프레드",
+        "가산금리"
+      ],
+      "category": "채권·신용",
+      "scope": "both",
+      "summary": "같은 만기의 국채보다 회사채가 더 주는 금리의 폭입니다.",
+      "how_to_read": "신용등급이 낮은 하이일드 채권의 스프레드는 부도 걱정을 재는 데 씁니다.",
+      "usage_context": "경기와 부도 걱정의 온도를 볼 때 나옵니다.",
+      "flow_signal": "벌어지면 돈을 빌리기 어려워지는 흐름, 좁혀지면 위험을 덜 걱정하는 흐름입니다.",
+      "caveat": "거래가 적은 채권은 실제보다 늦게 반영될 수 있습니다.",
+      "source_note": "금융 일반 개념(미국 자료: ICE BofA, FRED)",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "평온한 편",
+          "range_text": "미국 하이일드 스프레드 4%p 미만",
+          "basis_note": "미국 하이일드 지수(ICE BofA OAS)의 과거 흐름으로 어림한 참고선. 지수에 든 회사의 신용도가 바뀌면 같은 숫자의 뜻도 달라지고 한국 회사채에는 쓰지 않음",
+          "typical_reading": "부도 걱정이 작은 때 자주 보이던 구간"
+        },
+        {
+          "label": "경계",
+          "range_text": "5%p 안팎 이상",
+          "basis_note": "미국 하이일드 지수(ICE BofA OAS)의 과거 흐름으로 어림한 참고선. 지수에 든 회사의 신용도가 바뀌면 같은 숫자의 뜻도 달라지고 한국 회사채에는 쓰지 않음",
+          "typical_reading": "불안이 커진 때로 읽는 일이 많은 구간"
+        },
+        {
+          "label": "위기 수준",
+          "range_text": "8%p 이상",
+          "basis_note": "미국 하이일드 지수(ICE BofA OAS)의 과거 흐름으로 어림한 참고선. 지수에 든 회사의 신용도가 바뀌면 같은 숫자의 뜻도 달라지고 한국 회사채에는 쓰지 않음",
+          "typical_reading": "2008·2020년 같은 충격 때 넘어선 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "스프레드가 빨리 벌어지면",
+          "impacts": [
+            {
+              "target": "기업 조달 비용",
+              "target_id": "corporate-bond-issuance",
+              "direction": "상승 압력",
+              "mechanism": "기업이 돈 빌리는 값이 오름"
+            },
+            {
+              "target": "주식과 주가",
+              "target_id": "stock",
+              "direction": "하락 압력",
+              "mechanism": "위험을 피하는 분위기가 번질 수 있음"
+            },
+            {
+              "target": "설비투자 (CAPEX)",
+              "target_id": "capex",
+              "direction": "축소",
+              "mechanism": "투자를 미룰 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "VIX (변동성지수)",
+          "with_id": "vix",
+          "aligned_meaning": "스프레드와 변동성이 같이 오르면 위험 회피 해석과 맞음",
+          "diverging_meaning": "변동성만 뛰고 스프레드가 잠잠하면 주식 쪽 수급 문제일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "business-cycle",
+          "relation": "선행",
+          "note": "경기 둔화보다 먼저 벌어지는 편"
+        },
+        {
+          "target_id": "vix",
+          "relation": "동행",
+          "note": "위험 회피 때 함께 움직임"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '투자지표' 탭",
+          "why": "하이일드 스프레드 카드",
+          "query": "하이일드"
+        }
+      ],
+      "related": [
+        "corporate-rating",
+        "cds",
+        "financial-conditions"
+      ],
+      "tags": [
+        "신용",
+        "선행"
+      ],
+      "link_names": [
+        "스프레드"
+      ]
+    },
+    {
+      "id": "corporate-rating",
+      "term": "회사채 신용등급",
+      "aliases": [
+        "투자등급",
+        "투기등급",
+        "하이일드",
+        "정크본드",
+        "신용평가"
+      ],
+      "category": "채권·신용",
+      "scope": "general",
+      "summary": "신용평가사가 회사채 발행 기업의 빚 갚을 능력을 매긴 등급입니다.",
+      "how_to_read": "BBB- 이상을 투자등급, 그 아래를 투기등급(하이일드)이라고 부릅니다.",
+      "usage_context": "회사채 금리와 자금 조달 여력을 볼 때 나옵니다.",
+      "flow_signal": "등급이나 전망이 내려가면 이자 비용과 만기 연장 부담이 커질 수 있습니다.",
+      "caveat": "국내와 해외 평가사의 같은 등급은 기준이 달라 똑같이 볼 수 없습니다.",
+      "source_note": "평가 기관: 한국기업평가·한국신용평가·NICE신용평가, S&P 등",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "등급이 투기등급으로 내려가면",
+          "impacts": [
+            {
+              "target": "기업 조달 비용",
+              "target_id": "corporate-bond-issuance",
+              "direction": "상승 압력",
+              "mechanism": "투자등급만 살 수 있는 기관이 팔아 금리가 뛸 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "신용 스프레드",
+          "with_id": "credit-spread",
+          "aligned_meaning": "등급과 스프레드가 같이 나빠지면 신용 악화 해석과 맞음",
+          "diverging_meaning": "등급은 그대로인데 스프레드가 벌어지면 시장이 먼저 움직인 것"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "credit-spread",
+          "relation": "후행",
+          "note": "시장 금리보다 등급이 늦게 바뀌는 편"
+        },
+        {
+          "target_id": "interest-coverage",
+          "relation": "후행",
+          "note": "재무 지표가 나빠진 뒤 조정"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "회사 IR 자료",
+          "why": "신용평가사의 등급 전망과 근거",
+          "query": "회사채 등급"
+        }
+      ],
+      "related": [
+        "credit-spread",
+        "debt-ratio"
+      ],
+      "tags": [
+        "신용",
+        "기업"
+      ],
+      "link_names": [
+        "신용등급"
+      ]
+    },
+    {
+      "id": "corporate-bond-issuance",
+      "term": "회사채 발행과 수요예측",
+      "aliases": [
+        "회사채발행",
+        "회사채수요예측",
+        "미매각",
+        "크레딧시장",
+        "차환",
+        "민평금리"
+      ],
+      "category": "채권·신용",
+      "scope": "general",
+      "summary": "기업이 채권을 팔아 돈을 구하는 일로, 먼저 기관에게 얼마나 살지 물어 금리를 정합니다.",
+      "how_to_read": "모집액에 견준 주문 배수와, 시장 평균(민평)보다 높은 금리로 정해졌는지를 봅니다.",
+      "usage_context": "연초 발행이 몰릴 때나 자금시장이 얼어붙을 때 나옵니다.",
+      "flow_signal": "주문이 넘치고 금리가 낮게 정해지면 자금 사정이 좋은 쪽입니다.",
+      "caveat": "일부 우량 회사만 잘 되고 낮은 등급은 막히는 쏠림이 숨을 수 있습니다.",
+      "source_note": "채권시장 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "팔리지 않은 물량이 늘면",
+          "impacts": [
+            {
+              "target": "기업어음과 전자단기사채",
+              "target_id": "commercial-paper",
+              "direction": "상승 압력",
+              "mechanism": "짧은 기업어음으로 돌려 막으려 할 수 있음"
+            },
+            {
+              "target": "신용 스프레드",
+              "target_id": "credit-spread",
+              "direction": "확대",
+              "mechanism": "가산금리가 벌어질 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "신용 스프레드",
+          "with_id": "credit-spread",
+          "aligned_meaning": "주문이 많고 스프레드가 좁아지면 자금이 도는 모습",
+          "diverging_meaning": "주문은 많은데 낮은 등급 스프레드가 벌어지면 쏠림 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "capex",
+          "relation": "선행",
+          "note": "돈을 구한 뒤 투자가 이어짐"
+        },
+        {
+          "target_id": "financial-conditions",
+          "relation": "동행",
+          "note": "돈 빌리기 쉬운 정도를 보여 줌"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "증권신고서의 수요예측 결과",
+          "query": "회사채 수요예측"
+        }
+      ],
+      "related": [
+        "corporate-rating",
+        "commercial-paper"
+      ],
+      "tags": [
+        "자금조달",
+        "채권"
+      ]
+    },
+    {
+      "id": "hybrid-bond",
+      "term": "신종자본증권과 영구채",
+      "aliases": [
+        "영구채",
+        "신종자본증권",
+        "후순위채",
+        "코코본드",
+        "조건부자본증권",
+        "콜옵션행사"
+      ],
+      "category": "채권·신용",
+      "scope": "general",
+      "summary": "만기가 아주 길거나 없어서 빚이지만 회계에서 자본으로 쳐 주는 채권입니다.",
+      "how_to_read": "몇 해 뒤 회사가 되사는 날(콜 날짜)과 그 뒤 금리가 얼마나 오르는지를 봅니다.",
+      "usage_context": "은행·보험사와 빚 많은 대기업의 자본 확충 기사에 나옵니다.",
+      "flow_signal": "부채비율은 낮아 보이지만 이자 부담은 그대로 남습니다.",
+      "caveat": "콜을 행사하지 않으면 시장이 크게 놀라는 일이 있습니다(2022년 한국 보험사 사례).",
+      "source_note": "자본시장 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "영구채를 발행하면",
+          "impacts": [
+            {
+              "target": "부채비율",
+              "target_id": "debt-ratio",
+              "direction": "하락 압력",
+              "mechanism": "자본으로 잡혀 비율이 낮아 보임"
+            },
+            {
+              "target": "보통주 주주 몫 이익",
+              "target_id": "net-income",
+              "direction": "하락 압력",
+              "mechanism": "이자 성격의 배당이 주주 몫을 줄임"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "부채비율",
+          "with_id": "debt-ratio",
+          "aligned_meaning": "영구채를 빚으로 쳐도 비율이 견딜 만하면 안정 쪽",
+          "diverging_meaning": "빼면 좋고 넣으면 나쁘면 겉보기 개선"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "bis-ratio",
+          "relation": "동행",
+          "note": "은행은 자본비율을 채우려고 발행"
+        },
+        {
+          "target_id": "corporate-rating",
+          "relation": "전이·파급",
+          "note": "신용평가는 일부만 자본으로 인정"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "자본 항목의 신종자본증권 주석",
+          "query": "신종자본증권"
+        }
+      ],
+      "related": [
+        "bis-ratio",
+        "debt-ratio"
+      ],
+      "tags": [
+        "자본",
+        "채권"
+      ]
+    },
+    {
+      "id": "default-restructuring",
+      "term": "부도와 워크아웃·회생절차",
+      "aliases": [
+        "디폴트",
+        "워크아웃",
+        "법정관리",
+        "회생절차",
+        "기업구조조정",
+        "출자전환",
+        "채무불이행"
+      ],
+      "category": "채권·신용",
+      "scope": "general",
+      "summary": "약속한 날 빚을 못 갚는 것이 부도이고, 워크아웃은 채권단과, 회생절차는 법원 아래에서 빚을 다시 짜는 일입니다.",
+      "how_to_read": "어떤 절차인지, 빚을 주식으로 바꾸는지(출자전환), 거래가 정지되는지를 봅니다.",
+      "usage_context": "건설사나 유통회사의 자금난 기사에 나옵니다.",
+      "flow_signal": "출자전환이 되면 회사 빚은 줄지만 기존 주주 몫도 크게 줄 수 있습니다.",
+      "caveat": "절차가 시작됐다는 것만으로 살아날지 문을 닫을지 정해지지 않습니다.",
+      "source_note": "기업구조조정촉진법·채무자회생법 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "큰 회사가 부도를 내면",
+          "impacts": [
+            {
+              "target": "부실채권과 연체율",
+              "target_id": "npl",
+              "direction": "상승 압력",
+              "mechanism": "돈을 빌려준 은행의 부실이 늚"
+            },
+            {
+              "target": "신용 스프레드",
+              "target_id": "credit-spread",
+              "direction": "확대",
+              "mechanism": "비슷한 등급의 금리가 함께 벌어질 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "이자보상배율",
+          "with_id": "interest-coverage",
+          "aligned_meaning": "이자를 오래 못 벌었으면 예고된 어려움",
+          "diverging_meaning": "이익은 나는데 부도면 만기가 몰린 유동성 문제"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "interest-coverage",
+          "relation": "후행",
+          "note": "이자 부담이 쌓인 뒤 나타남"
+        },
+        {
+          "target_id": "npl",
+          "relation": "선행",
+          "note": "은행 부실 통계보다 먼저"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "채권은행 관리절차·회생절차 공시",
+          "query": "회생절차 개시신청"
+        }
+      ],
+      "related": [
+        "npl",
+        "capital-reduction"
+      ],
+      "tags": [
+        "위험",
+        "절차"
+      ]
+    },
+    {
+      "id": "abs-mbs",
+      "term": "자산유동화증권 (ABS·MBS)",
+      "aliases": [
+        "ABS",
+        "MBS",
+        "유동화증권",
+        "주택저당증권",
+        "CDO",
+        "CLO",
+        "커버드본드"
+      ],
+      "category": "채권·신용",
+      "scope": "general",
+      "summary": "대출이나 할부금처럼 앞으로 들어올 돈을 묶어 그것을 바탕으로 낸 증권입니다.",
+      "how_to_read": "무엇을 묶었는지와, 손실을 먼저 떠안는 순위가 어떻게 나뉘었는지를 봅니다.",
+      "usage_context": "미국 주택금융과 카드·캐피탈사 자금 조달 기사에 나옵니다.",
+      "flow_signal": "금리가 내리면 집주인이 대출을 갈아타 돈이 일찍 돌아오는 일이 늘어납니다.",
+      "caveat": "여러 번 묶으면 바탕 자산의 부실이 보이지 않을 수 있습니다(2008년 사례).",
+      "source_note": "자산유동화 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "바탕 대출의 연체가 늘면",
+          "impacts": [
+            {
+              "target": "유동화증권 가격",
+              "target_id": "abs-mbs",
+              "direction": "하락 압력",
+              "mechanism": "낮은 순위부터 손실이 생김"
+            },
+            {
+              "target": "신용 스프레드",
+              "target_id": "credit-spread",
+              "direction": "확대",
+              "mechanism": "비슷한 증권의 금리도 벌어질 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "부실채권과 연체율",
+          "with_id": "npl",
+          "aligned_meaning": "연체와 증권 금리가 같이 오르면 바탕 부실 해석",
+          "diverging_meaning": "연체는 그대로인데 금리만 뛰면 거래 부족 문제"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "housing-market",
+          "relation": "후행",
+          "note": "집값과 대출 상환에 따라 움직임"
+        },
+        {
+          "target_id": "qt-qe",
+          "relation": "동행",
+          "note": "연준이 사들인 자산에 MBS가 들어 있음"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "미국 세인트루이스 연은(FRED)",
+          "why": "연준의 MBS 보유액",
+          "query": "WSHOMCB"
+        }
+      ],
+      "related": [
+        "npl",
+        "housing-market"
+      ],
+      "tags": [
+        "구조화",
+        "주택"
+      ]
+    },
+    {
+      "id": "private-credit",
+      "term": "사모대출",
+      "aliases": [
+        "사모신용",
+        "프라이빗크레딧",
+        "직접대출",
+        "Private Credit",
+        "BDC"
+      ],
+      "category": "채권·신용",
+      "scope": "general",
+      "summary": "은행이 아닌 펀드가 기업에 바로 돈을 빌려주는 시장입니다.",
+      "how_to_read": "금리 조건과 이자를 원금에 얹어 미루는 비율(PIK), 환매 제한 여부를 봅니다.",
+      "usage_context": "보험사와 대체투자 펀드의 위험을 다룰 때 나옵니다.",
+      "flow_signal": "은행 대출이 까다로워지면 이쪽으로 옮겨 오는 회사가 늘어납니다.",
+      "caveat": "거래 가격이 없어 부실이 늦게 드러날 수 있습니다.",
+      "source_note": "국제통화기금 금융안정보고서 등에서 다루는 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "빌린 회사들이 이자를 미루면",
+          "impacts": [
+            {
+              "target": "부실채권과 연체율",
+              "target_id": "npl",
+              "direction": "상승 압력",
+              "mechanism": "부실이 뒤늦게 나타날 수 있음"
+            },
+            {
+              "target": "펀드 환매",
+              "target_id": "fund-types",
+              "direction": "축소",
+              "mechanism": "환매를 제한하는 펀드가 나올 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "신용 스프레드",
+          "with_id": "credit-spread",
+          "aligned_meaning": "공개 시장 스프레드도 벌어지면 신용 악화 해석과 맞음",
+          "diverging_meaning": "공개 시장은 잠잠한데 환매가 막히면 유동성 문제"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "corporate-rating",
+          "relation": "동행",
+          "note": "등급이 낮은 회사가 주로 이용"
+        },
+        {
+          "target_id": "interest-rate",
+          "relation": "후행",
+          "note": "변동금리가 많아 금리에 뒤따라 부담이 바뀜"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "국제통화기금(IMF) 자료",
+          "why": "금융안정보고서의 비은행 부문",
+          "query": "private credit"
+        }
+      ],
+      "related": [
+        "fund-types",
+        "credit-spread"
+      ],
+      "tags": [
+        "신용",
+        "비은행"
+      ]
+    },
+    {
+      "id": "commercial-paper",
+      "term": "기업어음과 전자단기사채",
+      "aliases": [
+        "CP",
+        "기업어음",
+        "전단채",
+        "단기자금시장"
+      ],
+      "category": "채권·신용",
+      "scope": "general",
+      "summary": "회사가 짧은 기간 쓸 돈을 빌리려고 내는 증서입니다.",
+      "how_to_read": "금리와 함께 만기가 돌아오는 금액, 다시 빌릴 수 있는지를 봅니다.",
+      "usage_context": "단기자금시장이 얼어붙을 때 먼저 나오는 말입니다.",
+      "flow_signal": "CP 금리가 급하게 오르면 회사들의 단기 자금 사정이 나빠진 신호입니다.",
+      "caveat": "신용등급이 낮은 회사는 시장이 굳으면 만기를 늘리기 어렵습니다.",
+      "source_note": "금융투자협회, 한국예탁결제원",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "CP 금리가 뛰면",
+          "impacts": [
+            {
+              "target": "기업 조달 비용",
+              "target_id": "corporate-bond-issuance",
+              "direction": "상승 압력",
+              "mechanism": "짧은 돈을 구하는 값이 오름"
+            },
+            {
+              "target": "PF 차환 위험",
+              "target_id": "project-finance",
+              "direction": "상승 압력",
+              "mechanism": "PF 유동화어음 차환이 어려워질 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "콜금리",
+          "with_id": "call-rate",
+          "aligned_meaning": "콜금리와 함께 오르면 전체 금리 요인",
+          "diverging_meaning": "CP만 뛰면 신용이나 특정 업종 문제 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "credit-spread",
+          "relation": "선행",
+          "note": "단기시장이 먼저 흔들리는 편"
+        },
+        {
+          "target_id": "base-rate",
+          "relation": "후행",
+          "note": "기준금리 변화에 따라 움직임"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "금융투자협회 통계·공시",
+          "why": "CP 91일물 금리",
+          "query": "CP 금리"
+        }
+      ],
+      "related": [
+        "repo",
+        "corporate-bond-issuance"
+      ],
+      "tags": [
+        "단기자금",
+        "기업"
+      ]
+    },
+    {
+      "id": "swap-irs",
+      "term": "이자율스와프 (IRS)",
+      "aliases": [
+        "IRS",
+        "스와프",
+        "스왑",
+        "금리스와프",
+        "CRS",
+        "통화이자율스와프"
+      ],
+      "category": "채권·신용",
+      "scope": "general",
+      "summary": "고정금리 이자와 변동금리 이자를 서로 바꾸기로 한 거래입니다.",
+      "how_to_read": "스와프 금리와 국채 금리의 차이(스와프 스프레드)를 봅니다.",
+      "usage_context": "시장이 기준금리를 얼마나 예상하는지 볼 때 인용됩니다.",
+      "flow_signal": "앞으로 금리가 오를 것으로 보는 사람이 많으면 스와프 금리가 먼저 오르기도 합니다.",
+      "caveat": "계약 원금은 오가지 않으므로 '몇 조 원 규모'라는 말이 곧 위험의 크기는 아닙니다.",
+      "source_note": "장외파생상품 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "인상 기대가 커지면",
+          "impacts": [
+            {
+              "target": "만기수익률 (YTM)",
+              "target_id": "ytm",
+              "direction": "상승 압력",
+              "mechanism": "국채 금리와 함께 오르는 편"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "만기수익률 (YTM)",
+          "with_id": "ytm",
+          "aligned_meaning": "둘이 같이 움직이면 금리 기대",
+          "diverging_meaning": "스와프와 국채의 차이가 갑자기 벌어지면 수급이나 자금 문제 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "base-rate",
+          "relation": "선행",
+          "note": "결정 전에 기대가 먼저 담김"
+        },
+        {
+          "target_id": "hedge",
+          "relation": "동행",
+          "note": "금리 위험을 줄이는 수단"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "금융투자협회 통계·공시",
+          "why": "IRS 금리",
+          "query": "이자율스와프"
+        }
+      ],
+      "related": [
+        "hedge",
+        "derivatives"
+      ],
+      "tags": [
+        "금리",
+        "파생"
+      ]
+    },
+    {
+      "id": "household-debt",
+      "term": "가계부채",
+      "aliases": [
+        "가계신용",
+        "주택담보대출",
+        "빚"
+      ],
+      "category": "은행·가계대출",
+      "scope": "general",
+      "summary": "가계가 금융회사에서 빌린 돈과 아직 갚지 않은 카드 대금 등을 합친 것입니다.",
+      "how_to_read": "총액보다 소득이나 GDP에 견준 비율과 변동금리 비중을 봅니다.",
+      "usage_context": "금리 결정과 집값, 소비를 함께 말할 때 나옵니다.",
+      "flow_signal": "금리가 오르면 이자 부담이 커져 소비가 줄 수 있습니다.",
+      "caveat": "평균 수치만으로는 취약한 차주에게 쏠린 위험이 보이지 않습니다.",
+      "source_note": "작성 기관: 한국은행",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "금리가 오르면",
+          "impacts": [
+            {
+              "target": "민간소비와 저축률",
+              "target_id": "consumer-spending",
+              "direction": "하락 압력",
+              "mechanism": "이자를 내고 남는 돈이 줄 수 있음"
+            },
+            {
+              "target": "부실채권과 연체율",
+              "target_id": "npl",
+              "direction": "상승 압력",
+              "mechanism": "빚이 많은 가구의 연체가 늘 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "주택시장 지표",
+          "with_id": "housing-market",
+          "aligned_meaning": "빚과 집값이 함께 늘면 대출이 집값을 받치는 모습",
+          "diverging_meaning": "빚은 느는데 집값이 안 오르면 생활비 대출이 는 것일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "housing-market",
+          "relation": "후행",
+          "note": "거래가 늘면 한두 달 뒤 대출이 따라 늚"
+        },
+        {
+          "target_id": "consumer-spending",
+          "relation": "선행",
+          "note": "이자 부담이 소비보다 먼저"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "한국은행 경제통계시스템(ECOS)",
+          "why": "분기 가계신용",
+          "query": "가계신용"
+        }
+      ],
+      "related": [
+        "dsr",
+        "fixed-floating"
+      ],
+      "tags": [
+        "가계",
+        "부채"
+      ]
+    },
+    {
+      "id": "dsr",
+      "term": "DSR·LTV·DTI",
+      "aliases": [
+        "디에스알",
+        "엘티비",
+        "총부채원리금상환비율",
+        "담보인정비율",
+        "대출규제"
+      ],
+      "category": "은행·가계대출",
+      "scope": "general",
+      "summary": "돈을 빌릴 수 있는 한도를 정하는 비율로, DSR은 소득에 견준 모든 대출의 원리금, LTV는 집값에 견준 대출금, DTI는 소득에 견준 주택대출 원리금과 기타 대출 이자를 봅니다.",
+      "how_to_read": "지역과 대출 종류에 따라 적용되는 비율이 다르므로 최신 규정을 확인합니다.",
+      "usage_context": "대출이 얼마나 나올지, 규제가 바뀌는지 볼 때 나옵니다.",
+      "flow_signal": "비율을 조이면 대출이 줄어 부동산 거래와 가계부채 증가를 누르는 요인이 됩니다.",
+      "caveat": "규정이 자주 바뀌므로 옛 기사 속 숫자를 그대로 쓰면 안 됩니다.",
+      "source_note": "소관 기관: 금융위원회",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "은행권 한도",
+          "range_text": "DSR 40%",
+          "basis_note": "2026년 기준 한국 차주별 DSR 규제의 기본 비율. 스트레스 금리, 지역, 대출 종류, 예외에 따라 실제 한도가 다르고 정책으로 자주 바뀌므로 금융당국 공지를 확인",
+          "typical_reading": "은행 대출에 적용되는 상한"
+        },
+        {
+          "label": "비은행권 한도",
+          "range_text": "DSR 50%",
+          "basis_note": "2026년 기준 한국 차주별 DSR 규제의 기본 비율. 스트레스 금리, 지역, 대출 종류, 예외에 따라 실제 한도가 다르고 정책으로 자주 바뀌므로 금융당국 공지를 확인",
+          "typical_reading": "상호금융·보험 등에 적용되는 상한"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "규제 비율이나 가산금리를 조이면",
+          "impacts": [
+            {
+              "target": "주택시장 지표",
+              "target_id": "housing-market",
+              "direction": "하락 압력",
+              "mechanism": "빌릴 수 있는 돈이 줄어 거래가 줄 수 있음"
+            },
+            {
+              "target": "가계부채",
+              "target_id": "household-debt",
+              "direction": "축소",
+              "mechanism": "대출 증가가 느려질 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "가계부채",
+          "with_id": "household-debt",
+          "aligned_meaning": "규제와 대출 둔화가 겹치면 효과가 나타난 모습",
+          "diverging_meaning": "대출이 계속 늘면 예외 대출이나 규제 앞 수요 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "household-debt",
+          "relation": "선행",
+          "note": "규제가 먼저, 대출 증가 둔화가 나중"
+        },
+        {
+          "target_id": "sofr-cofix",
+          "relation": "후행",
+          "note": "대출 금리가 오르면 비율도 올라감"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "금융감독원·금융위원회 공개 자료",
+          "why": "스트레스 DSR 적용 단계",
+          "query": "DSR"
+        }
+      ],
+      "related": [
+        "household-debt",
+        "housing-market"
+      ],
+      "tags": [
+        "규제",
+        "대출"
+      ]
+    },
+    {
+      "id": "nim",
+      "term": "순이자마진 (NIM)",
+      "aliases": [
+        "엔아이엠",
+        "예대마진",
+        "예대금리차"
+      ],
+      "category": "은행·가계대출",
+      "scope": "general",
+      "summary": "은행이 자산을 굴려 번 이자에서 돈을 빌려 온 비용을 뺀 값을 이자가 붙는 자산으로 나눈 비율입니다.",
+      "how_to_read": "예금 금리와 대출 금리 가운데 어느 쪽이 먼저 바뀌는지 봅니다.",
+      "usage_context": "은행 실적 발표에서 가장 먼저 보는 숫자입니다.",
+      "flow_signal": "금리가 내리는 때에는 대출 이자가 먼저 줄어 낮아지는 경향이 있습니다.",
+      "caveat": "높아도 떼이는 대출이 늘면 은행의 이익은 줄 수 있습니다.",
+      "source_note": "은행 실적 자료, 금융감독원",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "시장금리가 내리면",
+          "impacts": [
+            {
+              "target": "순이자마진 (NIM)",
+              "target_id": "nim",
+              "direction": "하락 압력",
+              "mechanism": "대출 이자가 예금 이자보다 먼저 내려 차익이 줄 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "수익률곡선",
+          "with_id": "yield-curve",
+          "aligned_meaning": "장단기 차이가 벌어지고 NIM도 오르면 흔한 관계",
+          "diverging_meaning": "벌어졌는데 NIM이 내리면 예금 경쟁이나 대출 규제 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "base-rate",
+          "relation": "후행",
+          "note": "금리가 바뀌고 몇 분기에 걸쳐 반영"
+        },
+        {
+          "target_id": "net-income",
+          "relation": "선행",
+          "note": "은행 이익의 큰 줄기"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "분기 NIM과 핵심예금 비중",
+          "query": "순이자마진"
+        }
+      ],
+      "related": [
+        "yield-curve",
+        "npl"
+      ],
+      "tags": [
+        "은행",
+        "수익성"
+      ]
+    },
+    {
+      "id": "npl",
+      "term": "부실채권과 연체율",
+      "aliases": [
+        "NPL",
+        "고정이하여신",
+        "연체율",
+        "대손충당금",
+        "충당금"
+      ],
+      "category": "은행·가계대출",
+      "scope": "general",
+      "summary": "빌려준 돈 가운데 제때 돌려받지 못하는 대출과 그 비율입니다.",
+      "how_to_read": "연체율과 함께 떼일 것에 대비해 쌓은 대손충당금의 크기를 봅니다.",
+      "usage_context": "은행 건전성과 자영업·PF 부실을 볼 때 나옵니다.",
+      "flow_signal": "오르면 금융회사가 충당금을 더 쌓아 이익이 줄어드는 흐름입니다.",
+      "caveat": "분기 말에 부실채권을 팔거나 지우면 비율이 잠깐 낮아집니다.",
+      "source_note": "금융감독원",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "연체가 늘면",
+          "impacts": [
+            {
+              "target": "충당부채와 우발부채",
+              "target_id": "provision",
+              "direction": "상승 압력",
+              "mechanism": "미리 쌓는 돈이 늘어 이익이 줆"
+            },
+            {
+              "target": "은행 대출",
+              "direction": "축소",
+              "mechanism": "은행이 대출을 조일 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "실업률",
+          "with_id": "unemployment",
+          "aligned_meaning": "실업과 연체가 같이 늘면 경기 악화 해석",
+          "diverging_meaning": "연체만 늘면 특정 업종이나 부동산 문제 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "interest-rate",
+          "relation": "후행",
+          "note": "금리가 오르고 몇 분기 뒤 나타나는 편"
+        },
+        {
+          "target_id": "bis-ratio",
+          "relation": "선행",
+          "note": "손실이 자본비율을 깎음"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "금융감독원·금융위원회 공개 자료",
+          "why": "국내은행 부실채권·연체율 현황",
+          "query": "부실채권비율"
+        }
+      ],
+      "related": [
+        "provision",
+        "bis-ratio"
+      ],
+      "tags": [
+        "은행",
+        "위험"
+      ]
+    },
+    {
+      "id": "bis-ratio",
+      "term": "BIS 자기자본비율",
+      "aliases": [
+        "CET1",
+        "보통주자본비율",
+        "자기자본비율",
+        "바젤"
+      ],
+      "category": "은행·가계대출",
+      "scope": "general",
+      "summary": "은행의 위험을 반영한 자산에 견준 자기자본의 비율입니다.",
+      "how_to_read": "가장 질이 좋은 자본만 센 보통주자본비율(CET1)을 특히 봅니다.",
+      "usage_context": "은행이 손실을 견딜 힘과 배당 여력을 볼 때 나옵니다.",
+      "flow_signal": "높으면 손실을 견디거나 배당을 늘릴 여유가 커집니다.",
+      "caveat": "환율이 오르면 외화 자산이 커져 비율이 낮아질 수 있습니다.",
+      "source_note": "국제결제은행(BIS), 금융감독원",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "국제 최저선",
+          "range_text": "총자본비율 8%",
+          "basis_note": "바젤Ⅲ의 기본 요구. 중요 은행 추가분(1%p 등)과 경기대응완충자본은 나라·은행·시기마다 다르고 감독당국이 바꿀 수 있음",
+          "typical_reading": "바젤 기준의 최소 요구"
+        },
+        {
+          "label": "완충자본 포함",
+          "range_text": "총자본비율 10.5%",
+          "basis_note": "바젤Ⅲ의 기본 요구. 중요 은행 추가분(1%p 등)과 경기대응완충자본은 나라·은행·시기마다 다르고 감독당국이 바꿀 수 있음",
+          "typical_reading": "보전완충자본 2.5%p를 더한 기준"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "대출이 빨리 늘거나 환율이 오르면",
+          "impacts": [
+            {
+              "target": "BIS 자기자본비율",
+              "target_id": "bis-ratio",
+              "direction": "하락 압력",
+              "mechanism": "위험가중자산이 커져 비율이 내려갈 수 있음"
+            },
+            {
+              "target": "배당과 배당수익률",
+              "target_id": "dividend",
+              "direction": "하락 압력",
+              "mechanism": "주주환원 여력이 줄 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "부실채권과 연체율",
+          "with_id": "npl",
+          "aligned_meaning": "비율이 높고 부실도 적으면 안정 쪽",
+          "diverging_meaning": "비율은 높은데 부실이 빨리 늘면 앞으로 깎일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "npl",
+          "relation": "후행",
+          "note": "손실이 난 뒤 낮아짐"
+        },
+        {
+          "target_id": "dividend",
+          "relation": "선행",
+          "note": "비율이 여유로워야 환원이 늘 수 있음"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "금융감독원·금융위원회 공개 자료",
+          "why": "은행지주 자본비율 현황",
+          "query": "보통주자본비율"
+        }
+      ],
+      "related": [
+        "npl",
+        "hybrid-bond"
+      ],
+      "tags": [
+        "은행",
+        "자본"
+      ]
+    },
+    {
+      "id": "bank-run",
+      "term": "뱅크런",
+      "aliases": [
+        "예금인출",
+        "유동성위기",
+        "시스템리스크"
+      ],
+      "category": "은행·가계대출",
+      "scope": "general",
+      "summary": "은행이 돈을 돌려주지 못할까 걱정한 예금자들이 한꺼번에 예금을 찾는 일입니다.",
+      "how_to_read": "예금 가운데 보호받지 못하는 금액의 비율과 은행이 가진 채권의 평가 손실을 봅니다.",
+      "usage_context": "은행이나 코인 거래소의 신뢰가 흔들릴 때 나옵니다.",
+      "flow_signal": "번지면 은행이 대출을 줄여 돈의 흐름이 굳어질 수 있습니다.",
+      "caveat": "한 은행의 문제가 전체 금융 위기를 뜻하는 것은 아닙니다.",
+      "source_note": "금융 일반 개념(예금 보호: 예금보험공사)",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "예금이 한꺼번에 빠지면",
+          "impacts": [
+            {
+              "target": "신용 스프레드",
+              "target_id": "credit-spread",
+              "direction": "확대",
+              "mechanism": "다른 금융회사 금리도 함께 뛸 수 있음"
+            },
+            {
+              "target": "공개시장운영과 통화안정증권",
+              "target_id": "open-market",
+              "direction": "상승 압력",
+              "mechanism": "중앙은행이 급히 돈을 풀 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "예금자보호제도",
+          "with_id": "deposit-insurance",
+          "aligned_meaning": "보호 한도를 넘는 예금이 많으면 이탈이 빠를 수 있음",
+          "diverging_meaning": "한도 안의 예금이 대부분이면 불안이 덜 번지는 편"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "credit-spread",
+          "relation": "선행",
+          "note": "불안이 채권시장으로 번짐"
+        },
+        {
+          "target_id": "deposit-insurance",
+          "relation": "상쇄·충돌",
+          "note": "보호 제도가 이탈을 늦춤"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "금융감독원·금융위원회 공개 자료",
+          "why": "금융회사 유동성 비율(LCR)",
+          "query": "유동성커버리지비율"
+        }
+      ],
+      "related": [
+        "deposit-insurance",
+        "moral-hazard"
+      ],
+      "tags": [
+        "은행",
+        "위기"
+      ]
+    },
+    {
+      "id": "deposit-insurance",
+      "term": "예금자보호제도",
+      "aliases": [
+        "예금보험",
+        "예금보호한도",
+        "예보",
+        "5천만원",
+        "1억원"
+      ],
+      "category": "은행·가계대출",
+      "scope": "general",
+      "summary": "금융회사가 예금을 돌려주지 못할 때 예금보험공사 등이 정한 한도까지 대신 주는 제도입니다.",
+      "how_to_read": "한국의 보호 한도는 2025년 9월 1일부터 금융회사마다 한 사람에 원금과 이자를 합쳐 1억 원입니다.",
+      "usage_context": "예금을 여러 금융회사에 나눌지 따질 때 나옵니다.",
+      "flow_signal": "한도가 높아지면 이자를 더 주는 곳으로 예금이 옮겨 갈 수 있습니다.",
+      "caveat": "펀드, 주식, 실적배당형 상품은 보호받지 못하므로 상품 설명서를 확인합니다.",
+      "source_note": "예금보험공사",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "보호 범위",
+          "range_text": "금융회사별 1인당 1억 원까지",
+          "basis_note": "한국은 2025년 9월 1일부터 1억 원(그 전 5천만 원). 펀드·주식·CMA 일부는 대상이 아니고, 우체국·상호금융은 다른 제도로 보호됨. 법령 개정으로 바뀔 수 있음",
+          "typical_reading": "원금과 이자를 합친 금액 기준"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "보호 한도가 올라가면",
+          "impacts": [
+            {
+              "target": "예금 이동",
+              "direction": "국면 따라 상이",
+              "mechanism": "금리가 높은 곳으로 예금이 옮겨 갈 수 있으나 폭은 때마다 다름"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "뱅크런",
+          "with_id": "bank-run",
+          "aligned_meaning": "한도가 넉넉하면 불안이 덜 번짐",
+          "diverging_meaning": "한도 밖 자금이 많은 곳은 여전히 빠를 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "bank-run",
+          "relation": "상쇄·충돌",
+          "note": "예금 이탈을 줄이는 장치"
+        },
+        {
+          "target_id": "moral-hazard",
+          "relation": "전이·파급",
+          "note": "위험한 곳에 돈이 몰리는 부작용 논쟁"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "금융감독원·금융위원회 공개 자료",
+          "why": "상품별 보호 대상 여부",
+          "query": "예금자보호"
+        }
+      ],
+      "related": [
+        "bank-run",
+        "moral-hazard"
+      ],
+      "tags": [
+        "제도",
+        "예금"
+      ]
+    },
+    {
+      "id": "credit-score",
+      "term": "신용점수",
+      "aliases": [
+        "신용등급",
+        "개인신용평가",
+        "신용평점"
+      ],
+      "category": "은행·가계대출",
+      "scope": "general",
+      "summary": "개인이 빚을 제때 갚을 가능성을 점수로 나타낸 것입니다.",
+      "how_to_read": "연체 기록, 빚의 크기, 카드 사용 기간 등이 반영되며 평가 회사마다 점수가 다릅니다.",
+      "usage_context": "대출 금리와 한도, 카드 발급에 나옵니다.",
+      "flow_signal": "점수가 높아지면 더 낮은 금리로 돈을 빌릴 가능성이 커집니다.",
+      "caveat": "은행은 이 점수 말고도 자체 기준을 함께 씁니다.",
+      "source_note": "개인신용평가회사(NICE평가정보, KCB)",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "연체가 기록되면",
+          "impacts": [
+            {
+              "target": "금리 (이자율)",
+              "target_id": "interest-rate",
+              "direction": "상승 압력",
+              "mechanism": "위험하다고 보아 더 높은 이자를 매길 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "DSR·LTV·DTI",
+          "with_id": "dsr",
+          "aligned_meaning": "점수가 좋고 DSR 여유도 있으면 대출 여지가 큼",
+          "diverging_meaning": "점수가 좋아도 DSR이 꽉 차면 한도가 막힘"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "npl",
+          "relation": "선행",
+          "note": "개인 연체가 모여 은행 부실이 됨"
+        },
+        {
+          "target_id": "credit-spread",
+          "relation": "동행",
+          "note": "사람마다 붙는 가산금리의 바탕"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "금융감독원·금융위원회 공개 자료",
+          "why": "평가회사별 점수 차이",
+          "query": "개인신용평가"
+        }
+      ],
+      "related": [
+        "dsr",
+        "interest-rate"
+      ],
+      "tags": [
+        "가계",
+        "신용"
+      ]
+    }
+  ]
+}

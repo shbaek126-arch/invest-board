@@ -1,0 +1,2166 @@
+{
+  "order": 11,
+  "categories": [
+    "디지털자산·온체인"
+  ],
+  "terms": [
+    {
+      "id": "blockchain",
+      "term": "블록체인",
+      "aliases": [
+        "분산원장",
+        "블록",
+        "노드",
+        "온체인",
+        "메인넷"
+      ],
+      "category": "디지털자산·온체인",
+      "scope": "general",
+      "summary": "거래 기록을 여러 컴퓨터가 함께 나눠 갖고 확인해 고치기 어렵게 만든 장부 기술입니다.",
+      "how_to_read": "누구나 참여하는 공개형인지, 허가받은 곳만 참여하는 형태인지 구분합니다.",
+      "usage_context": "가상자산과 토큰증권을 설명하는 바탕 기술입니다.",
+      "flow_signal": "실제로 쓰는 주소와 거래가 늘면 활용이 커지는 흐름으로 봅니다.",
+      "caveat": "기술이 쓰인다고 그 체인의 코인 가치가 저절로 오르는 것은 아닙니다.",
+      "source_note": "디지털자산 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "쓰는 사람이 늘면",
+          "impacts": [
+            {
+              "target": "알트코인",
+              "target_id": "altcoin",
+              "direction": "상승 압력",
+              "mechanism": "수수료 수요가 커질 수 있으나 토큰 값으로 이어지는지는 설계에 따라 다름"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "활성 주소와 온체인 활동",
+          "with_id": "active-addresses",
+          "aligned_meaning": "주소와 거래가 같이 늘면 실제 쓰임",
+          "diverging_meaning": "거래만 늘면 보상을 노린 반복 거래일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "layer2",
+          "relation": "동행",
+          "note": "처리량을 늘리려는 다음 층"
+        },
+        {
+          "target_id": "rwa-tokenization",
+          "relation": "전이·파급",
+          "note": "전통 자산을 올리는 바탕"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "블록 탐색기·온체인 자료",
+          "why": "거래 건수와 수수료",
+          "query": "transactions"
+        }
+      ],
+      "related": [
+        "layer2",
+        "ethereum"
+      ],
+      "tags": [
+        "기초",
+        "기술"
+      ],
+      "link_names": [
+        "온체인"
+      ]
+    },
+    {
+      "id": "bitcoin",
+      "term": "비트코인",
+      "aliases": [
+        "BTC",
+        "디지털금",
+        "사토시"
+      ],
+      "category": "디지털자산·온체인",
+      "scope": "both",
+      "summary": "2009년에 시작된 첫 가상자산으로, 발행량이 약 2,100만 개로 정해져 있습니다.",
+      "how_to_read": "가격과 함께 현물 ETF 자금, 시장 점유율(도미넌스), 달러와 금리를 봅니다.",
+      "usage_context": "가상자산 시장 전체의 기준이 되는 코인입니다.",
+      "flow_signal": "다른 코인의 방향에 영향을 주는 기준 자산 구실을 합니다.",
+      "caveat": "하루 변동 폭이 주식보다 크고 24시간 거래됩니다.",
+      "source_note": "비트코인 프로토콜",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "비트코인이 크게 움직이면",
+          "impacts": [
+            {
+              "target": "알트코인",
+              "target_id": "altcoin",
+              "direction": "국면 따라 상이",
+              "mechanism": "함께 움직이되 폭은 더 큰 편"
+            },
+            {
+              "target": "비트코인 도미넌스",
+              "target_id": "btc-dominance",
+              "direction": "국면 따라 상이",
+              "mechanism": "알트가 더 내리면 비중이 오름"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "가상자산 현물 ETF",
+          "with_id": "crypto-etf",
+          "aligned_meaning": "ETF 자금과 값이 같이 가면 수급 해석",
+          "diverging_meaning": "자금은 드는데 값이 약하면 오래 가진 쪽이 파는 것일 수 있음"
+        },
+        {
+          "with_indicator": "실질금리",
+          "with_id": "real-rate",
+          "aligned_meaning": "실질금리와 반대로 가면 유동성 해석",
+          "diverging_meaning": "함께 오르면 코인 고유의 까닭 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "altcoin",
+          "relation": "선행",
+          "note": "큰 흐름을 먼저 정하는 편"
+        },
+        {
+          "target_id": "global-liquidity",
+          "relation": "후행",
+          "note": "세계 유동성에 뒤따른다는 해석이 많음"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '투자지표' 탭",
+          "why": "비트코인 가격·200일선 카드",
+          "query": "비트코인"
+        }
+      ],
+      "related": [
+        "halving",
+        "crypto-etf",
+        "btc-dominance"
+      ],
+      "tags": [
+        "코인",
+        "기준"
+      ]
+    },
+    {
+      "id": "ethereum",
+      "term": "이더리움과 스마트 계약",
+      "aliases": [
+        "ETH",
+        "이더",
+        "스마트컨트랙트",
+        "가스비"
+      ],
+      "category": "디지털자산·온체인",
+      "scope": "both",
+      "summary": "이더리움은 조건이 맞으면 저절로 실행되는 프로그램(스마트 계약)을 올릴 수 있는 블록체인입니다.",
+      "how_to_read": "수수료(가스비), 맡겨 둔 물량, 그 위에서 쓰이는 서비스의 규모를 봅니다.",
+      "usage_context": "스마트 계약과 디파이, 토큰화의 중심 체인으로 나옵니다.",
+      "flow_signal": "쓰임이 늘면 수수료로 없어지는 이더의 양도 늘어납니다.",
+      "caveat": "스마트 계약의 결함으로 자금을 잃는 사고가 생길 수 있습니다.",
+      "source_note": "이더리움 프로토콜",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "체인을 쓰는 수요가 늘면",
+          "impacts": [
+            {
+              "target": "이더리움 순발행",
+              "target_id": "circulating-supply",
+              "direction": "축소",
+              "mechanism": "수수료 일부가 태워져 새로 느는 양이 줄 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "디파이와 TVL",
+          "with_id": "defi-tvl",
+          "aligned_meaning": "예치금과 수수료가 같이 늘면 쓰임이 느는 모습",
+          "diverging_meaning": "레이어2로 옮겨 가면 쓰임은 늘어도 수수료는 줄 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "defi-tvl",
+          "relation": "동행",
+          "note": "디파이의 가장 큰 바탕"
+        },
+        {
+          "target_id": "layer2",
+          "relation": "선행",
+          "note": "본체 설계 변화가 레이어2 비용에 영향"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '투자지표' 탭",
+          "why": "이더리움/비트코인 비율 카드",
+          "query": "ETH/BTC"
+        }
+      ],
+      "related": [
+        "layer2",
+        "mining-staking"
+      ],
+      "tags": [
+        "코인",
+        "플랫폼"
+      ]
+    },
+    {
+      "id": "altcoin",
+      "term": "알트코인",
+      "aliases": [
+        "알트",
+        "알트시즌",
+        "밈코인",
+        "메이저코인"
+      ],
+      "category": "디지털자산·온체인",
+      "scope": "general",
+      "summary": "비트코인을 뺀 나머지 가상자산을 부르는 말입니다.",
+      "how_to_read": "쓰임새, 발행 일정, 큰 보유자의 비율, 거래되는 거래소를 봅니다.",
+      "usage_context": "비트코인이 아닌 코인들의 흐름을 말할 때 나옵니다.",
+      "flow_signal": "비트코인 도미넌스가 내리면서 알트코인이 오르면 위험을 즐기는 분위기가 커진 것으로 봅니다.",
+      "caveat": "거래가 적은 코인은 작은 금액에도 가격이 크게 움직이고, 거래 지원이 끝날 수 있습니다.",
+      "source_note": "디지털자산 관용 표현",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "위험을 피하는 분위기가 되면",
+          "impacts": [
+            {
+              "target": "알트코인",
+              "target_id": "altcoin",
+              "direction": "하락 압력",
+              "mechanism": "거래가 얇아 비트코인보다 더 크게 내리기 쉬움"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "비트코인 도미넌스",
+          "with_id": "btc-dominance",
+          "aligned_meaning": "점유율이 내리고 알트가 오르면 알트 쪽으로 돈이 옮겨 가는 해석",
+          "diverging_meaning": "점유율이 내려도 스테이블코인 몫만 늘면 다른 뜻"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "bitcoin",
+          "relation": "후행",
+          "note": "비트코인이 움직인 뒤 따라가는 편"
+        },
+        {
+          "target_id": "btc-dominance",
+          "relation": "상쇄·충돌",
+          "note": "비중으로는 서로 반대"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '가상자산 동향' 탭",
+          "why": "코인별 등락과 거래대금",
+          "query": "알트코인"
+        }
+      ],
+      "related": [
+        "btc-dominance",
+        "token-unlock"
+      ],
+      "tags": [
+        "코인",
+        "위험"
+      ]
+    },
+    {
+      "id": "btc-dominance",
+      "term": "비트코인 도미넌스",
+      "aliases": [
+        "점유율",
+        "BTC.D",
+        "도미"
+      ],
+      "category": "디지털자산·온체인",
+      "scope": "both",
+      "summary": "전체 가상자산 시가총액에서 비트코인이 차지하는 비율입니다.",
+      "how_to_read": "비트코인 가격과 함께 봐야 자금이 들어온 것인지 옮겨 간 것인지 알 수 있습니다.",
+      "usage_context": "돈이 비트코인과 알트 가운데 어디에 있는지 볼 때 나옵니다.",
+      "flow_signal": "오르면 비트코인에 쏠리는 흐름, 내리면 다른 코인으로 퍼지는 흐름입니다.",
+      "caveat": "스테이블코인을 넣는지에 따라 산출 기관마다 값이 다릅니다.",
+      "source_note": "산출 기관: CoinGecko, CoinMarketCap 등",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "도미넌스가 내리면",
+          "impacts": [
+            {
+              "target": "알트코인",
+              "target_id": "altcoin",
+              "direction": "국면 따라 상이",
+              "mechanism": "알트로 옮겨 간 것일 수도, 스테이블코인이 는 것일 수도 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "스테이블코인",
+          "with_id": "stablecoin",
+          "aligned_meaning": "점유율이 오르고 스테이블코인도 늘면 조심하는 분위기",
+          "diverging_meaning": "점유율이 내리고 알트 거래가 늘면 위험을 더 지는 분위기"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "altcoin",
+          "relation": "동행",
+          "note": "서로의 비중을 나눠 가짐"
+        },
+        {
+          "target_id": "bitcoin",
+          "relation": "후행",
+          "note": "값이 움직인 뒤 비중이 달라짐"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '투자지표' 탭",
+          "why": "비트코인 도미넌스 카드",
+          "query": "도미넌스"
+        }
+      ],
+      "related": [
+        "bitcoin",
+        "altcoin"
+      ],
+      "tags": [
+        "비중",
+        "심리"
+      ]
+    },
+    {
+      "id": "halving",
+      "term": "반감기",
+      "aliases": [
+        "하빙",
+        "채굴보상",
+        "신규발행"
+      ],
+      "category": "디지털자산·온체인",
+      "scope": "general",
+      "summary": "비트코인을 채굴할 때 새로 받는 보상이 절반으로 줄어드는 일입니다.",
+      "how_to_read": "21만 블록마다, 대략 4년에 한 번 일어나며 가장 최근은 2024년 4월이었습니다.",
+      "usage_context": "비트코인의 새 공급이 줄어드는 때를 말할 때 나옵니다.",
+      "flow_signal": "새로 풀리는 양이 줄어드는 사건입니다.",
+      "caveat": "과거 사례가 몇 번뿐이라 가격 흐름이 되풀이된다고 단정할 수 없습니다.",
+      "source_note": "비트코인 프로토콜",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "반감기가 오면",
+          "impacts": [
+            {
+              "target": "새로 나오는 물량",
+              "target_id": "mining-staking",
+              "direction": "축소",
+              "mechanism": "날마다 새로 나오는 양이 절반이 됨"
+            },
+            {
+              "target": "채굴자 수입",
+              "target_id": "mining-staking",
+              "direction": "하락 압력",
+              "mechanism": "값이 그대로면 채굴자 수입이 줄어듦"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "가상자산 현물 ETF",
+          "with_id": "crypto-etf",
+          "aligned_meaning": "새 공급이 줄고 자금이 들어오면 수급 해석과 맞음",
+          "diverging_meaning": "지난 몇 번의 상승은 표본이 적어 되풀이된다고 말하기 어려움"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "mining-staking",
+          "relation": "선행",
+          "note": "채굴 수입이 바로 달라짐"
+        },
+        {
+          "target_id": "sample-size",
+          "relation": "동행",
+          "note": "네 번뿐이라 통계로 쓰기 어려움"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "블록 탐색기·온체인 자료",
+          "why": "블록 높이와 남은 블록",
+          "query": "halving"
+        }
+      ],
+      "related": [
+        "bitcoin",
+        "mining-staking"
+      ],
+      "tags": [
+        "공급",
+        "일정"
+      ]
+    },
+    {
+      "id": "mining-staking",
+      "term": "채굴과 스테이킹",
+      "aliases": [
+        "마이닝",
+        "작업증명",
+        "지분증명",
+        "PoW",
+        "PoS",
+        "해시레이트",
+        "언스테이킹"
+      ],
+      "category": "디지털자산·온체인",
+      "scope": "general",
+      "summary": "거래를 확인하고 보상을 받는 방법으로, 채굴은 컴퓨터의 계산 능력을, 스테이킹은 맡겨 둔 코인을 씁니다.",
+      "how_to_read": "채굴은 해시레이트와 전기료, 스테이킹은 맡긴 비율과 보상률, 되찾는 데 걸리는 기간을 봅니다.",
+      "usage_context": "코인이 새로 나오는 방식과 이자 같은 보상을 설명할 때 나옵니다.",
+      "flow_signal": "스테이킹 비율이 높아지면 당장 거래될 수 있는 물량이 줄어듭니다.",
+      "caveat": "보상은 새로 발행된 코인인 경우가 많고, 가격이 내리면 손실이 더 클 수 있습니다.",
+      "source_note": "각 블록체인 프로토콜",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "스테이킹이 늘면",
+          "impacts": [
+            {
+              "target": "유통량과 완전희석가치 (FDV)",
+              "target_id": "circulating-supply",
+              "direction": "축소",
+              "mechanism": "묶인 만큼 바로 팔 수 있는 양이 줄어듦"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "토큰 언락과 소각",
+          "with_id": "token-unlock",
+          "aligned_meaning": "묶는 양이 풀리는 양보다 많으면 부담이 덜함",
+          "diverging_meaning": "풀려나려는 대기 물량이 늘면 반대"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "bitcoin",
+          "relation": "후행",
+          "note": "값이 내리면 비용이 큰 채굴자가 멈춤"
+        },
+        {
+          "target_id": "net-supply-pressure",
+          "relation": "동행",
+          "note": "새로 나온 양과 묶인 양이 공급 압력을 정함"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "블록 탐색기·온체인 자료",
+          "why": "스테이킹 비율과 해제 대기",
+          "query": "staking"
+        }
+      ],
+      "related": [
+        "circulating-supply",
+        "halving"
+      ],
+      "tags": [
+        "공급",
+        "보상"
+      ]
+    },
+    {
+      "id": "circulating-supply",
+      "term": "유통량과 완전희석가치 (FDV)",
+      "aliases": [
+        "발행량",
+        "총공급량",
+        "최대공급량",
+        "FDV",
+        "시가총액"
+      ],
+      "category": "디지털자산·온체인",
+      "scope": "general",
+      "summary": "유통량은 지금 시장에서 거래될 수 있는 코인 수, FDV는 앞으로 나올 물량까지 모두 더해 계산한 가치입니다.",
+      "how_to_read": "시가총액과 FDV의 차이, 앞으로 풀릴 일정을 봅니다.",
+      "usage_context": "코인의 크기를 제대로 견줄 때 필요합니다.",
+      "flow_signal": "차이가 크면 나중에 풀릴 물량이 많다는 뜻입니다.",
+      "caveat": "유통량을 세는 기준이 자료를 내는 곳마다 다릅니다.",
+      "source_note": "산출 기관: CoinGecko, CoinMarketCap 등",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "대부분 풀림",
+          "range_text": "시총/FDV가 1에 가까움",
+          "basis_note": "1은 정의상 최대. 0.5는 견주기 쉽게 잡은 어림선이며, 최대 공급량이 정해지지 않은 코인(이더리움·솔라나)은 FDV의 뜻이 약함",
+          "typical_reading": "앞으로 나올 물량이 적은 구간"
+        },
+        {
+          "label": "많이 남음",
+          "range_text": "시총/FDV가 0.5 미만",
+          "basis_note": "1은 정의상 최대. 0.5는 견주기 쉽게 잡은 어림선이며, 최대 공급량이 정해지지 않은 코인(이더리움·솔라나)은 FDV의 뜻이 약함",
+          "typical_reading": "절반 넘는 물량이 아직 시장에 없는 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "유통량이 늘면",
+          "impacts": [
+            {
+              "target": "토큰 가격",
+              "direction": "하락 압력",
+              "mechanism": "수요가 그대로면 한 개당 값이 눌릴 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "토큰 언락과 소각",
+          "with_id": "token-unlock",
+          "aligned_meaning": "남은 물량이 많고 풀리는 날이 가까우면 부담 해석",
+          "diverging_meaning": "에스크로처럼 나오는 속도가 정해져 있으면 다르게 읽음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "net-supply-pressure",
+          "relation": "선행",
+          "note": "늘어나는 속도가 공급 압력"
+        },
+        {
+          "target_id": "market-cap",
+          "relation": "동행",
+          "note": "주식의 시가총액과 같은 구실"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "CoinGecko",
+          "why": "유통량과 최대 공급량",
+          "query": "circulating supply"
+        }
+      ],
+      "related": [
+        "token-unlock",
+        "market-cap"
+      ],
+      "tags": [
+        "공급",
+        "크기"
+      ]
+    },
+    {
+      "id": "token-unlock",
+      "term": "토큰 언락과 소각",
+      "aliases": [
+        "락업해제",
+        "베스팅",
+        "번"
+      ],
+      "category": "디지털자산·온체인",
+      "scope": "general",
+      "summary": "언락은 묶여 있던 코인이 거래될 수 있게 풀리는 것, 소각은 코인을 영원히 쓰지 못하게 없애는 것입니다.",
+      "how_to_read": "날짜와 수량, 유통량에 견준 비율, 누가 받는지를 봅니다.",
+      "usage_context": "큰 물량이 언제 풀리는지 볼 때 나옵니다.",
+      "flow_signal": "언락은 공급이 늘어나는 쪽, 소각은 줄어드는 쪽의 변화입니다.",
+      "caveat": "풀린 물량이 모두 팔리는 것은 아니고, 일정은 바뀔 수 있습니다.",
+      "source_note": "각 재단 공시·블록체인 기록",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "하루 거래에 견줘 큰 물량이 풀리면",
+          "impacts": [
+            {
+              "target": "토큰 가격",
+              "direction": "하락 압력",
+              "mechanism": "미리 내리기도 하고 풀린 뒤 내리기도 함"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "거래소 보유량과 고래",
+          "with_id": "exchange-reserve",
+          "aligned_meaning": "풀린 뒤 거래소로 옮겨지면 팔 준비일 수 있음",
+          "diverging_meaning": "지갑에 머물면 바로 팔리지 않은 것"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "circulating-supply",
+          "relation": "선행",
+          "note": "풀린 날 유통량이 늚"
+        },
+        {
+          "target_id": "lockup",
+          "relation": "동행",
+          "note": "주식의 보호예수 해제와 같은 구실"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "블록 탐색기·온체인 자료",
+          "why": "재단·투자자 지갑의 이동",
+          "query": "token unlock"
+        }
+      ],
+      "related": [
+        "circulating-supply",
+        "lockup"
+      ],
+      "tags": [
+        "공급",
+        "일정"
+      ]
+    },
+    {
+      "id": "stablecoin",
+      "term": "스테이블코인",
+      "aliases": [
+        "테더",
+        "USDT",
+        "USDC",
+        "원화스테이블코인",
+        "디페깅",
+        "페깅"
+      ],
+      "category": "디지털자산·온체인",
+      "scope": "both",
+      "summary": "달러 같은 돈의 가치에 맞춰 가격이 크게 변하지 않도록 만든 가상자산입니다.",
+      "how_to_read": "무엇을 준비자산으로 갖고 있는지, 돈으로 바꿔 달라는 요구에 응하는지, 외부 확인을 받는지 봅니다.",
+      "usage_context": "코인 시장의 '현금' 구실을 하는 토큰을 말할 때 나옵니다.",
+      "flow_signal": "전체 발행량이 늘면 가상자산 시장에 쓸 수 있는 달러 성격의 돈이 많아지는 흐름입니다.",
+      "caveat": "준비자산에 문제가 생기면 1달러에서 벗어나는 '디페깅'이 일어날 수 있습니다.",
+      "source_note": "발행사 준비금 보고서, DefiLlama 등",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "발행량이 늘면",
+          "impacts": [
+            {
+              "target": "코인 시장 유동성",
+              "target_id": "stablecoin",
+              "direction": "상승 압력",
+              "mechanism": "거래에 쓸 돈이 늘 수 있으나 결제·송금용일 수도 있음"
+            },
+            {
+              "target": "단기 국채 수요",
+              "target_id": "treasury-auction",
+              "direction": "상승 압력",
+              "mechanism": "준비금으로 짧은 미국 국채를 사들임"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "스테이블코인·시총 괴리 (보드 지표)",
+          "with_id": "stablecoin-coupling",
+          "aligned_meaning": "발행이 늘고 토큰 시가총액도 늘면 함께 가는 모습",
+          "diverging_meaning": "발행만 늘면 토큰 값으로 이어지지 않는 상태"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "defi-tvl",
+          "relation": "선행",
+          "note": "예치에 쓰이는 돈"
+        },
+        {
+          "target_id": "genius-act",
+          "relation": "동행",
+          "note": "미국 발행 규칙의 대상"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '투자지표' 탭",
+          "why": "스테이블코인 시가총액 카드",
+          "query": "스테이블코인"
+        }
+      ],
+      "related": [
+        "genius-act",
+        "stablecoin-coupling"
+      ],
+      "tags": [
+        "결제",
+        "유동성"
+      ]
+    },
+    {
+      "id": "defi-tvl",
+      "term": "디파이와 TVL",
+      "aliases": [
+        "탈중앙화금융",
+        "총예치금",
+        "DeFi",
+        "예치금",
+        "DEX"
+      ],
+      "category": "디지털자산·온체인",
+      "scope": "general",
+      "summary": "디파이는 은행 없이 스마트 계약으로 돈을 빌리고 바꾸는 서비스이고, TVL은 거기에 맡겨진 자산의 총액입니다.",
+      "how_to_read": "달러로 환산한 값과 코인 수로 센 값을 함께 봅니다.",
+      "usage_context": "체인에 맡겨진 돈의 크기를 견줄 때 나옵니다.",
+      "flow_signal": "코인 수 기준으로도 늘면 실제로 맡긴 양이 늘어나는 흐름입니다.",
+      "caveat": "코인 가격이 오르기만 해도 달러 기준 TVL은 커지고, 같은 자산이 겹쳐 세어질 수 있습니다.",
+      "source_note": "산출 기관: DefiLlama 등",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "코인 값이 오르면",
+          "impacts": [
+            {
+              "target": "디파이와 TVL",
+              "target_id": "defi-tvl",
+              "direction": "상승 압력",
+              "mechanism": "맡긴 코인 수가 그대로여도 달러 값이 커짐"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "활성 주소와 온체인 활동",
+          "with_id": "active-addresses",
+          "aligned_meaning": "예치금과 쓰는 사람이 같이 늘면 실제 성장",
+          "diverging_meaning": "예치금만 늘면 값 상승이나 보상 때문"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "stablecoin",
+          "relation": "후행",
+          "note": "들어온 스테이블코인이 예치로 이어짐"
+        },
+        {
+          "target_id": "ethereum",
+          "relation": "동행",
+          "note": "가장 많은 몫이 이더리움 쪽"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DefiLlama",
+          "why": "코인 개수 기준 추이",
+          "query": "TVL"
+        }
+      ],
+      "related": [
+        "stablecoin",
+        "exploit"
+      ],
+      "tags": [
+        "디파이",
+        "규모"
+      ]
+    },
+    {
+      "id": "rwa-tokenization",
+      "term": "실물자산 토큰화 (RWA·STO)",
+      "aliases": [
+        "알더블유에이",
+        "토큰증권",
+        "STO",
+        "조각투자",
+        "토큰화"
+      ],
+      "category": "디지털자산·온체인",
+      "scope": "general",
+      "summary": "국채, 부동산, 펀드 같은 실제 자산의 권리를 블록체인 위의 토큰으로 나타낸 것입니다.",
+      "how_to_read": "토큰을 가진 사람이 법으로 어떤 권리를 갖는지, 실제 자산을 누가 보관하는지 봅니다.",
+      "usage_context": "국채나 펀드를 토큰으로 만든다는 기사에 나옵니다.",
+      "flow_signal": "발행 규모가 늘면 기존 금융이 블록체인을 쓰는 범위가 넓어지는 흐름입니다.",
+      "caveat": "발행이 늘어도 바탕이 되는 체인의 코인 수요로 이어지는지는 따로 확인해야 합니다.",
+      "source_note": "디지털자산 일반 개념(한국: 금융위원회 토큰증권 제도)",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "토큰화한 국채가 늘면",
+          "impacts": [
+            {
+              "target": "스테이블코인",
+              "target_id": "stablecoin",
+              "direction": "국면 따라 상이",
+              "mechanism": "이자를 주는 대체 수단이 되어 함께 크거나 자리를 나눌 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "가상자산 규제 용어",
+          "with_id": "crypto-regulation",
+          "aligned_meaning": "제도와 발행이 같이 나아가면 자리 잡는 모습",
+          "diverging_meaning": "발행 소식만 있고 거래가 없으면 시범 단계"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "crypto-regulation",
+          "relation": "후행",
+          "note": "법과 허가가 있어야 커짐"
+        },
+        {
+          "target_id": "bond",
+          "relation": "동행",
+          "note": "바탕이 되는 자산은 대개 국채"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DefiLlama",
+          "why": "토큰화 자산 규모",
+          "query": "RWA"
+        }
+      ],
+      "related": [
+        "stablecoin",
+        "crypto-regulation"
+      ],
+      "tags": [
+        "토큰화",
+        "제도"
+      ]
+    },
+    {
+      "id": "crypto-etf",
+      "term": "가상자산 현물 ETF",
+      "aliases": [
+        "비트코인ETF",
+        "이더리움ETF",
+        "XRP ETF",
+        "순유입",
+        "ETF자금"
+      ],
+      "category": "디지털자산·온체인",
+      "scope": "both",
+      "summary": "가상자산을 실제로 사서 보관하고 그 가격을 따라가도록 만든 ETF입니다.",
+      "how_to_read": "하루 순유입보다 며칠 누적과 운용 자산을 보고, 한 상품에서 다른 상품으로 옮긴 돈인지 구분합니다.",
+      "usage_context": "기관과 개인 자금이 코인으로 들어오는 통로를 볼 때 나옵니다.",
+      "flow_signal": "순유입이 이어지면 운용사가 현물을 사들이는 흐름입니다.",
+      "caveat": "집계 시점이 늦거나 자료를 내는 곳마다 다를 수 있습니다. 미국은 2024년 1월 비트코인 현물 ETF의 상장을 승인했습니다.",
+      "source_note": "운용사 공시, 미국 SEC",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "순유입이 이어지면",
+          "impacts": [
+            {
+              "target": "비트코인",
+              "target_id": "bitcoin",
+              "direction": "상승 압력",
+              "mechanism": "운용사가 실물을 사들이게 되어 수요가 늘 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "펀딩비와 미결제약정",
+          "with_id": "funding-rate",
+          "aligned_meaning": "유입이 늘고 펀딩비가 낮으면 현물이 이끄는 모습",
+          "diverging_meaning": "유입과 함께 선물 쏠림이 크면 차익거래 몫일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "bitcoin",
+          "relation": "선행",
+          "note": "자금 흐름이 값에 영향을 준다는 해석이 많음"
+        },
+        {
+          "target_id": "crypto-regulation",
+          "relation": "후행",
+          "note": "승인이 있어야 나옴"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '가상자산 동향' 탭",
+          "why": "일별 순유입과 운용사별 보유",
+          "query": "ETF 순유입"
+        }
+      ],
+      "related": [
+        "bitcoin",
+        "etf"
+      ],
+      "tags": [
+        "자금",
+        "제도"
+      ]
+    },
+    {
+      "id": "kimchi-premium",
+      "term": "김치 프리미엄",
+      "aliases": [
+        "김프",
+        "역프",
+        "역프리미엄",
+        "국내외가격차"
+      ],
+      "category": "디지털자산·온체인",
+      "scope": "both",
+      "summary": "같은 가상자산이 해외보다 국내 거래소에서 얼마나 더 비싼지 나타내는 비율입니다.",
+      "how_to_read": "환율로 계산했는지 테더 가격으로 계산했는지에 따라 값이 다릅니다.",
+      "usage_context": "국내 거래소 값이 해외보다 얼마나 비싼지 볼 때 나옵니다.",
+      "flow_signal": "높아지면 국내 수요가 해외보다 뜨거운 흐름, 마이너스면 국내 수요가 약한 흐름입니다.",
+      "caveat": "입출금이 막히거나 환율이 급하게 변하면 수요와 상관없이 벌어집니다.",
+      "source_note": "국내외 거래소 가격으로 계산",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "국내가 비쌈",
+          "range_text": "0%보다 큼",
+          "basis_note": "0%는 정의상 경계. 환율을 은행 고시로 쓰는지 테더 값으로 쓰는지에 따라 값이 달라져, 보드 투자지표(환율 기준)와 가상자산 동향(테더 기준)의 숫자도 다름",
+          "typical_reading": "국내 수요가 더 센 구간"
+        },
+        {
+          "label": "국내가 쌈",
+          "range_text": "0%보다 작음",
+          "basis_note": "0%는 정의상 경계. 환율을 은행 고시로 쓰는지 테더 값으로 쓰는지에 따라 값이 달라져, 보드 투자지표(환율 기준)와 가상자산 동향(테더 기준)의 숫자도 다름",
+          "typical_reading": "국내 수요가 약하거나 환율이 급히 오른 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "국내 매수 열기가 뜨거우면",
+          "impacts": [
+            {
+              "target": "김치 프리미엄",
+              "target_id": "kimchi-premium",
+              "direction": "확대",
+              "mechanism": "해외와 값을 맞추는 거래가 막혀 있어 차이가 벌어짐"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "투자자예탁금",
+          "with_id": "deposit-money",
+          "aligned_meaning": "김프와 국내 거래대금이 같이 늘면 개인 열기 해석",
+          "diverging_meaning": "김프만 튀면 환율 급변이나 입출금 중단 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "exchange-rate",
+          "relation": "동행",
+          "note": "환율이 급히 변하면 착시가 생김"
+        },
+        {
+          "target_id": "bitcoin",
+          "relation": "후행",
+          "note": "값이 빠르게 오를 때 벌어지는 편"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '투자지표' 탭",
+          "why": "김치 프리미엄 카드",
+          "query": "김프"
+        }
+      ],
+      "related": [
+        "exchange-rate",
+        "crypto-listing"
+      ],
+      "tags": [
+        "심리",
+        "국내"
+      ]
+    },
+    {
+      "id": "funding-rate",
+      "term": "펀딩비와 미결제약정",
+      "aliases": [
+        "펀딩레이트",
+        "OI",
+        "무기한선물",
+        "롱",
+        "숏",
+        "청산"
+      ],
+      "category": "디지털자산·온체인",
+      "scope": "both",
+      "summary": "펀딩비는 만기가 없는 선물의 가격을 현물에 맞추려고 사는 쪽과 파는 쪽이 주고받는 돈이고, 미결제약정은 아직 정리되지 않은 계약의 총량입니다.",
+      "how_to_read": "펀딩비가 플러스면 오른다고 본 쪽이 내린다고 본 쪽에 돈을 냅니다.",
+      "usage_context": "코인 선물의 쏠림을 볼 때 나옵니다.",
+      "flow_signal": "펀딩비와 미결제약정이 함께 높아지면 한쪽으로 쏠린 빚 투자가 많아진 흐름입니다.",
+      "caveat": "거래소마다 계산 주기와 방식이 달라 같은 기준으로 바꿔 견줘야 합니다.",
+      "source_note": "각 거래소 자료",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "롱이 냄",
+          "range_text": "0보다 큼",
+          "basis_note": "0은 정의상 경계. 거래소 대부분이 8시간마다 0.01% 안팎(연 11%가량)을 기본값으로 두므로 조금 플러스인 것이 보통. 지금 값과 하루 평균, 거래소별 값이 서로 다름",
+          "typical_reading": "오른다는 쪽이 비용을 내는 구간"
+        },
+        {
+          "label": "숏이 냄",
+          "range_text": "0보다 작음",
+          "basis_note": "0은 정의상 경계. 거래소 대부분이 8시간마다 0.01% 안팎(연 11%가량)을 기본값으로 두므로 조금 플러스인 것이 보통. 지금 값과 하루 평균, 거래소별 값이 서로 다름",
+          "typical_reading": "내린다는 쪽이 비용을 내는 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "펀딩비가 아주 높아지면",
+          "impacts": [
+            {
+              "target": "비트코인",
+              "target_id": "bitcoin",
+              "direction": "국면 따라 상이",
+              "mechanism": "롱이 몰려 작은 하락에도 청산이 이어질 수 있으나 상승이 더 가기도 함"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "베이시스 (선물·현물 가격 차이)",
+          "with_id": "basis",
+          "aligned_meaning": "펀딩비와 선물 웃돈이 같이 높으면 쏠림 해석에 힘",
+          "diverging_meaning": "미결제약정이 줄며 높으면 청산 직후의 흔들림일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "bitcoin",
+          "relation": "후행",
+          "note": "값이 오른 뒤 높아지는 편"
+        },
+        {
+          "target_id": "leverage-inverse",
+          "relation": "동행",
+          "note": "빚을 얹은 거래라는 점이 같음"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '투자지표' 탭",
+          "why": "펀딩비(1년 환산) 카드",
+          "query": "펀딩비"
+        }
+      ],
+      "related": [
+        "basis",
+        "derivatives"
+      ],
+      "tags": [
+        "파생",
+        "쏠림"
+      ]
+    },
+    {
+      "id": "exchange-reserve",
+      "term": "거래소 보유량과 고래",
+      "aliases": [
+        "고래",
+        "거래소유입",
+        "거래소유출",
+        "온체인데이터",
+        "지갑"
+      ],
+      "category": "디지털자산·온체인",
+      "scope": "general",
+      "summary": "거래소 지갑에 있는 코인의 양과, 아주 많은 코인을 가진 큰 보유자(고래)의 움직임을 보는 자료입니다.",
+      "how_to_read": "거래소로 들어간 양과 나온 양을 며칠 이상 이어서 봅니다.",
+      "usage_context": "큰손이 코인을 거래소로 옮기는지 볼 때 나옵니다.",
+      "flow_signal": "거래소 보유량이 줄면 당장 팔 수 있는 물량이 줄어드는 흐름으로 해석하기도 합니다.",
+      "caveat": "거래소가 지갑을 정리하거나 ETF 보관소로 옮긴 것일 수 있어 까닭을 확인해야 합니다.",
+      "source_note": "블록체인 기록·온체인 분석 업체 추정",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "거래소 보유량이 늘면",
+          "impacts": [
+            {
+              "target": "매도 가능 물량",
+              "target_id": "overhang",
+              "direction": "상승 압력",
+              "mechanism": "팔 준비일 수 있으나 담보나 지갑 정리일 수도 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "비트코인",
+          "with_id": "bitcoin",
+          "aligned_meaning": "보유량이 줄고 값이 오르면 공급이 줄었다는 해석",
+          "diverging_meaning": "ETF 수탁으로 옮긴 것이면 뜻이 다름"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "net-supply-pressure",
+          "relation": "선행",
+          "note": "시장에 나올 수 있는 물량의 단서"
+        },
+        {
+          "target_id": "wallet-custody",
+          "relation": "동행",
+          "note": "지갑 이름표가 정확해야 함"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "블록 탐색기·온체인 자료",
+          "why": "거래소 지갑 잔액",
+          "query": "exchange balance"
+        }
+      ],
+      "related": [
+        "wallet-custody",
+        "active-addresses"
+      ],
+      "tags": [
+        "온체인",
+        "수급"
+      ]
+    },
+    {
+      "id": "wallet-custody",
+      "term": "지갑과 수탁",
+      "aliases": [
+        "개인키",
+        "콜드월렛",
+        "핫월렛",
+        "커스터디",
+        "시드문구"
+      ],
+      "category": "디지털자산·온체인",
+      "scope": "general",
+      "summary": "지갑은 가상자산을 옮길 수 있는 열쇠(개인키)를 보관하는 도구이고, 수탁은 그 보관을 전문 회사에 맡기는 것입니다.",
+      "how_to_read": "인터넷에 연결된 핫월렛과 연결되지 않은 콜드월렛을 구분합니다.",
+      "usage_context": "코인을 어디에 보관하는지와 해킹 위험을 볼 때 나옵니다.",
+      "flow_signal": "기관이 들어오면 수탁 서비스의 이용이 늘어나는 흐름이 나타납니다.",
+      "caveat": "개인키나 복구 문구를 잃거나 남에게 알리면 자산을 되찾기 어렵습니다.",
+      "source_note": "디지털자산 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "거래소가 멈추면",
+          "impacts": [
+            {
+              "target": "코인 시장 유동성",
+              "target_id": "stablecoin",
+              "direction": "축소",
+              "mechanism": "맡긴 코인을 바로 찾지 못할 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "해킹과 스마트 계약 사고",
+          "with_id": "exploit",
+          "aligned_meaning": "보관이 나뉘고 감사가 있으면 위험이 덜함",
+          "diverging_meaning": "한곳에 몰리면 사고 한 번의 피해가 큼"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "exploit",
+          "relation": "선행",
+          "note": "보관 방식의 약점이 사고로 이어짐"
+        },
+        {
+          "target_id": "crypto-etf",
+          "relation": "동행",
+          "note": "ETF는 수탁사가 대신 보관"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "금융감독원·금융위원회 공개 자료",
+          "why": "가상자산사업자 신고 현황",
+          "query": "가상자산 수탁"
+        }
+      ],
+      "related": [
+        "exploit",
+        "exchange-reserve"
+      ],
+      "tags": [
+        "보관",
+        "위험"
+      ]
+    },
+    {
+      "id": "layer2",
+      "term": "레이어2와 확장성",
+      "aliases": [
+        "L2",
+        "레이어1",
+        "롤업",
+        "TPS",
+        "브리지"
+      ],
+      "category": "디지털자산·온체인",
+      "scope": "general",
+      "summary": "기본 블록체인(레이어1)의 부담을 덜려고 그 위에서 거래를 묶어 처리하는 기술입니다.",
+      "how_to_read": "처리 속도와 수수료, 맡겨진 자산, 실제 사용자 수를 봅니다.",
+      "usage_context": "수수료와 속도 문제를 어떻게 푸는지 볼 때 나옵니다.",
+      "flow_signal": "쓰는 사람이 늘면 수수료가 낮아지는 대신 레이어1의 수수료 수입이 줄 수 있습니다.",
+      "caveat": "체인 사이를 잇는 브리지는 해킹 사고가 잦았던 곳입니다.",
+      "source_note": "디지털자산 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "거래가 레이어2로 옮겨 가면",
+          "impacts": [
+            {
+              "target": "이더리움 수수료 수입",
+              "target_id": "ethereum",
+              "direction": "하락 압력",
+              "mechanism": "본체 수수료 수입이 줄 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "활성 주소와 온체인 활동",
+          "with_id": "active-addresses",
+          "aligned_meaning": "레이어2 사용자와 본체 수수료가 같이 늘면 함께 크는 모습",
+          "diverging_meaning": "레이어2만 크면 본체 토큰의 가치 연결 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "ethereum",
+          "relation": "전이·파급",
+          "note": "이더리움의 수수료 구조를 바꿈"
+        },
+        {
+          "target_id": "blockchain",
+          "relation": "동행",
+          "note": "본체의 한계를 덜려는 층"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DefiLlama",
+          "why": "레이어2별 예치금과 수수료",
+          "query": "Layer 2"
+        }
+      ],
+      "related": [
+        "ethereum",
+        "exploit"
+      ],
+      "tags": [
+        "기술",
+        "확장"
+      ]
+    },
+    {
+      "id": "cbdc",
+      "term": "CBDC (중앙은행 디지털화폐)",
+      "aliases": [
+        "씨비디씨",
+        "디지털원화",
+        "디지털화폐"
+      ],
+      "category": "디지털자산·온체인",
+      "scope": "general",
+      "summary": "중앙은행이 직접 발행하는 디지털 형태의 법정 화폐입니다.",
+      "how_to_read": "은행끼리 쓰는 기관용인지, 일반 사람이 쓰는 소매용인지 구분합니다.",
+      "usage_context": "중앙은행이 내는 디지털 돈을 다룰 때 나옵니다.",
+      "flow_signal": "도입 시험이 늘면 결제와 송금 제도가 바뀔 가능성이 커집니다.",
+      "caveat": "나라마다 정책 방향이 다르고, 시험과 실제 도입은 다릅니다.",
+      "source_note": "각국 중앙은행, 국제결제은행(BIS)",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "도입 논의가 나아가면",
+          "impacts": [
+            {
+              "target": "스테이블코인",
+              "target_id": "stablecoin",
+              "direction": "국면 따라 상이",
+              "mechanism": "역할이 겹쳐 규칙과 경쟁 구도가 달라질 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "가상자산 규제 용어",
+          "with_id": "crypto-regulation",
+          "aligned_meaning": "실험과 법이 함께 가면 도입에 가까워짐",
+          "diverging_meaning": "실험만 있고 법이 없으면 연구 단계"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "stablecoin",
+          "relation": "상쇄·충돌",
+          "note": "민간이 낸 디지털 화폐와 견줌"
+        },
+        {
+          "target_id": "monetary-policy",
+          "relation": "동행",
+          "note": "돈의 형태가 바뀌면 정책 전달도 달라질 수 있음"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "한국은행 홈페이지",
+          "why": "디지털화폐 실험 결과",
+          "query": "CBDC"
+        }
+      ],
+      "related": [
+        "stablecoin",
+        "crypto-regulation"
+      ],
+      "tags": [
+        "제도",
+        "화폐"
+      ]
+    },
+    {
+      "id": "crypto-regulation",
+      "term": "가상자산 규제 용어",
+      "aliases": [
+        "이용자보호법",
+        "특금법",
+        "트래블룰",
+        "VASP",
+        "미카",
+        "MiCA"
+      ],
+      "category": "디지털자산·온체인",
+      "scope": "general",
+      "summary": "가상자산 거래와 사업자를 다루는 법과 제도를 묶어 부르는 말입니다.",
+      "how_to_read": "한국의 특정금융정보법과 가상자산이용자보호법, 유럽연합의 MiCA처럼 나라별로 대상과 시행일을 확인합니다.",
+      "usage_context": "국내외 코인 규칙을 다룬 기사에 나옵니다.",
+      "flow_signal": "제도가 분명해지면 기관이 참여하기 쉬워지는 한편 사업자의 비용도 늘어납니다.",
+      "caveat": "법안 발의, 통과, 시행은 서로 다른 단계입니다.",
+      "source_note": "각국 법령(한국: 금융위원회)",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "허가 기준이 뚜렷해지면",
+          "impacts": [
+            {
+              "target": "코인 거래소 상장과 거래지원 종료",
+              "target_id": "crypto-listing",
+              "direction": "국면 따라 상이",
+              "mechanism": "기관이 들어오기 쉬워지는 한편 기준에 못 맞춘 곳은 문을 닫을 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "GENIUS 법 (미국 스테이블코인 법)",
+          "with_id": "genius-act",
+          "aligned_meaning": "나라별 규칙이 비슷한 쪽이면 불확실성이 줆",
+          "diverging_meaning": "나라마다 다르면 옮겨 다니는 수요가 생김"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "crypto-listing",
+          "relation": "선행",
+          "note": "상장과 퇴출 기준에 영향"
+        },
+        {
+          "target_id": "clarity-act",
+          "relation": "동행",
+          "note": "미국의 시장 구조 법안"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "금융감독원·금융위원회 공개 자료",
+          "why": "가상자산이용자보호법 안내",
+          "query": "가상자산이용자보호법"
+        }
+      ],
+      "related": [
+        "genius-act",
+        "clarity-act"
+      ],
+      "tags": [
+        "제도",
+        "법"
+      ]
+    },
+    {
+      "id": "genius-act",
+      "term": "GENIUS 법 (미국 스테이블코인 법)",
+      "aliases": [
+        "지니어스법",
+        "GENIUS Act",
+        "GENIUS법",
+        "결제용스테이블코인"
+      ],
+      "category": "디지털자산·온체인",
+      "scope": "both",
+      "summary": "미국에서 결제용 스테이블코인을 누가 어떤 준비금으로 낼 수 있는지 정한 법으로, 2025년 7월에 만들어졌습니다.",
+      "how_to_read": "법이 살아 있는 것과 기관별 세부 규칙이 끝난 것은 다르므로 기관마다 단계를 나눠 봅니다.",
+      "usage_context": "스테이블코인 발행사와 은행의 준비 상황 기사에 나옵니다.",
+      "flow_signal": "규칙이 확정된 기관이 늘수록 발행사가 준비해야 할 것이 뚜렷해집니다.",
+      "caveat": "발효일이 되어도 일부 기관 규칙은 제안 단계일 수 있습니다.",
+      "source_note": "보드 가상자산 v2의 규제 일정(기관별 상태와 출처를 함께 저장)",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "발효 예정일",
+          "range_text": "2027년 1월 18일",
+          "basis_note": "2026년 12월 기준: 통화감독청(OCC)·예금보험공사(FDIC)는 최종 규칙, 연준·FinCEN은 검토·제안 단계로 보드에 기록. 기관별 상태는 계속 바뀌므로 원문을 확인",
+          "typical_reading": "규칙 전환이 시작되는 날"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "규칙이 확정되면",
+          "impacts": [
+            {
+              "target": "스테이블코인",
+              "target_id": "stablecoin",
+              "direction": "국면 따라 상이",
+              "mechanism": "기준을 맞춘 발행사로 옮겨 가는 움직임이 생길 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "CLARITY 법 (미국 시장 구조 법안)",
+          "with_id": "clarity-act",
+          "aligned_meaning": "스테이블코인 규칙과 시장 구조 법이 함께 나아가면 제도 틀이 갖춰짐",
+          "diverging_meaning": "한쪽만 끝나면 토큰 분류 문제는 남음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "stablecoin",
+          "relation": "선행",
+          "note": "규칙이 먼저, 발행 구조 변화가 나중"
+        },
+        {
+          "target_id": "crypto-regulation",
+          "relation": "동행",
+          "note": "미국 쪽 핵심 법"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '가상자산 동향' 탭",
+          "why": "규제 일정과 기관별 단계",
+          "query": "GENIUS"
+        }
+      ],
+      "related": [
+        "stablecoin",
+        "clarity-act"
+      ],
+      "tags": [
+        "법",
+        "미국"
+      ]
+    },
+    {
+      "id": "clarity-act",
+      "term": "CLARITY 법 (미국 시장 구조 법안)",
+      "aliases": [
+        "클래리티법",
+        "CLARITY Act",
+        "CLARITY법",
+        "시장구조법안",
+        "증권성"
+      ],
+      "category": "디지털자산·온체인",
+      "scope": "both",
+      "summary": "가상자산을 증권과 상품으로 나누고 어느 기관이 감독할지 정하려는 미국 법안입니다.",
+      "how_to_read": "하원, 상원 위원회, 본회의, 대통령 서명 가운데 어디까지 왔는지를 봅니다.",
+      "usage_context": "미국 의회 일정과 코인의 증권성 논쟁 기사에 나옵니다.",
+      "flow_signal": "통과되면 거래소와 발행사가 따를 기준이 뚜렷해질 수 있습니다.",
+      "caveat": "확정된 시행일이 없으므로 날짜를 단정한 글은 조심해서 읽습니다.",
+      "source_note": "보드 가상자산 v2의 규제 일정(언론 요약 기준, 의회 원문 확인 전)",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "입법이 미뤄지면",
+          "impacts": [
+            {
+              "target": "코인 거래소 상장과 거래지원 종료",
+              "target_id": "crypto-listing",
+              "direction": "국면 따라 상이",
+              "mechanism": "기관이 규칙과 소송으로 하나씩 정하게 되어 불확실성이 남음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "GENIUS 법 (미국 스테이블코인 법)",
+          "with_id": "genius-act",
+          "aligned_meaning": "두 법의 진행이 다르면 스테이블코인과 다른 토큰의 처지가 달라짐",
+          "diverging_meaning": "기사마다 단계가 다르면 의회 기록 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "genius-act",
+          "relation": "동행",
+          "note": "함께 거론되는 짝"
+        },
+        {
+          "target_id": "crypto-regulation",
+          "relation": "전이·파급",
+          "note": "통과되면 감독 구조가 바뀜"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '가상자산 동향' 탭",
+          "why": "입법 재추진 트랙",
+          "query": "CLARITY"
+        }
+      ],
+      "related": [
+        "crypto-regulation",
+        "genius-act"
+      ],
+      "tags": [
+        "법",
+        "미국"
+      ]
+    },
+    {
+      "id": "xrp-ledger",
+      "term": "XRP와 XRP 레저",
+      "aliases": [
+        "XRP",
+        "리플",
+        "XRPL",
+        "리플넷",
+        "RLUSD"
+      ],
+      "category": "디지털자산·온체인",
+      "scope": "both",
+      "summary": "빠르고 싼 송금을 목표로 만든 XRP 레저의 기본 토큰이 XRP이고, 리플은 이를 쓰는 사업을 하는 회사입니다.",
+      "how_to_read": "회사(리플)의 계약 소식과 토큰(XRP)의 쓰임을 나눠 봅니다.",
+      "usage_context": "보드 XRP 추적 탭과 ETF·제휴 기사에 나옵니다.",
+      "flow_signal": "레저에서 쓰는 거래가 늘어도 수수료가 아주 작아 토큰 수요로 바로 이어지는지는 따로 확인해야 합니다.",
+      "caveat": "리플의 에스크로에서 다달이 풀리는 물량은 다시 묶이는 몫이 있어 총량만 보면 부풀려 읽기 쉽습니다.",
+      "source_note": "XRP 레저 공개 문서·보드 XRP 추적 기준",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "에스크로에서 나온 물량이 다시 묶이지 않으면",
+          "impacts": [
+            {
+              "target": "토큰 공급 부담",
+              "target_id": "circulating-supply",
+              "direction": "상승 압력",
+              "mechanism": "시장에 나올 수 있는 양이 늚"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "스테이블코인·시총 괴리 (보드 지표)",
+          "with_id": "stablecoin-coupling",
+          "aligned_meaning": "레저의 스테이블코인과 토큰이 같이 크면 쓰임이 이어진 모습",
+          "diverging_meaning": "스테이블코인만 크면 토큰 값과 따로 가는 상태"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "crypto-etf",
+          "relation": "동행",
+          "note": "현물 ETF 자금이 새 수급 통로"
+        },
+        {
+          "target_id": "net-supply-pressure",
+          "relation": "전이·파급",
+          "note": "에스크로가 공급 쪽 변수"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 'XRP 추적' 탭",
+          "why": "에스크로 물량과 ETF 흐름",
+          "query": "XRP"
+        }
+      ],
+      "related": [
+        "net-supply-pressure",
+        "stablecoin-coupling"
+      ],
+      "tags": [
+        "코인",
+        "XRP"
+      ]
+    },
+    {
+      "id": "sol-xlm",
+      "term": "솔라나와 스텔라",
+      "aliases": [
+        "솔라나",
+        "SOL",
+        "스텔라",
+        "XLM",
+        "스텔라루멘"
+      ],
+      "category": "디지털자산·온체인",
+      "scope": "both",
+      "summary": "솔라나는 빠른 처리를 내세운 스마트 계약 체인, 스텔라는 송금과 자산 발행에 맞춘 체인입니다.",
+      "how_to_read": "솔라나는 새로 나오는 양과 수수료·멈춤 이력을, 스텔라는 재단 보유분과 발행된 자산을 봅니다.",
+      "usage_context": "보드 가상자산 v2에서 XRP와 함께 살펴보는 코인들입니다.",
+      "flow_signal": "쓰임이 늘 때 토큰 수요가 함께 느는지를 확인합니다.",
+      "caveat": "두 체인은 목적과 공급 방식이 달라 같은 지표로 바로 견주기 어렵습니다.",
+      "source_note": "각 재단 공개 문서 기준 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "새로 나오는 양이 줄면",
+          "impacts": [
+            {
+              "target": "토큰 공급 부담",
+              "target_id": "circulating-supply",
+              "direction": "하락 압력",
+              "mechanism": "시장에 풀리는 속도가 느려짐"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "활성 주소와 온체인 활동",
+          "with_id": "active-addresses",
+          "aligned_meaning": "수수료와 사용자가 같이 늘면 실제 쓰임",
+          "diverging_meaning": "거래 건수만 많으면 자동 거래일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "xrp-ledger",
+          "relation": "동행",
+          "note": "송금 체인으로 자주 견줌"
+        },
+        {
+          "target_id": "defi-tvl",
+          "relation": "전이·파급",
+          "note": "솔라나 쪽 디파이 성장과 이어짐"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "보드 '가상자산 동향' 탭",
+          "why": "코인별 괴리와 공급 변화",
+          "query": "SOL XLM"
+        }
+      ],
+      "related": [
+        "xrp-ledger",
+        "defi-tvl"
+      ],
+      "tags": [
+        "코인",
+        "체인"
+      ]
+    },
+    {
+      "id": "hard-fork",
+      "term": "하드포크와 소프트포크",
+      "aliases": [
+        "하드포크",
+        "소프트포크",
+        "포크",
+        "업그레이드",
+        "체인분리"
+      ],
+      "category": "디지털자산·온체인",
+      "scope": "general",
+      "summary": "블록체인의 규칙을 바꾸는 일로, 옛 규칙과 맞지 않게 되면 하드포크입니다.",
+      "how_to_read": "참여자 대부분이 따르기로 했는지, 거래소가 입출금을 멈추는 때가 언제인지 봅니다.",
+      "usage_context": "이더리움 등 체인 업그레이드 일정 기사에 나옵니다.",
+      "flow_signal": "합의가 갈리면 체인이 둘로 나뉘어 새 코인이 생기기도 합니다.",
+      "caveat": "대부분의 업그레이드는 새 코인이 생기지 않으므로 '공짜 코인' 광고를 조심해야 합니다.",
+      "source_note": "블록체인 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "업그레이드가 수수료 구조를 바꾸면",
+          "impacts": [
+            {
+              "target": "유통량과 완전희석가치 (FDV)",
+              "target_id": "circulating-supply",
+              "direction": "국면 따라 상이",
+              "mechanism": "태우는 양과 새로 나오는 양이 달라질 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "거래소 보유량과 고래",
+          "with_id": "exchange-reserve",
+          "aligned_meaning": "큰 거래소가 지원을 밝히면 매끄럽게 넘어가는 편",
+          "diverging_meaning": "의견이 갈리면 분리 위험 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "ethereum",
+          "relation": "선행",
+          "note": "규칙이 바뀐 뒤 수수료와 공급이 달라짐"
+        },
+        {
+          "target_id": "airdrop",
+          "relation": "동행",
+          "note": "분리로 받은 코인과 혼동하기 쉬움"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "블록 탐색기·온체인 자료",
+          "why": "업그레이드 블록 높이",
+          "query": "upgrade"
+        }
+      ],
+      "related": [
+        "ethereum",
+        "airdrop"
+      ],
+      "tags": [
+        "기술",
+        "일정"
+      ]
+    },
+    {
+      "id": "airdrop",
+      "term": "에어드롭",
+      "aliases": [
+        "에어드랍",
+        "토큰배포",
+        "포인트파밍",
+        "스냅샷"
+      ],
+      "category": "디지털자산·온체인",
+      "scope": "general",
+      "summary": "새 토큰을 알리거나 초기 사용자에게 보답하려고 공짜로 나눠 주는 일입니다.",
+      "how_to_read": "나눠 주는 양이 전체에서 얼마인지와, 받는 조건을 정한 날(스냅샷)을 봅니다.",
+      "usage_context": "새 체인과 디파이 서비스 소식에 나옵니다.",
+      "flow_signal": "나눠 준 날에는 받은 사람이 팔아 값이 눌리는 일이 많습니다.",
+      "caveat": "지갑 연결이나 비밀 문구를 달라는 가짜 에어드롭이 매우 많습니다.",
+      "source_note": "가상자산 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "나눠 주기가 끝나면",
+          "impacts": [
+            {
+              "target": "활성 주소와 온체인 활동",
+              "target_id": "active-addresses",
+              "direction": "하락 압력",
+              "mechanism": "보상을 노린 사용자가 떠나 활동이 줄 수 있음"
+            },
+            {
+              "target": "유통량과 완전희석가치 (FDV)",
+              "target_id": "circulating-supply",
+              "direction": "상승 압력",
+              "mechanism": "시장에 도는 양이 늚"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "활성 주소와 온체인 활동",
+          "with_id": "active-addresses",
+          "aligned_meaning": "끝난 뒤에도 쓰는 사람이 남으면 실제 수요",
+          "diverging_meaning": "빠르게 줄면 보상 때문이었던 것"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "circulating-supply",
+          "relation": "선행",
+          "note": "나눠 준 만큼 유통량이 늚"
+        },
+        {
+          "target_id": "token-unlock",
+          "relation": "동행",
+          "note": "함께 풀리는 물량 확인"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "블록 탐색기·온체인 자료",
+          "why": "배포 비율과 일정",
+          "query": "airdrop"
+        }
+      ],
+      "related": [
+        "token-unlock",
+        "hard-fork"
+      ],
+      "tags": [
+        "토큰",
+        "배포"
+      ]
+    },
+    {
+      "id": "mvrv",
+      "term": "MVRV (실현 시총 대비 시총)",
+      "aliases": [
+        "실현시가총액",
+        "실현가격",
+        "MVRV",
+        "Realized Cap",
+        "온체인평단"
+      ],
+      "category": "디지털자산·온체인",
+      "scope": "general",
+      "summary": "지금 시가총액을, 코인마다 마지막으로 옮겨졌을 때의 값으로 더한 '실현 시가총액'으로 나눈 값입니다.",
+      "how_to_read": "1보다 크면 갖고 있는 사람 전체가 평균으로 이익, 작으면 손실이라고 어림합니다.",
+      "usage_context": "비트코인이 긴 흐름에서 비싼 편인지 말할 때 인용됩니다.",
+      "flow_signal": "값이 크게 높아지면 이익을 챙기려는 매도가 늘 수 있다고 봅니다.",
+      "caveat": "거래소 안에서 사고판 것은 체인에 남지 않고, 잃어버린 코인도 섞여 있습니다.",
+      "source_note": "온체인 분석에서 쓰는 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "평균 손실",
+          "range_text": "1 미만",
+          "basis_note": "1은 정의상 경계, 3.5는 과거 몇 번의 순환에서 어림한 값. 순환마다 꼭대기의 값이 낮아져 왔고 ETF 보관 비중이 커져 앞으로도 같다고 보기 어려움",
+          "typical_reading": "갖고 있는 쪽이 평균으로 손해인 구간"
+        },
+        {
+          "label": "평균 이익",
+          "range_text": "1 이상",
+          "basis_note": "1은 정의상 경계, 3.5는 과거 몇 번의 순환에서 어림한 값. 순환마다 꼭대기의 값이 낮아져 왔고 ETF 보관 비중이 커져 앞으로도 같다고 보기 어려움",
+          "typical_reading": "평균으로 이익인 구간"
+        },
+        {
+          "label": "과거 과열 참고",
+          "range_text": "3.5 안팎 이상",
+          "basis_note": "1은 정의상 경계, 3.5는 과거 몇 번의 순환에서 어림한 값. 순환마다 꼭대기의 값이 낮아져 왔고 ETF 보관 비중이 커져 앞으로도 같다고 보기 어려움",
+          "typical_reading": "지난 몇 번의 꼭대기 무렵에 나타난 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "값이 1 아래로 내려가면",
+          "impacts": [
+            {
+              "target": "비트코인",
+              "target_id": "bitcoin",
+              "direction": "국면 따라 상이",
+              "mechanism": "과거 바닥 무렵에 나타난 적이 있으나 더 오래 머물기도 함"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "펀딩비와 미결제약정",
+          "with_id": "funding-rate",
+          "aligned_meaning": "둘 다 높으면 열기 해석",
+          "diverging_meaning": "MVRV는 높은데 선물 쏠림이 없으면 오래 가진 쪽의 이익일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "bitcoin",
+          "relation": "후행",
+          "note": "값이 오른 뒤 높아짐"
+        },
+        {
+          "target_id": "active-addresses",
+          "relation": "동행",
+          "note": "함께 보는 온체인 지표"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "블록 탐색기·온체인 자료",
+          "why": "실현 가격",
+          "query": "realized price"
+        }
+      ],
+      "related": [
+        "bitcoin",
+        "active-addresses"
+      ],
+      "tags": [
+        "온체인",
+        "평가"
+      ]
+    },
+    {
+      "id": "active-addresses",
+      "term": "활성 주소와 온체인 활동",
+      "aliases": [
+        "활성주소",
+        "온체인활동",
+        "NVT",
+        "트랜잭션수",
+        "온체인수수료"
+      ],
+      "category": "디지털자산·온체인",
+      "scope": "general",
+      "summary": "하루 동안 코인을 보내거나 받은 주소의 수와 거래 건수, 수수료로 체인이 얼마나 쓰이는지 보는 값입니다.",
+      "how_to_read": "주소 수 하나보다 수수료까지 함께 늘었는지를 봅니다.",
+      "usage_context": "코인 값이 실제 쓰임을 바탕으로 하는지 따질 때 나옵니다.",
+      "flow_signal": "여러 달 함께 늘면 쓰임이 커지는 모습으로 읽습니다.",
+      "caveat": "한 사람이 주소를 많이 만들 수 있고 자동 거래가 섞여 사람 수로 읽으면 안 됩니다.",
+      "source_note": "온체인 분석에서 쓰는 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "활동이 크게 늘면",
+          "impacts": [
+            {
+              "target": "체인 수수료",
+              "target_id": "blockchain",
+              "direction": "상승 압력",
+              "mechanism": "자리를 다퉈 수수료가 오를 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "비트코인",
+          "with_id": "bitcoin",
+          "aligned_meaning": "활동과 값이 같이 늘면 쓰임이 받치는 모습",
+          "diverging_meaning": "값만 오르면 기대나 선물이 이끄는 것일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "defi-tvl",
+          "relation": "선행",
+          "note": "사용자가 늘면 예치도 따라 늘 수 있음"
+        },
+        {
+          "target_id": "mvrv",
+          "relation": "동행",
+          "note": "값과 쓰임을 나눠 보는 짝"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "블록 탐색기·온체인 자료",
+          "why": "일별 활성 주소와 수수료",
+          "query": "active addresses"
+        }
+      ],
+      "related": [
+        "mvrv",
+        "exchange-reserve"
+      ],
+      "tags": [
+        "온체인",
+        "사용"
+      ]
+    },
+    {
+      "id": "crypto-listing",
+      "term": "코인 거래소 상장과 거래지원 종료",
+      "aliases": [
+        "거래지원종료",
+        "코인상장",
+        "유의종목",
+        "닥사",
+        "DAXA",
+        "상장빔"
+      ],
+      "category": "디지털자산·온체인",
+      "scope": "general",
+      "summary": "거래소가 어떤 코인을 사고팔 수 있게 하거나 그만두는 결정입니다.",
+      "how_to_read": "거래소의 공식 공지와 종료 까닭, 출금할 수 있는 마지막 날을 봅니다.",
+      "usage_context": "국내 거래소 공지와 급등락 기사에 나옵니다.",
+      "flow_signal": "유의 종목이 되면 거래가 줄고 값이 크게 흔들리기 쉽습니다.",
+      "caveat": "상장 첫날의 급등은 거래가 얇아 생기는 일이 많습니다.",
+      "source_note": "국내 거래소 공통 기준(DAXA) 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "거래지원이 끝나면",
+          "impacts": [
+            {
+              "target": "토큰 가격",
+              "direction": "하락 압력",
+              "mechanism": "팔 곳이 줄어 값이 크게 떨어질 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "김치 프리미엄",
+          "with_id": "kimchi-premium",
+          "aligned_meaning": "상장과 함께 김프가 벌어지면 국내 열기",
+          "diverging_meaning": "금세 줄면 잠깐의 쏠림"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "crypto-regulation",
+          "relation": "후행",
+          "note": "법과 공통 기준에 따라 심사"
+        },
+        {
+          "target_id": "exchange-reserve",
+          "relation": "선행",
+          "note": "거래소로 옮기는 움직임이 생김"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "금융감독원·금융위원회 공개 자료",
+          "why": "거래소 공지와 자율규제 기준",
+          "query": "거래지원 심사"
+        }
+      ],
+      "related": [
+        "crypto-regulation",
+        "kimchi-premium"
+      ],
+      "tags": [
+        "거래소",
+        "제도"
+      ]
+    },
+    {
+      "id": "exploit",
+      "term": "해킹과 스마트 계약 사고",
+      "aliases": [
+        "해킹",
+        "익스플로잇",
+        "러그풀",
+        "브리지해킹",
+        "취약점",
+        "플래시론"
+      ],
+      "category": "디지털자산·온체인",
+      "scope": "general",
+      "summary": "프로그램의 빈틈이나 관리 실수로 맡겨 둔 코인이 빠져나가는 일입니다.",
+      "how_to_read": "피해 금액보다 까닭(코드 빈틈·열쇠 유출·내부자)과 되돌려 줄 재원을 봅니다.",
+      "usage_context": "디파이와 브리지, 거래소 사고 기사에 나옵니다.",
+      "flow_signal": "사고가 나면 비슷한 구조의 서비스에서도 돈이 빠져나갑니다.",
+      "caveat": "감사를 받았다는 말이 안전을 보장하지 않습니다.",
+      "source_note": "가상자산 보안 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "큰 사고가 나면",
+          "impacts": [
+            {
+              "target": "디파이와 TVL",
+              "target_id": "defi-tvl",
+              "direction": "하락 압력",
+              "mechanism": "맡긴 돈이 한꺼번에 빠져나갈 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "디파이와 TVL",
+          "with_id": "defi-tvl",
+          "aligned_meaning": "예치금이 금세 돌아오면 믿음이 회복된 모습",
+          "diverging_meaning": "계속 줄면 구조 자체를 걱정하는 것"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "defi-tvl",
+          "relation": "선행",
+          "note": "사고가 먼저, 예치금 유출이 뒤따름"
+        },
+        {
+          "target_id": "wallet-custody",
+          "relation": "동행",
+          "note": "열쇠 관리가 큰 원인"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "블록 탐색기·온체인 자료",
+          "why": "빠져나간 주소의 이동",
+          "query": "exploit"
+        }
+      ],
+      "related": [
+        "wallet-custody",
+        "defi-tvl"
+      ],
+      "tags": [
+        "위험",
+        "보안"
+      ]
+    }
+  ]
+}

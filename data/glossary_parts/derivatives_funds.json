@@ -1,0 +1,727 @@
+{
+  "order": 7,
+  "categories": [
+    "파생·펀드"
+  ],
+  "terms": [
+    {
+      "id": "derivatives",
+      "term": "선물과 옵션",
+      "aliases": [
+        "파생상품",
+        "콜옵션",
+        "풋옵션",
+        "행사가격",
+        "증거금"
+      ],
+      "category": "파생·펀드",
+      "scope": "general",
+      "summary": "선물은 미래의 정한 날에 정한 값으로 거래하기로 한 약속이고, 옵션은 그렇게 거래할 수 있는 권리입니다.",
+      "how_to_read": "콜은 살 권리, 풋은 팔 권리이며, 만기와 행사가격을 확인합니다.",
+      "usage_context": "만기일 변동과 헤지, 레버리지 상품을 이해하는 바탕입니다.",
+      "flow_signal": "만기가 다가오면 관련된 현물 거래가 몰려 주가가 출렁일 수 있습니다.",
+      "caveat": "적은 증거금으로 큰 금액을 거래해 넣은 돈보다 큰 손실이 날 수 있습니다.",
+      "source_note": "금융상품 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "옵션 거래가 한쪽으로 몰리면",
+          "impacts": [
+            {
+              "target": "주식과 주가",
+              "target_id": "stock",
+              "direction": "국면 따라 상이",
+              "mechanism": "상대편이 위험을 줄이려 주식을 사고팔며 움직임이 커질 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "풋/콜 비율",
+          "with_id": "put-call",
+          "aligned_meaning": "옵션 비율과 변동성이 같은 쪽이면 심리 해석이 쉬움",
+          "diverging_meaning": "비율만 튀면 헤지 물량일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "program-trading",
+          "relation": "선행",
+          "note": "선물 값이 차익거래를 부름"
+        },
+        {
+          "target_id": "leverage-inverse",
+          "relation": "전이·파급",
+          "note": "레버리지 상품의 재료"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "KRX 정보데이터시스템",
+          "why": "선물·옵션 투자자별 거래",
+          "query": "파생상품 거래실적"
+        }
+      ],
+      "related": [
+        "options-greeks",
+        "basis",
+        "hedge"
+      ],
+      "tags": [
+        "파생",
+        "기초"
+      ],
+      "link_names": [
+        "선물"
+      ]
+    },
+    {
+      "id": "options-greeks",
+      "term": "옵션 민감도 (델타·감마·세타·베가)",
+      "aliases": [
+        "그릭스",
+        "델타",
+        "감마",
+        "세타",
+        "베가",
+        "감마스퀴즈",
+        "감마헤지"
+      ],
+      "category": "파생·펀드",
+      "scope": "general",
+      "summary": "옵션 값이 주가, 시간, 변동성에 따라 얼마나 달라지는지를 나타낸 숫자들입니다.",
+      "how_to_read": "델타는 주가, 감마는 델타의 변화, 세타는 하루가 지날 때, 베가는 변동성에 대한 민감도입니다.",
+      "usage_context": "미국 개별주가 짧은 기간에 크게 뛴 까닭을 설명할 때 나옵니다.",
+      "flow_signal": "만기가 가깝고 주가가 행사가격 근처면 감마가 커져 움직임이 빨라질 수 있습니다.",
+      "caveat": "'감마 때문에 올랐다'는 설명은 추정일 때가 많고 공식 집계가 없습니다.",
+      "source_note": "옵션 이론 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "콜옵션 매입이 몰리면",
+          "impacts": [
+            {
+              "target": "주식과 주가",
+              "target_id": "stock",
+              "direction": "상승 압력",
+              "mechanism": "판 쪽이 주식을 사서 위험을 줄이면 오름폭이 커질 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "거래량과 거래대금",
+          "with_id": "volume",
+          "aligned_meaning": "옵션과 주식 거래가 같이 늘면 해석과 맞음",
+          "diverging_meaning": "옵션만 늘고 주식이 잠잠하면 영향이 작은 것"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "vix",
+          "relation": "전이·파급",
+          "note": "베가를 거쳐 변동성과 이어짐"
+        },
+        {
+          "target_id": "expiration-day",
+          "relation": "동행",
+          "note": "만기 무렵 영향이 커짐"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "CME 그룹 자료",
+          "why": "행사가격별 미결제약정",
+          "query": "open interest by strike"
+        }
+      ],
+      "related": [
+        "derivatives",
+        "vix"
+      ],
+      "tags": [
+        "옵션",
+        "위험"
+      ]
+    },
+    {
+      "id": "basis",
+      "term": "베이시스 (선물·현물 가격 차이)",
+      "aliases": [
+        "베이시스",
+        "콘탱고",
+        "백워데이션",
+        "선물프리미엄",
+        "롤오버비용"
+      ],
+      "category": "파생·펀드",
+      "scope": "general",
+      "summary": "같은 것의 선물 가격에서 현물 가격을 뺀 차이입니다.",
+      "how_to_read": "선물이 비싸면 콘탱고, 싸면 백워데이션입니다. 만기가 다가오면 차이가 0에 가까워집니다.",
+      "usage_context": "프로그램 매매, 원유 ETF 수익률, 코인 선물을 설명할 때 나옵니다.",
+      "flow_signal": "차이가 벌어지면 싼 쪽을 사고 비싼 쪽을 파는 차익거래가 들어올 수 있습니다.",
+      "caveat": "배당, 이자, 보관료만으로도 차이가 생기므로 곧바로 심리로 읽지 않습니다.",
+      "source_note": "선물시장 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [
+        {
+          "label": "콘탱고",
+          "range_text": "0보다 큼",
+          "basis_note": "0은 정의상 경계(선물에서 현물을 뺀 값 기준). 이론상 알맞은 값은 금리·배당·보관료로 정해지며 0이 아님",
+          "typical_reading": "선물이 더 비싼 구간"
+        },
+        {
+          "label": "백워데이션",
+          "range_text": "0보다 작음",
+          "basis_note": "0은 정의상 경계(선물에서 현물을 뺀 값 기준). 이론상 알맞은 값은 금리·배당·보관료로 정해지며 0이 아님",
+          "typical_reading": "현물이 더 비싼 구간"
+        }
+      ],
+      "transmission": [
+        {
+          "trigger": "원유 선물이 콘탱고면",
+          "impacts": [
+            {
+              "target": "ETF (상장지수펀드)",
+              "target_id": "etf",
+              "direction": "하락 압력",
+              "mechanism": "선물을 갈아탈 때마다 비싸게 사서 수익률이 깎일 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "펀딩비와 미결제약정",
+          "with_id": "funding-rate",
+          "aligned_meaning": "코인에서는 베이시스와 펀딩비가 같이 높으면 롱 쏠림 해석",
+          "diverging_meaning": "둘이 다르면 만기나 거래소 차이 확인"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "program-trading",
+          "relation": "선행",
+          "note": "차이가 벌어지면 차익거래가 뒤따름"
+        },
+        {
+          "target_id": "funding-rate",
+          "relation": "동행",
+          "note": "무기한 선물에서 비슷한 구실"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "KRX 정보데이터시스템",
+          "why": "코스피200 선물 이론가와 시장가",
+          "query": "베이시스"
+        }
+      ],
+      "related": [
+        "program-trading",
+        "derivatives"
+      ],
+      "tags": [
+        "선물",
+        "가격"
+      ]
+    },
+    {
+      "id": "hedge",
+      "term": "헤지",
+      "aliases": [
+        "위험회피",
+        "헷지",
+        "헤징",
+        "보호풋",
+        "매도헤지"
+      ],
+      "category": "파생·펀드",
+      "scope": "general",
+      "summary": "가진 것의 값이 불리하게 움직일 때를 대비해 반대로 움직이는 거래를 함께 해 두는 일입니다.",
+      "how_to_read": "무엇의 위험을 얼마만큼 줄이려는 것인지, 드는 비용이 얼마인지 봅니다.",
+      "usage_context": "수출기업의 환율 관리, 기관의 선물 매도를 설명할 때 나옵니다.",
+      "flow_signal": "헤지를 하면 손실이 줄지만 이익도 함께 줄어드는 것이 보통입니다.",
+      "caveat": "기간이나 대상이 맞지 않으면 위험이 남거나 오히려 커질 수 있습니다.",
+      "source_note": "위험관리 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "기관이 헤지로 선물을 팔면",
+          "impacts": [
+            {
+              "target": "선물과 옵션",
+              "target_id": "derivatives",
+              "direction": "국면 따라 상이",
+              "mechanism": "하락에 건 거래로 보이지만 현물을 지키려는 것일 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "투자자별 수급",
+          "with_id": "investor-flows",
+          "aligned_meaning": "현물을 사고 선물을 팔면 헤지나 차익거래",
+          "diverging_meaning": "둘 다 팔면 위험을 줄이는 쪽"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "currency-hedge",
+          "relation": "동행",
+          "note": "환율 위험에 적용한 것"
+        },
+        {
+          "target_id": "options-greeks",
+          "relation": "동행",
+          "note": "얼마나 헤지할지 계산하는 도구"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "DART 전자공시",
+          "why": "파생상품 거래 현황 주석",
+          "query": "위험회피회계"
+        }
+      ],
+      "related": [
+        "currency-hedge",
+        "derivatives"
+      ],
+      "tags": [
+        "위험관리"
+      ]
+    },
+    {
+      "id": "etf",
+      "term": "ETF (상장지수펀드)",
+      "aliases": [
+        "이티에프",
+        "상장지수펀드",
+        "ETN",
+        "추적오차",
+        "괴리율",
+        "총보수"
+      ],
+      "category": "파생·펀드",
+      "scope": "general",
+      "summary": "지수나 자산의 움직임을 따라가도록 만든 펀드를 주식처럼 거래소에서 사고팔 수 있게 한 상품입니다.",
+      "how_to_read": "무엇을 담고 있는지, 보수, 순자산 규모, 시장 가격과 순자산가치의 차이(괴리율)를 봅니다.",
+      "usage_context": "지수나 테마에 나눠 투자하는 상품을 견줄 때 나옵니다.",
+      "flow_signal": "돈이 들어오면 담긴 종목을 사야 하므로 큰 종목의 수급에 영향을 줍니다.",
+      "caveat": "ETN은 증권사가 발행한 것이라 발행사의 신용 위험이 따로 있습니다.",
+      "source_note": "금융상품 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "ETF로 돈이 몰리면",
+          "impacts": [
+            {
+              "target": "주식과 주가",
+              "target_id": "stock",
+              "direction": "상승 압력",
+              "mechanism": "담긴 종목을 함께 사들여 값이 움직일 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "호가와 스프레드",
+          "with_id": "orderbook",
+          "aligned_meaning": "거래가 많고 괴리율이 작으면 값이 자산가치에 가까움",
+          "diverging_meaning": "거래가 적고 괴리율이 크면 비싸게 사거나 싸게 팔 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "index-types",
+          "relation": "후행",
+          "note": "지수를 따라가도록 설계"
+        },
+        {
+          "target_id": "investor-flows",
+          "relation": "선행",
+          "note": "ETF 자금이 기관 수급으로 잡히기도 함"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "KRX 정보데이터시스템",
+          "why": "괴리율·추적오차·총보수",
+          "query": "ETF"
+        }
+      ],
+      "related": [
+        "market-maker",
+        "fund-types"
+      ],
+      "tags": [
+        "펀드",
+        "지수"
+      ]
+    },
+    {
+      "id": "leverage-inverse",
+      "term": "레버리지·인버스 상품",
+      "aliases": [
+        "곱버스",
+        "인버스",
+        "레버리지ETF",
+        "음의복리"
+      ],
+      "category": "파생·펀드",
+      "scope": "general",
+      "summary": "레버리지는 하루 수익률의 몇 배를, 인버스는 하루 수익률의 반대 방향을 따라가는 상품입니다.",
+      "how_to_read": "'하루' 수익률을 기준으로 한다는 점이 핵심입니다.",
+      "usage_context": "하루에 두 배로 움직이는 상품의 위험을 볼 때 나옵니다.",
+      "flow_signal": "거래가 크게 늘면 방향에 대한 단기 기대가 쏠렸다는 뜻으로 봅니다.",
+      "caveat": "오르내림이 되풀이되면 지수가 제자리로 와도 손실이 쌓일 수 있습니다.",
+      "source_note": "금융상품 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "지수가 오르내림을 되풀이하면",
+          "impacts": [
+            {
+              "target": "레버리지·인버스 상품",
+              "target_id": "leverage-inverse",
+              "direction": "하락 압력",
+              "mechanism": "제자리여도 수익률이 깎이는 일이 생김"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "변동성과 최대낙폭 (MDD)",
+          "with_id": "volatility-mdd",
+          "aligned_meaning": "변동이 작고 한 방향이면 배수에 가까움",
+          "diverging_meaning": "변동이 크면 기간 수익률이 배수에서 크게 벗어남"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "index-types",
+          "relation": "후행",
+          "note": "하루 등락의 배수를 따름"
+        },
+        {
+          "target_id": "volatility-mdd",
+          "relation": "전이·파급",
+          "note": "출렁임이 클수록 손실이 쌓이기 쉬움"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "KRX 정보데이터시스템",
+          "why": "투자설명서의 일간 배수 문구",
+          "query": "레버리지 ETF"
+        }
+      ],
+      "related": [
+        "etf",
+        "derivatives"
+      ],
+      "tags": [
+        "파생",
+        "위험"
+      ]
+    },
+    {
+      "id": "covered-call",
+      "term": "커버드콜",
+      "aliases": [
+        "커버드콜ETF",
+        "월배당ETF",
+        "콜매도",
+        "인컴ETF",
+        "분배율"
+      ],
+      "category": "파생·펀드",
+      "scope": "general",
+      "summary": "주식을 갖고 그 주식의 콜옵션을 팔아 옵션값을 받는 방식입니다.",
+      "how_to_read": "분배금이 어디서 나오는지, 오를 때 얼마나 따라가는지(상방 제한)를 봅니다.",
+      "usage_context": "월배당 ETF의 높은 분배율을 설명할 때 나옵니다.",
+      "flow_signal": "옆으로 움직이는 시장에서는 옵션값이 보탬이 되고, 크게 오르는 시장에서는 뒤처지기 쉽습니다.",
+      "caveat": "분배율이 높아도 원금이 함께 줄면 전체 수익은 낮을 수 있습니다.",
+      "source_note": "옵션 전략 일반 개념",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "변동성이 커지면",
+          "impacts": [
+            {
+              "target": "받는 옵션값",
+              "target_id": "covered-call",
+              "direction": "상승 압력",
+              "mechanism": "받는 옵션값이 늘 수 있음"
+            },
+            {
+              "target": "주식과 주가",
+              "target_id": "stock",
+              "direction": "하락 압력",
+              "mechanism": "주가 하락은 그대로 떠안음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "총주주수익률 (TSR)",
+          "with_id": "tsr",
+          "aligned_meaning": "분배금과 기준가를 합친 수익이 지수와 비슷하면 무난",
+          "diverging_meaning": "분배율만 높고 기준가가 계속 내리면 원금을 깎아 나눠 주는 모습일 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "vix",
+          "relation": "후행",
+          "note": "변동성이 높아야 옵션값이 커짐"
+        },
+        {
+          "target_id": "dividend",
+          "relation": "동행",
+          "note": "분배금은 회사 배당과 성격이 다름"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "KRX 정보데이터시스템",
+          "why": "기준가격과 분배금 합산 수익률",
+          "query": "커버드콜 ETF"
+        }
+      ],
+      "related": [
+        "etf",
+        "derivatives"
+      ],
+      "tags": [
+        "펀드",
+        "옵션"
+      ]
+    },
+    {
+      "id": "fund-types",
+      "term": "펀드의 종류",
+      "aliases": [
+        "공모펀드",
+        "사모펀드",
+        "헤지펀드",
+        "액티브",
+        "패시브",
+        "PEF",
+        "TDF",
+        "환매"
+      ],
+      "category": "파생·펀드",
+      "scope": "general",
+      "summary": "여러 사람의 돈을 모아 대신 굴리는 상품입니다.",
+      "how_to_read": "널리 모으는 공모와 소수에게서 모으는 사모, 지수를 따라가는 패시브와 골라 담는 액티브로 나눕니다.",
+      "usage_context": "펀드 이름과 비용, 환매 조건을 견줄 때 나옵니다.",
+      "flow_signal": "한꺼번에 환매 요구가 몰리면 담긴 자산이 시장에 나와 가격에 영향을 줍니다.",
+      "caveat": "과거 수익률이 앞으로도 이어진다는 보장이 없고, 보수와 환매 조건이 다릅니다.",
+      "source_note": "금융상품 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "환매가 몰리면",
+          "impacts": [
+            {
+              "target": "주식과 주가",
+              "target_id": "stock",
+              "direction": "하락 압력",
+              "mechanism": "담고 있던 자산을 팔아 값이 눌릴 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "ETF (상장지수펀드)",
+          "with_id": "etf",
+          "aligned_meaning": "지수를 그대로 따르면 패시브, 골라 담으면 액티브로 성격이 분명",
+          "diverging_meaning": "이름은 액티브인데 지수와 거의 같으면 비용만 비쌀 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "etf",
+          "relation": "동행",
+          "note": "거래소에서 사고파는 펀드가 ETF"
+        },
+        {
+          "target_id": "investor-flows",
+          "relation": "선행",
+          "note": "투신·사모 수급으로 나타남"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "금융투자협회 통계·공시",
+          "why": "펀드 공시의 보수와 환매 조건",
+          "query": "펀드 비교공시"
+        }
+      ],
+      "related": [
+        "etf",
+        "private-credit"
+      ],
+      "tags": [
+        "펀드",
+        "기초"
+      ]
+    },
+    {
+      "id": "els",
+      "term": "ELS·DLS (파생결합증권)",
+      "aliases": [
+        "주가연계증권",
+        "녹인",
+        "낙인",
+        "조기상환",
+        "이엘에스"
+      ],
+      "category": "파생·펀드",
+      "scope": "general",
+      "summary": "주가지수나 금리 같은 기초자산이 정한 조건을 채우면 약속한 수익을 주는 증권입니다.",
+      "how_to_read": "기초자산, 만기, 조기상환 조건, 손실이 시작되는 기준(녹인)을 봅니다.",
+      "usage_context": "중위험 상품으로 소개되는 파생결합증권을 볼 때 나옵니다.",
+      "flow_signal": "기초자산이 크게 내리면 조기상환이 미뤄지고 손실 위험이 커집니다.",
+      "caveat": "원금이 보장되지 않는 상품이 많고 발행 증권사의 신용 위험도 있습니다.",
+      "source_note": "금융상품 일반 정의",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "기초지수가 크게 내리면",
+          "impacts": [
+            {
+              "target": "ELS·DLS (파생결합증권)",
+              "target_id": "els",
+              "direction": "하락 압력",
+              "mechanism": "정한 선(녹인) 아래로 가면 원금 손실이 지수만큼 커질 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "변동성과 최대낙폭 (MDD)",
+          "with_id": "volatility-mdd",
+          "aligned_meaning": "쿠폰이 높으면 대개 기초자산의 출렁임도 큼",
+          "diverging_meaning": "쿠폰만 보면 위험을 놓치기 쉬움"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "index-types",
+          "relation": "후행",
+          "note": "여러 지수 가운데 가장 나쁜 것을 따르는 구조가 많음"
+        },
+        {
+          "target_id": "derivatives",
+          "relation": "전이·파급",
+          "note": "발행사가 선물로 헤지하며 시장에 영향"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "금융감독원·금융위원회 공개 자료",
+          "why": "상환 조건과 녹인 기준",
+          "query": "파생결합증권"
+        }
+      ],
+      "related": [
+        "derivatives",
+        "volatility-mdd"
+      ],
+      "tags": [
+        "구조화",
+        "위험"
+      ]
+    },
+    {
+      "id": "pension-isa",
+      "term": "연금과 절세 계좌",
+      "aliases": [
+        "국민연금",
+        "퇴직연금",
+        "DB형",
+        "DC형",
+        "IRP",
+        "연금저축",
+        "ISA"
+      ],
+      "category": "파생·펀드",
+      "scope": "general",
+      "summary": "국민연금은 국가가, 퇴직연금은 회사와 근로자가, IRP와 연금저축은 개인이 노후를 준비하는 제도이고, ISA는 여러 상품을 한 계좌에 담는 절세 계좌입니다.",
+      "how_to_read": "퇴직연금은 받을 금액이 정해진 DB형과 운용 결과에 따라 달라지는 DC형으로 나뉩니다.",
+      "usage_context": "세금을 줄이며 오래 모으는 계좌를 견줄 때 나옵니다.",
+      "flow_signal": "연금 적립금이 늘면 채권과 ETF 시장에 꾸준한 수요가 생깁니다.",
+      "caveat": "세금 혜택의 한도와 중간에 찾을 때의 조건은 자주 바뀌므로 최신 규정을 확인합니다.",
+      "source_note": "국민연금공단, 금융감독원, 국세청",
+      "allow_term_mention": false,
+      "regime_bands": [],
+      "transmission": [
+        {
+          "trigger": "세제 혜택이 바뀌면",
+          "impacts": [
+            {
+              "target": "자본 유출입",
+              "target_id": "capital-flows",
+              "direction": "국면 따라 상이",
+              "mechanism": "국내외 투자 비중이 옮겨 갈 수 있음"
+            }
+          ]
+        }
+      ],
+      "cross_checks": [
+        {
+          "with_indicator": "주식 관련 세금",
+          "with_id": "stock-tax",
+          "aligned_meaning": "계좌의 세금 조건과 투자 상품이 맞으면 혜택이 큼",
+          "diverging_meaning": "중간에 빼면 받은 혜택을 돌려내야 할 수 있음"
+        }
+      ],
+      "network_edges": [
+        {
+          "target_id": "demographics",
+          "relation": "후행",
+          "note": "고령화가 제도 변화를 부름"
+        },
+        {
+          "target_id": "investor-flows",
+          "relation": "선행",
+          "note": "연금 자금이 증시 수급의 한 축"
+        }
+      ],
+      "co_watch": [
+        {
+          "name": "금융감독원·금융위원회 공개 자료",
+          "why": "계좌별 한도와 중도 인출 조건",
+          "query": "연금저축 ISA"
+        }
+      ],
+      "related": [
+        "stock-tax",
+        "fund-types"
+      ],
+      "tags": [
+        "연금",
+        "세금"
+      ]
+    }
+  ]
+}
