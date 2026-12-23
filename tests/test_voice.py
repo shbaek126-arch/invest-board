@@ -8,6 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "collector"))
+import factbase  # noqa: E402
 import news_brief  # noqa: E402
 import now_brief  # noqa: E402
 import ownership  # noqa: E402
@@ -48,6 +49,10 @@ for raw, want in (("(서울=연합뉴스) 이태수 기자 = 걸그룹 뉴진스
                   ("- 비트마인이 여러 기관과 함께 연합을 출범했다고 밝혔다. 끝.", "비트마인이 여러 기관과 함께 연합을 출범했다고 밝혔어요.")):
     got = news_brief.talk(news_brief.first_sentence(raw, "제목"))
     check("기사 머리·목록 기호는 읽지 않음", got == want, got)
+
+for raw, n in (("트럼프 대통령이 아직 서명할지 말하지 않았어요.", 1), ("서명할지 밝히지 않았어요.", 1), ("서명할지 아직 말하지 못했어요.", 1),
+               ("서명 여부를 아직 밝히지 않았어요.", 0), ("값이 왜 오르지 말하지 않았어요.", 0), ("같은지 확인하지 못했어요.", 0)):
+    check(f"귀로 들으면 헷갈리는 '…할지 말하지' 찾기: {raw}", len(factbase.hard_to_hear(raw)) == n, factbase.hard_to_hear(raw))
 
 # 화면(sbDiscSay)과 서버(disc_say)가 같은 공시를 같은 문장으로
 T = ["주요사항보고서(전환사채권발행결정)", "단일판매ㆍ공급계약체결", "[기재정정] 증권신고서(합병)", "처음 보는 서류(자율공시)",
