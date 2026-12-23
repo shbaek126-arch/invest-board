@@ -44,6 +44,7 @@ DISC = D / "discover.json"
 CACHE = ROOT / "data" / "discover_cache.json"
 SPEC = Path(__file__).resolve().parent / "screen_spec.yaml"
 ERR = []
+SRC = {}   # 시장별로 이번에 쓴 종목 목록
 
 # 한국 신사업 공시 (DART 공시 제목)
 SIG_KR = [
@@ -351,6 +352,7 @@ def signals_kr(rows, months):
 def run_us(rv, spec, cache, watch, near_ids, offline, limit):
     F = []
     uc = cache.setdefault("us", {})
+    src = None
     if offline:
         disc = {c["code"]: c for c in load(DISC, {}).get("passed", []) + load(DISC, {}).get("near", []) if c["mk"] == "us"}
         U = [{"id": f"us:cik{k}", "mk": "us", "code": f"CIK{k}", "name": f"CIK {k}", "market": "", "cap": 0, "cik": int(k)} for k in uc]
@@ -359,7 +361,10 @@ def run_us(rv, spec, cache, watch, near_ids, offline, limit):
                 if str(d.get("links", [[None, ""]])[1][1]).endswith(f"CIK={c['cik']}&type=10-K"):
                     c.update(id=d["id"], code=d["code"], name=d["name"], name_kr=d.get("name_kr", ""), cap=d.get("cap") or 0, market=d.get("market", ""))
     else:
-        U = us.universe()
+        common.set_budget(0)
+        U, src = us.universe(cache)
+        common.set_budget(12)   # 앞의 국내가 시간을 다 써도 미국 자료를 볼 수 있게 따로 셈
+        SRC["us"] = src
     F.append(("상장 종목 전체(NYSE·NASDAQ)", len(U)))
     rx = re.compile(spec["universe"]["exclude_names"], re.I)
     U = [c for c in U if not rx.search(c["name"]) and not re.search(r"\b(Trust|Fund|Notes?|Depositary Shares? Each|Rights?)\b", c["name"])]
@@ -367,6 +372,13 @@ def run_us(rv, spec, cache, watch, near_ids, offline, limit):
     caps = {c["id"]: c["cap"] for c in U}
     U = [c for c in U if c["cap"] >= rv["us_cap_min"] or c["id"] in watch or offline]
     yr = datetime.now(KST).year
+    if src and src["backup"]:   # 업종·상장 시기를 SEC 자료로 채움 (회사 번호가 먼저 있어야 해요)
+        info = cache.setdefault("us_sec", {})
+
+        def fill(c):
+            c["cik"] = safe(lambda: us.cik_of(c["code"]), c["name"], "CIK")
+            return us.fill(c, info) if c["cik"] else c
+        U = pmap(fill, U, 4)
     for c in U:
         c["recent"] = bool(c.get("ipoyear")) and yr - c["ipoyear"] < rv["recent_ipo_years"]
         if c.get("ipoyear"):
@@ -382,7 +394,7 @@ def run_us(rv, spec, cache, watch, near_ids, offline, limit):
             out.append(c)
         U = out
     # 재무: 종목 발굴이 이미 받은 회사(시가총액 20억 달러 이상)는 그대로, 그보다 작으면 최근 상장(5년 안) 회사만 새로 받아요
-    U = [c for c in U if str(c.get("cik")) in uc or c["id"] in watch or (c.get("ipoyear") and yr - c["ipoyear"] <= 5)]
+    U = [c for c in U if str(c.get("cik")) in uc or c["id"] in watch or (c.get("ipoyear") and yr - c["ipoyear"] <= 5) or c.get("blank")]
     if limit:
         U = U[:limit]
     F.append((f"시가총액 {rv['us_cap_min'] / 1e6:,.0f}M 달러 이상(작은 회사는 5년 안 상장만)", len(U)))
@@ -481,7 +493,7 @@ def us_deep(c, rv):
                     s["ev"].append({"d": day, "t": f"8-K {it} {label}",
                                     "u": f"https://www.sec.gov/Archives/edgar/data/{cls['cik']}/{acc.replace('-', '')}/{doc}"})
     c["signals"] = list(sig.values())
-    c["unread"] = False
+    c["unread"] = bool(c.get("blank"))   # 업종·상장 시기를 못 채운 곳도 보류
     return c
 
 
@@ -520,7 +532,7 @@ def item_out(c, rv):
             "listed": c.get("listed"), "recent": bool(c.get("recent")), "ret1y": c.get("ret1y"),
             "summary": (c.get("summary") or "")[:600], "g": g, "fin": fin_out(c.get("f") or {}, c["mk"]),
             "signals": c.get("signals") or [], "cautions": c.get("cautions") or [], "risk": c.get("risk") or [],
-            "drop": c.get("drop") or [], "unread": bool(c.get("unread")),
+            "drop": c.get("drop") or [], "unread": bool(c.get("unread")), **({"blank": True} if c.get("blank") else {}),
             "cand": is_candidate(c, rv, c["mk"]), "not_cand": None if is_candidate(c, rv, c["mk"]) else not_cand(c, rv, c["mk"]),
             "badges": badges(c, rv), "score": score(c), "links": links(c), **({"q": c["recent_q"]} if c.get("recent_q") else {})}
 
@@ -649,7 +661,7 @@ def main():
             pmap(quarter, [c for c in got if c["id"] not in watch][:cardswap.LOOK], 4)
         items += [item_out(c, rv) for c in got]
         hold += [item_out(c, rv) for c in hd]
-        markets[mk] = track.state(old, mk, True, now, held=len(hd))
+        markets[mk] = track.state(old, mk, True, now, held=len(hd), src=SRC.get(mk), blank=sum(bool(c.get("blank")) for c in hd))
         if not a.limit and not a.offline:
             rows, base[mk] = track.diff(mk, base.get(mk) or {}, {c["id"]: c.get("name_kr") or c["name"] for c in got}, {c["id"] for c in ok if c.get("unread")},
                                         lambda i, by={c["id"]: c for c in got}: " · ".join(badges(by[i], rv)) + f" (점수 {score(by[i])})", why, now)

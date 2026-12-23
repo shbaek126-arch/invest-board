@@ -94,7 +94,7 @@ def pmap(fn, items, workers=6, label=""):
 
 def read_ok(c):
     """공시 지뢰 검사를 실제로 했는가. 공시를 못 읽으면 통과가 아니라 보류예요 (2026-12-23)"""
-    return any(ch["k"] == "delist" for ch in c["checks"])
+    return any(ch["k"] == "delist" for ch in c["checks"]) and not c.get("blank")
 
 
 def why_out(c):
@@ -241,7 +241,7 @@ def kr_deep(c, spec):
 def run_us(spec, limit, cache, base=()):
     F = []
     cm.set_budget(0)   # 종목 목록은 시간 제한 없이 (앞 단계의 제한이 넘어오지 않게)
-    U = us.universe()
+    U, src = us.universe(cache)
     F.append(("상장 종목 전체(NYSE·NASDAQ)", len(U)))
     rx = re.compile(spec["universe"]["exclude_names"], re.I)
     U = [c for c in U if not rx.search(c["name"]) and not re.search(r"\b(Trust|Fund|Notes?|Depositary Shares? Each|Rights?)\b", c["name"])]
@@ -291,11 +291,15 @@ def run_us(spec, limit, cache, base=()):
         return c
 
     cm.set_budget(BUDGET["us_core"])
+    if src["backup"]:   # 예비 목록에는 업종·상장 연도가 없어서 SEC 자료로 채움. 못 채운 곳은 보류
+        info = cache.setdefault("us_sec", {})
+        U = pmap(lambda c: us.fill(c, info), U, 4, label="[미국] 업종·상장 시기")
+        log(f"[미국] 업종·상장 시기를 못 채운 곳 {sum(bool(c.get('blank')) for c in U)}곳")
     U = pmap(core, U, 4, label="[미국] 재무")
     U = [c for c in U if c.get("f") and c["f"].get("years")]
     F.append(("재무 자료 있음(SEC XBRL)", len(U)))
     pre = [c for c in U if len(fails(c, G3)) <= 1]
-    return finish("us", spec, U, pre, F, gone)
+    return dict(finish("us", spec, U, pre, F, gone), src=src)
 
 
 def us_deep(c, spec):
@@ -376,7 +380,7 @@ def company_out(c, spec, status):
         "summary": c.get("summary") or "", "status": status, "fails": fails_all, "tags": sorted(set(c.get("tags") or [])),
         "score": score(c["metrics"], mk, spec), "metrics": mt, "fin": fin,
         "checks": [ch for ch in c["checks"]], "insight": insight.numeric(c, spec), "risk": c.get("risk_ev") or {},
-        "links": links,
+        "links": links, **({"blank": True} if c.get("blank") else {}),
     }
 
 
@@ -510,7 +514,7 @@ def main():
     for mk in bad:
         markets[mk] = track.state(old, mk, False, now, reason=bad[mk])
     for mk, r in res.items():
-        markets[mk] = track.state(old, mk, True, now, held=len(r["hold"]))
+        markets[mk] = track.state(old, mk, True, now, held=len(r["hold"]), src=r.get("src"), blank=sum(bool(c.get("blank")) for c in r["hold"]))
         if a.limit:
             continue
         rows, base[mk] = track.diff(
