@@ -22,7 +22,7 @@ fails = [f"못 잡음: {t}" for t in BAD if not advice_hits(t)] + [f"잘못 잡�
 
 
 def term(**kw):
-    return {**{k: "설명" for k in ("term", "category", "summary", "how_to_read", "flow_signal", "caveat", "source_note")}, "id": "a", **kw}
+    return {**{k: "설명" for k in ("term", "category", "summary", "how_to_read", "flow_signal", "caveat", "source_note")}, "id": "a", "category": "거시경제", **kw}
 
 
 def build(terms):
@@ -35,8 +35,10 @@ def build(terms):
 
 
 for name, terms, code, word in (
-    ("정상", [term(), term(id="b")], 0, ""),
+    ("정상", [term(), term(id="b", term="다른 이름")], 0, ""),
     ("중복 id", [term(), term()], 1, "중복 id"),
+    ("중복 용어 이름", [term(), term(id="b")], 1, "중복 용어"),
+    ("없는 분류", [term(category="기타")], 1, "분류 목록에 없는"),
     ("빈 필수 항목", [term(caveat=" ")], 1, "'caveat' 누락"),
     ("id 없음", [term(id=None)], 1, "'id' 누락"),
     ("객체가 아닌 항목", ["글자"], 1, "객체가 아닙니다"),
