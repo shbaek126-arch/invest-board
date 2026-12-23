@@ -879,6 +879,25 @@ td.h>a[href]::after{content:"↗";display:inline-block;margin-left:5px;font-size
 .filters .gls{flex:0 0 auto;box-sizing:border-box;border:1px solid #a78bfa;border-radius:3px;padding:5px 10px;font-size:13px;line-height:1.35;color:inherit;text-align:center;text-decoration:none;white-space:nowrap}
 .filters .gls:hover{background:var(--hi)}
 @media(max-width:760px){.filters .gls{padding:6px 10px}}
+/* 🩺 산업 진단 (2026-12-23) */
+.idv{--sc:var(--gold)}.idv .g{--sc:var(--teal)}.idv .m{--sc:var(--gold)}.idv .b{--sc:light-dark(#b4531f,#ff9b7a)}
+.idst{display:inline-block;font-style:normal;font-weight:700;font-size:12.5px;line-height:1.4;padding:1px 9px;border:1px solid var(--sc);border-radius:9px;color:var(--sc);white-space:nowrap}
+.idpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin:8px 0 12px}
+.idpick button{font:inherit;color:var(--ink);text-align:left;background:transparent;border:1px solid var(--tapline);border-top:3px solid var(--sc);border-radius:5px;padding:8px 11px;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.idpick button:hover{background:var(--tapbg)}.idpick button[aria-pressed=true]{background:var(--tapbg2);box-shadow:inset 0 0 0 1px var(--tap)}
+.idpick span{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 8px}.idpick b{font-size:15.5px}.idpick small{font-size:12.5px;color:var(--mute);line-height:1.45}
+.idv h3{margin:0 0 6px;font-size:18px}.idv h4{margin:16px 0 6px;font-size:14.5px;color:var(--gold)}.idv h4 small{font-size:12px;font-weight:400;color:var(--mute);margin-left:6px}
+.idv p,.idv li,.idv td{font-size:13.5px;line-height:1.65}.idv p{margin:0 0 6px}.idv ul{margin:0;padding-left:18px}
+.idans{border:1px solid var(--rule2);border-left:4px solid var(--sc);padding:10px 14px}.idans .q{font-size:12.5px;color:var(--mute);margin:8px 0 2px}
+.idv .idc{border-collapse:collapse;width:100%}.idv .idc th,.idv .idc td{border:1px solid var(--rule2);padding:7px 10px;vertical-align:top;text-align:left}.idv .idc th{font-size:12.5px;color:var(--gold);background:var(--hi);white-space:nowrap}
+.idv .idc td.k{white-space:nowrap;font-weight:700}.idv .idc tr.main>td{background:color-mix(in srgb,var(--gold) 8%,transparent)}
+.idv .idc td.e{white-space:nowrap}.idv .idc td.e small{display:block;color:var(--mute);font-size:12px}.idv .idc ul{margin-top:4px}.idv .idc li{font-size:13px;color:var(--mute)}
+.idgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:8px}.idgrid>div{border:1px solid var(--rule2);border-top:3px solid var(--sc);padding:8px 11px;min-width:0}
+.idgrid .hd{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;font-weight:700;font-size:13.5px}.idgrid .val{font-size:15.5px;font-weight:700;margin:3px 0}.idgrid p{font-size:13px;margin:4px 0 0}.idgrid small{font-size:12px;color:var(--mute);display:block;line-height:1.5}
+.idtwo{display:grid;grid-template-columns:1fr 1fr;gap:12px}.idtwo>div{min-width:0}
+.idv a.ids{font-size:12px;white-space:nowrap;margin-left:4px}
+@media(max-width:760px){.idtwo{grid-template-columns:1fr}.idpick{grid-template-columns:1fr 1fr}.idpick button{padding:7px 9px}
+ .idv .idc,.idv .idc tbody,.idv .idc tr{display:block}.idv .idc thead{display:none}.idv .idc td{display:block;border:0;padding:3px 10px}.idv .idc tr{border:1px solid var(--rule2);margin-bottom:8px;padding:5px 0}.idv .idc td.e small{display:inline;margin-left:6px}}
 /* ↕ 표 정렬·📖 읽는 법 */
 .srtx{all:unset;cursor:pointer;color:var(--tap);font:inherit;font-weight:700;border-radius:3px;word-break:keep-all}.srtx>i,.sri{font-style:normal;font-size:10px;margin-left:2px;opacity:.6;white-space:nowrap}.srtx:focus-visible{outline:2px solid var(--teal)}
 th[aria-sort=ascending] .srtx,th[aria-sort=descending] .srtx{color:var(--gold)}th[aria-sort=ascending] i,th[aria-sort=descending] i{opacity:1}
@@ -956,7 +975,7 @@ const CYC={advisor:"비서 노트는 매일 20:50(베트남 18:50)에 새로 써
   insight:"통계는 10분마다 다시 세요. AI 흐름 브리핑과 음성은 매일 20:50(베트남 18:50) 뒤에 새로 만들어요.",
   gauge:"2시간마다 다시 계산해요. 지표마다 발표 주기(매일·매주·매월)가 달라서 카드에 날짜와 주기를 적어 뒀어요.",
   crypto:"30분마다 새로 모아요. 화면은 켜 둔 동안 3분마다 새 자료가 있는지 확인해요. ETF는 미국 장 마감 뒤(한국·베트남 아침) 하루 늦게, 기업·국가 보유는 하루 몇 번 바뀌어요.",
-  industry:"분야 통계·기관 기사는 10분마다 다시 세요. AI 흐름 브리핑과 음성은 매일 20:50(베트남 18:50) 뒤에 새로 만들어요.",
+  industry:"산업 진단은 매주 수요일·토요일 03:17(베트남 01:17)에 두 산업씩 다시 조사해요. 분야 통계·기관 기사는 10분마다 다시 세요. AI 흐름 브리핑과 음성은 매일 20:50(베트남 18:50) 뒤에 새로 만들어요.",
   trade:"하루 한 번 확인해요. 산업통상부가 매달 1일에 발표하니, 1~2일에는 3시간마다 확인해요.",
   money:{who:"평일 18:00(베트남 16:00) 이후 하루 한 번 업데이트돼요. 그날 값이 아직 없으면 20:45(베트남 18:45) 뒤에 다시 받아요.",pension:"연기금 하루 매매는 10분마다, 국민연금 5% 지분 공시는 평일 18:00(베트남 16:00) 이후 하루 한 번 확인해요. 국민연금 전체 보유 목록은 1년에 한 번(연말 기준) 공개돼요.",
     flow:"10분마다 업데이트돼요.",hold:"하루 한 번 확인해요. 기관 보유 공시(13F)는 분기마다 한 번, 분기 끝나고 45일 안에 나와요."},
@@ -1130,7 +1149,7 @@ function renderNews(){
   const fRow=(g,lb)=>`<div class="frow${g==="분석"?" fana":""}"><span>${lb}</span><div>${CATS.filter(c=>c[2]===g).map(([k,l])=>`${k==="vinv"?'<span class="fbr" aria-hidden="true"></span>':""}<button aria-pressed="${k===cat}" data-c="${k}">${l}${g==="분석"?"":`<i>${counts[k]||0}</i>`}</button>`).join("")}${g==="분석"?'<a class="gls" href="./glossary.html" title="알기 쉬운 경제·지표 용어사전">📖 경제용어</a>':""}</div></div>`;
   $("filters").innerHTML=`<div class="fgrp fga"><b class="fgl">분석</b><div class="fgr">${fRow("분석","분석 항목")}</div></div><div class="fgrp fgn"><b class="fgl">NEWS</b><div class="fgr">${fRow("투자","투자뉴스")}${fRow("일반","일반뉴스")}${topicRow()}</div></div>`;
   $("cyc").innerHTML=cycLine();$("nfil").hidden=true;const isIns=cat==="insight",isInd=cat==="industry",isM=cat==="money",isT=cat==="theme",isX=cat==="xrp",isA=cat==="advisor",isK=cat==="track",isR=cat==="trade",isD=cat==="discover",isV=cat==="review",isG=cat==="gauge",isC=cat==="crypto",isO=cat==="own",isP=cat==="profile",isVP=cat==="vinv";$("vpv").hidden=!isVP;$("own").hidden=!isO;$("prf").hidden=!isP;$("gau").hidden=!isG;$("cry").hidden=!isC;$("rvw").hidden=!isV;$("trk").hidden=!isK;$("trd").hidden=!isR;$("dsc").hidden=!isD;$("adv").hidden=!isA;$("xrpv").hidden=!isX;$("ins").hidden=!isIns;$("ind").hidden=!isInd;$("mny").hidden=!isM;$("thm").hidden=!isT;$("newsgrid").querySelector("table").hidden=isIns||isInd||isM||isT||isX||isA||isK||isR||isD||isV||isG||isC||isO||isP||isVP;
-  BRFN.hidden=false;fadeF();if(BRFN.previousElementSibling!==$("filters"))$("filters").after(BRFN);if(!(isIns||isInd||isM||isT||isX||isA||isK||isR||isD||isV||isG||isO||isP||isVP)&&!NB)loadNB();$("brief").hidden=!(isIns||isInd||isM||isT||isX||isR||isC);if(!$("brief").hidden)renderBrief();brBtns();
+  BRFN.hidden=false;fadeF();if(BRFN.previousElementSibling!==$("filters"))$("filters").after(BRFN);if(!(isIns||isInd||isM||isT||isX||isA||isK||isR||isD||isV||isG||isO||isP||isVP)&&!NB)loadNB();$("brief").hidden=!(isIns||isInd||isM||isT||isX||isR||isC)||(isInd&&indV()==="diag");if(!$("brief").hidden)renderBrief();brBtns();
   try{renderCorr()}catch{}
   if(isIns){renderInsights();return}if(isInd){renderIndustry();return}if(isM){renderMoney();if(!flows)loadMoney();return}if(isT){renderThemes();if(!themes)loadThemes();return}if(isX){renderXrp();return}if(isA){renderAdvisor();return}if(isK){renderTrack();return}if(isVP){renderVinv();return}if(isR){renderTrade();if(!TRD)loadTrade();return}if(isD){renderDiscover();if(!DSC)loadDiscover();return}if(isV){renderReview();if(!RVW)loadReview();return}if(isG){renderGauge();if(!GAU)loadGauge();return}if(isC){renderCrypto();if(!CRY)loadCrypto();return}if(isO){renderOwn();if(!OWN)loadOwn();return}if(isP){renderPrf();if(!PRF)loadPrf();return}
   const full=(tRx?topicPool():items).filter(it=>{const text=it.title+" "+(it.summary||"");
@@ -1400,11 +1419,43 @@ function renderInsights(){
 let openSec=null,pickInst=null;
 const linkOf=u=>esc(/^https?:/.test(u||"")?u:"#");
 function trendOf(x){if(x.n24<3)return["→ 적음","flat"];if(x.change>=1.5&&x.n24>=8)return["▲ 급상승","up"];if(x.change>=1.15)return["↗ 늘어남","up"];if(x.change<=0.67)return["↘ 줄어듦","down"];return["→ 비슷","flat"]}
+/* ---------- 🩺 산업 진단 (industry_ai.json, 2026-12-23 사용자 요청) ----------
+   산업이 커지는지 멈췄는지, 막는 까닭이 수요·비용·인프라·법과 정책·기업·기술 중 무엇인지. 산업이 늘면 파일에 칸만 더하면 돼요. */
+let IDG=null;const indV=()=>store.get("indv","diag");
+const ID_ST={"확대":"g","확대 둔화":"m","엇갈림":"m","상용화 전":"m","정체":"b","위축":"b"},ID_C={demand:"🛒 수요",cost:"💰 비용·가격",infra:"🏗 인프라",policy:"⚖ 법과 정책",company:"🏢 기업·경쟁",tech:"🔧 기술·양산"},ID_W=["주된 까닭","보태는 까닭","작음","미확인"],ID_E={"막음":"⛔ 막는 힘","키움":"🌱 키우는 힘","양쪽":"↔ 양쪽"},ID_D={up:"▲",down:"▼",flat:"–"};
+async function loadIDG(){try{IDG=await getJSON("industry_ai.json")}catch{IDG={fail:true}}if(cat==="industry")renderNews()}
+const idCur=()=>{const I=(IDG&&IDG.items)||{},k=store.get("indk","");return I[k]?k:Object.keys(I)[0]};
+const idBar=()=>`<div class="perbar"><b class="pick">👆 볼 내용</b><span class="seg2"><button data-indv="diag" aria-pressed="${indV()==="diag"}">🩺 산업 진단</button><button data-indv="news" aria-pressed="${indV()==="news"}">📰 뉴스로 본 흐름</button></span></div>`;
+const idSt=s=>`<i class="idst ${ID_ST[s]||"m"}">${esc(s)}</i>`;
+const idMain=it=>Object.entries(it.causes).filter(([,x])=>x.weight==="주된 까닭").map(([c,x])=>(ID_C[c]||c).replace(/^\S+\s/,"")+(x.effect==="키움"?"(키움)":""));
+function renderDiag(){const box=$("ind");$("cnt").textContent="";
+  if(!IDG){box.innerHTML=idBar()+'<p class="empty">산업 진단을 불러오는 중이에요.</p>';loadIDG();return}
+  const k=idCur(),it=k&&IDG.items[k];if(!it){box.innerHTML=idBar()+'<p class="empty">산업 진단 자료를 받지 못했어요. 새로고침하면 다시 받아요.</p>';return}
+  const S=it.sources,now=Date.now(),lk=ids=>(ids||[]).map(i=>S[i]?`<a class="ids" href="${linkOf(S[i].url)}" target="_blank" rel="noopener" title="${esc(S[i].title)} (${esc(S[i].date)})">${esc(S[i].outlet.replace(/\(.*/,""))}</a>`:"").join("");
+  const late=now-new Date(it.updated_at)>10*864e5,rx=topicRx((it.topics||[])[0]);
+  const news=rx?dedupe(topicPool().filter(x=>rx.test(x.title)&&!String(x.id).startsWith("tg:")&&new Date(x.time)>new Date(it.updated_at))).map(g=>g[0]):[];
+  $("cnt").textContent=`${it.name} · ${ymdOnly(it.updated_at.slice(0,10))} 조사`;
+  const C=Object.entries(it.causes).sort((a,b)=>ID_W.indexOf(a[1].weight)-ID_W.indexOf(b[1].weight));
+  const mst={ESTIMATE:"전망·추정",PENDING_SOURCE:"공식 원문 확인 전",SINGLE_SOURCE:"한 곳 자료",VERIFIED:"공식 자료"};
+  box.innerHTML=idBar()+`<div class="idv"><p>산업이 커지고 있는지 멈췄는지, 그 까닭이 비용·법·인프라·기업 중 무엇인지 보이토스가 업계 전문지와 공식 자료를 읽고 정리해요. 산업을 눌러 보세요.</p>
+   <div class="idpick">${Object.entries(IDG.items).map(([n,x])=>`<button type="button" class="${ID_ST[x.verdict.state]||"m"}" data-indk="${esc(n)}" aria-pressed="${n===k}"><span><b>${esc(x.name)}</b>${idSt(x.verdict.state)}</span><small>주된 까닭: ${esc(idMain(x).join(", "))}</small></button>`).join("")}</div>
+   <div class="idans ${ID_ST[it.verdict.state]||"m"}"><h3>${esc(it.name)} ${idSt(it.verdict.state)}</h3><p>${esc(it.verdict.text)}${lk(it.verdict.src)}</p><p class="q">왜 그런가요?</p><p><b>${esc(it.answer)}</b></p>
+     <small class="sm">믿음 ${esc(it.verdict.confidence||"")} · ${esc(it.verdict.why||"")}${late?' <b class="dn">조사한 지 10일이 넘어 바뀐 내용이 있을 수 있어요.</b>':""}</small></div>
+   <h4>까닭별로 따져 보기 <small>영향이 큰 순서</small></h4>
+   <table class="idc nst"><thead><tr><th>까닭</th><th>영향</th><th>설명과 근거</th></tr></thead><tbody>${C.map(([c,x])=>`<tr class="${x.weight==="주된 까닭"?"main":""}"><td class="k">${ID_C[c]||esc(c)}</td><td class="e">${esc(x.weight)}<small>${x.weight==="미확인"?"":ID_E[x.effect]||""}</small></td><td>${esc(x.text)}${(x.points||[]).length?`<ul>${x.points.map(q=>`<li>${esc(q.t)}${lk(q.src)}</li>`).join("")}</ul>`:""}</td></tr>`).join("")}</tbody></table>
+   <h4>갈래별 상태 <small>산업 전체와 다르게 움직이는 곳이 있어요</small></h4><div class="idgrid">${it.segments.map(g=>`<div class="${ID_ST[g.state]||"m"}"><div class="hd">${esc(g.name)}${idSt(g.state)}</div><p>${esc(g.text)}${lk(g.src)}</p></div>`).join("")}</div>
+   <h4>확인한 숫자</h4><div class="idgrid">${it.metrics.map(m=>{const old=now-new Date(m.as_of_timestamp)>m.max_age_hours*36e5;return `<div class="${{good:"g",bad:"b"}[m.tone]||"m"}"><small>${esc(m.name)}</small><div class="val">${ID_D[m.dir]||""} ${esc(m.value)}</div>${m.note?`<small>${esc(m.note)}</small>`:""}<small>${ymdOnly(m.as_of_timestamp.slice(0,10))} 기준 · ${mst[m.status]||""}${old?' · <b class="dn">오래된 값</b>':""}${lk(m.src)}</small></div>`}).join("")}</div>
+   <div class="idtwo"><div><h4>나아지는지 볼 곳</h4><ul>${it.triggers.better.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div><div><h4>나빠지는 신호</h4><ul>${it.triggers.worse.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>
+   ${(it.companies||[]).length?`<h4>관련 회사 상황 <small>추천이 아니라 산업을 읽는 예예요</small></h4><ul>${it.companies.map(x=>`<li><b>${esc(x.name)}</b> ${esc(x.text)}${lk(x.src)}</li>`).join("")}</ul>`:""}
+   <h4>아직 확인하지 못한 것</h4><ul>${it.gaps.map(x=>`<li>${esc(x.text)}</li>`).join("")}${(it.conflicts||[]).map(x=>`<li><b>출처마다 다른 숫자 · ${esc(x.topic)}</b> ${esc(x.text)}${lk(x.src)}</li>`).join("")}</ul>
+   <h4>조사한 뒤 나온 새 기사 <small>아직 진단에 넣지 않았어요</small></h4>${news.length?`<ul>${news.slice(0,8).map(x=>`<li><a href="${linkOf(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a> <small>${esc(x.source)} · ${ymdhm(x.time)}</small></li>`).join("")}</ul>`:'<p class="note">새 기사가 아직 없어요.</p>'}
+   <details><summary>지난 판정과 출처 ${Object.keys(S).length}개</summary><ul>${it.history.slice().reverse().map(h=>`<li>${ymdOnly(h.t.slice(0,10))} ${idSt(h.state)} ${esc(h.note)}</li>`).join("")}</ul><ul>${Object.values(S).map(x=>`<li><a href="${linkOf(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a> <small>${esc(x.outlet)} · ${esc(x.date)}${x.note?` · ${esc(x.note)}`:""}</small></li>`).join("")}</ul></details></div>`}
 function renderIndustry(){
+  if(indV()==="diag"){renderDiag();return}
   const box=$("ind");const d=insights&&insights.industry;
   if(!d){box.innerHTML='<p class="empty">산업 흐름을 불러오는 중이에요.</p>';$("cnt").textContent="";return}
   const P=perGet("ind");
-  if(P!=="d"){$("cnt").textContent=P+" 누적";box.innerHTML=perBar("ind",PERS_N,"하루 단위 기록을 모아 계산해요")+industryPeriod(P);return}
+  if(P!=="d"){$("cnt").textContent=P+" 누적";box.innerHTML=idBar()+perBar("ind",PERS_N,"하루 단위 기록을 모아 계산해요")+industryPeriod(P);return}
   $("cnt").textContent="최근 24시간 기준 · "+hhmm(new Date(insights.updated))+" 집계";
   const rows=d.sectors.map(x=>{const [tl,tc]=trendOf(x);const mx=Math.max(0.01,...x.spark);
     const sp=x.spark.length>1?`<span class="spark" title="${d.days.map((dd,i)=>dd.slice(5)+" "+(x.spark[i]??0)+"%").join(" · ")}">${x.spark.map(v=>`<i style="height:${Math.max(4,v/mx*100)}%"></i>`).join("")}</span>`:'<span class="legend">쌓는 중</span>';
@@ -1413,7 +1464,7 @@ function renderIndustry(){
     return `<tr class="sr${open?" open":""}" data-sec="${esc(x.name)}"><td class="nm">${esc(x.name)}</td><td class="r mono">${x.n24}건<small class="legend" style="display:block">전체의 ${x.share}%</small></td><td class="hide-s">${sp}</td><td><span class="trend ${tc}">${tl}</span></td><td class="who hide-s">언론사 ${x.press}곳 · 텔레그램 ${x.tele}곳</td><td class="r mono who hide-s">${x.inst?x.inst+"건":"-"}</td></tr>`+det}).join("");
   const insts=d.inst.map(i=>`<button data-inst="${esc(i.name)}" aria-pressed="${pickInst===i.name}">${esc(i.name)} ${i.count}<small>${i.sectors.map(esc).join(" · ")||"분야 미분류"}</small></button>`).join("");
   const heads=d.inst_heads.filter(h=>!pickInst||h.inst===pickInst).slice(0,20).map(h=>`<li><span class="itag">${esc(h.inst)}</span><a href="${linkOf(h.url)}" target="_blank" rel="noopener">${esc(h.title)}</a>${h.sectors.map(x=>`<span class="stag">${esc(x)}</span>`).join("")}<small>${ymdhm(h.time)}</small></li>`).join("");
-  box.innerHTML=perBar("ind",PERS_N,"오늘 = 최근 24시간 · 기간을 누르면 누적 순위")+`<div><h3>산업 분야별 언급 흐름</h3><p>뉴스에서 각 분야가 차지하는 비중이 평소보다 늘었는지 보여줘요. 줄을 누르면 관련 기사가 펼쳐져요. 막대는 하루별 비중이고 기록은 날마다 쌓여요.</p>
+  box.innerHTML=idBar()+perBar("ind",PERS_N,"오늘 = 최근 24시간 · 기간을 누르면 누적 순위")+`<div><h3>산업 분야별 언급 흐름</h3><p>뉴스에서 각 분야가 차지하는 비중이 평소보다 늘었는지 보여줘요. 줄을 누르면 관련 기사가 펼쳐져요. 막대는 하루별 비중이고 기록은 날마다 쌓여요.</p>
     <table class="secs srt"><thead><tr><th>분야</th><th class="r">최근 24시간</th><th class="hide-s">날짜별 비중</th><th>평소 대비</th><th class="hide-s">다룬 곳</th><th class="r hide-s">기관 기사(7일)</th></tr></thead><tbody>${rows}</tbody></table></div>
     <div><h3>세계 금융기관·큰손 투자 동향</h3><p>블랙록·버크셔 해서웨이·스탠다드차타드 등 기관의 투자·지분·전망 기사와 13F(미국 분기 보유종목 공시) 기사를 최근 7일간 모았어요. 기관을 누르면 그 기관 기사만 보여요.</p>
     ${d.inst_total?`<div class="insts">${insts}</div><ul class="ihead">${heads||"<li>분야가 확인된 기사가 아직 없어요</li>"}</ul>`:'<p class="legend">첫 수집 뒤(10분 이내)에 표시돼요.</p>'}</div>
@@ -1698,7 +1749,7 @@ const nbOf=()=>{if(ANA.includes(cat)||!NB)return null;
     return {label:tsel.filter(k=>T[k]).join("·")+" 분야",hours:Math.max(...L.map(b=>b.hours)),n:L.reduce((a,b)=>a+b.n,0),lines,stories:L.flatMap(b=>b.stories||[]),audios:L.map(b=>b.audio).filter(Boolean)}}
   return (NB.cats||{})[cat]};
 function catItems(){return items.filter(it=>catOk(it,false))}
-async function briefText(){if(cat==="advisor"){if(!nowOk())await loadNow();if(nowOk())return nowText()}const nb=nbOf();if(nb)return newsText(nb);const b=cat==="advisor"?advB():ANA.includes(cat)&&BRF&&(BRF.tabs||{})[cat];const lines=speakLines();const sp=ttsSpans(lines);
+async function briefText(){if(cat==="advisor"){if(!nowOk())await loadNow();if(nowOk())return nowText()}const nb=nbOf();if(nb)return newsText(nb);const b=cat==="advisor"?advB():ANA.includes(cat)&&BRF&&!(cat==="industry"&&indV()==="diag")&&(BRF.tabs||{})[cat];const lines=speakLines();const sp=ttsSpans(lines);
   const title=b?b.title:ANA.includes(cat)?"브리핑":"뉴스 브리핑";const sub=b?`${dtW(b.date,b.time)} · ${b.ai?"AI 분석":"수치 요약"}`:ANA.includes(cat)?"지금 화면 수치로 만든 브리핑":"지금 목록의 최신 기사 제목";
   let m=$("brmodal");if(!m){m=document.createElement("div");m.id="brmodal";m.className="brmodal";document.body.appendChild(m)}
   m.innerHTML=`<div class="brbox" role="dialog" aria-modal="true" aria-label="브리핑 내용"><div class="brmh"><div><small>🧭 ${esc({advisor:"보이토스 브리핑",insight:"보이토스 인사이트",industry:"산업 흐름",money:"기관·수급",theme:"국내 테마",xrp:"XRP 추적",trade:"수출입 동향"}[cat]||"")} 브리핑 · ${esc(sub)}</small><h3>${esc(title)}</h3></div><button class="brx" data-brclose type="button" aria-label="닫기">✕</button></div>
@@ -1716,7 +1767,7 @@ function newsText(nb){const t=new Date(NB.updated);
 function briefTextClose(){const m=$("brmodal");if(m){m.hidden=true;document.body.style.overflow=""}}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")briefTextClose()});
 async function briefAudio(){if(!ANA.includes(cat)&&(!NB||Date.now()-new Date(NB.updated)>36e5))await loadNB();
-  if(cat==="advisor"&&brMode==="now"&&!nowOk())await loadNow();if((cat==="advisor"||cat==="discover"||cat==="review")&&!BRF)await loadBrief();if((cat==="track"||cat==="vinv")&&!WT)await loadWatch().catch(()=>{});if(cat==="trade"&&!TRD)await loadTrade();const b=cat==="advisor"?(brMode==="now"&&nowOk()?(NOW.audio?{audio:NOW.audio,date:NOW.updated,marks:NOW.marks}:{audio:null}):advB(true)):cat==="track"?(trkMine()?null:WT&&WT.brief):cat==="trade"?TRD&&TRD.brief:(cat==="discover"||cat==="review")?BRF&&(BRF.extra||{})[cat]:ANA.includes(cat)?BRF&&(BRF.tabs||{})[cat]:nbOf();if(b&&b.audios&&b.audios.length>1)return playSeq(b.audios);if(b&&b.audios&&!b.audio)b.audio=b.audios[0];if(!b||!b.audio)return false;
+  if(cat==="advisor"&&brMode==="now"&&!nowOk())await loadNow();if((cat==="advisor"||cat==="discover"||cat==="review")&&!BRF)await loadBrief();if((cat==="track"||cat==="vinv")&&!WT)await loadWatch().catch(()=>{});if(cat==="trade"&&!TRD)await loadTrade();if(cat==="industry"&&indV()==="diag")return false;const b=cat==="advisor"?(brMode==="now"&&nowOk()?(NOW.audio?{audio:NOW.audio,date:NOW.updated,marks:NOW.marks}:{audio:null}):advB(true)):cat==="track"?(trkMine()?null:WT&&WT.brief):cat==="trade"?TRD&&TRD.brief:(cat==="discover"||cat==="review")?BRF&&(BRF.extra||{})[cat]:ANA.includes(cat)?BRF&&(BRF.tabs||{})[cat]:nbOf();if(b&&b.audios&&b.audios.length>1)return playSeq(b.audios);if(b&&b.audios&&!b.audio)b.audio=b.audios[0];if(!b||!b.audio)return false;
   try{const k=b.audio+(b.date||"")+(b.time||"");if(!brUrl[k]){const r=await fetch(b.audio.includes("?")?b.audio:b.audio+"?t="+encodeURIComponent((b.date||"")+(b.time||"")),{cache:"no-cache"});if(!r.ok)return false;brUrl[k]=URL.createObjectURL(new Blob([await r.arrayBuffer()],{type:"audio/mpeg"}))}
     brAud=new Audio(brUrl[k]);brAud.playbackRate=brRate;brAud.onended=()=>briefStop();if(b.marks&&b.marks.length){const mk=b.marks;brAud.ontimeupdate=()=>{const t=brAud?brAud.currentTime:0;let i=0;mk.forEach((m,j)=>{if(t>=m)i=j});if(i!==nowCur){nowCur=i;nowHi(i)}}}brOn=true;brBtns();await brAud.play();return true}catch{briefStop();return false}}
 const seqP={};async function playSeq(list){/* 분야 mp3를 차례로: 첫 파일만 받고 바로 재생, 다음 파일은 듣는 동안 미리 받아요 */
@@ -1880,6 +1931,7 @@ function briefLines(){
         const A=agg(cur),B=agg(prev);const si=t=>t.pos+t.neg?Math.round((t.pos-t.neg)/(t.pos+t.neg)*100):null;const s1=si(A),s0=si(B);
         const v=s1==null?"판단 보류":s1>=20?"긍정 우세":s1<=-20?"부정 우세":"혼조";
         L.push(`${label}. 뉴스 ${A.n}건, 분위기 지수 ${s1==null?"없음":s1<0?"마이너스 "+(-s1):s1}, ${v}${s0!=null&&s1!=null?`, 앞 기간보다 ${s1>s0?"좋아졌어요":s1<s0?"나빠졌어요":"같아요"}`:""}. 많이 언급된 종목은 ${jo(top3(Object.keys(A.m).sort((a,b)=>A.m[b]-A.m[a])),"이에요","예요")}.`)}}}
+  else if(cat==="industry"&&indV()==="diag"){const k=idCur(),it=k&&IDG.items[k];return it?it.say:[]}
   else if(cat==="industry"){const P=per0("ind");const d=insights&&insights.industry;
     if(P==="d"&&d){const ss=d.sectors.slice().sort((a,b)=>b.n24-a.n24);L.push("산업 흐름, 최근 24시간 브리핑입니다.");
       L.push(`많이 언급된 분야는 ${ss.slice(0,5).map(x=>`${x.name} ${x.share}퍼센트`).join(", ")}예요.`);
@@ -1935,7 +1987,7 @@ function briefStop(){nowCur=-1;nowHi(-1);brMode="now";if(brDev){brDev=false;ttsP
 let brDev=false;
 /* 브리핑은 화면(탭)을 옮겨도 계속 재생돼요. 어떤 브리핑이 재생 중인지 기억해 두고, 아래쪽 작은 막대로 멈추거나 돌아가요. */
 let brKey=null,brFrom=null;
-const brKeyNow=()=>cat+":"+msub+":"+JSON.stringify(per)+tgrp+":"+tsel.join(",");
+const brKeyNow=()=>cat+":"+msub+":"+JSON.stringify(per)+tgrp+":"+tsel.join(",")+(cat==="industry"?":"+indV()+idCur():"");
 const brMine=()=>brOn&&brKey===brKeyNow();
 function brName(){const c=(CATS.find(x=>x[0]===cat)||[])[1]||"";return (cat==="advisor"?(brMode==="note"?"보이토스 오늘 노트":"보이토스 지금 브리핑"):(ANA.includes(cat)?"":"뉴스 ")+c.replace(/^[^\w가-힣]+\s*/,"")+(tsel.length&&!ANA.includes(cat)?" · "+tsel.join("·"):"")+" 브리핑")}
 function brBtns(){const on=brMine()||(brOn&&/^sbw?:/.test(brKey||"")&&brFrom&&brFrom.cat===cat);document.querySelectorAll("#brfgo,[data-brief]").forEach(b=>b.textContent=brMine()?"⏹ 멈춤":"🔊 브리핑 듣기");sbMark();
@@ -4652,6 +4704,7 @@ document.addEventListener("click",e=>{
   const sg=e.target.closest("[data-seg]");if(sg){seg=sg.dataset.seg;store.set("seg",seg);if(isW(seg)&&((CATS.find(c=>c[0]===cat)||[])[2]!=="분석")){cat="watch";store.set("cat",cat);renderNews()}limit=100;$("fq").value="";renderSegs();renderMkt();$("mkscroll").scrollTop=0;tickRelay().then(renderMkt);return}
   if(e.target.closest("[data-more]")){limit+=200;renderMkt();tickRelay().then(renderMkt);return}
   const ik=e.target.closest("[data-ik]");if(ik){pick=ik.dataset.ik;cat=NEWSCAT_REV[ik.closest(".card").className.match(/k-(\w+)/)[1]]||"all";store.set("cat",cat);renderMkt();renderNews();$("newsgrid").scrollTop=0;return}
+  const iv=e.target.closest("[data-indv],[data-indk]");if(iv){if(iv.dataset.indv)store.set("indv",iv.dataset.indv);else store.set("indk",iv.dataset.indk);renderNews();return}
   const pb=e.target.closest("[data-per]");if(pb){const [t,k]=pb.dataset.per.split(":");per[t]=k;store.set("per",per);brPer=null;setTimeout(renderBrief);if(t==="theme")renderThemes();else if(t==="xrp")renderXrp();else renderNews();return}
   if(e.target.id==="brfgo"||e.target.closest("[data-brief]")){briefPlay();return}
   if(e.target.closest("[data-brmstop]")){briefStop();return}

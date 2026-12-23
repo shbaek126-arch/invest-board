@@ -209,6 +209,15 @@ def _research(F, j):
             F.put(n, f"딥리서치 이견 {i + 1}", "", m.get("topic") if isinstance(m, dict) else m)
 
 
+def _industry(F, j):
+    for k, x in j["items"].items():
+        F.put(x.get("name") or k, "산업 진단 판정", "", f"{x['verdict']['state']}: {x['verdict']['text']}")
+        for c, y in x["causes"].items():
+            F.put(x.get("name") or k, f"산업 진단 까닭 {c}", "", f"{y['weight']}({y['effect']}): {y['text']}")
+        for m in x["metrics"]:
+            F.put(x.get("name") or k, f"산업 진단 숫자 {m['name']}", m["as_of_timestamp"][:10], m["value"], m["source_url"])
+
+
 def _own(F, j):
     for x in j["items"]:
         for r in x.get("trend") or []:
@@ -272,7 +281,8 @@ PLAN = {
     "gauge": [("indicators.json", _gauge, 6, API, None, SRC_WHY)],
     "crypto": [("briefing_ai.json", _brief("crypto"), 48, AI, None, AI_WHY), ("crypto.json", _etf, 3, API, "https://farside.co.uk/", SRC_WHY),
                ("crypto_obs.json", _obs, 26, FIL, "https://xrpl.org/", "공식 공급량의 지난 값이 바뀜(사유 미확인)")],
-    "industry": [("briefing_ai.json", _brief("industry"), 48, AI, None, AI_WHY), ("sector_history.json", _sector, 30, API, None, "보드 뉴스 집계를 다시 셈")],
+    "industry": [("briefing_ai.json", _brief("industry"), 48, AI, None, AI_WHY), ("sector_history.json", _sector, 30, API, None, "보드 뉴스 집계를 다시 셈"),
+                 ("industry_ai.json", _industry, 24 * 10, AI, None, AI_WHY)],
     "trade": [("trade.json", _trade, 48, FIL, "https://www.motir.go.kr/", "산업통상부 잠정치·확정치 바뀜(원문 사유 미확인)")],
     "money": [("briefing_ai.json", _brief("money"), 48, AI, None, AI_WHY), ("flows.json", _flows, 80, API, "https://m.stock.naver.com/", SRC_WHY),
               ("holdings.json", _f13, 48, FIL, "https://www.sec.gov/", "13F 정정 보고 또는 다시 읽음(사유 미확인)")],

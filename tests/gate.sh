@@ -27,10 +27,12 @@ echo "== 8/11 투자검토 카드 ↔ 최근 분기 실적"
 python3 tests/test_cardcheck.py
 python3 collector/cardcheck.py --check
 python3 tests/test_cardswap.py
-echo "== 9/11 판정 성적·일정·알림·이름 겹침·종목별 수급 기준일·투자지표 출처 칸·사후 점검, 로그인 잠금·백업"
+echo "== 9/11 판정 성적·일정·알림·이름 겹침·산업 진단·종목별 수급 기준일·투자지표 출처 칸·사후 점검, 로그인 잠금·백업"
 python3 tests/test_scoreboard.py
 python3 tests/test_flows.py
 python3 tests/test_topicnews.py
+python3 collector/industry.py --check
+python3 tests/test_industry.py
 python3 tests/test_xrp.py
 python3 tests/test_indicators.py
 python3 tests/test_postclose.py
