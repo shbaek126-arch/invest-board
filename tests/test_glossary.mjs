@@ -178,5 +178,5 @@ test("화면: 용어를 눌러도 페이지를 옮기지 않고, 자료 주소�
   const path = html.match(/fetch\("([^"]+)"\)/)[1];
   assert.equal(new URL(path, "https://example.com/glossary.html").pathname, "/data/glossary.json"); // 워커는 docs/ 를 뿌리로 보여 줘요
   assert.equal(new URL(path, "https://example.com/docs/glossary.html").pathname, "/docs/data/glossary.json");
-  assert.match(read("docs/index.html"), /href="\.\/glossary\.html"/);
+  assert.match(read("docs/index.html"), /f\.src="\.\/glossary\.html"/);
 });
