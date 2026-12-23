@@ -37,6 +37,7 @@
     .row strong { color: var(--muted); font-weight: 600; }
     .caveat { font-size: 13px; line-height: 1.6; color: var(--warn); background: rgba(251, 191, 36, 0.08); padding: 8px 10px; border-radius: 8px; }
     .foot { font-size: 12px; line-height: 1.5; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; }
+    .foot a { color: var(--accent); }
     /* 본문 속 용어: 누르면 옆 창이 열리고 이 화면은 그대로 있어요 */
     .t { display: inline; padding: 0; margin: 0; border: 0; background: none; color: inherit; font-size: inherit; line-height: inherit; cursor: pointer; text-decoration: underline dotted var(--accent); text-underline-offset: 3px; text-align: inherit; }
     .t:hover { color: var(--accent); }
@@ -196,7 +197,9 @@
       }
       return out.join("");
     }
-    const footHtml = (item) => `<div class="foot">출처/기준: ${esc(item.source_note || "미기재")}</div>`;
+    // 원문 주소가 적혀 있으면 새 창으로 여는 링크로 바꿔요(읽던 화면은 그대로)
+    const linkUrls = (html) => html.replace(/https:\/\/[^\s()<>"']+/g, (u) => `<a href="${u}" target="_blank" rel="noopener noreferrer">원문 보기</a>`);
+    const footHtml = (item) => `<div class="foot">출처/기준: ${linkUrls(esc(item.source_note || "미기재"))}</div>`;
 
     // ---------- 목록 ----------
     function renderChips() {
