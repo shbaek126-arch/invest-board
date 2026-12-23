@@ -19,6 +19,16 @@ function normalize(str = "") {
   return String(str).toLowerCase().replace(/\s+/g, " ").trim();
 }
 
+// 이름·별칭이 검색어와 맞는 용어를 먼저: 0 똑같음, 1 앞부분이 같음, 2 이름에 들어 있음, 3 설명에만 있음
+function rank(item, q) {
+  const tight = (s) => normalize(s).replace(/ /g, "");
+  q = tight(q);
+  const names = [item.term, ...item.term.split(/[\s()·/,]+/), ...(item.aliases || [])].map(tight).filter(Boolean);
+  if (names.includes(q)) return 0;
+  if (names.some((n) => n.startsWith(q))) return 1;
+  return names.some((n) => n.includes(q)) ? 2 : 3;
+}
+
 export class GlossaryEngine {
   constructor(terms = []) {
     this.items = terms.map((item) => {
@@ -43,7 +53,7 @@ export class GlossaryEngine {
     const q = normalize(query);
     const tokens = q ? q.split(" ") : [];
 
-    return this.items.filter((item) => {
+    const found = this.items.filter((item) => {
       if (category && category !== "전체" && item.category !== category) {
         return false;
       }
@@ -59,5 +69,7 @@ export class GlossaryEngine {
         return item._blob.includes(tok) || (/[ㄱ-ㅎ]/.test(tok) && item._chosung.includes(choTok));
       });
     });
+    if (!q) return found;
+    return found.map((item) => [rank(item, q), item]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
   }
 }
