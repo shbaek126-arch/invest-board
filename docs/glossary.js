@@ -58,11 +58,12 @@ function loosen(tokens, has) {
   return out;
 }
 
-// 새 칸(해석 구간·파급·교차 확인·연결·함께 볼 자료·태그)의 글을 검색에 넣어요
+// 새 칸(예시·해석 구간·파급·교차 확인·연결·함께 볼 자료·태그)의 글을 검색에 넣어요
 function deepText(item) {
   const list = (k) => (Array.isArray(item[k]) ? item[k] : []);
   return [
     item.usage_context,
+    ...list("examples").flatMap((x) => [x.case, x.level, x.read]),
     ...list("regime_bands").flatMap((b) => [b.label, b.range_text, b.basis_note, b.typical_reading]),
     ...list("transmission").flatMap((t) => [t.trigger, ...(t.impacts || []).flatMap((i) => [i.target, i.direction, i.mechanism])]),
     ...list("cross_checks").flatMap((c) => [c.with_indicator, c.aligned_meaning, c.diverging_meaning]),
