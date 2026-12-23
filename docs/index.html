@@ -929,7 +929,7 @@ table.al-m>:is(tbody,tfoot)>tr>td{vertical-align:middle}th.al-r .srtx>i{margin:0
 .rgck{margin-top:1px}.rgck summary{font-size:12px}.rgck p{margin:3px 0 4px;font-size:13px;line-height:1.6;color:var(--ink)}
 @media(max-width:760px){.rgd{grid-template-columns:1fr;gap:0}.rgd dd{margin-bottom:5px}.srton{display:table-cell!important}table.srtw{display:block;overflow-x:auto}.rgcap details{max-width:calc(100vw - 60px)}.wctl .srtb{display:flex}}
 /* 투자 책임 안내(2026-12-24 사용자 요청): 넓은 화면은 맨 아래 한 줄로 늘 보이고, 좁은 화면은 본문 위에 있어 내리면 같이 올라가요. 문구는 relay/worker.js DUTY 와 같게.
-   눈에 띄게 앞뒤 ⚠ 기호와 금색으로 두고, 화면을 열 때 세 번 천천히 깜빡인 뒤 멈춰요(계속 깜빡이면 본문 읽기를 방해해요) */
+   눈에 띄게 앞뒤 ⚠ 기호와 금색으로 두고, 화면을 열 때와 그 뒤 10분마다 세 번 천천히 깜빡인 뒤 멈춰요(계속 깜빡이면 본문 읽기를 방해해요. 10분 간격은 아래 dutyBlink) */
 .duty{margin:0;padding:6px 14px;font-size:13px;font-weight:700;line-height:1.5;color:var(--gold);text-align:center;word-break:keep-all;border-bottom:1px solid var(--rule)}
 .duty::before{content:"⚠\FE0E  "}.duty::after{content:"  ⚠\FE0E"}
 @media(min-width:1101px){.duty{order:9;flex:none;padding:0 20px 4px;border:0}main{padding-bottom:4px}}
@@ -971,6 +971,9 @@ table.al-m>:is(tbody,tfoot)>tr>td{vertical-align:middle}th.al-r .srtx>i{margin:0
 <script>
 {
 const $=id=>document.getElementById(id);
+/* 투자 책임 안내를 10분마다 다시 깜빡여요(2026-12-24 사용자 요청). 안 보는 탭이거나 기기에서 '동작 줄이기'를 켰으면 쉬어요 */
+function dutyBlink(){const d=$("duty");if(document.hidden||matchMedia("(prefers-reduced-motion:reduce)").matches)return;d.style.animation="none";void d.offsetWidth;d.style.animation="duty 1.6s ease-in-out 3"}
+setInterval(dutyBlink,6e5);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* 종목이 속한 시장 표시 (2026-12-14 요청): 넓으면 '코스피', 좁은 화면·좁은 칸은 약자 'KS' + 설명 줄(.mklg) */
 const MKX={KS:["코스피","KS","유가증권시장(코스피)"],KQ:["코스닥","KQ","코스닥시장"],NQ:["나스닥","NQ","미국 나스닥"],NY:["뉴욕","NY","미국 뉴욕증권거래소(NYSE)"],AX:["아멕스","AX","미국 NYSE American(옛 아멕스)"]};
