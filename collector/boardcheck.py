@@ -6,7 +6,7 @@
   python3 collector/boardcheck.py --out 폴더 [--no-screens] [--no-gate] [--tokens 토큰.csv]
   먼저 python3 collector/datasync.py pull 로 최신 자료를 받아 두세요. 화면은 playwright 가 있어야 찍혀요(없으면 '미확인'으로 남김).
 
-만드는 것: 1_종목(전수) · 2_항목(15개 상태) · 3_검사(gate·토큰·캐시) · 4_화면_음성 · 5_로그인_화면_체크리스트.md · 6_민감정보_검사.json · 7_검수로그(등급 사유·등급 미확인 대기열·권유성 표현) · 읽어보기.md · zip
+만드는 것: 1_종목(전수) · 2_항목(16개 상태) · 3_검사(gate·토큰·캐시) · 4_화면_음성 · 5_로그인_화면_체크리스트.md · 6_민감정보_검사.json · 7_검수로그(등급 사유·등급 미확인 대기열·권유성 표현) · 읽어보기.md · zip
 """
 import csv
 import functools
@@ -157,7 +157,7 @@ def text_log(who, obj, path=""):
     return [[who, path, m, "보드 문장: 확인 필요", obj[:300]] for m in dict.fromkeys(x.group(0) for x in DIRECT.finditer(obj))]
 
 
-# ---------------------------------------------------------------- 2. 15개 항목
+# ---------------------------------------------------------------- 2. 16개 항목
 def cat_rows(now, load=factbase.load):
     rows, holds = [], []
     for cat, name in C.CATS.items():
@@ -222,7 +222,7 @@ def checklist(shots):
         L.append(f"| [ ] | `{r}` | {w[0]} | {w[1]} | {w[2]} | {w[3]} |")
     L += ["", "## 화면 견본에서 빠진 탭", ""]
     miss = [n for n in C.CATS.values() if n not in shots]
-    L += [f"- [ ] {n}" for n in miss] or ["- 없음(15개 항목 모두 PC·휴대폰으로 찍었어요)"]
+    L += [f"- [ ] {n}" for n in miss] or ["- 없음(16개 항목 모두 PC·휴대폰으로 찍었어요)"]
     return "\n".join(L) + "\n", [r for r in R if r not in ROUTES]
 
 
@@ -312,7 +312,7 @@ def main():
         S = {**D["summary"], "as_of_timestamp": D["as_of_timestamp"], "max_age_hours": D["max_age_hours"], "source_tier": D["source_tier"], "source_url": AMEND_URL}
         (d["1_종목"] / "요약.json").write_text(json.dumps(S, ensure_ascii=False, indent=1), encoding="utf-8")
     cats, holds = cat_rows(now)
-    write_csv(d["2_항목"] / "15개_항목_상태.csv", CAT_HEAD, cats)
+    write_csv(d["2_항목"] / "16개_항목_상태.csv", CAT_HEAD, cats)
     write_csv(d["2_항목"] / "보류_미확인_목록.csv", HOLD_HEAD, holds)
     gate = run_gate(d["3_검사"]) if "--no-gate" not in a else None
     write_csv(d["3_검사"] / "캐시_자료_집계.csv", ["파일", "종류", "크기(KB)", "맨 위 칸 수", "갱신 시각"], cache_rows())
@@ -346,7 +346,7 @@ def main():
           f"- 고위험 정정 종목 {s['high']}곳(서류 {s.get('high_docs', '미확인')}건), 다중 정정 주의 {s['caution']}곳, 내용 확인 전 {s['unparsed']}곳, 원문 일부 미확인 {s['unread']}곳, 조회 기간 외 정정이 있는 곳 {s['out']}곳\n"
           f"- 수정주가 의심 {s.get('px_bad', '미확인')}곳, 큰 하루 변동 {s.get('px_jump', '미확인')}곳, 일봉 미확인 {s.get('px_unknown', '미확인')}곳. 큰 변동의 원인은 미확인(공시·거래소 공지 대조 전)\n"
           f"- 공급계약 정정 {s.get('deals', '미확인')}건(계약별), 내용이 바뀐 계약 {s.get('deals_changed', '미확인')}건, 원문 미확인 {s.get('deals_unread', '미확인')}건, 기간이 365일 이상 늦춰진 계약 {s.get('deals_long', '미확인')}건") if s else "- 전체 종목 현황: **미확인**(amend.json 이 아직 없음)",
-         f"- 15개 항목: 최신 {sum(r[6] == '최신' for r in cats)}, 일부 만료 {sum(r[6] == '일부 만료' for r in cats)}, 일부 누락 {sum(r[6] == '일부 누락' for r in cats)}, 대상 아님 {sum(not r[1] for r in cats)}(가상투자)",
+         f"- 16개 항목: 최신 {sum(r[6] == '최신' for r in cats)}, 일부 만료 {sum(r[6] == '일부 만료' for r in cats)}, 일부 누락 {sum(r[6] == '일부 누락' for r in cats)}, 대상 아님 {sum(not r[1] for r in cats)}(가상투자)",
          f"- 만료(보류) {sum(r[7] for r in cats)}건, 누락(미확인) {sum(r[8] for r in cats)}건(같은 자료를 쓰는 항목마다 셈)",
          "- 머지 전 검사(gate): " + ("돌리지 않음" if gate is None else f"{len(gate['단계'])}단계 " + ("모두 통과" if gate["통과"] else "실패")),
          "- 토큰 사용량: " + ("3_검사/토큰_사용량.csv" if tok else "**미확인**(이 스크립트는 AI 사용 기록을 볼 수 없어 따로 받은 표가 있을 때만 넣어요)"),

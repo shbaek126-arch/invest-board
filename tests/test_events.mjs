@@ -1,0 +1,66 @@
+// 지표해석 화면 회귀 테스트.   node --test tests/test_events.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createServer } from "node:http";
+import { createRequire } from "node:module";
+
+let chromium = null;
+try { ({ chromium } = createRequire(import.meta.url)("playwright")); } catch { /* 브라우저가 없는 곳에서는 건너뛰어요 */ }
+const J = (n) => JSON.parse(readFileSync(new URL(`../docs/data/event_${n}.json`, import.meta.url)));
+const row = (layer, st) => ({ layer, name: layer + st, v: 1, vt: "1%", unit: "%", w: 1, a: 2, st, why: "까닭", note: "", resolved: true, as_of_timestamp: "2026-12-23T00:00:00+09:00", source_url: "https://example.com" });
+const EV = { updated: "2026-12-23T12:00:00Z", layers: { price: { name: "주가·변동성", ask: "" }, real: { name: "일자리·수출", ask: "" }, credit: { name: "돈줄·신용", ask: "" } }, history: [], series: [], linked: {},
+  phase: { state: "swing", name: "단기 흔들림", tone: "m", text: "흔들려요.", rows: [row("price", "살핌"), row("real", "정상"), row("credit", "정상")], n: { price: { warn: 0, watch: 1, na: 0, all: 1 }, real: { warn: 0, watch: 0, na: 0, all: 1 }, credit: { warn: 0, watch: 0, na: 0, all: 1 } } } };
+
+test("지표해석", { skip: chromium ? false : "playwright 없음", timeout: 90000 }, async () => {
+  const types = { html: "text/html", js: "text/javascript", json: "application/json" };
+  let ev = true;
+  const server = createServer((req, res) => {
+    const path = req.url.split("?")[0];
+    try {
+      if (path === "/events.json" && !ev) throw 0;
+      const body = path === "/events.json" ? JSON.stringify(EV) : readFileSync(new URL(`../docs${path}`, import.meta.url));
+      res.setHeader("content-type", `${types[path.split(".").pop()] || "text/plain"}; charset=utf-8`); res.end(body);
+    } catch { res.statusCode = 404; res.end(); }
+  });
+  await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
+  const browser = await chromium.launch();
+  try {
+    const guide = J("guide");
+    for (const viewport of [{ width: 1300, height: 900 }, { width: 390, height: 844 }]) {
+      const p = await browser.newPage({ viewport });
+      await p.clock.setFixedTime(new Date("2026-12-23T12:30:00Z"));
+      const errors = []; p.on("pageerror", (e) => errors.push(e.message));
+      await p.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+      await p.goto(`http://127.0.0.1:${server.address().port}/index.html`);
+      const click = (q) => p.evaluate((q) => document.querySelector(q).click(), q);
+      const open = async () => { await p.waitForSelector('[data-c="events"]', { state: "attached" }); await click('[data-c="events"]'); await p.waitForSelector("#evt .evl"); };
+      ev = true; await open();
+      const txt = () => p.textContent("#evt");
+      assert.match(await txt(), /지금 국면.*단기 흔들림.*발표 일정.*최근 나온 결과와 풀이.*달력에 없는 사건/s);
+      assert.match(await p.textContent(".evl tr[data-evo]"), /오늘/);
+      // 모든 지표의 해석 카드가 빈칸 없이 열림
+      for (const g of guide.items) {
+        await click(`[data-evg="${g.id}"]`);
+        const t = await p.textContent("#evd");
+        assert.ok(t.includes(g.name) && t.includes(g.crisis) && t.includes(g.act[0]), g.id);
+        assert.doesNotMatch(t, /undefined|NaN|null|PENDING/, g.id);
+        await click("[data-evx]");
+      }
+      // 거르기: 국내만, 중요도, 달력
+      await click('[data-evf="kr"]');
+      assert.deepEqual(await p.evaluate(() => [...new Set([...document.querySelectorAll(".evl .evmk")].map((x) => x.textContent))]), ["국내"]);
+      await click('[data-evf="all"]'); await click('[data-evv="cal"]'); await click('[data-evm="1"]');
+      assert.equal(await p.evaluate(() => [...document.querySelectorAll(".evcal td")].find((x) => x.querySelector("span")?.textContent === "28").querySelector('[data-evo^="fomc|"]')?.textContent), "FOMC");
+      await click('[data-evo^="fomc|"]'); assert.match(await p.textContent("#evd"), /미국 기준금리 결정/);
+      assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "가로로 넘치지 않음");
+      // 음성: 내부 낱말·괄호 없이 끝인사로 마침
+      const L = await p.evaluate(() => eventLines());
+      assert.match(L.at(-1), /브리핑을 마칠게요/); assert.doesNotMatch(L.join(" "), /undefined|PENDING|\(|:/);
+      // 첫 수집 전에도 일정과 읽는 법은 보임
+      await p.evaluate(() => localStorage.clear()); ev = false; await p.reload(); await open();
+      assert.match(await txt(), /첫 계산이 끝나면/);
+      assert.deepEqual(errors, []); await p.close();
+    }
+  } finally { await browser.close(); server.close(); }
+});

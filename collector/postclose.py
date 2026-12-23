@@ -66,7 +66,7 @@ def main() -> int:
     a = ap.parse_args()
     B, repo, docs = a.bundle.resolve(), ROOT, ROOT / "docs"
 
-    states = rows(B / "2_항목" / "15개_항목_상태.csv")
+    states = rows(B / "2_항목" / "16개_항목_상태.csv")
     holds = rows(B / "2_항목" / "보류_미확인_목록.csv")
     queue = rows(B / "7_검수로그" / "등급_미확인_대기열.csv")
     stocks = rows(B / "1_종목" / "전체종목.csv")
@@ -102,12 +102,12 @@ def main() -> int:
         "만든 때": datetime.now(KST).isoformat(timespec="minutes"),
         "저장소 판": git_head(repo),
         "머지 전 검사": gate,
-        "1_D1과 15개 항목": {
+        "1_D1과 16개 항목": {
             "판정": "미확인(D1 은 로그인해야 볼 수 있어 이 스크립트로 대조하지 않음)",
-            "참고": "D1 에는 가상자산 관측값만 있고 15개 항목 상태는 저장하지 않음. 대조할 수 있는 항목은 '가상자산 동향' 하나",
+            "참고": "D1 에는 가상자산 관측값만 있고 16개 항목 상태는 저장하지 않음. 대조할 수 있는 항목은 '가상자산 동향' 하나",
             "D1 로 보내는 자료의 관측값": sum(o["값"] != "PENDING_SOURCE" for o in obs),
             "PENDING_SOURCE": sum(o["값"] == "PENDING_SOURCE" for o in obs),
-            "15개 항목 상태": dict(Counter(r["상태"] for r in states)),
+            "16개 항목 상태": dict(Counter(r["상태"] for r in states)),
             "보류·미확인 줄": dict(Counter(r["상태"] for r in holds)),
         },
         "2_태그 유지": {
