@@ -55,7 +55,10 @@ test("분석 묶음·뉴스분야·세 항목", { skip: chromium ? false : "play
         const b0 = await box(); assert.ok(b0.left && b0.h > viewport.height * 0.6 && !b0.over, JSON.stringify(b0));
         // 시세 접기·펼치기: 창이 좁으면 처음부터 접혀 있고, 고른 상태를 기억해요
         assert.equal(await vis(".mkp"), viewport.width > 1500);
-        if (viewport.width > 1500) { await p.click("#mkfold"); assert.ok((await box()).w > b0.w + 200); assert.equal(await p.evaluate(() => localStorage.getItem("mkoff")), "true"); }
+        // 접기 단추는 눈에 띄게: 글자 '시세 접기', 높이 34px 이상, 배경을 채움, 제목 줄 안
+        if (viewport.width > 1500) { const fb = await p.evaluate(() => { const b = document.querySelector("#mkfold"), r = b.getBoundingClientRect(), m = document.querySelector(".mkp").getBoundingClientRect(); return { t: b.textContent, h: r.height, bg: getComputedStyle(b).backgroundColor, in: r.right <= m.right && r.left >= m.left }; });
+          assert.ok(/시세 접기/.test(fb.t) && fb.h >= 34 && fb.bg !== "rgba(0, 0, 0, 0)" && fb.in, JSON.stringify(fb));
+          await p.click("#mkfold"); assert.ok((await box()).w > b0.w + 200); assert.equal(await p.evaluate(() => localStorage.getItem("mkoff")), "true"); }
         // 접힌 칸은 눈에 띄게 남아요: 폭 120px 이상, 금색 펼치기 단추, 종목 이름
         const st = await p.evaluate(() => ({ w: document.querySelector("#mkopen").offsetWidth, t: document.querySelector("#mkopen>b").textContent, n: document.querySelectorAll("#mkmini>i").length }));
         assert.ok(st.w >= 120 && /펼치기/.test(st.t) && st.n > 0, JSON.stringify(st));
