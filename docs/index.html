@@ -156,7 +156,7 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .heads small{color:var(--mute);margin-left:4px}
 .card .up{color:var(--up)}.card .down{color:var(--down)}
 .insnote{grid-column:1/-1;font-size:12px;color:var(--mute);margin:0}
-.nfil{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px;margin:0 0 8px;padding:6px 10px;border:1px solid var(--teal);border-radius:5px;color:var(--ink)}.nfil[hidden]{display:none}.nfil b{color:var(--teal)}.nfil button,.empty button{border:1px solid var(--rule2);border-radius:4px;background:transparent;color:var(--ink);font:inherit;font-size:12px;padding:3px 9px;cursor:pointer}.nfil button:hover,.empty button:hover{border-color:var(--teal)}.empty button{margin:10px 4px 0}.oqm{font-size:13px;color:var(--ink)}.oqm:empty{display:none}.oqm button{border:1px solid var(--rule2);border-radius:4px;background:transparent;color:var(--tap);font:inherit;padding:3px 9px;margin:2px 4px;cursor:pointer}
+.nfil{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px;margin:0 0 8px;padding:6px 10px;border:1px solid var(--teal);border-radius:5px;color:var(--ink)}.nfil[hidden]{display:none}.nfil b{color:var(--teal)}.nfil button,.empty button{border:1px solid var(--rule2);border-radius:4px;background:transparent;color:var(--ink);font:inherit;font-size:12px;padding:3px 9px;cursor:pointer}.nfil button:hover,.empty button:hover{border-color:var(--teal)}.empty button{margin:10px 4px 0}.nfil .qbk{margin-left:auto;color:var(--mute)}.qrel{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px;border-top:1px solid var(--rule2);padding-top:7px}.nfil .qrel>b{color:var(--gold)}.nfil .qrel>:is(button,a){border:1px solid var(--teal);border-radius:4px;color:var(--ink);font-size:12.5px;padding:4px 10px;text-decoration:none;cursor:pointer}.qrel small,.qrel span{color:var(--mute)}.oqm{font-size:13px;color:var(--ink)}.oqm:empty{display:none}.oqm button{border:1px solid var(--rule2);border-radius:4px;background:transparent;color:var(--tap);font:inherit;padding:3px 9px;margin:2px 4px;cursor:pointer}
 .cyc{font-size:12px;color:var(--mute);margin:0 0 8px;padding:4px 8px;border-left:2px solid var(--gold,#d9b25a)}.cyc b{color:var(--ink);font-weight:600;margin-right:6px}.cyc:empty{display:none}
 @media(max-width:1300px){.ins{grid-template-columns:minmax(0,1fr)}}
 .ind{padding:14px;display:flex;flex-direction:column;gap:16px}
@@ -1205,7 +1205,8 @@ const vnHM=x=>{const d=new Date(x);if(isNaN(d))return"";const v=new Date(d.getTi
 const brOld=b=>{if(!b||!b.ai||!b.date)return"";const h=(Date.now()-new Date(`${b.date}T${b.time||"00:00"}:00+09:00`))/36e5;return h>20?` · <span style="color:var(--warn,#d9a441)">${h>30?"분석이 늦어지고 있어요 · ":""}새 분석은 매일 20:50(한국)·18:50(베트남)에 써요</span>`:""};
 const dtW=(date,time)=>date?(time?ymdhm(`${date}T${time}:00+09:00`):ymdOnly(date)):"";
 /* 검색어를 띄어 쓰면 낱말이 모두 들어간 기사를 찾아요 */
-const qHit=(t,q)=>{t=t.toLowerCase();return q.split(/\s+/).every(w=>t.includes(w))};
+const qSkip=(t,q)=>q.includes("필수")?t:t.replace(/필수소비/g,"필수 소비"); // '필수소비재'가 '수소'로 잡히지 않게
+const qHit=(t,q)=>{t=qSkip(t.toLowerCase(),q);return q.split(/\s+/).every(w=>t.includes(w))};
 /* 종목·테마 이름은 띄어쓰기와 대소문자를 가리지 않고 찾아요 */
 const qn=t=>String(t||"").toLowerCase().replace(/\s+/g,"");
 function hl(s,q){s=esc(s);return q?s.replace(new RegExp(q.split(/\s+/).map(w=>reEsc(esc(w))).join("|"),"gi"),m=>`<mark>${m}</mark>`):s}
@@ -1236,6 +1237,28 @@ document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList
 function renderTopicBox(){const b=$("tpbox");
   b.innerHTML=`<div class="tph"><b>보고 싶은 분야를 고르세요 <small>(최대 ${TOPIC_MAX}개 · ${myTopics.length}개 골랐어요)</small></b><button data-tpclose type="button" aria-label="닫기">✕</button></div><div class="tpg">${TOPICS.map(([k])=>{const on=myTopics.includes(k);return `<label${!on&&myTopics.length>=TOPIC_MAX?' class="off"':""}><input type="checkbox" data-tpk="${esc(k)}"${on?" checked":""}${!on&&myTopics.length>=TOPIC_MAX?" disabled":""}>${esc(k)}</label>`}).join("")}</div><p>고른 분야는 왼쪽 메뉴의 '내 분야'에 나와요. '뉴스분야' 다섯 묶음은 늘 있어요. 기사 제목·요약에 그 분야 낱말이 있으면 골라 보여 주고, 일반뉴스에 실린 기사도 함께 나와요. 반도체·2차전지·전고체 배터리·수소는 이름으로 따로 찾고, 모든 분야는 업계 전문 매체(가스신문·디일렉 등) 기사까지 더해 최근 7일치를 보여 줘요.${acct?" 로그인 계정에 저장돼서 다른 기기에서도 똑같이 보여요.":""}</p>`}
 function setTopics(L){myTopics=TOPICS.map(t=>t[0]).filter(n=>L.includes(n));topicSet=true;store.set("mytopics",myTopics);store.set("mytopicsset",true);tsel=tsel.filter(n=>isTG(n)||myTopics.includes(n));saveSel();pushWatch();renderTopicBox();renderNews()}
+/* 검색어와 이어지는 보드 안 항목(2026-12-23 사용자 요청). 이름·별칭·분야 낱말이 맞는 것만 보이고, 까닭은 단추의 title 에 적어요. 보던 화면은 관련 항목이 아니에요 */
+const QCAT=[["policy",/관세|규제|법안|통상|정책/],["liq",/금리|신용|유동성|스프레드|하이일드|회사채/],["gauge",/금리|환율|물가|공포|코스피|코스닥|나스닥|S&P|VIX|유가|달러|RSI|OBV/i],["events",/금리|물가|고용|실업|연준|FOMC|CPI|PCE|GDP|금통위/i],["trade",/수출|수입|무역/],["money",/국민연금|연기금|외국인|기관|수급/],["earn",/실적|가이던스|어닝/],["own",/지분|대주주/],["crypto",/비트코인|이더리움|솔라나|가상자산|암호화폐|스테이블코인|BTC|ETH/i],["xrp",/XRP|리플|엑스알피/i]];
+let QGL=null,qRelSt=0,qRelBad=false;
+async function qRelLoad(){if(qRelSt)return;qRelSt=1;await Promise.all([IDG||loadIDG(),themes||loadThemes(),TRK||WT||loadWatch(),getJSON("data/glossary.json").then(j=>{QGL=(j.terms||[]).map(t=>({t:t.term,n:[t.term,t.term.replace(/\s*\(.*/,""),...(t.aliases||[])]}))}).catch(()=>{})]);
+  qRelBad=!QGL||!themes||!IDG||!!IDG.fail;qRelSt=2;const b=$("qrel");if(b)b.innerHTML=qRelHtml($("q").value.trim())}
+/* 낱말이 시작되는 자리에서만 맞아요: '리플'이 '금리플러스'에, 'PER'가 'Copper'에 걸리지 않게 */
+const qWord=q=>{const h=/^[가-힣]/.test(q),b=q.replace(/\s+/g,"").split("").map(reEsc).join("\\s*");return new RegExp((h?"(?<![가-힣])":"(?<![A-Za-z0-9])")+b+(/[A-Za-z]$/.test(q)?"(?![A-Za-z])":""),"i")};
+function qRelHtml(q){const k=qn(q);if(k.length<2)return"";const wx=qWord(q),wf=new RegExp(wx.source+"(?![가-힣A-Za-z0-9])","i"),has=n=>wx.test(qSkip(String(n||""),q)),out=[],add=(v,t,why)=>out.push(`<button type="button" data-qr="${esc(v)}" title="${esc(why)}">${t}</button>`);
+  const tp=TOPICS.filter(([n,x])=>has(n)||x.test(q)).map(t=>t[0]),own=TOPICS.filter(([n])=>has(n));
+  for(const [n,x] of Object.entries((IDG&&IDG.items)||{}))if(has(n)||tp.includes(n))add("ind|"+n,`🏭 산업 진단: ${esc(x.name)} ${idSt(x.verdict.state)}`,`${x.name} 산업이 커지는지 멈췄는지와 그 까닭`);
+  for(const n of tp.filter(n=>myTopics.includes(n)))add("news|"+n,`📰 ${esc(n)} 분야 기사`,`검색어가 ${n} 분야에 들어가요. 분야 낱말이 든 기사를 모두 보여요`);
+  const th=((themes&&themes.groups)||[]).flatMap(g=>g.themes.filter(t=>has(t.name)).map(t=>[g.name,t]));for(const [g,t] of th.slice(0,4))add(`theme|${t.no}|${g}`,`🧩 테마: ${esc(t.name)}`,"국내 테마 이름에 검색어가 있어요");
+  for(const c of trkList().current.filter(c=>has(c.name)||qn(c.ticker||c.id)===k||own.some(([,x])=>x.test(c.name))).slice(0,4))add("trk|"+c.id,`🔭 종목 감시: ${esc(c.name)}`,has(c.name)||qn(c.ticker||c.id)===k?"감시 종목 이름이나 코드가 검색어와 맞아요":"검색한 분야에 드는 감시 종목이에요");
+  const st=[...all.values()].filter(it=>has(it.name)||qn(it.code)===k).map(it=>[qn(it.name)===k||qn(it.code)===k?0:wf.test(it.name)?1:2,it]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);if(st.length)add("mkt|"+st[0].t,`💹 시세: ${esc(st[0].name)}${st.length>1?" 등":""}`,"이름이나 코드에 검색어가 있는 종목을 왼쪽 시세에서 찾아요");
+  for(const [c,x] of QCAT)if(x.test(q))add("cat|"+c,esc((CATS.find(z=>z[0]===c)||[])[1]),"이 화면에서 검색어에 관한 내용을 다뤄요");
+  const gl=(QGL||[]).filter(t=>t.n.some(n=>/^[가-힣]/.test(q)?qn(n).includes(k):has(n))).sort((a,b)=>b.n.some(n=>qn(n)===k)-a.n.some(n=>qn(n)===k));if(gl.length)out.push(`<a href="./glossary.html?q=${encodeURIComponent(q)}" target="_blank" rel="noopener" title="경제용어 사전에서 찾은 용어예요. 새 창으로 열려요">📖 용어: ${esc(gl[0].t)}${gl.length>1?` 등 ${gl.length}개`:""}</a>`);
+  return `<b>🔗 ${esc(q)} 관련 항목</b>${out.join("")||(qRelSt<2?"":"<span>보드의 분석 화면·종목·용어에는 이 말이 이름에 든 항목이 없어요.</span>")}${qRelSt<2?"<small>찾는 중이에요.</small>":qRelBad?"<small>일부 자료를 받지 못해 빠진 항목이 있을 수 있어요.</small>":""}`}
+function qRelGo(v){const [k,a,...b]=v.split("|"),sc=c=>{cat=c;store.set("cat",cat)};
+  if(k==="mkt"){$("fq").value=$("q").value.trim();seg=a;store.set("seg",seg);limit=100;if(document.body.classList.contains("mkoff"))mkFold(false);renderSegs();renderMkt();$("mkscroll").scrollTop=0;tickRelay().then(renderMkt);if(innerWidth<=1100)mGo("mkt");return}
+  if(k==="ind"){store.set("indv","diag");store.set("indk",a);sc("industry")}else if(k==="theme"){tgrp=b.join("|");store.set("tgrp",tgrp);tth=+a;tqv="";if($("tqi"))$("tqi").value="";sc("theme")}
+  else if(k==="trk"){wtSel=a;store.set("wtsel",wtSel);sc("track")}else if(k==="news"){tsel=[a];saveSel();$("q").value="";sc("every")}else sc(a);
+  renderNews();$("newsgrid").scrollTop=0;if(innerWidth<=1100)mGo("news")}
 /* 머리글 검색은 뉴스에서 찾아요. 분석 화면에서 치면 뉴스 목록(투자+일반 모두)으로 옮기고, 보던 화면으로 돌아갈 단추를 남겨요 */
 let qFrom=null;
 function qSearch(){if($("q").value.trim()&&ANA.includes(cat)){qFrom={cat,tsel:tsel.slice()};cat="every";tsel=[];if(pick){pick=null;renderMkt()}}renderNews();$("newsgrid").scrollTop=0}
@@ -1261,8 +1284,8 @@ function renderNews(){
   const G=dedupe(list);
   $("cnt").textContent=(pick&&all.get(pick)?all.get(pick).name+" 관련 ":"")+(tRx?tsel.join("·")+" 분야 ":"")+(full.length>list.length?`${full.length}건 중 최근 ${list.length}건`:G.length+"건")+(list.length>G.length?` (같은 소식 ${list.length-G.length}건 묶음)`:"");
   const pn=pick&&all.get(pick)?all.get(pick).name:"",cn=((CATS.find(c=>c[0]===cat)||[])[1]||"").replace(/^[^\w가-힣]+\s*/,"");
-  const fb=[pn?`<span>📌 <b>${esc(pn)}</b> 관련 뉴스만 보는 중</span><button data-nunpick type="button">✕ 종목 선택 풀기</button>`:"",q?`<span>🔎 검색어 <b>${esc(q)}</b> 들어간 기사만 보는 중</span>${cat==="every"?"":'<button data-qall type="button">모든 뉴스에서 찾기</button>'}<button data-nunq type="button">✕ 검색어 지우기</button>`:"",qFrom?`<button data-qback type="button">↩ ${esc((CATS.find(c=>c[0]===qFrom.cat)||[])[1]||"보던 화면")} 화면으로 돌아가기</button>`:""].join("");
-  $("nfil").innerHTML=fb;$("nfil").hidden=!fb;
+  const fb=[pn?`<span>📌 <b>${esc(pn)}</b> 관련 뉴스만 보는 중</span><button data-nunpick type="button">✕ 종목 선택 풀기</button>`:"",q?`<span>🔎 검색어 <b>${esc(q)}</b> 들어간 기사만 보는 중</span>${cat==="every"?"":'<button data-qall type="button">모든 뉴스에서 찾기</button>'}<button data-nunq type="button">✕ 검색어 지우기</button>`:"",qFrom?`<button class="qbk" data-qback type="button" title="검색하기 전에 보던 화면(${esc((CATS.find(c=>c[0]===qFrom.cat)||[])[1]||"")})으로 돌아가요">← 검색 전 화면</button>`:"",q&&qn(q).length>1?`<div class="qrel" id="qrel">${qRelHtml($("q").value.trim())}</div>`:""].join("");
+  $("nfil").innerHTML=fb;$("nfil").hidden=!fb;if($("qrel"))qRelLoad();
   if(!list.length){$("news").innerHTML=`<tr><td colspan="4" class="empty">${!items.length?"뉴스를 불러오는 중이에요.":pn||q||tRx?`${cn?`'${esc(cn)}'에서 `:""}${[pn?`<b>${esc(pn)}</b> 관련`:"",q?`검색어 <b>${esc(q)}</b>`:"",tRx?`<b>${esc(tsel.join("·"))}</b> 분야`:""].filter(Boolean).join(" · ")} 기사가 없어요.<br>${pn?'<button data-nunpick type="button">✕ 종목 선택 풀고 모든 기사 보기</button>':""}${q?'<button data-nunq type="button">✕ 검색어 지우기</button>':""}${tRx?'<button data-nunt type="button">✕ 분야 선택 풀기</button>':""}`:"조건에 맞는 뉴스가 없어요."}</td></tr>`;return}
   const today=new Date().toDateString();
   const rowOf=(it,gi,dup,nd)=>{const d=new Date(it.time);const m=mkt(it);const h=hitsById.get(it.id);
@@ -5086,6 +5109,7 @@ document.addEventListener("click",e=>{
   const ib=e.target.closest("[data-inst]");if(ib){pickInst=pickInst===ib.dataset.inst?null:ib.dataset.inst;renderIndustry();return}
   const iw=e.target.closest("[data-iw]");if(iw){pick=null;renderMkt();$("q").value=iw.dataset.iw;cat="all";store.set("cat",cat);renderNews();$("newsgrid").scrollTop=0;return}
   if(e.target.closest("[data-nunpick]")){pick=null;renderMkt();renderNews();return}
+  const qr=e.target.closest("[data-qr]");if(qr){qRelGo(qr.dataset.qr);return}
   if(e.target.closest("[data-qback]")){qBack();return}
   if(e.target.closest("[data-qall]")){cat="every";store.set("cat",cat);tsel=[];saveSel();if(pick){pick=null;renderMkt()}renderNews();$("newsgrid").scrollTop=0;return}
   if(e.target.closest("[data-nunq]")){$("q").value="";renderNews();return}
