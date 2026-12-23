@@ -41,12 +41,18 @@
 - [ ] `periodic-report`: 미국 반기보고 선택안(2026년 5월 제안)이 확정됐는지
 - [ ] `settlement`: 한국의 결제일 단축(T+1) 일정
 
-### 세금 (세율 숫자는 적지 않았고, 설명을 최신 법령과 대조하지 못함)
-- [ ] `stock-tax`
-- [ ] `inheritance-tax`
-- [ ] `property-tax`
-- [ ] `corporate-tax`
-- [ ] `income-vat-tax`
-- [ ] `pension-isa`
+### 세금 (2026-12-23 에 대조함. 세율 숫자는 일부러 적지 않음)
+법령 조문 화면은 열리지 않아, 국가법령정보센터의 개정이유와 국세청·법제처 안내로 확인했어요.
+- [x] `stock-tax`: 양도소득세 대상, 고배당 분리과세, 금투세 폐지. 거래세율 환원(2026-01-01)은 증권거래세법 시행령 개정이유(https://www.law.go.kr/lsRvsRsnListP.do?lsId=005028)
+- [x] `corporate-tax`: 유효세율 정의
+- [x] `inheritance-tax`: 최대주주 할증, 연부연납
+- [x] `property-tax`: 과세 구조, 2026-12-22 공포 개정(종합부동산세법 제22153호, 소득세법 제22151호)
+- [x] `income-vat-tax`: 부가가치세, 유류세
+- [x] `pension-isa`: 연금 계좌를 중간에 찾을 때의 과세, DB형·DC형
+- [ ] `inheritance-tax`: 2026년 12월에 통과됐다는 상장주식 평가 방식·가업상속공제 개정의 공포된 원문(언론 보도로만 봄)
+- [ ] `stock-tax`: 금융소득종합과세의 기준 금액 원문
+- [ ] `income-vat-tax`: 소득세 누진 구조의 조문 원문
+- [ ] `corporate-tax`: 최저한세·글로벌최저한세의 조문 원문
+- [ ] `pension-isa`: ISA 를 중간에 해지할 때의 추징 조문, 2027년 새 ISA(생산적금융)의 시행 세부
 
 이미 원문을 확인한 용어는 각 용어의 `source_note` 에 주소가 있어요.
