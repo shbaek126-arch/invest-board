@@ -478,7 +478,7 @@
         {
           "target_id": "ex-dividend",
           "relation": "선행",
-          "note": "권리락이 뒤따름"
+          "note": "배당락과 같은 방식으로 권리락이 뒤따름"
         },
         {
           "target_id": "stock-split",
@@ -1079,7 +1079,7 @@
       "usage_context": "주주환원 정책과 지배구조 기사에 나옵니다.",
       "flow_signal": "소각하면 전체 주식 수가 줄어 남은 한 주의 몫이 커집니다.",
       "caveat": "사들이기만 하고 나중에 다시 팔면 효과가 되돌려집니다. 한국은 2026년 상법을 고쳐 소각을 원칙으로 삼았고 예외가 있으므로 조건을 확인합니다.",
-      "source_note": "DART 주요사항보고서, 상법",
+      "source_note": "DART 주요사항보고서, 상법. 2026년 3월 6일 공포·시행은 법률신문 기사로 확인(https://www.lawtimes.co.kr/news/articleViewAmp.html?idxno=217411)",
       "allow_term_mention": false,
       "regime_bands": [],
       "transmission": [
@@ -1500,7 +1500,7 @@
       "usage_context": "누가 지분을 모으거나 줄이는지 볼 때 나옵니다.",
       "flow_signal": "목적이 경영참여로 바뀌면 주주 활동이 시작되는 신호로 봅니다.",
       "caveat": "보고까지 시차가 있어 지금의 지분과 다를 수 있습니다. 미국의 비슷한 서류는 13D와 13G입니다.",
-      "source_note": "자본시장법, DART, SEC EDGAR",
+      "source_note": "자본시장법, DART, SEC EDGAR. 기준은 금융위원회 보도자료로 확인(https://www.fsc.go.kr/no010101/78313)",
       "allow_term_mention": false,
       "regime_bands": [
         {
@@ -1649,7 +1649,7 @@
       "usage_context": "유명 투자자가 무엇을 갖고 있는지 볼 때 나옵니다.",
       "flow_signal": "여러 기관이 같은 종목을 늘리면 관심이 모이는 흐름으로 봅니다.",
       "caveat": "분기가 끝나고 최대 45일 뒤에 나오며, 공매도와 대부분의 해외 주식은 보이지 않습니다.",
-      "source_note": "미국 SEC EDGAR",
+      "source_note": "미국 SEC EDGAR. 기준은 SEC 안내로 확인(https://www.sec.gov/rules-regulations/staff-guidance/frequently-asked-questions-about-form-13f)",
       "allow_term_mention": false,
       "regime_bands": [
         {
@@ -2142,11 +2142,11 @@
       "category": "시장제도",
       "scope": "general",
       "summary": "관리종목은 상장 기준에 미치지 못할 우려가 있어 거래소가 따로 지정한 종목이고, 상장폐지는 거래소에서 거래할 수 없게 되는 것입니다.",
-      "how_to_read": "지정된 까닭이 매출, 자본잠식, 감사의견, 공시 위반 가운데 무엇인지와 개선 기한을 봅니다.",
+      "how_to_read": "지정된 까닭이 매출, 자본잠식, 감사의견, 공시 위반, 시가총액, 1,000원 미만 주가 가운데 무엇인지와 개선 기한을 봅니다.",
       "usage_context": "상장폐지 위험이 있는 종목을 알아볼 때 필요합니다.",
       "flow_signal": "거래가 멈추거나 신용거래가 막힐 수 있습니다.",
-      "caveat": "기준은 시장마다 다르고 자주 강화되므로 최신 규정을 확인해야 합니다.",
-      "source_note": "한국거래소 상장규정·KIND",
+      "caveat": "2026년 7월부터 시가총액 기준이 오르고 1,000원 미만 주가 기준이 새로 생기는 등 강화됐습니다. 시장마다 다르고 단계별로 더 바뀌므로 최신 규정을 확인해야 합니다.",
+      "source_note": "한국거래소 상장규정. 금융위원회 2026-05-13 보도자료로 확인(https://www.fsc.go.kr/no010101/86875)",
       "allow_term_mention": false,
       "regime_bands": [],
       "transmission": [
@@ -2421,7 +2421,7 @@
       "usage_context": "하루에 오르내릴 수 있는 폭이 정해진 시장을 설명합니다.",
       "flow_signal": "상한가에 사려는 주문이 많이 남아 있으면 그날 사지 못한 수요가 있다는 뜻입니다.",
       "caveat": "미국에는 이런 하루 제한폭이 없고, 급변할 때 잠시 거래를 멈추는 제도가 있습니다.",
-      "source_note": "한국거래소 업무규정",
+      "source_note": "한국거래소 업무규정. 상장 첫날 60~400%는 비즈워치 2023-06 기사로 확인(https://news.bizwatch.co.kr/article/market/2023/06/26/0024)",
       "allow_term_mention": false,
       "regime_bands": [
         {
@@ -2491,11 +2491,11 @@
       "category": "시장제도",
       "scope": "general",
       "summary": "지수가 크게 내릴 때 시장 전체의 거래를 잠시 멈추는 제도입니다.",
-      "how_to_read": "한국은 전날보다 8%, 15%, 20% 넘게 내린 상태가 1분 이어지면 단계별로 발동하고, 1·2단계는 20분간 멈추며 3단계는 그날 장을 끝냅니다.",
+      "how_to_read": "한국은 전날보다 8%, 15%, 20% 이상 내린 상태가 1분 이어지면 단계별로 발동하고, 1·2단계는 20분간 멈추며 3단계는 그날 장을 끝냅니다.",
       "usage_context": "시장 전체가 급락한 날에 나옵니다.",
       "flow_signal": "발동은 공포가 커졌다는 신호이자 숨을 고를 시간을 주는 장치입니다.",
-      "caveat": "2·3단계에는 앞 단계보다 1% 넘게 더 내려야 한다는 조건이 있고, 기준은 바뀔 수 있습니다.",
-      "source_note": "한국거래소 업무규정(2026년 7월 언론 설명 기사로 확인)",
+      "caveat": "2·3단계에는 앞 단계보다 1% 이상 더 내려야 한다는 조건이 있습니다. 1·2단계는 장 끝나기 40분 전부터는 발동하지 않고, 3단계는 그때도 발동합니다. 기준은 바뀔 수 있습니다.",
+      "source_note": "한국거래소 영문 누리집의 코스닥 안내(https://global.krx.co.kr/contents/GLB/06/0602/0602020204/GLB0602020204T2.jsp), 찾기쉬운 생활법령정보(코스피·코스닥)",
       "allow_term_mention": false,
       "regime_bands": [
         {
@@ -2581,11 +2581,11 @@
       "category": "시장제도",
       "scope": "general",
       "summary": "선물 가격이 급하게 변할 때 프로그램 매매 주문의 효력을 5분간 멈추는 제도입니다.",
-      "how_to_read": "코스피200 선물이 5% 이상, 코스닥150 선물이 6% 이상 움직인 상태가 1분 이어지면 발동합니다.",
+      "how_to_read": "코스피200 선물이 5% 이상 움직이거나, 코스닥150 선물이 6% 이상이면서 코스닥150 지수도 3% 이상 움직인 상태가 1분 이어지면 발동합니다.",
       "usage_context": "선물이 급하게 움직여 프로그램 매매가 잠시 멈출 때 나옵니다.",
       "flow_signal": "선물 시장의 충격이 현물로 번지는 속도를 늦춥니다.",
       "caveat": "오를 때도 발동하며, 하루 한 번만 걸리고 장 끝나기 40분 전부터는 발동하지 않습니다.",
-      "source_note": "한국거래소 업무규정(2026년 7월 언론 설명 기사로 확인)",
+      "source_note": "한국거래소 업무규정. 뉴시스 2026-07-24 설명 기사(https://www.newsis.com/view/NISX20260724_0003722742)와 경향신문 2026-11-05 기사(https://khan.co.kr/article/202611051434001)로 확인",
       "allow_term_mention": false,
       "regime_bands": [
         {
@@ -2661,12 +2661,12 @@
       ],
       "category": "시장제도",
       "scope": "general",
-      "summary": "한 종목의 가격이 급하게 변하면 2분 동안 주문을 모아 한 번에 체결하는 제도입니다.",
+      "summary": "한 종목의 가격이 급하게 변하면 2분 동안 주문을 모아 한 번에 체결하는 제도입니다. 넥스트레이드에서는 2분 동안 거래를 멈춥니다.",
       "how_to_read": "바로 앞 체결가를 기준으로 하는 동적 VI와, 기준 가격에서 10% 이상 움직일 때 걸리는 정적 VI가 있습니다.",
       "usage_context": "한 종목이 갑자기 크게 움직여 2분간 거래 방식이 바뀔 때 나옵니다.",
       "flow_signal": "자주 걸리면 그 종목에 주문이 한쪽으로 몰리고 있다는 뜻입니다.",
       "caveat": "발동 뒤의 방향을 알려 주는 신호는 아닙니다.",
-      "source_note": "한국거래소 업무규정(2026년 7월 언론 설명 기사로 확인)",
+      "source_note": "한국거래소 업무규정. 뉴시스 2026-07-24 설명 기사로 확인(https://www.newsis.com/view/NISX20260724_0003722742)",
       "allow_term_mention": false,
       "regime_bands": [
         {
@@ -2806,11 +2806,11 @@
       "category": "시장제도",
       "scope": "general",
       "summary": "한국거래소 말고도 상장 주식을 거래할 수 있는 시장으로, 한국에서는 2025년 3월 넥스트레이드가 문을 열었습니다.",
-      "how_to_read": "정규 시간 앞뒤의 프리마켓과 애프터마켓에서도 거래할 수 있습니다.",
+      "how_to_read": "정규장 앞의 프리마켓과 뒤의 애프터마켓에서도 거래할 수 있습니다. 한국거래소도 2026년 9월 14일부터 16~20시 애프터마켓을 열어, 어느 시장의 가격인지 나눠 봅니다.",
       "usage_context": "정규장 앞뒤로 거래된 가격을 볼 때 나옵니다.",
       "flow_signal": "정규장 밖에서 나온 가격이 다음 날 시작 가격에 영향을 주기도 합니다.",
       "caveat": "정규장보다 거래가 적어 가격이 쉽게 튀고, 거래할 수 있는 종목과 시간은 바뀔 수 있습니다.",
-      "source_note": "넥스트레이드·한국거래소 안내",
+      "source_note": "넥스트레이드·한국거래소 안내. 한국거래소 애프터마켓은 머니투데이 2026-09-13 기사로 확인(https://www.mt.co.kr/stock/2026/09/13/2026091114422542559)",
       "allow_term_mention": false,
       "regime_bands": [],
       "transmission": [
