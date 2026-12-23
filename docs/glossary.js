@@ -36,6 +36,8 @@ function rank(item, tokens) {
   return tokens.every((t) => item._core.includes(t)) ? 5 : 6;
 }
 
+const spaced = (tok) => new RegExp("(?:^|[^0-9a-z가-힣])" + [...tok].map((c) => c.replace(/[^0-9a-z가-힣]/g, "\\$&")).join(" ?"));
+
 // 결과가 하나도 없을 때만: '기준금리란?' → '기준금리', '미국금리' → '미국' + '금리'
 const TAIL = /(?:이란|에서|으로|란|은|는|이|가|을|를|의|도|로|와|과)$/;
 function loosen(tokens, has) {
@@ -100,7 +102,7 @@ export class GlossaryEngine {
     // 역방향 표: network_edges 와 related 로만 만들어요. 본문 링크(inline_refs)는 누르기 보조용이라 넣지 않아요.
     this._reverse = new Map(this.items.map((t) => [t.id, []]));
     for (const t of this.items) {
-      for (const link of this._forward(t)) this._reverse.get(link.id).push({ ...link, id: t.id, term: t.term, relation: FLIP[link.relation] || link.relation });
+      for (const { _idx, ...link } of this._forward(t)) this._reverse.get(link.id).push({ ...link, id: t.id, term: t.term, relation: FLIP[link.relation] || link.relation });
     }
   }
 
@@ -108,10 +110,11 @@ export class GlossaryEngine {
     return this.byId.get(id) || null;
   }
 
+  // _idx = 원래 network_edges 배열에서의 자리(본문 링크 inline_refs 의 주소와 맞추는 데 써요)
   _forward(item) {
     const known = (id) => id !== item.id && this.byId.has(id);
-    const edges = (item.network_edges || []).filter((e) => known(e.target_id))
-      .map((e) => ({ id: e.target_id, term: this.byId.get(e.target_id).term, via: "network_edges", relation: e.relation, note: e.note }));
+    const edges = (item.network_edges || []).map((e, _idx) => ({ ...e, _idx })).filter((e) => known(e.target_id))
+      .map((e) => ({ id: e.target_id, term: this.byId.get(e.target_id).term, via: "network_edges", relation: e.relation, note: e.note, _idx: e._idx }));
     const related = (item.related || []).filter(known)
       .map((id) => ({ id, term: this.byId.get(id).term, via: "related", relation: null, note: "" }));
     return [...edges, ...related];
@@ -134,8 +137,10 @@ export class GlossaryEngine {
     const all = (list) => pool.filter((item) => list.every((tok) => this._has(item, tok)));
     let found = all(tokens);
     if (!found.length) {
-      tokens = loosen(tokens, (tok) => pool.some((item) => this._has(item, tok)));
-      if (tokens.length) found = all(tokens);
+      const loose = loosen(tokens, (tok) => pool.some((item) => this._has(item, tok)));
+      if (loose.length) found = all(tokens = loose);
+      // 그래도 없으면 세 글자 붙여 쓴 말('새일감' → '새 일감')도 본문에서 찾아요. 늘 허용하면 '과매수'가 '평가의견과 매수청구'에 걸려서 마지막에만, 낱말 첫머리부터 견줘요
+      if (!found.length) found = pool.filter((item) => tokens.every((tok) => this._has(item, tok) || (tok.length === 3 && spaced(tok).test(item._blob))));
     }
     return found.map((item) => [rank(item, tokens), item]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
   }
