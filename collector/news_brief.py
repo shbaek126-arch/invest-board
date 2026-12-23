@@ -49,7 +49,12 @@ TOPICS = [
     ('통신·보안', 'telecom', r"통신|5G|6G|보안|해킹|SK텔레콤|KT|LG유플러스"),
     ('건설·부동산', 'build', r"건설|부동산|분양|재건축|아파트|PF(?![A-Za-z])"),
 ]
-TOPIC_RX = {n: re.compile(r.replace(r"\b", "(?<![A-Za-z])", 1).replace(r"\b", "(?![A-Za-z])", 1) if r.startswith(r"\b") else r) for n, _, r in TOPICS}
+# 뉴스분야 묶음 가운데 안에 작은 분야가 없는 둘 (docs/index.html 의 TGROUPS 셋째 칸과 똑같이). 나머지 묶음은 화면이 작은 분야 음성을 이어서 틀어요
+GROUPS = [
+    ('금리·정책·규제', 'policy', r"금리|연준|(?<![A-Za-z])(?:FOMC|Fed)(?![A-Za-z])|한국은행|(?<![가-힣])한은(?![가-힣])|금통위|통화정책|관세(?!청)|규제|수출 ?통제|무역 ?(?:협상|협정|분쟁|전쟁)|통상 ?(?:교섭|협상|압박|마찰|정책)|세제 ?(?:개편|혜택|지원)|세법|금융위원회|(?<![가-힣])금융위(?![가-힣])|금감원|공정위|입법|법안|시행령|(?:재정|산업|부동산|금융|에너지|경제) ?정책|[Tt]ariff|[Rr]ate (?:cut|hike)|[Ii]nterest rate"),
+    ('원자재·환율', 'commodity', r"원자재|국제유가|(?<![가-힣])유가(?!증권|족|공|치)|(?<![A-Za-z])WTI(?![A-Za-z])|브렌트|(?<![가-힣])(?:금|은|구리)값|국제 ?금|금 ?시세|구리 ?가격|천연가스|철광석|니켈|환율|원.?달러|달러.?원|달러 ?(?:인덱스|지수)|강달러|엔화|엔저|위안화|[Oo]il price|[Gg]old price|[Cc]rude"),
+]
+TOPIC_RX = {n: re.compile(r.replace(r"\b", "(?<![A-Za-z])", 1).replace(r"\b", "(?![A-Za-z])", 1) if r.startswith(r"\b") else r) for n, _, r in TOPICS + GROUPS}
 ORD = ["첫 번째", "두 번째", "세 번째", "네 번째", "다섯 번째", "여섯 번째"]
 # 소식을 이어 갈 때 쓰는 말 (번호만 세면 딱딱하게 들려서, 2026-12-06)
 LINK = ["먼저", "이어서", "다음은", "또", "그리고", "마지막으로"]
@@ -322,7 +327,7 @@ def main():
     except Exception:
         extra = []
     every = [i for i in items if "히트맵" not in i["title"]] + [i for i in extra if i["id"] not in have and tkey(i["title"]) not in have]
-    for name, slug, _ in TOPICS:
+    for name, slug, _ in TOPICS + GROUPS:
         rx = TOPIC_RX[name]
         # 제목에 그 분야 낱말이 있는 기사로 만들고, 하루 동안 하나도 없을 때만 요약에 나온 기사도 넣는다
         pool = [i for i in every if rx.search(i["title"])]
