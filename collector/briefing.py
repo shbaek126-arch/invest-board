@@ -10,6 +10,7 @@ import sys as _sys, pathlib as _pl
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
 from ttsnorm import TTS_NORM_VER, speak  # noqa: E402
 import cardswap  # noqa: E402
+import industry  # noqa: E402
 import asyncio
 import json
 import os
@@ -232,6 +233,7 @@ def industry_bundle():
               "헤드라인": [h["title"] for h in s.get("headlines", [])[:3]]} for s in (I.get("sectors") or [])[:18]]
     groups = {g: {"기간": P.get("periods"), "평균수익률%": v["r"], "앞기간%": v["p"], "오른 종목 비율%": v["b"]} for g, v in (P.get("groups") or {}).items()}
     return {
+        "산업 진단(보이토스 조사)": industry.digest(),
         "설명": "분야 비중 = 투자 뉴스 중 그 분야가 차지한 몫. 뉴스 기록은 " + (ds[0] if ds else "최근") + "부터. 주가로 확인하려면 테마 분야 수익률(1년치 있음)과 증권사 업종 리포트(1년치)를 같이 볼 것.",
         "오늘(최근 24시간) 분야": today, "기간별 분야 비중": per,
         "국내 테마 분야 기간 수익률": groups, "지수 기간 수익률(%)": {"기간": P.get("periods"), **(P.get("bench") or {})},
