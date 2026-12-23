@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -30,6 +31,35 @@ FORBIDDEN_PHRASES = (
     "목표가",
 )
 
+# 같은 뜻의 다른 말투. 뜻풀이('기관이 비중을 늘리면', '현금을 지급')는 걸리지 않게 권하는 말끝까지 함께 봐요.
+_TRADE = r"(?:(?:매수|매도|손절|익절|매매|보유|진입|청산)\s*하|(?<![가-힣])(?:사|파)|담|갈아타|올라타)"
+_WEIGHT = r"비중(?:을|은)?\s*(?:조금|더|좀|크게|일부)?\s*"
+ADVICE_PATTERNS = tuple(re.compile(p) for p in (
+    # …하세요 / …하십시오 / …하시길
+    r"(?:(?:매수|매도|손절|익절|매매|보유|진입|청산)\s*하|사|파|담으|갈아타|올라타)(?:세요|십시오|시길|시기\s*바랍)",
+    _WEIGHT + r"(?:줄이|늘리|낮추|높이|확대\s*하|축소\s*하|유지\s*하|조절\s*하)(?:세요|십시오|시길|시기\s*바랍)",
+    r"나눠\s*(?:서\s*)?(?:사|파|담으|매수\s*하|매도\s*하)(?:세요|십시오|시길)",
+    # …는 것이 좋다 / …는 게 유리하다
+    r"(?:" + _TRADE + "|" + _WEIGHT + r"(?:줄이|늘리|낮추|높이|확대\s*하|축소\s*하))는\s*(?:것이|것도|게|편이)\s*(?:더\s*)?(?:좋|유리|낫|바람직|현명|안전)",
+    # …해야 한다
+    r"(?:(?:매수|매도|손절|익절|진입|청산)\s*해야|(?<![가-힣])(?:사야|팔아야)|담아야|" + _WEIGHT + r"(?:줄여야|늘려야|낮춰야|높여야))\s*(?:합|해|한|할)",
+    # 사지 마세요
+    r"(?:(?:매수|매도|매매|진입)\s*하지|(?<![가-힣])(?:사지|팔지)|담지)\s*(?:마|않는\s*(?:것이|게|편이))",
+    # 살 때입니다 / 매수 기회
+    r"(?:(?<![가-힣])(?:살|팔)|담을|매수\s*할|매도\s*할)\s*(?:때|기회|시점)(?:입니다|이에요|예요|이다)",
+    r"(?:매수|매도)\s*(?:를\s*)?(?:추천|권유|권장|기회|타이밍|적기)",
+    r"(?:강력|추격)\s*(?:매수|매도)",
+    r"목표\s*주?가(?:격)?(?=[\s은는를이·,.]|$)|적정\s*주가는?\s*\d",
+))
+
+
+def advice_hits(text: str) -> list[str]:
+    """권유로 읽히는 말을 찾아 돌려줘요."""
+    hits = [p for p in FORBIDDEN_PHRASES if p in text]
+    for rx in ADVICE_PATTERNS:
+        hits += [m.group(0) for m in rx.finditer(text)]
+    return list(dict.fromkeys(hits))
+
 
 def load_part(path: Path) -> tuple[list[str], list[dict]]:
     errors: list[str] = []
@@ -54,13 +84,12 @@ def load_part(path: Path) -> tuple[list[str], list[dict]]:
 
         joined = " ".join(
             str(item.get(k, ""))
-            for k in ("summary", "how_to_read", "flow_signal", "caveat", "source_note")
+            for k in ("term", "summary", "how_to_read", "flow_signal", "caveat", "source_note")
         )
-        for phrase in FORBIDDEN_PHRASES:
-            if phrase in joined:
-                errors.append(
-                    f"{path}[{idx}] ({item.get('id', '?')}): 중립성 위반 의심 문구 '{phrase}'"
-                )
+        for phrase in advice_hits(joined):
+            errors.append(
+                f"{path}[{idx}] ({item.get('id', '?')}): 중립성 위반 의심 문구 '{phrase}'"
+            )
 
     return errors, terms
 
