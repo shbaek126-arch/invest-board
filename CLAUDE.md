@@ -7,7 +7,7 @@
   `python3 collector/datasync.py pull` 을 실행해서 최신 자료를 받아 오세요.
   (`briefing.py --dump`, `hangyeol.py` 는 Actions 밖에서 돌리면 알아서 한 번 받아 와요.)
 - main 에서 사람이·예약 작업이 직접 쓰는 파일만 main 에 커밋해요:
-  `docs/index.html`, `docs/advisor.json`, `docs/briefing_ai.json`, `docs/news_why.json`, `docs/coins.json`, `docs/discover_ai.json`, `docs/review_ai.json`, `docs/profile_ai.json`, `docs/checks_ai.json`(보이토스 확인 보고), `docs/watch_ai.json`(🧭 종목별 종합 점검), `docs/watch_research.json`(🔬 종목 딥리서치·교차검증), `docs/industry_ai.json`(🩺 산업 진단), `docs/data/event_guide.json`·`event_calendar.json`·`event_ai.json`(🗓️ 지표해석), `docs/tts_lexicon.json`(음성 발음 사전), 코드(collector/, relay/, .github/).
+  `docs/index.html`, `docs/advisor.json`, `docs/briefing_ai.json`, `docs/news_why.json`, `docs/coins.json`, `docs/discover_ai.json`, `docs/review_ai.json`, `docs/profile_ai.json`, `docs/checks_ai.json`(보이토스 확인 보고), `docs/watch_ai.json`(🧭 종목별 종합 점검), `docs/watch_research.json`(🔬 종목 딥리서치·교차검증), `docs/industry_ai.json`(🩺 산업 진단), `docs/data/event_guide.json`·`event_calendar.json`·`event_ai.json`·`event_backlog.json`(🗓️ 지표해석), `docs/tts_lexicon.json`(음성 발음 사전), 코드(collector/, relay/, .github/).
   그 밖의 수집 자료 파일은 main 에 커밋하지 마세요.
 - 수집 workflow 는 `python collector/datasync.py pull` → 수집 → `python collector/datasync.py push "메시지" 파일...` 순서로 돌아요.
 - 화면은 Cloudflare 워커(relay/worker.js)가 raw.githubusercontent.com 의 data 브랜치 → main 순서로 찾아서 보여 줘요.
@@ -113,7 +113,8 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
    - 국내·해외 발표 일정과 읽는 법을 모은 탭이에요. 발표마다 확인 순서 / 결과별 뜻 / 단기 흔들림·장기 하락·경제위기 구분 / 대응 전 점검 순서 / 헷갈리기 쉬운 점을 빠짐없이 적어요(`docs/data/event_guide.json`, main 에 직접 커밋). '대응'은 점검할 것만 적고 사고팔라는 말투는 쓰지 않아요.
    - 날짜는 `collector/events.py` 의 `SCHED` 한 곳에만 적고 `--build` 로 `event_calendar.json` 을 다시 만들어요(손으로 고치지 않음). 보드의 '다가오는 일정'(`agenda.py`)도 여기서 읽어요. 공식 일정표가 없는 날짜는 예상일(`guess`·`resolved: false`)로 두고, 한국 시간 변환은 코드가 해요.
    - 국면 판정은 주가·변동성 / 일자리·수출 / 돈줄·신용 세 층의 점검표(`RULES`, AI 없음)로만 정해요. 자료가 절반 넘게 비면 `판독 보류`. 장단기 금리 역전은 `앞날 신호`로 따로 두고 판정에 넣지 않으며, 엔화는 주가·변동성 층이에요(2026-12-23). 기준 숫자를 바꾸면 화면의 설명도 함께 바꿔요. 결과는 `docs/events.json`(data 브랜치, indicators.yml).
-   - 일정표 검증(2026-12-23 사용자 요청): `--verify` 가 요일·셋째 금요일·휴장일·겹침·빠진 주와 분기·GDP 와 PCE 짝·소관 기관 주소(`OWNER`)를 봐요. 틀린 것(`error`)은 게이트를 막고, 원문으로 확정하지 못한 것은 `needs_review`·`review`(화면 '확인 필요')로 남겨요. mods.go.kr 은 국가데이터처(옛 통계청)의 주소예요. 새 해 일정을 넣으면 `US_MKT`·`US_OFF`·`COVER` 도 함께 고쳐요.
-   - 국면 이름 옆에는 늘 범위 한계(`SCOPE`)를 보여요. 보조 표시는 상태를 바꾸지 않아요: 낙폭 심화(`depth`, 경고선의 1.5배)와 고점 뒤 경과 기간, `이상치·기저효과 확인`(`flags`, 1년 전보다 ±50%), 읽는 법 메모(`memo`).
-   - 풀이마다 원문 확인 배지(`공식 확인`·`일부 확인`·`미검증`)가 붙어요. 발표 기관 원문을 열지 않았으면 언론이 여럿이어도 `미검증`이고, 나중에 원문을 열면 풀이는 그대로 두고 `source_checks` 뒤에 더한 다음 `--stamp` 를 돌려요. 큰 흐름은 `사실`·`해석`·`조건`으로 나누고 해석에는 확인 못 한 것(`limit`)을 적어요.
+   - 일정표 검증(2026-12-23 사용자 요청): `--verify` 가 요일·셋째 금요일·휴장일·겹침·빠진 주와 분기·GDP 와 PCE 짝·소관 기관 주소(`OWNER`)를 봐요. 틀린 것(`error`)은 게이트를 막고, 원문으로 확정하지 못한 것은 `needs_review`·`review`(화면 '확인 필요')로 남겨요. 기관이 그해 일정을 아직 내지 않은 것은 `review_status: unannounced`('일정 미고시(확인 필요)')로 나눠요. 휴일이라 규칙대로 앞당긴 날은 `tags: rule_based_holiday_shift`, 같은 시각에 나오는 지표는 `BUNDLE`(읽는 법은 `event_guide.json` 의 `bundles`)이에요. mods.go.kr 은 국가데이터처(옛 통계청)의 주소예요. 새 해 일정을 넣으면 `US_MKT`·`US_OFF`·`COVER` 도 함께 고쳐요.
+   - 국면 이름 옆에는 늘 범위 한계(`SCOPE`)를 보여요. 보조 표시는 상태를 바꾸지 않아요: 낙폭 심화(`depth`, 경고선의 1.5배)와 고점 뒤 경과 기간, `이상치·기저효과 점검`(`flags`, 1년 전보다 ±50%), 읽는 법 메모(`memo`). 금리 역전은 10년-2년과 10년-3개월(FRED `T10Y3M`)을 나란히(`pair`) 보이고, 못 받은 쪽만 '미확인'으로 둬요.
+   - 풀이마다 원문 확인 배지(`공식 확인`·`부분 미확인`·`미검증`)가 붙어요. 발표 기관 원문을 열지 않았으면 언론이 여럿이어도 `미검증`이고, 나중에 원문을 열면 풀이는 그대로 두고 `source_checks` 뒤에 더한 다음 `--stamp` 를 돌려요. 큰 흐름은 `사실`·`해석`·`조건`으로 나누고 해석에는 확인 못 한 것(`limit`)을 적어요.
+   - 자료를 아직 잇지 못한 지표는 `event_guide.json` 의 `planned`(값 없음, `PENDING_SOURCE`)에 둬요. 원문으로 확인하지 못한 것과 뒤로 미룬 일은 `docs/data/event_backlog.json` 에만 적고(2026-12-23 사용자 요청, 추가 역검증 요청서는 만들지 않음), 끝나면 지우지 않고 '확인 끝'으로 바꿔요.
    - 발표 결과 풀이(`event_ai.json` 의 `readings`)는 뒤에만 더해요. 본문을 연 출처만 쓰고, 한 번의 발표로 '추세 변화 신호'라고 하지 않아요: `python3 collector/events.py --dump 파일` → 조사 → `--check`. 회귀 테스트 `tests/test_events.py`·`tests/test_events.mjs`(게이트 9/11).
