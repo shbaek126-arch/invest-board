@@ -1235,7 +1235,7 @@
       "usage_context": "금리는 그대로인데 시장이 긴축된 것처럼 움직일 때 나옵니다.",
       "flow_signal": "여건이 조여지면 기업 투자와 소비가 시차를 두고 느려질 수 있습니다.",
       "caveat": "기관마다 재료와 비중이 다르고, 주가가 오르면 그 자체로 '느슨하다'고 나옵니다.",
-      "source_note": "시카고 연은 NFCI 등 공개 지수의 일반 정의",
+      "source_note": "시카고 연은 NFCI 등 공개 지수의 일반 정의. 0의 뜻은 시카고 연은 안내로 확인(https://www.chicagofed.org/research/data/nfci/about)",
       "allow_term_mention": false,
       "regime_bands": [
         {
@@ -2433,8 +2433,8 @@
       "network_edges": [
         {
           "target_id": "fx-reserves",
-          "relation": "상쇄·충돌",
-          "note": "서로 부족한 몫을 채워 주는 관계"
+          "relation": "동행",
+          "note": "외화가 모자랄 때를 대비해 서로 보태는 장치"
         },
         {
           "target_id": "exchange-rate",
@@ -2835,11 +2835,11 @@
       "category": "환율·국제금융",
       "scope": "general",
       "summary": "미래 날짜의 환율을 미리 정하는 거래가 선물환이고, 해외에서 차액만 주고받는 것이 역외 NDF입니다.",
-      "how_to_read": "밤사이 NDF 환율로 다음 날 서울 외환시장의 출발점을 어림합니다.",
-      "usage_context": "아침 환율 전망 기사에 나옵니다.",
-      "flow_signal": "NDF가 크게 오르면 다음 날 원/달러도 높게 시작하기 쉽습니다.",
-      "caveat": "서울 외환시장 거래 시간이 새벽까지 늘어 예전보다 참고 가치가 달라졌습니다.",
-      "source_note": "외환시장 일반 개념",
+      "how_to_read": "해외에서 원화가 어느 쪽으로 움직이는지와 스와프포인트(두 나라 금리차가 담긴 값)를 봅니다. 예전에는 밤사이 NDF로 다음 날 서울 외환시장의 출발점을 어림했습니다.",
+      "usage_context": "환율 전망 기사와 기업의 환헤지 이야기에 나옵니다.",
+      "flow_signal": "NDF가 크게 오르면 같은 때 서울의 원/달러도 함께 오르는 쪽으로 움직이기 쉽습니다.",
+      "caveat": "서울 외환시장이 2026년 7월 6일부터 평일 24시간 열려, 밤사이 NDF로 아침 환율을 미리 짐작하던 쓰임은 줄었습니다.",
+      "source_note": "외환시장 일반 개념. 24시간 개장은 머니투데이 2026-07-06 기사로 확인(https://www.mt.co.kr/article/2026070607533399975)",
       "allow_term_mention": false,
       "regime_bands": [],
       "transmission": [
@@ -2850,7 +2850,7 @@
               "target": "환율",
               "target_id": "exchange-rate",
               "direction": "상승 압력",
-              "mechanism": "다음 날 시작 환율에 반영될 수 있음"
+              "mechanism": "역외와 서울이 24시간 이어져 있어 서울 환율에도 함께 반영되기 쉬움"
             }
           ]
         }
@@ -2866,8 +2866,8 @@
       "network_edges": [
         {
           "target_id": "exchange-rate",
-          "relation": "선행",
-          "note": "밤사이 먼저 움직임"
+          "relation": "동행",
+          "note": "서울 시장이 24시간 열려 거의 같은 때 함께 움직임"
         },
         {
           "target_id": "currency-hedge",
