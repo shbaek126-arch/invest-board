@@ -137,6 +137,12 @@ test("화면(브라우저): 이어 열고 새로고침해도 뒤로·닫기가 �
     assert.match(await link.getAttribute("href"), /^https:\/\/global\.krx\.co\.kr\/\S+\.jsp$/);
     assert.equal(await link.getAttribute("target"), "_blank");
 
+    // 카드를 펼치지 않아도 예시가 보여요
+    await page.goto(`${base}/glossary.html?q=PER`);
+    const ex = page.locator('.card[data-id="per"] .ex');
+    assert.match(await ex.innerText(), /예시[\s\S]*PER 10[\s\S]*낮은 편[\s\S]*PER 30[\s\S]*높은 편/);
+    assert.ok(await ex.isVisible());
+
     await start();
     await page.click("#dclose");
     await settle(0);
