@@ -34,6 +34,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python collector/datasync.py pull
           python collector/collect.py
+          python collector/topicnews.py || echo "분야 뉴스 수집 실패 (뉴스는 계속)"   # 반도체·2차전지·전고체·수소, 1시간에 한 번
           python collector/market.py || echo "시세 저장 실패 (뉴스는 계속)"
           python collector/flows.py || echo "수급 저장 실패 (뉴스는 계속)"
           python collector/themes.py || echo "테마 수집 실패 (뉴스는 계속)"
@@ -41,7 +42,7 @@ jobs:
           python collector/insights.py || echo "인사이트 집계 실패 (뉴스는 계속)"
           python collector/fredcache.py || true   # 미국 지표(FRED) 틈틈이 받아 두기 — 막힌 서버면 바로 그만둠
           # 자료는 기록이 쌓이지 않는 data 브랜치에 (main 에 쌓으면 저장소가 하루 수십 MB 씩 커짐)
-          python collector/datasync.py push "뉴스 업데이트" docs/news.json docs/market docs/flows.json docs/themes.json docs/institutions.json docs/insights.json docs/insight_history.json docs/sector_history.json data/fred_cache.json
+          python collector/datasync.py push "뉴스 업데이트" docs/news.json docs/topic_news.json docs/market docs/flows.json docs/themes.json docs/institutions.json docs/insights.json docs/insight_history.json docs/sector_history.json data/fred_cache.json
       - name: 기관 보유종목(13F)이 하루 지났으면 따로 갱신
         env:
           GH_TOKEN: ${{ github.token }}

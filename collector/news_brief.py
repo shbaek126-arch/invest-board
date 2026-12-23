@@ -32,11 +32,11 @@ CATS = [("all", "투자 전체", "all"), ("breaking", "속보", "breaking"), ("�
         ("문화·생활", "문화·생활", "life"), ("every", "투자와 일반 모든", "every")]
 # 뉴스 '분야' 줄과 같은 분야·낱말 (docs/index.html 의 TOPICS 와 똑같이 맞춰 두세요)
 TOPICS = [
-    ('반도체', 'semi', r"반도체|HBM|D램|DRAM|낸드|NAND|파운드리|하이닉스|삼성전자|엔비디아|TSMC|마이크론|웨이퍼|칩 "),
+    ('반도체', 'semi', r"반도체|HBM|D램|DRAM|낸드|NAND|파운드리|하이닉스|삼성전자|엔비디아|TSMC|마이크론|웨이퍼|(?<!블루)칩 |팹리스|EUV|ASML|유리기판|인텔(?!리)|[Ss]emiconductor|[Cc]hipmaker|N(?:vidia|VIDIA)"),
     ('AI', 'ai', r"\bAI\b|인공지능|챗GPT|ChatGPT|오픈AI|OpenAI|생성형|데이터센터|LLM"),
-    ('2차전지', 'battery', r"2차전지|이차전지|배터리|양극재|음극재|전해질|분리막|리튬|에코프로|LG에너지솔루션|LG엔솔|삼성SDI|SK온|포스코퓨처엠|엘앤에프"),
-    ('전고체 배터리', 'solidstate', r"전고체"),
-    ('수소', 'hydrogen', r"수소|연료전지"),
+    ('2차전지', 'battery', r"2차전지|이차전지|배터리|양극재|음극재|전해질|분리막|리튬|에코프로|LG에너지솔루션|LG엔솔|삼성SDI|SK온(?!스)|포스코퓨처엠|엘앤에프|에너지저장장치|SKIET|CATL|(?<![A-Za-z])(?:ESS|LFP)(?![A-Za-z])|[Ll]ithium|[Bb]atter(?:y|ies)"),
+    ('전고체 배터리', 'solidstate', r"전고체|고체 ?전해질|황화물계|황화 ?리튬|반고체|(?<![A-Za-z])ASSB(?![A-Za-z])|[Ss]olid[- ][Ss]tate [Bb]atter"),
+    ('수소', 'hydrogen', r"(?<!탄화)(?<!산화)(?<!황화)(?<!중)수소(?!폭탄|이온|수)|수전해|연료전지|퓨얼셀|플러그 ?파워|[Hh]ydrogen|[Ff]uel [Cc]ell|[Ee]lectroly[sz]er"),
     ('로봇', 'robot', r"로봇|휴머노이드"),
     ('조선·방산', 'ship', r"조선|방산|방위산업|함정|잠수함|LNG선|K9|K2전차|천무|한화에어로|한화오션|HD현대중공업|LIG넥스원"),
     ('원전·전력', 'nuclear', r"원전|원자력|SMR|소형모듈원자로|변압기|전력망|전력기기|송전|두산에너빌리티"),
@@ -292,6 +292,10 @@ async def tts_all(jobs):
     return await asyncio.gather(*(one(t, p) for t, p in jobs))
 
 
+def tkey(t):
+    return re.sub(r"[\W_]", "", t or "").lower()[:60]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="/tmp/news-audio")
@@ -310,13 +314,20 @@ def main():
         res[key] = b
         jobs.append((b["lines"], out / f"news-{slug}.mp3", res, key))
     # 분야별 브리핑: 모든 분류의 기사에서 그 분야 낱말이 나온 기사로 만든다
+    # 네 분야(반도체·2차전지·전고체·수소)는 따로 찾아 둔 기사(topicnews.py)도 함께 읽는다 (2026-12-23)
     topics = {}
+    have = {i["id"] for i in items} | {tkey(i["title"]) for i in items}
+    try:
+        extra = json.loads((D / "topic_news.json").read_text(encoding="utf-8"))["items"]
+    except Exception:
+        extra = []
+    every = [i for i in items if "히트맵" not in i["title"]] + [i for i in extra if i["id"] not in have and tkey(i["title"]) not in have]
     for name, slug, _ in TOPICS:
         rx = TOPIC_RX[name]
         # 제목에 그 분야 낱말이 있는 기사로 만들고, 하루 동안 하나도 없을 때만 요약에 나온 기사도 넣는다
-        pool = [i for i in items if rx.search(i["title"])]
+        pool = [i for i in every if rx.search(i["title"])]
         if sum(1 for i in pool if NOW - datetime.fromisoformat(i["time"]) < timedelta(hours=24)) == 0:
-            pool = [i for i in items if rx.search(i["title"] + " " + (i.get("summary") or ""))]
+            pool = [i for i in every if rx.search(i["title"] + " " + (i.get("summary") or ""))]
         b = build("t:" + name, name + " 분야", items, pool)
         if not b:
             continue
