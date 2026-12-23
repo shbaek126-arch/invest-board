@@ -134,6 +134,7 @@ def main() -> int:
     all_errors: list[str] = []
     merged: list[dict] = []
     seen_ids: dict[str, str] = {}
+    seen_terms: dict[str, str] = {}
 
     for pf in part_files:
         errs, terms = load_part(pf)
@@ -146,6 +147,12 @@ def main() -> int:
                 all_errors.append(f"중복 id '{tid}': {seen_ids[tid]} 와 {pf.name} 에서 충돌")
             else:
                 seen_ids[tid] = pf.name
+            name = str(item.get("term") or "").strip()
+            if name and name in seen_terms:
+                all_errors.append(f"중복 용어 '{name}': {seen_terms[name]} 와 {tid}")
+            seen_terms.setdefault(name, tid)
+            if item.get("category") not in args.categories:
+                all_errors.append(f"{pf.name} ({tid}): 분류 목록에 없는 분류 '{item.get('category')}'")
             merged.append(item)
 
     if all_errors:
