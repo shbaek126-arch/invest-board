@@ -1252,12 +1252,12 @@
       ],
       "category": "재정·세제",
       "scope": "general",
-      "summary": "정부가 거둔 돈에서 쓴 돈을 뺀 값이 통합재정수지, 여기서 국민연금 같은 사회보장기금을 뺀 것이 관리재정수지입니다.",
+      "summary": "정부가 거둔 돈에서 쓴 돈을 뺀 값이 통합재정수지, 여기서 국민연금 같은 사회보장성기금의 수지를 뺀 것이 관리재정수지입니다.",
       "how_to_read": "나라 살림의 실제 형편은 관리재정수지로 보는 일이 많고, GDP에 대한 비율로 견줍니다.",
       "usage_context": "월간 재정동향과 예산안 기사에 나옵니다.",
       "flow_signal": "적자가 이어지면 국채 발행과 국가채무가 늘어납니다.",
       "caveat": "경기가 나쁘면 세금이 줄어 적자가 저절로 커지므로 정책 때문인지 나눠 봐야 합니다.",
-      "source_note": "국가재정 통계 정의",
+      "source_note": "국가재정 통계 정의. 정의는 지표누리(https://www.index.go.kr/unify/idx-info.do?idxCd=1104)로 확인. 빼는 기금은 국민연금·사학연금·고용보험·산재보험",
       "allow_term_mention": false,
       "regime_bands": [
         {
@@ -1783,7 +1783,7 @@
       "usage_context": "세법 개정안과 순이익이 영업이익과 다르게 움직인 까닭을 볼 때 나옵니다.",
       "flow_signal": "세율이 오르면 같은 영업이익이라도 순이익이 줄어듭니다.",
       "caveat": "한 해의 유효세율은 공제와 이연법인세 때문에 크게 흔들립니다.",
-      "source_note": "재무제표 주석의 법인세 항목 기준. 유효세율 정의는 국제회계기준 IAS 12와 같은 호주 기준서 86문단으로 확인(https://standards.aasb.gov.au/node/694)",
+      "source_note": "재무제표 주석의 법인세 항목 기준. 유효세율 정의는 국제회계기준 IAS 12와 같은 호주 기준서 86문단으로 확인(https://standards.aasb.gov.au/node/694). 최저한세는 국세청 법인세 공제감면 안내(https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7987), 글로벌최저한세는 국세청 보도자료(https://www.nts.go.kr/nts/na/ntt/selectNttInfo.do?nttSn=1350699&mi=2163)로 확인",
       "allow_term_mention": false,
       "regime_bands": [],
       "transmission": [
@@ -1861,7 +1861,7 @@
       "usage_context": "세제 개편, 유류세 인하, 물가 대책 기사에 나옵니다.",
       "flow_signal": "유류세나 개별소비세를 내리면 물가 상승률이 잠시 낮게 나올 수 있습니다.",
       "caveat": "깎아 주던 세금이 끝나면 물가가 다시 올라 보일 수 있습니다.",
-      "source_note": "세법 일반 개념. 부가가치세는 국세청 안내(https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7693&mi=2272), 유류세는 법제처 생활법령(https://www.easylaw.go.kr/CSP/CnpClsMain.laf?csmSeq=1775&ccfNo=1&cciNo=1&cnpClsNo=1)으로 확인",
+      "source_note": "세법 일반 개념. 소득세 누진 구조는 국세청 세율 안내(https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2227&cntntsId=7667)로 확인. 부가가치세는 국세청 안내(https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7693&mi=2272), 유류세는 법제처 생활법령(https://www.easylaw.go.kr/CSP/CnpClsMain.laf?csmSeq=1775&ccfNo=1&cciNo=1&cnpClsNo=1)으로 확인",
       "allow_term_mention": false,
       "regime_bands": [],
       "transmission": [
