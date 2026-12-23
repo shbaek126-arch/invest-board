@@ -175,7 +175,7 @@ def diverge(I, trade, h):
         if st[k] == "mixed":
             add(k, "high", f"{I[k]['name']}{'은' if k == 'sp500' else '는'} 기간의 처음보다 {tx[k]}지만, 기간 안 고점보다는 {I[k]['from_high']:+.1f}%예요. 처음과 끝만 견주면 중간에 크게 밀린 것이 안 보여요.")
     if {st["sp500"], st["kospi"]} == {"worse", "better"}:
-        add("sp500", "kospi", f"S&P 500은 {tx['sp500']}, 코스피는 {tx['kospi']}예요. 한국만의 까닭이 있는지 확인할 때예요.")
+        add("sp500", "kospi", f"S&P 500은 {tx['sp500']}, 코스피는 {tx['kospi']}예요. 한국만의 이유가 있는지 확인할 때예요.")
     if st["export"] == "better" and st["kospi"] == "worse":
         add("export", "kospi", f"수출 합계는 1년 전보다 {tx['export']}인데 코스피는 {tx['kospi']}예요. 기업 이익 전망이 어느 쪽을 따라가는지 확인해요.")
     if st["export"] == "worse" and st["kospi"] == "better":
