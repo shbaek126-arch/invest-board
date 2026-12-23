@@ -166,6 +166,7 @@
         <h2 class="title"${titleId ? ` id="${titleId}"` : ""}>${esc(item.term)}</h2>
         <div class="row"><strong>뜻:</strong> ${f("summary")}</div>
         <div class="row"><strong>읽는 법:</strong> ${f("how_to_read")}</div>
+        ${item.baseline ? `<div class="row base"><strong>기준:</strong> ${f("baseline")}</div>` : ""}
         ${exHtml(item)}
         <div class="row"><strong>만나는 곳:</strong> ${f("usage_context")}</div>
         <div class="row"><strong>흐름·방향:</strong> ${f("flow_signal")}</div>
