@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>알기 쉬운 경제·지표 용어사전</title>
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8;
+      --line: #334155; --accent: #38bdf8; --warn: #fbbf24;
+    }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
+    .notice { background: #172554; border: 1px solid #1d4ed8; padding: 10px 14px; border-radius: 8px; font-size: 13px; color: #dbeafe; margin-bottom: 16px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    input[type="search"] { flex: 1 1 280px; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: 15px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+    .chip { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--muted); cursor: pointer; font-size: 13px; }
+    .chip.active { background: var(--accent); color: #082f49; border-color: var(--accent); font-weight: 700; }
+    .meta { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 12px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+    .cat { font-size: 12px; color: var(--accent); font-weight: 600; }
+    .title { margin: 0; font-size: 17px; }
+    .row { font-size: 13.5px; line-height: 1.5; color: #e2e8f0; }
+    .row strong { color: var(--muted); font-weight: 600; }
+    .caveat { font-size: 12.5px; color: var(--warn); background: rgba(251, 191, 36, 0.08); padding: 8px 10px; border-radius: 8px; }
+    .foot { margin-top: auto; font-size: 11.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>알기 쉬운 경제·지표 용어사전</h1>
+    <div class="notice">
+      사실·해석 기준 안내 전용입니다. 매수·매도 추천이나 목표가·비중 조언을 제공하지 않으며, 보드 고유 지표는 산식과 한계를 함께 표시합니다.
+    </div>
+
+    <div class="toolbar">
+      <input id="q" type="search" placeholder="용어, 초성(예: ㅇㅇㅅㅇ, ㄱㄹ), 영문, 흐름 키워드 검색..." autocomplete="off" />
+    </div>
+    <div id="chips" class="chips"></div>
+    <div id="meta" class="meta"></div>
+    <div id="grid" class="grid"></div>
+  </div>
+
+  <script type="module">
+    import { GlossaryEngine } from "./glossary.js";
+
+    const res = await fetch("../data/glossary.json");
+    const data = await res.json();
+    const engine = new GlossaryEngine(data.terms || []);
+    const categories = ["전체", ...(data.categories || [])];
+
+    let activeCat = "전체";
+    const qEl = document.getElementById("q");
+    const chipsEl = document.getElementById("chips");
+    const metaEl = document.getElementById("meta");
+    const gridEl = document.getElementById("grid");
+
+    const params = new URLSearchParams(location.search);
+    if (params.get("q")) {
+      qEl.value = params.get("q");
+    }
+
+    function renderChips() {
+      chipsEl.innerHTML = "";
+      for (const cat of categories) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip" + (cat === activeCat ? " active" : "");
+        btn.textContent = cat;
+        btn.onclick = () => {
+          activeCat = cat;
+          renderChips();
+          renderList();
+        };
+        chipsEl.appendChild(btn);
+      }
+    }
+
+    function escapeHtml(s = "") {
+      return String(s).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function renderList() {
+      const list = engine.search({ query: qEl.value, category: activeCat });
+      metaEl.textContent = `검색 결과 ${list.length}개 (전체 ${engine.items.length}개)`;
+
+      if (!list.length) {
+        gridEl.innerHTML = `<div class="card"><div class="row">일치하는 용어가 없습니다. 다른 키워드나 초성으로 검색해 보세요.</div></div>`;
+        return;
+      }
+
+      gridEl.innerHTML = list.map((item) => `
+        <article class="card">
+          <div class="cat">${escapeHtml(item.category)}</div>
+          <h2 class="title">${escapeHtml(item.term)}</h2>
+          <div class="row"><strong>뜻:</strong> ${escapeHtml(item.summary)}</div>
+          <div class="row"><strong>읽는 법:</strong> ${escapeHtml(item.how_to_read)}</div>
+          <div class="row"><strong>흐름·방향:</strong> ${escapeHtml(item.flow_signal)}</div>
+          <div class="caveat"><strong>주의:</strong> ${escapeHtml(item.caveat)}</div>
+          <div class="foot">출처/기준: ${escapeHtml(item.source_note || "미기재")}</div>
+        </article>
+      `).join("");
+    }
+
+    qEl.addEventListener("input", renderList);
+    renderChips();
+    renderList();
+  </script>
+</body>
+</html>
