@@ -374,7 +374,7 @@
         },
         {
           "target_id": "forward-guidance",
-          "relation": "선행",
+          "relation": "동행",
           "note": "말로 하는 안내를 숫자로 뒷받침"
         }
       ],
@@ -1119,7 +1119,7 @@
       "network_edges": [
         {
           "target_id": "reserve-requirement",
-          "relation": "동행",
+          "relation": "후행",
           "note": "지급준비율이 이론상 상한을 정함"
         },
         {
@@ -1198,8 +1198,8 @@
         },
         {
           "target_id": "tga",
-          "relation": "동행",
-          "note": "재무부 계정이 늘면 줄어드는 관계"
+          "relation": "후행",
+          "note": "재무부 계정이 늘면 뒤이어 줄어드는 관계"
         }
       ],
       "co_watch": [
@@ -2153,8 +2153,8 @@
       "network_edges": [
         {
           "target_id": "commodity",
-          "relation": "선행",
-          "note": "원자재 가격에 앞서 거론되는 변수"
+          "relation": "상쇄·충돌",
+          "note": "달러로 값을 매기는 원자재와 반대로 움직이는 일이 많음"
         },
         {
           "target_id": "gold",

@@ -46,7 +46,7 @@ FORBIDDEN_PHRASES = (
 MENTION_ONLY = re.compile(r"^(?:추격\s*매수|강력\s*매수|추격\s*매도|강력\s*매도|목표\s*주?가(?:격)?)$")
 
 # 단정하는 말. 파급·구간·연결은 '…할 수 있음', '…편'처럼 조건부로 써요.
-CERTAIN = re.compile(r"무조건|틀림없이|확실히\s*(?:오르|내리|상승|하락)|반드시\s*(?:오르|오른|내리|내린|상승|하락)|100%\s*(?:오르|내리|확실)")
+CERTAIN = re.compile(r"무조건|틀림없이|확실히\s*(?:오르|내리|상승|하락)|반드시\s*(?:오르|오른|내리|내린|상승|하락)|100%\s*(?:오르|내리|확실)|(?:오를|내릴|상승할|하락할)\s*수밖에\s*없")
 
 # 숫자 문턱을 말하는 문장("70 이상이면"). regime_bands(기준 시기·전제 포함)가 없으면 경고해요.
 THRESHOLD = re.compile(r"\d[\d,.]*\s*(?:%p|%|퍼센트포인트|배|점|bp)?\s*(?:이상|이하|미만|초과)(?:이면|은|는|에서는)")
@@ -70,6 +70,12 @@ ADVICE_PATTERNS = tuple(re.compile(p) for p in (
     r"(?:매수|매도)\s*(?:를\s*)?(?:추천|권유|권장|기회|타이밍|적기)",
     r"(?:강력|추격)\s*(?:매수|매도)",
     r"목표\s*주?가(?:격)?(?=[\s은는를이·,.]|$)|적정\s*주가는?\s*\d",
+    # 비중 확대가 바람직 / 매수로 접근 / 매수 관점 / 매수를 고려할 만 / 손절이 필요 / 담아 두면 좋 / 관심을 가질 만한 구간
+    r"비중\s*(?:확대|축소|조절)[가는이]?\s*(?:바람직|유리|적절|필요|유효|권)",
+    r"(?:매수|매도)(?:로|를|\s*로)?\s*(?:접근|대응)|(?:매수|매도)\s*관점",
+    r"(?:매수|매도|손절|익절|진입)[를을]?\s*(?:고려|검토)할\s*(?:만|때|시점|필요)|(?:매수|매도|손절|익절)[가이는은]?\s*(?:필요|유효|바람직|유리)(?:하|합|해|한)",
+    r"(?:(?<![가-힣])(?:사|담아|팔아|모아|들고)\s*(?:두|놓|가))(?:면|는)\s*(?:(?:것이|것도|게|편이)\s*)?(?:더\s*)?(?:좋|유리|낫|나은|바람직|안전)",
+    r"관심을?\s*(?:가질|둘)\s*만한?\s*(?:구간|시점|때|자리|가격)",
 ))
 
 
@@ -209,12 +215,19 @@ def link_targets(item: dict) -> list[str]:
     return list(dict.fromkeys([i for i in ids + list(item.get("related") or []) if i]))
 
 
+def side_of(rel: str, tid: str, target: str) -> str:
+    """관계를 어느 쪽에서 적었든 같은 말로 바꿔요. 선행·파급은 '이 용어가 먼저', 후행은 '상대가 먼저'."""
+    if rel in ("선행", "전이·파급"):
+        return f"{tid} 먼저"
+    return f"{target} 먼저" if rel == "후행" else rel
+
+
 def check_graph(terms: list[dict]) -> tuple[list[str], list[str], dict]:
     errors: list[str] = []
     warns: list[str] = []
     by_id = {t["id"]: t for t in terms}
     by_term = {t["term"]: t["id"] for t in terms if t.get("term")}
-    lead: dict[tuple[str, str], str] = {}
+    pair: dict[tuple[str, str], tuple[str, str, str]] = {}
     for t in terms:
         tid = t["id"]
         for i, e in enumerate(t["network_edges"]):
@@ -227,11 +240,13 @@ def check_graph(terms: list[dict]) -> tuple[list[str], list[str], dict]:
                 errors.append(f"{tid}: network_edges[{i}] 깨진 참조 '{e.get('target_id')}'")
             elif e["target_id"] == tid:
                 errors.append(f"{tid}: network_edges[{i}] 가 자기 자신을 가리켜요")
-            elif e["relation"] in ("선행", "후행"):
-                a, b = (tid, e["target_id"]) if e["relation"] == "선행" else (e["target_id"], tid)
-                if (b, a) in lead:
-                    warns.append(f"{tid}: '{a} 가 {b} 보다 선행'이 {lead[(b, a)]} 에 적힌 순서와 반대예요")
-                lead.setdefault((a, b), tid)
+            else:  # 두 용어가 서로를 적었으면 관계가 맞는지 견줘요
+                rel, key = e["relation"], (min(tid, e["target_id"]), max(tid, e["target_id"]))
+                view = side_of(rel, tid, e["target_id"])
+                if key not in pair:
+                    pair[key] = (view, tid, rel)
+                elif pair[key][0] != view and not (rel == pair[key][2] == "전이·파급"):  # 서로 파급은 되먹임이라 괜찮아요
+                    warns.append(f"{tid}: '{e['target_id']}' 와의 관계 '{rel}' 가 {pair[key][1]} 에 적힌 '{pair[key][2]}' 와 맞지 않아요 (순서가 반대이거나 뜻이 달라요)")
         for r in t["related"]:
             if r not in by_id:
                 errors.append(f"{tid}: related 깨진 참조 '{r}'")
@@ -334,14 +349,19 @@ def dump(payload: dict) -> str:
     return json.dumps(head, ensure_ascii=False, indent=2)[:-2] + ',\n  "terms": [\n' + body + "\n  ]\n}\n"
 
 
-def write_if_changed(path: Path, payload: dict) -> bool:
-    """만든 시각만 다르면 그대로 둬요 (게이트를 돌릴 때마다 파일이 바뀌지 않게)."""
+def is_current(path: Path, payload: dict) -> bool:
+    """파일이 지금 원본으로 만든 것과 같은지 (만든 시각은 빼고)."""
     try:
         old = json.loads(path.read_text(encoding="utf-8"))
-        if {**old, "generated_at_utc": None} == {**payload, "generated_at_utc": None}:
-            return False
+        return {**old, "generated_at_utc": None} == {**payload, "generated_at_utc": None}
     except (OSError, ValueError, TypeError):
-        pass
+        return False
+
+
+def write_if_changed(path: Path, payload: dict) -> bool:
+    """만든 시각만 다르면 그대로 둬요."""
+    if is_current(path, payload):
+        return False
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(dump(payload), encoding="utf-8")
     return True
@@ -354,6 +374,7 @@ def main() -> int:
     parser.add_argument("--out", type=Path, nargs="+",
                         default=[Path("data/glossary.json"), Path("docs/data/glossary.json")])
     parser.add_argument("--strict", action="store_true", help="경고가 하나라도 있으면 실패 (게이트에서 써요)")
+    parser.add_argument("--check", action="store_true", help="파일을 쓰지 않고, 만들어 둔 파일이 지금 원본과 다르면 실패 (게이트에서 써요)")
     args = parser.parse_args()
 
     part_files = sorted(args.parts_dir.glob("*.json"))
@@ -420,7 +441,13 @@ def main() -> int:
     }
     for _, pf, payload in parts:
         print(f"  {pf.name}: {len(payload['terms'])}개")
-    for out in args.out:
+    if args.check:
+        stale = [str(o) for o in args.out if not is_current(o, out_payload)]
+        if stale:
+            print(f"원본과 다른 결과 파일: {', '.join(stale)}\n  python3 scripts/build_glossary.py --strict 로 다시 만들어 함께 커밋해 주세요.", file=sys.stderr)
+            return 1
+        print("확인: 만들어 둔 파일이 원본과 같아요")
+    for out in [] if args.check else args.out:
         changed = write_if_changed(out, out_payload)
         print(f"성공: {len(merged)}개 용어 병합 완료 -> {out}{'' if changed else ' (바뀐 내용 없음)'}")
     print(f"검사: 경고 {len(warns)}건, 고립 용어 {stat['isolated']}개, 연결 묶음 {stat['components']}개, 연결 {stat['links']}개, 본문 링크 {n_inline}개"
