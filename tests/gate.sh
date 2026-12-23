@@ -31,6 +31,7 @@ echo "== 9/11 판정 성적·일정·알림·이름 겹침·산업 진단·지�
 python3 tests/test_scoreboard.py
 python3 tests/test_flows.py
 python3 tests/test_krclose.py
+python3 tests/test_feeds.py
 python3 tests/test_topicnews.py
 python3 collector/industry.py --check
 python3 tests/test_industry.py
