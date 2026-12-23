@@ -343,6 +343,11 @@ def check_analysis():
     if old_r:
         prob("ai:watch_research_old", "info", "분석", f"🔬 딥리서치가 2주 넘은 종목 {len(old_r)}개", ", ".join(old_r[:8]), "예약 작업이 오래된 순으로 다시 정리해요")
 
+    # 🩺 산업 진단 (industry_ai.json, 2026-12-23): 수·토 예약 작업이 두 산업씩 다시 조사해요
+    old_i = [k for k, x in ((factbase.load("industry_ai.json") or {}).get("items") or {}).items() if not ts(x.get("updated_at")) or NOW - ts(x["updated_at"]) > timedelta(days=10)]
+    if old_i:
+        prob("ai:industry_ai", "warn", "분석", f"🩺 산업 진단이 10일 넘게 안 바뀐 산업 {len(old_i)}개", ", ".join(old_i), "수·토 03:17(베트남 01:17) 예약 작업이 돌았는지 확인해야 해요")
+
     # 근거 단계·딥리서치 숫자/날짜 정합성 (2026-12-18, factbase.evidence_check)
     ec = factbase.evidence_check()
     cnt = ec.get("근거 단계 건수") or {}
