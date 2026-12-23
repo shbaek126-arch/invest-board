@@ -231,7 +231,10 @@ LAYERS = {
     "price": ("주가·변동성", "가격만 흔들리는지"),
     "real": ("일자리·수출", "사람과 공장까지 번졌는지"),
     "credit": ("돈줄·신용", "돈 빌리기가 막히는지"),
+    "lead": ("앞날 신호", "몇 분기 뒤를 미리 알리는지, 판정에는 넣지 않아요"),
 }
+JUDGE = ("price", "real", "credit")   # 국면 판정에 쓰는 층. 금리 역전은 앞날을 알릴 뿐 지금 돈줄이 막혔다는 뜻이 아니라서 빼요
+DROP = "고점에서 떨어진 폭"            # '주가는 큰 하락'은 주가지수가 경고일 때만(엔화·변동성만으로는 '단기 흔들림')
 RULES = [
     ("price", "S&P 500, 1년 고점에서 떨어진 폭", 10, 20, "%", "10%를 넘으면 조정, 20%를 넘으면 약세장이라고 흔히 불러요"),
     ("price", "코스피, 1년 고점에서 떨어진 폭", 10, 20, "%", "10%를 넘으면 조정, 20%를 넘으면 약세장이라고 흔히 불러요"),
@@ -243,8 +246,8 @@ RULES = [
     ("real", "한국 수출, 1년 전보다 줄어든 폭", 0, 10, "%", "한국은 수출이 먼저 꺾이고 기업 실적이 뒤따르는 편이에요"),
     ("credit", "하이일드 스프레드", 5, 8, "%p", "부도 위험이 큰 회사가 더 내는 이자예요. 2008년 21.47%p, 2020년 10.87%p까지 벌어졌어요"),
     ("credit", "하이일드 스프레드, 석 달 벌어진 폭", 1.5, 3, "%p", "수준보다 빠르기가 먼저 말해 줄 때가 있어요"),
-    ("credit", "미국 장단기 금리 역전, 최근 20거래일", 1, 20, "일", "10년 금리가 2년보다 낮은 날의 수예요. 한 달 가까이 이어진 역전은 4~6분기 앞의 침체 경고로 읽혀 왔어요"),
-    ("credit", "엔화, 한 달 강해진 폭", 4, 7, "%", "엔이 급하게 강해지면 싼 엔을 빌려 산 자산이 한꺼번에 팔릴 수 있어요"),
+    ("lead", "미국 장단기 금리 역전, 최근 20거래일", 1, 20, "일", "10년 금리가 2년보다 낮은 날의 수예요. 역전은 침체에 몇 분기 앞서 나타난 적이 많아요. 뉴욕 연은은 2년 대신 3개월 금리와 견줘요"),
+    ("price", "엔화, 한 달 강해진 폭", 4, 7, "%", "엔이 급하게 강해지면 싼 엔을 빌려 산 자산이 한꺼번에 팔릴 수 있어요"),
 ]
 
 
@@ -320,7 +323,7 @@ def decide(rows):
     for r in rows:
         n[r["layer"]]["all"] += 1
         n[r["layer"]][{"경고": "warn", "살핌": "watch", "미확인": "na"}.get(r["st"], "all")] += r["st"] != "정상"
-    if any(x["na"] * 2 > x["all"] for x in n.values()):
+    if any(n[k]["na"] * 2 > n[k]["all"] for k in JUDGE):
         return "hold", n
     P, R, C = n["price"], n["real"], n["credit"]
     credit = C["warn"] >= 1 or C["watch"] >= 2
@@ -331,9 +334,9 @@ def decide(rows):
         return "credit", n
     if real:
         return "slump", n
-    if P["warn"]:
+    if any(r["layer"] == "price" and r["st"] == "경고" and DROP in r["name"] for r in rows):
         return "drop", n
-    return ("swing" if P["watch"] else "calm"), n
+    return ("swing" if P["warn"] or P["watch"] else "calm"), n
 
 
 def phase(ind, hist, series, now):
@@ -349,6 +352,7 @@ def phase(ind, hist, series, now):
         hit = (lambda t: v > t) if w == 0 else (lambda t: v >= t)
         rows.append({"layer": layer, "name": name, "v": v, "vt": f"{v:,g}{unit}" if v >= 0 else NEG.get(i, f"{v:,g}{unit}"), "unit": unit, "w": w, "a": a, "st": "경고" if v >= a else "살핌" if hit(w) else "정상", "why": why, "note": note, "resolved": True,
                      "as_of_timestamp": at[:10] + "T00:00:00+09:00", "max_age_hours": age, "source_tier": "aggregator_api", "source_url": url})
+    rows.sort(key=lambda r: list(LAYERS).index(r["layer"]))
     k, n = decide(rows)
     name, tone, text = STATES[k]
     return {"state": k, "name": name, "tone": tone, "text": text, "n": n, "rows": rows}
