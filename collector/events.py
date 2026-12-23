@@ -562,11 +562,35 @@ GUESSY = re.compile(r"멀티플|배수|기대가|매긴 값|에 가까워요|것
 READ_NEED = ("id", "event", "period", "released", "actual", "prev", "read", "impact", "why", "next", "sources", "written")
 
 
+MARKET = re.compile(r"(발표|결정) (뒤|직후|다음 날).*(지수|주가|환율|금리|엔|달러|코스피|나스닥|선물)")   # 이유 칸에 들어오면 안 되는 시장 반응
 BADGE = ("공식 확인", "부분 미확인", "미검증")
 
 
 def rkey(r):
     return f"{r['id']}|{r['period']}"
+
+
+def check_views(ai):
+    """이유(why)·함께 볼 점(extra)·시장 반응(market)은 칸을 나눠 적어요. 나누기 전에 쓴 풀이는 원문을 그대로 두고 views 에 나눠 담은 글만 보여요"""
+    P, V = [], ai.get("views") or {}
+    R = {rkey(r): r for r in ai.get("readings") or []}
+    P += [f"나눠 담은 글 {k}: 짝이 되는 결과 풀이가 없어요" for k in V if k not in R]
+    for k, r in R.items():
+        v = V.get(k)
+        if v is None:
+            P += [f"결과 풀이 {k}: {f} 칸이 없어요(없으면 null)" for f in ("extra", "market") if f not in r]
+            if MARKET.search(r.get("why") or ""):
+                P.append(f"결과 풀이 {k}: 이유 칸에 시장 반응이 섞였어요. market 칸으로 나눠 주세요")
+            continue
+        if not v.get("read") or not (v.get("reason") or v.get("extra")):
+            P.append(f"나눠 담은 글 {k}: read 와 reason·extra 를 확인해 주세요")
+        if MARKET.search(v.get("reason") or ""):
+            P.append(f"나눠 담은 글 {k}: 이유 칸에 시장 반응이 섞였어요")
+        num = re.compile(r"\d[\d.,]*\d|\d")
+        new = set(num.findall(" ".join(v.get(f) or "" for f in ("read", "reason", "extra", "market")))) - set(num.findall(r["read"] + " " + r["why"]))
+        if new:
+            P.append(f"나눠 담은 글 {k}: 원래 풀이에 없는 숫자 {sorted(new)}")
+    return P
 
 
 def badges(ai):
@@ -670,6 +694,7 @@ def check(guide, cal, ai, prev_ai=None, today=None):
                 P.append(f"{w}: 본문을 연 출처만 적어요")
         if not any(s.get("source_tier") == "TIER_1_OFFICIAL" for s in r.get("sources") or []) and len({s.get("outlet") for s in r.get("sources") or []}) < 2 and r.get("resolved") is not False:
             P.append(f"{w}: 공식 자료가 없고 매체도 한 곳이면 resolved: false 로 적어요")
+    P += check_views(ai)
     P += [f"일정 {k}: {w}" for k, kind, w in verify(cal.get("items") or []) if kind == "error"]
     P += [f"일정 {r['id']} {r['d']}: 확인 필요한 날짜를 확정으로 적었어요" for r in cal.get("items") or [] if r.get("needs_review") and r.get("resolved")]
     if ai.get("badges") != badges(ai):
@@ -712,7 +737,7 @@ HOW = """발표가 끝난 지표마다 '무엇이 나왔고, 예상과 얼마나
 1. 숫자는 발표 기관 원문을 먼저 열어요. 예상치는 기사 본문에서 찾고, 못 찾으면 expected 는 null, gap 에 이유를 적어요. 본문을 열지 못한 자료는 쓰지 않아요.
 2. guide 의 cases 가운데 어디에 가까운지 정하고 impact 를 하나 골라요: """ + " / ".join(IMPACT) + """. 한 번의 발표로 '추세 변화 신호'를 고르지 않아요(같은 방향이 두세 달 이어질 때만).
 3. phase(지금 국면)의 세 층(주가·변동성 / 일자리·수출 / 돈줄·신용)과 맞춰 단기 흔들림인지, 장기 하락인지, 위기인지 적어요.
-4. why 에는 까닭, next 에는 다음에 볼 발표와 그때 확인할 숫자를 적어요. 사고팔라는 말은 쓰지 않아요.
+4. why 에는 그 숫자나 결정이 나온 이유만 적어요(발표 기관이나 기사 본문이 밝힌 것. 못 찾았으면 '이유는 확인하지 못했어요.'). 발표 뒤 주가·환율·금리가 어떻게 움직였는지는 market 에 따로 적고(본문에서 확인한 것만, 시장이 왜 그랬는지는 단정하지 않음), 이유도 시장 반응도 아닌 덧붙일 사실은 extra 에 적어요. market·extra 는 없으면 null 로 두되 칸은 꼭 넣어요. next 에는 다음에 볼 발표와 그때 확인할 숫자를 적어요. 사고팔라는 말은 쓰지 않아요.
 5. docs/data/event_ai.json 의 readings 뒤에만 더하고(앞 줄은 그대로), 큰 흐름이 달라졌으면 insight 를 새로 쓰고 updated 를 고쳐요. 
 6. 큰 흐름(insight.points)은 kind 를 '사실'(확인한 숫자)·'해석'(왜 그런지에 대한 풀이, 확인 못 한 것은 limit 에)·'조건'(이러면 이렇게)으로 나눠요. 주가가 왜 내렸는지 같은 풀이는 사실 칸에 섞지 않아요.
 7. 미검증 풀이의 발표 기관 원문을 나중에 열었으면 readings 는 그대로 두고 source_checks 뒤에 대조 결과를 더해요. 끝나면 --stamp 로 배지를 붙이고 --check. 원문에서 못 찾은 숫자가 하나라도 있으면 result 는 '일부 일치'(화면 '부분 미확인')예요.
