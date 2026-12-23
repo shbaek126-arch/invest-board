@@ -119,5 +119,18 @@ check("못 받은 묶음은 지난 값·지난 시각을 두고 missing 에 적�
 check("출처 네 칸", all(o[k].get(f) for k in ("supply", "unlock", "rlusd") for f in ("as_of_timestamp", "max_age_hours", "source_tier", "source_url")))
 json.dumps(o)
 
+# 7) 뉴스 검색이 막히면 '새 기사 없음'이 아니라 못 받은 것으로
+def shut(q, lang):
+    if lang == "ko":
+        raise RuntimeError("503")
+    return []
+
+
+X.google, X.time.sleep = shut, lambda s: None
+X.ROOT = pathlib.Path(tempfile.mkdtemp())  # 보드 뉴스 파일 없음
+ms = []
+X.collect_news([], ms)
+check("막힌 뉴스 검색을 적음", ms == [f"뉴스 검색 {len(X.Q_EN) + len(X.Q_KO)}개 중 {len(X.Q_KO)}개"], ms)
+
 print("실패", len(fails)) if fails else print("모두 통과")
 sys.exit(1 if fails else 0)
