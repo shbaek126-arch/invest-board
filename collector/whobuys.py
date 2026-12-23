@@ -19,6 +19,8 @@ from pathlib import Path
 
 import requests
 
+import krclose
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "whobuys.json"
 CACHE = ROOT / "data" / "whobuys_cache.json"
@@ -115,6 +117,9 @@ def industry_code(code):
     return str(j.get("industryCode") or "")
 
 
+SHUT = krclose.load()
+
+
 def trend(code):
     rows = get(f"https://m.stock.naver.com/api/stock/{code}/trend?pageSize=60").json()
     out = []
@@ -123,6 +128,9 @@ def trend(code):
         f, o, i = (num(r.get(k)) or 0 for k in ("foreignerPureBuyQuant", "organPureBuyQuant", "individualPureBuyQuant"))
         out.append([r["bizdate"], round(f * px / EOK, 1), round(o * px / EOK, 1), round(i * px / EOK, 1), num(r.get("foreignerHoldRatio")), px])
     out.sort()
+    v = SHUT[0].get(code)
+    if v and out and out[-1][0].replace("-", "") == SHUT[1].replace("-", ""):   # 마지막 날 주가는 저녁 거래가 섞이기 전의 정규장 마감 값
+        out[-1][5] = v[0]
     return out
 
 

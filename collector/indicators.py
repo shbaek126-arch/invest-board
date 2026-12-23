@@ -512,7 +512,7 @@ SPECS = [
     dict(id="bal", monthly=True, mkt="kr", name="무역수지 (한 달)", unit="eokusd", chg="diff", th=30, basis="q", good=1,
          src="산업통상부 수출입 동향", freq="매월 1일",
          zones=[(0, "적자", -1), (1e12, "흑자", 1)]),
-    dict(id="china", monthly=True, mkt="kr", name="중국 수출 증가율", unit="pct1", chg="diff", th=8, basis="q", good=1,
+    dict(id="china", monthly=True, mkt="kr", name="대중국 수출 증가율 (한국→중국)", unit="pct1", chg="diff", th=8, basis="q", good=1,
          src="산업통상부 수출입 동향", freq="매월 1일",
          zones=[(-5, "뚜렷한 감소", -1), (0, "소폭 감소", -1), (10, "증가", 1), (1e9, "강한 증가", 1)]),
 
@@ -842,10 +842,11 @@ def sample(ser, days=400, n=160):
 def build(sp, ser):
     g = GUIDE[sp["id"]]
     last_d, last_v = ser[-1]
+    # 날짜 수는 인사이트(horizons.py HZ)와 같게: 31일로 두면 주말을 건너 다른 날과 견줘 같은 코스피가 화면마다 달랐다(2026-12-24)
     if sp.get("monthly"):  # 달마다 나오는 지표는 1·3·12번째 앞 발표와 비교
         ch = {"w": None, **{k: change_obs(sp, ser, n) for k, n in (("m", 1), ("q", 3), ("y", 12))}}
     else:
-        ch = {k: change(sp, ser, n) for k, n in (("w", 7), ("m", 31), ("q", 92), ("y", 366))}
+        ch = {k: change(sp, ser, n) for k, n in (("w", 7), ("m", 30), ("q", 91), ("y", 365))}
     basis = ch.get(sp["basis"])
     th = sp["th"]
     if basis is None:
@@ -903,7 +904,7 @@ def build(sp, ser):
         "chg": {k: fmt_chg(sp, v) for k, v in ch.items()}, "chgv": ch,
         "dir": dirn, "fast": fast, "pos": pos, "zone": zone, "tone": tone, "now": now, "extra": extra,
         "next": nxt, "src": sp["src"], "freq": sp["freq"], "n": len(ser), "since": ser[0][0],
-        "ser": sample(ser), "guide": g,
+        "ser": sample(ser), "hi": fmt(sp["unit"], max(v for _, v in sample(ser))), "lo": fmt(sp["unit"], min(v for _, v in sample(ser))), "guide": g,
     }
 
 

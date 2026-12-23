@@ -25,7 +25,7 @@ test("분석 묶음·뉴스분야·세 항목", { skip: chromium ? false : "play
   const server = createServer((req, res) => {
     const path = req.url.split("?")[0];
     try {
-      if (!feeds && ["/indicators.json", "/agenda.json", "/data/event_ai.json", "/data/event_calendar.json"].includes(path)) throw 0;
+      if (!feeds && ["/feeds.json", "/indicators.json", "/agenda.json", "/data/event_ai.json", "/data/event_calendar.json"].includes(path)) throw 0;
       const body = DATA[path] ? JSON.stringify(DATA[path]) : readFileSync(new URL(`../docs${path}`, import.meta.url));
       res.setHeader("content-type", `${types[path.split(".").pop()] || "text/plain"}; charset=utf-8`); res.end(body);
     } catch { res.statusCode = 404; res.end(); }
@@ -103,6 +103,8 @@ test("분석 묶음·뉴스분야·세 항목", { skip: chromium ? false : "play
         assert.deepEqual(await p.$$eval("#mon [data-mons]", (L) => L.map((x) => x.dataset.mons)), ["fact", "risk", "next"]);
         assert.match(await txt(), want); assert.match(await txt(), /최종 갱신 시각.*2026년.*준비 중인 자료/s); assert.doesNotMatch(await txt(), /undefined|NaN|null|PENDING|12\.5%|지난 실적/);
       }
+      assert.equal(await p.$("[data-montracks]"), null); await click('#filters [data-c="policy"]'); await p.waitForSelector("[data-montracks]");
+      assert.match(await p.textContent("[data-montracks]"), /아직 확정되지 않았어요.*한국 영향.*확인할 점.*언론 보도/s); await click('#filters [data-c="earn"]');
       const y = p.url(); await click("#mon .evchips [data-c]"); assert.equal(p.url(), y);
       await click('#filters [data-topic="금리·정책·규제"]'); assert.match(await p.textContent("#news"), /기준금리 동결/);
       await click('#filters [data-c="vinv"]'); await p.waitForFunction(() => /가설 검증·모의투자 연습 도구/.test(document.getElementById("vpv").textContent));

@@ -13,6 +13,8 @@ from pathlib import Path
 
 import requests
 
+import krclose
+
 OUT = Path(__file__).resolve().parent.parent / "docs" / "flows.json"
 NV = {"User-Agent": "Mozilla/5.0", "Referer": "https://stock.naver.com/"}
 DA = {"User-Agent": "Mozilla/5.0", "Referer": "https://finance.daum.net/"}
@@ -187,6 +189,12 @@ def main():
                     print("[실패] 순매수 상위", inv, m, p, e, file=sys.stderr)
                     out["top"][f"{inv}-{m}-{p}"] = {"buy": [], "sell": [], "asof": None, "est": False, "fail": True}
     out["top_last"] = mark_top(out["top"], old.get("top"), max((r[-1][0] for r in out["investors"].values() if r), default=""))
+    shut, _ = krclose.load()
+    for t in out["top"].values():   # 등락률은 저녁 거래가 섞인 값 대신 정규장 마감 값으로
+        for r in [*(t.get("buy") or []), *(t.get("sell") or [])]:
+            if r[0] in shut and r[4] is not None:
+                r[4] = shut[r[0]][1]
+        t["chg_basis"] = "regular_close" if shut else krclose.phase()
     print("순매수 상위 기준일", out["top_last"], {k: (t["asof"], t["status"]) for k, t in out["top"].items() if k.endswith("-DAY")})
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 

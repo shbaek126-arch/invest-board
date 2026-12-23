@@ -12,6 +12,8 @@ from pathlib import Path
 
 import requests
 
+import krclose
+
 OUT = Path(__file__).resolve().parent.parent / "docs" / "themes.json"
 H = {"User-Agent": "Mozilla/5.0", "Referer": "https://m.stock.naver.com/"}
 API = "https://m.stock.naver.com/api/stocks/theme"
@@ -106,6 +108,7 @@ def main():
     print("테마", len(lst))
     with ThreadPoolExecutor(6) as ex:
         details = list(ex.map(theme_stocks, [t["no"] for t in lst]))
+    shut, shut_day = krclose.load(now)
     old_codes = {t["no"]: t["codes"] for g in (old or {}).get("groups", []) for t in g["themes"]}
     old_stocks = (old or {}).get("stocks", {})
 
@@ -128,7 +131,10 @@ def main():
                 code = (s.get("compareToPreviousPrice") or {}).get("code")
                 if chg is not None and code in ("4", "5") and chg > 0:
                     chg = -chg
-                stocks[c] = [s.get("stockName"), num(s.get("closePriceRaw")), chg,
+                px = num(s.get("closePriceRaw"))
+                if c in shut:
+                    px, chg = shut[c]
+                stocks[c] = [s.get("stockName"), px, chg,
                              round((num(s.get("accumulatedTradingValueRaw")) or 0) / 1e8),
                              round((num(s.get("marketValueRaw")) or 0) / 1e8),
                              "코스닥" if str(s.get("sosok")) == "1" else "코스피"]
@@ -138,6 +144,10 @@ def main():
             continue
         th = {"no": t["no"], "name": name, "chg": num(t.get("changeRate")), "rise": t.get("riseCount", 0),
               "fall": t.get("fallCount", 0), "flat": t.get("steadyCount", 0), "codes": codes}
+        if shut:   # 네이버 테마 등락률에도 저녁 거래가 섞여서, 마감 값이 있으면 속한 종목으로 다시 센다
+            v = [stocks[c][2] for c in codes if c in shut and stocks[c][2] is not None]
+            if v:
+                th.update(chg=round(sum(v) / len(v), 2), rise=sum(1 for x in v if x > 0), fall=sum(1 for x in v if x < 0), flat=sum(1 for x in v if x == 0))
         seen[name] = th
         themes.setdefault(group_of(name), []).append(th)
 
@@ -156,6 +166,7 @@ def main():
                        "up": sum(1 for x in chgs if x > 0), "down": sum(1 for x in chgs if x < 0)})
 
     out = {"updated": now.isoformat(timespec="seconds"), "open": market_open(now),
+           "price_basis": "regular_close" if shut else krclose.phase(now), "price_asof": shut_day or None,
            "groups": groups, "stocks": stocks}
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("저장", len(groups), "분야", sum(len(g["themes"]) for g in groups), "테마", len(stocks), "종목",
