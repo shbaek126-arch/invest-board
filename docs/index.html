@@ -385,6 +385,7 @@ details.sigbox>summary{cursor:pointer;list-style:none;padding:6px 0}details.sigb
 .seg2{display:inline-flex;border:1px solid var(--rule2);margin:0 6px 6px 0}
 .seg2 button{border:0;background:transparent;padding:4px 10px;cursor:pointer;font-size:13px;color:var(--tap)}.seg2{border-color:var(--tapline)!important}.seg2 button+button{border-left:1px solid var(--tapline)}.seg2 button[aria-pressed=true]{background:var(--teal);color:var(--sheet)}
 @media(max-width:760px){.two{grid-template-columns:1fr}.dt .hide-s{display:none}}
+.tgo{color:var(--mute);font-size:12px;font-weight:400;margin-left:6px}.tgo a{color:inherit}
 .src{display:none;color:var(--mute);font-size:12px;font-weight:400;margin-left:6px}
 @media(max-width:1100px){.news td.s,.news th.s{display:none}.src{display:inline}.mk td.vol,.mk th.vol{display:none}}
 @media(max-width:760px){
@@ -1199,7 +1200,11 @@ function termRx(words){const ps=[];for(const w of words){if(!w||w.length<2)conti
   return [cs.length?new RegExp(cs.join("|")):null,ci.length?new RegExp(ci.join("|"),"i"):null];
 }
 function buildWatchRx(){watchRx=watch.map(k=>all.get(k)).filter(Boolean).map(it=>{const [a,b]=termRx(it.terms||[it.name]);return{name:it.name,key:it.key,test:s=>(a&&a.test(s))||(b&&b.test(s))}})}
-function watchHits(it){const s=it.title+" "+(it.summary||"");return watchRx.filter(w=>w.test(s))}
+/* 찾기용 글: 기사는 짧은 앞부분만 남기므로 잘린 부분의 종목·분야 낱말(kw)도 함께 봐요 (2026-12-24) */
+function nText(it){return it.title+" "+(it.summary||"")+(it.kw&&it.kw.length?" · "+it.kw.join(" · "):"")}
+/* 텔레그램이 옮겨 온 기사: 제목은 언론사 원문으로, 텔레그램 글은 작은 링크로 */
+function tgFrom(it){if(!/^https:\/\/t\.me\//.test(it.tg||""))return"";let o="";try{o=new URL(it.url).hostname.replace(/^www\./,"")}catch{}return ` <small class="tgo">원문 ${esc(o)} · <a href="${esc(it.tg)}" target="_blank" rel="noopener">텔레그램 글 ↗</a></small>`}
+function watchHits(it){const s=nText(it);return watchRx.filter(w=>w.test(s))}
 
 /* ---------- 뉴스 ---------- */
 const mkt=it=>LEGACY[it.market]||it.market;
@@ -1224,7 +1229,7 @@ function hl(s,q){s=esc(s);return q?s.replace(new RegExp(q.split(/\s+/).map(w=>re
 let tpC={};
 function topicRow(){
   const q=qText(),pool=topicPool(),ck=curCat()+"|"+q+"|"+watch.join();
-  if(tpC.pool!==pool||tpC.ck!==ck||cat==="watch")tpC={pool,ck,n:{},base:pool.filter(it=>catOk(it,true)).filter(it=>!q||qHit(it.title+" "+(it.summary||"")+" "+it.source,q)).map(it=>it.title+" "+(it.summary||""))};
+  if(tpC.pool!==pool||tpC.ck!==ck||cat==="watch")tpC={pool,ck,n:{},base:pool.filter(it=>catOk(it,true)).filter(it=>!q||qHit(nText(it)+" "+it.source,q)).map(it=>nText(it))};
   const n=k=>{if(tpC.n[k]==null){const r=topicRx(k);let c=0;for(const t of tpC.base)if(r.test(t))c++;tpC.n[k]=c}return tpC.n[k]},ana=ANA.includes(cat);
   const tip=k=>!ana&&tsel.includes(k)?"다시 누르면 빠져요":"누르면 이 분야를 더해요(여러 개 함께 고를 수 있어요)";
   const bt=(k,t)=>`<button type="button" class="si${n(k)?"":" zero"}" aria-pressed="${!ana&&tsel.includes(k)}" data-topic="${esc(k)}" title="${esc(t)}">${esc(k)}<i>${n(k)}</i></button>`,has=L=>!ana&&L.some(k=>tsel.includes(k));
@@ -1315,7 +1320,7 @@ function renderNews(){
   if(!qCtx){$("nfil").classList.remove("stk");$("newsgrid").style.setProperty("--qh","0px");qStk()}
   $("qpan").hidden=!qPane();if(qPane()){$("newsgrid").querySelector("table").hidden=true;$("cnt").textContent="";$("qpan").innerHTML=qPaneHtml();qBar("");return}if(qCtx)qBar("");
   if(isIns){renderInsights();return}if(isInd){renderIndustry();return}if(isM){renderMoney();if(!flows)loadMoney();return}if(isT){renderThemes();if(!themes)loadThemes();return}if(isX){renderXrp();return}if(isA){renderAdvisor();return}if(isK){renderTrack();return}if(isVP){renderVinv();return}if(isR){renderTrade();if(!TRD)loadTrade();return}if(isD){renderDiscover();if(!DSC)loadDiscover();return}if(isV){renderReview();if(!RVW)loadReview();return}if(isG){renderGauge();if(!GAU)loadGauge();return}if(isE){renderEvents();return}if(isMN){renderMon();return}if(isC){renderCrypto();if(!CRY)loadCrypto();return}if(isO){renderOwn();if(!OWN)loadOwn();return}if(isP){renderPrf();if(!PRF)loadPrf();return}
-  const full=(tRx||q?topicPool():items).filter(it=>{const text=it.title+" "+(it.summary||"");
+  const full=(tRx||q?topicPool():items).filter(it=>{const text=nText(it);
     if(!catOk(it,!!tRx))return false;
     if(tRx&&!tRx.test(text))return false;
     if(pickW&&!((pickW[0]&&pickW[0].test(text))||(pickW[1]&&pickW[1].test(text))))return false;
@@ -1329,7 +1334,7 @@ function renderNews(){
   const today=new Date().toDateString();
   const rowOf=(it,gi,dup,nd)=>{const d=new Date(it.time);const m=mkt(it);const h=hitsById.get(it.id);
     const day=`<small>${kstDate(d)}</small>`;const url=/^https?:/.test(it.url)?it.url:"#";
-    return `<tr class="${dup?"dup ":""}${h?"w ":""}${lastSeen&&it.time>lastSeen?"new":""}"${dup?` data-dupof="${gi}"${openDup.has(G[gi][0].id)?"":" hidden"}`:""}><td class="t mono" title="기사 등록 시각(한국 시간)">${day}${kstTime(d)}</td><td class="c"><span class="tag ${tagCls(m)}">${esc(m)}</span></td><td class="h">${it.breaking?'<span class="brk">속보</span>':""}<a href="${esc(url)}" target="_blank" rel="noopener">${hl(it.title,q)}</a><span class="src">${esc(it.source)}</span>${it.summary?`<p>${hl(it.summary,q)}</p>`:""}${h?`<div class="chips">${h.slice(0,4).map(w=>`<span>★ ${esc(w.name)}</span>`).join("")}</div>`:""}${nd?`<button class="dupb" data-dup="${gi}" data-lead="${esc(it.id)}" type="button" aria-expanded="${openDup.has(it.id)}">같은 소식 ${nd}건 더 ${openDup.has(it.id)?"▴":"▾"} <small>${esc([...new Set(G[gi].slice(1).map(x=>x.source))].slice(0,3).join(", "))}</small></button>`:""}</td><td class="s">${esc(it.source)}</td></tr>`};
+    return `<tr class="${dup?"dup ":""}${h?"w ":""}${lastSeen&&it.time>lastSeen?"new":""}"${dup?` data-dupof="${gi}"${openDup.has(G[gi][0].id)?"":" hidden"}`:""}><td class="t mono" title="기사 등록 시각(한국 시간)">${day}${kstTime(d)}</td><td class="c"><span class="tag ${tagCls(m)}">${esc(m)}</span></td><td class="h">${it.breaking?'<span class="brk">속보</span>':""}<a href="${esc(url)}" target="_blank" rel="noopener">${hl(it.title,q)}</a><span class="src">${esc(it.source)}</span>${tgFrom(it)}${it.summary?`<p>${hl(it.summary,q)}</p>`:""}${h?`<div class="chips">${h.slice(0,4).map(w=>`<span>★ ${esc(w.name)}</span>`).join("")}</div>`:""}${nd?`<button class="dupb" data-dup="${gi}" data-lead="${esc(it.id)}" type="button" aria-expanded="${openDup.has(it.id)}">같은 소식 ${nd}건 더 ${openDup.has(it.id)?"▴":"▾"} <small>${esc([...new Set(G[gi].slice(1).map(x=>x.source))].slice(0,3).join(", "))}</small></button>`:""}</td><td class="s">${esc(it.source)}</td></tr>`};
   const shown=G.slice(0,newsLimit);
   $("news").innerHTML=shown.map((g,gi)=>rowOf(g[0],gi,false,g.length-1)+g.slice(1).map(x=>rowOf(x,gi,true,0)).join("")).join("")+(G.length>newsLimit?`<tr class="nmore"><td colspan="4"><button data-nmore type="button">뉴스 더 보기 (${G.length-newsLimit}건 남음)</button></td></tr>`:"");
 }

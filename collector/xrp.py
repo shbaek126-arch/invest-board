@@ -26,6 +26,7 @@ import feedparser
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import excerpt  # noqa: E402
 import xrpmore  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -155,6 +156,11 @@ def classify(text):
     return c, i, e, t
 
 
+# classify 가 보는 낱말 전부
+CLASS_RX = [re.compile(r[0]) for r in ENTITIES] + [re.compile(rx) for _, rx in COUNTRIES] + [re.compile(rx, re.I) for _, rx in INSTS + EVENTS + TOPICS] \
+    + [XRP_RX, BUY_RX, SELL_RX, STREAK_END]
+
+
 def tags(text, table):
     return [name for name, rx in table if re.search(rx, text, re.I)]
 
@@ -211,7 +217,7 @@ def collect_news(old_items, missing=None):
         for n in news:
             if XRP_RX.search(n["title"]):
                 got += add_item(items, {"title": n["title"], "url": n.get("url", ""), "source": n.get("source", ""),
-                                        "time": n["time"], "summary": n.get("summary", "")})
+                                        "time": n["time"], "summary": n.get("summary", ""), "kw": n.get("kw")})
     except Exception:
         pass
     print("뉴스 새로", got, "실패 검색", fails)
@@ -223,22 +229,27 @@ def collect_news(old_items, missing=None):
 
 def add_item(items, r):
     title = re.sub(r"\s+", " ", r["title"]).strip()
-    if not title or not XRP_RX.search(title + " " + r.get("summary", "")):
+    if not title or not XRP_RX.search(excerpt.text(r | {"title": title})):
         return 0
     key = re.sub(r"[^0-9a-z가-힣]", "", title.lower())[:60]
     iid = hashlib.md5(key.encode()).hexdigest()[:14]
     if iid in items:
         return 0
     items[iid] = {"id": iid, "title": title, "url": r.get("url", ""), "source": r.get("source", ""), "time": r["time"],
-                  "sum": (r.get("summary") or "")[:300]}
+                  "sum": r.get("summary") or "", **({"kw": r["kw"]} if r.get("kw") else {})}
     return 1
 
 
 def reclassify(items):
     """규칙이 바뀌어도 예전 기사까지 같은 기준이 되도록 매번 다시 분류 (지금 규칙으로 XRP 기사가 아닌 것은 뺌)"""
-    items = [it for it in items if XRP_RX.search(it["title"] + " " + it.get("sum", ""))]
+    full = lambda it: excerpt.text({"title": it["title"], "summary": it.get("sum"), "kw": it.get("kw")})  # noqa: E731
+    items = [it for it in items if XRP_RX.search(full(it))]
     for it in items:
-        it["c"], it["i"], it["e"], it["t"] = classify(it["title"] + " " + it.get("sum", ""))
+        it["c"], it["i"], it["e"], it["t"] = classify(full(it))
+        if len(it.get("sum") or "") > excerpt.LIMIT:  # 남의 글은 짧은 앞부분과 분류 낱말만 남겨요 (2026-12-24)
+            s = excerpt.clip(it["sum"], it["title"])
+            kw = excerpt.words(it["sum"], it["title"] + " " + s, CLASS_RX)
+            it["sum"], it["kw"] = s, list(dict.fromkeys(kw + (it.get("kw") or [])))
     return xrpmore.group_news(items)
 
 

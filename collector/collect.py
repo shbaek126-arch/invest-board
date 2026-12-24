@@ -1,6 +1,8 @@
 """텔레그램 공개 채널 + RSS에서 뉴스를 모아 docs/news.json 에 저장합니다.
 
 docs/index.html (투자 뉴스 보드)이 이 파일을 읽어 보여줍니다.
+남의 글이라서 제목·짧은 앞부분·원문 링크만 남깁니다 (excerpt.py, 2026-12-24 사용자 결정).
+분류는 받은 글 전체로 하고, 잘라 낸 부분에서는 종목·분야 낱말(kw)만 남깁니다.
 GitHub Actions가 10분마다 실행합니다.
 """
 import calendar
@@ -12,10 +14,13 @@ import sys
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import feedparser
 import requests
 from bs4 import BeautifulSoup
+
+import excerpt
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "news.json"
@@ -63,6 +68,26 @@ def split_text(lines):
     return head, rest[:400]
 
 
+# 업계·코인 매체와 포털 뉴스 가운데 topicnews.OUTLETS 에 없는 곳 (텔레그램 글이 옮겨 온 기사를 알아볼 때 써요)
+PRESS_MORE = set("""
+n.news.naver.com news.naver.com v.daum.net news.nate.com coinness.com coinreaders.com bloomingbit.io blockmedia.co.kr tokenpost.kr decenter.kr
+digitalasset.works coindesk.com cointelegraph.com theblock.co decrypt.co blockworks.co dlnews.com bitcoinmagazine.com
+fortunekorea.co.kr opinionnews.co.kr g-enews.com lcnews.co.kr jemin.com popcornnews.net fetv.co.kr bizwnews.com thebionews.net
+mediapen.com moneystation.net seouleconews.com mining.com wallstreetcn.com udn.com finance.yahoo.com
+""".split())
+
+
+def press_link(links):
+    """텔레그램 글이 옮겨 온 기사의 원문 주소. 기사 링크가 딱 하나일 때만 (여러 기사를 묶은 글은 어느 기사인지 정할 수 없어요)"""
+    from topicnews import OUTLETS  # noqa: PLC0415
+    hit = []
+    for u in links:
+        h = (urlsplit(u).hostname or "").lower()
+        if u not in hit and any(h == d or h.endswith("." + d) for d in OUTLETS | PRESS_MORE):
+            hit.append(u)
+    return hit[0] if len(hit) == 1 else ""
+
+
 def telegram(channel_id, name, market):
     channel_id = channel_id.lstrip("@").replace("https://t.me/", "").replace("s/", "").strip("/")
     soup = BeautifulSoup(get(f"https://t.me/s/{channel_id}").text, "html.parser")
@@ -90,12 +115,15 @@ def telegram(channel_id, name, market):
         pv = msg.select_one("a.tgme_widget_message_link_preview[href]")
         link = pv["href"] if pv else next((a["href"] for a in body.select("a[href^=http]")
                                             if "t.me" not in a["href"]), "")
+        # 언론사 기사를 옮긴 글이면 제목을 누를 때 언론사 원문이 열리게 해요. 텔레그램 글 주소는 tg 칸에 남겨요.
+        post = f"https://t.me/{msg['data-post']}"
+        origin = press_link(([pv["href"]] if pv else []) + [a["href"] for a in body.select("a[href^=http]")])
         out.append({
             "id": "tg:" + msg["data-post"],
             "market": market, "source": name,
             "time": datetime.fromisoformat(tm["datetime"]).astimezone(timezone.utc).isoformat(),
             "title": head, "summary": summary,
-            "url": f"https://t.me/{msg['data-post']}", "link": link,
+            "url": origin or post, "link": origin or link, **({"tg": post} if origin else {}),
         })
     return out
 
@@ -161,6 +189,22 @@ def classify(item, default):
     return default
 
 
+def trim(it, base):
+    """받은 글 전체로 분류한 다음 짧게 줄여요. 줄인 뒤에는 다시 분류하지 않아요(낱말이 줄어 분류가 바뀌니까)."""
+    it["base"] = base
+    it["market"] = classify(it, base)
+    if it["id"].startswith("tg:"):
+        if it.get("tg"):  # 옮겨 온 기사의 본문은 남기지 않아요
+            it["kw"] = excerpt.words(it["summary"], it["title"], excerpt.board_rx())
+            it["summary"] = ""
+        if len(it["title"]) > excerpt.TITLE_MAX:
+            full = it["title"] + " " + it["summary"]
+            it["title"] = excerpt.clip(it["title"], limit=excerpt.TITLE_MAX)
+            it["kw"] = list(dict.fromkeys(excerpt.words(full, it["title"], excerpt.board_rx()) + it.get("kw", [])))
+            it["summary"] = ""  # 제목이 이미 글 앞부분이에요
+    return excerpt.shorten(it)
+
+
 SLOW_HOSTS = ("coindesk.com",)   # 자주 부르면 막는 해외 사이트: 30분에 한 번만
 
 
@@ -192,9 +236,7 @@ def main():
             status.append({"source": name, "ok": True, "count": len(items), "title": TITLES.get(name, ""),
                            "okAt": datetime.now(timezone.utc).isoformat(timespec="seconds")})
             for it in items:
-                it["base"] = market
-                it["market"] = classify(it, market)
-                old[it["id"]] = it
+                old[it["id"]] = trim(it, market)
         except Exception as e:
             p = prev.get(name, {})
             status.append({"source": name, "ok": False, "error": str(e)[:200], "title": TITLES.get(name, ""), "okAt": p.get("okAt"),
@@ -238,8 +280,7 @@ def main():
                     raise
             status.append({"source": name, "ok": True, "count": len(items), "okAt": now0.isoformat(timespec="seconds")})
             for it in items:
-                it["base"] = market
-                old[it["id"]] = it
+                old[it["id"]] = trim(it, market)
         except Exception as e:
             fails = (p.get("fails", 0) if not p.get("ok", True) else 0) + 1
             st = {"source": name, "ok": False, "error": str(e)[:200], "okAt": p.get("okAt"), "fails": fails}
@@ -248,8 +289,9 @@ def main():
                 st["retryAt"] = (now0 + cool_down(fails, resp)).isoformat(timespec="seconds")
             status.append(st)
 
-    for it in old.values():  # 예전 기사도 같은 기준으로 다시 분류
-        it["market"] = classify(it, it.get("base", it["market"]))
+    for it in old.values():
+        if "kw" not in it:  # 줄이기 전에 받은 기사도 같은 기준으로
+            trim(it, it.get("base", it["market"]))
         it["breaking"] = bool((BREAKING if it["market"] in INVEST else BREAKING_GENERAL).search(it["title"]))
     now = datetime.now(timezone.utc)
     cutoff = (now - timedelta(hours=KEEP_HOURS)).isoformat()
@@ -257,8 +299,6 @@ def main():
     newest = sorted(old.values(), key=lambda i: i["time"], reverse=True)
     inv = [i for i in newest if i["market"] in INVEST and i["time"] >= cutoff][:MAX_ITEMS]
     gen = [i for i in newest if i["market"] not in INVEST and i["time"] >= cut_g][:MAX_GENERAL]
-    for i in gen:
-        i["summary"] = i.get("summary", "")[:200]
     items = sorted(inv + gen, key=lambda i: i["time"], reverse=True)
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps({
