@@ -21,6 +21,7 @@ import requests
 from bs4 import BeautifulSoup
 
 import excerpt
+import tgkeep
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "news.json"
@@ -296,7 +297,7 @@ def main():
     now = datetime.now(timezone.utc)
     cutoff = (now - timedelta(hours=KEEP_HOURS)).isoformat()
     cut_g = (now - timedelta(hours=GENERAL_HOURS)).isoformat()
-    newest = sorted(old.values(), key=lambda i: i["time"], reverse=True)
+    newest = sorted(tgkeep.keep(old.values()), key=lambda i: i["time"], reverse=True)
     inv = [i for i in newest if i["market"] in INVEST and i["time"] >= cutoff][:MAX_ITEMS]
     gen = [i for i in newest if i["market"] not in INVEST and i["time"] >= cut_g][:MAX_GENERAL]
     items = sorted(inv + gen, key=lambda i: i["time"], reverse=True)
