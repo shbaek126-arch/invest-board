@@ -12,6 +12,9 @@ const row = (layer, st) => ({ layer, name: layer + st, v: 1, vt: "1%", unit: "%"
 const EV = { updated: "2026-12-23T12:00:00Z", layers: { price: { name: "주가·변동성", ask: "" }, real: { name: "일자리·수출", ask: "" }, credit: { name: "돈줄·신용", ask: "" }, lead: { name: "앞날 신호", ask: "" } }, history: [], series: [], linked: {},
   phase: { state: "swing", name: "단기 흔들림", tone: "m", text: "흔들려요.", rows: [row("price", "살핌"), { ...row("real", "정상"), depth: { tag: "낙폭 심화", ratio: 2.1, span: "고점 뒤 184일째" }, flags: ["이상치·기저효과 점검"], memo: "메모예요" }, row("credit", "정상"), { ...row("lead", "정상"), pair: [{ name: "10년-2년", v: 0.17, vt: "+0.17%p", inv: 0, st: "정상", as_of_timestamp: "2026-12-23T00:00:00+09:00" }, { name: "10년-3개월", v: null, vt: "미확인", inv: null, st: "미확인", held: true }], pair_note: "10년-3개월은 이번에 못 받아 10년-2년만 보여요." }], n: { lead: { warn: 0, watch: 0, na: 0, all: 1 }, price: { warn: 0, watch: 1, na: 0, all: 1 }, real: { warn: 0, watch: 0, na: 0, all: 1 }, credit: { warn: 0, watch: 0, na: 0, all: 1 } } } };
 
+const GLV = ["high", "mid", "low"].map((k) => ({ k, label: k, band: "기준" + k, effect: "영향" + k }));
+const GAUGE = { updated: "2026-12-23T12:00:00Z", summary: {}, cards: [["z1", "mid"], ["z2", null]].map(([id, lv]) => ({ id, mkt: "kr", name: id, tone: 0, dir: "flat", vtxt: "1", value: 1, date: "2026-12-23", freq: "매일", now: "", src: "", n: 2, since: "", chg: {}, chgv: {}, next: {}, ser: [["2026-12-22", 1], ["2026-12-23", 2]], lv, guide: { levels: GLV, what: "", why: "", up: ["a", "b"], down: ["a", "b"] } })) };
+
 test("지표해석", { skip: chromium ? false : "playwright 없음", timeout: 90000 }, async () => {
   const types = { html: "text/html", js: "text/javascript", json: "application/json" };
   let ev = true, strip = false;
@@ -19,7 +22,7 @@ test("지표해석", { skip: chromium ? false : "playwright 없음", timeout: 90
     const path = req.url.split("?")[0];
     try {
       if (path === "/events.json" && !ev) throw 0;
-      const body = path === "/events.json" ? JSON.stringify(EV) : strip && path === "/data/event_ai.json" ? JSON.stringify({ ...J("ai"), badges: undefined }) : readFileSync(new URL(`../docs${path}`, import.meta.url));
+      const body = path === "/indicators.json" ? JSON.stringify(GAUGE) : path === "/events.json" ? JSON.stringify(EV) : strip && path === "/data/event_ai.json" ? JSON.stringify({ ...J("ai"), badges: undefined }) : readFileSync(new URL(`../docs${path}`, import.meta.url));
       res.setHeader("content-type", `${types[path.split(".").pop()] || "text/plain"}; charset=utf-8`); res.end(body);
     } catch { res.statusCode = 404; res.end(); }
   });
@@ -68,9 +71,16 @@ test("지표해석", { skip: chromium ? false : "playwright 없음", timeout: 90
       const S = await p.evaluate(() => [...document.querySelectorAll("#evd ol.evsp>li")].map((li) => [...li.querySelectorAll("dl>div")].map((d) => [d.querySelector("dt").textContent, d.querySelector("dd").textContent])));
       const FG = J("guide").items.find((x) => x.id === "fomc");
       assert.deepEqual(S, FG.look_if.map((x) => x.map((o) => [o.when, o.then])));
+      assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll("#evd .lvs>div")].map((x) => [x.className, x.querySelector("p").textContent])), FG.levels.map((x) => [x.k + (x.k === "high" ? " on" : ""), x.effect]));
+      assert.ok(await p.evaluate(() => [...document.querySelectorAll("#evt .evres .evlv")].length > 5), "결과 카드에도 영향이 보임");
       assert.equal(await p.evaluate(() => document.querySelectorAll("#evt details .evsp dl").length > 10), true);
       assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "확인 순서가 가로로 넘치지 않음");
       await click("[data-evx]");
+      // 투자지표 카드도 같은 세 칸: 지금 자리가 표시되고, 기록이 모자라면 정하지 않았다고 적음
+      await click('[data-c="gauge"]'); await p.waitForSelector(".gcard");
+      const card = async (id) => { await click(`[data-gopen="${id}"]`); return p.evaluate((id) => { const d = document.getElementById("g-" + id); return [d.querySelectorAll(".lvs>div").length, d.querySelector(".lvs>.on p")?.textContent ?? null, /아직 정하지 않았어요/.test(d.textContent)]; }, id); };
+      assert.deepEqual(await card("z1"), [3, "영향mid", false]); assert.deepEqual(await card("z2"), [3, null, true]);
+      await click('[data-c="events"]'); await p.waitForSelector("#evt .evl");
       // 거르기: 국내만, 중요도, 달력
       await click('[data-evf="kr"]');
       assert.deepEqual(await p.evaluate(() => [...new Set([...document.querySelectorAll(".evl .evmk")].map((x) => x.textContent))]), ["국내"]);

@@ -51,7 +51,8 @@ ok = ["외국인 순매수가 늘면", "미래 이익 비중이 큰 주식", "�
 check("해설 검수: 사실 설명은 걸리지 않음", not B.text_log("t", ok), str(B.text_log("t", ok)))
 import indicators_guide as G1  # noqa: E402
 import indicators_guide_more as G2  # noqa: E402
-gx = B.text_log("투자지표", [G1.GUIDE, G1.ROUTINE, G2.GUIDE_MORE, G2.ROUTINE_MORE])
+import indicators_levels as G3  # noqa: E402
+gx = B.text_log("투자지표", [G1.GUIDE, G1.ROUTINE, G2.GUIDE_MORE, G2.ROUTINE_MORE, G3.LEVELS])
 check("투자지표 해설에 권유·지시 말투가 없음", not gx, str(gx[:3]))
 check("맨 위 한 줄: 미열람·판정 보류·로그인 화면 빠짐을 늘 밝힘", all(w in B.top_line({"us_unread": 67}) for w in ("미국 67곳 본문 미열람", "가상자산 판정 보류", "D1 실서버 반영 여부 별도 확인", "로그인 후 화면 미포함")) and "미국 미확인" in B.top_line(None))
 html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
