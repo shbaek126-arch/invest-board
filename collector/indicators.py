@@ -26,9 +26,11 @@ import requests
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from indicators_guide import GUIDE, ROUTINE  # noqa: E402
 from indicators_guide_more import GUIDE_MORE, ROUTINE_MORE  # noqa: E402
+from indicators_levels import level_of, levels  # noqa: E402
 from fredcache import get_csv as fred_csv  # noqa: E402
 
 GUIDE = {**GUIDE, **GUIDE_MORE}
+GUIDE = {k: {**g, "levels": levels(k)} for k, g in GUIDE.items()}
 ROUTINE = {k: v + ([ROUTINE_MORE[k]] if k in ROUTINE_MORE else []) for k, v in ROUTINE.items()}
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -871,6 +873,7 @@ def build(sp, ser):
             extra.append(f"삼의 법칙 값 {s:+.2f}%p (0.5%p 넘으면 침체 신호)")
             if s >= 0.5:
                 zval = "sahm"
+    lv = level_of(sp["id"], last_v if zval == "sahm" else zval, pos, (date.fromisoformat(last_d) - date.fromisoformat(ser[0][0])).days)
     zone, ztone = None, None
     if zval == "sahm":
         zone, ztone = "침체 신호 (삼의 법칙)", -1
@@ -902,7 +905,7 @@ def build(sp, ser):
         "id": sp["id"], "mkt": sp["mkt"], "name": sp["name"], "unit": sp["unit"],
         "value": last_v, "vtxt": fmt(sp["unit"], last_v), "date": last_d,
         "chg": {k: fmt_chg(sp, v) for k, v in ch.items()}, "chgv": ch,
-        "dir": dirn, "fast": fast, "pos": pos, "zone": zone, "tone": tone, "now": now, "extra": extra,
+        "dir": dirn, "fast": fast, "pos": pos, "lv": lv, "zone": zone, "tone": tone, "now": now, "extra": extra,
         "next": nxt, "src": sp["src"], "freq": sp["freq"], "n": len(ser), "since": ser[0][0],
         "ser": sample(ser), "hi": fmt(sp["unit"], max(v for _, v in sample(ser))), "lo": fmt(sp["unit"], min(v for _, v in sample(ser))), "guide": g,
     }
