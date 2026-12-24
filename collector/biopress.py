@@ -25,6 +25,8 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import excerpt
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "bio_news.json"
 FEEDS = ROOT / "collector" / "bio_feeds.txt"
@@ -58,7 +60,7 @@ def squash(s):
 
 def clean_summary(s):
     s = html.unescape(re.sub(r"<[^>]+>", " ", s or ""))
-    return squash(s)[:300]
+    return squash(s)[:300]  # 이름을 찾을 때만 쓰고, 저장할 때는 excerpt.shorten 으로 줄여요
 
 
 def parse(content, feed, now_iso):
@@ -137,6 +139,8 @@ def collect():
                        "okAt": now_iso if got else p.get("okAt"), "error": err if not got else None,
                        "fails": 0 if got else (p.get("fails", 0) + 1)})
         print(("OK  " if got else "FAIL"), f["name"], len(got), "" if got else err, flush=True)
+    for it in items.values():  # 제목·짧은 앞부분·원문 링크와 이름 낱말만 남겨요 (2026-12-24)
+        excerpt.shorten(it)
     cut = (now - timedelta(days=KEEP_DAYS)).isoformat()
     keep = sorted((i for i in items.values() if i["time"] >= cut), key=lambda i: i["time"], reverse=True)[:MAX_ITEMS]
     doc = {"updated": now_iso,
@@ -168,7 +172,7 @@ def mentions(names, doc=None, days=KEEP_DAYS, limit=60):
         return []
     doc = doc if doc is not None else load()
     cut = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
-    out = [i for i in doc.get("items") or [] if i.get("time", "") >= cut and rx.search(i["title"] + " " + (i.get("summary") or ""))]
+    out = [i for i in doc.get("items") or [] if i.get("time", "") >= cut and rx.search(excerpt.text(i))]
     return out[:limit]
 
 

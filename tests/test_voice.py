@@ -42,13 +42,9 @@ check("반대매매 위험은 조심하라는 문장으로", len(n) == 1 and n[0
 now = now_brief.datetime.now(now_brief.KST).strftime("%Y-%m-%d")
 p2 = now_brief.part2({"items": [{"name": "가나", "chg": {"1d": 0.5}, "disc": [{"d": now, "t": "주요사항보고서(전환사채권발행결정)"}]}]})
 check("'이런 소식이 있어요'로 끊지 않음", "이런 소식이 있어요" not in p2 and "가나에서는 전환사채 발행 결정 공시가 새로 나왔는데, 나중에" in p2, p2)
-t = news_brief.tell("반도체 수출 최대", 0, "", "지난달 수출이 크게 늘었다.")
-check("기사 제목과 내용을 이어 말함", t == "반도체 수출 최대라는 소식인데, 지난달 수출이 크게 늘었어요.", t)
-
-for raw, want in (("(서울=연합뉴스) 이태수 기자 = 걸그룹 뉴진스의 민지가 연기 활동을 펼친다. 끝.", "걸그룹 뉴진스의 민지가 연기 활동을 펼친대요."),
-                  ("- 비트마인이 여러 기관과 함께 연합을 출범했다고 밝혔다. 끝.", "비트마인이 여러 기관과 함께 연합을 출범했다고 밝혔어요.")):
-    got = news_brief.talk(news_brief.first_sentence(raw, "제목"))
-    check("기사 머리·목록 기호는 읽지 않음", got == want, got)
+b = news_brief.build("국내주식", "국내주식", [{"id": "a", "market": "국내주식", "source": "가", "url": "u", "time": now_brief.datetime.now(now_brief.KST).isoformat(),
+                                            "title": "반도체 수출 최대", "summary": "지난달 수출이 크게 늘었다.", "kw": []}])
+check("뉴스 음성은 제목만 읽고 기사 본문은 읽지 않음", any("반도체 수출 최대라는 소식이에요." in x for x in b["lines"]) and not any("크게 늘" in x for x in b["lines"]), b["lines"])
 
 for raw, n in (("트럼프 대통령이 아직 서명할지 말하지 않았어요.", 1), ("서명할지 밝히지 않았어요.", 1), ("서명할지 아직 말하지 못했어요.", 1),
                ("서명 여부를 아직 밝히지 않았어요.", 0), ("값이 왜 오르지 말하지 않았어요.", 0), ("같은지 확인하지 못했어요.", 0)):
