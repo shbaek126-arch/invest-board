@@ -14,6 +14,7 @@ LINK = re.compile(r"(?:^tg:|^https?://(?:www\.)?(?:t|telegram)\.me/(?:s/)?)([A-Z
 GONE = {
     "0ac3a8089e7d", "baec69670bd5", "d77f4c544226", "1c3e119130bc", "f6327ffba58e",
     "3fbc6b1f408f", "87ab8c44637c", "34cba5e41f8b", "21817423d49a",
+    "af0d0b6b25b3", "0f1732fcfd4b", "9884f31e51bb", "7e18c8c7775d", "dd9210d0150d",
 }
 
 
