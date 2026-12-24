@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["collector/indicators.py", "collector/indicators_guide.py", "collector/indicators_guide_more.py", "collector/events.py", "collector/horizons.py", "collector/feeds.py", "docs/data/event_guide.json", "docs/data/event_calendar.json"]
+    paths: ["collector/indicators.py", "collector/indicators_guide.py", "collector/indicators_guide_more.py", "collector/indicators_levels.py", "collector/events.py", "collector/horizons.py", "collector/feeds.py", "docs/data/event_guide.json", "docs/data/event_calendar.json"]
 
 permissions:
   contents: write

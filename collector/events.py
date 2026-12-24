@@ -666,11 +666,14 @@ def check(guide, cal, ai, prev_ai=None, today=None):
     if len(I) != len(guide.get("items") or []):
         P.append("읽는 법 id 가 겹쳐요")
     for i, g in I.items():
-        for f in ("name", "nick", "mkt", "imp", "freq", "what", "why", "look", "cases", "short", "long", "crisis", "act", "trap", "good", "bad", "next"):
+        for f in ("name", "nick", "mkt", "imp", "freq", "what", "why", "look", "levels", "cases", "short", "long", "crisis", "act", "trap", "good", "bad", "next"):
             if not g.get(f):
                 P.append(f"{i}: {f} 칸이 비었어요")
         if len(g.get("look") or []) < 3 or len(g.get("act") or []) < 3 or len(g.get("cases") or []) < 2:
             P.append(f"{i}: 확인 순서 3개, 대응 점검 3개, 경우 2개 이상이 필요해요")
+        lv = g.get("levels") or []
+        if [x.get("k") for x in lv] != ["high", "mid", "low"] or not all(x.get(f) for x in lv for f in ("label", "band", "effect")):
+            P.append(f"{i}: 높으면·적정하면·낮으면(levels) 세 줄에 label·band·effect 가 있어야 해요")
         for c in g.get("cases") or []:
             if not all(c.get(k) for k in ("when", "mean", "first", "after")):
                 P.append(f"{i}: 경우마다 when·mean·first·after 가 있어야 해요")
@@ -704,6 +707,8 @@ def check(guide, cal, ai, prev_ai=None, today=None):
         if not any(s.get("source_tier") == "TIER_1_OFFICIAL" for s in r.get("sources") or []) and len({s.get("outlet") for s in r.get("sources") or []}) < 2 and r.get("resolved") is not False:
             P.append(f"{w}: 공식 자료가 없고 매체도 한 곳이면 resolved: false 로 적어요")
     P += check_views(ai)
+    lv = ai.get("levels") or {}
+    P += [f"결과 풀이 {rkey(r)}: 지금 자리(levels)를 high·mid·low 중 하나로 적어 주세요" for r in ai.get("readings") or [] if lv.get(rkey(r)) not in ("high", "mid", "low")]
     P += [f"일정 {k}: {w}" for k, kind, w in verify(cal.get("items") or []) if kind == "error"]
     P += [f"일정 {r['id']} {r['d']}: 확인 필요한 날짜를 확정으로 적었어요" for r in cal.get("items") or [] if r.get("needs_review") and r.get("resolved")]
     if ai.get("badges") != badges(ai):
@@ -747,6 +752,7 @@ HOW = """발표가 끝난 지표마다 '무엇이 나왔고, 예상과 얼마나
 2. guide 의 cases 가운데 어디에 가까운지 정하고 impact 를 하나 골라요: """ + " / ".join(IMPACT) + """. 한 번의 발표로 '추세 변화 신호'를 고르지 않아요(같은 방향이 두세 달 이어질 때만).
 3. phase(지금 국면)의 세 층(주가·변동성 / 일자리·수출 / 돈줄·신용)과 맞춰 단기 흔들림인지, 장기 하락인지, 위기인지 적어요.
 4. why 에는 그 숫자나 결정이 나온 이유만 적어요(발표 기관이나 기사 본문이 밝힌 것. 못 찾았으면 '이유는 확인하지 못했어요.'). 발표 뒤 주가·환율·금리가 어떻게 움직였는지는 market 에 따로 적고(본문에서 확인한 것만, 시장이 왜 그랬는지는 단정하지 않음), 이유도 시장 반응도 아닌 덧붙일 사실은 extra 에 적어요. market·extra 는 없으면 null 로 두되 칸은 꼭 넣어요. next 에는 다음에 볼 발표와 그때 확인할 숫자를 적어요. 사고팔라는 말은 쓰지 않아요.
+   그리고 event_ai.json 의 levels 에 "지표|기간": high·mid·low 를 더해요. 예상과의 차이가 아니라 guide 의 levels 에 적힌 기준(band)으로 골라요.
 5. docs/data/event_ai.json 의 readings 뒤에만 더하고(앞 줄은 그대로), 큰 흐름이 달라졌으면 insight 를 새로 쓰고 updated 를 고쳐요. 
 6. 큰 흐름(insight.points)은 kind 를 '사실'(확인한 숫자)·'해석'(왜 그런지에 대한 풀이, 확인 못 한 것은 limit 에)·'조건'(이러면 이렇게)으로 나눠요. 주가가 왜 내렸는지 같은 풀이는 사실 칸에 섞지 않아요.
 7. 미검증 풀이의 발표 기관 원문을 나중에 열었으면 readings 는 그대로 두고 source_checks 뒤에 대조 결과를 더해요. 끝나면 --stamp 로 배지를 붙이고 --check. 원문에서 못 찾은 숫자가 하나라도 있으면 result 는 '일부 일치'(화면 '부분 미확인')예요.
