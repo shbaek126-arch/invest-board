@@ -157,7 +157,7 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .card .up{color:var(--up)}.card .down{color:var(--down)}
 .insnote{grid-column:1/-1;font-size:12px;color:var(--mute);margin:0}
 .nfil{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px;margin:0 0 8px;padding:6px 10px;border:1px solid var(--teal);border-radius:5px;color:var(--ink)}.nfil[hidden]{display:none}.nfil b{color:var(--teal)}.nfil button,.empty button{border:1px solid var(--rule2);border-radius:4px;background:transparent;color:var(--ink);font:inherit;font-size:12px;padding:3px 9px;cursor:pointer}.nfil button:hover,.empty button:hover{border-color:var(--teal)}.empty button{margin:10px 4px 0}.nfil .qbk{margin-left:auto;color:var(--mute)}.qrel{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px;border-top:1px solid var(--rule2);padding-top:7px}.nfil .qrel>b{color:var(--gold)}.nfil .qrel>:is(button,a){border:1px solid var(--teal);border-radius:4px;color:var(--ink);font-size:12.5px;padding:4px 10px;text-decoration:none;cursor:pointer}.nfil .qrel>button[aria-pressed="true"]{background:var(--teal);color:#06131f;font-weight:700}.nfil .qrel>button[aria-pressed="true"] *{color:inherit}.nfil.stk,.oqk,.tqr{background:var(--sheet);position:sticky;top:var(--stk,0px);z-index:4}.nfil.stk{top:0}@media(max-width:1100px){.nfil.stk{top:var(--mastH,0px)}}.oqk,.tqr{z-index:3;padding-bottom:6px;border-bottom:1px solid var(--rule2)}.tqr .hot{max-height:26vh;overflow:auto}.tqr button[aria-pressed="true"],.oqm button[aria-pressed="true"]{background:var(--teal);color:#06131f;font-weight:700}.tqr button[aria-pressed="true"] i{color:inherit}@media(max-width:1100px){.nfil.stk>span{display:none}.nfil.stk{gap:5px 8px}.nfil.stk .qrel{flex-wrap:nowrap;overflow-x:auto;padding-bottom:3px}.nfil.stk .qrel>*{flex:none}}@media(min-width:1101px){#newsgrid>table th,#newsgrid .cry .cynav{top:var(--qh,0px)}}.qpan{padding:4px 6px 14px}.qpan[hidden]{display:none}.qpan h3{color:var(--gold);font-size:15px;margin:8px 0}.qgl{border-top:1px solid var(--rule2);padding:9px 4px;line-height:1.7}.qgl summary{cursor:pointer}.qgl p{margin:5px 0}.qrel small,.qrel span{color:var(--mute)}.oqm{font-size:13px;color:var(--ink)}.oqm:empty{display:none}.oqm button{border:1px solid var(--rule2);border-radius:4px;background:transparent;color:var(--tap);font:inherit;padding:3px 9px;margin:2px 4px;cursor:pointer}
-.cyc{font-size:12px;color:var(--mute);margin:0 0 8px;padding:4px 8px;border-left:2px solid var(--gold,#d9b25a)}.cyc b{color:var(--ink);font-weight:600;margin-right:6px}.cyc:empty{display:none}
+.cyc{font-size:12px;color:var(--mute);margin:0 0 8px;padding:4px 8px;border-left:2px solid var(--gold,#d9b25a)}.cyc b{color:var(--ink);font-weight:600;margin-right:6px}.cyc:empty{display:none}.cycx{display:block;margin-top:2px}.cycx small{display:block;margin-top:.28em}
 @media(max-width:1300px){.ins{grid-template-columns:minmax(0,1fr)}}
 .ind{padding:14px;display:flex;flex-direction:column;gap:16px}
 .ind[hidden]{display:none}
@@ -945,6 +945,7 @@ table.al-m>:is(tbody,tfoot)>tr>td{vertical-align:middle}th.al-r .srtx>i{margin:0
 @media(prefers-reduced-motion:no-preference){.duty{animation:duty 1.6s ease-in-out 1s 3}}
 @keyframes duty{50%{opacity:.15}}
 </style>
+<script src="prose.js"></script>
 </head>
 <body>
 <div class="mast">
@@ -955,7 +956,7 @@ table.al-m>:is(tbody,tfoot)>tr>td{vertical-align:middle}th.al-r .srtx>i{margin:0
   <span class="stat" id="stat"><b></b>불러오는 중</span><button class="rf" id="rf" title="뉴스와 시세 지금 새로 받기">↻ 새로고침</button><span class="acct" id="acct" hidden></span>
 </div>
 <div class="today" id="today" aria-label="오늘 한눈에"></div>
-<p class="duty" id="duty" role="note" aria-label="투자 책임 안내">인베스트 보드의 모든 내용은 투자 참고용 정보이며, 투자를 권유하는 것이 아닙니다. 투자 결정과 그 결과에 대한 책임은 투자자 본인에게 있습니다.</p>
+<p data-nosb class="duty" id="duty" role="note" aria-label="투자 책임 안내">인베스트 보드의 모든 내용은 투자 참고용 정보이며, 투자를 권유하는 것이 아닙니다. 투자 결정과 그 결과에 대한 책임은 투자자 본인에게 있습니다.</p>
 <main>
   <button class="mkopen" id="mkopen" type="button" aria-label="시세 칸 펼치기"><b>시세 펼치기 ▶&#xFE0E;</b><span id="mkmini" aria-hidden="true"></span></button>
   <section class="sheet mkp">
@@ -1017,27 +1018,27 @@ const NEWSCAT_REV={kr:"국내주식",us:"미국주식",coin:"가상자산"};
 const LEGACY={"국장":"국내주식","미장":"미국주식","코인":"가상자산"};
 /* 탭마다 '언제 업데이트되나' 한 줄 (시각은 한국 시간 · 괄호 안은 베트남 시간, 실제 일정은 .github/workflows 와 Claude 예약 작업 기준 — 2026-12-15 예약 작업을 쉬는 시간대로 옮김) */
 const NEWS_CYC="새 기사를 10분마다 모아요. 화면은 켜 둔 동안 3분마다 새 기사가 있는지 확인해요.";
-const CYC={advisor:"비서 노트는 매일 20:50(베트남 18:50)에 새로 써요. 보이토스 확인 보고는 매일 07:41(베트남 05:41)과 비서 노트 바로 뒤 21:13(베트남 19:13)에 와요. 지금 브리핑·종합 분석은 1시간마다 바뀌어요.",
+const CYC={advisor:"비서 노트는 매일 20:50(베트남 18:50)에 새로 써요. 보이토스 확인 보고는 하루 두 번, 07:41(베트남 05:41)과 21:13(베트남 19:13)에 와요. 지금 브리핑·종합 분석은 1시간마다 바뀌어요.",
   insight:"통계는 10분마다 다시 세요. AI 흐름 브리핑과 음성은 매일 20:50(베트남 18:50) 뒤에 새로 만들어요.",
-  gauge:"2시간마다 다시 계산해요. 지표마다 발표 주기(매일·매주·매월)가 달라서 카드에 날짜와 주기를 적어 뒀어요.",
+  gauge:"2시간마다 다시 계산해요. 지표마다 발표 주기가 매일·매주·매월로 달라서, 카드에 날짜와 주기를 적어 뒀어요.",
   events:"일정은 발표 기관 일정표를 옮겨 둔 것이고, 국면 점검판과 최근 값은 2시간마다 다시 계산해요. 결과 풀이는 보이토스가 정리한 날짜를 함께 적어요.",
   liq:"값은 투자지표와 같은 자료라 2시간마다 다시 계산해요. 자료마다 발표 주기가 달라서 줄마다 기준일을 적어 뒀어요.",
   policy:"규제·관세 일정은 1시간마다 정리하고, 미국 관세 공식 문서는 2시간마다 확인해요. 금리 결정 풀이는 새 발표가 있을 때 보이토스가 더해요.",
   earn:"실적·보고서 일정은 1시간마다 다시 정리하고, TSMC 월 매출은 2시간마다 확인해요.",
-  crypto:"30분마다 새로 모아요. 화면은 켜 둔 동안 3분마다 새 자료가 있는지 확인해요. ETF는 미국 장 마감 뒤(한국·베트남 아침) 하루 늦게, 기업·국가 보유는 하루 몇 번 바뀌어요.",
+  crypto:"30분마다 새로 모아요. 화면은 켜 둔 동안 3분마다 새 자료가 있는지 확인해요. ETF는 미국 장이 끝난 뒤인 한국·베트남 아침에 하루 늦게 바뀌어요. 기업·국가 보유는 하루 몇 번 바뀌어요.",
   industry:"산업 진단은 매주 수요일·토요일 03:17(베트남 01:17)에 두 산업씩 다시 조사해요. 분야 통계·기관 기사는 10분마다 다시 세요. AI 흐름 브리핑과 음성은 매일 20:50(베트남 18:50) 뒤에 새로 만들어요.",
   trade:"하루 한 번 확인해요. 산업통상부가 매달 1일에 발표하니, 1~2일에는 3시간마다 확인해요.",
-  money:{who:"평일 18:00(베트남 16:00) 이후 하루 한 번 업데이트돼요. 그날 값이 아직 없으면 20:45(베트남 18:45) 뒤에 다시 받아요.",pension:"연기금 하루 매매는 10분마다, 국민연금 5% 지분 공시는 평일 18:00(베트남 16:00) 이후 하루 한 번 확인해요. 국민연금 전체 보유 목록은 1년에 한 번(연말 기준) 공개돼요.",
-    flow:"10분마다 업데이트돼요.",hold:"하루 한 번 확인해요. 기관 보유 공시(13F)는 분기마다 한 번, 분기 끝나고 45일 안에 나와요."},
-  theme:"장 열린 시간(평일 08:50~16:00, 베트남 06:50~14:00)에는 10분마다, 그 밖에는 3시간마다 업데이트돼요. 기간 수익률은 매일 16:00(베트남 14:00) 뒤에 한 번 계산해요.",
+  money:{who:"평일 18:00(베트남 16:00) 이후 하루 한 번 업데이트돼요. 그날 값이 아직 없으면 20:45(베트남 18:45) 뒤에 다시 받아요.",pension:"연기금 하루 매매는 10분마다 업데이트돼요. 국민연금 5% 지분 공시는 평일 18:00(베트남 16:00) 이후 하루 한 번 확인해요. 국민연금 전체 보유 목록은 연말 기준으로 1년에 한 번 공개돼요.",
+    flow:"10분마다 업데이트돼요.",hold:"하루 한 번 확인해요. 기관 보유 공시(13F)는 분기마다 한 번, 분기가 끝나고 45일 안에 나와요."},
+  theme:"장이 열린 평일 08:50~16:00(베트남 06:50~14:00)에는 10분마다 업데이트돼요. 그 밖의 시간에는 3시간마다 업데이트돼요. 기간 수익률은 매일 16:00(베트남 14:00) 뒤에 한 번 계산해요.",
   track:"1시간마다 업데이트돼요. 종목을 추가·삭제하면 2~3분 뒤 바로 다시 모아요. 기사 호재·악재 이유는 매일 20:50(베트남 18:50)에 보이토스가 새로 달아요.",
-  vinv:"시세는 실시간(국내·미국 네이버, 코인 업비트)이고, 화면을 켜 둔 동안 1분마다 손익을 다시 계산해요. 종목 자료는 1시간마다 업데이트돼요.",
-  own:"19:00(베트남 17:00) 뒤에 하루 한 번 새 공시를 확인해요(못 읽은 종목이 남으면 1시간마다 이어서). 정기보고서는 분기마다, 5% 보고·임원 보고는 나올 때마다 반영돼요.",
-  profile:"새 사업·분기 보고서와 공시를 21:00(베트남 19:00) 뒤에 하루 한 번 확인해요(못 읽은 종목이 남으면 1시간마다 이어서). 보이토스 정리는 매일 01:19(베트남 23:19)에 감시 종목부터 몇 곳씩 더해져요.",
-  discover:"매주 일요일 03:17(베트남 01:17)에 새로 찾고(GitHub 사정으로 몇 시간 늦을 수 있어요. 자료를 못 받으면 두 시간마다 자동으로 다시 찾아요), 08:43(베트남 06:43)에 회사별 정성 평가를 더해요.",
-  review:"새싹 후보는 매주 일요일 03:17(베트남 01:17) 종목 발굴 뒤에 새로 찾고, 09:43(베트남 07:43)에 보이토스가 관찰 카드를 고치고 조건에서 벗어난 카드를 새 회사로 바꿔요.",
+  vinv:"시세는 실시간이에요. 국내·미국 주식은 네이버, 코인은 업비트 값이에요. 화면을 켜 둔 동안 1분마다 손익을 다시 계산해요. 종목 자료는 1시간마다 업데이트돼요.",
+  own:"19:00(베트남 17:00) 뒤에 하루 한 번 새 공시를 확인해요. 못 읽은 종목이 남으면 1시간마다 이어서 읽어요. 정기보고서는 분기마다, 5% 보고·임원 보고는 나올 때마다 반영돼요.",
+  profile:"새 사업·분기 보고서와 공시를 21:00(베트남 19:00) 뒤에 하루 한 번 확인해요. 못 읽은 종목이 남으면 1시간마다 이어서 읽어요. 보이토스 정리는 매일 01:19(베트남 23:19)에 감시 종목부터 몇 곳씩 더해져요.",
+  discover:"매주 일요일 03:17(베트남 01:17)에 새로 찾아요. GitHub 사정으로 몇 시간 늦을 수 있고, 자료를 못 받으면 두 시간마다 자동으로 다시 찾아요. 08:43(베트남 06:43)에는 회사별 정성 평가를 더해요.",
+  review:"새싹 후보는 매주 일요일 03:17(베트남 01:17) 종목 발굴 뒤에 새로 찾아요. 09:43(베트남 07:43)에는 보이토스가 관찰 카드를 고치고 조건에서 벗어난 카드를 새 회사로 바꿔요.",
   xrp:"30분마다 업데이트돼요."};
-function cycLine(){const c=CYC[cat],t=c==null?NEWS_CYC:typeof c==="string"?c:(c[msub]||"");return (t?`<b>🔄 업데이트 주기</b>${t}${/베트남/.test(t)?" <small>(시각은 한국 시간, 괄호 안은 베트남 시간)</small>":""}`:"")+MKLG}
+function cycLine(){const c=CYC[cat],t=c==null?NEWS_CYC:typeof c==="string"?c:(c[msub]||"");return (t?`<b>🔄 업데이트 주기</b><span class="cycx">${t}${/베트남/.test(t)?" <small>시각은 한국 시간이고, 괄호 안은 베트남 시간이에요.</small>":""}</span>`:"")+MKLG}
 const CATS=[["all","전체","투자"],["breaking","⚡ 속보","투자"],["국내주식","국내주식","투자"],["미국주식","미국주식","투자"],["가상자산","가상자산","투자"],["watch","★ 관심종목","투자"],
   ["gen","일반 전체","일반"],["경제","경제","일반"],["부동산","부동산","일반"],["정치","정치","일반"],["사회","사회","일반"],["국제","국제","일반"],["IT·과학","IT·과학","일반"],["문화·생활","문화·생활","일반"],["every","투자+일반 모두","일반"],
   ["advisor","🧑‍💼 보이토스 비서 브리핑","분석"],["insight","📊 보이토스 인사이트","분석"],["gauge","📐 투자지표","분석"],["events","🗓️ 지표해석 (이벤트 일정)","분석"],["gls","📖 경제용어","분석"],["liq","💧 신용·유동성 모니터","분석"],["policy","⚖️ 정책·규제·관세 레이더","분석"],["crypto","🪙 가상자산 동향","분석"],["industry","🏭 산업 흐름","분석"],["trade","🚢 수출입 동향","분석"],["money","🏦 기관·수급","분석"],["theme","🧩 국내 테마","분석"],["vinv","💼 가상투자(모의투자)","분석"],["track","🔭 종목 감시","분석"],["own","👥 지분구조","분석"],["profile","🏢 회사 프로필","분석"],["discover","🔎 종목 발굴","분석"],["review","🌱 투자검토","분석"],["earn","🗂️ 실적·가이던스 캘린더","분석"],["xrp","💠 XRP 추적","분석"]];
@@ -1543,7 +1544,7 @@ function mktSayP(P,A,B,s1,s0,avg,pavg,tops,pr,hasPrev){const o=[];
       if(jump.length)o.push(`${jump.map(x=>`${x[0]}(▲${x[1]})`).join(", ")}는 순위가 크게 올랐어요.`)}}
   return o}
 /* 근거 설명: 위 문장(규칙)과 보이토스 해석이 각각 무엇을 보고 쓴 것인지 */
-const AI_SRC="인베스트 보드에 모인 자료(뉴스 제목과 건수·긍정·부정 수, 지수·테마 수익률, 수급, 투자지표, 가상자산 동향, 증권사 리포트 제목)를 읽고 흐름을 엮었어요. 쓰기 전에 자료가 늦거나 빠진 곳을 점검하고, 쓴 뒤에는 문장 속 숫자를 자료와 하나씩 자동 대조해요. 보드에 없어 따로 확인한 사실은 출처를 남겨요. 결과는 위 흐름 브리핑의 '🧾 근거와 자료 점검'에서 볼 수 있어요. 기사 속 금액·비율은 기사의 주장이라, 중요하면 원문으로 한 번 더 확인하세요.";
+const AI_SRC="인베스트 보드에 모인 자료를 읽고 흐름을 엮었어요. 읽은 자료는 뉴스 제목과 건수·긍정·부정 수, 지수·테마 수익률, 수급, 투자지표, 가상자산 동향, 증권사 리포트 제목이에요. 쓰기 전에 자료가 늦거나 빠진 곳을 점검하고, 쓴 뒤에는 문장 속 숫자를 자료와 하나씩 자동 대조해요. 보드에 없어 따로 확인한 사실은 출처를 남겨요. 결과는 위 흐름 브리핑의 '🧾 근거와 자료 점검'에서 볼 수 있어요. 기사 속 금액·비율은 기사의 주장이라, 중요하면 원문으로 한 번 더 확인하세요.";
 function minsBox(k,say,src){const b=BRF&&(BRF.tabs||{}).insight;const m=b&&b.ai&&b.markets&&b.markets[k];
   const ai=m?`<div class="ai"><b>🧭 보이토스 인사이트</b> ${m.point?`<b>${esc(m.point)}</b>`:""}<br>${esc(m.insight||"")}${m.watch&&m.watch.length?`<br>👀 ${m.watch.map(esc).join(" · ")}`:""}${m.risks&&m.risks.length?`<br>⚠ ${m.risks.map(esc).join(" · ")}`:""}<small>${esc(b.date||"")} ${esc(b.time||"")} 흐름 브리핑에서</small><p class="insrc"><b>📎 근거</b>${AI_SRC}</p></div>`:"";
   if(!say.length&&!ai)return"";
@@ -1652,7 +1653,7 @@ function chkReport(){if(!CHK)return"";const V=Object.values(CHK.items||{});const
   const cnt=ord.map(k=>[k,R.filter(v=>v.state===k).length]).filter(x=>x[1]);
   return `<div class="chkrep"><h4>📋 보이토스 확인 보고 <small>${CHK.updated?esc(ymdhm(CHK.updated))+" · ":""}${cnt.map(([k,v])=>esc(k)+" "+v).join(" · ")||"아직 확인한 일이 없어요"}</small></h4>
     ${R.length?`<ul>${R.slice(0,5).map(chkLi).join("")}</ul>${R.length>5?`<details><summary class="sm">나머지 ${R.length-5}개 보기</summary><ul>${R.slice(5,30).map(chkLi).join("")}</ul></details>`:""}`:""}
-    <p class="note">'확인해 보세요'라고 했던 일은 보이토스가 매일 07:41과 21:13(한국 시간, 베트남 05:41·19:13)에 보드 자료와 공식 발표로 직접 확인해 여기에 보고해요. 종목 발굴·회사 프로필의 확인할 점도 일주일마다 다시 봐요.</p></div>`}
+    <p class="note">'확인해 보세요'라고 했던 일은 보이토스가 보드 자료와 공식 발표로 직접 확인해 여기에 보고해요. 한국 시간으로 매일 07:41(베트남 05:41)과 21:13(베트남 19:13)에 와요. 종목 발굴·회사 프로필의 확인할 점도 일주일마다 다시 봐요.</p></div>`}
 getJSON("checks_ai.json").then(j=>{CHK=j||{items:{}};CHKI=new Map(Object.values(CHK.items||{}).map(v=>[v.src+"|"+v.ref+"|"+v.ask,v]));
   try{if(cat==="advisor")renderAdvisor();else if(cat==="discover")renderDiscover();else if(cat==="profile")renderPrf()}catch{}}).catch(()=>{CHK={items:{}};CHKI=new Map()});
 
@@ -2816,16 +2817,16 @@ const TGL=Object.fromEntries(TGLOSS.map(([k,v])=>[k,v]));
 const GLOPEN={};
 document.addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.gl)GLOPEN[d.dataset.gl]=d.open},true);
 /* 용어 사전(기본 접힘): RSI란·OBV란 아래에 붙는 실전 용어. 접기·펼치기는 칸마다 따로, 저장 없이 화면에서만 기억. */
-const TTERMS=[["RSI·OBV로 본 인사이트 / 국면·위치","최근 가격 흐름(20일 수익률)과 1년 최저·최고가 사이에서 지금 가격이 몇 % 자리인지를 묶어 본 칸이에요. 0%가 1년 최저, 100%가 최고라서 10%면 <b>바닥권</b>, 90%면 고점권이에요. 그 위에 RSI(힘)·OBV(거래량 흐름)로 지금 국면(동행·과열·분산·공백·흔들기·이벤트)을 붙여요."],
+const TTERMS=[["RSI·OBV로 본 인사이트 / 국면·위치","최근 가격 흐름(20일 수익률)과 1년 최저·최고가 사이에서 지금 가격이 몇 % 자리인지를 묶어 본 칸이에요. 0%가 1년 최저, 100%가 최고라서 10%면 <b>바닥권</b>, 90%면 고점권이에요. 그 위에 RSI(힘)·OBV(거래량 흐름)로 지금 국면을 붙여요. 국면은 동행·과열·분산·공백·흔들기·이벤트예요."],
  ["이벤트 드리븐","공시·합병·임상·소송·대규모 계약처럼 큰 이벤트가 최근 5거래일 안에 겹친 구간이에요(거래대금 3배 급증 포함). 이때는 차트 판정보다 <b>원문 확인이 먼저</b>이고, 판단 스탠스는 '공시 확인 대기'로 둬요."],
- ["수급 질","누적 거래량(OBV)이 거래량이 갑자기 몰린 하루이틀(스파이크) 없이도 고르게 이어지는지 점검하는 칸이에요. 평균선 위·아래 며칠째인지, 20일 순유입이 큰 날 한두 번에 기대는지 봐요. 추세 배지와 OBV가 엇갈리면 '충돌 사유'(예: 단기 조정 vs 중기 수급 유지)를 따로 적어요."],
+ ["수급 질","누적 거래량(OBV)이 거래량이 갑자기 몰린 하루이틀(스파이크) 없이도 고르게 이어지는지 점검하는 칸이에요. 평균선 위·아래 며칠째인지, 20일 순유입이 큰 날 한두 번에 기대는지 봐요. 추세 배지와 OBV가 엇갈리면 '충돌 사유'를 따로 적어요. 예를 들면 '단기 조정 vs 중기 수급 유지'예요."],
  ["확인 트리거","다음 판단 전에 반드시 확인할 조건이에요. 예: 공시 원문, 거래대금 1.0배 회복, 장대양봉 저가·OBV 기준선 유지. 매매 지시가 아니에요."],
  ["RVOL(상대 거래대금)","최근 거래대금 ÷ 20일 평균 거래대금이에요. <b>1.0배 미만</b>이면 유동성이 얇아 신호가 왜곡될 수 있어서 동행도 '약한 동행(확인 필요)'으로 낮추고, <b>0.5배 미만</b>이면 '유동성 공백(신뢰도 낮음)'으로 판정을 보류해요."],
- ["상위 1~2일 제외 민감도·성격","20일 OBV 순유입에서 거래량 상위 1~2일을 뺐을 때 값이 어떻게 바뀌는지와, 그날이 어떤 날이었는지예요. 성격: <b>매집성 마감</b>(고가권에서 끝나고 저가 유지), <b>급락 후 회복</b>(하락했지만 뒤에 그날 고가를 넘음), <b>반전</b>(긴 윗꼬리나 뒤에 저가 이탈), <b>투매성</b>(장대음봉). 빼고 나서 부호가 바뀌거나 크게 변하면 단발 스파이크 영향이 큰 거예요."],
+ ["상위 1~2일 제외 민감도·성격","20일 OBV 순유입에서 거래량 상위 1~2일을 뺐을 때 값이 어떻게 바뀌는지와, 그날이 어떤 날이었는지예요. 성격은 네 가지예요.<br>• <b>매집성 마감</b>: 고가권에서 끝나고 저가 유지<br>• <b>급락 후 회복</b>: 하락했지만 뒤에 그날 고가를 넘음<br>• <b>반전</b>: 긴 윗꼬리나 뒤에 저가 이탈<br>• <b>투매성</b>: 장대음봉<br>빼고 나서 부호가 바뀌거나 크게 변하면 단발 스파이크 영향이 큰 거예요."],
  ["추세 배지","종목 이름 옆과 '모멘텀·위치'에 나오는 가격 기울기 요약이에요(상승 추세·상승 쪽 기울기·하락 쪽 기울기·하락 추세). 20·60일선과 최근 기울기로 정해요. OBV나 20일 수익률과 반대면 충돌 사유·레짐 충돌로 따로 표시해요."],
  ["1년 범위 위치·레짐 충돌","1년 최저가를 0%, 최고가를 100%로 놓고 지금 가격이 어디쯤인지예요. 위쪽 추세 배지(상승 추세·하락 쪽 기울기)와 20일 수익률·60일선 위치가 반대거나, 상승 배지인데 20일 +30% 넘게 급등했으면 <b>레짐 충돌(단기 급등락 주의)</b>로 표시해요. 과열 뒤 되돌림이나 급반등 뒤 흔들림을 경계하는 표시예요."],
  ["판단 스탠스·무효화 조건","지금 판정을 얼마나 믿을 수 있는지 알려 주는 상태 이름이에요. 사거나 팔라는 뜻이 아니에요. <b>공시 확인 대기</b>(예전 '관망'): 새 공시·기사 원문을 확인하기 전까지 차트 판정 보류. <b>조건 점검 구간</b>(예전 '조건부 재평가'): 거래 회복·평균선 유지 같은 조건을 확인하는 중. <b>수급 약화 경계</b>(예전 '이탈 경계'): 상승 근거가 약하거나 가격과 거래 흐름이 엇갈린 상태. <b>원문 확인 대기</b>와 <b>유동성 얇음</b>(거래대금이 20일 평균 미만)은 이유가 달라 꼬리표를 따로 붙여요. <b>무효화 조건</b>은 이것이 나오면 지금 판정을 버리는 숫자 기준이에요(예: OBV 20일선 종가 이탈, RVOL 1.0배 미달)."],
- ["n=N(참고용)","과거 통계·백테스트 표본 수예요. 예를 들어 <b>n=3(참고용)</b>은 과거에 같은 상황(RSI 70 위·30 아래 진입)이 3건뿐이었다는 뜻이에요. 표본이 10건이 안 되면 통계적 유의성이 낮아서 '이 패턴이면 오른다/내린다'는 근거로 쓰지 않고 보조 참고로만 봐요."],
+ ["n=N(참고용)","과거 통계·백테스트 표본 수예요. 예를 들어 <b>n=3(참고용)</b>은 과거에 같은 상황이 3건뿐이었다는 뜻이에요. 같은 상황은 RSI가 70 위나 30 아래로 들어간 때예요. 표본이 10건이 안 되면 통계적 유의성이 낮아서 '이 패턴이면 오른다/내린다'는 근거로 쓰지 않고 보조 참고로만 봐요."],
  ["칩 풀이(RSI·OBV)","판독 상자의 'RSI 49 보통', 'OBV 평균선 위 18일째' 같은 칩은 아래 'RSI·OBV 칩 풀이'를 펼치면 종목마다 <b>해석 · 볼 것 · 스탠스 방향</b>으로 풀어 보여 줘요. 숫자는 종목 자료로 매번 새로 계산해요."],
  ["판정 라벨","지금 화면 라벨과 예전 이름이에요.<br>• <b>추세 동행·매집</b>(예전 '수급 동행'): 가격과 OBV 방향이 같아요.<br>• <b>상승 함정·분산</b>(예전 '스파이크 주의'·'괴리 경계' 일부): 상위 1~2일을 빼면 순유입 부호가 바뀌거나 크게 줄고, 또는 가격·RSI·OBV가 엇갈려요(다이버전스).<br>• <b>개미털기·흔들기</b>(예전 '스파이크 주의' 일부): OBV 평균선은 지키는데 가격만 짧게 출렁여요.<br>• <b>약한 동행(확인 필요)</b>: 동행이지만 RVOL이 1.0배 미만이라 OBV 평균선 위라도 한 단계 낮춰 봐요.<br>• <b>유동성 공백(신뢰도 낮음)</b>(예전 '거래 공백'): RVOL이 0.5배 미만이라 신호 신뢰도가 약해요.<br>• <b>이벤트 드리븐</b>: 최근 5거래일 안 중요 공시·악재 기사나 거래대금 3배 급증이 있어 차트보다 원문 확인이 먼저예요.<br>• 국면 칸의 짧은 이름: 동행·과열·분산·공백·탐색(방향이 뚜렷하지 않음)·흔들기·이벤트."]];
 function wtTerms(where){return TTERMS.map(([k,v],i)=>{const g=where+":t"+i;return `<details class="windd" data-gl="${esc(g)}"${GLOPEN[g]?" open":""}><summary><b class="windt">${esc(k)}</b></summary><p>${v}</p></details>`}).join("")}
@@ -4090,7 +4091,7 @@ function renderOwn(){const box=$("own");if(!box||box.hidden)return;
     <small>${OWN.updated?ymdhm(OWN.updated)+" 업데이트":""}${OWN.pending?` · 아직 못 읽은 종목 ${OWN.pending}개(1시간마다 이어서 읽어요)`:""}</small></div>`;
   const o=all.find(x=>oKey(x)===oSel);
   box.innerHTML=`<div class="wide${oqK.oq?" oqk":""}">${sel}</div>
-    <div class="wide sigbox"><h3>👥 종목별 지분 구조 한눈에</h3><p class="note">누가 얼마나 가졌고(최대주주·큰 주주·국민연금·외국인), 1년 동안 누가 사고팔았는지, 앞으로 주식이 늘어날 일(증자·전환사채)이 있는지 한 줄로 모았어요. 제목을 누르면 정렬, 종목을 누르면 아래에 자세히 보여요. 제목에 마우스를 올리면 뜻이 나와요.</p>
+    <div class="wide sigbox"><h3>👥 종목별 지분 구조 한눈에</h3><p class="note">최대주주·큰 주주·국민연금·외국인이 얼마나 가졌는지 한 줄로 모았어요. 1년 동안 누가 사고팔았는지와, 증자·전환사채로 앞으로 주식이 늘어날 일이 있는지도 함께 보여요. 제목을 누르면 정렬, 종목을 누르면 아래에 자세히 보여요. 제목에 마우스를 올리면 뜻이 나와요.</p>
       <div class="otw">${oTable(L)}</div>${O_GUIDE}</div>
     <div class="wide odet" id="odet">${o?(o.mk==="us"?oDetailUs(o):oDetailKr(o)):""}</div>
     <details class="wide sigbox"><summary><b>📦 기초 자료</b> <small class="sm">어디서 무엇을 모으나</small></summary><ul class="olist">${(OWN.src||[]).map(s=>`<li>${esc(s)}</li>`).join("")}</ul>
@@ -4272,11 +4273,11 @@ function renderPrf(){const box=$("prf");if(!box||box.hidden)return;
     <small>${PRF.updated?ymdhm(PRF.updated)+" 업데이트":""}${PRF.pending?` · 아직 못 읽은 종목 ${PRF.pending}개(1시간마다 이어서 읽어요)`:""} · 보이토스 정리 ${nAI}/${all.length}곳</small></div>`;
   const o=all.find(x=>pKey(x)===pSel);
   box.innerHTML=`<div class="wide${oqK.pq?" oqk":""}">${sel}</div>
-    <div class="wide sigbox"><h3>🏢 회사 프로필 한눈에</h3><p class="note">최근 연 매출과 1년 변화, 최근 분기 매출(1년 전 같은 분기 대비), 직원 수 흐름, 연구개발 비중(최근 연 매출과 같은 해, 전년과 비교), 최근 1년 동안 나온 공장·설비, 공급 계약, IR(기업설명회) 공시 건수예요. 제목을 누르면 그 순서로 정렬, 종목을 누르면 아래에 자세히 보여요.</p>
+    <div class="wide sigbox"><h3>🏢 회사 프로필 한눈에</h3><p class="note">최근 연 매출과 1년 변화, 최근 분기 매출, 직원 수 흐름, 연구개발 비중을 모았어요. 분기 매출은 1년 전 같은 분기와, 연구개발 비중은 최근 연 매출과 같은 해 값을 전년과 견줘요. 공장·설비, 공급 계약, IR(기업설명회)은 최근 1년 동안 나온 공시 건수예요. 제목을 누르면 그 순서로 정렬, 종목을 누르면 아래에 자세히 보여요.</p>
       <div class="otw">${pTable(L)}</div></div>
     <div class="wide odet" id="pdet">${o?(o.mk==="us"?pDetailUs(o):pDetailKr(o)):""}</div>
     <details class="wide sigbox"><summary><b>📦 기초 자료</b> <small class="sm">어디서 무엇을 모으나</small></summary><ul class="olist">${(PRF.src||[]).map(s=>`<li>${esc(s)}</li>`).join("")}</ul>
-      <p class="note">국내는 DART 사업보고서 3년치(직원 수)와 최신 사업·분기 보고서의 '사업의 내용'(주요 제품, 원재료 및 생산설비, 매출 및 수주, 연구개발)을 직접 읽어요. 표는 보고서에 적힌 그대로 옮겼어요. 대상 국내 ${PRF.n_kr||0}종목·미국 ${PRF.n_us||0}종목.</p></details>`}
+      <p class="note">국내 직원 수는 DART 사업보고서 3년치에서 읽어요. 주요 제품, 원재료 및 생산설비, 매출 및 수주, 연구개발은 최신 사업·분기 보고서의 '사업의 내용'에서 직접 읽어요. 표는 보고서에 적힌 그대로 옮겼어요. 대상 국내 ${PRF.n_kr||0}종목·미국 ${PRF.n_us||0}종목.</p></details>`}
 document.addEventListener("click",e=>{if(cat!=="profile")return;const b=e.target.closest("[data-ptag],[data-psel],[data-pev]");if(!b||!$("prf").contains(b))return;const d=b.dataset;
   if(d.ptag){pTag=d.ptag;store.set("ptag",pTag);pSel="";renderPrf();return}
   if(d.pev!=null){pEv=d.pev;store.set("pev",pEv);renderPrf();return}
