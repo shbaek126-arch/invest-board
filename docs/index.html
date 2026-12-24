@@ -622,7 +622,7 @@ details.mustread[open]>summary{border-bottom:1px solid color-mix(in srgb,var(--g
 .snav .tpset{color:var(--gold)}.snav .cntn{margin:8px 4px 0}
 .mbar,.spl,.wreset{display:none}
 /* 본문 칸에 여는 경제용어 사전 */
-#newsgrid[hidden],.glsb[hidden]{display:none}.glsb{flex:1;min-height:0;display:flex}.glsb iframe{flex:1;width:100%;border:0;background:var(--sheet)}
+#newsgrid[hidden],.glsb[hidden],.pmtb[hidden]{display:none}.pmtb{flex:1;min-height:0;overflow:auto;padding:14px 16px}.pmtb h3{margin:0 0 6px;font-size:16px;color:var(--gold)}.pmtb p,.pmtb ol{margin:0 0 12px;line-height:1.6}.pmtw{overflow-x:auto;margin:0 0 16px}.pmtw table{min-width:680px}.glsb{flex:1;min-height:0;display:flex}.glsb iframe{flex:1;width:100%;border:0;background:var(--sheet)}
 @media(max-width:1100px){.glsb{height:calc(100dvh - 250px);min-height:420px}.sheet.news:has(>.glsb:not([hidden])){min-height:0!important}}
 .mkfold,.mkopen{font:inherit;color:var(--gold);background:transparent;border:1px solid color-mix(in srgb,var(--gold) 45%,var(--rule2));border-radius:4px;cursor:pointer}.mkfold{flex:none;padding:9px 14px;border-color:var(--gold);background:var(--gold);color:var(--sheet);font-size:14px;font-weight:700;line-height:1.3;white-space:nowrap}.mkfold:hover{filter:brightness(1.1)}.mkfold:focus-visible,.mkopen:focus-visible{outline:2px solid var(--teal);outline-offset:2px}.mkopen{display:none}
 .news>header{display:flex!important;align-items:center;gap:6px 12px;padding:8px 14px}
@@ -973,6 +973,7 @@ table.al-m>:is(tbody,tfoot)>tr>td{vertical-align:middle}th.al-r .srtx>i{margin:0
     <header><h2 id="nttl">뉴스 · 분석</h2><small id="cnt"></small><span class="brf" id="brf" hidden><button id="brfgo" type="button">🔊 브리핑 듣기</button><button class="brtxt" data-brtxt type="button">📄 브리핑 내용</button><button id="brfrate" type="button" title="읽는 속도" aria-label="읽는 속도 바꾸기">속도 1.0배</button></span></header>
     <div class="tpbox" id="tpbox" hidden></div>
     <div class="glsb" id="gls" hidden></div>
+    <div class="pmtb" id="pmt" hidden></div>
     <div class="scroll" id="newsgrid"><div class="nowbar" id="nowbar" hidden><div><small>지금 보는 종목</small><b id="nwnm"></b><span id="nwmk"></span><span class="mono" id="nwx"></span><button id="nwup" type="button" title="이 종목 맨 위로 올라가기">↑ 종목 맨 위로</button></div></div><p class="cyc" id="cyc"></p><div class="nfil" id="nfil" hidden></div><div class="qpan" id="qpan" hidden></div><table class="nst"><thead><tr><th>기사 시각<small>한국 시간</small></th><th>분류</th><th>헤드라인 · 요약</th><th class="s">출처<button class="ngtop" id="ngtop" type="button" hidden title="뉴스 맨 위로 올라가기">▲ 맨 위로</button></th></tr></thead>
       <tbody id="news"></tbody>
     </table><div class="brcard" id="brief" hidden></div><div class="ins" id="ins" hidden></div><div class="ind" id="ind" hidden></div><div class="mny" id="mny" hidden></div><div class="mny thm" id="thm" hidden></div><div class="mny xrpv" id="xrpv" hidden></div><div class="mny trk" id="trk" hidden></div><div class="mny trk" id="vpv" hidden></div><div class="mny trd" id="trd" hidden></div><div class="mny gau" id="gau" hidden></div><div class="mny evt" id="evt" hidden></div><div class="mny evt" id="mon" hidden></div><div class="mny cry" id="cry" hidden></div><div class="mny own" id="own" hidden></div><div class="mny own prf" id="prf" hidden></div><div class="mny trd dsc" id="dsc" hidden></div><div class="mny trd dsc rvw" id="rvw" hidden></div><div class="adv" id="adv" hidden></div></div>
@@ -1042,7 +1043,8 @@ const CYC={advisor:"비서 노트는 매일 20:50(베트남 18:50)에 새로 써
 function cycLine(){const c=CYC[cat],t=c==null?NEWS_CYC:typeof c==="string"?c:(c[msub]||"");return (t?`<b>🔄 업데이트 주기</b><span class="cycx">${t}${/베트남/.test(t)?" <small>시각은 한국 시간이고, 괄호 안은 베트남 시간이에요.</small>":""}</span>`:"")+MKLG}
 const CATS=[["all","전체","투자"],["breaking","⚡ 속보","투자"],["국내주식","국내주식","투자"],["미국주식","미국주식","투자"],["가상자산","가상자산","투자"],["watch","★ 관심종목","투자"],
   ["gen","일반 전체","일반"],["경제","경제","일반"],["부동산","부동산","일반"],["정치","정치","일반"],["사회","사회","일반"],["국제","국제","일반"],["IT·과학","IT·과학","일반"],["문화·생활","문화·생활","일반"],["every","투자+일반 모두","일반"],
-  ["advisor","🧑‍💼 보이토스 비서 브리핑","분석"],["insight","📊 보이토스 인사이트","분석"],["gauge","📐 투자지표","분석"],["events","🗓️ 지표해석 (이벤트 일정)","분석"],["gls","📖 경제용어","분석"],["liq","💧 신용·유동성 모니터","분석"],["policy","⚖️ 정책·규제·관세 레이더","분석"],["crypto","🪙 가상자산 동향","분석"],["industry","🏭 산업 흐름","분석"],["trade","🚢 수출입 동향","분석"],["money","🏦 기관·수급","분석"],["theme","🧩 국내 테마","분석"],["vinv","💼 가상투자(모의투자)","분석"],["track","🔭 종목 감시","분석"],["own","👥 지분구조","분석"],["profile","🏢 회사 프로필","분석"],["discover","🔎 종목 발굴","분석"],["review","🌱 투자검토","분석"],["earn","🗂️ 실적·가이던스 캘린더","분석"],["xrp","💠 XRP 추적","분석"]];
+  ["advisor","🧑‍💼 보이토스 비서 브리핑","분석"],["insight","📊 보이토스 인사이트","분석"],["gauge","📐 투자지표","분석"],["events","🗓️ 지표해석 (이벤트 일정)","분석"],["gls","📖 경제용어","분석"],["liq","💧 신용·유동성 모니터","분석"],["policy","⚖️ 정책·규제·관세 레이더","분석"],["crypto","🪙 가상자산 동향","분석"],["industry","🏭 산업 흐름","분석"],["trade","🚢 수출입 동향","분석"],["money","🏦 기관·수급","분석"],["theme","🧩 국내 테마","분석"],["vinv","💼 가상투자(모의투자)","분석"],["track","🔭 종목 감시","분석"],["own","👥 지분구조","분석"],["profile","🏢 회사 프로필","분석"],["discover","🔎 종목 발굴","분석"],["review","🌱 투자검토","분석"],["earn","🗂️ 실적·가이던스 캘린더","분석"],["xrp","💠 XRP 추적","분석"],
+  ["permit","✅ 허락받은 출처","출처"]];
 /* 분석 항목 묶음(2026-12-23 사용자 요청). 분석 항목을 새로 만들면 여기에도 꼭 넣어요. "gls"(경제용어)는 수집 자료가 아니라 사전 화면이라 corrections.py 에는 없어요 */
 const AGRP=[["거시·해석",["advisor","insight","gauge","events","gls","liq","policy"]],["산업·수급",["industry","trade","money","theme"]],["종목·기업·검증",["track","own","profile","discover","review","earn","vinv"]],["디지털자산",["crypto","xrp"]]];
 /* 가상투자는 연습 도구예요(2026-12-23 사용자 요청). 이름·설명만 바꾸고 화면 열쇠 vinv 와 저장 열쇠(vpf 등)는 그대로 둬요 */
@@ -1247,7 +1249,7 @@ const cntNote=()=>`<details class="cntn"${cntOpen?" open":""}><summary>숫자는
 /* 메뉴를 다시 그려도 누르던 단추의 자리(포커스)를 지키고, 화면을 옮겼을 때만 고른 항목이 보이게 메뉴 안에서 넘겨요 */
 let fCat=null;
 function drawFilters(h){const F=$("filters"),S=$("side"),a=document.activeElement,fk=a&&F.contains(a)?["c","topic","sf"].filter(k=>a.dataset[k]).map(k=>`[data-${k}="${CSS.escape(a.dataset[k])}"]`)[0]:"";F.innerHTML=h;if(fk){const b=F.querySelector(fk);if(b)b.focus({preventScroll:true})}
-  const c=CATS.find(x=>x[0]===cat)||["","",""],t=c[2]==="분석"?c[1]:`${c[2]}뉴스 · ${c[1]}`,tt=t+(ANA.includes(cat)||!tsel.length?"":" · "+tsel.join("·"));$("nttl").textContent=tt;$("mbar").innerHTML=`☰ <b>${esc(tt)}</b><i style="font-style:normal">${F.dataset.open==="1"?"닫기 ▴":"메뉴 ▾"}</i>`;
+  const c=CATS.find(x=>x[0]===cat)||["","",""],t=ANA.includes(c[0])?c[1]:`${c[2]}뉴스 · ${c[1]}`,tt=t+(ANA.includes(cat)||!tsel.length?"":" · "+tsel.join("·"));$("nttl").textContent=tt;$("mbar").innerHTML=`☰ <b>${esc(tt)}</b><i style="font-style:normal">${F.dataset.open==="1"?"닫기 ▴":"메뉴 ▾"}</i>`;
   if(fCat!==cat){fCat=cat;const b=F.querySelector('[data-c][aria-pressed="true"]');if(b&&b.offsetParent&&S.scrollHeight>S.clientHeight+2){const r=b.getBoundingClientRect(),R=S.getBoundingClientRect();if(r.top<R.top||r.bottom>R.bottom)S.scrollTop+=r.top-R.top-(R.height-r.height)/2}}}
 document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("cntn"))cntOpen=e.target.open},true);
 function renderTopicBox(){const b=$("tpbox");
@@ -1305,15 +1307,25 @@ function qBack(){if(!qFrom)return;qCtx=null;cat=qFrom.cat;tsel=qFrom.tsel;$("q")
 function glsShow(on){const b=$("gls");$("newsgrid").hidden=on;b.hidden=!on;
   if(on&&!b.firstChild){const f=document.createElement("iframe");f.title="경제용어 사전";f.src="./glossary.html";f.addEventListener("load",()=>{let ok=false;try{ok=!!f.contentDocument.getElementById("grid")}catch{}if(!ok)b.innerHTML='<p class="empty">사전을 열지 못했어요. 새로고침해 주세요.</p>'});b.append(f)}
   return on}
+/* ✅ 허락받은 출처(2026-12-24 사용자 요청): 글로 사용 허락을 받은 언론사·텔레그램 채널만 보여 줘요. 자료는 docs/permits.json(main), 검사는 collector/permits.py */
+let PMT=null;
+function pmtShow(on){const b=$("pmt");b.hidden=!on;if(!on)return false;$("newsgrid").hidden=true;
+  if(!PMT){PMT={wait:true};getJSON("permits.json").then(j=>{PMT=j}).catch(()=>{PMT={err:true}}).finally(()=>{if(cat==="permit")pmtShow(true);if(PMT.err)PMT=null})}
+  const L=PMT.items,day=todayK(),end=x=>x.until&&x.until<day;
+  b.innerHTML=PMT.wait?'<p class="empty">불러오는 중이에요.</p>':!L?'<p class="empty">목록을 받지 못했어요. 새로고침하면 다시 받아요.</p>':`<h3>사용해도 되는 허락받은 언론사와 텔레그램방 <small class="sm">${L.filter(x=>!end(x)).length}곳</small></h3>
+   <p>글로 사용 허락을 받은 곳만 올려요. 마지막 정리 ${ymdOnly(PMT.updated)}</p>
+   ${L.length?`<div class="pmtw"><table class="dt srt" id="pmtt"><thead><tr><th>이름</th><th>종류</th><th>허락받은 범위</th><th>조건</th><th>허락받은 날</th><th>언제까지</th></tr></thead><tbody>${L.map(x=>`<tr><td><b>${esc(x.name)}</b> <small class="sm">${esc(x.sites.join(", "))}</small></td><td>${esc(x.kind)}</td><td>${esc(x.scope)}</td><td>${esc(x.terms||"따로 없음")}</td><td data-v="${esc(x.granted)}">${ymdOnly(x.granted)}</td><td data-v="${esc(x.until||"9999-12-31")}">${x.until?ymdOnly(x.until)+(end(x)?' <span class="trtag">기한 지남</span>':""):"기한 없음"}</td></tr>`).join("")}</tbody></table></div>`:'<p class="empty" data-pmt0>아직 허락받은 곳이 없어요(0곳). 답장을 받으면 여기에 올려요.</p>'}
+   <h3>새 출처를 넣는 순서</h3><ol><li>언론사나 채널 운영자에게 글로 허락을 받아요.</li><li>허락받은 범위와 조건을 이 목록에 올려요.</li><li>그다음부터 기사를 모으고 리서치에 써요.</li></ol>`;
+  return true}
 function renderNews(){
   if(qCtx&&(qCtx.cat!==cat||!$("q").value.trim()||(qCtx.sel.startsWith("news|")?tsel.length!==1||!qCtx.sel.endsWith("|"+tsel[0]):tsel.length)))qCtx=null;if(!qCtx){if(cat!=="every")qFrom=null;if(ANA.includes(cat))$("q").value=""}
   const q=qText();const pickW=pick&&all.get(pick)?termRx(all.get(pick).terms||[all.get(pick).name]):null;
   const counts={all:0,gen:0,every:items.length,watch:0};const hitsById=new Map();const tRx=!ANA.includes(cat)&&tsel.length?selRx():null;if(ANA.includes(cat)&&fCat!==cat)$("tpbox").hidden=true;
   for(const it of items){const m=mkt(it);counts[m]=(counts[m]||0)+1;counts[INVEST.includes(m)?"all":"gen"]++;if(it.breaking)counts.breaking=(counts.breaking||0)+1;const h=watchHits(it);if(h.length){hitsById.set(it.id,h);counts.watch++}}
-  const cb=([k,l,g])=>`<button type="button" class="si" aria-pressed="${k===cat}" data-c="${k}">${l}${g==="분석"?"":`<i>${counts[k]||0}</i>`}</button>`;
+  const cb=([k,l,g])=>`<button type="button" class="si" aria-pressed="${k===cat}" data-c="${k}">${l}${ANA.includes(k)?"":`<i>${counts[k]||0}</i>`}</button>`;
   const nRow=(g,lb)=>{const L=CATS.filter(c=>c[2]===g);return sFold(g,lb,L.length,L.some(c=>c[0]===cat),L.map(cb).join(""))};
-  drawFilters(AGRP.map(([n,L])=>`<section role="group" aria-label="${n}"><h6>${n}</h6>${L.map(k=>cb(CATS.find(c=>c[0]===k))).join("")}</section>`).join("")+`<section role="group" aria-label="NEWS"><h6>NEWS</h6>${nRow("투자","투자뉴스")}${nRow("일반","일반뉴스")}${topicRow()}${cntNote()}</section>`);
-  if(glsShow(cat==="gls")){BRFN.hidden=true;$("cnt").textContent="";const co=$("corr");if(co)co.hidden=true;return}
+  drawFilters(AGRP.map(([n,L])=>`<section role="group" aria-label="${n}"><h6>${n}</h6>${L.map(k=>cb(CATS.find(c=>c[0]===k))).join("")}</section>`).join("")+`<section role="group" aria-label="NEWS"><h6>NEWS</h6>${nRow("투자","투자뉴스")}${nRow("일반","일반뉴스")}${topicRow()}${cntNote()}${cb(CATS.find(c=>c[0]==="permit"))}</section>`);
+  if([glsShow(cat==="gls"),pmtShow(cat==="permit")].some(Boolean)){BRFN.hidden=true;$("cnt").textContent="";const co=$("corr");if(co)co.hidden=true;return}
   $("cyc").innerHTML=cycLine();$("nfil").hidden=true;if(ANA.includes(cat)&&window._cc!==cat)$("cnt").textContent="";window._cc=cat;const isIns=cat==="insight",isInd=cat==="industry",isM=cat==="money",isT=cat==="theme",isX=cat==="xrp",isA=cat==="advisor",isK=cat==="track",isR=cat==="trade",isD=cat==="discover",isV=cat==="review",isG=cat==="gauge",isC=cat==="crypto",isO=cat==="own",isP=cat==="profile",isVP=cat==="vinv",isE=cat==="events",isMN=MONC.includes(cat);$("evt").hidden=!isE;$("mon").hidden=!isMN;$("vpv").hidden=!isVP;$("own").hidden=!isO;$("prf").hidden=!isP;$("gau").hidden=!isG;$("cry").hidden=!isC;$("rvw").hidden=!isV;$("trk").hidden=!isK;$("trd").hidden=!isR;$("dsc").hidden=!isD;$("adv").hidden=!isA;$("xrpv").hidden=!isX;$("ins").hidden=!isIns;$("ind").hidden=!isInd;$("mny").hidden=!isM;$("thm").hidden=!isT;$("newsgrid").querySelector("table").hidden=isIns||isInd||isM||isT||isX||isA||isK||isR||isD||isV||isG||isC||isO||isP||isVP||isE||isMN;
   BRFN.hidden=false;if(!(isIns||isInd||isM||isT||isX||isA||isK||isR||isD||isV||isG||isO||isP||isVP||isE||isMN)&&!NB)loadNB();$("brief").hidden=!(isIns||isInd||isM||isT||isX||isR||isC)||(isInd&&indV()==="diag");if(!$("brief").hidden)renderBrief();brBtns();
   try{renderCorr()}catch{}
@@ -1941,7 +1953,7 @@ function brMarkets(b){const M=b.markets||null,sp=M?null:brSplit(b.summary);
     if(!body&&!w.length&&!e.length&&!r.length)return"";
     return `<div class="${cls}"><h4>${label}</h4>${body}${w.length?`<h5>👀 관심 가져볼 곳</h5>${li(w)}`:""}${e.length?`<h5>🌱 아직 이른 곳</h5>${li(e)}`:""}${r.length?`<h5>⚠ 조심할 점</h5>${li(r)}`:""}</div>`};
   return `<div class="brmk">${box("국내주식","국내주식","k-kr")}${box("미국주식","해외주식 (미국)","k-us")}${box("가상자산","가상자산 (코인)","k-coin")}${box("all","시장 전체","k-all")}</div>`}
-const BRFN=document.getElementById("brf");const ANA=["advisor","insight","gauge","events","crypto","industry","money","theme","vinv","track","own","profile","xrp","trade","discover","review","liq","policy","earn","gls"];let NB=null;
+const BRFN=document.getElementById("brf");const ANA=["advisor","insight","gauge","events","crypto","industry","money","theme","vinv","track","own","profile","xrp","trade","discover","review","liq","policy","earn","gls","permit"];let NB=null;
 async function loadNB(){try{NB=await getJSON("news_brief.json")}catch{}}
 const nbOf=()=>{if(ANA.includes(cat)||!NB)return null;
   /* 분야를 골랐으면 고른 분야 브리핑을 차례로 이어 붙여요 */

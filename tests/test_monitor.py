@@ -22,7 +22,7 @@ assert [g[0] for g in G] == ["거시·해석", "산업·수급", "종목·기업
 assert sorted(flat) == sorted(cats + ["gls"]), set(flat) ^ set(cats)
 D = dict(G)
 assert D["디지털자산"] == ["crypto", "xrp"] and "vinv" in D["종목·기업·검증"]
-assert set(json.loads(cut("const ANA=", ";"))) == set(cats) | {"gls"}
+assert set(json.loads(cut("const ANA=", ";"))) == set(cats) | {"gls", "permit"}  # 허락받은 출처(permit)는 분석이 아니라 출처 목록
 assert "실제 코인·종목 매매가 아닌 가설 검증·모의투자 연습 도구" in page and "api/vpf" in page
 
 # 2) 세 항목: 칸이 다 있고, 숫자·권유가 없고, 준비 중은 값 없이 표시

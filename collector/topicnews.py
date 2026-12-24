@@ -25,6 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "collector"))
 import news_brief  # noqa: E402  화면과 같은 분야 낱말
+import permits  # noqa: E402
 
 OUT = ROOT / "docs" / "topic_news.json"
 NEWS = ROOT / "docs" / "news.json"
@@ -105,7 +106,7 @@ SITES = {d for _, _, ds in read_press() for d in ds}
 
 def allowed(href):
     host = (urllib.parse.urlparse(href or "").hostname or "").lower()
-    return any(host == d or host.endswith("." + d) for d in OUTLETS | SITES)
+    return any(host == d or host.endswith("." + d) for d in OUTLETS | SITES) and permits.ok(host)  # 허락 → 등록 → 수집
 
 
 def tkey(title):
