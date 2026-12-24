@@ -35,6 +35,7 @@ import feedparser
 import requests
 
 import excerpt
+import tgkeep
 
 ROOT = Path(__file__).resolve().parent.parent
 D = ROOT / "docs"
@@ -481,7 +482,7 @@ def naver_news(code, name):
 
 
 def news_for(it, old):
-    items = {} if it["id"] == "XRP" else {n["id"]: n for n in old}
+    items = {} if it["id"] == "XRP" else {n["id"]: n for n in tgkeep.keep(old)}
     rows = []
     if it["type"] == "coin" and it["id"] == "XRP":
         try:

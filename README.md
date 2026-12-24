@@ -12,6 +12,7 @@
 ## 설정 (GitHub 웹에서 파일 열고 연필 아이콘으로 수정)
 - `collector/channels.txt` : 텔레그램 뉴스 채널. `표시이름|채널아이디|분류(가상자산/국내주식/미국주식)`
   채널아이디는 채널 정보의 링크 `t.me/XXXX`의 XXXX. **공개 채널만** 됩니다.
+  줄을 지우면 이미 모아 둔 그 채널의 글도 다음 수집 때 함께 지워집니다.
 - `collector/feeds.txt` : 언론사 뉴스 RSS
 - `collector/institutions.txt` : 🏦 세계 금융기관 동향 검색어
 - `docs/coins.json` : 시세 패널의 코인과 뉴스 검색어

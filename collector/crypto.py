@@ -17,7 +17,6 @@ import hashlib
 import html
 import json
 import re
-import subprocess
 import time
 from collections import Counter
 from datetime import datetime, timedelta, timezone
@@ -27,6 +26,7 @@ import feedparser
 import requests
 
 import excerpt
+import tgkeep
 from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -692,6 +692,7 @@ def classify(text):
 
 
 def collect_news(old, tags=None):
+    old = tgkeep.keep(old)  # 수집 목록에서 뺀 텔레그램 채널의 글은 남기지 않아요
     items = {i["id"]: i for i in old}
     keys = {norm_key(i["title"]) for i in old}
     got = fails = 0
@@ -713,7 +714,7 @@ def collect_news(old, tags=None):
 
     try:
         news = json.loads((ROOT / "docs" / "news.json").read_text(encoding="utf-8")).get("items", [])
-        for n in news:
+        for n in tgkeep.keep(news):
             if n.get("market") == "가상자산":
                 add({"title": n["title"], "url": n.get("url") or n.get("link", ""), "source": n.get("source", ""),
                      "time": n["time"], "summary": n.get("summary", ""), "kw": n.get("kw")})
@@ -750,16 +751,8 @@ def collect_news(old, tags=None):
 
 
 def load_archive():
-    """지난 기사 파일. 처음 한 번은 main 에 남은 옛 crypto.json 의 기사로 시작한다"""
-    try:
-        return json.loads(ARC.read_text(encoding="utf-8"))["news"]
-    except FileNotFoundError:
-        try:
-            r = subprocess.run(["git", "show", "HEAD:docs/crypto.json"], cwd=ROOT, capture_output=True, check=True)
-            return json.loads(r.stdout).get("news") or []
-        except Exception as e:  # noqa: BLE001
-            log("  옛 기사로 시작하지 못함", e)
-            return []
+    """지난 기사 파일 (아직 없으면 빈 목록)"""
+    return json.loads(ARC.read_text(encoding="utf-8"))["news"] if ARC.exists() else []
 
 
 def split_news(news, arc, now=None, force=False):
@@ -1075,8 +1068,9 @@ def main():
     o["news"] = run("news", lambda: collect_news(old.get("news") or [], tags), old.get("news") or [])
     everything = o["news"]
     try:
-        arc = load_archive()
-        o["news"], new_arc = split_news(everything, arc, force=not ARC.exists())
+        saved = load_archive()
+        arc = tgkeep.keep(saved)
+        o["news"], new_arc = split_news(everything, arc, force=not ARC.exists() or len(arc) < len(saved))
         if new_arc is not None:
             ARC.write_text(json.dumps({"updated": o["updated"], "news": new_arc}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
             log("지난 기사", len(new_arc), "건", round(ARC.stat().st_size / 1024), "KB")

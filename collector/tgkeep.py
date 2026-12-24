@@ -1,0 +1,46 @@
+"""지금 수집하는 텔레그램 채널의 글만 남기기 (2026-12-24 사용자 요청: 개인 채널 글과 주소 지우기).
+
+channels.txt 에서 채널 줄을 지우거나 끄면, 이미 모아 둔 그 채널의 글도 다음 수집 때 모든 자료에서 빠져요.
+- 텔레그램 주소(t.me)나 글 번호(tg:)가 목록에 없는 채널이면 빼요.
+- 주소가 언론사 원문으로 바뀌어 채널을 알 수 없는 글은 출처 이름으로 알아봐요(GONE).
+  지운 채널의 이름을 저장소에 다시 적지 않으려고 이름 대신 sha256 앞자리만 둬요.
+"""
+import hashlib
+import re
+from pathlib import Path
+
+LIST = Path(__file__).resolve().parent / "channels.txt"
+LINK = re.compile(r"(?:^tg:|^https?://(?:www\.)?(?:t|telegram)\.me/(?:s/)?)([A-Za-z0-9_]+)", re.I)
+GONE = {
+    "0ac3a8089e7d", "baec69670bd5", "d77f4c544226", "1c3e119130bc", "f6327ffba58e",
+    "3fbc6b1f408f", "87ab8c44637c", "34cba5e41f8b", "21817423d49a",
+}
+
+
+def name_hash(s):
+    return hashlib.sha256(re.sub(r"\s", "", s or "").lower().encode()).hexdigest()[:12]
+
+
+def channels():
+    """지금 켜 둔 채널 아이디(소문자). 목록을 못 읽으면 예외가 나서, 글을 잘못 지우지 않아요."""
+    rows = [x.split("|") for x in LIST.read_text(encoding="utf-8").splitlines() if x.strip() and not x.startswith("#")]
+    return {re.sub(r"^(@|https?://t\.me/(s/)?)", "", r[1].strip()).strip("/").lower() for r in rows if len(r) > 1}
+
+
+def ok(it, on=None):
+    """남길 글인지. 주소 칸 이름은 자료마다 달라요(url·u, source·s)."""
+    on = channels() if on is None else on
+    if name_hash(it.get("source") or it.get("s")) in GONE:
+        return False
+    hits = [LINK.match(str(it.get(k) or "")) for k in ("id", "tg", "url", "u")]
+    return all(m.group(1).lower() in on for m in hits if m)
+
+
+def keep(items):
+    on = channels()
+    out = [it for it in items if ok(it, on)]
+    for it in out:  # 남는 글이 지운 채널로 이어 둔 링크도 지워요
+        m = LINK.match(str(it.get("link") or ""))
+        if m and m.group(1).lower() not in on:
+            it["link"] = ""
+    return out
