@@ -14,7 +14,8 @@ const ag = (o) => ({ id: "1", name: "가나전자", prec: "day", guess: false, r
 const DATA = {
   "/news.json": { updated: NOW, sources: [], items: [art(1, "HBM 증설", "국내주식"), art(2, "수전해 설비 확대"), art(3, "한은, 기준금리 동결"), art(4, "축제 소식", "사회")] },
   "/topic_news.json": { updated: NOW, items: [art(9, "전고체 배터리 양산 준비", "IT·과학")] },
-  "/indicators.json": { updated: "2026-12-23T12:00:00Z", cards: [card("hy", "하이일드 스프레드"), card("credit", "신용융자 잔고", "2026-12-01T00:00:00+09:00")] },
+  "/indicators.json": { updated: "2026-12-23T12:00:00Z", cards: [card("hy", "하이일드 스프레드"), card("credit", "신용융자 잔고", "2026-12-01T00:00:00+09:00"), card("fedbs", "연준 보유 증권"), card("deposit", "예탁금"), card("stable", "스테이블코인 시가총액")] },
+  "/feeds.json": { updated: "2026-12-23T12:00:00Z", errors: {}, items: { us_treasury: [2, 5, 10, 30].map((y) => ({ id: "ust" + y, n: `미국 국채 ${y}년물 입찰 응찰률`, v: "2.54배", value: 2.54, sub: "앞선 6번 평균 2.41배", as_of_timestamp: "2026-10-08T13:00:00-05:00", max_age_hours: 1080, source_tier: "primary_filing", source_url: "https://a.example/t" })) } },
   "/agenda.json": { updated: "2026-12-23T11:00:00Z", items: [ag({ d: "2027-01-20", t: "4분기 실적 발표" }), ag({ d: "2027-02-02", t: "실적 발표(예상)", guess: true, resolved: false, source_tier: "ESTIMATE", source_url: null }), ag({ d: "2026-12-01", t: "지난 실적" }),
     ag({ d: "2027-01-25", t: "관세 인상안 공청회", kind: "위험", note: "현재 12.5%에서 15%", source_tier: "TIER_2_PRESS" })] },
 };
@@ -95,11 +96,17 @@ test("분석 묶음·뉴스분야·세 항목", { skip: chromium ? false : "play
       assert.equal(await p.evaluate(() => localStorage.getItem("mytopics")), '["수소","로봇"]');
       // 분석 화면에서도 분야 줄이 보이고, 누르면 뉴스로 가요
       await click('#filters [data-c="liq"]'); await p.waitForSelector("#mon [data-mons]");
+      // 접힌 줄은 무엇인지 이름이 보이고, 눌러도 화면이 위로 튀지 않고 그 자리에서 열려요(2026-12-24 사용자 요청)
+      await p.waitForSelector("#mon .monmore"); assert.match(await p.textContent("#mon .monmore>summary"), /나머지 1건 더 보기.*30년물.*이미 받은 자료/s);
+      const at0 = () => p.evaluate(() => { const s = document.querySelector("#mon .monmore>summary"); return [s.parentElement.open, Math.round(s.getBoundingClientRect().top), Math.round(document.querySelector("#newsgrid").scrollTop + scrollY)]; });
+      await p.evaluate(() => document.querySelector("#mon .monmore>summary").scrollIntoView({ block: "center" })); await p.waitForTimeout(200);
+      const y0 = await at0(); assert.ok(y0[2] > 0); await p.locator("#mon .monmore>summary>b").click(); await p.waitForTimeout(200); assert.deepEqual(await at0(), [true, y0[1], y0[2]]);
+      assert.match(await p.textContent("#mon .evtop"), /준비 중인 자료는 국내 신용/); assert.equal(await p.evaluate(() => [...document.querySelectorAll("[data-monoff]")].every((x) => /지금 상황.*없어서 못 보는 것/s.test(x.textContent))), true);
       assert.equal(await n("금리·정책·규제"), "1");
       assert.match(await p.textContent("#nttl"), /신용·유동성 모니터/);
       const txt = () => p.textContent("#mon");
       for (const [id, want] of [["liq", /하이일드 스프레드.*3\.57%p.*신용융자 잔고.*오래된 값/s], ["policy", /연방|FOMC.*관세 인상안 공청회.*2027/s], ["earn", /4분기 실적 발표.*D-28.*예상/s]]) {
-        await click(`#filters [data-c="${id}"]`); await p.waitForFunction((id) => document.getElementById("mon").dataset.c === id, id);
+        await click(`#filters [data-c="${id}"]`); await p.waitForFunction((id) => document.getElementById("mon").dataset.mon === id, id);
         assert.deepEqual(await p.$$eval("#mon [data-mons]", (L) => L.map((x) => x.dataset.mons)), ["fact", "risk", "next"]);
         assert.match(await txt(), want); assert.match(await txt(), /최종 갱신 시각.*2026년.*준비 중인 자료/s); assert.doesNotMatch(await txt(), /undefined|NaN|null|PENDING|12\.5%|지난 실적/);
       }
