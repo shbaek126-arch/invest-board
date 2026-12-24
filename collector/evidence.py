@@ -134,7 +134,7 @@ def js_num(v):
 # ── 어댑터 ──
 def from_news_item(it, watch_names, now):
     is_tg = str(it.get("id", "")).startswith("tg:")
-    text = f"{it.get('title') or ''} {it.get('summary') or ''}"
+    text = f"{it.get('title') or ''} {it.get('summary') or ''} {' '.join(it.get('kw') or [])}"
     return normalize({
         "id": it.get("id"), "sourceType": "telegram" if is_tg else "press", "sourceName": it.get("source"),
         "publishedAt": it.get("time"), "entities": [n for n in watch_names if n and n in text],
