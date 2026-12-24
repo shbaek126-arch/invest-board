@@ -1,9 +1,10 @@
-/* 설명 글 줄바꿈 (2026-12-24 사용자 요청): 문장이 끝나면 줄을 바꾸고, 긴 괄호 설명은 따로 한 줄로 내려요.
-   보드(index.html)와 용어사전(glossary.html)이 함께 써요. 글자는 고치지 않고 줄 표시(.sb)만 끼워 넣어서
+/* 설명 글 줄바꿈 (2026-12-24 사용자 요청): 문장을 옆으로 이어 오른쪽 공간을 쓰고, 문장 사이에는 빈칸을 넓게 둬요.
+   오른쪽 끝에서 잘리는 문장은 통째로 다음 줄로 내려가고, 긴 괄호 설명도 한 덩어리로 움직여요.
+   보드(index.html)와 용어사전(glossary.html)이 함께 써요. 글자는 고치지 않고 문장을 감싸기만 해서(문장 .psn, 사이 빈칸 .psg)
    음성·검색·표 정렬이 읽는 글은 그대로예요. 빼고 싶은 곳은 data-nosb 를 달아요(회귀 테스트 tests/test_prose.mjs). */
 (() => {
   const SKIP = "script,style,textarea,select,svg,.news td.h,[contenteditable],[data-nosb]";
-  const MIN = 34;      // 이보다 짧은 글은 한 줄로 충분해서 나누지 않아요
+  const MIN = 16;      // 이보다 짧은 글은 나누지 않아요
   const ASIDE = 30;    // 문장 가운데 괄호는 이만큼 길 때만 따로 내려요
   const TAIL = 12;     // '…해요(…)' 처럼 문장 끝에 붙은 괄호는 이만큼이면 내려요
   const KEEP = 14;     // '(베트남 18:50)' 처럼 짧은 괄호는 가운데서 갈라지지 않게 묶어요
@@ -41,7 +42,7 @@
   }
 
   const css = document.createElement("style");
-  css.textContent = ".sb{display:block;height:.28em}.pn{white-space:nowrap}[data-pw]{word-break:keep-all;overflow-wrap:anywhere}";
+  css.textContent = ".psn{display:inline-block;vertical-align:top;text-indent:0}.psg{word-spacing:1.3em}.pn{white-space:nowrap}[data-pw]{word-break:keep-all;overflow-wrap:anywhere}";
   document.head.append(css);
 
   const flows = (e) => getComputedStyle(e).display === "inline";
@@ -51,7 +52,7 @@
     const walk = (e) => { for (const n of e.childNodes) {
       if (n.nodeType === 3) { L.push([n, s.length]); s += n.data.replace(/\n/g, " "); }
       else if (n.nodeType !== 1) continue;
-      else if (n.tagName === "BR" || n.classList.contains("sb")) s += "\n";
+      else if (n.tagName === "BR" || n.classList.contains("psg") || n.classList.contains("psn")) s += "\n";
       else if (n.matches(SKIP)) s += "￼";
       else if (flows(n)) walk(n);
       else s += getComputedStyle(n).display.startsWith("inline") ? "￼" : "\n";
@@ -61,6 +62,7 @@
   function apply({ box, L, p }) {
     const find = (i) => { for (let k = L.length - 1; k >= 0; k--) if (L[k][1] <= i && i < L[k][1] + L[k][0].data.length) return L[k]; };
     const E = [...p.cuts.map((i) => [i, 0]), ...p.keep.map(([a, b]) => [a, b])].sort((x, y) => y[0] - x[0] || y[1] - x[1]);
+    const marks = [];
     for (const [i, end] of E) {
       const hit = find(i); if (!hit) continue;
       const [n, at] = hit, o = i - at;
@@ -71,12 +73,32 @@
         if (!o) hit[0] = w.firstChild;
         continue;
       }
-      const b = document.createElement("span"); b.className = "sb"; b.setAttribute("aria-hidden", "true");
       let r = o ? n.splitText(o) : n;
       while (r.parentNode !== box && !prev(r)) r = r.parentNode;
-      r.before(b);
+      marks.push(r);
+    }
+    // 같은 부모 안에서 줄이 바뀌는 곳(<br>·블록)까지를 한 도막으로 보고, 도막을 문장별로 감싸요
+    const cut = new Set(marks);
+    for (const par of new Set(marks.map((m) => m.parentNode))) {
+      const runs = [[]];
+      for (const n of [...par.childNodes]) {
+        if (n.nodeType === 1 && (n.tagName === "BR" || stops(n))) runs.push([]); else runs[runs.length - 1].push(n);
+      }
+      for (const run of runs) {
+        if (!run.some((n) => cut.has(n))) continue;
+        const parts = [[]]; for (const n of run) { if (cut.has(n) && parts[parts.length - 1].length) parts.push([]); parts[parts.length - 1].push(n); }
+        parts.forEach((part, k) => {
+          const w = document.createElement("span"); w.className = "psn"; part[0].before(w); w.append(...part);
+          if (k === parts.length - 1) return;
+          // 문장 뒤 빈칸은 밖으로 빼서 넓혀요. 줄 끝에 오면 저절로 사라져요
+          let t = w; while (t.lastChild) t = t.lastChild;
+          const m = t.nodeType === 3 && /\s+$/.exec(t.data); if (!m) return;
+          const g = document.createElement("span"); g.className = "psg"; g.append(t.splitText(m.index)); w.after(g);
+        });
+      }
     }
   }
+  const stops = (n) => n.classList.contains("psn") || n.classList.contains("psg") || !getComputedStyle(n).display.startsWith("inline");
   const prev = (n) => { let x = n.previousSibling; while (x && !x.textContent && x.nodeType !== 1) x = x.previousSibling; return x; };
 
   function run(roots) {
