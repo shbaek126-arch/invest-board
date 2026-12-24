@@ -31,12 +31,13 @@ assert [x["id"] for x in j["items"]] == ["liq", "policy", "earn"]
 for x in j["items"]:
     assert all(x.get(k) for k in ("name", "ask", "as_of_timestamp", "max_age_hours", "source_tier", "source_url")), x["id"]
     assert len(x["risk"]) >= 3 and all(r["when"].endswith("때") and r["then"] for r in x["risk"]) and len(x["next"]) >= 3
-    text = json.dumps([x["ask"], x["risk"], x["next"], [f.get("need") for f in x["feeds"]]], ensure_ascii=False)
+    text = json.dumps([x["ask"], x["risk"], x["next"], [[f.get(k) for k in ("need", "now", "lack", "late")] for f in x["feeds"]]], ensure_ascii=False)
     assert not boardcheck.DIRECT.search(text) and not re.search(r"목표가|\d", text), x["id"]
     for f in x["feeds"]:
         assert f["state"] in ("linked", "planned")
         if f["state"] == "planned":
             assert f["resolved"] is False and f["source_tier"] == "PENDING_SOURCE" and f["need"] and "v" not in f
+            assert f["now"].endswith("요.") and f["lack"].endswith("요."), f["id"]   # 지금 상황과 없어서 못 보는 것(2026-12-24 사용자 요청)
     assert x["name"] == C.CATS[x["id"]]
     F = C.Facts(__import__("datetime").date(2026, 12, 23))
     C.PLAN[x["id"]][0][1](F, j)
