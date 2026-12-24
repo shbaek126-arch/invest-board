@@ -21,6 +21,7 @@ import requests
 from bs4 import BeautifulSoup
 
 import excerpt
+import permits
 import tgkeep
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -232,6 +233,9 @@ def main():
             pass
     status = []
     for name, cid, market in read_rows("channels.txt"):
+        if not permits.ok("tg:" + cid.lstrip("@")):  # 허락 → 등록 → 수집 (permits.py)
+            print("  허락받은 출처에 없어 건너뜀:", name)
+            continue
         try:
             items = telegram(cid, name, market)
             status.append({"source": name, "ok": True, "count": len(items), "title": TITLES.get(name, ""),
@@ -244,6 +248,9 @@ def main():
                            "fails": (p.get("fails", 0) if not p.get("ok", True) else 0) + 1})
     now0 = datetime.now(timezone.utc)
     for name, url, market in read_rows("feeds.txt"):
+        if not permits.ok(permits.key(url)):
+            print("  허락받은 출처에 없어 건너뜀:", name)
+            continue
         p = prev.get(name, {})
         g = "news.google.com" in url
         # 구글 뉴스는 짧은 시간에 많이 부르면 429(너무 많은 요청)로 막는다.
