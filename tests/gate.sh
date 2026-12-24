@@ -57,4 +57,5 @@ echo "== 11/11 표 정렬·맞춤·읽는 법(정렬 표시 빠진 표, 조건�
 python3 tests/test_read_guide.py
 node --test tests/test_table_sort.mjs
 node --test tests/test_table_align.mjs
+node --test tests/test_prose.mjs
 echo "게이트 통과"
