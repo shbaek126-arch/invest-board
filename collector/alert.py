@@ -17,12 +17,14 @@ from pathlib import Path
 
 import requests
 
+from fredcache import relay_base
+
 ROOT = Path(__file__).resolve().parent.parent
 D = ROOT / "docs"
 OUT = D / "alerts.json"
 KST = timezone(timedelta(hours=9))
 VN = timezone(timedelta(hours=7))
-BOARD = "https://invest-relay.shbaek126.workers.dev/"
+BOARD = relay_base() + "/"   # 보드 주소는 docs/config.json 한 곳에만 적어요 (2026-12-24 주소 변경)
 FRESH_DAYS = 3   # 이보다 오래된 공시는 새로 보여도 알리지 않음(종목을 새로 넣었을 때 쏟아지지 않게)
 MAX_SEND = 12
 KEEP = 600
