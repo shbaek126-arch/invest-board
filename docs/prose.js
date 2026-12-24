@@ -1,0 +1,108 @@
+/* 설명 글 줄바꿈 (2026-12-24 사용자 요청): 문장이 끝나면 줄을 바꾸고, 긴 괄호 설명은 따로 한 줄로 내려요.
+   보드(index.html)와 용어사전(glossary.html)이 함께 써요. 글자는 고치지 않고 줄 표시(.sb)만 끼워 넣어서
+   음성·검색·표 정렬이 읽는 글은 그대로예요. 빼고 싶은 곳은 data-nosb 를 달아요(회귀 테스트 tests/test_prose.mjs). */
+(() => {
+  const SKIP = "script,style,textarea,select,svg,.news td.h,[contenteditable],[data-nosb]";
+  const MIN = 34;      // 이보다 짧은 글은 한 줄로 충분해서 나누지 않아요
+  const ASIDE = 30;    // 문장 가운데 괄호는 이만큼 길 때만 따로 내려요
+  const TAIL = 12;     // '…해요(…)' 처럼 문장 끝에 붙은 괄호는 이만큼이면 내려요
+  const KEEP = 14;     // '(베트남 18:50)' 처럼 짧은 괄호는 가운데서 갈라지지 않게 묶어요
+  const END = /[.!?]+[)\]'"’”」』]*\s+(?=\S)/g;
+
+  /* 글 하나에서 줄을 바꿀 자리와 묶어 둘 괄호를 찾아요. "\n" 은 이미 줄이 바뀐 자리예요 */
+  function plan(s) {
+    const cuts = new Set(), keep = [], par = [], open = [];
+    if (s.trim().length < MIN) return { cuts: [], keep };
+    for (let i = 0; i < s.length; i++) {
+      if (s[i] === "\n") open.length = 0;
+      else if (s[i] === "(") open.push(i);
+      else if (s[i] === ")" && open.length) { const a = open.pop(); if (!open.length) par.push([a, i]); }
+    }
+    const out = [], inside = (i) => par.find(([a, b]) => i > a && i <= b);
+    for (const [a, b] of par) {
+      const n = b - a - 1, pre = s.slice(0, a), next = s[b + 1];
+      const tail = /[요다죠]$/.test(pre) && (next === undefined || /[.,\n]/.test(next)), own = /[.!?]\s+$/.test(pre);
+      if (own) out.push(a);
+      else if (/\S/.test(pre.split("\n").pop()) && ((tail && n >= TAIL) || (n >= ASIDE && (next === undefined || /[.,\s]/.test(next))))) {
+        out.push(a); cuts.add(a);
+        const m = /^[.,]*[^\S\n]+(?=\S)/.exec(s.slice(b + 1)); if (m && s[b + 1 + m[0].length] !== "·") cuts.add(b + 1 + m[0].length);
+      } else if (n <= KEEP && !s.slice(a, b).includes("\n")) keep.push([a, b + 1]);
+    }
+    for (const m of s.matchAll(END)) {
+      const at = m.index + m[0].length, c = s[m.index - 1] || "", c2 = s[m.index - 2] || " ", nx = s[at], q = inside(m.index);
+      if (m[0].includes("\n") || nx === "·" || nx === ")" || nx === ",") continue;
+      if (q && at <= q[1] && !out.includes(q[0])) continue;                 // 내리지 않은 괄호 안은 나누지 않아요
+      if (!/[가-힣%)\]'"’”」』\d]/.test(c)) continue;                          // U.S. · vs. 같은 영어 줄임말
+      if (/\d/.test(c) && (/\d/.test(nx) || !/\S\S\s*\S*\d$/.test(s.slice(0, m.index).split("\n").pop()))) continue; // 2026. 12. 24 · 1. 제목
+      if (/[가나다라마바사아자차카타파하]/.test(c) && /[\s\n]/.test(c2)) continue; // 가. 나. 차례
+      cuts.add(at);
+    }
+    return { cuts: [...cuts].filter((i) => i > 0 && i < s.length && s[i - 1] !== "\n" && s[i] !== "\n").sort((x, y) => x - y), keep };
+  }
+
+  const css = document.createElement("style");
+  css.textContent = ".sb{display:block;height:.28em}.pn{white-space:nowrap}[data-pw]{word-break:keep-all;overflow-wrap:anywhere}";
+  document.head.append(css);
+
+  const flows = (e) => getComputedStyle(e).display === "inline";
+  /* 줄이 함께 흐르는 글(글자 마디들)을 순서대로 이어요 */
+  function gather(box) {
+    let s = ""; const L = [];
+    const walk = (e) => { for (const n of e.childNodes) {
+      if (n.nodeType === 3) { L.push([n, s.length]); s += n.data.replace(/\n/g, " "); }
+      else if (n.nodeType !== 1) continue;
+      else if (n.tagName === "BR" || n.classList.contains("sb")) s += "\n";
+      else if (n.matches(SKIP)) s += "￼";
+      else if (flows(n)) walk(n);
+      else s += getComputedStyle(n).display.startsWith("inline") ? "￼" : "\n";
+    } };
+    walk(box); return { s, L };
+  }
+  function apply({ box, L, p }) {
+    const find = (i) => { for (let k = L.length - 1; k >= 0; k--) if (L[k][1] <= i && i < L[k][1] + L[k][0].data.length) return L[k]; };
+    const E = [...p.cuts.map((i) => [i, 0]), ...p.keep.map(([a, b]) => [a, b])].sort((x, y) => y[0] - x[0] || y[1] - x[1]);
+    for (const [i, end] of E) {
+      const hit = find(i); if (!hit) continue;
+      const [n, at] = hit, o = i - at;
+      if (end) {
+        if (end - at > n.data.length || n.parentElement.classList.contains("pn")) continue;
+        const t = o ? n.splitText(o) : n; t.splitText(end - i);
+        const w = document.createElement("span"); w.className = "pn"; t.replaceWith(w); w.append(t);
+        if (!o) hit[0] = w.firstChild;
+        continue;
+      }
+      const b = document.createElement("span"); b.className = "sb"; b.setAttribute("aria-hidden", "true");
+      let r = o ? n.splitText(o) : n;
+      while (r.parentNode !== box && !prev(r)) r = r.parentNode;
+      r.before(b);
+    }
+  }
+  const prev = (n) => { let x = n.previousSibling; while (x && !x.textContent && x.nodeType !== 1) x = x.previousSibling; return x; };
+
+  function run(roots) {
+    const boxes = new Set();
+    const add = (t) => {
+      if (!/[.!?(]/.test(t.data)) return;
+      let e = t.parentElement; if (!e || e.closest(SKIP)) return;
+      while (e && e !== document.body && flows(e)) e = e.parentElement;
+      if (e) boxes.add(e);
+    };
+    for (const r of roots) {
+      if (!r.isConnected) continue;
+      if (r.nodeType === 3) { add(r); continue; }
+      const w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT); while (w.nextNode()) add(w.currentNode);
+    }
+    const jobs = [], wide = [];
+    for (const box of boxes) {
+      if (box.textContent.trim().length < MIN || box.tagName === "BUTTON") continue;
+      const c = getComputedStyle(box); if (/flex|grid/.test(c.display) || /^(pre|nowrap)/.test(c.whiteSpace) || (c.webkitLineClamp && c.webkitLineClamp !== "none")) continue; // 두 줄만 보여 주는 미리보기는 그대로
+      if (!box.closest("td,th")) wide.push(box); // 낱말 가운데서 줄이 갈라지지 않게
+      const { s, L } = gather(box), p = plan(s); if (box.closest("td,th")) p.keep.length = 0; if (p.cuts.length || p.keep.length) jobs.push({ box, L, p });
+    }
+    wide.forEach((b) => b.setAttribute("data-pw", "")); jobs.forEach(apply);
+  }
+  const mo = new MutationObserver((M) => { const S = new Set(); for (const m of M) for (const n of m.addedNodes) if (n.nodeType === 1 || n.nodeType === 3) S.add(n); if (S.size) { run(S); mo.takeRecords(); } });
+  const start = () => { run([document.body]); mo.observe(document.body, { childList: true, subtree: true }); };
+  window.prosePlan = plan;
+  if (document.body && document.readyState !== "loading") start(); else document.addEventListener("DOMContentLoaded", start);
+})();
