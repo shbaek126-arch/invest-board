@@ -34,6 +34,8 @@ import techins
 import feedparser
 import requests
 
+import excerpt
+
 ROOT = Path(__file__).resolve().parent.parent
 D = ROOT / "docs"
 OUT = D / "watch.json"
@@ -516,7 +518,7 @@ def news_for(it, old):
         try:
             import biopress  # noqa: PLC0415
             bn = (it.get("q_ko") or []) + (it.get("q_en") or []) + [it["name"].split(" (")[0]]
-            rows += [{"title": b["title"], "url": b["source_url"], "source": b["source"], "time": b["time"], "sum": b.get("summary", "")}
+            rows += [{"title": b["title"], "url": b["source_url"], "source": b["source"], "time": b["time"], "sum": excerpt.text({"summary": b.get("summary"), "kw": b.get("kw")})}
                      for b in biopress.mentions(bn, days=KEEP)]
         except Exception as e:  # noqa: BLE001
             print("바이오 전문지 기사 읽기 실패", it["name"], e, file=sys.stderr)
@@ -528,12 +530,16 @@ def news_for(it, old):
         iid = hashlib.md5(key.encode()).hexdigest()[:12]
         if iid in items:
             continue
-        items[iid] = {"id": iid, "t": title, "u": r.get("url", ""), "s": r.get("source", ""), "time": r["time"], "sum": (r.get("sum") or "")[:200]}
+        items[iid] = {"id": iid, "t": title, "u": r.get("url", ""), "s": r.get("source", ""), "time": r["time"], "sum": r.get("sum") or ""}
     items = {k: n for k, n in items.items() if not re.search(r"\.(jpe?g|png|gif|pdf)$", n["t"], re.I)}
-    items = {k: n for k, n in items.items() if not namesake(it, n["t"], n.get("sum", ""))}  # 전에 모아 둔 것도 다시 걸러요
+    items = {k: n for k, n in items.items() if n.get("cut") or not namesake(it, n["t"], n.get("sum", ""))}  # 전에 모아 둔 것도 다시 걸러요
     names = subject_names(it)
-    for n in items.values():  # 규칙이 바뀌어도 같은 기준이 되도록 매번 다시
+    for n in items.values():  # 규칙이 바뀌어도 같은 기준이 되도록 매번 다시. 앞부분을 줄인 기사(cut)는 글 전체로 정한 처음 판정을 지켜요
+        if n.get("cut"):
+            continue
         n["sent"], n["g"], n["b"], n["subj"], n["mix"] = sentiment_ctx(n["t"], n.get("sum", ""), names)
+        if len(n.get("sum") or "") > excerpt.LIMIT:
+            n["sum"], n["cut"] = excerpt.clip(n["sum"], n["t"]), 1
     cut = (NOW - timedelta(days=KEEP)).isoformat()
     return sorted((n for n in items.values() if n["time"] >= cut), key=lambda n: n["time"], reverse=True)[:1500]
 

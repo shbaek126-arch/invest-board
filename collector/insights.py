@@ -13,6 +13,8 @@ from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from excerpt import text as full_text
+
 DOCS = Path(__file__).resolve().parent.parent / "docs"
 CATS = ["국내주식", "미국주식", "가상자산"]
 
@@ -120,6 +122,11 @@ SECTOR_RX = [(n, re.compile(p, re.I)) for n, p in SECTORS]
 KST = timezone(timedelta(hours=9))
 
 
+def is_tg(i):
+    """텔레그램 글인지. 옮겨 온 기사는 주소가 언론사 원문이라서 id 로 알아봐요."""
+    return str(i.get("id", "")).startswith("tg:")
+
+
 def sectors_of(text):
     return [n for n, rx in SECTOR_RX if rx.search(text)]
 
@@ -138,7 +145,7 @@ def sector_stats(news, now):
         t = datetime.fromisoformat(i["time"])
         if t < t72 or i.get("market") not in ("국내주식", "미국주식", "가상자산", "경제", "부동산"):
             continue  # 정치·사회 같은 일반 뉴스는 산업 흐름 집계에서 뺀다
-        secs = sectors_of(i["title"] + " " + i.get("summary", ""))
+        secs = sectors_of(full_text(i))
         d = t.astimezone(KST).strftime("%Y-%m-%d")
         day_tot[d] += 1
         for s in secs:
@@ -177,11 +184,11 @@ def sector_stats(news, now):
         else:
             share_b = o_cnt / n_older * 100
         change = round((share_r + 0.2) / (share_b + 0.2), 2)
-        press = {i["source"] for i in r_items if "t.me/" not in (i.get("url") or "")}
-        tele = {i["source"] for i in r_items if "t.me/" in (i.get("url") or "")}
+        press = {i["source"] for i in r_items if not is_tg(i)}
+        tele = {i["source"] for i in r_items if is_tg(i)}
         insts = Counter(i["inst"] for i, s in inst_tag if name in s)
         srx = SECTOR_RX[[n for n, _ in SECTORS].index(name)][1]
-        heads = sorted(r_items, key=lambda i: (not srx.search(i["title"]), "t.me/" in (i.get("url") or ""), -datetime.fromisoformat(i["time"]).timestamp()))
+        heads = sorted(r_items, key=lambda i: (not srx.search(i["title"]), is_tg(i), -datetime.fromisoformat(i["time"]).timestamp()))
         seen, hl = set(), []
         for i in heads:
             k = i["title"][:30]
@@ -223,7 +230,7 @@ def insight_history(news, ents):
             continue
         d = datetime.fromisoformat(i["time"]).astimezone(KST).strftime("%Y-%m-%d")
         a = agg[d][cat]
-        text = i["title"] + " " + i.get("summary", "")
+        text = full_text(i)
         p, n = bool(POS.search(text)), bool(NEG.search(text))
         a["n"] += 1
         a["pos"] += p and not n
@@ -257,7 +264,7 @@ def main():
         # 분위기
         pos = neg = 0
         for i in recent:
-            text = i["title"] + " " + i.get("summary", "")
+            text = full_text(i)
             p, n = bool(POS.search(text)), bool(NEG.search(text))
             pos += p and not n
             neg += n and not p
@@ -266,7 +273,7 @@ def main():
         mention_recent = Counter()
         keys = {}
         for i in items:
-            text = i["title"] + " " + i.get("summary", "")
+            text = full_text(i)
             seen = set()
             for ecat, name, key, rx in ents:
                 if ecat != cat or name in seen or not rx.search(text):

@@ -1,12 +1,13 @@
 """투자·일반 뉴스 카테고리별 음성 브리핑 (AI 없이, 무료).
 
-최근 몇 시간 기사에서 여러 곳이 함께 다룬 소식을 골라 읽을 문장을 만들고,
+최근 몇 시간 기사에서 여러 곳이 함께 다룬 소식을 골라 제목 위주로 읽을 문장을 만들고(기사 본문은 읽지 않음, 2026-12-24),
 edge-tts(분석 탭과 같은 선희 목소리)로 mp3를 만든다.
 - 문장·목록: docs/news_brief.json (main 브랜치)
 - mp3: --out 폴더 (워크플로가 'audio' 브랜치에 덮어써 올린다. 기록이 쌓이지 않게)
 """
 import sys as _sys, pathlib as _pl
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+from excerpt import text as full_text  # noqa: E402
 from ttsnorm import speak  # noqa: E402
 import argparse
 import asyncio
@@ -147,54 +148,8 @@ def spoken(t, k=0):
     return f"{t}, 이런 소식이 들어왔어요."
 
 
-def tell(t, k, many, extra):
-    """제목 문장 뒤에 기사 내용을 이어 말한다: '…라는 소식이에요. 내용' -> '…라는 소식인데, 내용' (2026-12-22 사용자 요청)."""
-    s = spoken(t, k)
-    if not extra:
-        return s + many
-    if not many:
-        for a, b in (("소식이에요.", "소식인데, "), ("기사가 나왔어요.", "기사가 나왔는데, "), ("보도도 있어요.", "보도도 있는데, "),
-                     ("이런 내용이에요.", "이런 내용인데, "), ("소식이 들어왔어요.", "소식이 들어왔는데, ")):
-            if s.endswith(a):
-                return s[: -len(a)] + b + talk(extra)
-    return f"{s}{many} 내용을 보면, {talk(extra)}"
-
-
-def talk(s):
-    """기사 요약의 글말 끝맺음(~했다)을 말하는 끝맺음(~했어요)으로."""
-    for a, b in (("했다.", "했어요."), ("됐다.", "됐어요."), ("였다.", "였어요."), ("었다.", "었어요."), ("았다.", "았어요."),
-                 ("이다.", "이에요."), ("한다.", "한대요."), ("된다.", "된대요."), ("있다.", "있어요."), ("없다.", "없어요."),
-                 ("밝혔다.", "밝혔어요."), ("나타났다.", "나타났어요.")):
-        if s.endswith(a):
-            return s[: -len(a)] + b
-    if s.endswith("다.") and len(s) > 3 and "가" <= s[-3] <= "힣":
-        end = (ord(s[-3]) - 0xAC00) % 28
-        if end == 20:
-            return s[:-2] + "어요."  # '나섰다.' -> '나섰어요.'
-        if end == 4:
-            return s[:-2] + "대요."  # '펼친다.' -> '펼친대요.'
-    return s
-
-
 def words(t):
     return {w for w in re.findall(r"[가-힣A-Za-z0-9]{2,}", t) if w not in STOP}
-
-
-def first_sentence(s, title):
-    s = re.sub(r"\s+", " ", s or "").strip()
-    # '(서울=연합뉴스) 홍길동 기자 = ' 같은 기사 머리와 목록 기호는 내용이 아니라서 읽지 않는다 (2026-12-22)
-    s = re.sub(r"^\s*[(\[][^()\[\]]{1,30}=[^()\[\]]{1,30}[)\]]\s*", "", s)
-    s = re.sub(r"^[^=.]{0,40}(?:기자|특파원|통신원|앵커)\s*=\s*", "", s)
-    s = re.sub(r"^[-–—•·ㆍ■□▶▲●○*]+\s*", "", s)
-    if not s:
-        return ""
-    s = re.split(r"(?<=[다요])\.\s|(?<=[.!?])\s", s)[0].strip()
-    if len(s) < 15 or len(s) > 110:
-        return ""
-    if len(words(s) & words(title)) >= max(3, len(words(title)) * 0.7):
-        return ""  # 제목을 되풀이하는 요약은 뺀다
-    s = clean_title(s)
-    return s + "." if s.endswith(("다", "요")) else s if s.endswith(".") else ""
 
 
 def stories(items, n):
@@ -255,12 +210,11 @@ def build(key, label, items, pool=None):
     for k, g in enumerate(gs):
         lead = g["items"][0]
         t = clean_title(lead["title"])
-        extra = first_sentence(lead.get("summary"), lead["title"])
         many = f" 매체 {len(g['srcs'])}곳이 함께 다뤘어요." if len(g["srcs"]) >= 3 else ""
         brk = "속보로 들어온 소식인데요, " if lead.get("breaking") and key != "breaking" and not said_brk else ""
         said_brk = said_brk or bool(brk)
         lead_in = LINK[-1] if k == len(gs) - 1 and k > 1 else LINK[min(k, 4)]
-        lines.append(f"{lead_in}, {brk}{tell(t, k, many, extra)}")
+        lines.append(f"{lead_in}, {brk}{spoken(t, k)}{many}")
         out.append({"title": lead["title"], "source": lead.get("source"), "url": lead.get("url"), "n": len(g["items"])})
     lines.append("자세한 내용은 목록에서 기사를 눌러 보세요. 오늘 브리핑은 여기까지예요.")
     return {"label": label, "hours": hours, "n": len(sel), "lines": lines, "stories": out}
@@ -329,10 +283,10 @@ def main():
     every = [i for i in items if "히트맵" not in i["title"]] + [i for i in extra if i["id"] not in have and tkey(i["title"]) not in have]
     for name, slug, _ in TOPICS + GROUPS:
         rx = TOPIC_RX[name]
-        # 제목에 그 분야 낱말이 있는 기사로 만들고, 하루 동안 하나도 없을 때만 요약에 나온 기사도 넣는다
+        # 제목에 그 분야 낱말이 있는 기사로 만들고, 하루 동안 하나도 없을 때만 본문 낱말(kw)에 나온 기사도 넣는다
         pool = [i for i in every if rx.search(i["title"])]
         if sum(1 for i in pool if NOW - datetime.fromisoformat(i["time"]) < timedelta(hours=24)) == 0:
-            pool = [i for i in every if rx.search(i["title"] + " " + (i.get("summary") or ""))]
+            pool = [i for i in every if rx.search(full_text(i))]
         b = build("t:" + name, name + " 분야", items, pool)
         if not b:
             continue

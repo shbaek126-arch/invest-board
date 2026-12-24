@@ -31,7 +31,7 @@ export function findEntities(text = "", names = []) {
 // { id:"rss:…"|"tg:채널/번호", market, source, time, title, summary, url, link, base, breaking }
 export function fromNewsItem(item, { watchNames = [], observedAt } = {}) {
   const isTg = String(item.id || "").startsWith("tg:");
-  const text = `${item.title || ""} ${item.summary || ""}`;
+  const text = `${item.title || ""} ${item.summary || ""} ${(item.kw || []).join(" ")}`;
   return normalizeEvidenceItem({
     id: item.id,
     sourceType: isTg ? "telegram" : "press",
