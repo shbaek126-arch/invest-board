@@ -26,6 +26,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import excerpt
+import permits
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "bio_news.json"
@@ -130,6 +131,9 @@ def collect():
     prev = {s["source"]: s for s in old.get("sources") or []}
     status = []
     for f in read_feeds():
+        if not permits.ok(f["domain"]):  # 허락 → 등록 → 수집 (permits.py)
+            print("  허락받은 출처에 없어 건너뜀:", f["name"])
+            continue
         got, used, err = fetch(f, now_iso)
         for it in got:
             items.setdefault(it["id"], it)

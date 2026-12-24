@@ -34,6 +34,9 @@ python3 tests/test_krclose.py
 python3 tests/test_feeds.py
 python3 tests/test_excerpt.py
 python3 tests/test_tgkeep.py
+python3 collector/permits.py --check
+python3 tests/test_permits.py
+node --test tests/test_permits.mjs
 python3 tests/test_topicnews.py
 python3 collector/industry.py --check
 python3 tests/test_industry.py

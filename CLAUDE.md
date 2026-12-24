@@ -7,7 +7,7 @@
   `python3 collector/datasync.py pull` 을 실행해서 최신 자료를 받아 오세요.
   (`briefing.py --dump`, `hangyeol.py` 는 Actions 밖에서 돌리면 알아서 한 번 받아 와요.)
 - main 에서 사람이·예약 작업이 직접 쓰는 파일만 main 에 커밋해요:
-  `docs/index.html`, `docs/advisor.json`, `docs/briefing_ai.json`, `docs/news_why.json`, `docs/coins.json`, `docs/discover_ai.json`, `docs/review_ai.json`, `docs/profile_ai.json`, `docs/checks_ai.json`(보이토스 확인 보고), `docs/watch_ai.json`(🧭 종목별 종합 점검), `docs/watch_research.json`(🔬 종목 딥리서치·교차검증), `docs/industry_ai.json`(🩺 산업 진단), `docs/data/event_guide.json`·`event_calendar.json`·`event_ai.json`·`event_backlog.json`(🗓️ 지표해석), `docs/data/monitor_guide.json`(신용·정책·실적 세 항목의 읽는 법), `docs/tts_lexicon.json`(음성 발음 사전), 코드(collector/, relay/, .github/).
+  `docs/index.html`, `docs/advisor.json`, `docs/briefing_ai.json`, `docs/news_why.json`, `docs/coins.json`, `docs/discover_ai.json`, `docs/review_ai.json`, `docs/profile_ai.json`, `docs/checks_ai.json`(보이토스 확인 보고), `docs/watch_ai.json`(🧭 종목별 종합 점검), `docs/watch_research.json`(🔬 종목 딥리서치·교차검증), `docs/industry_ai.json`(🩺 산업 진단), `docs/data/event_guide.json`·`event_calendar.json`·`event_ai.json`·`event_backlog.json`(🗓️ 지표해석), `docs/data/monitor_guide.json`(신용·정책·실적 세 항목의 읽는 법), `docs/permits.json`(✅ 허락받은 출처), `docs/tts_lexicon.json`(음성 발음 사전), 코드(collector/, relay/, .github/).
   그 밖의 수집 자료 파일은 main 에 커밋하지 마세요.
 - 수집 workflow 는 `python collector/datasync.py pull` → 수집 → `python collector/datasync.py push "메시지" 파일...` 순서로 돌아요.
 - 화면은 Cloudflare 워커(relay/worker.js)가 raw.githubusercontent.com 의 data 브랜치 → main 순서로 찾아서 보여 줘요.
@@ -161,3 +161,8 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
    - 텔레그램이 기사 하나를 옮긴 글은 `url` 이 언론사 원문이고 텔레그램 글 주소는 `tg` 에 있어요. 본문은 남기지 않아요. 기사 여러 개를 묶은 글은 텔레그램 글로 이어요. 텔레그램 글인지는 주소가 아니라 `id` 의 `tg:` 로 알아봐요.
    - 뉴스 음성(`news_brief.py`)은 제목만 읽어요. 회귀 테스트 `tests/test_excerpt.py`(게이트 9/11).
    - **지운 텔레그램 채널 (2026-12-24 사용자 요청)**: 개인 채널 14곳의 글과 주소를 지웠어요. `channels.txt` 에 없는 채널의 글은 `collector/tgkeep.py` 가 모든 자료에서 빼요. 텔레그램 글을 저장하거나 이어 쓰는 코드는 `tgkeep.keep` 을 거쳐요. 지운 채널의 이름과 주소는 저장소에 다시 적지 않고, 개인 채널은 사용자가 요청할 때만 더해요. 회귀 테스트 `tests/test_tgkeep.py`(게이트 9/11).
+
+23. **허락 → 등록 → 수집 (2026-12-24 사용자 요청)**
+   - 새 언론사나 텔레그램 채널은 글로 사용 허락을 받고, `docs/permits.json`(main, 화면 '✅ 허락받은 출처')에 범위·조건·날짜를 올린 다음에만 수집 목록과 리서치에 넣어요. 답이 없거나 말로만 들은 허락은 허락이 아니에요.
+   - `collector/permits.py` 가 등록하지 않은 출처를 수집할 때 건너뛰고 게이트(`--check`)에서 막아요. `sources_base.txt` 는 이 규칙 전부터 있던 출처라서 더 늘리지 않아요. 거절한 곳은 수집 목록과 `sources_base.txt` 에서 함께 빼요.
+   - 저장소는 누구나 볼 수 있어요. 담당자 이름·메일 주소·답장 원문과, 거절했거나 답을 기다리는 곳은 저장소에 적지 않아요. 회귀 테스트 `tests/test_permits.py`·`tests/test_permits.mjs`(게이트 9/11).
