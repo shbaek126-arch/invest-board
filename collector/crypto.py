@@ -25,6 +25,8 @@ from pathlib import Path
 
 import feedparser
 import requests
+
+import excerpt
 from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -698,7 +700,7 @@ def collect_news(old, tags=None):
         nonlocal got
         title = re.sub(r"\s+", " ", r["title"]).strip()
         title = re.sub(r"^\[(.+)\]$", r"\1", title)
-        if not title or not CRYPTO_RX.search(title + " " + r.get("summary", "")[:200]):
+        if not title or not CRYPTO_RX.search(title + " " + r.get("summary", "")[:200] + " " + " ".join(r.get("kw") or [])):
             return
         key = norm_key(title)
         if not key or key in keys:
@@ -706,7 +708,7 @@ def collect_news(old, tags=None):
         keys.add(key)
         iid = hashlib.md5(key.encode()).hexdigest()[:12]
         items[iid] = {"id": iid, "title": title, "url": r.get("url", ""), "source": r.get("source", ""), "time": r["time"],
-                      "sum": re.sub(r"\s+", " ", r.get("summary") or "")[:220]}
+                      "sum": excerpt.clip(r.get("summary"), title)}
         got += 1
 
     try:
@@ -714,7 +716,7 @@ def collect_news(old, tags=None):
         for n in news:
             if n.get("market") == "가상자산":
                 add({"title": n["title"], "url": n.get("url") or n.get("link", ""), "source": n.get("source", ""),
-                     "time": n["time"], "summary": n.get("summary", "")})
+                     "time": n["time"], "summary": n.get("summary", ""), "kw": n.get("kw")})
     except Exception as e:  # noqa: BLE001
         log("  news.json", e)
     for q in Q_KO + Q_EN:
@@ -738,6 +740,7 @@ def collect_news(old, tags=None):
         txt = it["title"] if len(it["title"]) >= 25 else it["title"] + " " + it.get("sum", "")[:80]
         it["k"], it["nat"], it["ops"], it["law"] = classify(txt)
         it["coin"] = [k for k, _, rx in tags or [(k, "", rx) for k, rx in CORE_RX] if rx.search(txt)]
+        it["sum"] = excerpt.clip(it.get("sum"), it["title"])  # 전에 길게 남긴 것도 줄여요 (2026-12-24)
         if not it["k"]:
             continue
         if it["k"] == ["시장 흐름"] and it["time"] < cut_mkt:  # 단순 시세 기사는 4일만
