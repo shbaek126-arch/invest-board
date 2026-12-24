@@ -27,6 +27,7 @@ import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import excerpt  # noqa: E402
+import tgkeep  # noqa: E402
 import xrpmore  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -187,7 +188,7 @@ def google(q, lang):
 
 def collect_news(old_items, missing=None):
     """missing: 검색이 막히면 '뉴스 검색 N곳 중 M곳'을 적어 화면에 보이게 한다 (못 받은 것을 '새 기사 없음'으로 보이지 않게)"""
-    items = {i["id"]: i for i in old_items}
+    items = {i["id"]: i for i in tgkeep.keep(old_items)}  # 수집 목록에서 뺀 텔레그램 채널의 글은 남기지 않아요
     got, fails = 0, 0
     for q in Q_EN:
         try:
@@ -214,7 +215,7 @@ def collect_news(old_items, missing=None):
     # 보드가 이미 모으는 코인 뉴스 중 XRP·리플 기사
     try:
         news = json.loads((ROOT / "docs" / "news.json").read_text(encoding="utf-8")).get("items", [])
-        for n in news:
+        for n in tgkeep.keep(news):
             if XRP_RX.search(n["title"]):
                 got += add_item(items, {"title": n["title"], "url": n.get("url", ""), "source": n.get("source", ""),
                                         "time": n["time"], "summary": n.get("summary", ""), "kw": n.get("kw")})

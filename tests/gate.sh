@@ -33,6 +33,7 @@ python3 tests/test_flows.py
 python3 tests/test_krclose.py
 python3 tests/test_feeds.py
 python3 tests/test_excerpt.py
+python3 tests/test_tgkeep.py
 python3 tests/test_topicnews.py
 python3 collector/industry.py --check
 python3 tests/test_industry.py
