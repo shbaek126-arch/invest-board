@@ -166,3 +166,9 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
    - 새 언론사나 텔레그램 채널은 글로 사용 허락을 받고, `docs/permits.json`(main, 화면 '✅ 허락받은 출처')에 범위·조건·날짜를 올린 다음에만 수집 목록과 리서치에 넣어요. 답이 없거나 말로만 들은 허락은 허락이 아니에요.
    - `collector/permits.py` 가 등록하지 않은 출처를 수집할 때 건너뛰고 게이트(`--check`)에서 막아요. `sources_base.txt` 는 이 규칙 전부터 있던 출처라서 더 늘리지 않아요. 거절한 곳은 수집 목록과 `sources_base.txt` 에서 함께 빼요.
    - 저장소는 누구나 볼 수 있어요. 담당자 이름·메일 주소·답장 원문과, 거절했거나 답을 기다리는 곳은 저장소에 적지 않아요. 회귀 테스트 `tests/test_permits.py`·`tests/test_permits.mjs`(게이트 9/11).
+
+24. **아이디마다 자기 종목만 (2026-12-25 사용자 요청)**
+   - 아이디마다 관심 종목이 달라서, 지금 브리핑 ②(글·음성), 지분구조·회사 프로필의 `감시 종목`, 다가오는 일정, 투자검토 관찰 카드, 비서 노트·확인 보고의 종목 이야기는 로그인한 사람의 목록만 보여요. 💠 XRP 추적은 모두 함께 보는 화면이에요. 종목 목록을 쓰는 화면을 새로 만들면 `trkList()`(감시)·`rvCards()`(관찰 카드)·`myTags()`(종목 묶음)를 거쳐요. `RAI.cards` 나 수집 자료의 `감시` 표시를 바로 쓰면 다른 사람 종목이 섞여요.
+   - 미리 만든 글과 mp3 는 관리자 목록이에요. 다른 아이디는 `now_brief.json` 의 종목별 토막(`items`)에서 자기 것만 골라 화면이 이어 읽어요(`nowSecs`).
+   - 비서 노트의 시장 이야기는 모두 같은 글이고, 종목 이야기는 `stocks`(감시 종목마다 한 토막)에 적어 아이디마다 자기 것만 보여요. 관리자가 아니면 화면의 `noteMine`·`chkMine` 이 내 목록에 없는 감시 종목이 든 줄과 문장을 빼고, 음성도 그 글로 새로 만들어요. 그래서 노트는 한 줄에 감시 종목 하나만, 제목에는 종목 이름 없이 써요. 쓰는 법은 `briefing.py` `NOTE_GUIDE`(예약 작업이 읽는 guide.txt)와 `checks.py` `HOW` 에 있고, `factbase.py --check-advisor` 가 빠진 종목과 섞인 줄을 찾아요. 시장 이야기에 늘 나오는 큰 회사는 화면 `NM_BIG` 과 `factbase.note_stocks` 를 똑같이 맞춰요.
+   - 관찰 카드의 글은 `review_ai.json` 하나를 함께 쓰고, 다른 아이디의 목록은 워커 KV `rvw:아이디`(12곳까지, 관리자 말고 모두 합쳐 30곳까지)에만 둬요. 저장소에는 합친 목록(`others`)과 관리자 목록에 없는 회사(`hid`)만 남고 **아이디는 적지 않아요**. 이 칸들은 `review_req.py`·`cardswap.py` 만 고쳐요. 관리자 목록은 `cards` 에서 `hid` 를 뺀 것이고, 자동 교체는 관리자 목록에만 해요. 회귀 테스트 `tests/test_review_req.py`·`tests/test_note_stocks.py`·`tests/test_personal.mjs`·`tests/test_worker_auth.mjs`(게이트 8·9/11).

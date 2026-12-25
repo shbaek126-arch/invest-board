@@ -6,6 +6,7 @@
 확인할 일을 모으는 곳
   advisor-todo   보이토스 비서 노트의 '보이토스가 확인할 일'(옛 '해 볼 일')       — 노트 뒤 14일까지, 매일
   advisor-focus  비서 노트 '이번에 지켜볼 것'의 확인 방법(check)                     — 노트 뒤 14일까지, 매일
+  advisor-stock  비서 노트 '내 감시 종목'의 종목별 확인할 것(stocks[].check)       — 가장 최근 노트 것만, 매일
   discover       🔎 종목 발굴 4단계 정성 평가의 '더 확인해 볼 것'(verify)            — 7일마다
   profile        🏢 회사 프로필 보이토스 정리의 '지켜볼 점'(watch)                    — 7일마다
 
@@ -31,8 +32,8 @@ TODAY = NOW.date()
 STATES = ["확인함", "계속 지켜봄", "아직 때가 아님", "확인 못 함"]
 DONE = {"확인함"}  # 이 상태가 되면 다시 고르지 않아요 (advisor 는 기한이 지나면 자연히 빠져요)
 ADVISOR_DAYS = 14   # 비서 노트의 확인할 일은 노트 날짜 뒤 14일까지 지켜봐요
-RECHECK = {"advisor-todo": 1, "advisor-focus": 1, "discover": 7, "profile": 7}
-SRC_NAME = {"advisor-todo": "비서 노트 · 확인할 일", "advisor-focus": "비서 노트 · 지켜볼 것",
+RECHECK = {"advisor-todo": 1, "advisor-focus": 1, "advisor-stock": 1, "discover": 7, "profile": 7}
+SRC_NAME = {"advisor-todo": "비서 노트 · 확인할 일", "advisor-focus": "비서 노트 · 지켜볼 것", "advisor-stock": "비서 노트 · 감시 종목",
             "discover": "종목 발굴 · 더 확인해 볼 것", "profile": "회사 프로필 · 지켜볼 점"}
 
 # 어떤 자료에서 확인하면 되는지 (예약 작업이 datasync pull 뒤 읽는 파일)
@@ -61,6 +62,8 @@ HOW = """너는 사용자의 투자 비서 '보이토스'야. 아래 items 는 �
    - checked: 웹에서 확인한 사실 [{what, source, url, date}] (없으면 빈 배열).
    - next: 다시 볼 날 YYYY-MM-DD (계속 지켜봄·아직 때가 아님일 때).
    - key 는 items 의 key 를 그대로.
+   - 화면은 아이디마다 자기 감시 종목 이야기만 보여 줘(2026-12-25 사용자 요청). 그래서 result 에 감시 종목이 여럿 나오면 한 문장에 한 종목만 쓰고, 문장마다 종목 이름을 넣어.
+     src 가 advisor-stock 이면 그 종목 이야기만 써. '사용자가 들고 있는'처럼 누가 갖고 있는지 드러나는 말은 쓰지 마.
 3. `python3 collector/checks.py --apply /tmp/checks_done.json` 으로 합쳐(docs/checks_ai.json 이 바뀌어). 매수·매도 지시는 하지 마."""
 
 SCHEMA = {"key": "items 의 key 그대로", "state": "|".join(STATES), "result": "보고 1~3문장(~요)",
@@ -90,6 +93,7 @@ def gather():
     """지금 지켜봐야 할 모든 확인할 일 (기한이 지난 비서 노트 일은 빼요)."""
     out = []
     A = load(D / "advisor.json", {}) or {}
+    seen = set()
     for n in (A.get("notes") or [])[:ADVISOR_DAYS + 2]:
         try:
             nd = datetime.fromisoformat(n["date"]).date()
@@ -105,6 +109,12 @@ def gather():
             if isinstance(f, dict) and (f.get("check") or f.get("name")):
                 out.append({"src": "advisor-focus", "ref": n["date"], "ask": f.get("check") or f.get("name"), "name": f.get("name", ""),
                             "why": f.get("why", ""), "due": f.get("due"), "how": ""})
+        for s in n.get("stocks") or []:  # 종목별 확인할 것은 가장 최근 노트 것만 (날마다 문장이 조금씩 달라져 쌓이지 않게)
+            if isinstance(s, dict) and s.get("id") and s["id"] not in seen:
+                seen.add(s["id"])
+                if s.get("check"):
+                    out.append({"src": "advisor-stock", "ref": s["id"], "ask": s["check"], "name": s.get("name", ""),
+                                "why": s.get("text", ""), "due": s.get("due"), "how": ""})
     Dv = load(D / "discover_ai.json", {}) or {}
     DJ = load(D / "discover.json", {}) or {}
     disc = {c.get("id"): c for c in (DJ.get("passed") or []) + (DJ.get("near") or []) if isinstance(c, dict)}
@@ -151,7 +161,8 @@ def pick(n):
         # 순서: 오늘까지 기한인 비서 노트 일 → 처음 보는 비서 노트 일 → 처음 보는 종목 일 → 오래 안 본 것
         adv = x["src"].startswith("advisor")
         dued = bool(due and due <= TODAY.isoformat())
-        rank = (0 if adv and dued else 1 if adv and not prev else 2 if adv else 3 if not prev else 4,
+        stock = x["src"] == "advisor-stock"  # 종목별 확인은 시장 확인 다음에
+        rank = (2.5 if stock else 0 if adv and dued else 1 if adv and not prev else 2 if adv else 3 if not prev else 4,
                 last.timestamp() if last else 0)
         if prev:
             x["prev"] = {k: prev.get(k) for k in ("state", "result", "t") if prev.get(k)}

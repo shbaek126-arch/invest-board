@@ -9,6 +9,7 @@
   weak   두 주 연속 새싹 후보 조건에 안 맞음 ('검토'·'투자 가능'은 이 이유로 빼지 않음)
   stale  8주 동안 확인된 조건이 하나도 없음 ('관찰'만)
 지키는 것
+  - 다른 아이디가 고른 회사(others·hid)의 카드는 지우지 않아요.
   - 사용자가 직접 고르거나 되살린 카드(pin)는 자동으로 빼지 않아요.
   - 그 시장의 재검색이 끝나고 공시까지 읽힌 회사로만 판단하고, 같은 시장의 확인된 후보로만 바꿔요. 대신할 곳이 없으면 그대로 둬요.
   - 후보 점수는 연간 실적이라, 최근 분기도 확인된 곳만 넣어요: 올해 누적 매출이 늘고, 최근 분기 매출이 30% 넘게 줄지 않은 회사.
@@ -111,7 +112,7 @@ def options(rev, ai, mk, now):
 
     def resting(i):
         p = past.get(i)
-        return p and not (p.get("auto") and (today - _day(p["until"])).days >= REST_DAYS)
+        return p and not p.get("oth") and not (p.get("auto") and (today - _day(p["until"])).days >= REST_DAYS)
     L = [x for x in rev.get("items") or [] if x["mk"] == mk and x.get("cand", True) and steady(x) and not x.get("unread") and not x.get("drop")
          and x["id"] not in cards and x["id"] not in asked and not resting(x["id"]) and len(x.get("cautions") or []) <= 1]
     return sorted(L, key=lambda x: -x["score"])
@@ -122,6 +123,8 @@ def due(rev, ai, now):
     data = {x["id"]: x for x in (rev.get("items") or []) + (rev.get("watch") or [])}
     out, skipped = [], []
     for cid, c in (ai.get("cards") or {}).items():
+        if cid in (ai.get("hid") or {}):   # 다른 아이디가 직접 고른 카드는 바꾸지 않아요 (2026-12-25)
+            continue
         it = data.get(cid)
         if pinned(c):
             continue
@@ -177,10 +180,13 @@ def apply(ai, rev, p, now):
         if len(t) < 15 or not re.search(r"\d", t):
             raise ValueError(f"{i}: in_why 에 바꾼 이유를 숫자와 함께 적어 주세요")
         used.add(i)
-        old = ai["cards"].pop(o)
-        old.update(until=today, auto=True, out=f"자동 교체 → {card['name']}")
+        old = ai["cards"][o]
         ai.setdefault("past", {}).pop(i, None)
-        ai["past"][o] = old
+        if o in (ai.get("others") or []):   # 다른 아이디가 보는 회사는 카드를 남기고 관리자 목록에서만 빼요
+            ai.setdefault("hid", {})[o] = today
+        else:
+            ai["past"][o] = ai["cards"].pop(o)
+            old.update(until=today, auto=True, out=f"자동 교체 → {card['name']}")
         card["since"] = today
         card["log"] = ([{"d": today, "note": f"'{old['name']}' 대신 관찰 카드로 이동했어요. {t}"}] + (card.get("log") or []))[:12]
         u = (data[i].get("links") or [[None, None]])[0][1]

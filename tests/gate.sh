@@ -27,6 +27,8 @@ echo "== 8/11 투자검토 카드 ↔ 최근 분기 실적"
 python3 tests/test_cardcheck.py
 python3 collector/cardcheck.py --check
 python3 tests/test_cardswap.py
+python3 tests/test_review_req.py
+python3 tests/test_note_stocks.py
 echo "== 9/11 판정 성적·일정·알림·이름 겹침·산업 진단·지표해석·기간별 인사이트·분석 묶음과 뉴스분야·종목별 수급 기준일·투자지표 출처 칸·사후 점검, 로그인 잠금·백업"
 python3 tests/test_scoreboard.py
 python3 tests/test_flows.py
@@ -54,6 +56,7 @@ node --test tests/test_hgmap.mjs
 python3 tests/test_indicators.py
 python3 tests/test_postclose.py
 node --test tests/test_worker_auth.mjs
+node --test tests/test_personal.mjs
 echo "== 10/11 용어사전: 형식·권유 표현·구간 기준·깨진 참조·고립 용어(경고도 실패)·묵은 결과 파일, 양방향 연결, 화면"
 python3 scripts/build_glossary.py --strict --check
 python3 tests/test_glossary.py
