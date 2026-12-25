@@ -4,7 +4,8 @@
 ② 보유·감시 종목 중 새 신호, 큰 등락, 공시, 수급
 ③ 체크포인트와 다가오는 장 일정
 
-docs/now_brief.json 에 {updated, sections:[{h, text}], marks:[구간 시작 초], audio} 를 쓰고,
+docs/now_brief.json 에 {updated, sections:[{h, text}], marks:[구간 시작 초], audio, items:[[종목, 이름, 글]]} 를 쓰고,
+(sections 의 ②는 관리자 목록이고, 다른 아이디는 화면이 items 에서 자기 종목만 골라 읽어요)
 mp3 는 --out 폴더(news_audio.yml 이 audio 브랜치에 올림)에 now.mp3 로 만든다.
 구간마다 따로 읽어 길이를 재므로 화면에서 지금 읽는 구간을 표시할 수 있다.
 """
@@ -182,19 +183,19 @@ def part1(now, idx, coin=None):
     return " ".join(L)
 
 
-def part2(watch, coin=None):
-    items = (watch or {}).get("items", [])
-    if any((it.get("cfg") or {}).get("adm") for it in items):  # 다른 사용자 감시 종목은 빼고 관리자 목록만 (2026-12-14)
-        items = [it for it in items if (it.get("cfg") or {}).get("adm")]
-    for it in items:   # 코인은 ①과 같은 24시간 값으로 (감시 자료의 당일은 오전 9시부터 센 값이라 숫자가 엇갈렸다)
+def coin_day(items, coin):
+    """코인은 ①과 같은 24시간 값으로 (감시 자료의 당일은 오전 9시부터 센 값이라 숫자가 엇갈렸다)"""
+    for it in items:
         if it.get("type") == "coin" and coin and it["id"] in coin:
             it["chg"] = {**(it.get("chg") or {}), "1d": coin[it["id"]][1]}
-    if not items:
-        return "보유·감시 종목 자료가 아직 없어요."
+    return sorted(items, key=lambda it: -abs((it.get("chg") or {}).get("1d") or 0))  # 읽는 순서대로 (이음말을 차례로 쓰려고)
+
+
+def lines(items):
+    """종목마다 (종목, 이름, 읽을 글). 특별한 움직임이 없으면 글은 None"""
     cut = (datetime.now(KST) - timedelta(days=2)).strftime("%Y-%m-%d")
-    big, quiet = [], []
+    out = []
     nbuy = 0
-    items = sorted(items, key=lambda it: -abs((it.get("chg") or {}).get("1d") or 0))  # 읽는 순서대로 (이음말을 차례로 쓰려고)
     for it in items:
         nm = it["name"].split(" (")[0]
         d1 = (it.get("chg") or {}).get("1d")
@@ -236,7 +237,7 @@ def part2(watch, coin=None):
         if disc:
             more.append(disc_say(disc[0]["t"], "", "새로 ").strip())
         if not head and not more:
-            quiet.append(nm)
+            out.append((it, nm, None))
             continue
         if head:
             sent = [head + "."]
@@ -245,13 +246,30 @@ def part2(watch, coin=None):
             sent = []
             more = [f"{nm}에서는 {m}" if i == 0 else f"또 {m}" for i, m in enumerate(more)]
         sent += [m if m.endswith(("요", "요.")) else m + "어요" if m.endswith("있") else m for m in more]
-        big.append((abs(d1 or 0), " ".join(x if x.endswith(".") else x + "." for x in sent)))
-    big.sort(key=lambda x: -x[0])
+        out.append((it, nm, " ".join(x if x.endswith(".") else x + "." for x in sent)))
+    return out
+
+
+def part2(watch, coin=None):
+    items = (watch or {}).get("items", [])
+    if any((it.get("cfg") or {}).get("adm") for it in items):  # 다른 사용자 감시 종목은 빼고 관리자 목록만 (2026-12-14)
+        items = [it for it in items if (it.get("cfg") or {}).get("adm")]
+    if not items:
+        return "보유·감시 종목 자료가 아직 없어요."
+    rows = lines(coin_day(items, coin))
+    quiet = [nm for _, nm, t in rows if not t]
     L = ["이어서 보유하고 감시하는 종목이에요."]
-    L += [t for _, t in big[:5]]
+    L += [t for _, _, t in rows if t][:5]
     if quiet:
         L.append(f"{', '.join(quiet[:4])}{'은' if has_bat(quiet[min(len(quiet), 4) - 1]) else '는'} 특별한 움직임이 없었어요.")
     return " ".join(L)
+
+
+def each(watch, coin=None):
+    """종목마다 한 토막씩 [id, 이름, 글 또는 null], 많이 움직인 순서. 관리자가 아닌 아이디의 화면이 자기 감시 목록만 골라 ②를 만들어요
+    (2026-12-25 사용자 요청: 아이디마다 관심 종목이 다름). 누구의 종목인지는 적지 않아요"""
+    items = [it for it in (watch or {}).get("items", []) if it.get("status", "current") == "current"]
+    return [[it["id"], nm, t] for it, nm, t in lines(coin_day(items, coin))]
 
 
 def has_bat(w):
@@ -307,7 +325,7 @@ def main():
     secs = [{"h": "① 장 상황과 지수", "text": part1(now, idx, coin)},
             {"h": "② 보유·감시 종목", "text": part2(watch, coin)},
             {"h": "③ 체크포인트", "text": part3(now, idx, thermo)}]
-    res = {"updated": now.isoformat(timespec="seconds"), "sections": secs, "marks": [], "audio": None}
+    res = {"updated": now.isoformat(timespec="seconds"), "sections": secs, "marks": [], "audio": None, "items": each(watch, coin)}
     if not a.no_audio:
         out = pathlib.Path(a.out)
         out.mkdir(parents=True, exist_ok=True)

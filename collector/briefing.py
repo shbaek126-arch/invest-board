@@ -842,7 +842,7 @@ def pick_scripts():
             L.append(f"조건 하나만 아깝게 못 넘은 회사도 {len(d['near'])}곳 있어요.")
         out["discover"] = L
     rai = load("review_ai.json", {}) or {}
-    C = list((rai.get("cards") or {}).values())
+    C = [c for i, c in (rai.get("cards") or {}).items() if i not in (rai.get("hid") or {})]   # 미리 만드는 음성은 관리자 목록으로
     if C:
         L = [f"보이토스와 함께 지켜보는 회사는 {len(C)}곳이에요."]
         for st in ["투자 가능", "검토", "관찰", "보류"]:

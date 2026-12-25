@@ -570,11 +570,13 @@ def ai_dump(path):
                 "(1-2) 관찰 카드 자동 교체(2026-12-23 사용자 요청): (1)을 저장한 뒤 `python collector/cardswap.py --plan /tmp/swap.json` 을 돌린다. swaps 가 있으면 "
                 "각 항목의 options 가운데 분야 지도와 맞고 근거가 뚜렷한 한 곳을 골라 새 카드(status '관찰')를 만들고, swap 파일의 그 항목에 in=회사 id, in_why=왜 이 회사로 바꿨는지 숫자를 넣은 1~2문장(~요 말투)을 적은 뒤 "
                 "`python collector/cardswap.py --apply /tmp/swap.json` 을 돌린다(빼기·기록은 이 스크립트가 한다. 카드를 손으로 past 에 옮기지 않는다). 맞는 회사가 없으면 in 을 비워 두면 그 카드는 그대로 남는다. "
-                "(2) candidates(이번 주 새싹 후보) 중 분야 지도와 맞고 근거가 뚜렷한 회사를 골라 새 카드(status '관찰')를 만든다. 교체로 들어온 곳까지 합쳐 이번 주 새 카드는 많아야 3곳이다. 카드는 모두 25곳을 넘기지 않는다(사용자 요청 카드는 이 한도와 상관없이 만든다). "
+                "(2) candidates(이번 주 새싹 후보) 중 분야 지도와 맞고 근거가 뚜렷한 회사를 골라 새 카드(status '관찰')를 만든다. 교체로 들어온 곳까지 합쳐 이번 주 새 카드는 많아야 3곳이다. 카드는 모두 25곳을 넘기지 않는다(사용자 요청 카드와 hid 에 있는 회사는 이 한도와 상관없이 만들고 세지 않는다). "
+                "others·others_at·hid 는 아이디마다 다른 목록을 맞추는 칸이라 고치거나 지우지 않는다. hid 의 회사도 카드는 똑같이 매주 다시 쓴다. "
                 "(3) themes_due 가 true 면 themes(유망 분야 지도)를 다시 살펴 고치고 themes_t 를 지금으로 바꾼다. updated 도 고친다. "
                 "숫자는 data 에 있는 것만 쓰고, 모르는 것은 '확인 필요'라고 쓴다. "
                 "매출·영업이익·주가가 크게 바뀌었으면 now 에 '무엇이 얼마나'와 '왜'(공시·실적 발표에 적힌 사실: 어떤 제품·고객·원가·일회성 요인)를 함께 쓰고, 이유를 확인 못 하면 '이유는 확인 필요'라고 밝힌다. 매수·매도 지시는 하지 않는다."),
         "schema": {"card": CARD_SCHEMA, "theme": THEME_SCHEMA},
+        "hid": sorted(ai.get("hid") or {}),
         "themes_due": themes_old, "themes": ai.get("themes") or [],
         "cards": carded, "requested": requested, "candidates": fresh,
     }

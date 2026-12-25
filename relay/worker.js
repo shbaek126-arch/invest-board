@@ -4,7 +4,7 @@
 // 2) 시세 중계: https://<내 워커 주소>/?u=<네이버 시세 주소(URL 인코딩)>
 // 3) 10분마다 GitHub 뉴스 수집 깨우기 (아래 wakeCollector)
 // 4) 아이디·비밀번호 로그인
-//    - KV 저장소를 USERS 라는 이름으로 연결 (사용자·관심종목·사람마다 감시 목록 track:u:아이디·가상투자 vpf:아이디 저장)
+//    - KV 저장소를 USERS 라는 이름으로 연결 (사용자·관심종목·사람마다 감시 목록 track:u:아이디·가상투자 vpf:아이디·관찰 카드 rvw:아이디 저장)
 //    - Secret ADMIN_ID, ADMIN_PASSWORD = 관리자 계정 (관리자는 /admin 에서 사용자 추가·차단)
 //    - 셋 중 하나라도 없으면 잠금 없이 열려 있습니다.
 //    - 비밀번호를 거듭 틀리면 15분 잠그고, 계정·목록을 하루 한 번 D1(CRYPTO_DB)에 백업해요(2026-12-22)
@@ -151,22 +151,62 @@ async function saveTrack(request, env, me) {
   return json({ ok: true, dispatched: r.ok, status: r.status, skipped });
 }
 
-// 🌱 투자검토 관찰 카드 추가·빼기 (2026-12-16): 관찰 카드는 모두가 같이 보는 것이라 관리자만 바꿔요.
-// review_req.yml 을 불러 docs/review_ai.json 을 고쳐요(1~2분). 새 카드 내용은 일요일 아침 보이토스가 채워요.
+// 🌱 투자검토 관찰 카드: 아이디마다 따로 (2026-12-25). 카드 글은 저장소 review_ai.json 하나를 함께 쓰고, 누가 무엇을 보는지는 KV 에만 둬요.
+//   관리자 목록 = review_ai.json 의 카드(hid 에 적힌 것은 빼고). 다른 아이디 = KV "rvw:<아이디>".
+// 바꿀 때마다 관리자가 아닌 아이디들의 목록을 합쳐(아이디는 빼고) review_req.yml 에 넘겨요. 새 회사의 카드는 일요일 아침 보이토스가 만들어요.
+const RVW_MAX = 12, RVW_ALL_MAX = 30; // 한 아이디, 관리자 말고 모두 합쳐서 (카드는 매주 다시 쓰니 작업량 때문에)
+const RVW_RX = /^(kr:[0-9A-Z]{6}|us:[A-Z0-9.\-]{1,12})$/;
+const rvwKey = (id) => "rvw:" + id;
+const getRvw = async (env, id) => (await env.USERS.get(rvwKey(id), "json")) || { list: [], past: [] };
+// 관리자 말고 다른 아이디들의 목록 합치기. 방금 바꾼 사람(who)의 목록은 KV 에 늦게 보일 수 있어 mine 으로 받아요
+async function rvwOthers(env, who, mine) {
+  const lists = mine ? [mine] : [], M = new Map();
+  let cursor;
+  do {
+    const r = await env.USERS.list({ prefix: "rvw:", cursor });
+    for (const k of r.keys) if (k.name !== rvwKey(who || "")) { const L = await env.USERS.get(k.name, "json"); if (L) lists.push(L); }
+    cursor = r.list_complete ? null : r.cursor;
+  } while (cursor);
+  for (const L of lists) for (const x of L.list || []) if (RVW_RX.test(x.id) && !M.has(x.id)) M.set(x.id, { id: x.id, name: x.name });
+  return [...M.values()];
+}
+const reviewSend = (env, req) => fetch("https://api.github.com/repos/shbaek126-arch/invest-board/actions/workflows/review_req.yml/dispatches", {
+  method: "POST",
+  headers: { "Authorization": "Bearer " + env.GH_TOKEN, "Accept": "application/vnd.github+json", "User-Agent": "invest-relay" },
+  body: JSON.stringify({ ref: "main", inputs: { req: JSON.stringify({ ...req, at: Date.now() }) } }),
+});
+// 계정을 지우거나 백업에서 되살린 뒤 합친 목록을 다시 맞추기. 실패해도 다음에 누가 목록을 바꿀 때 맞춰져요
+async function reviewSync(env, who, mine) {
+  if (env.GH_TOKEN) await reviewSend(env, { act: "sync", others: await rvwOthers(env, who, mine) }).catch(() => {});
+}
 async function reviewReq(request, env, me) {
-  if (!me.admin) return json({ error: "관찰 카드는 관리자만 바꿀 수 있어요" }, 403);
   const b = await request.json().catch(() => null);
   const act = b && b.act, id = String((b && b.id) || "");
-  if (!["add", "del"].includes(act) || !/^(kr:[0-9A-Z]{6}|us:[A-Z0-9.\-]{1,12})$/.test(id)) return json({ error: "잘못된 요청" }, 400);
-  const name = String((b && b.name) || "").replace(/[<>"'\\]/g, "").trim().slice(0, 40);
+  if (!["add", "del"].includes(act) || !RVW_RX.test(id)) return json({ error: "잘못된 요청" }, 400);
+  const name = String((b && b.name) || "").replace(/[<>"'\\]/g, "").trim().slice(0, 40) || id.split(":")[1];
   if (!env.GH_TOKEN) return json({ error: "GH_TOKEN 이 없어요" }, 500);
-  const r = await fetch("https://api.github.com/repos/shbaek126-arch/invest-board/actions/workflows/review_req.yml/dispatches", {
-    method: "POST",
-    headers: { "Authorization": "Bearer " + env.GH_TOKEN, "Accept": "application/vnd.github+json", "User-Agent": "invest-relay" },
-    body: JSON.stringify({ ref: "main", inputs: { req: JSON.stringify({ act, id, name }) } }),
-  });
-  if (!r.ok) return json({ error: "요청을 못 보냈어요 (" + r.status + ")" }, 502);
-  return json({ ok: true });
+  if (me.admin) {
+    const r = await reviewSend(env, { act, id, name, others: await rvwOthers(env) });
+    return r.ok ? json({ ok: true }) : json({ error: "요청을 못 보냈어요 (" + r.status + ")" }, 502);
+  }
+  const L = await getRvw(env, me.id), day = todayKst(), had = L.list.find((x) => x.id === id);
+  if (act === "add") {
+    if (had) return json({ ok: true, ...L });
+    if (L.list.length >= RVW_MAX) return json({ error: `관찰 카드는 ${RVW_MAX}곳까지예요. 먼저 하나를 빼 주세요` }, 400);
+    L.list = [...L.list, { id, name, d: day }];
+    L.past = L.past.filter((x) => x.id !== id);
+  } else {
+    if (!had) return json({ ok: true, ...L });
+    L.list = L.list.filter((x) => x.id !== id);
+    L.past = [{ ...had, until: day }, ...L.past.filter((x) => x.id !== id)].slice(0, 40);
+  }
+  const others = await rvwOthers(env, me.id, L);
+  if (act === "add" && others.length > RVW_ALL_MAX) return json({ error: "지금은 모두 합친 관찰 카드가 꽉 찼어요. 자리가 나면 다시 넣어 주세요" }, 400);
+  const r = await reviewSend(env, { act: "sync", others });
+  if (act === "add" && !r.ok) return json({ error: "요청을 못 보냈어요 (" + r.status + ")" }, 502);
+  L.updated = new Date().toISOString();
+  await env.USERS.put(rvwKey(me.id), JSON.stringify(L));
+  return json({ ok: true, ...L });
 }
 
 // 🔬 딥리서치 초안 요청 (2026-12-21): DRAFT 종목의 '📝 초안 요청' — 관리자만. research_req.yml 이
@@ -1084,9 +1124,9 @@ async function lockKeys(request, env, id) {
 }
 
 // ---------- 계정·목록 백업 (2026-12-22) ----------
-// KV 의 계정(user:)·관심종목(watch:)·감시 목록(track:)·가상투자(vpf:)를 하루 한 번 D1 에 그대로 복사하고 14일 보관해요.
+// KV 의 계정(user:)·관심종목(watch:)·감시 목록(track:)·가상투자(vpf:)·관찰 카드 목록(rvw:)을 하루 한 번 D1 에 그대로 복사하고 14일 보관해요.
 // Cloudflare 밖으로 나가지 않아요. 관리자 화면에는 날짜와 아이디만 보이고, 가상투자 값은 관리자에게도 보여 주지 않아요.
-const BK_DAYS = 14, BK_PREFIX = ["user:", "watch:", "track:", "vpf:"];
+const BK_DAYS = 14, BK_PREFIX = ["user:", "watch:", "track:", "vpf:", "rvw:"];
 const bkTable = (env) => env.CRYPTO_DB.prepare("CREATE TABLE IF NOT EXISTS kv_backup (day TEXT NOT NULL, k TEXT NOT NULL, v TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (day, k))").run();
 async function kvBackup(env) {
   if (!authOn(env) || !env.CRYPTO_DB) return { ok: false, reason: "D1 이 연결되지 않았어요" };
@@ -1109,7 +1149,7 @@ async function kvBackup(env) {
     ...(lockReady ? [db.prepare("DELETE FROM login_fail WHERE at < ?1").bind(now - 864e5)] : [])]);
   return { ok: true, day, n: rows.length };
 }
-const bkKeys = (id) => ["user:" + id, "watch:" + id, trackKey(id), "vpf:" + id];
+const bkKeys = (id) => ["user:" + id, "watch:" + id, trackKey(id), "vpf:" + id, rvwKey(id)];
 async function handleBackup(request, env) { // 관리자만 (부르는 곳에서 확인)
   if (!env.CRYPTO_DB) return json({ error: "D1(CRYPTO_DB)이 연결되지 않아 백업이 없어요" }, 503);
   await bkTable(env);
@@ -1143,6 +1183,7 @@ async function handleBackup(request, env) { // 관리자만 (부르는 곳에서
     } else await env.USERS.put(k, v);
     n++;
   }
+  if (old.has(rvwKey(id))) await reviewSync(env, id, JSON.parse(old.get(rvwKey(id))));
   return json({ ok: true, restored: n });
 }
 
@@ -1181,21 +1222,21 @@ $("#add").onsubmit=async e=>{e.preventDefault();try{await call("POST","/api/user
 $("#list").onclick=async e=>{const b=e.target.closest("button");if(!b)return;try{
  if(b.dataset.b){await call("POST","/api/users/"+b.dataset.b,{blocked:b.dataset.v==="1"})}
  else if(b.dataset.r){const p=prompt(b.dataset.r+" 의 새 비밀번호 (8자 이상)");if(!p)return;await call("POST","/api/users/"+b.dataset.r,{pw:p});alert("바꿨어요. 그 사람은 새 비밀번호로 다시 로그인해야 해요.")}
- else if(b.dataset.d){if(!confirm(b.dataset.d+" 계정을 삭제할까요? 관심종목·감시 목록·가상투자도 함께 지워져요. (백업에는 14일 남아 있다가 지워져요)"))return;await call("DELETE","/api/users/"+b.dataset.d)}
+ else if(b.dataset.d){if(!confirm(b.dataset.d+" 계정을 삭제할까요? 관심종목·감시 목록·관찰 카드·가상투자도 함께 지워져요. (백업에는 14일 남아 있다가 지워져요)"))return;await call("DELETE","/api/users/"+b.dataset.d)}
  load()}catch(x){alert(x.message)}};
 let BK=[];
 async function loadBk(){try{const j=await call("GET","/api/backup");BK=j.days;$("#bd").innerHTML=BK.map((d,i)=>\`<option value="\${i}">\${esc(d.day)}</option>\`).join("");bkIds();
  msg($("#bm"),BK.length?"가장 최근 백업: "+BK[0].day:"아직 백업이 없어요. 하루 안에 첫 백업이 만들어져요.",1)}catch(x){msg($("#bm"),x.message)}}
 function bkIds(){const d=BK[$("#bd").value];$("#bi").innerHTML=d?d.ids.map(i=>\`<option>\${esc(i)}</option>\`).join(""):""}
 $("#bd").onchange=bkIds;
-$("#bg").onclick=async()=>{const d=BK[$("#bd").value],id=$("#bi").value;if(!d||!id)return;if(!confirm(id+" 의 관심종목·감시 목록·가상투자를 '"+d.day+"' 백업으로 되돌릴까요? 지금 값은 '되살리기 전'으로 따로 남겨 둬요."))return;try{await call("POST","/api/backup",{id,day:d.day});await loadBk();load();msg($("#bm"),"되돌렸어요.",1)}catch(x){msg($("#bm"),x.message)}};
+$("#bg").onclick=async()=>{const d=BK[$("#bd").value],id=$("#bi").value;if(!d||!id)return;if(!confirm(id+" 의 관심종목·감시 목록·관찰 카드·가상투자를 '"+d.day+"' 백업으로 되돌릴까요? 지금 값은 '되살리기 전'으로 따로 남겨 둬요."))return;try{await call("POST","/api/backup",{id,day:d.day});await loadBk();load();msg($("#bm"),"되돌렸어요.",1)}catch(x){msg($("#bm"),x.message)}};
 load();loadBk();
 </script>`;
   return page("관리 · 인베스트 보드", `<div class="box wide"><div class="top"><h1><span></span>사용자 관리</h1><a href="/">← 보드로</a></div>
 <p>관리자(${me.id})만 보는 화면이에요. 사용자를 추가하고, 막거나, 비밀번호를 바꿀 수 있어요. 막으면 그 사람은 바로 다시 들어오지 못해요.</p>
 <h2>사용자 추가</h2><form id="add" class="row" style="align-items:flex-end"><div style="flex:1"><label>아이디 (영문 소문자·숫자 3~20자)</label><input id="nid" autocapitalize="none" required></div><div style="flex:1"><label>비밀번호 (8자 이상)</label><input id="npw" required minlength="8"></div><button>추가</button></form><p id="am"></p>
 <h2>사용자 목록</h2><table><thead><tr><th>아이디</th><th>상태</th><th>만든 날</th><th></th></tr></thead><tbody id="list"><tr><td colspan="4">불러오는 중</td></tr></tbody></table>
-<h2>백업에서 되살리기</h2><p>계정·관심종목·감시 목록·가상투자를 하루 한 번 Cloudflare 안에 복사하고 14일 보관해요. 여기에는 날짜와 아이디만 보이고, 가상투자 값은 관리자에게도 보이지 않아요.</p>
+<h2>백업에서 되살리기</h2><p>계정·관심종목·감시 목록·관찰 카드·가상투자를 하루 한 번 Cloudflare 안에 복사하고 14일 보관해요. 여기에는 날짜와 아이디만 보이고, 가상투자 값은 관리자에게도 보이지 않아요.</p>
 <div class="row"><select id="bd" aria-label="백업 날짜"></select><select id="bi" aria-label="아이디"></select><button class="ghost" id="bg" type="button">되살리기</button></div><p id="bm"></p>
 <p style="margin-top:18px">관리자 비밀번호는 Cloudflare 설정(ADMIN_PASSWORD)에서 바꿔요. 바꾸면 모든 사람이 다시 로그인해야 해요.</p></div>${script}`);
 }
@@ -1238,7 +1279,10 @@ async function handleAuth(request, env, here) {
     if (m === "GET") return json(await getTrack(env, me));
     if (m === "POST") return saveTrack(request, env, me);
   }
-  if (p === "/api/review" && m === "POST") return reviewReq(request, env, me);
+  if (p === "/api/review") { // 내 관찰 카드 (사람마다 따로, 관리자 목록은 review_ai.json)
+    if (m === "GET") return json(me.admin ? { admin: true } : await getRvw(env, me.id));
+    if (m === "POST") return reviewReq(request, env, me);
+  }
   if (p === "/api/research-req" && m === "POST") return researchReq(request, env, me);
   if (p === "/api/vpf") { // 내 가상투자 (수량·평단가) — 본인만
     if (m === "GET") return json((await env.USERS.get("vpf:" + me.id, "json")) || { ok: false, pos: {} });
@@ -1297,7 +1341,7 @@ async function handleAuth(request, env, here) {
       const id = mm[1], key = "user:" + id;
       const u = await env.USERS.get(key, "json");
       if (!u) return json({ error: "없는 사용자예요" }, 404);
-      if (m === "DELETE") { await env.USERS.delete(key); await env.USERS.delete("watch:" + id); await env.USERS.delete(trackKey(id)); await env.USERS.delete("vpf:" + id); userCache.delete(id); return json({ ok: true }); }
+      if (m === "DELETE") { await env.USERS.delete(key); await env.USERS.delete("watch:" + id); await env.USERS.delete(trackKey(id)); await env.USERS.delete("vpf:" + id); const rv = await env.USERS.get(rvwKey(id)); if (rv) { await env.USERS.delete(rvwKey(id)); await reviewSync(env, id); } userCache.delete(id); return json({ ok: true }); }
       if (m === "POST") {
         const b = await request.json().catch(() => ({}));
         if (typeof b.blocked === "boolean") { u.blocked = b.blocked; u.ver = (u.ver || 0) + 1; }

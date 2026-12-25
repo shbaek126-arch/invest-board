@@ -100,3 +100,31 @@ test("투자 책임 안내: 로그인 화면과 보드 화면의 문구가 같�
   assert.match(board, /권유하는 것이 아닙니다.*책임은 투자자 본인에게 있습니다/);
   assert.ok(t.includes(`<p class="duty">${board}</p>`));
 });
+test("관찰 카드 목록은 아이디마다 따로, 저장소로는 아이디 없이 합친 목록만", async () => {
+  const W = await worker(), E = env({ GH_TOKEN: "t" }), sent = [], old = globalThis.fetch;
+  let gh = 204;
+  globalThis.fetch = async (u, o) => { if (String(u).includes("review_req.yml")) { sent.push(JSON.parse(JSON.parse(o.body).inputs.req)); return new Response(null, { status: gh }); } return new Response("{}", { status: 404 }); };
+  try {
+    const c = cookie(await login(W, E, "boss", "right-password")), who = {};
+    for (const id of ["friend", "sister"]) { await api(W, E, c, "/api/users", "POST", { id, pw: "friend-pass" }); who[id] = cookie(await login(W, E, id, "friend-pass")); }
+    const list = async (k) => (await (await api(W, E, k, "/api/review")).json()).list?.map((x) => x.id);
+    const post = (k, act, id, name = "회사") => api(W, E, k, "/api/review", "POST", { act, id, name });
+    assert.deepEqual(await list(who.friend), []);
+    assert.equal((await post(who.friend, "add", "kr:000001")).status, 200);
+    assert.equal((await post(who.sister, "add", "us:RKLB")).status, 200);
+    assert.deepEqual(await list(who.friend), ["kr:000001"]); assert.deepEqual(await list(who.sister), ["us:RKLB"]);
+    assert.equal(await list(c), undefined, "관리자 목록은 저장소 카드에서 읽음");
+    assert.equal(sent[1].act, "sync"); assert.deepEqual(sent[1].others.map((x) => x.id).sort(), ["kr:000001", "us:RKLB"]);
+    assert.equal((await post(c, "add", "kr:000009")).status, 200);
+    assert.equal(sent[2].act, "add"); assert.equal(sent[2].others.length, 2);
+    assert.ok(!/friend|sister|boss/.test(JSON.stringify(sent)), "아이디를 보내지 않음");
+    assert.equal((await post(who.friend, "del", "kr:000001")).status, 200);
+    const j = await (await api(W, E, who.friend, "/api/review")).json(); assert.deepEqual([j.list.length, j.past[0].id], [0, "kr:000001"]);
+    gh = 500; assert.equal((await post(who.friend, "add", "kr:000002")).status, 502); assert.deepEqual(await list(who.friend), [], "못 보냈으면 저장하지 않음"); gh = 204;
+    for (let i = 0; i < 12; i++) assert.equal((await post(who.friend, "add", "kr:1000" + (10 + i))).status, 200);
+    assert.equal((await post(who.friend, "add", "kr:200000")).status, 400, "12곳까지");
+    assert.equal((await post(who.friend, "add", "<x>")).status, 400);
+    assert.equal((await api(W, E, c, "/api/users/sister", "DELETE")).status, 200);
+    assert.ok(!E.USERS.m.has("rvw:sister") && !sent.at(-1).others.some((x) => x.id === "us:RKLB"), "계정을 지우면 목록도 지움");
+  } finally { globalThis.fetch = old; }
+});
