@@ -361,7 +361,7 @@ const TTS_RATE = "+3%"; // 모든 브리핑과 같은 빠르기 (collector/ttsno
 const ttsRate = (t) => (t.length > 55 ? "-2%" : TTS_RATE); // 긴 문장은 조금 천천히 (ttsnorm.py RATE_LONG·EASE_LEN, 2026-12-24)
 // 발음 정규화 판 (2026-12-18). 화면이 보낸 판(norm)과 함께 보관 열쇠에 넣어, 규칙이 바뀌면 옛 음성(예: '악재 0건'을 '공건'으로 읽은 것)을 다시 쓰지 않아요.
 // 규칙은 화면(docs/index.html normalizeKoreanTTS)과 collector/ttsnorm.py, 낱말은 docs/tts_lexicon.json 에 있어요.
-const TTS_NORM_VER = "7"; // 2026-12-24: 긴 문장 나누기·천천히 읽기. 화면이 보내는 norm 값에 사전 판이 들어 있어 배포 전에도 옛 음성은 다시 쓰지 않아요
+const TTS_NORM_VER = "8"; // 2026-12-25: 숫자를 말하는 그대로 한글로 풀어 쓰기. 화면이 보내는 norm 값에 사전 판이 들어 있어 배포 전에도 옛 음성은 다시 쓰지 않아요
 // 예전 화면이 고치지 않은 글을 보내도 '0건' 이 '공건' 으로 읽히지 않게 마지막으로 한 번 더 (홀로 선 0 + 한글 -> 영)
 const ttsSafe = (t) => t.replace(/(?<![\d.,])0(?![\d.,])(?=\s?[가-힣])/g, "영");
 // 24kHz·48kbps·모노 mp3 의 조용한 프레임 하나(0.024초)
