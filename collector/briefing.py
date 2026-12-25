@@ -767,6 +767,16 @@ EXTRA = """[탭별로 더 쓸 것]
   탭 파일 '근거 확인 단계'의 '딥리서치 점검'에서 형식 문제·숫자·날짜 경고가 있는 종목 숫자나 '아직 안 정한 이견'은 단정하지 말고 '미확인'·'원문 대조 전'이라고 밝혀."""
 
 
+NOTE_GUIDE = """[비서 노트(docs/advisor.json)를 쓸 때 — 아이디마다 자기 종목만 보여요 (2026-12-25 사용자 요청)]
+- 노트에 stocks 를 꼭 넣어: 자료 watch.json 의 status 가 current 인 종목을 하나도 빼지 말고
+  [{"id": watch.json 의 id 그대로, "name": 종목 이름, "text": 그 종목의 오늘 이야기 1~3문장(~요, 숫자는 자료 값), "check": 보이토스가 확인할 것 한 가지(없으면 ""), "due": "YYYY-MM-DD" 또는 ""}].
+  text 에는 그 종목 이야기만 쓰고 첫 문장에 종목 이름을 넣어. 특별한 일이 없으면 '특별한 움직임이 없었어요'라고 짧게. check 는 정말 확인할 일이 있을 때만.
+- summary·long 은 시장 이야기 위주로 쓰고, 감시 종목을 말할 때는 그 문장에 종목 이름을 넣어(다른 아이디에서는 그 문장을 통째로 빼요).
+- focus·caution·followup·todo 는 한 줄에 감시 종목 하나만. 두 종목을 한 줄에 묶지 마. headline 에는 감시 종목 이름을 넣지 마.
+- '보유 종목', '들고 계신 종목'처럼 누가 무엇을 갖고 있는지 드러나는 말과 아이디는 쓰지 마.
+- script 는 watch.json 에서 cfg.adm 이 true 인 종목(그 표시가 아무 데도 없으면 전부)만 말해. 다른 아이디의 음성은 화면이 따로 만들어."""
+
+
 def dump(folder):
     """예약 작업이 읽을 탭별 자료 묶음과 지난 브리핑을 파일로 내보낸다."""
     f = Path(folder)
@@ -801,7 +811,7 @@ def dump(folder):
                                                   ensure_ascii=False, indent=1), encoding="utf-8")
     (f / "schema.json").write_text(json.dumps(SCHEMA, ensure_ascii=False, indent=1), encoding="utf-8")
     (f / "schema_insight.json").write_text(json.dumps(SCHEMA_INSIGHT, ensure_ascii=False, indent=1), encoding="utf-8")
-    (f / "guide.txt").write_text(SYSTEM + "\n\n" + FACT_GUIDE + "\n\n" + EXTRA, encoding="utf-8")
+    (f / "guide.txt").write_text(SYSTEM + "\n\n" + FACT_GUIDE + "\n\n" + EXTRA + "\n\n" + NOTE_GUIDE, encoding="utf-8")
     print("내보냄", f)
 
 

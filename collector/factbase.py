@@ -628,6 +628,29 @@ def check_briefing(folder, path, write=False):
     return bad
 
 
+def note_stocks(n, watch):
+    """비서 노트의 종목 이야기가 아이디마다 나뉘는 모양인지(briefing.py NOTE_GUIDE). 틀린 곳을 [(자리, 내용)] 으로."""
+    cur = {i["id"]: i["name"].split(" (")[0].strip() for i in (watch or {}).get("items", []) if i.get("status") == "current"}
+    rows = n.get("stocks") or []
+    have = {s.get("id"): s for s in rows if isinstance(s, dict)}
+    out = [("stocks", f"{nm} 이야기가 없어요") for i, nm in cur.items() if not (have.get(i) or {}).get("text")]
+    big = {"삼성전자", "SK하이닉스", "엔비디아", "애플", "테슬라", "마이크로소프트", "아마존", "알파벳", "메타", "브로드컴", "TSMC", "비트코인", "이더리움"}  # 화면 NM_BIG
+    names = [nm for nm in cur.values() if nm not in big]
+    for i, s in have.items():
+        more = [nm for nm in names if nm in (s.get("text") or "") and nm != cur.get(i)]
+        if more:
+            out.append((f"stocks {s.get('name')}", f"다른 종목이 섞였어요: {', '.join(more)}"))
+    if any(nm in (n.get("headline") or "") for nm in names):
+        out.append(("headline", "감시 종목 이름은 제목에 넣지 않아요"))
+    for k in ("focus", "caution", "followup", "todo"):
+        for x in n.get(k) or []:
+            t = json.dumps(x, ensure_ascii=False)
+            two = [nm for nm in names if nm in t]
+            if len(two) > 1 and "비트코인" not in t:
+                out.append((k, f"한 줄에 종목이 둘 이상이에요: {', '.join(two)}"))
+    return out
+
+
 def check_advisor(folder, path, write=False):
     path = Path(path)
     A = json.loads(path.read_text(encoding="utf-8"))
@@ -645,7 +668,7 @@ def check_advisor(folder, path, write=False):
             if f == "advisor.json":
                 d = {"notes": (d.get("notes") or [])[1:8]}  # 지난 노트(followup 의 '그때 말한 숫자')
             if f == "watch.json":
-                d = {"items": [{k: i.get(k) for k in ("last", "chg", "trend", "signals", "moves")} for i in d.get("items", [])]}
+                d = {"items": [{k: i.get(k) for k in ("last", "chg", "trend", "signals", "moves", "flows", "disc", "say")} for i in d.get("items", [])]}
             pool += numbers_in(d)
     r = check_one(n, sorted(set(pool)), list(SOURCES))
     print(f"[비서 노트 {n.get('date')}] 숫자 {r['numbers']}개 중 {r['matched']}개가 자료와 맞음")
@@ -654,10 +677,13 @@ def check_advisor(folder, path, write=False):
     heard = spoken_bad(n)
     for where, s in heard:
         print(f"   ✗ 귀로 들으면 헷갈리는 문장  ({where}) '{s}' → '…할지' 대신 '… 여부를'로 고쳐 주세요")
+    mixed = note_stocks(n, load("watch.json"))
+    for where, s in mixed:
+        print(f"   ✗ 종목 나누기  ({where}) {s}")
     if write:
         n["fact_check"] = r
         path.write_text(json.dumps(A, ensure_ascii=False, indent=1), encoding="utf-8")
-    return len(r["unmatched"]) + len(heard)
+    return len(r["unmatched"]) + len(heard) + len(mixed)
 
 
 def main():

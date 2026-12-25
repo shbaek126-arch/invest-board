@@ -21,6 +21,15 @@ const DATA = {
   "/now_brief.json": { updated: NOW, audio: "https://a.example/now.mp3", marks: [0, 1, 2], sections: [{ h: "① 장 상황과 지수", text: "장 이야기." }, { h: "② 보유·감시 종목", text: "관리종목 이야기." }, { h: "③ 체크포인트", text: "오늘 브리핑은 여기까지예요." }],
     items: [["000002", "친구종목", "친구종목은 하루에 5% 올랐어요."], ["000001", "관리종목", null]] },
 };
+DATA["/briefing.json"] = { updated: NOW, tabs: {}, advisor: { for: NOW, audio: "https://a.example/note.mp3" } };
+DATA["/advisor.json"] = { updated: NOW, notes: [{ date: "2026-12-25", written: NOW, mood: "혼조", headline: "코스피가 올랐어요", summary: "코스피가 1퍼센트 올랐어요. 관리종목은 크게 내렸어요.", long: "금리는 내려가는 중이에요. 감시 종목은 쉬어 가요.",
+  focus: [{ name: "금리 결정", why: "내일 나와요.", check: "금리를 볼게요" }, { name: "관리종목 공시", why: "관리종목은 새 공시가 있어요.", check: "공시를 볼게요" }, { name: "감시 종목 관리종목과 친구종목", why: "관리종목은 내렸어요. 친구종목은 올랐어요. 둘은 달라요.", check: "친구종목 수급을 볼게요." }],
+  todo: [{ what: "환율을 확인할게요", how: "지표", due: "2026-12-28" }, { what: "관리종목 수급을 확인할게요", how: "수급", due: "2026-12-28" }], caution: ["달러가 강해요.", "관리종목은 거래가 적어요."],
+  followup: [{ was: "관리종목 공시", now: "관리종목은 공시가 나왔어요.", verdict: "맞음" }, { was: "외국인 매수", now: "외국인이 샀어요.", verdict: "맞음" }],
+  stocks: [{ id: "000001", name: "관리종목", text: "관리종목은 거래가 줄었어요.", check: "관리종목 거래량" }, { id: "000002", name: "친구종목", text: "친구종목은 거래가 늘었어요.", check: "친구종목 거래량" }], script: "보이토스예요. 관리종목이 내렸어요." }] };
+const ck = (src, ref, name, ask, result) => ({ src, ref, name, ask, result, state: "확인함", t: NOW });
+DATA["/checks_ai.json"] = { updated: NOW, items: { a: ck("advisor-focus", "2026-12-25", "금리 결정", "금리를 볼게요", "금리는 그대로예요."), b: ck("advisor-todo", "2026-12-25", "", "관리종목 수급을 확인할게요", "관리종목은 외국인이 팔았어요."),
+  c: ck("advisor-stock", "000001", "관리종목", "관리종목 거래량", "거래량이 절반이에요."), d: ck("advisor-stock", "000002", "친구종목", "친구종목 거래량", "거래량이 두 배예요."), e: ck("discover", "kr:000009", "발굴회사", "수주를 봐요", "수주가 늘었어요.") } };
 DATA["/profile.json"] = { updated: NOW, items: DATA["/ownership.json"].items.map((o) => ({ ...o, sum: {}, events: [] })) };
 const track = { boss: [["000001", "관리종목"]], friend: [["000002", "친구종목"]], newbie: [] };
 const rvw = { friend: [{ id: "kr:000004", name: "친구카드", d: "2026-12-25" }], newbie: [] };
@@ -67,11 +76,20 @@ test("아이디마다 자기 종목만", { skip: chromium ? false : "playwright 
       const mp3 = p.waitForRequest((r) => /now\.mp3/.test(r.url()), { timeout: 4000 }).then(() => true, () => false); said = "";
       await p.evaluate(() => document.querySelector("#brmodal [data-brief]").click());
       assert.equal(await mp3, id === "boss"); if (id === "friend") assert.ok(said.includes("친구종목") && !said.includes("관리종목"), said);
+      // 비서 노트와 확인 보고: 시장 이야기는 함께, 종목 이야기는 자기 것만. 노트 음성도 관리자 mp3 를 쓰지 않아요
+      await p.evaluate(() => document.querySelector("#brmodal [data-brclose]").click());
+      t = await p.go("advisor", "#adv", mine + "은 거래가"); assert.ok(["코스피가 1퍼센트", "금리 결정", "환율을 확인", "달러가 강해요", "외국인이 샀어요", "금리는 그대로예요", "수주가 늘었어요"].every((x) => t.includes(x)), t);
+      assert.equal(t.includes(`${not}은 거래가 ${id === "boss" ? "늘" : "줄"}었어요`), false, t); assert.equal(t.includes(id === "boss" ? "거래량이 두 배" : "거래량이 절반"), false, t); assert.ok(t.includes(id === "boss" ? "거래량이 절반" : "거래량이 두 배"), t);
+      if (id === "friend") assert.ok(!t.includes("관리종목") && !t.includes("감시 종목은 쉬어") && !t.includes("둘은 달라요") && t.includes("친구종목은 올랐어요"), t); else assert.ok(t.includes("관리종목은 크게 내렸어요") && t.includes("관리종목은 외국인이 팔았어요"), t);
+      said = ""; const nmp = p.waitForRequest((r) => /note\.mp3/.test(r.url()), { timeout: 4000 }).then(() => true, () => false);
+      await p.evaluate(() => document.querySelector("[data-brtxt]").click()); await p.waitForSelector("#brmodal [data-brnote]"); await p.evaluate(() => document.querySelector("#brmodal [data-brnote]").click());
+      assert.equal(await nmp, id === "boss"); if (id === "friend") assert.ok(said.includes("친구종목은 거래가 늘었어요") && !said.includes("관리종목"), said);
       assert.deepEqual(p.errs, []); await p.close();
     }
     // 아무것도 안 넣은 새 아이디: 다른 사람 종목 대신 안내
     let p = await open("newbie");
     let t = await p.go("own", "#own", "내 감시 종목이 없어요"); assert.ok(!t.includes("관리종목") && !t.includes("친구종목"), t);
+    t = await p.go("advisor", "#adv", "아직 감시하는 종목이 없어요"); assert.ok(t.includes("코스피가 1퍼센트") && !t.includes("관리종목") && !t.includes("친구종목"), t);
     t = await p.go("review", "#rvw", "아직 내 관찰 카드가 없어요"); assert.ok(!t.includes("관리카드") && !t.includes("친구카드"), t);
     await p.evaluate(() => document.querySelector("[data-rvadd]").click()); await p.waitForSelector("#rvq"); await p.fill("#rvq", "SK하이닉스"); await p.evaluate(() => document.querySelector("#rvres [data-rvpick]").click());
     await p.waitForFunction(() => /새로 지켜볼 회사.*SK하이닉스/.test(document.querySelector("#rvw .rvpend")?.textContent)); assert.deepEqual(p.errs, []); await p.close();
