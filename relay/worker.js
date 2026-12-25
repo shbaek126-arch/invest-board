@@ -247,10 +247,8 @@ function cleanVpf(b) {
 }
 
 const RAW = "https://raw.githubusercontent.com/shbaek126-arch/invest-board";
-const REPO_RAW = RAW + "/main/docs";
 // 수집 자료는 기록이 쌓이지 않는 'data' 브랜치에 있습니다 (저장소가 커지지 않게).
 // 사람이 쓰는 몇 개 파일과 화면(index.html)은 main 에 있습니다. data 에 없으면 main 에서 찾습니다.
-const DATA_RAW = RAW + "/data/docs";
 // 사람·예약 작업이 main 에 직접 쓰는 파일 (collector/datasync.py 의 MAIN_ONLY 와 같게, 2026-12-18)
 const MAIN_ONLY = new Set(["/index.html", "/coins.json", "/advisor.json", "/briefing_ai.json", "/news_why.json",
   "/discover_ai.json", "/review_ai.json", "/profile_ai.json", "/checks_ai.json", "/watch_ai.json", "/watch_research.json", "/industry_ai.json", "/tts_lexicon.json"]);
@@ -261,16 +259,65 @@ const TYPES = {
 };
 
 // 파일 하나를 data 브랜치 → main 순서로 가져오기 (1분 단위로 새로 받음)
-async function rawFetch(path, ttl = 60) {
-  const bust = Math.floor(Date.now() / (ttl * 1000));
-  const get = (base) => fetch(`${base}${path}?t=${bust}`, { cf: { cacheTtl: ttl, cacheEverything: true } });
-  if (!MAIN_ONLY.has(path)) {
-    const r = await get(DATA_RAW);
-    if (r.ok) return r;
-    try { await r.body?.cancel(); } catch {}
-  }
-  return get(REPO_RAW);
+// 2026-12-25: GitHub raw 가 Cloudflare 쪽 요청에 가끔 파일을 안 줘서 카드가 비고 첫 화면이 'not found' 로 나왔어요. 그래서 세 길로 받아요:
+//   ① raw → ② GitHub API(GH_TOKEN 으로, 시간당 5,000번까지) → ③ 10분마다 돌아가며 KV 에 보관해 둔 사본(file:<경로>)
+//   진짜 없는 파일(404)일 때만 다음 브랜치를 봐요. 받기에 실패했다고 main 의 옛 복사본을 보여 주지 않아요.
+const GH_API = "https://api.github.com/repos/shbaek126-arch/invest-board/contents/docs";
+let ENV = {}; // 요청·예약 실행이 시작될 때 넣어 둬요 (열쇠와 KV)
+const SNAP = ["/index.html", "/prose.js", "/glossary.html", "/review_ai.json", "/advisor.json", "/checks_ai.json", "/briefing_ai.json", "/discover_ai.json", "/watch_ai.json", "/industry_ai.json", "/news_why.json",
+  "/profile_ai.json", "/watch_research.json", "/coins.json", "/tts_lexicon.json", "/news.json", "/watch.json", "/review.json", "/discover.json", "/market/idx.json", "/market/kr.json", "/market/us.json", "/market/coins.json",
+  "/insights.json", "/briefing.json", "/now_brief.json", "/hangyeol.json", "/themes.json", "/theme_perf.json", "/flows.json", "/indicators.json", "/events.json", "/horizons.json", "/feeds.json", "/agenda.json", "/crypto.json", "/xrp.json",
+  "/trade.json", "/ownership.json", "/corrections.json", "/health.json", "/score.json", "/card_fin.json", "/data/event_guide.json", "/data/event_calendar.json", "/data/event_ai.json", "/data/monitor_guide.json", "/data/read_guide.json", "/data/glossary.json"];
+async function tryFetch(url, init, ms = 8000) { // 답이 늦으면 끊고 다음 길로. 답이 오기 시작한 뒤에는 끊지 않아요
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+  try { return await fetch(url, { ...init, signal: c.signal }); } catch { return null; } finally { clearTimeout(t); }
 }
+const drop = async (r) => { try { await r?.body?.cancel(); } catch {} };
+const withSrc = (r, src, why) => { const h = new Headers(r.headers); h.set("X-Board-Source", src); if (why.length) h.set("X-Board-Why", why.join(", ")); return new Response(r.body, { status: 200, headers: h }); };
+async function rawFetch(path, ttl = 60, snap = true) {
+  const bust = Math.floor(Date.now() / (ttl * 1000)), cf = { cacheEverything: true, cacheTtlByStatus: { "200-299": ttl, "404": ttl, "400-403": -1, "405-599": -1 } }, why = []; // 실패한 답(429 등)은 보관하지 않아요. 예전에는 이것도 1분씩 보관돼 계속 실패했어요
+  let missing = true; // 모든 브랜치가 404 라고 답했는지
+  for (const br of MAIN_ONLY.has(path) ? ["main"] : ["data", "main"]) {
+    const a = await tryFetch(`${RAW}/${br}/docs${path}?t=${bust}`, { cf });
+    if (a && a.ok) return withSrc(a, "raw", why);
+    await drop(a);
+    if (a && a.status === 404) continue;
+    why.push("raw " + (a ? a.status : "timeout"));
+    if (ENV.GH_TOKEN) {
+      const b = await tryFetch(`${GH_API}${path.split("/").map(encodeURIComponent).join("/")}?ref=${br}&t=${bust}`, { cf, headers: { "Authorization": "Bearer " + ENV.GH_TOKEN, "Accept": "application/vnd.github.raw+json", "User-Agent": "invest-relay" } });
+      if (b && b.ok) return withSrc(b, "api", why);
+      await drop(b);
+      if (b && b.status === 404) continue;
+      why.push("api " + (b ? b.status : "timeout"));
+    }
+    missing = false;
+    break;
+  }
+  if (missing) return new Response("not found", { status: 404, headers: why.length ? { "X-Board-Why": why.join(", ") } : {} });
+  if (snap && ENV.USERS && SNAP.includes(path)) {
+    try {
+      const { value, metadata } = await ENV.USERS.getWithMetadata("file:" + path, "stream");
+      if (value) return new Response(value, { status: 200, headers: { "X-Board-Source": "saved " + ((metadata && metadata.at) || ""), "X-Board-Why": why.join(", ") } });
+    } catch {}
+  }
+  console.log("파일을 못 받음", path, why.join(", "));
+  return new Response("upstream " + why.join(", "), { status: 503, headers: { "X-Board-Why": why.join(", ") } });
+}
+// 10분마다 가장 오래된 사본 2개만 새로 보관 (하루 KV 쓰기 288번, 무료 한도 1,000번). 처음에는 없는 것을 한 번에 8개씩 채워요
+async function snapSave(env) {
+  if (!env.USERS) return 0;
+  const at = new Map((await env.USERS.list({ prefix: "file:" })).keys.map((k) => [k.name.slice(5), (k.metadata && k.metadata.at) || ""]));
+  const none = SNAP.filter((p) => !at.has(p)), old = SNAP.filter((p) => at.has(p)).sort((a, b) => (at.get(a) < at.get(b) ? -1 : 1));
+  let n = 0;
+  for (const p of none.length ? none.slice(0, 8) : old.slice(0, 2)) {
+    const r = await rawFetch(p, 60, false);
+    if (!r.ok) { await drop(r); continue; }
+    try { const body = await r.arrayBuffer(); if (!body.byteLength) continue; await env.USERS.put("file:" + p, body, { metadata: { at: new Date().toISOString() } }); n++; } catch (e) { console.log("사본 보관 실패", p, e && e.name); }
+  }
+  return n;
+}
+// 세 길이 모두 막혔을 때의 첫 화면: 까닭을 적고 20초 뒤 저절로 다시 열어요
+const downPage = (why) => new Response(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="refresh" content="20"><title>인베스트 보드</title></head><body style="background:#0b1526;color:#dfe7f3;font-family:'Malgun Gothic',sans-serif;padding:40px;line-height:1.7"><h1 style="color:#d9b35a;font-size:20px">보드 파일을 잠시 받지 못하고 있어요</h1><p>자료와 내 목록은 지워지지 않았어요. 20초마다 저절로 다시 열어요.</p><p style="color:#8fa3bf;font-size:13px">까닭: ${escH(why)}</p></body></html>`, { status: 503, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Retry-After": "20" } });
 
 // 화면·데이터 파일 전달. 내용이 그대로면 304(바뀐 것 없음)만 보내서 다시 받지 않게 합니다.
 async function serveSite(url, request) {
@@ -282,13 +329,16 @@ async function serveSite(url, request) {
   }
   const ext = (path.split(".").pop() || "").toLowerCase();
   const r = await rawFetch(path);
-  if (!r.ok) return new Response("not found", { status: 404 });
+  const why = r.headers.get("X-Board-Why") || "";
+  if (!r.ok) return r.status === 404 ? new Response("not found", { status: 404 }) : path === "/index.html" ? downPage(why) : new Response("upstream " + why, { status: 503, headers: { "Cache-Control": "no-store", "X-Board-Why": why } });
   const headers = {
     "Content-Type": TYPES[ext] || "application/octet-stream",
     "Cache-Control": "no-cache",
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
+    "X-Board-Source": r.headers.get("X-Board-Source") || "",
   };
+  if (why) headers["X-Board-Why"] = why;
   const etag = r.headers.get("ETag");
   if (etag) {
     headers["ETag"] = etag;
@@ -1361,12 +1411,15 @@ async function handleAuth(request, env, here) {
 
 export default {
   async scheduled(event, env, ctx) {
+    ENV = env;
+    ctx.waitUntil(snapSave(env).catch((e) => console.log("사본 보관 실패", e && e.name)));
     ctx.waitUntil(wakeCollector(env));
     if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() < 10) ctx.waitUntil(cbSync(env).catch(() => {})); // 1시간에 한 번 가드레일 관측값을 D1 에
     if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() < 10) ctx.waitUntil(kvBackup(env).catch((e) => console.log("백업 실패", e && e.name))); // 그날 첫 백업만 만들고 나머지는 건너뜀
   },
 
   async fetch(request, env) {
+    ENV = env;
     const here = new URL(request.url);
     if (here.pathname === "/fred" && request.method === "GET") return handleFred(here);
     if (authOn(env)) {

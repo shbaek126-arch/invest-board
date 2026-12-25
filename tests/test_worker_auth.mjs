@@ -128,3 +128,34 @@ test("관찰 카드 목록은 아이디마다 따로, 저장소로는 아이디 
     assert.ok(!E.USERS.m.has("rvw:sister") && !sent.at(-1).others.some((x) => x.id === "us:RKLB"), "계정을 지우면 목록도 지움");
   } finally { globalThis.fetch = old; }
 });
+test("GitHub 이 파일을 안 줄 때: API → 보관한 사본 → 까닭을 적은 안내 화면, 옛 main 복사본은 쓰지 않음", async () => {
+  const W = await worker(), E = env({ GH_TOKEN: "tok" }), old = globalThis.fetch, asked = [], meta = new Map();
+  E.USERS.getWithMetadata = async (k) => ({ value: E.USERS.m.get(k) ?? null, metadata: meta.get(k) || null });
+  const put = E.USERS.put; E.USERS.put = async (k, v, o) => { if (o?.metadata) meta.set(k, o.metadata); return put(k, v, o); };
+  E.USERS.list = async ({ prefix }) => ({ keys: [...E.USERS.m.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name, metadata: meta.get(name) })), list_complete: true });
+  let raw = 200, gh = 200;
+  globalThis.fetch = async (u, o) => {
+    u = String(u); asked.push([u, o?.headers?.Authorization]);
+    if (u.startsWith("https://raw.")) { if (u.includes("/data/docs/review_ai") || u.includes("/none.json")) return new Response("", { status: 404 }); return raw ? new Response(raw === 200 ? "RAW" : "", { status: raw }) : Promise.reject(new Error("끊김")); }
+    if (u.includes("/contents/docs")) return new Response(gh === 200 ? "API" : "", { status: gh });
+    return new Response(null, { status: 204 });
+  };
+  try {
+    const c = cookie(await login(W, E, "boss", "right-password")), get = async (p) => { asked.length = 0; const r = await api(W, E, c, p); return [r.status, await r.text(), r.headers.get("X-Board-Source"), r.headers.get("X-Board-Why")]; };
+    assert.deepEqual((await get("/")).slice(0, 3), [200, "RAW", "raw"]);
+    assert.ok(!asked.some((x) => x[1]), "raw 에는 열쇠를 보내지 않음");
+    assert.equal((await get("/none.json"))[0], 404);
+    raw = 429; assert.deepEqual(await get("/review.json"), [200, "API", "api", "raw 429"]);
+    assert.ok(asked.at(-1)[0].includes("/contents/docs/review.json?ref=data") && asked.at(-1)[1] === "Bearer tok");
+    assert.ok((await get("/review_ai.json"))[1] === "API" && asked.at(-1)[0].includes("ref=main"));
+    gh = 403; let r = await get("/review.json"); assert.equal(r[0], 503); assert.match(r[3], /raw 429, api 403/); assert.ok(!asked.some((x) => x[0].includes("/main/")), "옛 복사본을 보지 않음");
+    r = await get("/"); assert.equal(r[0], 503); assert.match(r[1], /지워지지 않았어요[\s\S]*raw 429, api 403/);
+    raw = 0; assert.match((await get("/"))[1], /raw timeout/);
+    // 예약 실행이 사본을 채우고, 모두 막히면 그 사본을 보여 줌
+    raw = 200; const tick = async () => { const L = []; await W.scheduled({ scheduledTime: Date.UTC(2026, 11, 25, 4, 30) }, E, { waitUntil: (p) => L.push(p) }); await Promise.all(L); };
+    const files = () => E.USERS.puts.filter((k) => k.startsWith("file:")).length;
+    await tick(); assert.equal(files(), 8); assert.ok(E.USERS.m.has("file:/index.html"));
+    for (let i = 0; i < 9; i++) await tick(); const full = files(); await tick(); assert.equal(files() - full, 2, "다 채운 뒤에는 2개씩");
+    E.USERS.m.set("file:/index.html", "SAVED"); raw = 429; r = await get("/"); assert.deepEqual(r.slice(0, 2), [200, "SAVED"]); assert.match(r[2], /^saved 20/);
+  } finally { globalThis.fetch = old; }
+});
