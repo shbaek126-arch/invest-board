@@ -36,9 +36,10 @@ const rvw = { friend: [{ id: "kr:000004", name: "친구카드", d: "2026-12-25" 
 
 test("아이디마다 자기 종목만", { skip: chromium ? false : "playwright 없음", timeout: 120000 }, async () => {
   const types = { html: "text/html", js: "text/javascript", json: "application/json" };
-  let me = "boss", oldWorker = false, said = "";
+  let me = "boss", oldWorker = false, said = "", down = false;
   const server = createServer((req, res) => {
     const path = req.url.split("?")[0], js = (j) => { res.setHeader("content-type", "application/json; charset=utf-8"); res.end(JSON.stringify(j)); };
+    if (down && /^\/(review|review_ai|corrections)\.json$/.test(path)) { res.statusCode = 404; return res.end("not found"); }
     if (path === "/api/me") return js({ id: me, admin: me === "boss" });
     if (path === "/api/track") return js({ start: "2026-12-04", current: track[me].map(([id, name]) => ({ id, name, type: "kr", since: "2026-12-04" })), past: [] });
     if (path === "/api/tts") { let b = ""; req.on("data", (x) => (b += x)); req.on("end", () => { said += b; res.statusCode = 500; res.end(); }); return; }
@@ -93,6 +94,11 @@ test("아이디마다 자기 종목만", { skip: chromium ? false : "playwright 
     t = await p.go("review", "#rvw", "아직 내 관찰 카드가 없어요"); assert.ok(!t.includes("관리카드") && !t.includes("친구카드"), t);
     await p.evaluate(() => document.querySelector("[data-rvadd]").click()); await p.waitForSelector("#rvq"); await p.fill("#rvq", "SK하이닉스"); await p.evaluate(() => document.querySelector("#rvres [data-rvpick]").click());
     await p.waitForFunction(() => /새로 지켜볼 회사.*SK하이닉스/.test(document.querySelector("#rvw .rvpend")?.textContent)); assert.deepEqual(p.errs, []); await p.close();
+    // 워커가 자료 파일을 못 줄 때: '없어요'가 아니라 '못 받았어요', 다시 받으면 카드가 돌아오고, 저장소에서 바로 받을 수 있으면 그대로 보임
+    down = true; p = await open("boss"); t = await p.go("review", "#rvw", "자료를 아직 받지 못했어요"); assert.ok(!t.includes("0곳") && !t.includes("카드가 없어요") && !(await p.$("[data-rvadd]")), t);
+    down = false; await p.evaluate(() => document.querySelector("[data-rvretry]").click()); await p.waitForFunction(() => document.querySelector("#rvw .rvgrid")?.textContent.includes("관리카드")); assert.deepEqual(p.errs, []); await p.close();
+    down = true; p = await open("boss"); const asked = []; await p.route(/^https:\/\/raw\.githubusercontent\.com\//, (r) => { const u = new URL(r.request().url()), f = u.pathname.split("/docs")[1]; asked.push(u.pathname); return DATA[f] ? r.fulfill({ json: DATA[f], headers: { "access-control-allow-origin": "*" } }) : r.abort(); });
+    t = await p.go("review", "#rvw", "관찰 카드 1곳"); assert.ok(t.includes("관리카드")); assert.ok(asked.some((x) => x.endsWith("/main/docs/review_ai.json")) && asked.some((x) => x.endsWith("/data/docs/review.json")) && !asked.some((x) => x.includes("api/")), asked.join()); assert.deepEqual(p.errs, []); await p.close(); down = false;
     // 워커를 아직 바꾸지 않았을 때는 예전처럼 함께 보고, 넣고 빼는 단추는 없음
     oldWorker = true; p = await open("friend"); await p.go("review", "#rvw .rvgrid", "관리카드"); assert.equal(await p.$("[data-rvadd]"), null); assert.deepEqual(p.errs, []);
   } finally { await browser.close(); server.close(); }
