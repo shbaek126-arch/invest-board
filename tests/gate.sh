@@ -40,6 +40,7 @@ python3 collector/permits.py --check
 python3 tests/test_permits.py
 node --test tests/test_permits.mjs
 python3 tests/test_topicnews.py
+python3 tests/test_newsnoise.py
 python3 collector/industry.py --check
 python3 tests/test_industry.py
 python3 collector/events.py --check

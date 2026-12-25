@@ -9,6 +9,8 @@ import json
 import re
 from pathlib import Path
 
+import newsnoise
+
 DOCS = Path(__file__).resolve().parent.parent / "docs"
 LIMIT = 60        # 앞부분 글자 수
 TITLE_MAX = 100   # 텔레그램 글은 제목이 따로 없어 첫 줄을 제목으로 써요. 그 첫 줄의 한도
@@ -34,11 +36,14 @@ def clip(text, title="", limit=LIMIT):
     return (cut[:sp] if sp >= limit * 0.6 else cut).rstrip(" ,.·…") + "…"
 
 
-def words(full, kept, rxs):
-    """full 에는 있고 kept 에는 없는 낱말을 나온 순서대로"""
-    low, got = (kept or "").lower(), {}
+def words(full, kept, rxs, title=""):
+    """full 에는 있고 kept 에는 없는 낱말을 나온 순서대로.
+    분야 낱말(TOPIC_IDS)은 '조선일보'·'해운대'처럼 글자만 겹치는 말을 지운 글에서 찾아요. 낱말만 남기면 앞뒤를 다시 볼 수 없으니까요."""
+    got = {}
+    pairs = [((full or ""), (kept or "").lower()), (newsnoise.clean(full, title), newsnoise.clean(kept, title).lower())]
     for rx in rxs:
-        for m in rx.finditer(full or ""):
+        src, low = pairs[id(rx) in TOPIC_IDS]
+        for m in rx.finditer(src):
             w = re.sub(r"\s+", " ", m.group(0)).strip()
             if 2 <= len(w) <= WORD_MAX and w.lower() not in low and w.lower() not in got:
                 got[w.lower()] = (m.start(), w)
@@ -60,6 +65,7 @@ def watch_names():
 
 
 _RX = None
+TOPIC_IDS = set()   # 산업·뉴스 분야 낱말 규칙(종목 이름·분위기 낱말은 빼고)
 
 
 def board_rx():
@@ -68,8 +74,9 @@ def board_rx():
     if _RX is None:
         import insights  # noqa: PLC0415
         import news_brief  # noqa: PLC0415
-        _RX = [rx for _, rx in insights.SECTOR_RX] + [insights.POS, insights.NEG] + [e[3] for e in insights.entities()] \
-            + list(news_brief.TOPIC_RX.values()) + [re.compile(re.escape(n), re.I) for n in watch_names()]
+        topic = [rx for _, rx in insights.SECTOR_RX] + list(news_brief.TOPIC_RX.values())
+        TOPIC_IDS.update(map(id, topic))
+        _RX = topic + [insights.POS, insights.NEG] + [e[3] for e in insights.entities()] + [re.compile(re.escape(n), re.I) for n in watch_names()]
     return _RX
 
 
@@ -79,7 +86,7 @@ def shorten(it, rxs=None):
     if len(full) <= LIMIT and "kw" in it:
         return it
     short = clip(full, title)
-    kw = words(full, title + " " + short, board_rx() if rxs is None else rxs)
+    kw = words(full, title + " " + short, board_rx() if rxs is None else rxs, title)
     it["summary"] = short
     it["kw"] = kw + [w for w in it.get("kw") or [] if w not in kw]
     return it

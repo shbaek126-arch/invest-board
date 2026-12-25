@@ -8,6 +8,7 @@ edge-tts(분석 탭과 같은 선희 목소리)로 mp3를 만든다.
 import sys as _sys, pathlib as _pl
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
 from excerpt import text as full_text  # noqa: E402
+import newsnoise  # noqa: E402
 from ttsnorm import speak  # noqa: E402
 import argparse
 import asyncio
@@ -284,9 +285,9 @@ def main():
     for name, slug, _ in TOPICS + GROUPS:
         rx = TOPIC_RX[name]
         # 제목에 그 분야 낱말이 있는 기사로 만들고, 하루 동안 하나도 없을 때만 본문 낱말(kw)에 나온 기사도 넣는다
-        pool = [i for i in every if rx.search(i["title"])]
+        pool = [i for i in every if rx.search(newsnoise.clean(i["title"], i["title"]))]
         if sum(1 for i in pool if NOW - datetime.fromisoformat(i["time"]) < timedelta(hours=24)) == 0:
-            pool = [i for i in every if rx.search(full_text(i))]
+            pool = [i for i in every if rx.search(newsnoise.clean(full_text(i), i["title"]))]
         b = build("t:" + name, name + " 분야", items, pool)
         if not b:
             continue
