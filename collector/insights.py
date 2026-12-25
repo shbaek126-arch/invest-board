@@ -13,6 +13,7 @@ from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import newsnoise
 from excerpt import text as full_text
 
 DOCS = Path(__file__).resolve().parent.parent / "docs"
@@ -103,7 +104,7 @@ SECTORS = [
     ("전기차·자율주행", r"전기차|(?<![A-Za-z])EVs?(?![A-Za-z])|자율주행|로보택시|FSD|robotaxi|autonomous|electric vehicle"),
     ("로봇", r"로봇|휴머노이드|robot|humanoid|옵티머스"),
     ("방산", r"방산|방위산업|미사일|전투기|자주포|레드백|국방비|defen[cs]e (stock|spending|contract|compan)|military|missile|록히드|Lockheed"),
-    ("조선·해운", r"조선(?!비즈|일보|미디어|호텔|왕조|시대)|선박|LNG선|해운|shipbuild|shipping|마스가|MASGA"),
+    ("조선·해운", r"조선|선박|LNG선|해운|shipbuild|shipping|마스가|MASGA"),
     ("우주항공", r"우주|위성|발사체|스페이스X|SpaceX|satellite|aerospace|항공우주"),
     ("양자컴퓨터", r"양자|퀀텀|quantum"),
     ("바이오·제약", r"바이오|제약|신약|임상|FDA|비만약|비만치료제|위고비|GLP-?1|항체|biotech|pharma|clinical trial"),
@@ -118,6 +119,7 @@ SECTORS = [
     ("건설·인프라", r"건설|인프라|infrastructure|(?<!에코)플랜트"),
     ("통신", r"이동통신|통신3사|통신사업|5G|6G|telecom"),
 ]
+RULES = 2   # 분류 규칙 판. SECTORS 나 newsnoise 를 크게 바꾸면 올려요
 SECTOR_RX = [(n, re.compile(p, re.I)) for n, p in SECTORS]
 KST = timezone(timedelta(hours=9))
 
@@ -127,8 +129,10 @@ def is_tg(i):
     return str(i.get("id", "")).startswith("tg:")
 
 
-def sectors_of(text):
-    return [n for n, rx in SECTOR_RX if rx.search(text)]
+def sectors_of(text, title=None):
+    """title 을 안 주면 text 를 제목으로 봐요. 글자만 겹치는 말과 사고 기사의 장소 이름은 newsnoise 가 지워요."""
+    s = newsnoise.clean(text, text if title is None else title)
+    return [n for n, rx in SECTOR_RX if rx.search(s)]
 
 
 def sector_stats(news, now):
@@ -145,7 +149,7 @@ def sector_stats(news, now):
         t = datetime.fromisoformat(i["time"])
         if t < t72 or i.get("market") not in ("국내주식", "미국주식", "가상자산", "경제", "부동산"):
             continue  # 정치·사회 같은 일반 뉴스는 산업 흐름 집계에서 뺀다
-        secs = sectors_of(full_text(i))
+        secs = sectors_of(full_text(i), i["title"])
         d = t.astimezone(KST).strftime("%Y-%m-%d")
         day_tot[d] += 1
         for s in secs:
@@ -153,10 +157,12 @@ def sector_stats(news, now):
         tagged.append((i, t, secs))
     for d, tot in day_tot.items():
         cur = hist["days"].get(d, {"total": 0, "s": {}})
-        if tot >= cur.get("total", 0):
+        # 분류 규칙이 바뀐 날에는 기사가 60% 넘게 남아 있는 날만 새 규칙으로 다시 세요(잘못 부푼 값이 평소 비중에 남지 않게)
+        if tot >= cur.get("total", 0) * (1 if hist.get("rules") == RULES else 0.6):
             hist["days"][d] = {"total": tot, "s": dict(day_sec[d])}
     keep = sorted(hist["days"])[-400:]
     hist["days"] = {d: hist["days"][d] for d in keep}
+    hist["rules"] = RULES
     hist_path.write_text(json.dumps(hist, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     days = keep[-14:]
@@ -188,7 +194,7 @@ def sector_stats(news, now):
         tele = {i["source"] for i in r_items if is_tg(i)}
         insts = Counter(i["inst"] for i, s in inst_tag if name in s)
         srx = SECTOR_RX[[n for n, _ in SECTORS].index(name)][1]
-        heads = sorted(r_items, key=lambda i: (not srx.search(i["title"]), is_tg(i), -datetime.fromisoformat(i["time"]).timestamp()))
+        heads = sorted(r_items, key=lambda i: (not srx.search(newsnoise.clean(i["title"], i["title"])), is_tg(i), -datetime.fromisoformat(i["time"]).timestamp()))
         seen, hl = set(), []
         for i in heads:
             k = i["title"][:30]

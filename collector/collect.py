@@ -21,6 +21,7 @@ import requests
 from bs4 import BeautifulSoup
 
 import excerpt
+import newsnoise
 import permits
 import tgkeep
 
@@ -197,12 +198,12 @@ def trim(it, base):
     it["market"] = classify(it, base)
     if it["id"].startswith("tg:"):
         if it.get("tg"):  # 옮겨 온 기사의 본문은 남기지 않아요
-            it["kw"] = excerpt.words(it["summary"], it["title"], excerpt.board_rx())
+            it["kw"] = excerpt.words(it["summary"], it["title"], excerpt.board_rx(), it["title"])
             it["summary"] = ""
         if len(it["title"]) > excerpt.TITLE_MAX:
             full = it["title"] + " " + it["summary"]
             it["title"] = excerpt.clip(it["title"], limit=excerpt.TITLE_MAX)
-            it["kw"] = list(dict.fromkeys(excerpt.words(full, it["title"], excerpt.board_rx()) + it.get("kw", [])))
+            it["kw"] = list(dict.fromkeys(excerpt.words(full, it["title"], excerpt.board_rx(), it["title"]) + it.get("kw", [])))
             it["summary"] = ""  # 제목이 이미 글 앞부분이에요
     return excerpt.shorten(it)
 
@@ -300,6 +301,7 @@ def main():
     for it in old.values():
         if "kw" not in it:  # 줄이기 전에 받은 기사도 같은 기준으로
             trim(it, it.get("base", it["market"]))
+        newsnoise.fix_kw(it)
         it["breaking"] = bool((BREAKING if it["market"] in INVEST else BREAKING_GENERAL).search(it["title"]))
     now = datetime.now(timezone.utc)
     cutoff = (now - timedelta(hours=KEEP_HOURS)).isoformat()

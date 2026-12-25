@@ -25,6 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "collector"))
 import news_brief  # noqa: E402  화면과 같은 분야 낱말
+import newsnoise  # noqa: E402
 import permits  # noqa: E402
 
 OUT = ROOT / "docs" / "topic_news.json"
@@ -88,7 +89,8 @@ def topics_of(title, only=None):
     """제목이 드는 분야들. 시세 중계 제목은 어느 분야도 아니에요."""
     if TAPE.search(title or ""):
         return []
-    return [k for k in (only or TOPICS) if re.search(TOPICS[k]["rx"], title or "")]
+    s = newsnoise.clean(title, title)
+    return [k for k in (only or TOPICS) if re.search(TOPICS[k]["rx"], s)]
 
 
 def read_press(path=PRESS):
