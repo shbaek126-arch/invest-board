@@ -15,6 +15,7 @@
  4. 숫자: 큰 금액 단위, ▲▼, %p, 부호 붙은 %, %, 달러·원, 날짜, 범위(~), 0 -> 영
  5. 구분자(· / | — …) -> 숨 쉴 쉼표·마침표, '악재 0건' 같은 요약구 끝맺음
  6. 듣기 편하게(ease): '석 달' -> '석달', 긴 문장은 이음말 자리에서 두 문장으로
+ 7. 숫자를 말하는 그대로 한글로(say_num): '7,699억' -> '칠천육백구십구억', '154.3퍼센트' -> '백오십사점삼퍼센트'
 """
 import json
 import re
@@ -34,7 +35,7 @@ def _load_lex():
 
 LEX = _load_lex()
 # 음성 보관본(캐시) 열쇠에 넣는 정규화 판. 규칙·사전이 바뀌면 올라가서 옛 '공건' 음성을 다시 쓰지 않는다.
-RULES_VER = "8"
+RULES_VER = "9"
 TTS_NORM_VER = f"{RULES_VER}:{LEX.get('version', '0')}"
 
 WORDS = LEX.get("words", {})
@@ -106,13 +107,10 @@ def _num(txt):
 
 
 def _num_ko(txt):
-    """(예비) '1,234.56' -> '천이백삼십사 점 오육'"""
-    txt = txt.replace(",", "")
-    if "." in txt:
-        a, b = txt.split(".", 1)
-        b = b.rstrip("0")
-        return _sino(a or 0) + (" 점 " + " ".join(DIG[int(c)] for c in b) if b else "")
-    return _sino(txt)
+    """'1,234.50' -> '천이백삼십사점오'"""
+    a, _, b = txt.replace(",", "").partition(".")
+    b = b.rstrip("0")
+    return _sino(a or 0) + ("점" + "".join(DIG[int(c)] for c in b) if b else "")
 
 
 def _comma(n):
@@ -257,6 +255,21 @@ def _halve(s):
     return _halve(a) + " " + _halve(b)
 
 
+NUM_UNIT = "퍼센트|베이시스|억|조|만|천|백|원|달러|엔"
+BIG = re.compile(r"(?<![\d.,A-Za-z-])(\d{1,3}(?:,\d{3})+|\d+)\.(\d{1,4})(조|만)(?!각)")
+DEC = re.compile(r"(?<![\d.,A-Za-z-])(\d{1,3}(?:,\d{3})+|\d+)\.(\d+)(?![\dA-Za-z]|[.,-]\d)")
+INT = re.compile(r"(?<![\d.,A-Za-z-])(\d{1,3}(?:,\d{3})+|[1-9]\d{2,}|[1-9]\d?(?=\s?(?:" + NUM_UNIT + r")))(?![\dA-Za-z-]|[.,]\d)(?=(\s?[만천백])?)")
+
+
+def say_num(t):
+    """숫자를 말하는 그대로 한글로 적는다 (2026-12-25, 사용자 "한달 동안 칠… 쉬고", "154.3%를 일…로 읽는다. 백오십사점삼퍼센트로").
+    엔진이 천 단위 쉼표와 소수점에서 쉬거나 한 자리씩 읽는다. '7,699억' -> '칠천육백구십구억', '6.73조' -> '육조 칠천삼백억',
+    '154.3퍼센트' -> '백오십사점삼퍼센트'. 단위 없는 한두 자리 수(3달, 18일, 두 배)는 엔진이 잘 읽어 그대로 둔다. 화면 ttsNumKo 와 같은 규칙"""
+    t = BIG.sub(lambda m: _sino(int(m.group(1).replace(",", "") + m.group(2).ljust(4, "0")) * (10**8 if m.group(3) == "조" else 1)), t)
+    t = DEC.sub(lambda m: _num_ko(m.group(0)), t)
+    return INT.sub(lambda m: "" if m.group(1) == "1" and m.group(2) else _sino(m.group(1).replace(",", "")), t)
+
+
 def ease(t):
     t = re.sub(r"(?<=[가-힣][.?!])(?=[가-힣])", " ", t)  # '남았어요.이 법은' 이 한 문장으로 이어 읽히지 않게
     t = AUX.sub("", DAL.sub(r"\1달", t))
@@ -289,7 +302,7 @@ def speak(t: str) -> str:
     t = re.sub(r"\s*(?<![A-Za-z])(Class [A-C] )?(Common [Ss]tock|Ordinary Shares?|common stock)(?![A-Za-z])", "", t)
     t = re.sub(r"(?<=[A-Za-z.])\s+(?=" + KO_JOSA + ")", "", t)
     # 영어 낱말과 붙은 한글 띄우기. 'SK하이닉스'처럼 대문자 약어와 붙은 이름은 띄우면 0.2초 끊겨 들려서 그대로 둔다 (2026-12-23)
-    t = re.sub(r"(?<=[a-z])(?=[가-힣]{2})(?!" + KO_JOSA + ")", " ", t)
+    t = re.sub(r"(?<=[a-z])(?<!%p)(?=[가-힣]{2})(?!" + KO_JOSA + ")", " ", t)
     t = re.sub(r"[가-힣]{5,}", lambda m: split_name(m.group(0)), t)
     # '한·미' 처럼 한 글자끼리 묶은 말은 붙여 읽는다
     t = re.sub(r"(?<![가-힣])([가-힣])[·ㆍ]([가-힣])(?![가-힣])", r"\1\2", t)
@@ -344,7 +357,7 @@ def speak(t: str) -> str:
     t = re.sub(r"(?<![0-9A-Za-z_가-힣.~])([+-])(?=\d)", lambda m: _sign_word(m.group(1)), t)
     # 통화
     t = re.sub(r"\$\s?(\d[\d.,]*)\s?(억|만|조|천)?", lambda m: _num(m.group(1)) + (m.group(2) + " " if m.group(2) else "") + "달러", t)
-    t = re.sub(r"(\d[\d.,]*)\s?(억|만|조)?\s?원(?![가-힣])", lambda m: _num(m.group(1)) + (m.group(2) + " " if m.group(2) else "") + "원", t)
+    t = re.sub(r"(\d[\d.,]*)\s?(억|만|조)?\s?원(?:(?![가-힣])|(?=이|은|는|을|의|에|도|과|으로|까지|부터|보다|대|쯤|씩|정도|가량|짜리|어치))", lambda m: _num(m.group(1)) + (m.group(2) + " " if m.group(2) else "") + "원", t)
     t = re.sub(r"₩\s?(\d[\d.,]*)", lambda m: _num(m.group(1)) + "원", t)
     # 분기 3/4분기 -> 3분기, 날짜 12/03 -> 12월 3일
     t = re.sub(r"(?<![0-9])([1-4])/4\s*분기", r"\1분기", t)
@@ -399,7 +412,7 @@ def speak(t: str) -> str:
                     p = c + "."
             out.append(p)
         t = " ".join(out)
-    return ease(t)
+    return say_num(ease(t))
 
 
 def _signed(x):
