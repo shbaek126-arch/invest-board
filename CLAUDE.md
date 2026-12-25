@@ -174,3 +174,8 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
    - 비서 노트의 시장 이야기는 모두 같은 글이고, 종목 이야기는 `stocks`(감시 종목마다 한 토막)에 적어 아이디마다 자기 것만 보여요. 관리자가 아니면 화면의 `noteMine`·`chkMine` 이 내 목록에 없는 감시 종목이 든 줄과 문장을 빼고, 음성도 그 글로 새로 만들어요. 그래서 노트는 한 줄에 감시 종목 하나만, 제목에는 종목 이름 없이 써요. 쓰는 법은 `briefing.py` `NOTE_GUIDE`(예약 작업이 읽는 guide.txt)와 `checks.py` `HOW` 에 있고, `factbase.py --check-advisor` 가 빠진 종목과 섞인 줄을 찾아요. 시장 이야기에 늘 나오는 큰 회사는 화면 `NM_BIG` 과 `factbase.note_stocks` 를 똑같이 맞춰요.
    - 관찰 카드의 글은 `review_ai.json` 하나를 함께 쓰고, 다른 아이디의 목록은 워커 KV `rvw:아이디`(12곳까지, 관리자 말고 모두 합쳐 30곳까지)에만 둬요. 저장소에는 합친 목록(`others`)과 관리자 목록에 없는 회사(`hid`)만 남고 **아이디는 적지 않아요**. 이 칸들은 `review_req.py`·`cardswap.py` 만 고쳐요. 관리자 목록은 `cards` 에서 `hid` 를 뺀 것이고, 자동 교체는 관리자 목록에만 해요. 회귀 테스트 `tests/test_review_req.py`·`tests/test_note_stocks.py`·`tests/test_personal.mjs`·`tests/test_worker_auth.mjs`(게이트 8·9/11).
    - 화면이 자료 파일을 못 받으면 `getJSON` 이 한 번 더 받고, 그래도 안 되면 공개 저장소(raw)에서 바로 받아요. `api/` 의 개인 자료는 이렇게 받지 않아요. 끝내 못 받은 화면은 '0곳'·'없어요'가 아니라 '못 받았어요'라고 적어요(2026-12-25, 배포 뒤 관찰 카드가 비어 보인 일). main 에만 있는 파일을 새로 만들면 화면 `GH_MAIN` 에도 넣어요.
+
+25. **분야 낱말의 오해 막기 (2026-12-25 사용자 요청, '해운대' 사고가 조선·해운으로 들어간 일)**
+   - 산업 흐름(`insights.py`)·뉴스 분야(`news_brief.py`·`topicnews.py`·화면)·줄인 글의 낱말(`excerpt.py`)은 모두 `collector/newsnoise.py` 의 `clean` 으로 글자만 겹치는 말(해운대, 조선일보, 미결제약정, 크리스마스가, 하이브리드, KT&G)을 지운 다음 찾아요. 화면의 `NOISE`·`ACCIDENT`·`PLACE` 와 똑같이 맞춰요. 분야 낱말로 기사를 새로 세는 코드도 `clean`(화면 `tClean`·`tText`)을 거쳐요.
+   - 제목이 사고인 기사에서는 아파트·선박·항공기·자동차가 장소일 뿐이라 분야로 세지 않아요. 회사 이름과 '건설' 같은 말은 그대로 세요.
+   - 글을 줄이면 앞뒤가 사라져 '조선일보'에서 '조선'만 남으니, 낱말을 남기기 전에 지워야 해요. 오해를 새로 찾으면 `NOISE` 에 더하고 `tests/test_newsnoise.py`(게이트 9/11)에 틀린 예와 맞는 예를 함께 넣어요. 규칙을 크게 바꾸면 `insights.py` `RULES` 를 올려 평소 비중을 다시 세게 해요.
