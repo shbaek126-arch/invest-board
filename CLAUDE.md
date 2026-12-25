@@ -11,6 +11,7 @@
   그 밖의 수집 자료 파일은 main 에 커밋하지 마세요.
 - 수집 workflow 는 `python collector/datasync.py pull` → 수집 → `python collector/datasync.py push "메시지" 파일...` 순서로 돌아요.
 - 화면은 Cloudflare 워커(relay/worker.js)가 raw.githubusercontent.com 의 data 브랜치 → main 순서로 찾아서 보여 줘요.
+  raw 가 파일을 안 주면(429 등) GitHub API → KV 에 보관한 사본(`SNAP`, 10분마다 돌아가며 새로 보관) 순서로 받고, 실패한 답은 보관하지 않아요. 404 일 때만 main 을 봐요. 까닭은 응답 머리글 `X-Board-Source`·`X-Board-Why` 에 있어요(2026-12-25 접속 불가 뒤). 화면이 꼭 필요로 하는 파일을 새로 만들면 `SNAP` 에도 넣어요.
   수집 상태 점검은 `git fetch origin data` 뒤 `git show origin/data:docs/news.json` 처럼 data 브랜치에서 보세요.
 
 ## 필수 원칙 (2026-12-21 사용자 고정 규칙 — 모든 수정·PR·핸드오프에 적용)
