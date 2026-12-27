@@ -3,10 +3,12 @@
 왜: '산업 흐름'은 기사 수와 주가만 세어서 '수소는 왜 안 크나'에 답하지 못했어요. 여기서는 산업마다
 수요 · 비용 · 인프라 · 법과 정책 · 기업과 경쟁 · 기술 여섯 갈래로 나눠 무엇이 막고 무엇이 키우는지 근거와 함께 적어요.
 
-  python3 collector/industry.py --dump /tmp/ind.json --n 2   보이토스가 다시 조사할 산업(오래된 순)과 최근 기사·수출 자료·쓰는 법
+  python3 collector/industry.py --dump /tmp/ind.json         보이토스가 조사할 산업과 최근 기사·수출 자료·쓰는 법
+                                                             (조사 전 산업이 남았으면 새 산업 둘 + 가장 오래된 산업 하나, 다 채우면 오래된 산업 둘. --n 으로 수를 바꿔요)
   python3 collector/industry.py --check                      docs/industry_ai.json 형식·근거 점검 (문제가 있으면 실패)
 
-- docs/industry_ai.json 은 main 에 직접 커밋해요(사람·예약 작업이 씀). 산업을 늘리려면 items 에 한 칸을 더하면 화면에도 나와요.
+- docs/industry_ai.json 은 main 에 직접 커밋해요(사람·예약 작업이 씀). 전체 산업 명단은 catalog 이고, 조사한 산업만 items 에 있어요.
+  산업을 늘리려면 catalog 에 한 줄(id·group·scope·topics, 분야 낱말이 없거나 다르면 kw)을 더해요. 조사 전 산업은 예약 작업이 차례로 채워요.
 - 한 매체 보도만으로 '주된 까닭'이나 판정을 세우지 않아요(--check 가 막음). 못 확인한 것은 gaps, 출처끼리 다른 숫자는 conflicts 에 남겨요.
 - history 는 뒤에만 더해요. 지난 판정은 고치거나 지우지 않아요.
 """
@@ -21,6 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 ROOT = Path(__file__).resolve().parent.parent
+import newsnoise  # noqa: E402
 D = ROOT / "docs"
 OUT = D / "industry_ai.json"
 KST = timezone(timedelta(hours=9))
@@ -32,7 +35,14 @@ WEIGHTS = ("주된 까닭", "보태는 까닭", "작음", "미확인")
 TIERS = ("TIER_1_OFFICIAL", "TIER_2_PRESS", "TIER_2_RESEARCH")
 STATUS = ("VERIFIED", "SINGLE_SOURCE", "ESTIMATE", "PENDING_SOURCE")
 READ = ("본문", "보드 자료", "검색 결과만")
-TRADE = {"반도체": ["반도체"], "2차전지": ["이차전지"], "전고체 배터리": ["이차전지"]}
+# 조사 전 산업을 채우는 차례(시장에서 크고 기사가 많은 곳부터). 여기 없는 산업은 명단 순서로 뒤에
+FIRST = ["자동차·전기차", "조선", "바이오·제약", "방산", "AI·데이터센터", "원전", "전력기기·전력망", "로봇", "은행·증권·보험", "건설·부동산", "정유·화학", "철강·비철금속",
+         "화장품·패션", "식품", "우주항공", "해운·항공·물류", "태양광·풍력", "엔터·콘텐츠", "게임", "가상자산·핀테크"]
+OLD_DAYS = 20   # 이만큼 지나면 '오래됨' (30개 산업을 하루 두 곳씩 돌면 15일). 화면의 ID_OLD 와 같게
+TRADE = {"반도체": ["반도체"], "2차전지": ["이차전지"], "전고체 배터리": ["이차전지"], "통신": ["무선통신기기"], "디스플레이·전자부품": ["디스플레이"],
+         "전력기기·전력망": ["전기기기"], "정유·화학": ["석유제품", "석유화학"], "철강·비철금속": ["철강", "비철금속"], "자동차·전기차": ["자동차", "자동차부품"],
+         "조선": ["선박"], "기계·건설장비": ["일반기계"], "바이오·제약": ["바이오헬스"], "의료기기": ["바이오헬스"], "화장품·패션": ["화장품", "섬유"],
+         "식품": ["농수산식품"], "AI·데이터센터": ["컴퓨터"]}
 
 HOW = """산업마다 '커지고 있나, 멈췄나, 왜 그런가'에 답해요. 비전문가가 읽는 ~요 말투로 써요.
 1. news(최근 기사 제목)와 trade(수출)를 먼저 보고, prev 의 숫자(metrics)마다 새 값이 나왔는지 웹 검색으로 확인해요. 업계 전문지(수소: 가스신문 gasnews.com·월간수소경제 h2news.kr,
@@ -181,8 +191,20 @@ def check_item(k, it):
 
 def check(doc, prev=None):
     P = []
-    if not ts(doc.get("updated")) or not doc.get("items"):
-        return ["updated·items 확인"]
+    if not ts(doc.get("updated")) or not doc.get("items") or not doc.get("catalog"):
+        return ["updated·items·catalog 확인"]
+    ids = [c.get("id") for c in doc["catalog"]]
+    if len(set(ids)) != len(ids):
+        P.append("산업 명단(catalog)에 같은 이름이 두 번 있어요")
+    for c in doc["catalog"]:
+        if not c.get("group") or not c.get("scope") or not (c.get("topics") or c.get("kw")):
+            P.append(f"산업 명단 '{c.get('id')}': group·scope 와 topics 나 kw 가 있어야 해요")
+        try:
+            re.compile(c.get("kw") or "")
+        except re.error:
+            P.append(f"산업 명단 '{c.get('id')}': kw 낱말 식이 잘못됐어요")
+    P += [f"{k}: 산업 명단(catalog)에 없는 이름이에요" for k in doc["items"] if k not in ids]
+    P += [f"{c['id']}: 산업 명단에서 빠졌어요" for c in (prev or {}).get("catalog") or [] if c["id"] not in ids]
     for k, it in doc["items"].items():
         P += check_item(k, it)
         old = ((prev or {}).get("items") or {}).get(k, {}).get("history") or []
@@ -199,35 +221,61 @@ def head():
     return json.loads(r.stdout) if r.returncode == 0 else {}
 
 
-def news_of(name, n=80):
-    """분야 기사 제목(topicnews.py 자료). 90일치 industry_news.json 을 먼저, 없으면 7일치 topic_news.json. 업계 전문 매체(p)를 앞에 둬요."""
+def news_of(c, n=80):
+    """산업 기사 제목. 90일치 industry_news.json 을 먼저, 없으면 7일치 topic_news.json 과 보드 뉴스. 업계 전문 매체(p)를 앞에 둬요.
+    c: 산업 명단 한 줄. kw 가 있으면 제목 낱말로, 없으면 분야 이름(topics)으로 골라요."""
+    rx = re.compile(c["kw"]) if c.get("kw") else None
     seen, L = set(), []
-    for f in ("industry_news.json", "topic_news.json"):
+    for f in ("industry_news.json", "topic_news.json", "news.json"):
         for i in load(f).get("items") or []:
-            if name in (i.get("k") or []) and i.get("title") not in seen:
-                seen.add(i.get("title"))
-                L.append({"time": i.get("time"), "source": i.get("source"), "title": i.get("title"), "url": i.get("url"), "전문지": bool(i.get("p"))})
+            t = i.get("title") or ""
+            hit = rx.search(newsnoise.clean(t, t)) if rx else set(c.get("topics") or []) & set(i.get("k") or [])
+            if hit and t not in seen and not str(i.get("id", "")).startswith("tg:"):
+                seen.add(t)
+                L.append({"time": i.get("time"), "source": i.get("source"), "title": t, "url": i.get("url"), "전문지": bool(i.get("p"))})
     L.sort(key=lambda i: str(i["time"]), reverse=True)
     return sorted(L, key=lambda i: not i["전문지"])[:n]
 
 
-def dump(path, n):
-    items = load(OUT.name).get("items") or {}
-    order = sorted(items, key=lambda k: ts(items[k].get("updated_at")) or datetime.min.replace(tzinfo=KST))[:n]
+def pick(doc, n=None):
+    """이번에 조사할 산업. 조사 전 산업을 명단 순서로 채우되, 이미 있는 산업도 묵지 않게 한 자리는 가장 오래된 산업에 줘요."""
+    items = doc.get("items") or {}
+    old = sorted(items, key=lambda k: ts(items[k].get("updated_at")) or datetime.min.replace(tzinfo=KST))
+    new = [c["id"] for c in sorted(doc.get("catalog") or [], key=lambda c: FIRST.index(c["id"]) if c["id"] in FIRST else len(FIRST)) if c["id"] not in items]
+    n = n or (3 if new else 2)
+    keep = 1 if new and old and n > 1 else 0
+    todo = new[:n - keep]
+    return todo + old[:n - len(todo)]
+
+
+def dump(path, n=None):
+    doc = load(OUT.name)
+    items, cat = doc.get("items") or {}, {c["id"]: c for c in doc.get("catalog") or []}
+    order = pick(doc, n)
     tr = {x["name"]: x for x in load("trade.json").get("items") or []}
-    todo = [{"id": k, "prev": items[k], "news": news_of(k),
+    todo = [{"id": k, "scope": cat[k]["scope"], "prev": items.get(k), "news": news_of(cat[k]),
              "trade": {t: {a: (b[-14:] if isinstance(b, list) else b) for a, b in tr[t].items()} for t in TRADE.get(k, []) if t in tr}} for k in order]
+    fresh = [k for k in order if k not in items]
+    sample = max(items.values(), key=lambda x: x["updated_at"], default=None) if fresh and len(fresh) == len(order) else None
     Path(path).write_text(json.dumps({
         "how": HOW, "states": STATES, "causes": CAUSES, "effects": EFFECTS, "weights": WEIGHTS, "tiers": TIERS, "status": STATUS, "read": READ,
-        "schema": "prev 와 똑같은 칸 이름으로 써요. 다 쓰면 docs/industry_ai.json 의 items[id] 를 바꾸고 updated 를 지금(한국 시각)으로 고친 뒤 --check.",
+        "schema": "prev 와 똑같은 칸 이름으로 써요. prev 가 비어 있으면(null) 처음 조사하는 산업이에요: 다른 산업의 prev(없으면 sample)와 같은 모양으로 새로 쓰고, "
+                  "name 은 id 와 같게, topics 는 catalog 의 값을 그대로, history 는 '첫 진단' 한 줄로 시작해요. scope 가 다루는 범위예요. "
+                  "다 쓰면 docs/industry_ai.json 의 items[id] 를 바꾸고(catalog 는 그대로) updated 를 지금(한국 시각)으로 고친 뒤 --check.",
+        "catalog_topics": {k: cat[k].get("topics") or [] for k in order}, "sample": sample,
         "todo": todo}, ensure_ascii=False, indent=1), encoding="utf-8")
-    print("다시 조사할 산업:", ", ".join(f"{t['id']}(기사 {len(t['news'])}건)" for t in todo), "→", path)
+    print("조사할 산업:", ", ".join(f"{t['id']}({'처음' if t['prev'] is None else '다시'}, 기사 {len(t['news'])}건)" for t in todo),
+          f"· 조사 전 {len(cat) - len(items)}곳 남음 →", path)
 
 
 def digest():
     """흐름 브리핑(briefing.py 산업 흐름 탭)에 넘기는 짧은 요약."""
     out = {}
-    for k, it in (load(OUT.name).get("items") or {}).items():
+    L = sorted((load(OUT.name).get("items") or {}).items(), key=lambda x: x[1]["updated_at"], reverse=True)
+    for n, (k, it) in enumerate(L):
+        if n >= 6:   # 산업이 많아져도 브리핑 묶음이 길어지지 않게, 최근에 조사한 여섯 곳만 자세히
+            out[k] = {"조사한 날": it["updated_at"][:10], "판정": it["verdict"]["state"], "주된 까닭": [CAUSES[c] for c, x in it["causes"].items() if x["weight"] == "주된 까닭"]}
+            continue
         out[k] = {"조사한 날": it["updated_at"][:10], "판정": it["verdict"]["state"], "설명": it["verdict"]["text"],
                   "주된 까닭": [f"{CAUSES[c]}({x['effect']}): {x['text']}" for c, x in it["causes"].items() if x["weight"] == "주된 까닭"],
                   "못 확인한 것": [g["text"] for g in it["gaps"]]}
@@ -237,7 +285,7 @@ def digest():
 if __name__ == "__main__":
     a = sys.argv
     if "--dump" in a:
-        dump(a[a.index("--dump") + 1], int(a[a.index("--n") + 1]) if "--n" in a else 2)
+        dump(a[a.index("--dump") + 1], int(a[a.index("--n") + 1]) if "--n" in a else None)
     else:
         probs = check(load(OUT.name), head())
         print("\n".join("✗ " + p for p in probs) if probs else "industry_ai.json 문제 없음")

@@ -905,12 +905,18 @@ td.h>a[href]::after{content:"↗";display:inline-block;margin-left:5px;font-size
 .evcal button{display:block;width:100%;font:inherit;font-size:12px;text-align:left;margin-top:3px;padding:2px 5px;background:color-mix(in srgb,var(--sc) 12%,transparent);border:0;border-left:3px solid var(--sc);color:var(--ink);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.evcal button.on{outline:1px solid var(--sc)}.evcal button.guess{border-left-style:dashed}
 .evres{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}.evres>div{border:1px solid var(--rule2);border-top:3px solid var(--sc);border-radius:4px;padding:9px 12px}.evres .num{font-size:15px;font-weight:700;margin:3px 0}.evres small{color:var(--mute);font-size:12px;line-height:1.5}.evres .evwy,.evres .evmr{border-left:3px solid var(--gold);padding:3px 0 3px 9px;margin:6px 0}.evres .evwy,.evres .evwy b{color:var(--gold)}.evres .evmr{border-color:var(--teal)}.evres .evmr b{color:var(--teal)}.evchips{display:flex;flex-wrap:wrap;gap:6px}.evchips button{font:inherit;font-size:13px;border:1px solid var(--tapline);background:transparent;color:var(--ink);border-radius:4px;padding:4px 10px;cursor:pointer}.evchips button:hover{background:var(--tapbg)}
 @media(max-width:760px){.evly,.ev3,.ev2{grid-template-columns:1fr}.evt .evl td.dd{width:84px}.evt .evcs thead{display:none}.evt .evcs tr,.evt .evcs td{display:block;border:0;padding:2px 0}.evt .evcs tr{border-bottom:1px solid var(--rule2);padding:8px 0}.evt .evcs td::before{content:attr(data-l) " ";color:var(--gold);font-size:12px;margin-right:4px}.evt .evcal td{height:64px;padding:2px}.evcal button{font-size:10px;padding:1px 2px;letter-spacing:-.5px;border-left-width:2px;text-overflow:clip}}
+#newsgrid::after{content:"";display:block;flex:none;height:var(--kp,0px)}
 .idv{--sc:var(--gold)}.idv .g{--sc:var(--teal)}.idv .m{--sc:var(--gold)}.idv .b{--sc:light-dark(#b4531f,#ff9b7a)}
 .idst{display:inline-block;font-style:normal;font-weight:700;font-size:12.5px;line-height:1.4;padding:1px 9px;border:1px solid var(--sc);border-radius:9px;color:var(--sc);white-space:nowrap}
-.idpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin:8px 0 12px}
-.idpick button{font:inherit;color:var(--ink);text-align:left;background:transparent;border:1px solid var(--tapline);border-top:3px solid var(--sc);border-radius:5px;padding:8px 11px;cursor:pointer;display:flex;flex-direction:column;gap:4px}
-.idpick button:hover{background:var(--tapbg)}.idpick button[aria-pressed=true]{background:var(--tapbg2);box-shadow:inset 0 0 0 1px var(--tap)}
+.idv .n{--sc:var(--mute)}
+.idgs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}.idgs button{font:inherit;font-size:13px;padding:5px 11px;border:1px solid var(--tapline);border-radius:5px;background:transparent;color:var(--ink);cursor:pointer}.idgs button:hover{background:var(--tapbg)}.idgs button[aria-pressed=true]{background:var(--teal);color:var(--sheet);font-weight:700}.idgs small{opacity:.75}
+.idpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:8px;margin:8px 0 0}
+.idone{position:relative;min-width:0;word-break:keep-all}.idpick [data-indk]{width:100%;height:100%;font:inherit;color:var(--ink);text-align:left;background:transparent;border:1px solid var(--tapline);border-top:3px solid var(--sc);border-radius:5px;padding:8px 36px 8px 11px;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.idpick [data-indk]:hover{background:var(--tapbg)}.idpick [data-indk][aria-pressed=true]{background:var(--tapbg2);box-shadow:inset 0 0 0 1px var(--tap)}
+.idstar{position:absolute;top:4px;right:2px;font:inherit;font-size:17px;line-height:1;padding:7px;border:0;background:transparent;color:var(--mute);cursor:pointer}.idstar[aria-pressed=true],.idstar:hover{color:var(--gold)}
 .idpick span{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 8px}.idpick b{font-size:15.5px}.idpick small{font-size:12.5px;color:var(--mute);line-height:1.45}
+.idpick.many{grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:6px}.idpick.many [data-indk]{padding:6px 32px 6px 9px;justify-content:center}.idpick.many small{display:none}.idpick.many b{font-size:14px}.idpick.many .idst{font-size:11.5px;padding:0 7px}.idpick.many .idstar{top:50%;transform:translateY(-50%)}
+.ind:has(>.idbar){gap:12px}.idbar{border-top:1px solid var(--rule2);padding-top:10px}#idpane{display:flex;flex-direction:column;gap:14px}#idbrf:empty,#idbrf:has(>[hidden]){display:none}
 .idv h3{margin:0 0 6px;font-size:18px}.idv h4{margin:16px 0 6px;font-size:14.5px;color:var(--gold)}.idv h4 small{font-size:12px;font-weight:400;color:var(--mute);margin-left:6px}
 .idv p,.idv li,.idv td{font-size:13.5px;line-height:1.65}.idv p{margin:0 0 6px}.idv ul{margin:0;padding-left:18px}
 .idans{border:1px solid var(--rule2);border-left:4px solid var(--sc);padding:10px 14px}.idans .q{font-size:12.5px;color:var(--mute);margin:8px 0 2px}
@@ -921,7 +927,7 @@ td.h>a[href]::after{content:"↗";display:inline-block;margin-left:5px;font-size
 .idgrid .hd{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;font-weight:700;font-size:13.5px}.idgrid .val{font-size:15.5px;font-weight:700;margin:3px 0}.idgrid p{font-size:13px;margin:4px 0 0}.idgrid small{font-size:12px;color:var(--mute);display:block;line-height:1.5}
 .idtwo{display:grid;grid-template-columns:1fr 1fr;gap:12px}.idtwo>div{min-width:0}
 .idv a.ids{font-size:12px;white-space:nowrap;margin-left:4px}
-@media(max-width:760px){.idtwo{grid-template-columns:1fr}.idpick{grid-template-columns:1fr 1fr}.idpick button{padding:7px 9px}
+@media(max-width:760px){.idtwo{grid-template-columns:1fr}.idpick,.idpick.many{grid-template-columns:1fr 1fr}.idpick [data-indk]{padding:7px 30px 7px 9px}
  .idv .idc,.idv .idc tbody,.idv .idc tr{display:block}.idv .idc thead{display:none}.idv .idc td{display:block;border:0;padding:3px 10px}.idv .idc tr{border:1px solid var(--rule2);margin-bottom:8px;padding:5px 0}.idv .idc td.e small{display:inline;margin-left:6px}}
 /* ↕ 표 정렬·📖 읽는 법 */
 .srtx{all:unset;cursor:pointer;color:var(--tap);font:inherit;font-weight:700;border-radius:3px;word-break:keep-all}.srtx>i,.sri{font-style:normal;font-size:10px;margin-left:2px;opacity:.6;white-space:nowrap}.srtx:focus-visible{outline:2px solid var(--teal)}
@@ -1036,7 +1042,7 @@ const CYC={advisor:"비서 노트는 매일 20:50(베트남 18:50)에 새로 써
   policy:"규제·관세 일정은 1시간마다 정리하고, 미국 관세 공식 문서는 2시간마다 확인해요. 금리 결정 풀이는 새 발표가 있을 때 보이토스가 더해요.",
   earn:"실적·보고서 일정은 1시간마다 다시 정리하고, TSMC 월 매출은 2시간마다 확인해요.",
   crypto:"30분마다 새로 모아요. 화면은 켜 둔 동안 3분마다 새 자료가 있는지 확인해요. ETF는 미국 장이 끝난 뒤인 한국·베트남 아침에 하루 늦게 바뀌어요. 기업·국가 보유는 하루 몇 번 바뀌어요.",
-  industry:"산업 진단은 매주 수요일·토요일 03:17(베트남 01:17)에 두 산업씩 다시 조사해요. 분야 통계·기관 기사는 10분마다 다시 세요. AI 흐름 브리핑과 음성은 매일 20:50(베트남 18:50) 뒤에 새로 만들어요.",
+  industry:"산업 진단은 매일 03:17(베트남 01:17)에 두세 산업씩 돌아가며 조사해요. 분야 통계·기관 기사는 10분마다 다시 세요. AI 흐름 브리핑과 음성은 매일 20:50(베트남 18:50) 뒤에 새로 만들어요.",
   trade:"하루 한 번 확인해요. 산업통상부가 매달 1일에 발표하니, 1~2일에는 3시간마다 확인해요.",
   money:{who:"평일 18:00(베트남 16:00) 이후 하루 한 번 업데이트돼요. 그날 값이 아직 없으면 20:45(베트남 18:45) 뒤에 다시 받아요.",pension:"연기금 하루 매매는 10분마다 업데이트돼요. 국민연금 5% 지분 공시는 평일 18:00(베트남 16:00) 이후 하루 한 번 확인해요. 국민연금 전체 보유 목록은 연말 기준으로 1년에 한 번 공개돼요.",
     flow:"10분마다 업데이트돼요.",hold:"하루 한 번 확인해요. 기관 보유 공시(13F)는 분기마다 한 번, 분기가 끝나고 45일 안에 나와요."},
@@ -1344,8 +1350,8 @@ function renderNews(){
   const nRow=(g,lb)=>{const L=CATS.filter(c=>c[2]===g);return sFold(g,lb,L.length,L.some(c=>c[0]===cat),L.map(cb).join(""))};
   drawFilters(AGRP.map(([n,L])=>`<section role="group" aria-label="${n}"><h6>${n}</h6>${L.map(k=>cb(CATS.find(c=>c[0]===k))).join("")}</section>`).join("")+`<section role="group" aria-label="NEWS"><h6>NEWS</h6>${nRow("투자","투자뉴스")}${nRow("일반","일반뉴스")}${topicRow()}${cntNote()}${cb(CATS.find(c=>c[0]==="permit"))}</section>`);
   if([glsShow(cat==="gls"),pmtShow(cat==="permit")].some(Boolean)){BRFN.hidden=true;$("cnt").textContent="";const co=$("corr");if(co)co.hidden=true;return}
-  $("cyc").innerHTML=cycLine();$("nfil").hidden=true;if(ANA.includes(cat)&&window._cc!==cat)$("cnt").textContent="";window._cc=cat;const isIns=cat==="insight",isInd=cat==="industry",isM=cat==="money",isT=cat==="theme",isX=cat==="xrp",isA=cat==="advisor",isK=cat==="track",isR=cat==="trade",isD=cat==="discover",isV=cat==="review",isG=cat==="gauge",isC=cat==="crypto",isO=cat==="own",isP=cat==="profile",isVP=cat==="vinv",isE=cat==="events",isMN=MONC.includes(cat);$("evt").hidden=!isE;$("mon").hidden=!isMN;$("vpv").hidden=!isVP;$("own").hidden=!isO;$("prf").hidden=!isP;$("gau").hidden=!isG;$("cry").hidden=!isC;$("rvw").hidden=!isV;$("trk").hidden=!isK;$("trd").hidden=!isR;$("dsc").hidden=!isD;$("adv").hidden=!isA;$("xrpv").hidden=!isX;$("ins").hidden=!isIns;$("ind").hidden=!isInd;$("mny").hidden=!isM;$("thm").hidden=!isT;$("newsgrid").querySelector("table").hidden=isIns||isInd||isM||isT||isX||isA||isK||isR||isD||isV||isG||isC||isO||isP||isVP||isE||isMN;
-  BRFN.hidden=false;if(!(isIns||isInd||isM||isT||isX||isA||isK||isR||isD||isV||isG||isO||isP||isVP||isE||isMN)&&!NB)loadNB();$("brief").hidden=!(isIns||isInd||isM||isT||isX||isR||isC)||(isInd&&indV()==="diag");if(!$("brief").hidden)renderBrief();brBtns();
+  if(window._cc!==cat)$("newsgrid").style.setProperty("--kp","0px");$("cyc").innerHTML=cycLine();$("nfil").hidden=true;if(ANA.includes(cat)&&window._cc!==cat)$("cnt").textContent="";window._cc=cat;const isIns=cat==="insight",isInd=cat==="industry",isM=cat==="money",isT=cat==="theme",isX=cat==="xrp",isA=cat==="advisor",isK=cat==="track",isR=cat==="trade",isD=cat==="discover",isV=cat==="review",isG=cat==="gauge",isC=cat==="crypto",isO=cat==="own",isP=cat==="profile",isVP=cat==="vinv",isE=cat==="events",isMN=MONC.includes(cat);$("evt").hidden=!isE;$("mon").hidden=!isMN;$("vpv").hidden=!isVP;$("own").hidden=!isO;$("prf").hidden=!isP;$("gau").hidden=!isG;$("cry").hidden=!isC;$("rvw").hidden=!isV;$("trk").hidden=!isK;$("trd").hidden=!isR;$("dsc").hidden=!isD;$("adv").hidden=!isA;$("xrpv").hidden=!isX;$("ins").hidden=!isIns;$("ind").hidden=!isInd;$("mny").hidden=!isM;$("thm").hidden=!isT;$("newsgrid").querySelector("table").hidden=isIns||isInd||isM||isT||isX||isA||isK||isR||isD||isV||isG||isC||isO||isP||isVP||isE||isMN;
+  BRFN.hidden=false;if(!(isIns||isInd||isM||isT||isX||isA||isK||isR||isD||isV||isG||isO||isP||isVP||isE||isMN)&&!NB)loadNB();brHome();$("brief").hidden=!(isIns||isInd||isM||isT||isX||isR||isC)||(isInd&&indV()==="diag");if(!$("brief").hidden)renderBrief();brBtns();
   try{renderCorr()}catch{}
   if(!qCtx){$("nfil").classList.remove("stk");$("newsgrid").style.setProperty("--qh","0px");qStk()}
   $("qpan").hidden=!qPane();if(qPane()){$("newsgrid").querySelector("table").hidden=true;$("cnt").textContent="";$("qpan").innerHTML=qPaneHtml();qBar("");return}if(qCtx)qBar("");
@@ -1393,22 +1399,22 @@ async function getJSON(u){for(let i=0;;i++){let st=0;try{const r=await fetch(u,{
 // 바뀌었을 때만 새로 읽기: 서버가 같은 표식(ETag)을 주면 브라우저 캐시를 쓰고 null 을 돌려줌 (데이터·배터리 절약)
 const ETAG={};async function getNew(u){try{return await getNew1(u)}catch(e){if(ETAG[u]||/^40[13]$/.test(e.message)||!repoFile(u))throw e;return rawJSON(u)}}
 async function getNew1(u){const r=await fetch(u,{cache:"no-cache"});if(r.status===401&&acct)location.reload();if(!r.ok)throw new Error(r.status);const e=r.headers.get("etag")||r.headers.get("last-modified");if(e&&ETAG[u]===e)return null;const j=await r.json();ETAG[u]=e;return j}
-function pushWatch(){if(!acct)return;clearTimeout(syncT);syncT=setTimeout(()=>fetch("api/watch",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({list:watch.concat(topicSet||store.get("mytopicsset",false)?["topic:!",...myTopics.map(n=>"topic:"+n)]:[])})}).catch(()=>{}),1200)}
+function pushWatch(){if(!acct)return;clearTimeout(syncT);syncT=setTimeout(()=>fetch("api/watch",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({list:watch.concat(topicSet||store.get("mytopicsset",false)?["topic:!",...myTopics.map(n=>"topic:"+n)]:[],store.get("indmineset",false)?["ind:!",...idMine.map(n=>"ind:"+n)]:[])})}).catch(()=>{}),1200)}
 // 로그아웃 뒤 '뒤로 가기'로 저장된 화면이 다시 보이지 않게: 로그인이 풀렸으면 바로 로그인 화면으로
 addEventListener("pageshow",e=>{if(!e.persisted||!acct)return;const d=document.documentElement.style;d.visibility="hidden";fetch("api/me",{cache:"no-store"}).then(r=>{if(r.ok)d.visibility="";else location.reload()}).catch(()=>{d.visibility=""})});
 /* 로그아웃하면 이 기기에 남은 내 관심종목·관심 분야를 지워서 다음 사람에게 보이지 않게 */
-function logoutClean(){for(const k of ["watch2","mytopics","mytopicsset","topics","topic","wtsel","owner","osel","psel","rvops"])try{localStorage.removeItem(k)}catch{}}
+function logoutClean(){for(const k of ["watch2","mytopics","mytopicsset","indmine","indmineset","topics","topic","wtsel","owner","osel","psel","rvops"])try{localStorage.removeItem(k)}catch{}}
 async function initAccount(){
   try{const r=await fetch("api/me",{cache:"no-store"});if(!r.ok)return;const ct=r.headers.get("content-type")||"";if(!ct.includes("json"))return;acct=await r.json()}catch{return}
   loadTrk().then(mineRe);loadRvm().then(mineRe);
   $("acct").hidden=false;$("acct").innerHTML=`<span class="aid">👤 ${esc(acct.id)}</span><span class="alk">${acct.admin?'<a href="admin">사용자 관리</a>':'<a href="account">내 계정</a>'}<a href="logout" onclick="logoutClean();location.replace('logout');return false">로그아웃</a></span>`;
   // 관심종목·관심 분야는 사람마다 따로 (2026-12-14): 이 기기에 남은 값이 다른 아이디 것이면 버리고 기본값에서 시작
   const owner=store.get("owner",null),mine=owner===acct.id||(owner==null&&acct.admin);
-  if(!mine){watch=DEFAULT_WATCH.slice();store.set("watch2",watch);myTopics=["반도체","2차전지","전고체 배터리","수소"];store.set("mytopics",myTopics);store.set("mytopicsset",false);topicSet=false;tsel=[];saveSel();store.set("wtsel",null);wtSel=null;oSel=pSel="";store.set("osel","");store.set("psel","");store.set("rvops",[]);
+  if(!mine){watch=DEFAULT_WATCH.slice();store.set("watch2",watch);myTopics=["반도체","2차전지","전고체 배터리","수소"];store.set("mytopics",myTopics);store.set("mytopicsset",false);idMine=ID_DEF.slice();store.set("indmine",idMine);store.set("indmineset",false);topicSet=false;tsel=[];saveSel();store.set("wtsel",null);wtSel=null;oSel=pSel="";store.set("osel","");store.set("psel","");store.set("rvops",[]);
     try{buildWatchRx();renderSegs();renderMkt();renderTopicBox();renderNews()}catch{}}
   store.set("owner",acct.id);
   try{const j=await getJSON("api/watch");
-    if(Array.isArray(j.list)){const tp=j.list.filter(x=>x.startsWith("topic:")).map(x=>x.slice(6));watch=j.list.filter(x=>!x.startsWith("topic:"));store.set("watch2",watch);if(j.list.includes("topic:!")||tp.length){myTopics=tp.filter(n=>TOPICS.some(t=>t[0]===n));store.set("mytopics",myTopics);tsel=tsel.filter(n=>isTG(n)||myTopics.includes(n));saveSel();renderNews()}}
+    if(Array.isArray(j.list)){const tp=j.list.filter(x=>x.startsWith("topic:")).map(x=>x.slice(6));watch=j.list.filter(x=>!/^(topic|ind):/.test(x));store.set("watch2",watch);if(j.list.includes("ind:!")){idMine=j.list.filter(x=>x.startsWith("ind:")&&x!=="ind:!").map(x=>x.slice(4));store.set("indmine",idMine);store.set("indmineset",true);if(cat==="industry")renderNews()}if(j.list.includes("topic:!")||tp.length){myTopics=tp.filter(n=>TOPICS.some(t=>t[0]===n));store.set("mytopics",myTopics);tsel=tsel.filter(n=>isTG(n)||myTopics.includes(n));saveSel();renderNews()}}
     else{pushWatch()}  // 처음 로그인: 이 기기에 있던 관심종목을 계정으로 옮김
   }catch{}
 }
@@ -1628,23 +1634,37 @@ function trendOf(x){if(x.n24<3)return["→ 적음","flat"];if(x.change>=1.5&&x.n
 let IDG=null;const indV=()=>store.get("indv","diag");
 const ID_ST={"확대":"g","확대 둔화":"m","엇갈림":"m","상용화 전":"m","정체":"b","위축":"b"},ID_C={demand:"🛒 수요",cost:"💰 비용·가격",infra:"🏗 인프라",policy:"⚖ 법과 정책",company:"🏢 기업·경쟁",tech:"🔧 기술·양산"},ID_W=["주된 까닭","보태는 까닭","작음","미확인"],ID_E={"막음":"⛔ 막는 힘","키움":"🌱 키우는 힘","양쪽":"↔ 양쪽"},ID_D={up:"▲",down:"▼",flat:"–"};
 async function loadIDG(){try{IDG=await getJSON("industry_ai.json")}catch{IDG={fail:true}}if(cat==="industry")renderNews()}
-const idCur=()=>{const I=(IDG&&IDG.items)||{},k=store.get("indk","");return I[k]?k:Object.keys(I)[0]};
-const idBar=()=>`<div class="perbar"><b class="pick">👆 볼 내용</b><span class="seg2"><button data-indv="diag" aria-pressed="${indV()==="diag"}">🩺 산업 진단</button><button data-indv="news" aria-pressed="${indV()==="news"}">📰 뉴스로 본 흐름</button></span></div>`;
+/* 전체 산업 명단(catalog)과 내 산업(2026-12-27 사용자 요청). 조사 전 산업도 명단에는 보여요. 내 산업은 관심종목 목록에 'ind:' 로 함께 실어 아이디마다 따로 저장해요 */
+const ID_DEF=["반도체","2차전지","전고체 배터리","수소"],ID_OLD=20;let idMine=store.get("indmine",ID_DEF);
+const idCat=()=>(IDG&&IDG.catalog)||Object.keys((IDG&&IDG.items)||{}).map(id=>({id,group:"전체",scope:"",topics:[id]}));
+const idGrp=()=>{const g=store.get("indg","mine");return g==="all"||g==="mine"||idCat().some(c=>c.group===g)?g:"mine"};
+const idList=g=>idCat().filter(c=>g==="all"||(g==="mine"?idMine.includes(c.id):c.group===g));
+function idStar(k){idMine=idCat().map(c=>c.id).filter(n=>n===k?!idMine.includes(n):idMine.includes(n));store.set("indmine",idMine);store.set("indmineset",true);pushWatch();renderNews()}
+const idCur=()=>{const k=store.get("indk",""),L=idCat();return L.some(c=>c.id===k)?k:((idList("mine")[0]||L[0]||{}).id)};
+/* 산업 카드는 그대로 두고, 이 단추 아래 칸(#idpane)만 바뀌어요(2026-12-27 사용자 요청) */
+const idBar=()=>`<div class="perbar idbar"><b class="pick">👇 아래에 볼 내용</b><span class="seg2"><button data-indv="diag" aria-pressed="${indV()==="diag"}">🩺 산업 진단</button><button data-indv="news" aria-pressed="${indV()==="news"}">📰 뉴스로 본 흐름</button></span></div>`;
 const idSt=s=>`<i class="idst ${ID_ST[s]||"m"}">${esc(s)}</i>`;
 const idMain=it=>Object.entries(it.causes).filter(([,x])=>x.weight==="주된 까닭").map(([c,x])=>(ID_C[c]||c).replace(/^\S+\s/,"")+(x.effect==="키움"?"(키움)":""));
-function renderDiag(){const box=$("ind");$("cnt").textContent="";
-  if(!IDG){box.innerHTML=idBar()+'<p class="empty">산업 진단을 불러오는 중이에요.</p>';loadIDG();return}
-  const k=idCur(),it=k&&IDG.items[k];if(!it){box.innerHTML=idBar()+'<p class="empty">산업 진단 자료를 받지 못했어요. 새로고침하면 다시 받아요.</p>';return}
-  const S=it.sources,now=Date.now(),lk=ids=>(ids||[]).map(i=>S[i]?`<a class="ids" href="${linkOf(S[i].url)}" target="_blank" rel="noopener" title="${esc(S[i].title)} (${esc(S[i].date)})">${esc(S[i].outlet.replace(/\(.*/,""))}</a>`:"").join("");
-  const late=now-new Date(it.updated_at)>10*864e5,rx=topicRx((it.topics||[])[0]);
-  const news=rx?dedupe(topicPool().filter(x=>rx.test(tClean(x.title,x.title))&&!String(x.id).startsWith("tg:")&&new Date(x.time)>new Date(it.updated_at))).map(g=>g[0]):[];
+const idCard=(c,k)=>{const x=IDG.items[c.id],m=idMine.includes(c.id);return `<div class="idone ${x?ID_ST[x.verdict.state]||"m":"n"}"><button type="button" data-indk="${esc(c.id)}" aria-pressed="${c.id===k}" title="${esc(c.scope||"")}"><span><b>${esc(c.id)}</b>${x?idSt(x.verdict.state):'<i class="idst n">조사 전</i>'}</span><small data-nosb>${x?`주된 까닭: ${esc(idMain(x).join(", "))}`:esc(c.scope||"")}</small></button><button type="button" class="idstar" data-indst="${esc(c.id)}" aria-pressed="${m}" title="${m?"내 산업에서 빼기":"내 산업에 담기"}" aria-label="${esc(c.id)} ${m?"내 산업에서 빼기":"내 산업에 담기"}">${m?"★":"☆"}</button></div>`};
+function idTop(k){const L=idCat(),g=idGrp(),V=idList(g),n=L.filter(c=>IDG.items[c.id]).length,G=[...new Set(L.map(x=>x.group))];
+  const chip=(v,l,m)=>`<button type="button" data-indg="${esc(v)}" aria-pressed="${v===g}">${l} <small>${m}</small></button>`;
+  return `<div class="idv"><p>산업이 커지고 있는지 멈췄는지, 그 까닭이 비용·법·인프라·기업 중 무엇인지 보이토스가 업계 전문지와 공식 자료를 읽고 정리해요. 전체 ${L.length}개 산업 가운데 ${n}개를 조사했고, 나머지는 차례로 채워요. 산업을 누르면 아래 내용이 바뀌고, ☆을 누르면 '내 산업'에 담겨요.</p>
+   <div class="idgs" role="group" aria-label="산업 묶음">${chip("mine","★ 내 산업",idList("mine").length)}${chip("all","전체",L.length)}${G.map(x=>chip(x,esc(x),idList(x).length)).join("")}</div>
+   ${V.length?`<div class="idpick${V.length>8?" many":""}">${V.map(x=>idCard(x,k)).join("")}</div>`:'<p class="empty">담은 산업이 없어요. 전체나 묶음에서 ☆을 눌러 담아 주세요.</p>'}</div>`}
+function idAns(k){const c=idCat().find(x=>x.id===k)||{},it=IDG.items[k];
+  return `<div class="idv">${it?`<div class="idans ${ID_ST[it.verdict.state]||"m"}"><h3>${esc(it.name)} ${idSt(it.verdict.state)}</h3><p>${esc(it.verdict.text)}${idLk(it)(it.verdict.src)}</p><p class="q">왜 그런가요?</p><p><b>${esc(it.answer)}</b></p>
+     <small class="sm">${ymdOnly(it.updated_at.slice(0,10))} 조사 · 믿음 ${esc(it.verdict.confidence||"")} · ${esc(it.verdict.why||"")}${Date.now()-new Date(it.updated_at)>ID_OLD*864e5?` <b class="dn">조사한 지 ${ID_OLD}일이 넘어 바뀐 내용이 있을 수 있어요.</b>`:""}</small></div>`
+   :`<div class="idans n"><h3>${esc(k)} <i class="idst n">조사 전</i></h3><p>아직 조사하지 않은 산업이에요. 자료를 읽기 전이라 커지는지 멈췄는지 적지 않았어요.</p><small class="sm">다룰 범위: ${esc(c.scope||"")}</small></div>`}</div>`}
+const idLk=it=>ids=>(ids||[]).map(i=>it.sources[i]).filter(Boolean).map(x=>`<a class="ids" href="${linkOf(x.url)}" target="_blank" rel="noopener" title="${esc(x.title)} (${esc(x.date)})">${esc(x.outlet.replace(/\(.*/,""))}</a>`).join("");
+const idNews=(c,from)=>{const rx=c.kw?new RegExp(c.kw):topicRx((c.topics||[])[0]);return rx?dedupe(topicPool().filter(x=>rx.test(tClean(x.title,x.title))&&!String(x.id).startsWith("tg:")&&(!from||new Date(x.time)>new Date(from)))).map(g=>g[0]):[]};
+const idNewsHtml=L=>L.length?`<ul>${L.slice(0,8).map(x=>`<li><a href="${linkOf(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a> <small>${esc(x.source)} · ${ymdhm(x.time)}</small></li>`).join("")}</ul>`:'<p class="note">새 기사가 아직 없어요.</p>';
+function idDetail(k){
+  const c=idCat().find(x=>x.id===k)||{},it=IDG.items[k];if(!it){$("cnt").textContent=`${k} · 조사 전`;return `<div class="idv"><h4>이 산업의 최근 기사 <small>제목만 모은 것이고 진단은 아니에요</small></h4>${idNewsHtml(idNews(c))}</div>`}
+  const S=it.sources,now=Date.now(),lk=idLk(it),news=idNews(c,it.updated_at);
   $("cnt").textContent=`${it.name} · ${ymdOnly(it.updated_at.slice(0,10))} 조사`;
   const C=Object.entries(it.causes).sort((a,b)=>ID_W.indexOf(a[1].weight)-ID_W.indexOf(b[1].weight));
   const mst={ESTIMATE:"전망·추정",PENDING_SOURCE:"공식 원문 확인 전",SINGLE_SOURCE:"한 곳 자료",VERIFIED:"공식 자료"};
-  box.innerHTML=idBar()+`<div class="idv"><p>산업이 커지고 있는지 멈췄는지, 그 까닭이 비용·법·인프라·기업 중 무엇인지 보이토스가 업계 전문지와 공식 자료를 읽고 정리해요. 산업을 눌러 보세요.</p>
-   <div class="idpick">${Object.entries(IDG.items).map(([n,x])=>`<button type="button" class="${ID_ST[x.verdict.state]||"m"}" data-indk="${esc(n)}" aria-pressed="${n===k}"><span><b>${esc(x.name)}</b>${idSt(x.verdict.state)}</span><small>주된 까닭: ${esc(idMain(x).join(", "))}</small></button>`).join("")}</div>
-   <div class="idans ${ID_ST[it.verdict.state]||"m"}"><h3>${esc(it.name)} ${idSt(it.verdict.state)}</h3><p>${esc(it.verdict.text)}${lk(it.verdict.src)}</p><p class="q">왜 그런가요?</p><p><b>${esc(it.answer)}</b></p>
-     <small class="sm">믿음 ${esc(it.verdict.confidence||"")} · ${esc(it.verdict.why||"")}${late?' <b class="dn">조사한 지 10일이 넘어 바뀐 내용이 있을 수 있어요.</b>':""}</small></div>
+  return `<div class="idv">
    <h4>까닭별로 따져 보기 <small>영향이 큰 순서</small></h4>
    <table class="idc nst"><thead><tr><th>까닭</th><th>영향</th><th>설명과 근거</th></tr></thead><tbody>${C.map(([c,x])=>`<tr class="${x.weight==="주된 까닭"?"main":""}"><td class="k">${ID_C[c]||esc(c)}</td><td class="e">${esc(x.weight)}<small>${x.weight==="미확인"?"":ID_E[x.effect]||""}</small></td><td>${esc(x.text)}${(x.points||[]).length?`<ul>${x.points.map(q=>`<li>${esc(q.t)}${lk(q.src)}</li>`).join("")}</ul>`:""}</td></tr>`).join("")}</tbody></table>
    <h4>갈래별 상태 <small>산업 전체와 다르게 움직이는 곳이 있어요</small></h4><div class="idgrid">${it.segments.map(g=>`<div class="${ID_ST[g.state]||"m"}"><div class="hd">${esc(g.name)}${idSt(g.state)}</div><p>${esc(g.text)}${lk(g.src)}</p></div>`).join("")}</div>
@@ -1652,14 +1672,20 @@ function renderDiag(){const box=$("ind");$("cnt").textContent="";
    <div class="idtwo"><div><h4>나아지는지 볼 곳</h4><ul>${it.triggers.better.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div><div><h4>나빠지는 신호</h4><ul>${it.triggers.worse.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>
    ${(it.companies||[]).length?`<h4>관련 회사 상황 <small>추천이 아니라 산업을 읽는 예예요</small></h4><ul>${it.companies.map(x=>`<li><b>${esc(x.name)}</b> ${esc(x.text)}${lk(x.src)}</li>`).join("")}</ul>`:""}
    <h4>아직 확인하지 못한 것</h4><ul>${it.gaps.map(x=>`<li>${esc(x.text)}</li>`).join("")}${(it.conflicts||[]).map(x=>`<li><b>출처마다 다른 숫자 · ${esc(x.topic)}</b> ${esc(x.text)}${lk(x.src)}</li>`).join("")}</ul>
-   <h4>조사한 뒤 나온 새 기사 <small>아직 진단에 넣지 않았어요</small></h4>${news.length?`<ul>${news.slice(0,8).map(x=>`<li><a href="${linkOf(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a> <small>${esc(x.source)} · ${ymdhm(x.time)}</small></li>`).join("")}</ul>`:'<p class="note">새 기사가 아직 없어요.</p>'}
+   <h4>조사한 뒤 나온 새 기사 <small>아직 진단에 넣지 않았어요</small></h4>${idNewsHtml(news)}
    <details><summary>지난 판정과 출처 ${Object.keys(S).length}개</summary><ul>${it.history.slice().reverse().map(h=>`<li>${ymdOnly(h.t.slice(0,10))} ${idSt(h.state)} ${esc(h.note)}</li>`).join("")}</ul><ul>${Object.values(S).map(x=>`<li><a href="${linkOf(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a> <small>${esc(x.outlet)} · ${esc(x.date)}${x.note?` · ${esc(x.note)}`:""}</small></li>`).join("")}</ul></details></div>`}
-function renderIndustry(){
-  if(indV()==="diag"){renderDiag();return}
-  const box=$("ind");const d=insights&&insights.industry;
-  if(!d){box.innerHTML='<p class="empty">산업 흐름을 불러오는 중이에요.</p>';$("cnt").textContent="";return}
+/* 흐름 브리핑 카드(#brief)는 원래 화면 맨 위에 있어요. 산업 흐름에서는 위에 끼어들어 화면을 밀지 않게 아래 칸 안(#idbrf)으로 옮기고, 다시 그리기 전에 제자리로 돌려놔요 */
+const brHome=()=>{const b=$("brief");if(b.nextElementSibling!==$("ins"))$("ins").before(b)};
+function renderIndustry(){brHome();const box=$("ind");$("cnt").textContent="";
+  if(!IDG){box.innerHTML='<p class="empty">산업 진단을 불러오는 중이에요.</p>';loadIDG();return}
+  const ok=!!IDG.items,k=ok&&idCur(),v=indV();
+  const top=ok&&k?idTop(k):'<p class="empty">산업 진단 자료를 받지 못했어요. 새로고침하면 다시 받아요.</p>';
+  box.innerHTML=top+idBar()+`<div id="idpane">${v==="news"?'<div id="idbrf"></div>'+indNews():ok&&k?idAns(k)+idDetail(k):""}</div>`;
+  if(v==="news")$("idbrf").append($("brief"))}
+function indNews(){const d=insights&&insights.industry;
+  if(!d)return '<p class="empty">뉴스로 본 흐름을 불러오는 중이에요.</p>';
   const P=perGet("ind");
-  if(P!=="d"){$("cnt").textContent=P+" 누적";box.innerHTML=idBar()+perBar("ind",PERS_N,"하루 단위 기록을 모아 계산해요")+industryPeriod(P);return}
+  if(P!=="d"){$("cnt").textContent=P+" 누적";return perBar("ind",PERS_N,"하루 단위 기록을 모아 계산해요")+industryPeriod(P)}
   $("cnt").textContent="최근 24시간 기준 · "+hhmm(new Date(insights.updated))+" 집계";
   const rows=d.sectors.map(x=>{const [tl,tc]=trendOf(x);const mx=Math.max(0.01,...x.spark);
     const sp=x.spark.length>1?`<span class="spark" title="${d.days.map((dd,i)=>dd.slice(5)+" "+(x.spark[i]??0)+"%").join(" · ")}">${x.spark.map(v=>`<i style="height:${Math.max(4,v/mx*100)}%"></i>`).join("")}</span>`:'<span class="legend">쌓는 중</span>';
@@ -1668,7 +1694,7 @@ function renderIndustry(){
     return `<tr class="sr${open?" open":""}" data-sec="${esc(x.name)}"><td class="nm">${esc(x.name)}</td><td class="r mono">${x.n24}건<small class="legend" style="display:block">전체의 ${x.share}%</small></td><td class="hide-s">${sp}</td><td><span class="trend ${tc}">${tl}</span></td><td class="who hide-s">언론사 ${x.press}곳 · 텔레그램 ${x.tele}곳</td><td class="r mono who hide-s">${x.inst?x.inst+"건":"-"}</td></tr>`+det}).join("");
   const insts=d.inst.map(i=>`<button data-inst="${esc(i.name)}" aria-pressed="${pickInst===i.name}">${esc(i.name)} ${i.count}<small>${i.sectors.map(esc).join(" · ")||"분야 미분류"}</small></button>`).join("");
   const heads=d.inst_heads.filter(h=>!pickInst||h.inst===pickInst).slice(0,20).map(h=>`<li><span class="itag">${esc(h.inst)}</span><a href="${linkOf(h.url)}" target="_blank" rel="noopener">${esc(h.title)}</a>${h.sectors.map(x=>`<span class="stag">${esc(x)}</span>`).join("")}<small>${ymdhm(h.time)}</small></li>`).join("");
-  box.innerHTML=idBar()+perBar("ind",PERS_N,"오늘 = 최근 24시간 · 기간을 누르면 누적 순위")+`<div><h3>산업 분야별 언급 흐름</h3><p>뉴스에서 각 분야가 차지하는 비중이 평소보다 늘었는지 보여줘요. 줄을 누르면 관련 기사가 펼쳐져요. 막대는 하루별 비중이고 기록은 날마다 쌓여요.</p>
+  return perBar("ind",PERS_N,"오늘 = 최근 24시간 · 기간을 누르면 누적 순위")+`<div><h3>산업 분야별 언급 흐름</h3><p>뉴스에서 각 분야가 차지하는 비중이 평소보다 늘었는지 보여줘요. 줄을 누르면 관련 기사가 펼쳐져요. 막대는 하루별 비중이고 기록은 날마다 쌓여요.</p>
     <table class="secs srt"><thead><tr><th>분야</th><th class="r">최근 24시간</th><th class="hide-s">날짜별 비중</th><th>평소 대비</th><th class="hide-s">다룬 곳</th><th class="r hide-s">기관 기사(7일)</th></tr></thead><tbody>${rows}</tbody></table></div>
     <div><h3>세계 금융기관·큰손 투자 동향</h3><p>블랙록·버크셔 해서웨이·스탠다드차타드 등 기관의 투자·지분·전망 기사와 13F(미국 분기 보유종목 공시) 기사를 최근 7일간 모았어요. 기관을 누르면 그 기관 기사만 보여요.</p>
     ${d.inst_total?`<div class="insts">${insts}</div><ul class="ihead">${heads||"<li>분야가 확인된 기사가 아직 없어요</li>"}</ul>`:'<p class="legend">첫 수집 뒤(10분 이내)에 표시돼요.</p>'}</div>
@@ -1840,6 +1866,22 @@ new MutationObserver(()=>{if(KV.busy)return;const now=Date.now();
   if(now-KV.userT>1500&&now-KV.scrT>400)kvRestore();   // 사람이 누른 직후의 다시 그리기는 그대로 둬요(탭·종목 바꾸기 등)
   kvSave()}).observe($("newsgrid"),{childList:true,subtree:true});
 setTimeout(kvSave,1500);
+/* ---------- 고르는 단추를 눌러도 화면은 그대로 (2026-12-27 사용자 요청) ----------
+   '볼 내용·기간·시장' 같은 단추를 누르면 아래 내용만 바뀌고, 누른 단추는 화면의 같은 자리에 있어요. 위쪽 글의 길이가 달라지면 그만큼 되돌리고,
+   아래 내용이 짧아 자리가 모자라면 빈칸(--kp)으로 받쳐요. 위에 붙어 따라오는 줄에서 누르면 새 내용의 첫머리로 가요. */
+const TK_IN=".seg2,.subt,.brper,.idgs,.idpick,.chipsel",TK_NO=".vpchips";let tkN=0;/* 일부러 다른 자리로 옮기는 단추는 tkN 을 올려 자리 지키기를 멈춰요 */
+addEventListener("click",e=>{const g=$("newsgrid"),b=e.target.closest&&e.target.closest("button[aria-pressed]");if(!b||!g.contains(b)||!b.closest(TK_IN)||b.closest(TK_NO))return;
+  const at=[...b.attributes].filter(a=>a.name.startsWith("data-"));if(!at.length)return;const sel="button[aria-pressed]"+at.map(a=>`[${a.name}="${CSS.escape(a.value)}"]`).join("");
+  let st=null;for(let x=b.parentElement;x&&x!==g;x=x.parentElement)if(getComputedStyle(x).position==="sticky"){st=x;break}
+  const stuck=st&&(()=>{const p=st.style.position;st.style.position="static";const y=st.getBoundingClientRect().top;st.style.position=p;return st.getBoundingClientRect().top-y>2})();
+  const same=[...g.querySelectorAll(sel)].indexOf(b),top=b.getBoundingClientRect().top,c=cat,my=++tkN;
+  const stop=()=>{if(tkN===my)tkN++};const EV=["wheel","touchstart","pointerdown","keydown"];
+  const fix=()=>{if(tkN!==my||cat!==c)return;const L=g.querySelectorAll(sel),n=L[same]||L[0];if(!n||!n.offsetParent)return;const bx=kvBox();
+    if(stuck){let y=n;while(y.parentElement&&getComputedStyle(y).position!=="sticky"&&y.parentElement!==g)y=y.parentElement;const p=y.style.position;y.style.position="static";const d=y.getBoundingClientRect().top-kvTop();y.style.position=p;if(Math.abs(d)>1)bx?bx.scrollTop+=d:scrollBy({top:d,behavior:"instant"});return}
+    const d=n.getBoundingClientRect().top-top;if(Math.abs(d)<=1)return;const go=x=>{bx?bx.scrollTop+=x:scrollBy({top:x,behavior:"instant"})};go(d);
+    const left=n.getBoundingClientRect().top-top;if(left>1){g.style.setProperty("--kp",(parseFloat(g.style.getPropertyValue("--kp"))||0)+Math.ceil(left)+"px");go(left)}};
+  g.style.setProperty("--kp","0px");
+  setTimeout(()=>{EV.forEach(t=>addEventListener(t,stop,{capture:true,passive:true,once:true}));fix();requestAnimationFrame(fix);for(const ms of [60,200,500])setTimeout(fix,ms);setTimeout(()=>EV.forEach(t=>removeEventListener(t,stop,true)),600)})},true);
 /* ---------- 보이토스 종합 분석 ---------- */
 const sg=v=>v==null?"":v>0?"+"+v:String(v);
 /* 문장 사이 빈칸(prose.js 의 .psg 와 같은 폭) */
@@ -5262,7 +5304,8 @@ document.addEventListener("click",e=>{
   const sg=e.target.closest("[data-seg]");if(sg){seg=sg.dataset.seg;store.set("seg",seg);if(isW(seg)&&((CATS.find(c=>c[0]===cat)||[])[2]!=="분석")){cat="watch";store.set("cat",cat);renderNews()}limit=100;$("fq").value="";renderSegs();renderMkt();$("mkscroll").scrollTop=0;tickRelay().then(renderMkt);return}
   if(e.target.closest("[data-more]")){limit+=200;renderMkt();tickRelay().then(renderMkt);return}
   const ik=e.target.closest("[data-ik]");if(ik){pick=ik.dataset.ik;cat=NEWSCAT_REV[ik.closest(".card").className.match(/k-(\w+)/)[1]]||"all";store.set("cat",cat);renderMkt();renderNews();$("newsgrid").scrollTop=0;return}
-  const iv=e.target.closest("[data-indv],[data-indk]");if(iv){if(iv.dataset.indv)store.set("indv",iv.dataset.indv);else store.set("indk",iv.dataset.indk);renderNews();return}
+  const iv=e.target.closest("[data-indv],[data-indk],[data-indg],[data-indst]");if(iv){const d=iv.dataset;if(d.indst){idStar(d.indst);return}if(d.indv)store.set("indv",d.indv);else if(d.indg)store.set("indg",d.indg);else{store.set("indk",d.indk);store.set("indv","diag")}renderNews();
+    if(d.indk){const a=$("ind").querySelector(".idans");if(a&&a.getBoundingClientRect().top>innerHeight*.7){tkN++;a.scrollIntoView({behavior:"smooth",block:"center"})}}return}
   const pb=e.target.closest("[data-per]");if(pb){const [t,k]=pb.dataset.per.split(":");per[t]=k;store.set("per",per);brPer=null;setTimeout(renderBrief);if(t==="theme")renderThemes();else if(t==="xrp")renderXrp();else renderNews();return}
   if(e.target.id==="brfgo"||e.target.closest("[data-brief]")){briefPlay();return}
   if(e.target.closest("[data-brmstop]")){briefStop();return}
