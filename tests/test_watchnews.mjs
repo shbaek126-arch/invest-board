@@ -70,7 +70,7 @@ test("관심종목 뉴스에 내 주식 기사가 함께 보여요", { skip: chr
     await click('#filters [data-c="경제"]'); await click('#filters [data-c="경제"]'); assert.deepEqual(await on(), ["all"]); // 하나 남은 것을 빼면 전체
     await click('#filters [data-topic="수소·모빌리티"]'); assert.equal(await p.textContent("#nttl"), "뉴스분야 · 수소·모빌리티"); assert.equal(await rows(), 1); // 일반뉴스에 실린 기사도
     await click('#filters [data-c="breaking"]'); await click("#nfil [data-nunt]"); assert.deepEqual(await on(), ["all"]);
-    assert.doesNotMatch(await p.textContent("#stat"), /새 기사 없음/);
+    assert.doesNotMatch(await p.textContent("#stat"), /새 기사를 못 받음/);
     assert.deepEqual(p.errs, []);
     // 다른 아이디: 자기 종목만
     [p, t] = await open("friend", "친구회사 수주"); assert.doesNotMatch(t, /작은회사|Plug/);
