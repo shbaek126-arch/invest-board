@@ -39,5 +39,7 @@ jobs:
           [ -f docs/coin_list.json ] || F="$F docs/coin_list.json"   # 목록은 처음 한 번만. 그 뒤로는 coin_req.yml 만 고쳐요
           OLD=$(sha1sum docs/coin_index.json 2>/dev/null || true)
           python collector/coinpool.py
+          [ -f collector/cointrack.py ] && { python collector/cointrack.py || echo "코인 추적 정리 실패(다음 실행 때 다시)"; }
+          [ ! -f docs/coin_track.json ] || F="$F docs/coin_track.json"
           [ "$OLD" = "$(sha1sum docs/coin_index.json 2>/dev/null || true)" ] || F="$F docs/coin_index.json"
           python collector/datasync.py push "관심 코인 업데이트" $F

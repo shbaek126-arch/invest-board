@@ -36,4 +36,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python collector/datasync.py pull
           python collector/coinpool.py
-          python collector/datasync.py push "관심 코인 목록과 자료" docs/coin_list.json docs/coin_pool.json docs/coin_px.json
+          [ -f collector/cointrack.py ] && { python collector/cointrack.py || echo "코인 추적 정리 실패(다음 실행 때 다시)"; }
+          python collector/datasync.py push "관심 코인 목록과 자료" docs/coin_list.json docs/coin_pool.json docs/coin_px.json $([ -f docs/coin_track.json ] && echo docs/coin_track.json)
