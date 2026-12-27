@@ -11,7 +11,7 @@ const html = readFileSync(new URL("../docs/index.html", import.meta.url), "utf8"
 
 test("새 검색창은 이 시험에도 넣어요", () => {
   const ids = [...html.matchAll(/<input[^>]*\bid="(\w+)"[^>]*placeholder=/g)].map((m) => m[1]).sort();
-  assert.deepEqual(ids, ["cfq", "cyq", "fq", "oq", "pq", "q", "rvq", "tqi", "wtq"]);
+  assert.deepEqual(ids, ["c1q", "cfq", "cyq", "fq", "oq", "pq", "q", "rvq", "tqi", "wtq"]);
 });
 
 const art = (n, title, market = "경제") => ({ id: "rss:" + n, time: "2026-12-23T11:00:00Z", title, summary: "", source: "시험신문", url: "https://a.example/" + n, market });
@@ -67,7 +67,7 @@ test("검색창마다 결과나 까닭이 보여요", { skip: chromium ? false :
     await p.fill("#q", "수소"); await click('[data-qr^="theme|"]'); await click("[data-qback]"); await has("#nttl", /정책·규제·관세/); assert.equal(await p.inputValue("#q"), "");
     await p.fill("#q", "관세"); await click('[data-qr="gl|"]'); await has("#qpan", /경제용어.*관세.*읽는 법/); assert.equal(browser.contexts()[0].pages().length, pages);
     await go("gauge"); assert.equal(await p.inputValue("#q"), ""); assert.equal(await p.locator("#nfil").isVisible(), false); // 왼쪽 메뉴로 옮기면 검색이 끝나요
-    await p.fill("#q", "관세"); await has("#qrel", /정책·규제·관세 레이더.*용어: 관세/); await p.fill("#q", "리플"); await has("#qrel", /XRP 추적/); assert.doesNotMatch(await text("#qrel"), /금리플러스/); await p.fill("#q", "PER"); await has("#qrel", /용어: PER/); await p.fill("#q", "ㅋㅋㅋ"); await has("#qrel", /항목이 없어요/);
+    await p.fill("#q", "관세"); await has("#qrel", /정책·규제·관세 레이더.*용어: 관세/); await p.fill("#q", "리플"); await has("#qrel", /코인 추적_1종/); assert.doesNotMatch(await text("#qrel"), /금리플러스/); await p.fill("#q", "PER"); await has("#qrel", /용어: PER/); await p.fill("#q", "ㅋㅋㅋ"); await has("#qrel", /항목이 없어요/);
     // 시세: 띄어쓰기를 가리지 않고, 다른 시장에만 있으면 알려 주고 옮겨요
     await click('[data-seg="kr"]'); await type("#fq", "sk 하이닉스"); await has("#mkt", /SK하이닉스/);
     await click('[data-seg="wcoin"]'); await type("#fq", "삼성전자"); await has("#mkt", /다른 시장에 1개/); await click("[data-fqall]"); await has("#mkt", /005930/); assert.equal(await p.inputValue("#fq"), "삼성전자");

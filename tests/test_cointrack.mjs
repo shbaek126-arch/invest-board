@@ -1,0 +1,79 @@
+// 코인 추적_1종 화면 회귀 테스트(2026-12-27).   node --test tests/test_cointrack.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createServer } from "node:http";
+import { createRequire } from "node:module";
+
+let chromium = null;
+try { ({ chromium } = createRequire(import.meta.url)("playwright")); } catch { /* 브라우저가 없는 곳에서는 건너뛰어요 */ }
+const NOW = "2026-12-27T12:00:00Z", at = "2026-12-27T11:50:00+00:00";
+const src = { as_of_timestamp: at, max_age_hours: 30, source_tier: "aggregator_api", source_url: "https://a.example/s" };
+const T = (name, v, band) => ({ name, v, band, icon: "🌤️", ret: 1, parts: v == null ? [] : [["가격 자리", v, "설명"]], why: "365일 앞의 가격 기록이 아직 없어요" });
+const item = (id, s, n, v, obs = []) => ({ id, s, n, mc: 5e9, r: 5, p: 2, src: "OKX", ...src, temp: { w: T("주간", 70, "따뜻함"), m: T("월간", 45, "미지근함"), y: T("연간", null) }, flow: "흐름 문장이에요.", health: { st: "ok", bad: 0, rows: [{ name: "하루 가격 기록", ok: true, at, note: "400일 치" }] }, obs, judge: { v, label: "", line: `${n} 자동 판정 문장이에요.`, good: ["좋은 까닭"], bad: ["나쁜 까닭"], flip: ["중단 검토로 바뀌는 때: 조건"] } });
+const px = (p) => Array.from({ length: 400 }, (_, i) => [new Date(Date.parse("2026-12-27T00:00:00Z") - (399 - i) * 864e5).toISOString().slice(0, 10), p + i / 100, 1e6]);
+const FILES = {
+  "/coin_track.json": { updated: at, items: { bitcoin: item("bitcoin", "BTC", "비트코인", "keep"), ripple: item("ripple", "XRP", "XRP", "keep"), solana: item("solana", "SOL", "솔라나", "stop", [{ lv: "stop", k: "warn", t: "유의 종목으로 지정했어요", why: "까닭", resolved: true, ...src }]) }, log: {} },
+  "/coin_track_ai.json": { items: { ripple: { id: "ripple", s: "XRP", n: "XRP", t: "2026-12-26T12:00:00+09:00", auto: "keep", v: "check", headline: "보이토스가 쓴 결론이에요.", why: [{ t: "까닭 하나", src: ["s1"] }, { t: "까닭 둘", src: ["s1"] }], obstacles: [{ t: "조사한 걸림돌", why: "설명", src: ["s1"] }], stop_if: ["멈출 조건"], sources: [{ id: "s1", title: "가", url: "https://a.example/1" }] } } },
+  "/coin_px.json": { items: { solana: { src: "OKX", as_of_timestamp: at, rows: px(10) } } },
+  "/crypto.json": { updated: at, coins: [{ id: "solana", s: "SOL", n: "Solana" }, { id: "dogecoin", s: "DOGE", n: "Dogecoin" }], kr: { names: { DOGE: "도지코인" } }, px: { rows: { BTC: px(100) } }, news: [{ id: "1", title: "솔라나 새 소식", url: "https://a.example/n", source: "시험", time: at, coin: ["SOL"], k: [] }], etf: {}, days: {} },
+};
+
+test("코인 추적_1종", { skip: chromium ? false : "playwright 없음", timeout: 90000 }, async () => {
+  let api = null, posts = [], fail = false;   // api: null 이면 워커가 아직 /api/coins 를 모르는 상태
+  const server = createServer((req, res) => {
+    const path = req.url.split("?")[0], js = (o, c = 200) => { res.statusCode = c; res.setHeader("content-type", "application/json; charset=utf-8"); res.end(JSON.stringify(o)); };
+    if (path === "/api/me") return js({ id: "tester", admin: false });
+    if (path === "/api/track") return js({ start: "2026-12-04", current: [{ id: "XRP", type: "coin", name: "XRP (리플)", since: "2026-12-04" }], past: [] });
+    if (path === "/api/coins" && api) {
+      if (req.method === "GET") return js(api);
+      let b = ""; req.on("data", (d) => { b += d; }); req.on("end", () => { if (fail) return js({ error: "x" }, 500); const o = JSON.parse(b); posts.push(o); api = { ...api, one: o.one }; js({ ok: true, one: o.one }); }); return;
+    }
+    if (path.startsWith("/api/")) return js({}, 404);
+    try {
+      const body = FILES[path] ? JSON.stringify(FILES[path]) : readFileSync(new URL(`../docs${path}`, import.meta.url));
+      res.setHeader("content-type", `${{ html: "text/html", js: "text/javascript", json: "application/json" }[path.split(".").pop()] || "text/plain"}; charset=utf-8`); res.end(body);
+    } catch { res.statusCode = 404; res.end(); }
+  });
+  await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
+  const browser = await chromium.launch(), url = `http://127.0.0.1:${server.address().port}/index.html`;
+  try {
+    for (const viewport of [{ width: 1600, height: 950 }, { width: 390, height: 844 }]) {
+      api = null; posts = []; fail = false; delete FILES["/coin_index.json"];
+      const p = await browser.newPage({ viewport }), errors = [];
+      await p.clock.install({ time: new Date(NOW) }); p.on("pageerror", (e) => errors.push(e.message));
+      await p.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+      const text = (q) => p.evaluate((q) => document.querySelector(q)?.textContent || "", q), click = (q) => p.evaluate((q) => document.querySelector(q).click(), q);
+      const has = (q, rx) => p.waitForFunction(([q, s]) => new RegExp(s, "s").test(document.querySelector(q)?.textContent || ""), [q, rx.source], { timeout: 6000 }).catch(async () => assert.fail(`${q}: ${rx} 없음 · ${(await text(q)).slice(0, 600)}`));
+      const open = async () => { await p.goto(url); await p.waitForSelector('#filters [data-c="xrp"]', { state: "attached" }); await click('#filters [data-c="xrp"]'); };
+      await open();
+      assert.match(await text('#filters [data-c="xrp"]'), /코인 추적_1종/);
+      // 처음에는 XRP, 감시 목록에 넣은 날부터 셈
+      await has("#cnv", /오래 추적하며.*XRP 코인 추적 중.*추적 24일째.*보이토스가 쓴 결론.*주간.*70.*기록 부족.*조사한 걸림돌.*추적 상황.*다른 코인과 견주기/);
+      assert.match(await text(".c1vd"), /계속하되 점검/);
+      assert.equal(await p.evaluate(() => { const a = document.querySelector("#cyc").getBoundingClientRect(), b = document.querySelector("#cnv").getBoundingClientRect(); return a.bottom <= b.top; }), true);
+      // 검색: 없는 것은 없다고, 3분마다 다시 그려도 글자가 남아요
+      await p.fill("#c1q", "ㅋㅋㅋ"); await has("#c1res", /못 찾았어요/);
+      await p.fill("#c1q", "도지"); await has("#c1res", /도지코인/); await p.evaluate(() => renderNews()); assert.equal(await p.inputValue("#c1q"), "도지"); await has("#c1res", /도지코인/);
+      // 바꾸기 전에 한 번 묻고, 그만두면 그대로
+      await p.fill("#c1q", "솔라나"); await has("#c1res", /솔라나/); await click("[data-c1pick]"); await has(".c1cf", /솔라나 추적을 오늘부터.*XRP 추적은 24일째에서 끝/);
+      await click("[data-c1no]"); await has("#cnv", /XRP 코인 추적 중/); assert.equal(await p.$(".c1cf"), null);
+      await p.fill("#c1q", "SOL"); await has("#c1res", /솔라나/); await click("[data-c1pick]"); await click("[data-c1ok]");
+      await has("#cnv", /솔라나 \(SOL\) 코인 추적 중.*추적 1일째.*이 기기에만 저장.*지난 추적 1개.*XRP.*중단 검토.*솔라나 자동 판정 문장.*나쁜 까닭/);
+      await has("#xrpv", /솔라나 자세히 보기.*가격 흐름.*솔라나 새 소식.*XRP만 모으고/); assert.equal(await p.locator("#brief").isVisible(), false);
+      const say = await p.evaluate(() => speakLines().join(" ")); assert.match(say, /솔라나를 추적하고 있어요.*중단 검토.*유의 종목/); assert.doesNotMatch(say, /PENDING|XRP의/);
+      assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+      // 워커가 생기면 이 기기에 둔 코인을 옮기고, 저장이 안 되면 그대로 둬요
+      api = { one: null, fav: [], past: [] }; await open(); await has("#cnv", /솔라나 \(SOL\) 코인 추적 중/);
+      await p.waitForFunction(() => localStorage.getItem("cone") === "null"); assert.deepEqual(posts[0].one, { id: "solana", s: "SOL", n: "솔라나", since: "2026-12-27" });
+      assert.doesNotMatch(await text("#cnv"), /이 기기에만/);
+      // 전체 목록(coin_index.json)을 받으면 상위 30개 밖의 코인도 찾아요
+      FILES["/coin_index.json"] = { rows: [["bitcoin", "BTC", "Bitcoin", "비트코인", 1], ["solana", "SOL", "Solana", "솔라나", 7], ["dogecoin", "DOGE", "Dogecoin", "도지코인", 9], ["far-coin", "FAR", "Far Coin", "먼코인", 700]] };
+      await p.fill("#c1q", "먼코인"); await has("#c1res", /먼코인.*700위/);
+      fail = true; await p.fill("#c1q", "비트"); await has("#c1res", /비트코인/); await click("[data-c1pick]"); await click("[data-c1ok]"); await has("#cnv", /솔라나 \(SOL\) 코인 추적 중.*저장하지 못했어요\. x\./);
+      // 아직 자료가 없는 코인
+      fail = false; await p.fill("#c1q", "DOGE"); await has("#c1res", /도지코인/); await click("[data-c1pick]"); await click("[data-c1ok]"); await has("#cnv", /도지코인 \(DOGE\) 코인 추적 중.*첫 수집이 끝나면/);
+      assert.deepEqual(errors, []); await p.close();
+    }
+  } finally { await browser.close(); server.close(); }
+});

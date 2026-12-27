@@ -131,6 +131,7 @@ SOURCES = {
     "관심코인": dict(file="coin_pool.json", name="관심 코인(보드에서 고른 코인) 시세·선물·기사", origin="CoinGecko·OKX·업비트", every=2, wf="crypto.yml",
                  asof=lambda d: f"{len(d.get('items', {}))}종"),
     "가드레일관측": dict(file="crypto_obs.json", name="가상자산 가드레일 관측(XRP·SOL·XLM)", origin="XRP 원장·솔라나 RPC·스텔라 재단·연방관보·업비트·CoinGecko·DefiLlama", every=8, wf="crypto.yml"),
+    "코인추적": dict(file="coin_track.json", name="코인 추적_1종 온도·걸림돌·판정", origin="OKX·CoinGecko·코인베이스·업비트", every=3, wf="crypto.yml"),
     "XRP": dict(file="xrp.json", name="XRP 시세·거래소 보유량·ETF·기사", origin="CoinGecko·XRPL 원장·XRP Insights", every=1.5, wf="xrp.yml", asof=_asof_xrp),
     "수출입": dict(file="trade.json", name="월 수출입 동향", origin="산업통상부 보도자료(관세청 잠정치)", every=30, wf="trade.yml", asof=_asof_trade),
     "종합분석": dict(file="hangyeol.json", name="보이토스 종합 분석(온도계·분야 국면)", origin="보드 자료 계산", every=2, wf="news_audio.yml"),
