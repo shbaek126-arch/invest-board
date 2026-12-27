@@ -70,7 +70,7 @@ test("항목별 인사이트 화면과 음성", { skip: chromium ? false : "play
       }
       // 아직 차례 전인 회사는 옛 요약과 함께 이유를 적어요
       await pick(p, SPARE);
-      let t = await p.textContent("#prf .pai"); assert.match(t, /옛 공장 요약/); assert.match(t, /아직 차례 전/);
+      let t = await p.textContent("#prf .pai"); assert.match(t, /옛 공장 요약/); assert.match(t, /이 회사는 아직 정리 전/);
       // 파일을 못 받으면 '못 받았어요'라고 적어요
       block = true; await p.reload();
       await p.waitForSelector('#filters [data-c="profile"]', { state: "attached" });

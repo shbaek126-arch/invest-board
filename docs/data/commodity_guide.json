@@ -1,0 +1,1087 @@
+{
+ "schema_version": "1.0",
+ "updated": "2026-12-27T23:00:00+09:00",
+ "note": "원자재마다 많이 쓰는 산업과 읽는 법이에요. 값은 적지 않아요. trade 는 trade.json 의 품목, themes 는 themes.json 의 테마 이름, ind 는 industry_ai.json 의 산업이에요.",
+ "effects": {
+  "cost": "원가 부담",
+  "pass": "판매가에 반영",
+  "sell": "파는 쪽·수혜 연결",
+  "none": "영향 작음"
+ },
+ "linked": [
+  "철강",
+  "비철금속",
+  "석유제품",
+  "석유화학"
+ ],
+ "items": [
+  {
+   "id": "copper",
+   "name": "구리",
+   "group": "산업 금속",
+   "cat": "metals",
+   "code": "HGcv1",
+   "unit": "달러/파운드",
+   "uses": [
+    {
+     "name": "전력망·전선·변압기",
+     "share": "인프라(전력·통신) 18%",
+     "how": "전기를 가장 잘 나르는 값싼 금속이라 송전선, 케이블, 변압기에 많이 들어가요.",
+     "trade": [
+      "전기기기"
+     ],
+     "themes": [
+      "전선",
+      "전력설비"
+     ],
+     "effect": "pass",
+     "note": "전선 회사는 구리값을 제품값에 반영하는 계약이 많아요. 그래서 오르면 매출도 커지지만, 갑자기 내리면 비싸게 사 둔 재고가 부담이 돼요."
+    },
+    {
+     "name": "건설",
+     "share": "건물 25%",
+     "how": "건물 안 전선, 배관, 냉난방에 들어가요. 쓰임이 가장 큰 곳이에요.",
+     "trade": [],
+     "themes": [
+      "건설 대표주"
+     ],
+     "effect": "cost"
+    },
+    {
+     "name": "자동차·전기차",
+     "share": "운송 15%",
+     "how": "전기차는 모터와 배선 때문에 일반 차보다 구리를 몇 배 더 써요.",
+     "trade": [
+      "자동차"
+     ],
+     "themes": [
+      "전기차",
+      "자동차 대표주"
+     ],
+     "effect": "cost"
+    },
+    {
+     "name": "가전·전자·냉방",
+     "share": "소비재·냉방·전자 22%",
+     "how": "에어컨 배관, 모터, 회로에 들어가요.",
+     "trade": [
+      "가전"
+     ],
+     "themes": [
+      "PCB(FPCB 등)"
+     ],
+     "effect": "cost"
+    },
+    {
+     "name": "기계·공장 설비",
+     "share": "산업 장비 11%",
+     "how": "모터와 발전기, 열교환기에 들어가요.",
+     "trade": [
+      "일반기계"
+     ],
+     "themes": [
+      "건설기계"
+     ],
+     "effect": "cost"
+    },
+    {
+     "name": "AI 데이터센터",
+     "share": "약 3%",
+     "how": "서버에 전기를 나르고 식히는 설비에 들어가요. 아직 몫은 작지만 빠르게 늘어난 곳이에요.",
+     "trade": [
+      "컴퓨터"
+     ],
+     "themes": [
+      "데이터센터"
+     ],
+     "effect": "cost",
+     "note": "한 원자재 거래 회사와 토론 참가자들의 어림이에요."
+    }
+   ],
+   "share_basis": "2025년 세계 구리 사용 비중. 국제구리연구그룹 자료이고, 데이터센터 몫은 다른 자료라 합계에 넣지 않아요.",
+   "supply": "칠레·콩고민주공화국·페루 광산과 중국 제련소가 중요해요. 새 광산은 문을 여는 데 오래 걸려요.",
+   "up": "전선·변압기 주문과 공장 가동이 함께 늘고 있다면 경기가 받쳐 주는 오름일 때가 많아요. 광산 사고나 관세 전 사재기로만 올랐다면 쓰는 산업에는 원가 부담이 먼저 와요.",
+   "down": "쓰는 산업이 식어서 내린 것이면 경기 신호로 읽혀요. 투자 자금이 빠지거나 달러가 비싸져서 내린 것이면 산업의 주문은 그대로일 수 있어요.",
+   "watch": [
+    "한국 전기기기 수출 증가율이 이어지는지",
+    "런던·상하이·미국 창고 재고",
+    "중국 제조업 경기 지수와 상하이 웃돈(프리미엄)",
+    "광산 사고와 수출 금지 소식"
+   ],
+   "sources": [
+    {
+     "outlet": "국제구리연구그룹(ICSG)",
+     "title": "World Copper Factbook 2026",
+     "url": "https://icsg.org/copper-factbook/",
+     "date": "2026",
+     "source_tier": "TIER_1_OFFICIAL"
+    },
+    {
+     "outlet": "Fastmarkets",
+     "title": "런던금속거래소 주간 금속 토론",
+     "url": "https://www.fastmarkets.com/insights/data-centre-copper-demand-nears-1-million-tonnes-tin-price-doubles-lme-week-metals-debate/",
+     "date": "2026-10-20",
+     "source_tier": "TIER_2_PRESS"
+    }
+   ],
+   "mode": "demand",
+   "alt": "CMCU0",
+   "hist": "list"
+  },
+  {
+   "id": "alu",
+   "name": "알루미늄(합금)",
+   "group": "산업 금속",
+   "cat": "metals",
+   "code": "CMAA0",
+   "unit": "달러/톤",
+   "uses": [
+    {
+     "name": "자동차·항공·선박",
+     "share": "운송 36%",
+     "how": "가벼워서 차체, 바퀴, 항공기 몸체에 들어가요.",
+     "trade": [
+      "자동차",
+      "자동차부품"
+     ],
+     "themes": [
+      "자동차부품",
+      "항공기부품"
+     ],
+     "effect": "cost"
+    },
+    {
+     "name": "음료 캔·포장",
+     "share": "포장 24%",
+     "how": "캔과 포일에 들어가요. 경기를 덜 타요.",
+     "trade": [],
+     "themes": [
+      "음식료업종"
+     ],
+     "effect": "cost"
+    },
+    {
+     "name": "건설",
+     "share": "건축 13%",
+     "how": "창틀과 외벽에 들어가요.",
+     "trade": [],
+     "themes": [
+      "건설 대표주"
+     ],
+     "effect": "cost"
+    },
+    {
+     "name": "전력·전자",
+     "share": "전기 9%",
+     "how": "구리보다 싸고 가벼워 높은 전압 송전선에 들어가요.",
+     "trade": [
+      "전기기기"
+     ],
+     "themes": [
+      "전선"
+     ],
+     "effect": "cost"
+    }
+   ],
+   "share_basis": "2025년 미국 사용 비중(USGS). 세계 비중과는 달라요.",
+   "supply": "세계 생산의 약 60%가 중국이에요. 만들 때 전기를 아주 많이 써서 전기값이 생산량을 좌우해요.",
+   "up": "전기값이 올라 공장이 멈춘 탓인지, 자동차·포장 수요가 늘어난 탓인지 나눠 봐요. 앞쪽이면 쓰는 산업의 부담만 커져요.",
+   "down": "자동차 생산이 줄어드는 때와 겹치는지 봐요. 재고가 쌓여 내린 것이면 부품 회사의 원가는 가벼워져요.",
+   "watch": [
+    "중국 생산 상한과 전기 공급",
+    "런던 창고 재고와 당장 살 때 붙는 웃돈",
+    "미국 알루미늄 관세"
+   ],
+   "sources": [
+    {
+     "outlet": "미국 지질조사국(USGS)",
+     "title": "Mineral Commodity Summaries 2026, Aluminum",
+     "url": "https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-aluminum.pdf",
+     "date": "2026",
+     "source_tier": "TIER_1_OFFICIAL"
+    }
+   ],
+   "mode": "demand",
+   "hist": "prices"
+  },
+  {
+   "id": "iron",
+   "name": "철광석",
+   "group": "산업 금속",
+   "cat": "metals",
+   "code": "TIOc1",
+   "unit": "달러/톤",
+   "uses": [
+    {
+     "name": "철강",
+     "share": "거의 전부",
+     "how": "쇳물을 만드는 원료예요. 철강을 거쳐 아래 산업으로 이어져요.",
+     "trade": [
+      "철강"
+     ],
+     "themes": [
+      "철강 주요종목",
+      "강관업체(Steel pipe)"
+     ],
+     "effect": "cost",
+     "note": "철광석값이 올라도 강판값을 못 올리면 철강 회사의 남는 몫이 줄어요."
+    },
+    {
+     "name": "건설(철강을 거쳐)",
+     "share": "철강의 52%",
+     "how": "철근과 형강에 들어가요. 중국 부동산 경기가 가장 큰 변수예요.",
+     "trade": [],
+     "themes": [
+      "건설 대표주"
+     ],
+     "effect": "cost"
+    },
+    {
+     "name": "자동차(철강을 거쳐)",
+     "share": "철강의 12%",
+     "how": "차체 강판에 들어가요.",
+     "trade": [
+      "자동차"
+     ],
+     "themes": [
+      "자동차 대표주"
+     ],
+     "effect": "cost"
+    },
+    {
+     "name": "조선·기계(철강을 거쳐)",
+     "how": "배를 만드는 두꺼운 철판에 들어가요. 철판값은 조선사 원가에서 큰 몫이에요.",
+     "trade": [
+      "선박",
+      "일반기계"
+     ],
+     "themes": [
+      "조선",
+      "건설기계"
+     ],
+     "effect": "cost"
+    }
+   ],
+   "share_basis": "철강 사용 비중은 2023년 세계 기준(세계철강협회 자료를 옮긴 통계 사이트)이에요.",
+   "supply": "호주와 브라질 광산이 많이 팔고, 철강은 중국이 세계의 절반 가까이를 써요.",
+   "up": "중국 철강 생산이 늘어난 것인지, 광산의 태풍·사고 때문인지 봐요.",
+   "down": "중국 건설이 약해졌다는 뜻일 때가 많아요. 다만 철판을 사는 조선·자동차에는 원가가 가벼워지는 쪽이에요.",
+   "watch": [
+    "중국 조강 생산량과 부동산 착공",
+    "중국 항구 재고",
+    "아프리카 시만두 광산의 새 물량"
+   ],
+   "sources": [
+    {
+     "outlet": "Statista(세계철강협회 자료)",
+     "title": "Global steel usage by segment",
+     "url": "https://statista.com/statistics/1107721/steel-usage-global-segment",
+     "date": "2023",
+     "source_tier": "TIER_2_RESEARCH"
+    },
+    {
+     "outlet": "세계철강협회",
+     "title": "World Steel in Figures 2026",
+     "url": "https://worldsteel.org/data/world-steel-in-figures/world-steel-in-figures-2026/",
+     "date": "2026",
+     "source_tier": "TIER_1_OFFICIAL"
+    }
+   ],
+   "mode": "demand",
+   "hist": "list",
+   "px": {
+    "kind": "fred",
+    "code": "PIORECRUSDM",
+    "name": "국제통화기금이 달마다 내는 세계 철광석값(FRED)",
+    "monthly": true
+   }
+  },
+  {
+   "id": "nickel",
+   "name": "니켈",
+   "group": "산업 금속",
+   "cat": "metals",
+   "code": "CMNI0",
+   "unit": "달러/톤",
+   "uses": [
+    {
+     "name": "스테인리스강",
+     "share": "70%에 조금 못 미침",
+     "how": "녹슬지 않는 강판을 만들 때 들어가요.",
+     "trade": [
+      "철강"
+     ],
+     "themes": [
+      "철강 주요종목"
+     ],
+     "effect": "cost"
+    },
+    {
+     "name": "배터리",
+     "how": "주행거리가 긴 삼원계 배터리의 양극재에 들어가요. 니켈이 없는 인산철 배터리가 늘면 몫이 줄어요.",
+     "trade": [
+      "이차전지"
+     ],
+     "themes": [
+      "2차전지(소재/부품)",
+      "니켈"
+     ],
+     "effect": "pass",
+     "note": "양극재값은 금속값에 맞춰 바뀌는 계약이 많아 니켈이 내리면 매출도 함께 줄어요.",
+     "ind": "2차전지"
+    }
+   ],
+   "share_basis": "세계 니켈 사용에서 스테인리스가 차지하는 비중. 배터리 비중은 출처마다 달라 적지 않았어요.",
+   "supply": "인도네시아가 세계 광산 생산의 약 3분의 2예요. 이 나라의 채굴 허가와 수출 규칙이 값을 좌우해요.",
+   "up": "인도네시아가 물량을 줄인 탓일 때가 많아요. 배터리와 스테인리스 주문이 함께 느는지 확인해요.",
+   "down": "공급이 남아 내리는 일이 이어져 왔어요. 이때는 값이 내려도 배터리 산업이 나쁘다는 뜻은 아닐 수 있어요.",
+   "watch": [
+    "인도네시아 채굴 허가 물량",
+    "국제니켈연구그룹의 남는 물량 집계",
+    "한국 이차전지 수출"
+   ],
+   "sources": [
+    {
+     "outlet": "Stainless Steel World",
+     "title": "The world nickel market in 2025 and 2026",
+     "url": "https://stainless-steel-world.net/?p=294797",
+     "date": "2026",
+     "source_tier": "TIER_2_PRESS"
+    },
+    {
+     "outlet": "미국 지질조사국(USGS)",
+     "title": "Mineral Commodity Summaries 2026, Nickel",
+     "url": "https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-nickel.pdf",
+     "date": "2026",
+     "source_tier": "TIER_1_OFFICIAL"
+    }
+   ],
+   "mode": "demand",
+   "hist": "prices"
+  },
+  {
+   "id": "zinc",
+   "name": "아연",
+   "group": "산업 금속",
+   "cat": "metals",
+   "code": "CMZN0",
+   "unit": "달러/톤",
+   "uses": [
+    {
+     "name": "도금 강판(건설·자동차)",
+     "share": "도금 60%",
+     "how": "철이 녹슬지 않게 겉에 입혀요. 건물, 자동차, 가드레일에 쓰여요.",
+     "trade": [
+      "자동차"
+     ],
+     "themes": [
+      "철강 주요종목",
+      "건설 대표주"
+     ],
+     "effect": "cost"
+    },
+    {
+     "name": "합금·부품",
+     "share": "합금 15%, 황동 9%",
+     "how": "자동차 부품과 수도꼭지 같은 주물에 들어가요.",
+     "trade": [
+      "자동차부품"
+     ],
+     "themes": [
+      "비철금속",
+      "자동차부품"
+     ],
+     "effect": "cost"
+    }
+   ],
+   "share_basis": "2024년 세계 아연 사용 비중(캐나다 천연자원부). 같은 쪽의 그림 설명에는 2022년으로 적혀 있어요.",
+   "supply": "중국이 가장 많이 캐요. 제련소는 전기값에 민감해요.",
+   "up": "제련소가 멈춘 탓인지, 건설·자동차가 늘어난 탓인지 나눠 봐요.",
+   "down": "건설이 식을 때 함께 내리는 일이 많아요.",
+   "watch": [
+    "런던 창고 재고",
+    "유럽 전기값과 제련소 가동",
+    "중국 건설 경기"
+   ],
+   "sources": [
+    {
+     "outlet": "캐나다 천연자원부",
+     "title": "Zinc facts",
+     "url": "https://natural-resources.canada.ca/minerals-mining/mining-data-statistics-analysis/minerals-metals-facts/zinc-facts",
+     "date": "2024",
+     "source_tier": "TIER_1_OFFICIAL"
+    }
+   ],
+   "mode": "demand",
+   "hist": "prices"
+  },
+  {
+   "id": "tin",
+   "name": "주석",
+   "group": "산업 금속",
+   "cat": "metals",
+   "code": "CMSN0",
+   "unit": "달러/톤",
+   "uses": [
+    {
+     "name": "반도체·전자 납땜",
+     "share": "51%",
+     "how": "칩을 기판에 붙이는 납땜 재료예요. 그래서 반도체 경기를 따라 움직일 때가 많아요.",
+     "trade": [
+      "반도체",
+      "컴퓨터"
+     ],
+     "themes": [
+      "반도체 재료/부품",
+      "PCB(FPCB 등)"
+     ],
+     "effect": "cost",
+     "note": "재료비에서 차지하는 몫이 작아 반도체 회사의 이익에는 영향이 작아요.",
+     "ind": "반도체"
+    },
+    {
+     "name": "화학·깡통",
+     "share": "화학 16%, 깡통 11%",
+     "how": "플라스틱 첨가제와 통조림 깡통에 들어가요.",
+     "trade": [],
+     "themes": [],
+     "effect": "cost"
+    }
+   ],
+   "share_basis": "2023년 세계 정련 주석 사용 비중(국제주석협회 자료를 옮긴 곳).",
+   "supply": "중국, 인도네시아, 미얀마, 콩고민주공화국에 몰려 있고 시장이 작아서 사고 하나에도 값이 크게 흔들려요.",
+   "up": "반도체 생산이 늘면서 오른 것인지, 미얀마·콩고의 공급 사고인지 확인해요.",
+   "down": "반도체 주식이 크게 내릴 때 투자 자금이 함께 빠지며 내리기도 해요. 칩 생산이 실제로 줄었는지 따로 봐요.",
+   "watch": [
+    "한국 반도체 수출",
+    "런던·상하이 창고 재고",
+    "미얀마 와 지역 채굴 재개"
+   ],
+   "sources": [
+    {
+     "outlet": "MiningVisuals(국제주석협회 자료)",
+     "title": "Where is Tin Used?",
+     "url": "https://www.miningvisuals.com/post/visualizing-the-breakdown-of-global-refined-tin-usage",
+     "date": "2025-11-18",
+     "source_tier": "TIER_2_RESEARCH"
+    }
+   ],
+   "mode": "demand",
+   "hist": "prices"
+  },
+  {
+   "id": "silver",
+   "name": "은",
+   "group": "귀금속",
+   "cat": "metals",
+   "code": "SIcv1",
+   "unit": "달러/온스",
+   "uses": [
+    {
+     "name": "전기·전자",
+     "share": "25%",
+     "how": "전기를 가장 잘 통해서 접점과 회로에 들어가요.",
+     "trade": [
+      "반도체",
+      "전기기기"
+     ],
+     "themes": [
+      "PCB(FPCB 등)"
+     ],
+     "effect": "cost"
+    },
+    {
+     "name": "태양광",
+     "share": "15%",
+     "how": "태양전지 표면의 전극에 들어가요. 값이 오르면 은을 덜 쓰는 기술로 옮겨 가요.",
+     "trade": [],
+     "themes": [
+      "태양광에너지"
+     ],
+     "effect": "cost"
+    },
+    {
+     "name": "투자·은화",
+     "share": "막대 18%, 은화 14%",
+     "how": "금처럼 투자 자금이 드나들어서 산업과 따로 움직이는 때가 많아요.",
+     "trade": [],
+     "themes": [
+      "귀금속(금/은)"
+     ],
+     "effect": "none"
+    }
+   ],
+   "share_basis": "2025년 미국 사용 비중(USGS 추정). 세계 비중과는 달라요.",
+   "supply": "멕시코, 중국, 페루가 많이 캐요. 대부분 구리·아연을 캘 때 함께 나와서 은값이 올라도 바로 늘리기 어려워요.",
+   "up": "금과 함께 올랐으면 투자 자금, 구리와 함께 올랐으면 산업 수요 쪽일 때가 많아요.",
+   "down": "금리가 오르거나 투자 자금이 빠질 때 금보다 더 크게 내리는 일이 많아요.",
+   "watch": [
+    "금값과의 차이",
+    "태양광 회사의 은 사용량",
+    "미국 금리와 달러"
+   ],
+   "sources": [
+    {
+     "outlet": "미국 지질조사국(USGS)",
+     "title": "Mineral Commodity Summaries 2026, Silver",
+     "url": "https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-silver.pdf",
+     "date": "2026",
+     "source_tier": "TIER_1_OFFICIAL"
+    }
+   ],
+   "mode": "demand",
+   "hist": "list",
+   "px": {
+    "kind": "us",
+    "code": "SLV",
+    "name": "은 실물을 담은 상장지수펀드(SLV)",
+    "monthly": false
+   }
+  },
+  {
+   "id": "gold",
+   "name": "금",
+   "group": "귀금속",
+   "cat": "metals",
+   "code": "GCcv1",
+   "unit": "달러/온스",
+   "uses": [
+    {
+     "name": "장신구",
+     "share": "23%",
+     "how": "값이 많이 오르면 사는 양이 줄어요.",
+     "trade": [],
+     "themes": [
+      "귀금속(금/은)"
+     ],
+     "effect": "cost"
+    },
+    {
+     "name": "반도체·전자",
+     "share": "기술 6%",
+     "how": "칩과 단자를 잇는 가는 선에 들어가요.",
+     "trade": [
+      "반도체"
+     ],
+     "themes": [],
+     "effect": "cost"
+    }
+   ],
+   "share_basis": "2026년 3분기 세계 금 수요 1,369톤 가운데 비중(세계금협회 숫자로 보드가 셈한 값).",
+   "supply": "캐는 양은 해마다 크게 바뀌지 않아요. 값은 중앙은행과 투자 자금이 더 크게 움직여요.",
+   "up": "산업이 좋아서가 아니라 불안하거나 금리가 내릴 때 오르는 일이 많아요. 그래서 산업 금속과 반대로 가는지 견줘 봐요.",
+   "down": "금리와 달러가 오르거나 불안이 줄 때 내리는 일이 많아요.",
+   "watch": [
+    "미국 금리와 달러",
+    "중앙은행이 사는 양",
+    "구리와 금의 값 비율"
+   ],
+   "sources": [
+    {
+     "outlet": "Kitco(세계금협회 자료)",
+     "title": "Gold demand remains near record highs",
+     "url": "https://www.kitco.com/news/article/2026-11-03/gold-demand-remains-near-record-highs-central-bank-buying-surges-42-wgc",
+     "date": "2026-11-03",
+     "source_tier": "TIER_2_PRESS"
+    }
+   ],
+   "mode": "money",
+   "hist": "list"
+  },
+  {
+   "id": "plat",
+   "name": "백금",
+   "group": "귀금속",
+   "cat": "metals",
+   "code": "PLcv1",
+   "unit": "달러/온스",
+   "uses": [
+    {
+     "name": "자동차 배기가스 정화",
+     "share": "약 41%",
+     "how": "디젤차와 일부 휘발유차의 촉매에 들어가요. 전기차에는 안 들어가요.",
+     "trade": [
+      "자동차"
+     ],
+     "themes": [
+      "자동차부품"
+     ],
+     "effect": "cost"
+    },
+    {
+     "name": "산업·수소",
+     "share": "산업 약 34%",
+     "how": "화학·유리 공장과 수소 연료전지 촉매에 들어가요.",
+     "trade": [
+      "석유화학"
+     ],
+     "themes": [
+      "수소에너지(수소차/연료전지 등)"
+     ],
+     "effect": "cost",
+     "ind": "수소"
+    },
+    {
+     "name": "장신구",
+     "share": "약 27%",
+     "how": "금이 비쌀 때 대신 찾는 사람이 늘기도 해요.",
+     "trade": [],
+     "themes": [],
+     "effect": "none"
+    }
+   ],
+   "share_basis": "2026년 세계 수요 전망(세계백금투자협회)으로 보드가 셈한 비중이에요. 투자 쪽은 팔린 양이 더 많아 합이 100%를 조금 넘어요.",
+   "supply": "남아프리카공화국이 대부분이라 그곳의 전기와 파업이 중요해요.",
+   "up": "남아공 공급이 막힌 탓인지 봐요. 자동차 생산이 함께 느는지도 확인해요.",
+   "down": "전기차가 늘거나 자동차 생산이 줄 때 약해지기 쉬워요.",
+   "watch": [
+    "남아공 광산 생산",
+    "하이브리드·디젤차 판매",
+    "수소 연료전지 보급"
+   ],
+   "sources": [
+    {
+     "outlet": "Engineering News(세계백금투자협회 자료)",
+     "title": "Platinum market records second-quarter surplus",
+     "url": "https://www.engineeringnews.co.za/article/platinum-market-records-second-quarter-surplus-but-inventories-still-constrained-2026-09-09",
+     "date": "2026-09-09",
+     "source_tier": "TIER_2_PRESS"
+    }
+   ],
+   "mode": "demand",
+   "hist": "list",
+   "px": {
+    "kind": "us",
+    "code": "PPLT.K",
+    "name": "백금 실물을 담은 상장지수펀드(PPLT)",
+    "monthly": false
+   }
+  },
+  {
+   "id": "pall",
+   "name": "팔라듐",
+   "group": "귀금속",
+   "cat": "metals",
+   "code": "PAcv1",
+   "unit": "달러/온스",
+   "uses": [
+    {
+     "name": "휘발유차 배기가스 정화",
+     "share": "81%",
+     "how": "휘발유차와 하이브리드차의 촉매에 들어가요. 쓰임이 한곳에 몰려 있어요.",
+     "trade": [
+      "자동차",
+      "자동차부품"
+     ],
+     "themes": [
+      "자동차 대표주",
+      "자동차부품"
+     ],
+     "effect": "cost"
+    },
+    {
+     "name": "화학·전기",
+     "share": "각각 약 5%",
+     "how": "화학 촉매와 전자 부품에 들어가요.",
+     "trade": [],
+     "themes": [],
+     "effect": "cost"
+    }
+   ],
+   "share_basis": "2025년 세계 수요 비중(국제백금족금속협회).",
+   "supply": "러시아와 남아프리카공화국이 대부분이라 제재와 정전에 민감해요.",
+   "up": "러시아 물량이 막힌다는 걱정으로 튀는 때가 있어요. 자동차 생산이 함께 느는지 봐요.",
+   "down": "순수 전기차 비중이 늘수록 쓰임이 줄어드는 금속이에요.",
+   "watch": [
+    "세계 휘발유·하이브리드차 생산",
+    "러시아 제재",
+    "폐차에서 되찾는 양"
+   ],
+   "sources": [
+    {
+     "outlet": "국제백금족금속협회(IPA)",
+     "title": "Palladium factsheet 2026-05",
+     "url": "https://ipa-news.com/assets/pdfs/factsheets/2026-05-ipa-palladium-factsheet.pdf",
+     "date": "2026-05",
+     "source_tier": "TIER_2_RESEARCH"
+    }
+   ],
+   "mode": "demand",
+   "hist": "list",
+   "px": {
+    "kind": "us",
+    "code": "PALL.K",
+    "name": "팔라듐 실물을 담은 상장지수펀드(PALL)",
+    "monthly": false
+   }
+  },
+  {
+   "id": "wti",
+   "name": "국제유가(WTI)",
+   "group": "에너지",
+   "cat": "energy",
+   "code": "CLcv1",
+   "unit": "달러/배럴",
+   "uses": [
+    {
+     "name": "정유",
+     "how": "원유를 사서 휘발유와 경유로 만들어 팔아요. 유가보다 만든 제품과의 값 차이(정제마진)가 이익을 정해요.",
+     "trade": [
+      "석유제품"
+     ],
+     "themes": [
+      "정유"
+     ],
+     "effect": "pass",
+     "note": "유가가 오르면 수출 금액도 저절로 늘어요. 양이 늘었다는 뜻이 아니에요."
+    },
+    {
+     "name": "석유화학",
+     "how": "원유에서 나온 나프타로 플라스틱 원료를 만들어요.",
+     "trade": [
+      "석유화학"
+     ],
+     "themes": [
+      "석유화학"
+     ],
+     "effect": "cost"
+    },
+    {
+     "name": "항공",
+     "how": "연료비가 비용에서 큰 몫이에요. 할증료로 일부를 넘겨요.",
+     "trade": [],
+     "themes": [
+      "항공/저가 항공사(LCC)"
+     ],
+     "effect": "cost"
+    },
+    {
+     "name": "해운",
+     "how": "배 연료비가 들지만 운임과 짐의 양이 더 중요해요.",
+     "trade": [],
+     "themes": [
+      "해운"
+     ],
+     "effect": "cost"
+    },
+    {
+     "name": "자동차·조선(간접)",
+     "how": "기름값이 오래 높으면 전기차·하이브리드와 가스 운반선 쪽 관심이 늘기도 해요.",
+     "trade": [
+      "자동차",
+      "선박"
+     ],
+     "themes": [
+      "전기차",
+      "조선"
+     ],
+     "effect": "none"
+    }
+   ],
+   "share_basis": "쓰는 산업별 비중은 원문 숫자를 확인하지 못해 적지 않았어요.",
+   "supply": "산유국 모임(OPEC+)의 생산량, 미국 생산, 중동의 뱃길이 중요해요.",
+   "up": "공급이 막혀 오른 것이면 항공·화학·운송의 비용이 먼저 늘고 물가도 따라 올라요. 경기가 좋아 오른 것이면 화학 제품값도 함께 오르는 때가 많아요.",
+   "down": "공급이 풀려 내린 것이면 비용이 가벼워져요. 경기가 식어 내린 것이면 제품이 덜 팔려 이익도 함께 줄 수 있어요.",
+   "watch": [
+    "미국 주간 원유 재고",
+    "국제에너지기구 월간 보고서",
+    "중동 뱃길과 산유국 회의",
+    "정제마진"
+   ],
+   "sources": [
+    {
+     "outlet": "국제에너지기구(IEA)",
+     "title": "Global Energy Review 2026, Oil",
+     "url": "https://www.iea.org/reports/global-energy-review-2026/oil",
+     "date": "2026",
+     "source_tier": "TIER_1_OFFICIAL"
+    }
+   ],
+   "mode": "cost",
+   "alt": "DCBc1",
+   "hist": "list"
+  },
+  {
+   "id": "gas",
+   "name": "천연가스(미국)",
+   "group": "에너지",
+   "cat": "energy",
+   "code": "NGcv1",
+   "unit": "달러/백만Btu",
+   "uses": [
+    {
+     "name": "발전",
+     "how": "가스 발전소의 연료예요. 데이터센터 전기 수요와도 이어져요.",
+     "trade": [],
+     "themes": [
+      "도시가스",
+      "전력설비"
+     ],
+     "effect": "cost"
+    },
+    {
+     "name": "가스 운반선·터미널",
+     "how": "미국 가스 수출이 늘면 운반선과 저장 설비 주문으로 이어지는 때가 있어요.",
+     "trade": [
+      "선박"
+     ],
+     "themes": [
+      "조선",
+      "LNG(액화천연가스)"
+     ],
+     "effect": "sell"
+    },
+    {
+     "name": "비료·화학",
+     "how": "질소 비료의 원료예요.",
+     "trade": [
+      "석유화학"
+     ],
+     "themes": [
+      "비료"
+     ],
+     "effect": "cost"
+    }
+   ],
+   "share_basis": "쓰는 산업별 비중은 원문 숫자를 확인하지 못해 적지 않았어요.",
+   "supply": "미국 셰일 생산과 날씨, 가스 수출 터미널이 중요해요. 한국이 사 오는 값은 유가와 아시아 시세를 더 따라가요.",
+   "up": "추위 때문인지, 수출이 늘어난 것인지 나눠 봐요. 추위는 몇 주면 지나가요.",
+   "down": "날씨가 따뜻하거나 저장량이 넉넉하면 내려요. 한국 가스 요금에는 바로 이어지지 않아요.",
+   "watch": [
+    "미국 주간 가스 저장량",
+    "미국 가스 수출 터미널 투입량",
+    "한국·일본 시세(JKM)"
+   ],
+   "sources": [
+    {
+     "outlet": "미국 에너지정보청(EIA)",
+     "title": "Short-Term Energy Outlook, Natural Gas",
+     "url": "https://www.eia.gov/outlooks/steo/report/natgas.php",
+     "date": "2026-12-08",
+     "source_tier": "TIER_1_OFFICIAL"
+    }
+   ],
+   "mode": "cost",
+   "hist": "list",
+   "px": {
+    "kind": "fred",
+    "code": "DHHNGSP",
+    "name": "미국 헨리허브 현물값(FRED)",
+    "monthly": false
+   }
+  },
+  {
+   "id": "corn",
+   "name": "옥수수",
+   "group": "곡물",
+   "cat": "agricultural",
+   "code": "Ccv1",
+   "unit": "센트/부셸",
+   "uses": [
+    {
+     "name": "사료·축산",
+     "share": "약 40%",
+     "how": "가축 사료의 주된 원료예요.",
+     "trade": [],
+     "themes": [
+      "사료",
+      "육계"
+     ],
+     "effect": "cost"
+    },
+    {
+     "name": "연료용 알코올",
+     "share": "약 38%",
+     "how": "미국은 휘발유에 옥수수로 만든 에탄올을 섞어요. 그래서 유가와도 이어져요.",
+     "trade": [],
+     "themes": [],
+     "effect": "cost"
+    },
+    {
+     "name": "식품(전분·당)",
+     "how": "과자와 음료에 들어가는 전분당의 원료예요.",
+     "trade": [
+      "농수산식품"
+     ],
+     "themes": [
+      "음식료업종"
+     ],
+     "effect": "cost"
+    }
+   ],
+   "share_basis": "미국 2026~27년 사용 전망(미국 농무부 숫자)에서 보드가 어림한 비중이에요. 분모에 식품용이 빠져 있어 실제보다 조금 높을 수 있어요.",
+   "supply": "미국, 브라질, 아르헨티나 날씨가 중요해요.",
+   "up": "사료와 식품 회사의 원가가 몇 달 뒤 늘어나요. 이미 사 둔 물량이 있어 바로 나타나지는 않아요.",
+   "down": "원가가 가벼워지지만 제품값도 함께 내리는지 봐요.",
+   "watch": [
+    "미국 농무부 월간 전망(WASDE)",
+    "남미 날씨",
+    "원/달러 환율"
+   ],
+   "sources": [
+    {
+     "outlet": "미국 농무부 자료(DTN)",
+     "title": "USDA December WASDE",
+     "url": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/10/usda-releases-december-crop-wasde",
+     "date": "2026-12-10",
+     "source_tier": "TIER_2_PRESS"
+    }
+   ],
+   "mode": "cost",
+   "hist": "list",
+   "px": {
+    "kind": "us",
+    "code": "CORN.K",
+    "name": "옥수수 선물을 담은 상장지수펀드(CORN)",
+    "monthly": false
+   }
+  },
+  {
+   "id": "wheat",
+   "name": "밀",
+   "group": "곡물",
+   "cat": "agricultural",
+   "code": "Wcv1",
+   "unit": "센트/부셸",
+   "uses": [
+    {
+     "name": "제분·라면·빵",
+     "how": "한국은 거의 모두 수입해요. 몇 달 치를 미리 사서 값이 늦게 반영돼요.",
+     "trade": [
+      "농수산식품"
+     ],
+     "themes": [
+      "음식료업종"
+     ],
+     "effect": "cost"
+    },
+    {
+     "name": "사료",
+     "how": "옥수수가 비싸지면 대신 쓰기도 해요.",
+     "trade": [],
+     "themes": [
+      "사료"
+     ],
+     "effect": "cost"
+    }
+   ],
+   "share_basis": "쓰는 산업별 비중은 원문 숫자를 확인하지 못해 적지 않았어요.",
+   "supply": "러시아, 유럽, 미국, 호주가 많이 팔아요. 흑해 뱃길이 막히면 크게 흔들려요.",
+   "up": "식품 회사의 원가가 몇 달 뒤 늘어요. 제품값을 올릴 수 있는지 봐요.",
+   "down": "원가가 가벼워지는 데도 몇 달이 걸려요.",
+   "watch": [
+    "흑해 뱃길",
+    "러시아 수출세",
+    "원/달러 환율"
+   ],
+   "sources": [
+    {
+     "outlet": "미국 농무부 자료(DTN)",
+     "title": "USDA December WASDE",
+     "url": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/10/usda-releases-december-crop-wasde",
+     "date": "2026-12-10",
+     "source_tier": "TIER_2_PRESS"
+    }
+   ],
+   "mode": "cost",
+   "hist": "list",
+   "px": {
+    "kind": "us",
+    "code": "WEAT.K",
+    "name": "밀 선물을 담은 상장지수펀드(WEAT)",
+    "monthly": false
+   }
+  },
+  {
+   "id": "soy",
+   "name": "대두(콩)",
+   "group": "곡물",
+   "cat": "agricultural",
+   "code": "Scv1",
+   "unit": "센트/부셸",
+   "uses": [
+    {
+     "name": "식용유·사료",
+     "how": "기름을 짜고 남은 대두박이 단백질 사료가 돼요.",
+     "trade": [
+      "농수산식품"
+     ],
+     "themes": [
+      "콩/대두",
+      "사료",
+      "음식료업종"
+     ],
+     "effect": "cost"
+    }
+   ],
+   "share_basis": "쓰는 산업별 비중은 원문 숫자를 확인하지 못해 적지 않았어요.",
+   "supply": "브라질과 미국이 대부분이고, 가장 많이 사는 나라는 중국이에요.",
+   "up": "미국과 중국의 무역 합의 때문인지, 남미 가뭄 때문인지 봐요.",
+   "down": "남미 풍년이면 사료값 부담이 가벼워져요.",
+   "watch": [
+    "중국의 미국산 구매",
+    "남미 날씨",
+    "바이오 연료 정책"
+   ],
+   "sources": [
+    {
+     "outlet": "미국 농무부 자료(DTN)",
+     "title": "USDA December WASDE",
+     "url": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/10/usda-releases-december-crop-wasde",
+     "date": "2026-12-10",
+     "source_tier": "TIER_2_PRESS"
+    }
+   ],
+   "mode": "cost",
+   "hist": "list",
+   "px": {
+    "kind": "us",
+    "code": "SOYB.K",
+    "name": "대두 선물을 담은 상장지수펀드(SOYB)",
+    "monthly": false
+   }
+  }
+ ],
+ "planned": [
+  {
+   "name": "리튬",
+   "why": "열쇠 없이 날마다 받을 수 있는 믿을 만한 값이 없어요.",
+   "uses": "2차전지",
+   "state": "planned",
+   "source_tier": "PENDING_SOURCE",
+   "resolved": false
+  },
+  {
+   "name": "희토류",
+   "why": "거래소가 없어 값이 조사기관 유료 자료에만 있어요.",
+   "uses": "모터·방산",
+   "state": "planned",
+   "source_tier": "PENDING_SOURCE",
+   "resolved": false
+  },
+  {
+   "name": "우라늄",
+   "why": "현물값이 조사기관 유료 자료예요.",
+   "uses": "원전",
+   "state": "planned",
+   "source_tier": "PENDING_SOURCE",
+   "resolved": false
+  },
+  {
+   "name": "폴리실리콘",
+   "why": "거래소 값이 아니라 조사기관 값이에요.",
+   "uses": "태양광·반도체",
+   "state": "planned",
+   "source_tier": "PENDING_SOURCE",
+   "resolved": false
+  },
+  {
+   "name": "LNG 아시아 시세(JKM)",
+   "why": "무료로 받을 수 있는 곳을 아직 못 찾았어요.",
+   "uses": "발전·도시가스",
+   "state": "planned",
+   "source_tier": "PENDING_SOURCE",
+   "resolved": false
+  }
+ ]
+}

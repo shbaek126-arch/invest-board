@@ -57,6 +57,9 @@ node --test tests/test_horizons.mjs
 python3 collector/profiledeep.py --check
 python3 tests/test_profile_deep.py
 node --test tests/test_profile_deep.mjs
+python3 collector/commodities.py --check
+python3 tests/test_commodities.py
+node --test tests/test_commodities.mjs
 python3 tests/test_xrp.py
 python3 collector/cointrack.py --check
 python3 tests/test_cointrack.py
@@ -84,6 +87,7 @@ node --test tests/test_table_sort.mjs
 node --test tests/test_table_align.mjs
 node --test tests/test_table_sticky.mjs
 node --test tests/test_prose.mjs
+node --test tests/test_fit.mjs
 node --test tests/test_tips.mjs
 node --test tests/test_goback.mjs
 echo "게이트 통과"
