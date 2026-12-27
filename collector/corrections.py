@@ -136,6 +136,12 @@ def _obs(F, j):
                     F.day(f"{a} 공식 공급량", lb, d, v.get(k))
 
 
+def _coinpx(F, j):
+    for i, x in (j.get("items") or {}).items():
+        for r in (x.get("rows") or [])[:-1]:  # 마지막 줄은 오늘 값이라 계속 바뀜. 출처가 바뀌면 다른 줄로 세요
+            F.day(f"{i} 일봉({x.get('src')})", "종가(달러)", r[0], r[1])
+
+
 def _trade(F, j):
     for m in j["months"][-24:]:
         for k, lb in (("exp", "수출(억 달러)"), ("imp", "수입(억 달러)"), ("bal", "무역수지(억 달러)"), ("exp_yoy", "수출 증가율(%)")):
@@ -336,7 +342,8 @@ PLAN = {
                ("data/event_ai.json", _event_reads, 24 * 7, AI, None, AI_WHY),
                ("horizons.json", _horizons, 12, API, None, "지난 주의 기간별 판독이 바뀜(사유 미확인)")],
     "crypto": [("briefing_ai.json", _brief("crypto"), 48, AI, None, AI_WHY), ("crypto.json", _etf, 3, API, "https://farside.co.uk/", SRC_WHY),
-               ("crypto_obs.json", _obs, 26, FIL, "https://xrpl.org/", "공식 공급량의 지난 값이 바뀜(사유 미확인)")],
+               ("crypto_obs.json", _obs, 26, FIL, "https://xrpl.org/", "공식 공급량의 지난 값이 바뀜(사유 미확인)"),
+               ("coin_px.json", _coinpx, 24, API, "https://www.okx.com/", SRC_WHY)],
     "industry": [("briefing_ai.json", _brief("industry"), 48, AI, None, AI_WHY), ("sector_history.json", _sector, 30, API, None, "보드 뉴스 집계를 다시 셈"),
                  ("industry_ai.json", _industry, 24 * 10, AI, None, AI_WHY)],
     "trade": [("trade.json", _trade, 48, FIL, "https://www.motir.go.kr/", "산업통상부 잠정치·확정치 바뀜(원문 사유 미확인)")],

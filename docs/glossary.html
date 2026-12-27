@@ -227,7 +227,7 @@
       return out.join("");
     }
     // 원문 주소가 적혀 있으면 새 창으로 여는 링크로 바꿔요(읽던 화면은 그대로)
-    const linkUrls = (html) => html.replace(/https:\/\/[^\s()<>"']+/g, (u) => `<a href="${u}" target="_blank" rel="noopener noreferrer">원문 보기</a>`);
+    const linkUrls = (html) => html.replace(/https:\/\/[^\s()<>"']+/g, (u) => `<a href="${u}" target="_blank" rel="noopener noreferrer">원문 보기 · ${new URL(u).hostname.replace(/^www\./, "")} ↗</a>`);
     const footHtml = (item) => `<div class="foot">출처/기준: ${linkUrls(esc(item.source_note || "미기재"))}</div>`;
 
     // ---------- 목록 ----------

@@ -39,7 +39,7 @@ test("코인 추적_1종", { skip: chromium ? false : "playwright 없음", timeo
   const browser = await chromium.launch(), url = `http://127.0.0.1:${server.address().port}/index.html`;
   try {
     for (const viewport of [{ width: 1600, height: 950 }, { width: 390, height: 844 }]) {
-      api = null; posts = []; fail = false;
+      api = null; posts = []; fail = false; delete FILES["/coin_index.json"];
       const p = await browser.newPage({ viewport }), errors = [];
       await p.clock.install({ time: new Date(NOW) }); p.on("pageerror", (e) => errors.push(e.message));
       await p.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
@@ -67,7 +67,10 @@ test("코인 추적_1종", { skip: chromium ? false : "playwright 없음", timeo
       api = { one: null, fav: [], past: [] }; await open(); await has("#cnv", /솔라나 \(SOL\) 코인 추적 중/);
       await p.waitForFunction(() => localStorage.getItem("cone") === "null"); assert.deepEqual(posts[0].one, { id: "solana", s: "SOL", n: "솔라나", since: "2026-12-27" });
       assert.doesNotMatch(await text("#cnv"), /이 기기에만/);
-      fail = true; await p.fill("#c1q", "비트"); await has("#c1res", /비트코인/); await click("[data-c1pick]"); await click("[data-c1ok]"); await has("#cnv", /솔라나 \(SOL\) 코인 추적 중.*저장하지 못했어요/);
+      // 전체 목록(coin_index.json)을 받으면 상위 30개 밖의 코인도 찾아요
+      FILES["/coin_index.json"] = { rows: [["bitcoin", "BTC", "Bitcoin", "비트코인", 1], ["solana", "SOL", "Solana", "솔라나", 7], ["dogecoin", "DOGE", "Dogecoin", "도지코인", 9], ["far-coin", "FAR", "Far Coin", "먼코인", 700]] };
+      await p.fill("#c1q", "먼코인"); await has("#c1res", /먼코인.*700위/);
+      fail = true; await p.fill("#c1q", "비트"); await has("#c1res", /비트코인/); await click("[data-c1pick]"); await click("[data-c1ok]"); await has("#cnv", /솔라나 \(SOL\) 코인 추적 중.*저장하지 못했어요\. x\./);
       // 아직 자료가 없는 코인
       fail = false; await p.fill("#c1q", "DOGE"); await has("#c1res", /도지코인/); await click("[data-c1pick]"); await click("[data-c1ok]"); await has("#cnv", /도지코인 \(DOGE\) 코인 추적 중.*첫 수집이 끝나면/);
       assert.deepEqual(errors, []); await p.close();
