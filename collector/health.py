@@ -43,7 +43,7 @@ ISSUE_TITLE = "🩺 보이토스 점검: 확인이 필요한 문제"
 
 # 작업 이름 (화면에 쓰는 말)
 WF_NAME = {
-    "collect.yml": "뉴스·시세·수급 수집(10분마다)", "crypto.yml": "가상자산 동향(30분마다)", "xrp.yml": "XRP 추적(30분마다)",
+    "collect.yml": "뉴스·시세·수급 수집(10분마다)", "crypto.yml": "가상자산 동향(30분마다)", "xrp.yml": "코인 추적_1종의 XRP 자료(30분마다)",
     "indicators.yml": "투자지표(2시간마다)", "watch.yml": "보유 종목 감시(1시간마다)", "news_audio.yml": "뉴스 음성 브리핑·종합 분석",
     "perf.yml": "테마 기간 수익률(장 마감 뒤 하루 1번)", "whobuys.yml": "누가 사고 파나·국민연금(하루 1번)",
     "holdings.yml": "세계 기관 보유종목 13F(하루 1번)", "trade.yml": "수출입 동향(하루 1번 확인)",

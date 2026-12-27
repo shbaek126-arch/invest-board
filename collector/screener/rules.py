@@ -356,10 +356,12 @@ class Checker:
         ni = ser(f, "ni_owner") if any(x is not None for x in ser(f, "ni_owner")) else ser(f, "ni")
         eq = ser(f, "eq_owner") if any(x is not None for x in ser(f, "eq_owner")) else ser(f, "eq")
         nl, el = (ni or [None])[-1], (eq or [None])[-1]
+        if f.get("fx_unk"):   # 이익의 돈 단위와 시가총액(달러)을 맞추지 못하면 셈하지 않음
+            nl = el = None
         per = cap / nl if cap and nl and nl > 0 else None
         pbr = cap / el if cap and el and el > 0 else None
         hp, hb = [x for x in lastk(ser(f, "per"), V["band_years"]) if x and x > 0], [x for x in lastk(ser(f, "pbr"), V["band_years"]) if x and x > 0]
-        if not hp and rows and f.get("ends"):
+        if not hp and rows and f.get("ends") and not odd_share(it, f, mk):
             px = {r[0][:8]: r[1] for r in rows}
             days = sorted(px)
             for end, e, n_, q in zip(f["ends"][-V["band_years"]:], lastk(ser(f, "eps"), V["band_years"]),
@@ -394,9 +396,38 @@ class Checker:
         ebitda = (op or 0) + (da or 0) if op is not None else None
         debt, cash = (ser(f, "debt") or [None])[-1], (ser(f, "cash") or [None])[-1]
         ev = cap + (debt or 0) - (cash or 0) if cap and not (ser(f, "debt_unk") or [False])[-1] else None
+        if f.get("fx_unk"):
+            ev = None
         M["ev_ebitda"] = r1(ev / ebitda) if ev and ebitda and ebitda > 0 else None
         if mk == "us":
-            M["shares"] = (nl / eps[-1]) if nl and eps and eps[-1] else None
+            M["shares"] = cap / it["price"] if odd_share(it, f, mk) and cap and it.get("price") else (nl / eps[-1]) if nl and eps and eps[-1] else None
+
+
+def odd_share(it, f, mk):
+    """미국 주식 한 장이 본국 주식 한 주와 다를 수 있는가(예탁증서). 그러면 주당 이익으로 만든 지난 PER 밴드를 쓰지 않음"""
+    if mk != "us":
+        return False
+    if f.get("fx") or f.get("fx_unk"):
+        return True
+    ni, eps, cap, px = (ser(f, "ni") or [None])[-1], (ser(f, "eps") or [None])[-1], it.get("cap"), it.get("price")
+    if f.get("dom", True) or not (ni and eps and cap and px):
+        return False
+    return not 0.67 < (ni / eps) / (cap / px) < 1.5
+
+
+def fx_note(c, f):
+    """돈 단위를 바꿨거나 못 바꾼 회사의 표시"""
+    cur, x = f.get("cur"), f.get("fx")
+    if x:
+        c["fx"] = x
+        c["tags"].append(f"{cur}로 내는 실적을 달러로 바꿔 셈함")
+    elif f.get("fx_unk"):
+        c["fx_unk"] = cur
+        c["tags"].append(f"{cur} 환율을 못 받아 PER 보류")
+        c["metrics"]["net_cash"] = None
+        for ch in c["checks"]:   # 달러가 아닌 금액에 달러 표시가 붙지 않게
+            if ch["k"] != "cap" and "$" in str(ch["v"]):
+                ch["v"] = ch["v"].replace("$", cur + " ")
 
 
 def peer_check(companies, spec):

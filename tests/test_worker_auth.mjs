@@ -128,6 +128,36 @@ test("관찰 카드 목록은 아이디마다 따로, 저장소로는 아이디 
     assert.ok(!E.USERS.m.has("rvw:sister") && !sent.at(-1).others.some((x) => x.id === "us:RKLB"), "계정을 지우면 목록도 지움");
   } finally { globalThis.fetch = old; }
 });
+test("관심 코인 8종·추적 코인은 아이디마다 따로, 저장소로는 아이디 없이 합친 목록만", async () => {
+  const W = await worker(), E = env({ GH_TOKEN: "t" }), sent = [], old = globalThis.fetch, base = ["bitcoin", "ethereum", "ripple", "solana"];
+  globalThis.fetch = async (u, o) => { if (String(u).includes("coin_req.yml")) { sent.push(JSON.parse(JSON.parse(o.body).inputs.list)); return new Response(null, { status: 204 }); } return new Response("{}", { status: 404 }); };
+  try {
+    const c = cookie(await login(W, E, "boss", "right-password")), who = {}, coin = (id) => ({ id, s: id.slice(0, 4), n: "코인 " + id });
+    for (const id of ["friend", "sister"]) { await api(W, E, c, "/api/users", "POST", { id, pw: "friend-pass" }); who[id] = cookie(await login(W, E, id, "friend-pass")); }
+    const get = async (k) => (await api(W, E, k, "/api/coins")).json(), post = async (k, b) => { const r = await api(W, E, k, "/api/coins", "POST", b); return [r.status, await r.json()]; };
+    assert.deepEqual(await get(who.friend), { fav: null, one: null, past: [] });
+    let r = await post(who.friend, { fav: [coin("bitcoin"), coin("dogecoin")] }); assert.deepEqual([r[0], r[1].dispatched], [200, true]);
+    assert.deepEqual(sent[0].map((x) => x.id), [...base, "dogecoin"], "기본 4종은 늘 모음");
+    await post(who.sister, { fav: [coin("stellar")] }); assert.deepEqual(sent[1].map((x) => x.id).sort(), [...base, "dogecoin", "stellar"].sort());
+    assert.deepEqual((await get(who.friend)).fav.map((x) => x.id), ["bitcoin", "dogecoin"]); assert.deepEqual((await get(who.sister)).fav.map((x) => x.id), ["stellar"]); assert.equal((await get(c)).fav, null);
+    assert.equal((await post(who.friend, { fav: [coin("dogecoin"), coin("bitcoin")] }))[1].dispatched, null, "순서만 바꾸면 다시 모으지 않음"); assert.equal(sent.length, 2);
+    assert.equal((await post(who.friend, { fav: [coin("dogecoin"), coin("bitcoin")], again: true }))[1].dispatched, true);
+    assert.equal((await post(who.friend, { fav: Array.from({ length: 9 }, (_, i) => coin("c" + i)) }))[0], 400, "8종까지");
+    for (const b of [{ fav: [{ id: "<x>", s: "X" }] }, { fav: "x" }, {}, { one: { id: "../a", s: "A" } }]) assert.equal((await post(who.friend, b))[0], 400);
+    r = await post(who.friend, { fav: [] }); assert.deepEqual([r[0], (await get(who.friend)).fav], [200, []], "모두 빼도 기본 목록으로 되돌아가지 않음"); assert.ok(!sent.at(-1).some((x) => x.id === "dogecoin"));
+    // 추적 1종: 시작일은 한국 날짜, 앞날은 받지 않고, 같은 코인이면 그대로, 바꾸면 앞 코인을 지난 코인으로
+    const day = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
+    await post(who.friend, { one: { ...coin("ripple"), since: "2026-12-04" } }); await post(who.friend, { one: { ...coin("ripple"), since: day } }); assert.equal((await get(who.friend)).one.since, "2026-12-04");
+    await post(who.friend, { one: { ...coin("cardano"), since: "2999-01-01" } }); const j = await get(who.friend);
+    assert.deepEqual([j.one.id, j.one.since, j.past[0].id, j.past[0].since, j.past[0].until, j.fav], ["cardano", day, "ripple", "2026-12-04", day, []]); assert.ok(sent.at(-1).some((x) => x.id === "cardano"));
+    assert.ok(!/friend|sister|boss/.test(JSON.stringify(sent)), "아이디를 보내지 않음");
+    // 모두 합쳐 40종까지
+    for (let i = 0; i < 40; i++) E.USERS.m.set("cone:x" + i, JSON.stringify({ one: coin("z" + i) }));
+    assert.equal((await post(who.sister, { fav: [coin("stellar"), coin("extra")] }))[0], 400); assert.equal((await post(who.sister, { fav: [] }))[0], 200, "꽉 차도 뺄 수 있음"); assert.ok(sent.at(-1).length <= 40);
+    for (let i = 0; i < 40; i++) E.USERS.m.delete("cone:x" + i);
+    await api(W, E, c, "/api/users/friend", "DELETE"); assert.ok(!E.USERS.m.has("cfav:friend") && !E.USERS.m.has("cone:friend") && !sent.at(-1).some((x) => x.id === "cardano"), "계정을 지우면 코인도 지움");
+  } finally { globalThis.fetch = old; }
+});
 test("GitHub 이 파일을 안 줄 때: API → 보관한 사본 → 까닭을 적은 안내 화면, 옛 main 복사본은 쓰지 않음", async () => {
   const W = await worker(), E = env({ GH_TOKEN: "tok" }), old = globalThis.fetch, asked = [], meta = new Map();
   E.USERS.getWithMetadata = async (k) => ({ value: E.USERS.m.get(k) ?? null, metadata: meta.get(k) || null });

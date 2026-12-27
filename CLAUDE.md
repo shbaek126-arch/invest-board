@@ -7,7 +7,7 @@
   `python3 collector/datasync.py pull` 을 실행해서 최신 자료를 받아 오세요.
   (`briefing.py --dump`, `hangyeol.py` 는 Actions 밖에서 돌리면 알아서 한 번 받아 와요.)
 - main 에서 사람이·예약 작업이 직접 쓰는 파일만 main 에 커밋해요:
-  `docs/index.html`, `docs/advisor.json`, `docs/briefing_ai.json`, `docs/news_why.json`, `docs/coins.json`, `docs/discover_ai.json`, `docs/review_ai.json`, `docs/profile_ai.json`, `docs/checks_ai.json`(보이토스 확인 보고), `docs/watch_ai.json`(🧭 종목별 종합 점검), `docs/watch_research.json`(🔬 종목 딥리서치·교차검증), `docs/industry_ai.json`(🩺 산업 진단), `docs/commodity_ai.json`·`docs/data/commodity_guide.json`(🛢️ 원자재 풀이와 읽는 법), `docs/data/event_guide.json`·`event_calendar.json`·`event_ai.json`·`event_backlog.json`(🗓️ 지표해석), `docs/data/monitor_guide.json`(신용·정책·실적 세 항목의 읽는 법), `docs/permits.json`(✅ 허락받은 출처), `docs/tts_lexicon.json`(음성 발음 사전), 코드(collector/, relay/, .github/).
+  `docs/index.html`, `docs/advisor.json`, `docs/briefing_ai.json`, `docs/news_why.json`, `docs/coins.json`, `docs/discover_ai.json`, `docs/review_ai.json`, `docs/profile_ai.json`, `docs/checks_ai.json`(보이토스 확인 보고), `docs/watch_ai.json`(🧭 종목별 종합 점검), `docs/watch_research.json`(🔬 종목 딥리서치·교차검증), `docs/industry_ai.json`(🩺 산업 진단), `docs/coin_track_ai.json`(🧿 코인 추적 판단), `docs/commodity_ai.json`·`docs/data/commodity_guide.json`(🛢️ 원자재 풀이와 읽는 법), `docs/data/event_guide.json`·`event_calendar.json`·`event_ai.json`·`event_backlog.json`(🗓️ 지표해석), `docs/data/monitor_guide.json`(신용·정책·실적 세 항목의 읽는 법), `docs/permits.json`(✅ 허락받은 출처), `docs/tts_lexicon.json`(음성 발음 사전), 코드(collector/, relay/, .github/).
   그 밖의 수집 자료 파일은 main 에 커밋하지 마세요.
 - 수집 workflow 는 `python collector/datasync.py pull` → 수집 → `python collector/datasync.py push "메시지" 파일...` 순서로 돌아요.
 - 화면은 Cloudflare 워커(relay/worker.js)가 raw.githubusercontent.com 의 data 브랜치 → main 순서로 찾아서 보여 줘요.
@@ -82,7 +82,7 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
 
    - **재검색·보류·교체 (2026-12-23 사용자 요청)**: `discover.json`·`review.json` 은 시장마다 `markets.kr/us`(`ok`·`as_of_timestamp`·`held`)를 따로 적어요. 한쪽을 못 받으면 지난 결과와 **지난 날짜**를 그대로 둬요. 공시를 못 읽은 회사는 통과·후보가 아니라 `hold`(보류)예요. 드나든 종목과 이유는 `changes`, 견주는 명단은 `base`(보류·자료 없음은 빠짐으로 세지 않음). 덜 끝나면 `health.py` 가 두 시간마다, 한 주 네 번까지 다시 돌려요(`screener/track.py`).
    - 미국 종목 목록은 나스닥이 먼저이고, 응답이 없으면 네이버 해외주식(`us.naver_list`)이에요. 예비 목록에 없는 업종·상장 시기는 SEC 자료(`us.fill`)로 채우고, 못 채운 회사는 `blank`(보류)예요. 쓴 목록은 `markets.us.list`·`backup` 과 화면에 적어요.
-   - **미국 시가총액·빚 (2026-12-27 사용자 요청)**: 네이버 목록은 주식 종류가 여럿인 회사(헤이코, 구글)에서 한 종류만 세요. `us.fix_cap` 이 값×전체 주식 수(연간 보고서의 기본 가중평균)로 고치고 목록 값은 `cap_list` 에 남겨요. 10배 넘게 어긋나면 고치지 않고 `cap_unk`(확인 필요)로 둬요. 이자를 내는데 빚 금액을 못 찾으면(`debt_unk`) 빚이 없는 것으로 보지 않고 순현금·ROIC·EV/EBITDA 를 비워 둬요. 회귀 테스트 `tests/test_uscap.py`(게이트 9/11).
+   - **미국 시가총액·빚 (2026-12-27 사용자 요청)**: 네이버 목록은 주식 종류가 여럿인 회사(헤이코, 구글)에서 한 종류만 세요. `us.fix_cap` 이 값×전체 주식 수(연간 보고서의 기본 가중평균)로 고치고 목록 값은 `cap_list` 에 남겨요. 10배 넘게 어긋나면 고치지 않고 `cap_unk`(확인 필요)로 둬요. 이자를 내는데 빚 금액을 못 찾으면(`debt_unk`) 빚이 없는 것으로 보지 않고 순현금·ROIC·EV/EBITDA 를 비워 둬요. 다른 나라 돈으로 실적을 내는 회사는 장부 통화 하나로 읽은 뒤(`us.currency`) 지금 환율(유럽중앙은행, 대만 달러만 네이버)로 달러로 바꿔 셈해요(`us.to_usd`). 환율을 못 받으면 PER 등을 비우고 `fx_unk`(보류)로 둬요. 회귀 테스트 `tests/test_uscap.py`(게이트 9/11).
    - 관찰 카드 자동 교체는 `collector/cardswap.py` 규칙(최근 1년 안의 풀리지 않은 위험 공시, 불성실공시 지정은 제외 → 위험 신호 확인 → 두 주 연속 조건 미달 → 8주 동안 확인된 조건 없음)으로만 해요. 들어올 회사는 공시와 최근 분기 실적까지 확인된 곳만(누적 매출 증가, 최근 분기 매출 −30%까지). 한 주 3곳까지, `pin`(사용자가 고르거나 되살린 카드)은 빼지 않고, 기록은 `review_ai.json` 의 `swaps`. 카드를 손으로 `past` 에 옮기지 않아요. 회귀 테스트 `tests/test_cardswap.py`(게이트 8/10).
 
 10. **종목별 수급의 기준일 (2026-12-22 사용자 요청)**
@@ -176,7 +176,7 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
    - 저장소는 누구나 볼 수 있어요. 담당자 이름·메일 주소·답장 원문과, 거절했거나 답을 기다리는 곳은 저장소에 적지 않아요. 회귀 테스트 `tests/test_permits.py`·`tests/test_permits.mjs`(게이트 9/11).
 
 24. **아이디마다 자기 종목만 (2026-12-25 사용자 요청)**
-   - 아이디마다 관심 종목이 달라서, 지금 브리핑 ②(글·음성), 지분구조·회사 프로필의 `감시 종목`, 다가오는 일정, 투자검토 관찰 카드, 비서 노트·확인 보고의 종목 이야기는 로그인한 사람의 목록만 보여요. 💠 XRP 추적은 모두 함께 보는 화면이에요. 종목 목록을 쓰는 화면을 새로 만들면 `trkList()`(감시)·`rvCards()`(관찰 카드)·`myTags()`(종목 묶음)를 거쳐요. `RAI.cards` 나 수집 자료의 `감시` 표시를 바로 쓰면 다른 사람 종목이 섞여요.
+   - 아이디마다 관심 종목이 달라서, 지금 브리핑 ②(글·음성), 지분구조·회사 프로필의 `감시 종목`, 다가오는 일정, 투자검토 관찰 카드, 비서 노트·확인 보고의 종목 이야기는 로그인한 사람의 목록만 보여요. 🧿 코인 추적_1종도 아이디마다 고른 코인이 달라요(31번). 종목 목록을 쓰는 화면을 새로 만들면 `trkList()`(감시)·`rvCards()`(관찰 카드)·`myTags()`(종목 묶음)를 거쳐요. `RAI.cards` 나 수집 자료의 `감시` 표시를 바로 쓰면 다른 사람 종목이 섞여요.
    - 미리 만든 글과 mp3 는 관리자 목록이에요. 다른 아이디는 `now_brief.json` 의 종목별 토막(`items`)에서 자기 것만 골라 화면이 이어 읽어요(`nowSecs`).
    - 비서 노트의 시장 이야기는 모두 같은 글이고, 종목 이야기는 `stocks`(감시 종목마다 한 토막)에 적어 아이디마다 자기 것만 보여요. 관리자가 아니면 화면의 `noteMine`·`chkMine` 이 내 목록에 없는 감시 종목이 든 줄과 문장을 빼고, 음성도 그 글로 새로 만들어요. 그래서 노트는 한 줄에 감시 종목 하나만, 제목에는 종목 이름 없이 써요. 쓰는 법은 `briefing.py` `NOTE_GUIDE`(예약 작업이 읽는 guide.txt)와 `checks.py` `HOW` 에 있고, `factbase.py --check-advisor` 가 빠진 종목과 섞인 줄을 찾아요. 시장 이야기에 늘 나오는 큰 회사는 화면 `NM_BIG` 과 `factbase.note_stocks` 를 똑같이 맞춰요.
    - 관찰 카드의 글은 `review_ai.json` 하나를 함께 쓰고, 다른 아이디의 목록은 워커 KV `rvw:아이디`(12곳까지, 관리자 말고 모두 합쳐 30곳까지)에만 둬요. 저장소에는 합친 목록(`others`)과 관리자 목록에 없는 회사(`hid`)만 남고 **아이디는 적지 않아요**. 이 칸들은 `review_req.py`·`cardswap.py` 만 고쳐요. 관리자 목록은 `cards` 에서 `hid` 를 뺀 것이고, 자동 교체는 관리자 목록에만 해요. 회귀 테스트 `tests/test_review_req.py`·`tests/test_note_stocks.py`·`tests/test_personal.mjs`·`tests/test_worker_auth.mjs`(게이트 8·9/11).
@@ -202,7 +202,24 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
    - `이벤트 드리븐`·`약한 동행(확인 필요)` 같은 짧은 표시에 마우스를 올리면(휴대폰은 누르면) 뜻이 떠요. 뜻은 `docs/tips.js` 의 `T` 한 곳에만 적고, 화면 코드에 따로 적지 않아요. 글 속의 용어는 `abT`(점선 밑줄)를 거치고 낱말은 `WORDS` 에 둬요.
    - 새 배지·판정 이름을 만들거나 기준 숫자를 바꾸면 `T` 도 함께 고쳐요. 같은 글자라도 자리(`.idst`·`.cytr` 등)마다 뜻이 다르면 줄을 나눠요. 상태와 확인할 점만 적고 사고팔라는 말투는 쓰지 않아요. 회귀 테스트 `tests/test_tips.mjs`(게이트 11/11).
 
-29. **원자재·산업 (2026-12-27 사용자 요청)**
+29. **보던 자리로 돌아가기와 이동 위치 표시 (2026-12-27 사용자 요청)**
+   - 보드 안에서 다른 화면이나 아래쪽 세부사항으로 옮기면 `← 종목 감시 보던 자리로` 단추(`#bkbar`)가 뜨고, 브라우저 뒤로 가기도 같은 자리로 돌아와요. 누르기 직전의 화면·고른 종목·펼친 칸·스크롤을 `bkSnap` 이 적고 `bkPlace` 가 되돌려요. 왼쪽 메뉴로 분석 화면에 다시 들어가도 떠날 때 자리부터 보이고, 같은 메뉴를 한 번 더 누르면 맨 위로 가요.
+   - 화면을 옮기는 단추는 `renderNews` 로 `cat` 만 바꾸면 저절로 걸려요. 같은 화면 안에서 아래로 내려가는 단추를 새로 만들면 `BK_IN` 에, 화면이 기억해야 할 새 선택 값은 `bkGet`·`bkSet` 에 넣어요.
+   - 밖으로 나가는 링크 뒤에는 가는 곳(`DART ↗`·`네이버 ↗`·`기사 ↗`), 보드 안 이동에는 `세부사항 ›` 이 붙어요. `toMark` 가 `data-to`·`data-in` 으로 저절로 붙이니 글에 `↗` 를 직접 적지 않아요. 새 사이트는 `TO_N`, 새 이동 단추는 `TO_IN`·`TO_ROW` 에 더해요. 꾸밈(::after)이라 음성·검색·정렬 글에는 섞이지 않아요. 회귀 테스트 `tests/test_goback.mjs`(게이트 11/11).
+
+30. **내가 관심있는 코인 8종 (2026-12-27 사용자 요청)**
+   - 가상자산 동향 '한눈에'의 코인 카드는 아이디마다 고른 코인이에요(최대 8종, 고른 적 없으면 비트코인·이더리움·XRP·솔라나). 목록은 워커 `/api/coins`(KV `cfav:아이디`, 코인 추적 1종은 `cone:아이디`)에만 두고, 저장소에는 모두 합친 `docs/coin_list.json` 만 남겨요. **누가 골랐는지는 적지 않아요.** 화면은 `cfList()`·`cfRow()`·`coinFind()`·`saveMyc()` 를 거쳐요.
+   - 목록이 바뀌면 `coin_req.yml` 이 바로 한 번, 그 뒤로는 `crypto.yml` 이 30분마다 `collector/coinpool.py` 를 돌려요(AI·열쇠 없음): 카드 `coin_pool.json`, 일봉 `coin_px.json`, 검색 목록 `coin_index.json`(하루 한 번). 모두 data 브랜치예요. 합친 목록은 40종까지(워커 `COIN_ALL_MAX` ↔ `coinpool.py` `MAX`)이고 기본 4종은 늘 모아요.
+   - 코인은 기호가 아니라 CoinGecko id 로 가려요. 기호가 같은 다른 코인이 많아서 업비트·OKX 값은 시세가 맞을 때만(`same`) 붙여요. 못 받은 값은 비워 두고, 시세를 못 받으면 지난 값과 지난 시각을 그대로 보여요.
+   - AI 브리핑과 `crypto.json` 의 `core` 는 시장 전체를 보는 기준이라 비트코인·이더리움·XRP·솔라나 그대로예요. 회귀 테스트 `tests/test_coinpool.py`(게이트 2/11)·`tests/test_mycoins.mjs`·`tests/test_worker_auth.mjs`(게이트 9/11).
+
+31. **코인 추적_1종 (2026-12-27 사용자 요청, 옛 이름 XRP 추적)**
+   - 코인 하나를 정해 오래 지켜보는 화면이에요. 화면 열쇠는 `xrp` 를 그대로 쓰고(저장된 값·정정 이력이 이어지게), 고른 코인은 아이디마다 워커 `/api/coins` 의 `one`(코인 id·기호·이름·시작일)에만 둬요. 저장한 적이 없으면 XRP 를 보여요. 며칠째인지는 한국 날짜로 세고 시작한 날이 1일째예요.
+   - 시장온도(주간·월간·연간)·걸림돌·자동 판정은 `collector/cointrack.py`(crypto.yml, AI 없음)가 `docs/coin_track.json`(data 브랜치)에 적어요. 못 받은 값은 빼고, 1년 치 기록이 없으면 연간 온도를 비워요. 심각한 걸림돌이 하나면 `중단 검토`, 주의가 셋이면 `계속하되 점검`이에요. 기사 건수는 '확인할 것'으로만 보이고 판정에 넣지 않아요. 기준 숫자를 바꾸면 화면 설명과 `read_guide.json` 도 함께 바꿔요. 날마다 적는 `log` 의 지난 줄은 고치지 않아요.
+   - 보이토스 판단은 `docs/coin_track_ai.json`(main)이고, 종합 점검 예약 작업의 `watchai.py --dump` 안 `코인 추적` 묶음에 쓰는 법과 차례(이레가 지났거나 자동 판정이 바뀐 코인, 한 번에 1종)가 들어 있어요. 계속할 까닭·걸림돌·멈출 조건을 모두 적고, 중단 판단은 직접 연 1차 자료가 있어야 해요. 자동 판정이 '중단 검토'면 글보다 먼저 보여요. '추적할지'의 판단이고 사고팔라는 말은 쓰지 않아요.
+   - ETF·거래소 지갑·원장·도입 기사는 XRP 를 골랐을 때만 나와요. 다른 코인에서는 없는 자료를 없다고 적어요. 회귀 테스트 `tests/test_cointrack.py`·`tests/test_cointrack.mjs`(게이트 9/11).
+
+32. **원자재·산업 (2026-12-27 사용자 요청)**
    - 원자재값의 추세와 그 원자재를 많이 쓰는 산업의 움직임을 엮어 보는 탭(`cmdt`)이에요. 숫자는 `collector/commodities.py`(indicators.yml, 2시간마다, AI·열쇠 없음)가 `docs/commodities.json`·`data/commodity_hist.json`(data 브랜치)에 적어요. 쓰임과 읽는 법은 `docs/data/commodity_guide.json`, 보이토스 풀이는 `docs/commodity_ai.json`(둘 다 main 에 직접 커밋)이에요.
    - 산업 쪽은 한국 수출(실물)과 테마 주가(기대)로 봐요. 세계 수요 전체가 아니라는 안내(`scope`)를 빼지 않아요. 테마 주가는 늘 같은 기간 코스피와 견줘 적어요. 석유제품·석유화학·철강·비철금속 수출은 원자재값이 오르면 금액도 저절로 늘어서 판정에서 빼요(`linked`).
    - 추세 선(`BAND`·`WIDE`)과 엮어 읽기 이름(`READING`)을 바꾸면 화면 설명, `docs/tips.js`, `read_guide.json` 도 함께 바꿔요. 지난 값이 없으면 메우지 않고 `기록 부족`으로 둬요. 뉴욕·시카고 선물의 지난 값은 네이버가 로그인을 요구해서 받지 않아요(`hist: list`). 1년치가 쌓일 때까지는 상장지수펀드나 FRED 값(`px`)으로 추세만 재고, 무엇으로 쟀는지 화면에 꼭 적어요.

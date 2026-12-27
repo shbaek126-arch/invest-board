@@ -4,7 +4,7 @@
 // 2) 시세 중계: https://<내 워커 주소>/?u=<네이버 시세 주소(URL 인코딩)>
 // 3) 10분마다 GitHub 뉴스 수집 깨우기 (아래 wakeCollector)
 // 4) 아이디·비밀번호 로그인
-//    - KV 저장소를 USERS 라는 이름으로 연결 (사용자·관심종목·사람마다 감시 목록 track:u:아이디·가상투자 vpf:아이디·관찰 카드 rvw:아이디 저장)
+//    - KV 저장소를 USERS 라는 이름으로 연결 (사용자·관심종목·사람마다 감시 목록 track:u:아이디·가상투자 vpf:아이디·관찰 카드 rvw:아이디·관심 코인 cfav:아이디·추적 코인 cone:아이디 저장)
 //    - Secret ADMIN_ID, ADMIN_PASSWORD = 관리자 계정 (관리자는 /admin 에서 사용자 추가·차단)
 //    - 셋 중 하나라도 없으면 잠금 없이 열려 있습니다.
 //    - 비밀번호를 거듭 틀리면 15분 잠그고, 계정·목록을 하루 한 번 D1(CRYPTO_DB)에 백업해요(2026-12-22)
@@ -209,6 +209,76 @@ async function reviewReq(request, env, me) {
   return json({ ok: true, ...L });
 }
 
+// ⭐ 관심 코인 8종과 코인 추적 1종: 아이디마다 따로 (2026-12-27). KV "cfav:<아이디>" = {list}, "cone:<아이디>" = {one, past}.
+// 바꿀 때마다 모두의 코인을 합쳐(아이디는 빼고) coin_req.yml 에 넘기면 바로 한 번 모으고, 그 뒤로는 crypto.yml 이 30분마다 이어서 모아요.
+const COIN_MAX = 8, COIN_ALL_MAX = 40, COIN_PAST = 10; // 한 아이디, 모두 합쳐서(coinpool.py MAX 와 같게), 지난 추적 코인
+// 고른 적 없는 아이디가 보는 처음 목록. 늘 모아요
+const COIN_BASE = [["bitcoin", "BTC", "비트코인"], ["ethereum", "ETH", "이더리움"], ["ripple", "XRP", "XRP"], ["solana", "SOL", "솔라나"]].map(([id, s, n]) => ({ id, s, n }));
+const cfavKey = (id) => "cfav:" + id, coneKey = (id) => "cone:" + id;
+function cleanCoin(x) {
+  if (!x || typeof x !== "object" || !/^[a-z0-9][a-z0-9._\-]{0,79}$/.test(String(x.id || ""))) return null;
+  const s = String(x.s || "").replace(/[^0-9A-Za-z._$\-]/g, "").slice(0, 15).toUpperCase();
+  const n = String(x.n || "").replace(/[<>"'\\]/g, "").trim().slice(0, 40);
+  return s ? { id: String(x.id), s, n: n || s } : null;
+}
+async function getCoins(env, id) {
+  const [f, o] = await Promise.all([env.USERS.get(cfavKey(id), "json"), env.USERS.get(coneKey(id), "json")]);
+  return { fav: f && Array.isArray(f.list) ? f.list : null, one: (o && o.one) || null, past: (o && o.past) || [] };
+}
+// 모두의 코인 합치기. 방금 바꾼 값은 KV 에 늦게 보일 수 있어 fresh({열쇠: 새 값 또는 null})로 받아요
+async function coinUnion(env, fresh = {}) {
+  const M = new Map(COIN_BASE.map((c) => [c.id, c])), put = (x) => { const c = cleanCoin(x); if (c && !M.has(c.id)) M.set(c.id, c); };
+  const add = (k, v) => { if (v) (k.startsWith("cfav:") ? v.list || [] : [v.one]).forEach(put); };
+  for (const prefix of ["cfav:", "cone:"]) {
+    let cursor;
+    do {
+      const r = await env.USERS.list({ prefix, cursor });
+      for (const k of r.keys) if (!(k.name in fresh)) add(k.name, await env.USERS.get(k.name, "json"));
+      cursor = r.list_complete ? null : r.cursor;
+    } while (cursor);
+  }
+  for (const [k, v] of Object.entries(fresh)) add(k, v);
+  return [...M.values()];
+}
+const coinSend = (env, list) => fetch("https://api.github.com/repos/shbaek126-arch/invest-board/actions/workflows/coin_req.yml/dispatches", {
+  method: "POST",
+  headers: { "Authorization": "Bearer " + env.GH_TOKEN, "Accept": "application/vnd.github+json", "User-Agent": "invest-relay" },
+  body: JSON.stringify({ ref: "main", inputs: { list: JSON.stringify(list) } }),
+});
+// 계정을 지우거나 백업에서 되살린 뒤 합친 목록 다시 맞추기. 실패해도 다음에 누가 코인을 바꿀 때 맞춰져요
+async function coinSync(env, fresh) {
+  if (env.GH_TOKEN) await coinSend(env, (await coinUnion(env, fresh)).slice(0, COIN_ALL_MAX)).catch(() => {});
+}
+async function saveCoins(request, env, me) {
+  const b = await request.json().catch(() => null);
+  const isFav = !!b && Array.isArray(b.fav);
+  if (!isFav && !(b && b.one)) return json({ error: "잘못된 요청" }, 400);
+  const now = await getCoins(env, me.id), at = new Date().toISOString();
+  let key, val, before;
+  if (isFav) {
+    if (b.fav.length > COIN_MAX) return json({ error: `관심 코인은 ${COIN_MAX}종까지예요. 먼저 하나를 빼 주세요` }, 400);
+    const list = b.fav.map(cleanCoin);
+    if (list.includes(null)) return json({ error: "잘못된 코인" }, 400);
+    key = cfavKey(me.id); before = now.fav || COIN_BASE;
+    val = { list: list.filter((c, i) => list.findIndex((x) => x.id === c.id) === i), updated: at };
+  } else {
+    const one = cleanCoin(b.one), day = todayKst(), sd = String(b.one.since || "");
+    if (!one) return json({ error: "잘못된 코인" }, 400);
+    if (now.one && now.one.id === one.id) return json({ ok: true, dispatched: null, ...now }); // 같은 코인이면 시작일을 그대로 둬요
+    one.since = /^\d{4}-\d{2}-\d{2}$/.test(sd) && !isNaN(Date.parse(sd)) && sd <= day ? sd : day;
+    key = coneKey(me.id); before = now.one ? [now.one] : [];
+    val = { one, past: (now.one ? [{ ...now.one, until: day }, ...now.past] : now.past).slice(0, COIN_PAST), updated: at };
+  }
+  const had = new Set(before.map((x) => x.id)), next = isFav ? val.list : [val.one], added = next.filter((x) => !had.has(x.id));
+  const all = await coinUnion(env, { [key]: val });
+  if (added.length && all.length > COIN_ALL_MAX) return json({ error: "지금은 모두 합친 코인이 꽉 찼어요. 자리가 나면 다시 넣어 주세요" }, 400);
+  await env.USERS.put(key, JSON.stringify(val));
+  const out = { ...now, ...(isFav ? { fav: val.list } : { one: val.one, past: val.past }) };
+  if (!added.length && next.length === before.length && !b.again) return json({ ok: true, dispatched: null, ...out }); // 순서만 바꾼 경우(again 은 화면의 다시 모으기)
+  const r = env.GH_TOKEN ? await coinSend(env, all.slice(0, COIN_ALL_MAX)).catch(() => null) : null;
+  return json({ ok: true, dispatched: !!(r && r.ok), ...out });
+}
+
 // 🔬 딥리서치 초안 요청 (2026-12-21): DRAFT 종목의 '📝 초안 요청' — 관리자만. research_req.yml 이
 // docs/watch_research.json settings.queue 에 넣고, 다음 딥리서치 예약 정리가 그 종목 초안을 만들어요.
 async function researchReq(request, env, me) {
@@ -250,7 +320,7 @@ const RAW = "https://raw.githubusercontent.com/shbaek126-arch/invest-board";
 // 수집 자료는 기록이 쌓이지 않는 'data' 브랜치에 있습니다 (저장소가 커지지 않게).
 // 사람이 쓰는 몇 개 파일과 화면(index.html)은 main 에 있습니다. data 에 없으면 main 에서 찾습니다.
 // 사람·예약 작업이 main 에 직접 쓰는 파일 (collector/datasync.py 의 MAIN_ONLY 와 같게, 2026-12-18)
-const MAIN_ONLY = new Set(["/index.html", "/coins.json", "/advisor.json", "/briefing_ai.json", "/news_why.json",
+const MAIN_ONLY = new Set(["/coin_track_ai.json", "/index.html", "/coins.json", "/advisor.json", "/briefing_ai.json", "/news_why.json",
   "/discover_ai.json", "/review_ai.json", "/profile_ai.json", "/checks_ai.json", "/watch_ai.json", "/watch_research.json", "/industry_ai.json", "/commodity_ai.json", "/tts_lexicon.json"]);
 const TYPES = {
   html: "text/html; charset=utf-8", json: "application/json; charset=utf-8", js: "text/javascript; charset=utf-8",
@@ -266,7 +336,7 @@ const GH_API = "https://api.github.com/repos/shbaek126-arch/invest-board/content
 let ENV = {}; // 요청·예약 실행이 시작될 때 넣어 둬요 (열쇠와 KV)
 const SNAP = ["/index.html", "/prose.js", "/glossary.html", "/review_ai.json", "/advisor.json", "/checks_ai.json", "/briefing_ai.json", "/discover_ai.json", "/watch_ai.json", "/industry_ai.json", "/news_why.json",
   "/profile_ai.json", "/watch_research.json", "/coins.json", "/tts_lexicon.json", "/news.json", "/watch.json", "/review.json", "/discover.json", "/market/idx.json", "/market/kr.json", "/market/us.json", "/market/coins.json",
-  "/insights.json", "/briefing.json", "/now_brief.json", "/hangyeol.json", "/themes.json", "/theme_perf.json", "/flows.json", "/indicators.json", "/events.json", "/horizons.json", "/feeds.json", "/commodities.json", "/commodity_ai.json", "/data/commodity_guide.json", "/agenda.json", "/crypto.json", "/xrp.json",
+  "/insights.json", "/briefing.json", "/now_brief.json", "/hangyeol.json", "/themes.json", "/theme_perf.json", "/flows.json", "/indicators.json", "/events.json", "/horizons.json", "/feeds.json", "/commodities.json", "/commodity_ai.json", "/data/commodity_guide.json", "/agenda.json", "/crypto.json", "/coin_pool.json", "/coin_index.json", "/coin_px.json", "/coin_track.json", "/coin_track_ai.json", "/xrp.json",
   "/trade.json", "/ownership.json", "/corrections.json", "/health.json", "/score.json", "/card_fin.json", "/data/event_guide.json", "/data/event_calendar.json", "/data/event_ai.json", "/data/monitor_guide.json", "/data/read_guide.json", "/data/glossary.json"];
 async function tryFetch(url, init, ms = 8000) { // 답이 늦으면 끊고 다음 길로. 답이 오기 시작한 뒤에는 끊지 않아요
   const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
@@ -1174,9 +1244,9 @@ async function lockKeys(request, env, id) {
 }
 
 // ---------- 계정·목록 백업 (2026-12-22) ----------
-// KV 의 계정(user:)·관심종목(watch:)·감시 목록(track:)·가상투자(vpf:)·관찰 카드 목록(rvw:)을 하루 한 번 D1 에 그대로 복사하고 14일 보관해요.
+// KV 의 계정(user:)·관심종목(watch:)·감시 목록(track:)·가상투자(vpf:)·관찰 카드 목록(rvw:)·관심 코인(cfav:)·추적 코인(cone:)을 하루 한 번 D1 에 그대로 복사하고 14일 보관해요.
 // Cloudflare 밖으로 나가지 않아요. 관리자 화면에는 날짜와 아이디만 보이고, 가상투자 값은 관리자에게도 보여 주지 않아요.
-const BK_DAYS = 14, BK_PREFIX = ["user:", "watch:", "track:", "vpf:", "rvw:"];
+const BK_DAYS = 14, BK_PREFIX = ["user:", "watch:", "track:", "vpf:", "rvw:", "cfav:", "cone:"];
 const bkTable = (env) => env.CRYPTO_DB.prepare("CREATE TABLE IF NOT EXISTS kv_backup (day TEXT NOT NULL, k TEXT NOT NULL, v TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (day, k))").run();
 async function kvBackup(env) {
   if (!authOn(env) || !env.CRYPTO_DB) return { ok: false, reason: "D1 이 연결되지 않았어요" };
@@ -1199,7 +1269,7 @@ async function kvBackup(env) {
     ...(lockReady ? [db.prepare("DELETE FROM login_fail WHERE at < ?1").bind(now - 864e5)] : [])]);
   return { ok: true, day, n: rows.length };
 }
-const bkKeys = (id) => ["user:" + id, "watch:" + id, trackKey(id), "vpf:" + id, rvwKey(id)];
+const bkKeys = (id) => ["user:" + id, "watch:" + id, trackKey(id), "vpf:" + id, rvwKey(id), cfavKey(id), coneKey(id)];
 async function handleBackup(request, env) { // 관리자만 (부르는 곳에서 확인)
   if (!env.CRYPTO_DB) return json({ error: "D1(CRYPTO_DB)이 연결되지 않아 백업이 없어요" }, 503);
   await bkTable(env);
@@ -1234,6 +1304,8 @@ async function handleBackup(request, env) { // 관리자만 (부르는 곳에서
     n++;
   }
   if (old.has(rvwKey(id))) await reviewSync(env, id, JSON.parse(old.get(rvwKey(id))));
+  const ck = [cfavKey(id), coneKey(id)].filter((k) => old.has(k));
+  if (ck.length) await coinSync(env, Object.fromEntries(ck.map((k) => [k, JSON.parse(old.get(k))])));
   return json({ ok: true, restored: n });
 }
 
@@ -1272,21 +1344,21 @@ $("#add").onsubmit=async e=>{e.preventDefault();try{await call("POST","/api/user
 $("#list").onclick=async e=>{const b=e.target.closest("button");if(!b)return;try{
  if(b.dataset.b){await call("POST","/api/users/"+b.dataset.b,{blocked:b.dataset.v==="1"})}
  else if(b.dataset.r){const p=prompt(b.dataset.r+" 의 새 비밀번호 (8자 이상)");if(!p)return;await call("POST","/api/users/"+b.dataset.r,{pw:p});alert("바꿨어요. 그 사람은 새 비밀번호로 다시 로그인해야 해요.")}
- else if(b.dataset.d){if(!confirm(b.dataset.d+" 계정을 삭제할까요? 관심종목·감시 목록·관찰 카드·가상투자도 함께 지워져요. (백업에는 14일 남아 있다가 지워져요)"))return;await call("DELETE","/api/users/"+b.dataset.d)}
+ else if(b.dataset.d){if(!confirm(b.dataset.d+" 계정을 삭제할까요? 관심종목·감시 목록·관찰 카드·관심 코인·가상투자도 함께 지워져요. (백업에는 14일 남아 있다가 지워져요)"))return;await call("DELETE","/api/users/"+b.dataset.d)}
  load()}catch(x){alert(x.message)}};
 let BK=[];
 async function loadBk(){try{const j=await call("GET","/api/backup");BK=j.days;$("#bd").innerHTML=BK.map((d,i)=>\`<option value="\${i}">\${esc(d.day)}</option>\`).join("");bkIds();
  msg($("#bm"),BK.length?"가장 최근 백업: "+BK[0].day:"아직 백업이 없어요. 하루 안에 첫 백업이 만들어져요.",1)}catch(x){msg($("#bm"),x.message)}}
 function bkIds(){const d=BK[$("#bd").value];$("#bi").innerHTML=d?d.ids.map(i=>\`<option>\${esc(i)}</option>\`).join(""):""}
 $("#bd").onchange=bkIds;
-$("#bg").onclick=async()=>{const d=BK[$("#bd").value],id=$("#bi").value;if(!d||!id)return;if(!confirm(id+" 의 관심종목·감시 목록·관찰 카드·가상투자를 '"+d.day+"' 백업으로 되돌릴까요? 지금 값은 '되살리기 전'으로 따로 남겨 둬요."))return;try{await call("POST","/api/backup",{id,day:d.day});await loadBk();load();msg($("#bm"),"되돌렸어요.",1)}catch(x){msg($("#bm"),x.message)}};
+$("#bg").onclick=async()=>{const d=BK[$("#bd").value],id=$("#bi").value;if(!d||!id)return;if(!confirm(id+" 의 관심종목·감시 목록·관찰 카드·관심 코인·가상투자를 '"+d.day+"' 백업으로 되돌릴까요? 지금 값은 '되살리기 전'으로 따로 남겨 둬요."))return;try{await call("POST","/api/backup",{id,day:d.day});await loadBk();load();msg($("#bm"),"되돌렸어요.",1)}catch(x){msg($("#bm"),x.message)}};
 load();loadBk();
 </script>`;
   return page("관리 · 인베스트 보드", `<div class="box wide"><div class="top"><h1><span></span>사용자 관리</h1><a href="/">← 보드로</a></div>
 <p>관리자(${me.id})만 보는 화면이에요. 사용자를 추가하고, 막거나, 비밀번호를 바꿀 수 있어요. 막으면 그 사람은 바로 다시 들어오지 못해요.</p>
 <h2>사용자 추가</h2><form id="add" class="row" style="align-items:flex-end"><div style="flex:1"><label>아이디 (영문 소문자·숫자 3~20자)</label><input id="nid" autocapitalize="none" required></div><div style="flex:1"><label>비밀번호 (8자 이상)</label><input id="npw" required minlength="8"></div><button>추가</button></form><p id="am"></p>
 <h2>사용자 목록</h2><table><thead><tr><th>아이디</th><th>상태</th><th>만든 날</th><th></th></tr></thead><tbody id="list"><tr><td colspan="4">불러오는 중</td></tr></tbody></table>
-<h2>백업에서 되살리기</h2><p>계정·관심종목·감시 목록·관찰 카드·가상투자를 하루 한 번 Cloudflare 안에 복사하고 14일 보관해요. 여기에는 날짜와 아이디만 보이고, 가상투자 값은 관리자에게도 보이지 않아요.</p>
+<h2>백업에서 되살리기</h2><p>계정·관심종목·감시 목록·관찰 카드·관심 코인·가상투자를 하루 한 번 Cloudflare 안에 복사하고 14일 보관해요. 여기에는 날짜와 아이디만 보이고, 가상투자 값은 관리자에게도 보이지 않아요.</p>
 <div class="row"><select id="bd" aria-label="백업 날짜"></select><select id="bi" aria-label="아이디"></select><button class="ghost" id="bg" type="button">되살리기</button></div><p id="bm"></p>
 <p style="margin-top:18px">관리자 비밀번호는 Cloudflare 설정(ADMIN_PASSWORD)에서 바꿔요. 바꾸면 모든 사람이 다시 로그인해야 해요.</p></div>${script}`);
 }
@@ -1332,6 +1404,10 @@ async function handleAuth(request, env, here) {
   if (p === "/api/review") { // 내 관찰 카드 (사람마다 따로, 관리자 목록은 review_ai.json)
     if (m === "GET") return json(me.admin ? { admin: true } : await getRvw(env, me.id));
     if (m === "POST") return reviewReq(request, env, me);
+  }
+  if (p === "/api/coins") { // 내 관심 코인 8종과 추적 코인 1종 (사람마다 따로)
+    if (m === "GET") return json(await getCoins(env, me.id));
+    if (m === "POST") return saveCoins(request, env, me);
   }
   if (p === "/api/research-req" && m === "POST") return researchReq(request, env, me);
   if (p === "/api/vpf") { // 내 가상투자 (수량·평단가) — 본인만
@@ -1391,7 +1467,10 @@ async function handleAuth(request, env, here) {
       const id = mm[1], key = "user:" + id;
       const u = await env.USERS.get(key, "json");
       if (!u) return json({ error: "없는 사용자예요" }, 404);
-      if (m === "DELETE") { await env.USERS.delete(key); await env.USERS.delete("watch:" + id); await env.USERS.delete(trackKey(id)); await env.USERS.delete("vpf:" + id); const rv = await env.USERS.get(rvwKey(id)); if (rv) { await env.USERS.delete(rvwKey(id)); await reviewSync(env, id); } userCache.delete(id); return json({ ok: true }); }
+      if (m === "DELETE") { await env.USERS.delete(key); await env.USERS.delete("watch:" + id); await env.USERS.delete(trackKey(id)); await env.USERS.delete("vpf:" + id); const rv = await env.USERS.get(rvwKey(id)); if (rv) { await env.USERS.delete(rvwKey(id)); await reviewSync(env, id); }
+        const ck = []; for (const k of [cfavKey(id), coneKey(id)]) if (await env.USERS.get(k)) { await env.USERS.delete(k); ck.push(k); }
+        if (ck.length) await coinSync(env, Object.fromEntries(ck.map((k) => [k, null])));
+        userCache.delete(id); return json({ ok: true }); }
       if (m === "POST") {
         const b = await request.json().catch(() => ({}));
         if (typeof b.blocked === "boolean") { u.blocked = b.blocked; u.ver = (u.ver || 0) + 1; }

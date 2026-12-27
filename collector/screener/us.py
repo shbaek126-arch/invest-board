@@ -8,6 +8,7 @@
 """
 import re
 from datetime import datetime, timedelta
+from threading import Lock
 
 from .common import KST, NASDAQ, NAVER, SEC, clean, get, num
 
@@ -241,8 +242,28 @@ def _days(a, b):
     return (datetime.fromisoformat(b) - datetime.fromisoformat(a)).days
 
 
-def series(facts, key):
-    """{결산일: 값} — 같은 결산일은 가장 늦게 낸 보고서 값(정정 반영)"""
+def currency(facts):
+    """장부를 쓰는 돈(USD·MXN·EUR…). 가장 늦게 낸 연간 보고서에서 값이 가장 많은 단위.
+    해외 회사는 최근 한 해만 달러로도 바꿔 적는 일이 있어, 달러가 있다고 달러로 보면 해마다 단위가 섞임"""
+    last, cnt = "", {}
+    for key in ("rev", "ni", "eq"):
+        for tax, name in C[key]:
+            for u, L in (((facts.get(tax) or {}).get(name) or {}).get("units") or {}).items():
+                if not re.fullmatch(r"[A-Z]{3}", u):
+                    continue
+                for e in L:
+                    if not str(e.get("form", "")).startswith(ANNUAL_FORMS):
+                        continue
+                    d = e.get("filed", "")
+                    if d > last:
+                        last, cnt = d, {}
+                    if d == last:
+                        cnt[u] = cnt.get(u, 0) + 1
+    return max(cnt, key=lambda u: (cnt[u], u == "USD")) if cnt else "USD"
+
+
+def series(facts, key, cur="USD"):
+    """{결산일: 값} — 같은 결산일은 가장 늦게 낸 보고서 값(정정 반영). 돈은 모두 cur 한 가지로"""
     out = {}
     for tax, name in C[key]:
         c = (facts.get(tax) or {}).get(name)
@@ -250,11 +271,11 @@ def series(facts, key):
             continue
         units = c.get("units") or {}
         if key in ("dps", "eps"):
-            u = next((u for u in units if "/shares" in u), None)
+            u = f"{cur}/shares" if f"{cur}/shares" in units else None
         elif key == "shb":
             u = "shares" if "shares" in units else None
         else:
-            u = "USD" if "USD" in units else next((u for u in units if "/" not in u and u != "shares" and u != "pure"), None)
+            u = cur if cur in units else None
         if not u:
             continue
         got = {}
@@ -292,7 +313,8 @@ def near(s, end, tol=25):
 
 
 def build_fin(facts):
-    S = {k: series(facts, k) for k in C}
+    cur = currency(facts)
+    S = {k: series(facts, k, cur) for k in C}
     ends = sorted(S["rev"]) or sorted(S["ni"])
     # 1년 간격으로 이어지는 결산일만 (중간에 결산월을 바꾼 경우 마지막 흐름)
     keep = []
@@ -301,7 +323,7 @@ def build_fin(facts):
             keep = [] if _days(keep[-1], e) > 400 else keep[:-1]
         keep.append(e)
     ends = keep[-7:]
-    f = {"years": [e[:4] for e in ends], "ends": ends, "unit": "달러"}
+    f = {"years": [e[:4] for e in ends], "ends": ends, "unit": "달러", "cur": cur}
     for k in C:
         f[k] = [near(S[k], e) for e in ends]
     # 영업이익을 따로 안 내는 회사: 세전이익 + 이자비용으로 어림
@@ -320,7 +342,7 @@ def build_fin(facts):
     return f
 
 
-FIN_V = 2   # build_fin 이 남기는 칸이 바뀌면 올림(지난 캐시를 다시 받음)
+FIN_V = 3   # build_fin 이 남기는 칸이 바뀌면 올림(지난 캐시를 다시 받음)
 
 
 def fin_fresh(hit, since):
@@ -347,6 +369,86 @@ def share_info(facts, end):
                 if str(e.get("form", "")).startswith(ANNUAL_FORMS):
                     last = max(last, (e.get("filed", ""), e["form"]))
     return one, last[1].startswith("10-K")
+
+
+# ---------------- 다른 나라 돈으로 실적을 내는 회사 (2026-12-27: ASR 이 페소 이익과 달러 시가총액을 견줘 PER 0.5배로 나옴) ----------------
+ECB_URL = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"
+NV_FX = "https://api.stock.naver.com/marketindex/exchange/FX_{}KRW"
+FX_KEEP = 7        # 이번에 못 받으면 이 날수 안에 받은 환율까지만 씀
+_FX = {}
+_FXL = Lock()
+
+
+def parse_ecb(xml):
+    """유럽중앙은행 기준 환율(1유로 = N) -> (날짜, {통화: 1단위의 달러 값})"""
+    day = re.search(r"time=['\"](\d{4}-\d\d-\d\d)", xml)
+    R = {c: float(v) for c, v in re.findall(r"currency=['\"]([A-Z]{3})['\"]\s+rate=['\"]([\d.]+)", xml)}
+    if not day or not R.get("USD"):
+        raise RuntimeError("유럽중앙은행 환율 형식이 다름")
+    out = {c: R["USD"] / v for c, v in R.items() if v}
+    out.update(USD=1.0, EUR=R["USD"])
+    return day.group(1), out
+
+
+NV_CUR = {"TWD": (0.02, 0.05)}   # 유럽중앙은행에 없어 네이버로 받는 통화와 말이 되는 달러 값. 100단위로 적는 통화를 잘못 읽지 않게 여기 있는 것만
+
+
+def naver_fx(cur):
+    """네이버 원화 환율 둘로 셈한 1단위의 달러 값"""
+    def krw(c):
+        j = get(NV_FX.format(c), NAVER, tries=1).json()
+        return num((j.get("exchangeInfo") or j.get("result") or j).get("closePrice"))
+    if cur not in NV_CUR:
+        raise RuntimeError("받는 곳이 없는 통화")
+    v = krw(cur) / krw("USD")
+    if not NV_CUR[cur][0] < v < NV_CUR[cur][1]:
+        raise RuntimeError(f"환율이 이상함 {v}")
+    return v
+
+
+def fx_rate(cur, cache):
+    """{cur, rate(1단위의 달러 값), date, src}. 유럽중앙은행 → 네이버(대만 달러처럼 없는 통화) → 7일 안에 받은 값. 없으면 None"""
+    if cur == "USD":
+        return {"cur": cur, "rate": 1.0}
+    kept = cache.setdefault("fx", {})
+    today = datetime.now(KST).date()
+    with _FXL:
+        if "ecb" not in _FX:
+            try:
+                _FX["ecb"] = parse_ecb(get(ECB_URL, tries=2).text)
+            except Exception as e:  # noqa: BLE001
+                print(f"  [미국] 유럽중앙은행 환율 실패: {str(e)[:120]}", flush=True)
+                _FX["ecb"] = ("", {})
+        if cur not in _FX:
+            day, R = _FX["ecb"]
+            got = {"cur": cur, "rate": R[cur], "date": day, "src": ECB_URL} if cur in R else None
+            if not got:
+                try:
+                    got = {"cur": cur, "rate": naver_fx(cur), "date": today.isoformat(), "src": NV_FX.format(cur)}
+                except Exception as e:  # noqa: BLE001
+                    print(f"  [미국] {cur} 환율 못 받음: {str(e)[:120]}", flush=True)
+            old = kept.get(cur)
+            if got:
+                kept[cur] = got
+            elif old and (today - datetime.fromisoformat(old["date"]).date()).days <= FX_KEEP:
+                got = old
+            _FX[cur] = got
+        return _FX[cur]
+
+
+MONEY = [k for k in C if k != "shb"] + ["debt"]
+
+
+def to_usd(f, cache):
+    """시가총액(달러)과 견줄 수 있게 재무 숫자를 모두 달러로. 해마다 같은 환율(지금)을 곱하므로 성장률·이익률은 그대로.
+    환율이 없으면 fx_unk 를 남겨 PER 등을 셈하지 않음. 캐시에 둔 원래 값은 바꾸지 않음"""
+    cur = f.get("cur") or "USD"
+    if cur == "USD":
+        return f
+    x = fx_rate(cur, cache)
+    if not x:
+        return dict(f, fx_unk=True)
+    return dict(f, fx=x, **{k: [None if v is None else v * x["rate"] for v in f.get(k) or []] for k in MONEY if k in f})
 
 
 # ---------------- 주식이 여러 종류인 회사의 시가총액 ----------------
