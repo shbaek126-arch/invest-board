@@ -55,6 +55,7 @@ python3 tests/test_monitor.py
 node --test tests/test_monitor.mjs
 node --test tests/test_search.mjs
 node --test tests/test_hgmap.mjs
+node --test tests/test_own_big.mjs
 node --test tests/test_gauge_say.mjs
 python3 tests/test_indicators.py
 python3 tests/test_postclose.py
