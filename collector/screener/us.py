@@ -202,8 +202,14 @@ C = {
     "cash": [("us-gaap", "CashAndCashEquivalentsAtCarryingValue"), ("us-gaap", "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents"),
              ("ifrs-full", "CashAndCashEquivalents")],
     "sti": [("us-gaap", "ShortTermInvestments"), ("us-gaap", "MarketableSecuritiesCurrent"), ("us-gaap", "AvailableForSaleSecuritiesDebtSecuritiesCurrent")],
-    "ltd": [("us-gaap", "LongTermDebtNoncurrent"), ("us-gaap", "LongTermDebt"), ("ifrs-full", "NoncurrentPortionOfNoncurrentBorrowings")],
-    "std": [("us-gaap", "LongTermDebtCurrent"), ("us-gaap", "ShortTermBorrowings"), ("us-gaap", "DebtCurrent"), ("ifrs-full", "CurrentBorrowings")],
+    "ltd": [("us-gaap", "LongTermDebtNoncurrent"), ("us-gaap", "LongTermDebt"), ("us-gaap", "LongTermDebtAndCapitalLeaseObligations"),
+            ("us-gaap", "ConvertibleLongTermNotesPayable"), ("us-gaap", "ConvertibleDebtNoncurrent"), ("us-gaap", "SeniorLongTermNotes"),
+            ("us-gaap", "LongTermNotesPayable"), ("us-gaap", "LongTermLoansPayable"), ("us-gaap", "LongTermLineOfCredit"),
+            ("us-gaap", "DebtLongtermAndShorttermCombinedAmount"), ("us-gaap", "SeniorNotes"), ("us-gaap", "NotesPayable"),
+            ("ifrs-full", "NoncurrentPortionOfNoncurrentBorrowings")],
+    "std": [("us-gaap", "LongTermDebtCurrent"), ("us-gaap", "ShortTermBorrowings"), ("us-gaap", "DebtCurrent"),
+            ("us-gaap", "LongTermDebtAndCapitalLeaseObligationsCurrent"), ("us-gaap", "ConvertibleNotesPayableCurrent"), ("us-gaap", "ConvertibleDebtCurrent"),
+            ("us-gaap", "NotesPayableCurrent"), ("ifrs-full", "CurrentBorrowings")],
     "ocf": [("us-gaap", "NetCashProvidedByUsedInOperatingActivities"), ("us-gaap", "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"),
             ("ifrs-full", "CashFlowsFromUsedInOperatingActivities")],
     "capex": [("us-gaap", "PaymentsToAcquirePropertyPlantAndEquipment"), ("us-gaap", "PaymentsToAcquireProductiveAssets"),
@@ -222,6 +228,7 @@ C = {
     "rnd": [("us-gaap", "ResearchAndDevelopmentExpense"), ("us-gaap", "ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost"),
             ("ifrs-full", "ResearchAndDevelopmentExpense")],
     "eps": [("us-gaap", "EarningsPerShareDiluted"), ("us-gaap", "EarningsPerShareBasic"), ("ifrs-full", "DilutedEarningsLossPerShare")],
+    "shb": [("us-gaap", "WeightedAverageNumberOfSharesOutstandingBasic"), ("us-gaap", "WeightedAverageNumberOfShareOutstandingBasicAndDiluted")],
     "conv": [("us-gaap", "ProceedsFromConvertibleDebt"), ("us-gaap", "ProceedsFromIssuanceOfConvertibleDebt")],
     "stock_iss": [("us-gaap", "ProceedsFromIssuanceOfCommonStock"), ("ifrs-full", "ProceedsFromIssuingShares")],
     "goodwill_imp": [("us-gaap", "GoodwillImpairmentLoss")],
@@ -244,6 +251,8 @@ def series(facts, key):
         units = c.get("units") or {}
         if key in ("dps", "eps"):
             u = next((u for u in units if "/shares" in u), None)
+        elif key == "shb":
+            u = "shares" if "shares" in units else None
         else:
             u = "USD" if "USD" in units else next((u for u in units if "/" not in u and u != "shares" and u != "pure"), None)
         if not u:
@@ -305,7 +314,86 @@ def build_fin(facts):
     f["liab"] = [l if l is not None else (None if le is None or eq is None else le - eq) for l, le, eq in zip(f["liab"], f["le"], f["eq"])]
     f["debt"] = [None if a is None and b is None else (a or 0) + (b or 0) for a, b in zip(f["ltd"], f["std"])]
     f["cash"] = [None if a is None else a + (b or 0) for a, b in zip(f["cash"], f["sti"])]
+    f["debt_unk"] = [debt_missing(i, d, c) for i, d, c in zip(f["interest"], f["debt"], f["cash"])]
+    f["one_class"], f["dom"] = share_info(facts, ends[-1] if ends else "")
+    f["v"] = FIN_V
     return f
+
+
+FIN_V = 2   # build_fin 이 남기는 칸이 바뀌면 올림(지난 캐시를 다시 받음)
+
+
+def fin_fresh(hit, since):
+    """캐시에 둔 재무 자료를 그대로 써도 되는가"""
+    return bool(hit) and hit["f"].get("v") == FIN_V and hit.get("t", "") > since
+
+
+def debt_missing(interest, debt, cash):
+    """이자를 내는데 그만한 빚이 자료에 없으면 True. 회사마다 빚을 적는 이름이 달라 못 찾은 것이라 '빚 없음'으로 보지 않음
+    (2026-12-27 헤이코: 빚 24억 달러인데 300만 달러만 잡혀 '순현금 기업'으로 나옴)"""
+    return bool(interest and interest > max(0.25 * (debt or 0), 0.005 * (cash or 0)))
+
+
+def share_info(facts, end):
+    """(주식이 한 종류인가, 10-K 를 내는 미국식 회사인가)
+    주식이 여러 종류인 회사는 표지의 주식 수를 종류별로 나눠 적어서 companyfacts 에 최근 합계가 없음"""
+    one = False
+    for L in (((facts.get("dei") or {}).get("EntityCommonStockSharesOutstanding") or {}).get("units") or {}).values():
+        one = one or any(e.get("val") and end and e.get("end", "") >= end for e in L)
+    last = ("", "")
+    for name in ("NetIncomeLoss", "ProfitLoss"):
+        for L in (((facts.get("us-gaap") or {}).get(name) or {}).get("units") or {}).values():
+            for e in L:
+                if str(e.get("form", "")).startswith(ANNUAL_FORMS):
+                    last = max(last, (e.get("filed", ""), e["form"]))
+    return one, last[1].startswith("10-K")
+
+
+# ---------------- 주식이 여러 종류인 회사의 시가총액 ----------------
+CAP_UP = (1.1, 10)   # 다시 센 값이 목록 값의 몇 배일 때 고칠지. 10배가 넘으면 주식 병합 같은 다른 까닭일 수 있어 고치지 않음
+
+
+def siblings(sym):
+    """같은 회사의 다른 보통주 종목 코드 (HEI -> HEI-A, GOOGL -> GOOG). 우선주(-PA)·워런트(-WT)는 뺌"""
+    k = cik_of(sym)
+    me = sym.upper().replace(".", "-")
+    if not k:
+        return []
+    return sorted(t for t, v in _TICK.items() if v == k and t != me and ("-" not in t or re.search(r"-[A-Z]$", t)))
+
+
+def admit(U, cap_min):
+    """한 종류만 세서 기준보다 작아 보일 수 있는 회사(기준의 1/8 이상)도 재무를 볼 때까지 남김"""
+    out = []
+    for c in U:
+        if c["cap"] < cap_min:
+            try:
+                if c["cap"] < cap_min / 8 or not siblings(c["code"]):
+                    continue
+            except Exception:  # noqa: BLE001
+                continue
+        out.append(c)
+    return out
+
+
+def fix_cap(c, f):
+    """목록의 시가총액이 주식 한 종류만 센 값이면 모든 종류를 더한 값으로 (값 × 연간 보고서의 기본 가중평균 주식 수).
+    고치면 cap_list 에 목록 값을, 고칠 수 없으면 cap_unk 를 남김"""
+    cap, px = c.get("cap"), c.get("price")
+    if not cap or not px or f.get("one_class") or not f.get("dom") or not siblings(c["code"]):
+        return c
+    sh = (f.get("shb") or [None])[-1]
+    if not sh:
+        ni, eps = (f.get("ni") or [None])[-1], (f.get("eps") or [None])[-1]
+        sh = ni / eps if ni and eps else None
+    r = px * sh / cap if sh and sh > 0 else None
+    if r is None or r > CAP_UP[1]:
+        c["cap_unk"] = True
+        print(f"  [미국] 시가총액 확인 필요 {c['code']}: 목록 {cap / 1e9:.1f}B, 주식 수 {sh}", flush=True)
+    elif r > CAP_UP[0]:
+        c["cap_list"], c["cap"] = cap, px * sh
+        print(f"  [미국] 시가총액 고침 {c['code']}: {cap / 1e9:.1f}B -> {c['cap'] / 1e9:.1f}B", flush=True)
+    return c
 
 
 def facts(cik):
