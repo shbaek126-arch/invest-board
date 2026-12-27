@@ -73,7 +73,8 @@ class Checker:
 
         # 3단계: 규모·성장·수익성
         cap = it.get("cap")
-        self.add(3, "cap", "회사 크기(시가총액)", None if not cap else cap >= m["market_cap_min"], money(cap, mk), "≥ " + money(m["market_cap_min"], mk))
+        self.add(3, "cap", "회사 크기(시가총액)", None if not cap else cap >= m["market_cap_min"],
+                 money(cap, mk) + (" (모든 주식 종류를 더한 값)" if it.get("cap_list") else " (다른 주식 종류가 빠졌을 수 있음)" if it.get("cap_unk") else ""), "≥ " + money(m["market_cap_min"], mk))
         span = 3 if n >= 4 else (n - 1)
         rc = cagr(rev[-span - 1], rev[-1], span) if span >= 2 else None
         oc = cagr(op[-span - 1], op[-1], span) if span >= 2 and len(op) == n else None
@@ -138,11 +139,11 @@ class Checker:
         roic3 = [x for x in lastk(roic, 3) if x is not None]
         if not roic3:
             tax = TAX[mk]
-            eq_s, debt, cash = ser(f, "eq"), ser(f, "debt"), ser(f, "cash")
+            eq_s, debt, cash, unk = ser(f, "eq"), ser(f, "debt"), ser(f, "cash"), ser(f, "debt_unk")
             roic3 = []
             for i in range(max(0, n - 3), n):
                 ic = (eq_s[i] if i < len(eq_s) and eq_s[i] is not None else None)
-                if ic is None or op[i] is None:
+                if ic is None or op[i] is None or (i < len(unk) and unk[i]):   # 빚을 못 찾은 해는 셈하지 않음
                     continue
                 ic = ic + (debt[i] or 0 if i < len(debt) else 0) - (cash[i] or 0 if i < len(cash) else 0)
                 roic3.append(999.0 if ic <= 0 else op[i] * (1 - tax) / ic * 100)
@@ -217,11 +218,12 @@ class Checker:
                      hard=rs is not None)
         cash, debt = (ser(f, "cash") or [None])[-1], (ser(f, "debt") or [None])[-1]
         if cash is not None:
-            nc = cash - (debt or 0)
+            nc = None if (ser(f, "debt_unk") or [False])[-1] else cash - (debt or 0)
             M["net_cash"] = nc
-            if nc > 0:
+            if nc and nc > 0:
                 self.tags.append("순현금 기업 우대")
-            self.add(2, "net_cash", "순현금(현금 − 차입금)", nc > 0, money(nc, mk), "플러스면 우대", hard=False)
+            self.add(2, "net_cash", "순현금(현금 − 차입금)", None if nc is None else nc > 0,
+                     "이자를 내는데 빚 금액을 찾지 못함(확인 필요)" if nc is None else money(nc, mk), "플러스면 우대", hard=False)
         # 3단계: 주주 환원
         dps, buy = ser(f, "dps"), ser(f, "buyback")
         if mk == "kr":
@@ -391,7 +393,7 @@ class Checker:
         op, da = (ser(f, "op") or [None])[-1], (ser(f, "da") or [None])[-1]
         ebitda = (op or 0) + (da or 0) if op is not None else None
         debt, cash = (ser(f, "debt") or [None])[-1], (ser(f, "cash") or [None])[-1]
-        ev = cap + (debt or 0) - (cash or 0) if cap else None
+        ev = cap + (debt or 0) - (cash or 0) if cap and not (ser(f, "debt_unk") or [False])[-1] else None
         M["ev_ebitda"] = r1(ev / ebitda) if ev and ebitda and ebitda > 0 else None
         if mk == "us":
             M["shares"] = (nl / eps[-1]) if nl and eps and eps[-1] else None
