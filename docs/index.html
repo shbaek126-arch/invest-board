@@ -14,6 +14,8 @@
 --srch:light-dark(#3f5475,#dbe4f0);--srchbg:light-dark(#f3f6fb,#1a2b47);--c-watch:light-dark(#1f6f80,#5fc0cf);--c-kr:light-dark(#2f7a55,#6fd0a0);--c-us:light-dark(#1d5fbf,#7aa7ff);--c-idx:light-dark(#6b4fa8,#b9a3ef);--c-coin:light-dark(#a86200,#e8b050)}
 :root[data-theme]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+/* 작은 제목은 본문과 다른 색(2026-12-27 사용자 요청). 색을 따로 정한 제목이 이기게 :where 로 약하게 걸고, 이름이 곧 내용인 카드(지표·테마)는 빼요 */
+:where(h4){color:var(--gold)}:where(h5,dt){color:var(--teal)}:where(.gh,.tg) h4{color:var(--ink)}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:14px/1.5 "Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
 button,input{font:inherit;color:inherit}
@@ -122,7 +124,7 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .card{border:1px solid var(--rule2);border-top:3px solid var(--c);padding:12px 14px;display:flex;flex-direction:column;gap:12px}
 .card h3{margin:0;font-size:16px;color:var(--c);display:flex;align-items:baseline;gap:8px}
 .card h3 small{margin-left:auto;font-size:12px;font-weight:400;color:var(--mute)}
-.card h4{margin:0 0 5px;font-size:12px;font-weight:500;color:var(--mute)}
+.card h4{margin:0 0 5px;font-size:12px;font-weight:600;color:var(--gold)}
 .kv{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .kv div{border:1px solid var(--rule);padding:6px 8px}
 .kv span{display:block;font-size:12px;color:var(--mute)}.kv b{font-size:14px;white-space:nowrap}
@@ -136,7 +138,7 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .minsg ul{margin:0;padding-left:16px;font-size:13px;line-height:1.6}.minsg li{margin:2px 0}.minsg .ai{margin:8px 0 0;padding-top:8px;border-top:1px dashed var(--rule2);font-size:13px;line-height:1.6}.minsg .ai b{color:var(--gold)}.minsg .ai small{display:block;color:var(--mute);font-size:12px}
 .minsg .sub{margin:2px 0 4px;font-size:12px;color:var(--mute);font-weight:700}
 .minsg .insrc{margin:6px 0 0;font-size:12px;line-height:1.55;color:var(--mute)}.minsg .insrc b{color:var(--ink);font-weight:700;margin-right:4px}.minsg .ai .insrc b{color:var(--mute)}
-.brmk{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:10px 0}.brmk>div{border:1px solid var(--rule);border-left:3px solid var(--c,var(--gold));padding:8px 10px}.brmk h4{margin:0 0 6px;font-size:14px;color:var(--c,var(--gold))}.brmk h5{margin:8px 0 3px;font-size:12px;font-weight:500;color:var(--mute)}.brmk p{margin:0;line-height:1.6;font-size:13.5px}.brmk .pt{font-weight:700;margin-bottom:4px}.brmk .brl{font-size:13px}
+.brmk{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:10px 0}.brmk>div{border:1px solid var(--rule);border-left:3px solid var(--c,var(--gold));padding:8px 10px}.brmk h4{margin:0 0 6px;font-size:14px;color:var(--c,var(--gold))}.brmk h5{margin:8px 0 3px;font-size:12px;font-weight:700;color:var(--c,var(--gold))}.brmk p{margin:0;line-height:1.6;font-size:13.5px}.brmk .pt{font-weight:700;margin-bottom:4px}.brmk .brl{font-size:13px}
 .brmk .k-all{--c:var(--gold)}@media (max-width:700px){.brmk{grid-template-columns:1fr}}
 .brcard:empty{display:none}.brgrid[hidden]{display:none}
 .trins{border-left-color:var(--teal)}.trinsg{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}.trinsg div{border-top:1px solid var(--rule);padding-top:6px}.trinsg h4{margin:0 0 3px;font-size:13px;color:var(--gold)}.trinsg h4 i{font-style:normal;margin-right:4px}.trinsg h4 i.up{color:var(--up)}.trinsg h4 i.down{color:var(--down)}.trinsg p{margin:0;font-size:13.5px;line-height:1.6}@media (max-width:700px){.trinsg{grid-template-columns:1fr}}
@@ -157,7 +159,7 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .card .up{color:var(--up)}.card .down{color:var(--down)}
 .insnote{grid-column:1/-1;font-size:12px;color:var(--mute);margin:0}
 .nfil{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px;margin:0 0 8px;padding:6px 10px;border:1px solid var(--teal);border-radius:5px;color:var(--ink)}.nfil[hidden]{display:none}.nfil b{color:var(--teal)}.nfil button,.empty button{border:1px solid var(--rule2);border-radius:4px;background:transparent;color:var(--ink);font:inherit;font-size:12px;padding:3px 9px;cursor:pointer}.nfil button:hover,.empty button:hover{border-color:var(--teal)}.empty button{margin:10px 4px 0}.nfil .qbk{margin-left:auto;color:var(--mute)}.qrel{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px;border-top:1px solid var(--rule2);padding-top:7px}.nfil .qrel>b{color:var(--gold)}.nfil .qrel>:is(button,a){border:1px solid var(--teal);border-radius:4px;color:var(--ink);font-size:12.5px;padding:4px 10px;text-decoration:none;cursor:pointer}.nfil .qrel>button[aria-pressed="true"]{background:var(--teal);color:#06131f;font-weight:700}.nfil .qrel>button[aria-pressed="true"] *{color:inherit}.nfil.stk,.oqk,.tqr{background:var(--sheet);position:sticky;top:var(--stk,0px);z-index:4}.nfil.stk{top:0}@media(max-width:1100px){.nfil.stk{top:var(--mastH,0px)}}.oqk,.tqr{z-index:3;padding-bottom:6px;border-bottom:1px solid var(--rule2)}.tqr .hot{max-height:26vh;overflow:auto}.tqr button[aria-pressed="true"],.oqm button[aria-pressed="true"]{background:var(--teal);color:#06131f;font-weight:700}.tqr button[aria-pressed="true"] i{color:inherit}@media(max-width:1100px){.nfil.stk>span{display:none}.nfil.stk{gap:5px 8px}.nfil.stk .qrel{flex-wrap:nowrap;overflow-x:auto;padding-bottom:3px}.nfil.stk .qrel>*{flex:none}}@media(min-width:1101px){#newsgrid>table th,#newsgrid .cry .cynav{top:var(--qh,0px)}}.qpan{padding:4px 6px 14px}.qpan[hidden]{display:none}.qpan h3{color:var(--gold);font-size:15px;margin:8px 0}.qgl{border-top:1px solid var(--rule2);padding:9px 4px;line-height:1.7}.qgl summary{cursor:pointer}.qgl p{margin:5px 0}.qrel small,.qrel span{color:var(--mute)}.oqm{font-size:13px;color:var(--ink)}.oqm:empty{display:none}.oqm button{border:1px solid var(--rule2);border-radius:4px;background:transparent;color:var(--tap);font:inherit;padding:3px 9px;margin:2px 4px;cursor:pointer}
-.cyc{font-size:12px;color:var(--mute);margin:0 0 8px;padding:4px 8px;border-left:2px solid var(--gold,#d9b25a)}.cyc b{color:var(--ink);font-weight:600;margin-right:6px}.cyc:empty{display:none}.cycx{display:block;margin-top:2px;padding-left:22px}.cycx small{display:block;font-size:inherit}
+.cyc{font-size:12px;color:var(--mute);margin:0 0 8px;padding:4px 8px;border-left:2px solid var(--gold,#d9b25a)}.cyc b{color:var(--gold);font-weight:600;margin-right:6px}.cyc:empty{display:none}.cycx{display:block;margin-top:2px;padding-left:22px}.cycx small{display:block;font-size:inherit}
 @media(max-width:1300px){.ins{grid-template-columns:minmax(0,1fr)}}
 .ind{padding:14px;display:flex;flex-direction:column;gap:16px}
 .ind[hidden]{display:none}
@@ -422,7 +424,7 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
 .brl{margin:0;padding-left:18px;line-height:1.55}.brl li{margin:2px 0}
 .brbs{color:var(--mute);font-size:11.5px;white-space:nowrap}
 .brfact{margin:10px 0 2px;border-top:1px solid var(--rule);padding-top:6px;font-size:13px}.brfact summary{cursor:pointer;color:var(--gold);font-weight:700}.brfact summary small{color:var(--mute);font-weight:400;margin-left:6px}
-.brfact h5{margin:8px 0 3px;font-size:12.5px;color:var(--ink)}.brfact p{margin:6px 0;line-height:1.55}.brfact .dn{color:var(--up)}
+.brfact h5{margin:8px 0 3px;font-size:12.5px;color:var(--teal)}.brfact p{margin:6px 0;line-height:1.55}.brfact .dn{color:var(--up)}
 .brsrc{border-collapse:collapse;width:100%;font-size:12px}.brsrc th,.brsrc td{border-bottom:1px solid var(--rule);padding:3px 6px;text-align:left;vertical-align:top}.brsrc th{color:var(--mute);font-weight:500}
 .brhist summary{cursor:pointer;font-size:13px;margin-top:8px}.brhist ul{list-style:none;padding:0}.brhist li{margin:6px 0}.brhist p{margin:2px 0 0;font-size:13px;color:var(--mute)}
 @media (max-width:700px){.brgrid{grid-template-columns:1fr}}
@@ -441,7 +443,7 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
 @keyframes bmw{0%,100%{height:4px}50%{height:12px}}
 @media(max-width:760px){#brmini{left:10px;right:10px;max-width:none;bottom:calc(66px + env(safe-area-inset-bottom,0px))}#brmini .bmi{flex:1}body.brplay #ttscap{bottom:calc(112px + env(safe-area-inset-bottom,0px))}}
 #ttscap{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);max-width:min(680px,calc(100vw - 32px));z-index:60;padding:8px 14px;border:1px solid #d9b25a;border-radius:10px;background:#0d1730f0;color:#f0d48a;font-size:13px;line-height:1.5;box-shadow:0 4px 18px #0008}
-.nowsec{border-left:3px solid var(--line);padding:6px 0 6px 12px;margin:0 0 12px;border-radius:0 6px 6px 0;transition:background .3s,border-color .3s}.nowsec h4{margin:0 0 4px;font-size:13px;color:var(--mute)}.nowsec p{margin:0}.nowsec.on{border-left-color:#d9b25a;background:#d9b25a14}.nowsec.on h4{color:#f0d48a}.brmf{flex-wrap:wrap}.brmf .brfin:first-child{margin-right:auto}
+.nowsec{border-left:3px solid var(--line);padding:6px 0 6px 12px;margin:0 0 12px;border-radius:0 6px 6px 0;transition:background .3s,border-color .3s}.nowsec h4{margin:0 0 4px;font-size:13px;color:var(--gold)}.nowsec p{margin:0}.nowsec.on{border-left-color:#d9b25a;background:#d9b25a14}.nowsec.on h4{color:#f0d48a}.brmf{flex-wrap:wrap}.brmf .brfin:first-child{margin-right:auto}
 .brmf{display:flex;gap:8px;justify-content:flex-end;padding:10px 14px;border-top:1px solid var(--rule2)}.brmf .brfin{margin:0;font:inherit;font-size:12px;padding:4px 12px;border:1px solid var(--gold,#d9b25a);border-radius:12px;background:transparent;color:var(--gold,#d9b25a);cursor:pointer}
 .brf[hidden]{display:none}.brf button{white-space:nowrap;flex:0 0 auto}@media (max-width:700px){}
 .brmb h4.brsrc{margin:14px 0 4px;font-size:13px}.brmb ol.brsrc{margin:0 0 8px;padding-left:20px;font-size:13px;line-height:1.6}.brmb ol.brsrc a{color:inherit}.brmb ol.brsrc small{color:var(--mute)}
@@ -933,7 +935,7 @@ table.al-m>:is(tbody,tfoot)>tr>td{vertical-align:middle}th.al-r .srtx>i{margin:0
 .srtb{flex-wrap:wrap}.rgcap{caption-side:top;text-align:left;padding:0 0 6px;font-weight:400;white-space:normal}
 .rgcap{contain:inline-size}.rgcap details{margin:4px 0}.rgcap summary{font-size:13px;color:var(--tap)}.rgnow{border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);border-radius:6px;padding:7px 11px;background:color-mix(in srgb,var(--gold) 6%,transparent)}.rgnow>summary b{color:var(--gold);font-size:14px}
 .rgcap h5{margin:10px 0 2px;font-size:13px;color:var(--gold)}
-.rgd{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px;margin:6px 0 2px;font-size:13px;line-height:1.6}.rgd dt{color:var(--mute);font-weight:700}.rgd dd{margin:0;color:var(--ink)}
+.rgd{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px;margin:6px 0 2px;font-size:13px;line-height:1.6}.rgd dt{color:var(--teal);font-weight:700}.rgd dd{margin:0;color:var(--ink)}
 .rgck{margin-top:1px}.rgck summary{font-size:12px}.rgck p{margin:3px 0 4px;font-size:13px;line-height:1.6;color:var(--ink)}
 /* 본문이 좁을 때 칸이 많은 표는 화면을 넓히지 않고 그 칸 안에서 옆으로 밀어 봐요 */
 @media(min-width:761px) and (max-width:1300px){:is(#trd,#dsc,#rvw) .wide:has(>table.srt){overflow-x:auto}}
@@ -1586,9 +1588,9 @@ function mktSayP(P,A,B,s1,s0,avg,pavg,tops,pr,hasPrev){const o=[];
 /* 근거 설명: 위 문장(규칙)과 보이토스 해석이 각각 무엇을 보고 쓴 것인지 */
 const AI_SRC="인베스트 보드에 모인 자료를 읽고 흐름을 엮었어요. 읽은 자료는 뉴스 제목과 건수·긍정·부정 수, 지수·테마 수익률, 수급, 투자지표, 가상자산 동향, 증권사 리포트 제목이에요. 쓰기 전에 자료가 늦거나 빠진 곳을 점검하고, 쓴 뒤에는 문장 속 숫자를 자료와 하나씩 자동 대조해요. 보드에 없어 따로 확인한 사실은 출처를 남겨요. 결과는 위 흐름 브리핑의 '🧾 근거와 자료 점검'에서 볼 수 있어요. 기사 속 금액·비율은 기사의 주장이라, 중요하면 원문으로 한 번 더 확인하세요.";
 function minsBox(k,say,src){const b=BRF&&(BRF.tabs||{}).insight;const m=b&&b.ai&&b.markets&&b.markets[k];
-  const ai=m?`<div class="ai"><b>🧭 보이토스 인사이트</b> ${m.point?`<b>${esc(m.point)}</b>`:""}<br>${esc(m.insight||"")}${m.watch&&m.watch.length?`<br>👀 ${m.watch.map(esc).join(" · ")}`:""}${m.risks&&m.risks.length?`<br>⚠ ${m.risks.map(esc).join(" · ")}`:""}<small>${esc(b.date||"")} ${esc(b.time||"")} 흐름 브리핑에서</small><p class="insrc"><b>📎 근거</b>${AI_SRC}</p></div>`:"";
+  const ai=m?`<div class="ai"><b>🧭 보이토스 인사이트</b> ${m.point?`<b>${esc(m.point)}</b>`:""}<br>${esc(m.insight||"")}${m.watch&&m.watch.length?`<br>👀 ${m.watch.map(esc).join(" · ")}`:""}${m.risks&&m.risks.length?`<br>⚠ ${m.risks.map(esc).join(" · ")}`:""}<small>${esc(b.date||"")} ${esc(b.time||"")} 흐름 브리핑에서</small><p class="insrc"><b class="lbk lbkt">📎 근거</b>${AI_SRC}</p></div>`:"";
   if(!say.length&&!ai)return"";
-  return `<div class="minsg"><h4>💡 인사이트 · ${MKN[k]||k}</h4>${say.length?`<p class="sub">📏 숫자로 본 자동 해석</p><ul>${say.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${src?`<p class="insrc"><b>📎 근거</b>${esc(src)} 정해 둔 규칙으로 자동으로 쓴 문장이라 AI 판단은 들어가지 않았어요.</p>`:""}`:""}${ai}</div>`}
+  return `<div class="minsg"><h4>💡 인사이트 · ${MKN[k]||k}</h4>${say.length?`<p class="sub">📏 숫자로 본 자동 해석</p><ul>${say.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${src?`<p class="insrc"><b class="lbk lbkt">📎 근거</b>${esc(src)} 정해 둔 규칙으로 자동으로 쓴 문장이라 AI 판단은 들어가지 않았어요.</p>`:""}`:""}${ai}</div>`}
 function renderInsights(){
   const box=$("ins");
   if(!insights){box.innerHTML='<p class="empty insnote">인사이트를 불러오는 중이에요.</p>';$("cnt").textContent="";return}
@@ -3252,7 +3254,7 @@ function wtDeepDive(x,refs){const dd=x.deep_dive;if(!dd||typeof dd!=="object")re
     const g=grades(v);if(g.includes("ESTIMATE"))nEst++;nUnk+=unk;
     const empty=!body;
     return `<details class="wrsdd"${empty?' data-empty="1"':""}><summary><span class="ddn">${n}</span>${esc(DD_T[k])}<span class="ddbs">${k==="18_open_questions"?"":g.map(badge).join("")||(empty?"":`<span class="ddb r" title="출처가 안 달렸어요">출처 없음</span>`)}${unk?`<span class="ddb u" title="${k==="18_open_questions"?"아직 답을 못 찾은 질문":"'미확인'으로 남은 칸"}">${k==="18_open_questions"?"질문":"미확인"} ${unk}</span>`:""}</span></summary>${body||'<p class="wrsemp">아직 비어 있어요.</p>'}</details>`}).join("");
-  return `<h4>바텀업 딥다이브 18블록 (deep dive)</h4><p class="note">${x.data_cutoff?`자료 기준일 ${esc(x.data_cutoff)} · `:""}${x.sector?`업종 ${esc(x.sector)} · `:""}카드를 누르면 펼쳐져요. 배지는 그 블록이 기대는 출처의 확인 단계예요 — <b>확정</b> 공시·통계 원문, <b>교차 확인</b> 두 매체 이상, <b>단독 보도</b> 한 곳 보도, <b>추정</b> 출처 없는 추정(격리), <b>단서</b> 확인 안 된 이야기. '미확인' 칸 ${nUnk}개, 추정으로 격리한 블록 ${nEst}개.</p><div class="wrsddw">${cards}</div>`}
+  return `<h4>바텀업 딥다이브 18블록 (deep dive)</h4><p class="note">${x.data_cutoff?`자료 기준일 ${esc(x.data_cutoff)} · `:""}${x.sector?`업종 ${esc(x.sector)} · `:""}카드를 누르면 펼쳐져요. 배지는 그 블록이 기대는 출처의 확인 단계예요 — <b class="lbk lbkt">확정</b> 공시·통계 원문, <b class="lbk lbkt">교차 확인</b> 두 매체 이상, <b class="lbk lbkt">단독 보도</b> 한 곳 보도, <b class="lbk lbkt">추정</b> 출처 없는 추정(격리), <b class="lbk lbkt">단서</b> 확인 안 된 이야기. '미확인' 칸 ${nUnk}개, 추정으로 격리한 블록 ${nEst}개.</p><div class="wrsddw">${cards}</div>`}
 function wtResearch(it){const x=WRS[it.id];const L=a=>(Array.isArray(a)?a:[]).filter(Boolean);const ev=wtEvView(it);
   if(!x){const q=wrsQueued(it.id),adm=(acct&&acct.admin)||location.hostname==="localhost";
     return `<div class="wrs"><div class="wrsnone"><p class="wrsnh"><b>🔬 딥리서치 안 됨</b>${q?' <span class="rtag v">초안 요청됨</span>':""}</p>
@@ -5006,7 +5008,7 @@ function whoView(){
   const fo=sorted.filter(g=>g.f[pi]>0&&g.o[pi]>0).map(g=>g.sec),fx=sorted.filter(g=>g.f[pi]<0&&g.o[pi]<0).reverse().map(g=>g.sec);
   const wbLag=wb&&wb.asof&&wb.asof<r[r.length-1][0]?` <small class="sm">${fd(wb.asof)}까지 자료</small>`:"";
   h+=`<div class="wide"><h3>분야별 방향 · ${P}${wbLag}</h3>
-    <p class="wsay">${fo.length?`외국인과 기관이 <b class="up">함께 사는 분야</b>: ${fo.slice(0,4).map(esc).join(", ")}`:"외국인과 기관이 함께 사는 분야가 없어요"}.<br>${fx.length?`<b class="down">함께 파는 분야</b>: ${fx.slice(0,4).map(esc).join(", ")}`:"함께 파는 분야는 없어요"}.</p>
+    <p class="wsay">${fo.length?`외국인과 기관이 <b class="up lbkc">함께 사는 분야</b>: ${fo.slice(0,4).map(esc).join(", ")}`:"외국인과 기관이 함께 사는 분야가 없어요"}.<br>${fx.length?`<b class="down lbkc">함께 파는 분야</b>: ${fx.slice(0,4).map(esc).join(", ")}`:"함께 파는 분야는 없어요"}.</p>
     <table class="dt wsec srt"><thead><tr><th>분야 <small class="sm">눌러서 종목 보기</small></th>${WHO.map(([,l])=>`<th class="r">${l}</th>`).join("")}<th class="r hide-s">외국인+기관<small class="sm"> 시총 대비</small></th><th class="r hide-s">1개월 주가</th><th class="r hide-s">외국인 보유율<small class="sm"> 3개월 변화</small></th><th class="hide-s">외국인+기관이<br>가장 많이 산 종목</th><th class="hide-s">외국인+기관<small class="sm"> 최근 20일</small></th></tr></thead><tbody>${sorted.map(srow).join("")}</tbody></table>
     <p class="note">색이 진할수록 금액이 커요. 빨강 = 산 쪽, 파랑 = 판 쪽. 시총 대비 = (외국인+기관 순매수) ÷ 분야 시가총액이라, 분야 크기와 상관없이 얼마나 세게 샀는지 비교할 수 있어요. 1개월 주가·보유율 변화는 회사 크기(시총)만큼 무게를 둔 평균이에요. 코스피 시총 상위 200 · 코스닥 상위 100 · 국민연금 주요 보유 종목 기준이에요.</p></div>`;
   const wk=new Set(watch.filter(k=>k.startsWith("kr:")).map(k=>k.slice(3)));
