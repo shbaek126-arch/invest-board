@@ -7,7 +7,7 @@
   `python3 collector/datasync.py pull` 을 실행해서 최신 자료를 받아 오세요.
   (`briefing.py --dump`, `hangyeol.py` 는 Actions 밖에서 돌리면 알아서 한 번 받아 와요.)
 - main 에서 사람이·예약 작업이 직접 쓰는 파일만 main 에 커밋해요:
-  `docs/index.html`, `docs/advisor.json`, `docs/briefing_ai.json`, `docs/news_why.json`, `docs/coins.json`, `docs/discover_ai.json`, `docs/review_ai.json`, `docs/profile_ai.json`, `docs/checks_ai.json`(보이토스 확인 보고), `docs/watch_ai.json`(🧭 종목별 종합 점검), `docs/watch_research.json`(🔬 종목 딥리서치·교차검증), `docs/industry_ai.json`(🩺 산업 진단), `docs/coin_track_ai.json`(🧿 코인 추적 판단), `docs/data/event_guide.json`·`event_calendar.json`·`event_ai.json`·`event_backlog.json`(🗓️ 지표해석), `docs/data/monitor_guide.json`(신용·정책·실적 세 항목의 읽는 법), `docs/permits.json`(✅ 허락받은 출처), `docs/tts_lexicon.json`(음성 발음 사전), 코드(collector/, relay/, .github/).
+  `docs/index.html`, `docs/advisor.json`, `docs/briefing_ai.json`, `docs/news_why.json`, `docs/coins.json`, `docs/discover_ai.json`, `docs/review_ai.json`, `docs/profile_ai.json`, `docs/checks_ai.json`(보이토스 확인 보고), `docs/watch_ai.json`(🧭 종목별 종합 점검), `docs/watch_research.json`(🔬 종목 딥리서치·교차검증), `docs/industry_ai.json`(🩺 산업 진단), `docs/coin_track_ai.json`(🧿 코인 추적 판단), `docs/data/event_guide.json`·`event_calendar.json`·`event_ai.json`·`event_backlog.json`(🗓️ 지표해석), `docs/data/monitor_guide.json`(신용·정책·실적 세 항목의 읽는 법), `docs/data/inst_profile.json`(세계 기관 소개·자산 순위), `docs/permits.json`(✅ 허락받은 출처), `docs/tts_lexicon.json`(음성 발음 사전), 코드(collector/, relay/, .github/).
   그 밖의 수집 자료 파일은 main 에 커밋하지 마세요.
 - 수집 workflow 는 `python collector/datasync.py pull` → 수집 → `python collector/datasync.py push "메시지" 파일...` 순서로 돌아요.
 - 화면은 Cloudflare 워커(relay/worker.js)가 raw.githubusercontent.com 의 data 브랜치 → main 순서로 찾아서 보여 줘요.
@@ -162,6 +162,10 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
    - 문장 끝에 붙은 괄호 설명은 한 덩어리로 움직이고, `(베트남 18:50)` 처럼 짧은 괄호는 가운데서 갈라지지 않아요. 새 글을 쓸 때 문장 가운데에 긴 괄호 설명을 넣지 말고 문장을 나눠 적어요.
    - 글자는 바꾸지 않고 문장을 `.psn`, 사이 빈칸을 `.psg` 로 감싸기만 하므로 음성·검색·표 정렬은 그대로예요. 설명 글 안의 `>` 선택자는 `.psn` 을 거치는 경우도 함께 적어요. 회귀 테스트 `tests/test_prose.mjs`(게이트 11/11).
    - **작은 제목은 본문과 다른 색 (2026-12-27 사용자 요청)**: 줄 맨 앞의 `<b>이유</b> …` 같은 작은 제목은 `prose.js` 의 `label` 이 저절로 동그란 색 이름표(`.lbk`)로, 길거나 숫자가 들었으면 색 글자(`.lbkc`)로 바꿔요. 그래서 새 화면은 `<b>제목</b> 글` 모양으로만 쓰면 돼요. 종목 이름·숫자·문장 속 강조·표는 그대로 두고, 빼려면 `data-nolbk` 를 달아요. `h4`·`h5`·`dt` 는 금색·청록이 기본이라 제목에 `--ink`·`--mute` 색을 주지 않아요.
+   - **잘리지 않는 화면 (2026-12-27 사용자 요청)**: 아래 세 줄.
+   - 화면의 글을 `…` 로 자르거나 칸을 오른쪽 밖으로 밀지 않고 줄을 바꿔요. 숫자·배지·시장 약자만 한 덩어리로 두고, 새 표나 카드에 `white-space:nowrap`·`text-overflow:ellipsis`·`line-clamp` 를 넓게 걸지 않아요(뉴스 미리보기처럼 일부러 줄인 글은 빼고).
+   - 본문 칸은 사용자가 끌어서 좁힐 수 있으니 창 너비(`@media`)가 아니라 본문 칸 너비로 정해요: 1000px 아래면 `fitScan` 이 `#newsgrid` 에 `.w-s` 를 달아요. 줄을 바꿔도 안 들어가는 종목 표(`.otw`·`.wide` 바로 아래 `table.srt`)는 한 줄을 카드로 풀고(`.fcard`, 칸 제목은 `data-l`), 보고서 표처럼 풀 수 없는 큰 표만 옆으로 밀며 '옆으로 밀면 나머지 칸이 보여요'(`.slx`)를 보여요.
+   - 위쪽 시세 띠는 이름이 길면 이름과 값을 두 줄로 나눠요(`tkLong`·`tkPages`). 회귀 테스트 `tests/test_fit.mjs`(게이트 11/11).
 
 22. **남의 글은 짧게만 (2026-12-24 사용자 결정, 저작권 점검 뒤)**
    - 저장소와 자료 파일은 누구나 볼 수 있어요. 언론사 기사와 텔레그램 글은 제목·앞부분 60자(`collector/excerpt.py` `LIMIT`)·원문 링크만 남기고, 기사 본문·사진은 담지 않아요. 새 뉴스 출처를 만들면 저장하기 전에 `excerpt.clip`·`shorten` 을 꼭 거쳐요.
@@ -219,7 +223,15 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
    - 보이토스 판단은 `docs/coin_track_ai.json`(main)이고, 종합 점검 예약 작업의 `watchai.py --dump` 안 `코인 추적` 묶음에 쓰는 법과 차례(이레가 지났거나 자동 판정이 바뀐 코인, 한 번에 1종)가 들어 있어요. 계속할 까닭·걸림돌·멈출 조건을 모두 적고, 중단 판단은 직접 연 1차 자료가 있어야 해요. 자동 판정이 '중단 검토'면 글보다 먼저 보여요. '추적할지'의 판단이고 사고팔라는 말은 쓰지 않아요.
    - ETF·거래소 지갑·원장·도입 기사는 XRP 를 골랐을 때만 나와요. 다른 코인에서는 없는 자료를 없다고 적어요. 회귀 테스트 `tests/test_cointrack.py`·`tests/test_cointrack.mjs`(게이트 9/11).
 
-32. **잘리지 않는 화면 (2026-12-27 사용자 요청)**
-   - 화면의 글을 `…` 로 자르거나 칸을 오른쪽 밖으로 밀지 않고 줄을 바꿔요. 숫자·배지·시장 약자만 한 덩어리로 두고, 새 표나 카드에 `white-space:nowrap`·`text-overflow:ellipsis`·`line-clamp` 를 넓게 걸지 않아요(뉴스 미리보기처럼 일부러 줄인 글은 빼고).
-   - 본문 칸은 사용자가 끌어서 좁힐 수 있으니 창 너비(`@media`)가 아니라 본문 칸 너비로 정해요: 1000px 아래면 `fitScan` 이 `#newsgrid` 에 `.w-s` 를 달아요. 줄을 바꿔도 안 들어가는 종목 표(`.otw`·`.wide` 바로 아래 `table.srt`)는 한 줄을 카드로 풀고(`.fcard`, 칸 제목은 `data-l`), 보고서 표처럼 풀 수 없는 큰 표만 옆으로 밀며 '옆으로 밀면 나머지 칸이 보여요'(`.slx`)를 보여요.
-   - 위쪽 시세 띠는 이름이 길면 이름과 값을 두 줄로 나눠요(`tkLong`·`tkPages`). 회귀 테스트 `tests/test_fit.mjs`(게이트 11/11).
+32. **세계 기관 보유종목 (2026-12-27 사용자 요청)**
+   - 기관 칸의 작은 글씨(`desc`)는 12자까지만 써서 칸 크기를 똑같이 맞춰요. 긴 설명은 `docs/data/inst_profile.json` 의 `note` 에 적으면 화면 맨 아래 '기관별로 알아둘 점'에 모여요. 사람 이름을 적으면 지금도 그 자리에 있는지 최신 자료로 확인해요.
+   - 종합 인사이트(`ihCalc`)는 가장 최근 분기를 낸 기관만, 기관마다 같은 무게로 셈해요. 13F 금액은 미국 상장 주식만이라 전체 자산과 섞지 않아요. 자산 순위는 출처와 기준일을 함께 보이고, 원문을 못 연 값은 `resolved: false`, 못 찾은 값은 '미확인'으로 둬요.
+   - 평가액을 천 달러로 낸 공시는 `fix_unit` 이 고치고, 발행주식 수가 틀린 지분율은 `drop_bad_stake` 가 비워요. 회귀 테스트 `tests/test_inst.py`·`tests/test_inst.mjs`(게이트 9/11).
+
+33. **한 줄로 끝내지 않기 (2026-12-27 사용자 요청)**
+   - 결과나 사실을 한 줄로 적었으면 네 가지를 이어서 적어요: 무슨 뜻(`mean`) → 어떻게 읽나(`so`) → 이렇게 되면 이렇게 돼요(`flow`, `when`·`then` 둘 이상) → 판단에 쓰는 법(`judge`). `0.25%p 인상(12대 0)` 같은 짧은 표기는 숫자의 크기와 괄호의 뜻까지 풀어요. 화면은 `xBox` 하나로 그리고, 음성은 표기를 그대로 읽지 않고 `xSay` 로 풀이를 읽어요.
+   - 넣는 곳: 발표 결과는 `event_ai.json` 의 `insights`(`events.py --check` 가 막음), 신용·정책·실적은 `monitor_guide.json` 의 `reads`·`tracks`·`docs`·`risk[].judge`·`next_if`, 매일 브리핑의 `watch` 와 비서 노트의 `focus` 는 `so`·`flow`·`judge`, `early` 는 `judge`(`factbase.py --check`·`--check-advisor` 가 막음). 새 자료 줄을 이으면 `reads` 도 함께 넣어요.
+   - `판단에 쓰는 법`은 무엇을 견주고 무엇이 확인되면 생각이 바뀌는지예요. 사고팔라는 말투는 여전히 쓰지 않아요(`boardcheck.DIRECT`). `mean` 의 보기 숫자 말고는 `reads` 에 지금 값을 적지 않아요.
+   - 신용·유동성의 '지금 이렇게 읽어요'는 받은 숫자로 화면이 고르고(`combo`), 정책은 확인한 시각이 있는 글(`take`, 96시간)이에요. 관세 문서는 영어 제목 대신 `docs` 의 풀이를, 아직 없으면 제목의 종류(`doc_kinds`)를 보여요. 회귀 테스트 `tests/test_monitor.py`·`tests/test_monitor.mjs`·`tests/test_note_stocks.py`(게이트 8·9/11).
+   - **무엇을 볼지 적기 (2026-12-27 사용자 요청)**: '과열 구간에 들어서는 지표가 나오는지 살펴봐야 해요'처럼 이름 없는 말로 끝내지 않아요. 지표 이름·지금 값·뜻이 바뀌는 숫자를 적거나, 보이토스가 추적해 보고한다고 적고 실제로 이어지게 해요(노트의 `todo` → 확인 보고). `factbase.vague` 가 브리핑과 비서 노트에서 찾아 막아요.
+   - 보이토스가 추적하는 지표는 `collector/gaugewatch.py` 의 표 `W`(선·넘으면·판단에 쓰는 법)예요. indicators.yml 이 2시간마다 재서 `indicators.json` 의 `watch` 에 적고, 선을 넘거나 되돌아오면 `log` 에 한 줄 더해요(고치거나 지우지 않음). 그 줄은 투자지표 화면, 비서 노트의 확인 보고(`checks.py` 의 `gauge` 가 이유를 조사), 텔레그램으로 이어져요. 선은 `indicators.py` `SPECS` 의 `zones` 와 같아야 하고, 못 받은 값은 '확인 못 함'이에요. 회귀 테스트 `tests/test_gaugewatch.py`(게이트 9/11).
