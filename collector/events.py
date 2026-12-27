@@ -571,7 +571,21 @@ def rkey(r):
 
 
 TRACKS_HOW = ("진행 중인 법안·조치(docs/data/monitor_guide.json 의 정책 tracks). as_of_timestamp 가 이틀 넘게 지났으면 지금 단계를 본문으로 다시 확인해 stage·fact·check 와 "
-              "as_of_timestamp 를 고쳐요. 끝난 법안(서명·폐기)도 2주 동안은 결과를 적어 두고 그 뒤에 빼요. 확인하지 못했으면 시각을 새로 찍지 않아요.")
+              "as_of_timestamp 를 고쳐요. 끝난 법안(서명·폐기)도 2주 동안은 결과를 적어 두고 그 뒤에 빼요. 확인하지 못했으면 시각을 새로 찍지 않아요. "
+              "조치마다 flow(이렇게 되면 이렇게 돼요 2~3개)와 judge(투자 판단에 쓰는 법)도 단계에 맞게 고쳐요. 같은 항목의 take(지금 이렇게 읽어요: title·points·judge)도 새 금리 결정이나 단계 변화에 맞춰 함께 고치고 시각을 찍어요. "
+              "docs/feeds.json 의 관세 문서(items.tariff) 가운데 docs 에 없는 것은 원문이나 초록을 읽고 docs 에 t(한국어 제목)·mean·so 를 더해요.")
+
+
+def check_insights(ai):
+    """짧은 결과 한 줄의 풀이(2026-12-27 사용자 요청): 무슨 뜻(mean) → 어떻게 읽나(so) → 이렇게 되면(flow) → 판단에 쓰는 법(judge)"""
+    P, V, R = [], ai.get("insights") or {}, {rkey(r) for r in ai.get("readings") or []}
+    P += [f"풀이 {k}: 짝이 되는 결과가 없어요" for k in V if k not in R]
+    for k in sorted(R):
+        v = V.get(k) or {}
+        P += [f"결과 풀이 {k}: insights 에 {f} 를 적어 주세요" for f in ("mean", "so", "judge") if len(v.get(f) or "") < 20]
+        if len(v.get("flow") or []) < 2 or not all(x.get("when") and x.get("then") for x in v["flow"]):
+            P.append(f"결과 풀이 {k}: insights 의 flow(when·then)가 둘 이상 있어야 해요")
+    return P
 
 
 def check_views(ai):
@@ -706,7 +720,7 @@ def check(guide, cal, ai, prev_ai=None, today=None):
                 P.append(f"{w}: 본문을 연 출처만 적어요")
         if not any(s.get("source_tier") == "TIER_1_OFFICIAL" for s in r.get("sources") or []) and len({s.get("outlet") for s in r.get("sources") or []}) < 2 and r.get("resolved") is not False:
             P.append(f"{w}: 공식 자료가 없고 매체도 한 곳이면 resolved: false 로 적어요")
-    P += check_views(ai)
+    P += check_views(ai) + check_insights(ai)
     lv = ai.get("levels") or {}
     P += [f"결과 풀이 {rkey(r)}: 지금 자리(levels)를 high·mid·low 중 하나로 적어 주세요" for r in ai.get("readings") or [] if lv.get(rkey(r)) not in ("high", "mid", "low")]
     P += [f"일정 {k}: {w}" for k, kind, w in verify(cal.get("items") or []) if kind == "error"]
@@ -753,6 +767,9 @@ HOW = """발표가 끝난 지표마다 '무엇이 나왔고, 예상과 얼마나
 3. phase(지금 국면)의 세 층(주가·변동성 / 일자리·수출 / 돈줄·신용)과 맞춰 단기 흔들림인지, 장기 하락인지, 위기인지 적어요.
 4. why 에는 그 숫자나 결정이 나온 이유만 적어요(발표 기관이나 기사 본문이 밝힌 것. 못 찾았으면 '이유는 확인하지 못했어요.'). 발표 뒤 주가·환율·금리가 어떻게 움직였는지는 market 에 따로 적고(본문에서 확인한 것만, 시장이 왜 그랬는지는 단정하지 않음), 이유도 시장 반응도 아닌 덧붙일 사실은 extra 에 적어요. market·extra 는 없으면 null 로 두되 칸은 꼭 넣어요. next 에는 다음에 볼 발표와 그때 확인할 숫자를 적어요. 사고팔라는 말은 쓰지 않아요.
    그리고 event_ai.json 의 levels 에 "지표|기간": high·mid·low 를 더해요. 예상과의 차이가 아니라 guide 의 levels 에 적힌 기준(band)으로 골라요.
+   event_ai.json 의 insights 에도 "지표|기간": {mean, so, flow, judge} 를 더해요(2026-12-27 사용자 요청). mean 은 actual 의 짧은 표기를 하나도 빼지 않고 풀어요
+   (예: '4.00~4.25%로 0.25%p 인상(12대 0)' → 범위가 무엇인지, 0.25%p 가 이자로 얼마인지, 12대 0 이 투표한 위원 전원 찬성이라는 뜻인지). so 는 그래서 어떻게 읽나, flow 는 이렇게 되면 이렇게 된다 2~3개(어떤 회사·업종이 먼저 영향을 받는지까지),
+   judge 는 투자 판단에 쓰는 법(무엇을 견주고, 어떤 숫자나 날짜가 생각을 바꿀 조건인지)이에요. 이유를 확인하지 못했으면 그렇게 적어요.
 5. docs/data/event_ai.json 의 readings 뒤에만 더하고(앞 줄은 그대로), 큰 흐름이 달라졌으면 insight 를 새로 쓰고 updated 를 고쳐요. 
 6. 큰 흐름(insight.points)은 kind 를 '사실'(확인한 숫자)·'해석'(왜 그런지에 대한 풀이, 확인 못 한 것은 limit 에)·'조건'(이러면 이렇게)으로 나눠요. 주가가 왜 내렸는지 같은 풀이는 사실 칸에 섞지 않아요.
 7. 미검증 풀이의 발표 기관 원문을 나중에 열었으면 readings 는 그대로 두고 source_checks 뒤에 대조 결과를 더해요. 끝나면 --stamp 로 배지를 붙이고 --check. 원문에서 못 찾은 숫자가 하나라도 있으면 result 는 '일부 일치'(화면 '부분 미확인')예요.
@@ -807,7 +824,8 @@ def main(a):
         I = {g["id"]: g for g in guide["items"]}
         ev = load(D / "events.json")
         Path(a[a.index("--dump") + 1]).write_text(json.dumps({"how": HOW, "todo": [dict(r, guide=I[r["id"]]) for r in L], "phase": ev.get("phase"), "series": ev.get("series"), "last": (ai.get("readings") or [])[-6:],
-                                         "tracks_how": TRACKS_HOW, "tracks": [t for x in json.loads((G / "monitor_guide.json").read_text(encoding="utf-8"))["items"] for t in x.get("tracks") or []], "insight": ai.get("insight")},
+                                         "tracks_how": TRACKS_HOW, "tracks": [t for x in json.loads((G / "monitor_guide.json").read_text(encoding="utf-8"))["items"] for t in x.get("tracks") or []],
+                                         "policy": [{"take": x["take"], "docs_done": sorted(x.get("docs") or {})} for x in json.loads((G / "monitor_guide.json").read_text(encoding="utf-8"))["items"] if x.get("take")], "insight": ai.get("insight")},
                                                              ensure_ascii=False, indent=1), encoding="utf-8")
         print("결과 풀이를 기다리는 발표", len(L), "건:", ", ".join(f"{I[r['id']]['name']}({r['p']})" for r in L) or "없음")
     else:

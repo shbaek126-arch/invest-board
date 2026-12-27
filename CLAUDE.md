@@ -223,3 +223,11 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
    - 기관 칸의 작은 글씨(`desc`)는 12자까지만 써서 칸 크기를 똑같이 맞춰요. 긴 설명은 `docs/data/inst_profile.json` 의 `note` 에 적으면 화면 맨 아래 '기관별로 알아둘 점'에 모여요. 사람 이름을 적으면 지금도 그 자리에 있는지 최신 자료로 확인해요.
    - 종합 인사이트(`ihCalc`)는 가장 최근 분기를 낸 기관만, 기관마다 같은 무게로 셈해요. 13F 금액은 미국 상장 주식만이라 전체 자산과 섞지 않아요. 자산 순위는 출처와 기준일을 함께 보이고, 원문을 못 연 값은 `resolved: false`, 못 찾은 값은 '미확인'으로 둬요.
    - 평가액을 천 달러로 낸 공시는 `fix_unit` 이 고치고, 발행주식 수가 틀린 지분율은 `drop_bad_stake` 가 비워요. 회귀 테스트 `tests/test_inst.py`·`tests/test_inst.mjs`(게이트 9/11).
+
+33. **한 줄로 끝내지 않기 (2026-12-27 사용자 요청)**
+   - 결과나 사실을 한 줄로 적었으면 네 가지를 이어서 적어요: 무슨 뜻(`mean`) → 어떻게 읽나(`so`) → 이렇게 되면 이렇게 돼요(`flow`, `when`·`then` 둘 이상) → 판단에 쓰는 법(`judge`). `0.25%p 인상(12대 0)` 같은 짧은 표기는 숫자의 크기와 괄호의 뜻까지 풀어요. 화면은 `xBox` 하나로 그리고, 음성은 표기를 그대로 읽지 않고 `xSay` 로 풀이를 읽어요.
+   - 넣는 곳: 발표 결과는 `event_ai.json` 의 `insights`(`events.py --check` 가 막음), 신용·정책·실적은 `monitor_guide.json` 의 `reads`·`tracks`·`docs`·`risk[].judge`·`next_if`, 매일 브리핑의 `watch` 와 비서 노트의 `focus` 는 `so`·`flow`·`judge`, `early` 는 `judge`(`factbase.py --check`·`--check-advisor` 가 막음). 새 자료 줄을 이으면 `reads` 도 함께 넣어요.
+   - `판단에 쓰는 법`은 무엇을 견주고 무엇이 확인되면 생각이 바뀌는지예요. 사고팔라는 말투는 여전히 쓰지 않아요(`boardcheck.DIRECT`). `mean` 의 보기 숫자 말고는 `reads` 에 지금 값을 적지 않아요.
+   - 신용·유동성의 '지금 이렇게 읽어요'는 받은 숫자로 화면이 고르고(`combo`), 정책은 확인한 시각이 있는 글(`take`, 96시간)이에요. 관세 문서는 영어 제목 대신 `docs` 의 풀이를, 아직 없으면 제목의 종류(`doc_kinds`)를 보여요. 회귀 테스트 `tests/test_monitor.py`·`tests/test_monitor.mjs`·`tests/test_note_stocks.py`(게이트 8·9/11).
+   - **무엇을 볼지 적기 (2026-12-27 사용자 요청)**: '과열 구간에 들어서는 지표가 나오는지 살펴봐야 해요'처럼 이름 없는 말로 끝내지 않아요. 지표 이름·지금 값·뜻이 바뀌는 숫자를 적거나, 보이토스가 추적해 보고한다고 적고 실제로 이어지게 해요(노트의 `todo` → 확인 보고). `factbase.vague` 가 브리핑과 비서 노트에서 찾아 막아요.
+   - 보이토스가 추적하는 지표는 `collector/gaugewatch.py` 의 표 `W`(선·넘으면·판단에 쓰는 법)예요. indicators.yml 이 2시간마다 재서 `indicators.json` 의 `watch` 에 적고, 선을 넘거나 되돌아오면 `log` 에 한 줄 더해요(고치거나 지우지 않음). 그 줄은 투자지표 화면, 비서 노트의 확인 보고(`checks.py` 의 `gauge` 가 이유를 조사), 텔레그램으로 이어져요. 선은 `indicators.py` `SPECS` 의 `zones` 와 같아야 하고, 못 받은 값은 '확인 못 함'이에요. 회귀 테스트 `tests/test_gaugewatch.py`(게이트 9/11).

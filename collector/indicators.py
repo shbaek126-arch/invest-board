@@ -27,6 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from indicators_guide import GUIDE, ROUTINE  # noqa: E402
 from indicators_guide_more import GUIDE_MORE, ROUTINE_MORE  # noqa: E402
 from indicators_levels import level_of, levels  # noqa: E402
+import gaugewatch  # noqa: E402
 from fredcache import get_csv as fred_csv  # noqa: E402
 
 GUIDE = {**GUIDE, **GUIDE_MORE}
@@ -911,21 +912,16 @@ def build(sp, ser):
     }
 
 
-def summary(cards):
+def summary(cards, watch):
     out = {}
     for m, label in MKTS:
         cs = [c for c in cards if c["mkt"] == m]
         pos = [c["name"] for c in cs if c["tone"] == 1]
         neg = [c["name"] for c in cs if c["tone"] == -1]
         sc = len(pos) - len(neg)
-        if not cs:
-            lv, txt = "준비 중", "지표를 처음 모으고 있어요."
-        elif sc >= 3:
-            lv, txt = "우호적", "좋은 신호가 더 많아요. 다만 과열 구간에 들어서는 지표가 나오는지 함께 살펴봐야 해요."
-        elif sc <= -3:
-            lv, txt = "경계", "부담 신호가 더 많아요. 변동성이 커지기 쉬운 상태예요."
-        else:
-            lv, txt = "엇갈림", "좋은 신호와 부담 신호가 섞여 있어요. 방향을 하나로 말하기 어려운 상태예요."
+        lv = "준비 중" if not cs else "우호적" if sc >= 3 else "경계" if sc <= -3 else "엇갈림"
+        # 무엇을 볼지 모르는 말로 끝내지 않아요. 지표 이름과 선은 gaugewatch.py 가 붙여요(2026-12-27 사용자 요청)
+        txt = gaugewatch.text(lv, len(pos), len(neg), [x for x in watch["items"] if x["mkt"] == m]) if cs else "지표를 처음 모으고 있어요."
         out[m] = {"label": label, "level": lv, "score": sc, "pos": pos, "neg": neg, "n": len(cs), "text": txt}
     return out
 
@@ -958,8 +954,9 @@ def main():
                           "src": sp["src"], "freq": sp["freq"], "guide": GUIDE[sp["id"]], "err": err.get(sp["id"]), **source_cols(sp["id"], None, hist)})
     HIST.parent.mkdir(exist_ok=True)
     HIST.write_text(json.dumps(hist, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    watch = gaugewatch.measure(cards, hist, read_doc("indicators.json").get("watch"), datetime.now(KST))
     out = {"updated": datetime.now(timezone.utc).isoformat(), "markets": [m for m, _ in MKTS], "mkt_label": dict(MKTS),
-           "summary": summary([c for c in cards if not c.get("missing") and not c.get("nosum")]), "routine": ROUTINE, "cards": cards, "errors": err}
+           "summary": summary([c for c in cards if not c.get("missing") and not c.get("nosum")], watch), "watch": watch, "routine": ROUTINE, "cards": cards, "errors": err}
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     log(f"투자지표 {sum(1 for c in cards if not c.get('missing'))}/{len(cards)}개 저장, 실패 {len(err)}")
 

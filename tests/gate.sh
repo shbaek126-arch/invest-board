@@ -65,6 +65,7 @@ node --test tests/test_hgmap.mjs
 node --test tests/test_own_big.mjs
 node --test tests/test_gauge_say.mjs
 python3 tests/test_indicators.py
+python3 tests/test_gaugewatch.py
 python3 tests/test_postclose.py
 node --test tests/test_worker_auth.mjs
 node --test tests/test_personal.mjs

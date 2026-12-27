@@ -5,6 +5,7 @@ watch.yml 이 1시간마다 감시 종목을 모은 바로 뒤에 돌아요. 그
   python collector/alert.py --dry    보내지 않고 글만 출력
 
 보내는 것(관리자 감시 종목만): 중요 공시(watch.py 의 key), 고위험 정정, 하루 급등락, 내일 일정(한국 저녁 6시 뒤 한 번).
+시장 지표: 보이토스가 추적하는 선을 넘거나 되돌아온 것(gaugewatch.py 의 log).
 비밀값: 저장소 Secrets 의 TG_TOKEN(봇 열쇠)·TG_CHAT(받는 사람 번호). 없으면 조용히 끝나요. 로그·파일에 적지 않아요.
 글에는 공개 자료만 넣어요. 보유 수량·평단·보유 여부는 읽지도 적지도 않고, 사라·팔아라도 쓰지 않아요.
 """
@@ -41,7 +42,7 @@ def e(t):
     return html.escape(str(t or ""), quote=True)
 
 
-def events(watch, agenda, now):
+def events(watch, agenda, now, gauge=None):
     """[(열쇠, 글)] — 열쇠가 같으면 한 번만 보냄"""
     out = []
     lo = (now - timedelta(days=FRESH_DAYS)).date().isoformat()
@@ -63,6 +64,9 @@ def events(watch, agenda, now):
             why = [w for w in m.get("why") or [] if not w.startswith("거래량")][:2]
             out.append((f"move:{it['id']}:{m['d']}:{'up' if m['r'] > 0 else 'down'}",
                         f"<b>{'📈' if m['r'] > 0 else '📉'} 하루 큰 변동 · {e(nm)}</b>\n{m['r']:+.1f}% ({e(m['d'])}, 모은 시각 기준)\n" + (e(" / ".join(why)) if why else "원인 미확인(공시·거래소 공지 대조 전)")))
+    for x in (gauge or {}).get("log") or []:
+        if x["t"][:10] >= lo:
+            out.append((f"gauge:{x['key']}:{x['t']}", f"<b>📡 {'선을 넘었어요' if x['to'] == '넘음' else '선 안쪽으로 돌아왔어요'} · {e(x['name'])}</b>\n{e(x['d'])} 값 {e(x['now'])}\n{'부담' if x['kind'] == 'bad' else '과열'}으로 보는 선: {e(x['line_txt'])}\n이유는 보이토스가 확인해 비서 노트에 적어요."))
     if now.astimezone(KST).hour >= 18:
         tm = (now.astimezone(KST).date() + timedelta(days=1)).isoformat()
         mine = {it["id"] for it in watch.get("items") or [] if it.get("status") == "current" and (it.get("cfg") or {}).get("adm")} | {"market"}
@@ -87,7 +91,7 @@ def send(tok, chat, text, quiet):
 
 def main():
     now = datetime.now(timezone.utc)
-    ev = events(load(D / "watch.json"), load(D / "agenda.json"), now)
+    ev = events(load(D / "watch.json"), load(D / "agenda.json"), now, load(D / "indicators.json").get("watch"))
     if "--dry" in sys.argv:
         for k, t in ev:
             print(k, "\n" + t + "\n")

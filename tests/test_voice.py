@@ -37,7 +37,7 @@ check("모르는 공시는 내용을 지어내지 않음", voice.disc_say("처�
 check("정정 공시는 정정이라고 말함", "고친 정정 공시" in voice.disc_say("[기재정정] 증권신고서(합병)", "12월 1일에는"))
 
 n = ownership.notes_kr({"pledge": 1})
-check("반대매매 위험은 조심하라는 문장으로", len(n) == 1 and n[0].endswith("반대매매 위험이 있으니 조심해야 해요."), n)
+check("반대매매 위험은 무엇을 확인할지까지 문장으로", len(n) == 1 and "반대매매가 나올 수 있어요." in n[0] and "담보 주식 수와 만기일" in n[0], n)
 
 now = now_brief.datetime.now(now_brief.KST).strftime("%Y-%m-%d")
 p2 = now_brief.part2({"items": [{"name": "가나", "chg": {"1d": 0.5}, "disc": [{"d": now, "t": "주요사항보고서(전환사채권발행결정)"}]}]})

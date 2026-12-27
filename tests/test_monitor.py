@@ -32,12 +32,32 @@ for x in j["items"]:
     assert all(x.get(k) for k in ("name", "ask", "as_of_timestamp", "max_age_hours", "source_tier", "source_url")), x["id"]
     assert len(x["risk"]) >= 3 and all(r["when"].endswith("때") and r["then"] for r in x["risk"]) and len(x["next"]) >= 3
     text = json.dumps([x["ask"], x["risk"], x["next"], [[f.get(k) for k in ("need", "now", "lack", "late")] for f in x["feeds"]]], ensure_ascii=False)
-    assert not boardcheck.DIRECT.search(text) and not re.search(r"목표가|\d", text), x["id"]
+    assert not boardcheck.DIRECT.search(text) and not re.search(r"목표가|\d", text.replace("1년", "")), x["id"]
     for f in x["feeds"]:
         assert f["state"] in ("linked", "planned")
         if f["state"] == "planned":
             assert f["resolved"] is False and f["source_tier"] == "PENDING_SOURCE" and f["need"] and "v" not in f
             assert f["now"].endswith("요.") and f["lack"].endswith("요."), f["id"]   # 지금 상황과 없어서 못 보는 것(2026-12-24 사용자 요청)
+    # 짧은 한 줄마다 뜻·이렇게 되면·판단에 쓰는 법(2026-12-27 사용자 요청)
+    assert all(len(r.get("judge") or "") >= 20 for r in x["risk"]) and len(x["next_if"]) == len(x["next"]), x["id"]
+    two = lambda L: len(L) >= 2 and all(o["when"] and o["then"].endswith("요.") for o in L)  # noqa: E731
+    assert all(two(o) for o in x["next_if"])
+    R_ = x["reads"]
+    for f in x["feeds"]:
+        for k in f.get("cards") or ([f.get("rows") or f["id"]] if f["state"] == "linked" else []):
+            r = R_[k]
+            assert len(r["mean"]) >= 40, k
+            if k == "banks":   # 결정마다 풀이가 event_ai.json 에 따로 있어요
+                continue
+            assert two(r["flow"]) and r["judge"], k
+            if f.get("cards"):
+                assert set(r["so"]) == set(r["judge"]) == {"high", "mid", "low"}, k
+            assert not re.search(r"\d", json.dumps([r.get("so"), r["flow"], r["judge"]], ensure_ascii=False).replace("1년", "")), k
+    assert not boardcheck.DIRECT.search(json.dumps([R_, x["next_if"], x.get("take"), x.get("combo"), x.get("docs"), x.get("doc_kinds")], ensure_ascii=False)), x["id"]
+    if x.get("take"):
+        assert x["take"]["points"] and x["take"]["judge"] and x["take"]["as_of_timestamp"] and x["take"]["max_age_hours"] <= 96
+    if x.get("doc_kinds"):
+        assert x["doc_kinds"][-1]["rx"] == "." and all(d["t"] and d["mean"] and d["so"] for d in x["doc_kinds"] + list(x["docs"].values()))
     assert x["name"] == C.CATS[x["id"]]
     F = C.Facts(__import__("datetime").date(2026, 12, 23))
     C.PLAN[x["id"]][0][1](F, j)
@@ -45,7 +65,7 @@ for x in j["items"]:
     assert len(F.v) == len(x["risk"]) + len(x["feeds"]) + len(T_)
     for t in T_:   # 진행 중인 법안: 출처 네 칸·단계·확인할 점, 끝나기 전에는 확정으로 적지 않는다
         assert all(t.get(k) for k in ("name", "stage", "fact", "what", "korea", "check", "gap", "as_of_timestamp", "max_age_hours", "source_tier")), t["id"]
-        assert t["source_url"].startswith("https://") and t["resolved"] is False and not boardcheck.DIRECT.search(json.dumps(t, ensure_ascii=False)), t["id"]
+        assert t["source_url"].startswith("https://") and t["resolved"] is False and two(t["flow"]) and t["judge"] and not boardcheck.DIRECT.search(json.dumps(t, ensure_ascii=False)), t["id"]
 
 # 3) 뉴스분야 묶음: 음성 쪽 낱말과 같고, 있는 분야만 묶는다
 T = json.loads(cut("const TGROUPS=", "\n  ].map(([n,k,x])") + "]")
