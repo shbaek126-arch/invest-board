@@ -28,7 +28,7 @@ REF = f"refs/heads/{BRANCH}"
 MAIN_ONLY = {"docs/index.html", "docs/coins.json", "docs/config.json", "docs/advisor.json",
              "docs/briefing_ai.json", "docs/news_why.json", "docs/discover_ai.json",
              "docs/review_ai.json", "docs/profile_ai.json", "docs/checks_ai.json", "docs/watch_ai.json",
-             "docs/watch_research.json", "docs/industry_ai.json", "docs/coin_track_ai.json", "docs/tts_lexicon.json",
+             "docs/watch_research.json", "docs/industry_ai.json", "docs/coin_track_ai.json", "docs/commodity_ai.json", "docs/data/commodity_guide.json", "docs/tts_lexicon.json",
              "docs/data/event_guide.json", "docs/data/event_calendar.json", "docs/data/event_ai.json",
              "docs/data/event_backlog.json", "docs/data/monitor_guide.json", "docs/data/inst_profile.json", "docs/permits.json"}
 
