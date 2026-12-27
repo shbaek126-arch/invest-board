@@ -4135,6 +4135,7 @@ function trackLines(){if(!WT)return[];if(!trkMine()&&WT.brief&&WT.brief.script)r
 let DSC=null,DAI=null,dsView=store.get("dsview","pass"),dsMk=store.get("dsmk","all"),dsSel=null;
 async function loadDiscover(){try{DSC=await getJSON("discover.json")}catch{DSC=DSC||{}}try{DAI=await getJSON("discover_ai.json")}catch{DAI=DAI||{items:{}}}if(cat==="discover")renderDiscover()}
 const dMoney=(v,mk)=>{if(v==null)return"-";const a=Math.abs(v);if(mk==="kr")return a>=1e12?(v/1e12).toFixed(1)+"조원":Math.round(v/1e8).toLocaleString()+"억원";return a>=1e9?"$"+(v/1e9).toFixed(1)+"B":"$"+Math.round(v/1e6).toLocaleString()+"M"};
+const fxNote=c=>c&&c.fx&&c.fx.date?`<p class="note">💱 이 회사의 실적 통화는 ${esc(c.fx.cur)}이에요. ${esc(c.fx.date)} 환율로 바꾼 달러 값이에요. <a href="${esc(/^https:/.test(c.fx.src)?c.fx.src:"#")}" target="_blank" rel="noopener">환율 출처</a></p>`:c&&c.fx_unk?`<p class="note">💱 이 회사의 실적 통화는 ${esc(c.fx_unk)}이에요. 환율을 못 받아서 금액과 PER은 비워 뒀어요.</p>`:"";
 const dPct=v=>v==null?"-":(+v).toFixed(1)+"%";const dX=v=>v==null?"-":(+v).toFixed(1)+"배";
 const dsAI=c=>((DAI||{}).items||{})[c.id];
 const dsName=c=>(c.mk==="us"&&c.name_kr?`${esc(c.name_kr)} <small class="sm">${esc(c.code)}</small>`:esc(c.name)+(c.mk==="us"?` <small class="sm">${esc(c.code)}</small>`:""))+mkb(c.code,c.name,c.market,true);
@@ -4192,7 +4193,7 @@ function dsDetail(c){const m=c.metrics,a=dsAI(c),f=c.fin;const yrs=f.years||[];
   const ins=c.insight||{};
   const risk=Object.values(c.risk||{}).flat();
   return `<div class="wide trdet dsdet"><h3>${dsName(c)} ${sbBtn(c.id,c.mk==="us"&&c.name_kr?c.name_kr:c.name)} <small class="sm">${esc(c.sector||"")}</small> <button class="lnk" data-dsi="">닫기</button></h3>
-    ${c.status==="hold"?c.blank?`<p class="wsay"><b class="warn">⏸ 보류:</b> 숫자 조건은 모두 넘었지만 업종이나 상장 시기를 확인하지 못했어요. 확인될 때까지 통과로 세지 않아요.</p>`:`<p class="wsay"><b class="warn">⏸ 보류:</b> 숫자 조건은 모두 넘었지만 공시를 못 읽어서 위험 공시가 있는지 아직 몰라요. 읽힐 때까지 통과로 세지 않아요.</p>`:""}
+    ${fxNote(c)}${c.status==="hold"?c.fx_unk?`<p class="wsay"><b class="warn">⏸ 보류:</b> 숫자 조건은 모두 넘었지만 환율을 못 받아 PER을 셈하지 못했어요. 확인될 때까지 통과로 세지 않아요.</p>`:c.blank?`<p class="wsay"><b class="warn">⏸ 보류:</b> 숫자 조건은 모두 넘었지만 업종이나 상장 시기를 확인하지 못했어요. 확인될 때까지 통과로 세지 않아요.</p>`:`<p class="wsay"><b class="warn">⏸ 보류:</b> 숫자 조건은 모두 넘었지만 공시를 못 읽어서 위험 공시가 있는지 아직 몰라요. 읽힐 때까지 통과로 세지 않아요.</p>`:""}
     ${c.status==="near"?`<p class="wsay"><b class="down">아깝게 빠진 이유:</b> ${esc((c.fails||[]).join(", "))}</p>`:""}
     <p class="wsay"><b>${esc(a&&a.one_line?a.one_line:ins.line||"")}</b></p>
     ${a&&a.business?`<p class="dsbiz">${esc(a.business)}</p>`:c.summary?`<p class="dsbiz">${esc(c.summary)}</p>`:""}
@@ -4223,7 +4224,7 @@ function tkAsof(d){const M=d.markets||{};const k=["kr","us"].filter(m=>M[m]);ret
 const tkDay=(s,n)=>(Date.parse(todayK())-Date.parse(s))/864e5<n;
 const tkNew=(d,id)=>(d&&d.changes||[]).some(x=>x.id===id&&x.act==="in"&&tkDay(x.d,8));
 function tkBox(d,mk){const M=d.markets||{},on=m=>mk==="all"||mk===m;const n=(d.retry||{}).n||0;const again=n>0&&n<4?" 두 시간마다 자동으로 다시 찾고 있어요.":" 다음 일요일에 다시 찾아요.";
-  const warn=["kr","us"].filter(m=>M[m]&&on(m)).flatMap(m=>[M[m].ok?"":`${tkMk(m)}은 ${ymdhm(M[m].tried)}에 다시 찾지 못해서 ${ymdhm(M[m].as_of_timestamp)} 결과를 그대로 보여 드려요.${again}`,M[m].held-(M[m].blank||0)>0?`${tkMk(m)} ${M[m].held-(M[m].blank||0)}곳은 공시를 못 읽어 보류했어요.${M[m].ok?again:""}`:"",M[m].blank?`${tkMk(m)} ${M[m].blank}곳은 업종이나 상장 시기를 확인하지 못해 보류했어요.${M[m].ok?again:""}`:""]).filter(Boolean);
+  const warn=["kr","us"].filter(m=>M[m]&&on(m)).flatMap(m=>[M[m].ok?"":`${tkMk(m)}은 ${ymdhm(M[m].tried)}에 다시 찾지 못해서 ${ymdhm(M[m].as_of_timestamp)} 결과를 그대로 보여 드려요.${again}`,M[m].held-(M[m].blank||0)>0?`${tkMk(m)} ${M[m].held-(M[m].blank||0)}곳은 공시를 못 읽어 보류했어요.${M[m].ok?again:""}`:"",M[m].blank?`${tkMk(m)} ${M[m].blank}곳은 업종이나 상장 시기, 환율을 확인하지 못해 보류했어요.${M[m].ok?again:""}`:""]).filter(Boolean);
   const src=["us"].filter(m=>M[m]&&M[m].list&&on(m)).map(m=>`<p class="note">📋 미국 종목 목록: <a href="${esc(M[m].source_url)}" target="_blank" rel="noopener">${esc(M[m].list)}</a>${M[m].backup?" (나스닥이 응답하지 않아 쓴 예비 목록이에요. 업종과 상장 시기는 미국 증권거래위원회(SEC) 자료로 채웠어요)":""}</p>`).join("");
   const A=(d.changes||[]).filter(x=>on(x.mk)),R7=A.filter(x=>tkDay(x.d,8)),seen=new Set(),now=R7.filter(x=>{const k=x.mk+x.id;return !seen.has(k)&&seen.add(k)}),old=A.filter(x=>!now.includes(x));
   const li=x=>`<li><span class="trtag ${x.act==="in"?"up":"down"}">${x.act==="in"?"새로 들어옴":"빠짐"}</span> <b>${esc(x.name)}</b> <small class="sm">${tkMk(x.mk)} · ${esc(x.d.slice(5).replace("-","/"))}</small><br>${esc(x.why)}</li>`;
@@ -4320,7 +4321,7 @@ function rvDetail(id){const c=rvCards()[id],d=rvData(id);const th=c?rvTheme(c.th
       :rvAdm()?`<p class="note"><button class="wadd" data-rvreq="${esc(id)}" data-nm="${esc(nm)}">${P?"↺ 다시 지켜보기":"👀 이 회사 지켜보기"}</button> ${P?`${esc(P.until||"")}에 관찰 카드에서 뺀 회사예요. 누르면 내 관찰 카드로 다시 넣어요.`:rvAny(id)?"보이토스가 정리해 둔 카드가 있어서 누르면 바로 볼 수 있어요.":"누르면 다음 일요일 아침 보이토스가 관찰 카드를 만들어 매주 확인해요."}</p>`
       :`<p class="note">아직 관찰 카드가 없는 회사예요.</p>`}
   if(th)h+=`<p class="note">${th.icon||""} <b>${esc(th.name)}</b> 분야 · ${esc(th.why)}</p>`;
-  if(d){const f=d.fin||{},yrs=f.years||[];const row=(n,v)=>`<tr><td>${n}</td>${yrs.map((_,i)=>`<td class="r mono">${mny((v||[])[i])}</td>`).join("")}</tr>`;
+  if(d){const f=d.fin||{},yrs=f.years||[];h+=fxNote(f);const row=(n,v)=>`<tr><td>${n}</td>${yrs.map((_,i)=>`<td class="r mono">${mny((v||[])[i])}</td>`).join("")}</tr>`;
     h+=`<h3 style="margin-top:10px">최근 실적</h3><div style="overflow-x:auto"><table class="dt nst"><thead><tr><th>항목</th>${yrs.map(y=>`<th class="r">${esc(y)}</th>`).join("")}</tr></thead><tbody>${row("매출",f.rev)}${row("영업이익",f.op)}${row("순이익",f.ni)}${row("영업현금흐름",f.ocf)}</tbody></table></div>`;
     const S=d.signals||[];h+=`<div class="sigbox"><h3>📝 신사업 공시 <small class="sm">최근 1년</small></h3>${S.length?S.map(s=>`<h4 class="dsg">${esc(s.label)} ${s.n}건</h4><ul>${s.ev.map(e=>`<li>${esc(e.d)} <a href="${esc(e.u)}" target="_blank" rel="noopener">${esc(e.t)}</a></li>`).join("")}</ul>`).join(""):'<p class="note">최근 1년 눈에 띄는 신사업 공시는 없어요.</p>'}</div>`;
     if((d.risk||[]).length)h+=`<details class="sigbox"><summary><b>위험·자금 조달 공시</b> <small class="sm">${d.risk.length}건</small></summary><ul>${d.risk.map(e=>`<li>${esc(e.d)} <a href="${esc(e.u)}" target="_blank" rel="noopener">${esc(e.t)}</a></li>`).join("")}</ul></details>`;

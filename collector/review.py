@@ -122,6 +122,10 @@ def growth(f):
 
 def fin_out(f, mk):
     keep = {"years": (f.get("years") or [])[-5:], "unit": "원" if mk == "kr" else "달러"}
+    if f.get("fx"):
+        keep["fx"] = f["fx"]
+    if f.get("fx_unk"):   # 달러로 못 바꾼 금액은 달러처럼 보이지 않게 비움
+        return dict(keep, fx_unk=f.get("cur"), **{k: [None] * len(keep["years"]) for k in ("rev", "op", "ni", "ocf")})
     for k in ("rev", "op", "ni", "ocf"):
         keep[k] = (f.get(k) or [])[-5:]
     return keep
@@ -415,9 +419,12 @@ def run_us(rv, spec, cache, watch, near_ids, offline, limit):
                 c["f"] = hit["f"]   # 이번에 못 받으면 지난 자료
             else:
                 return c
+        c["f"] = us.to_usd(c["f"], cache)
         if not offline:
             us.fix_cap(c, c["f"])
         c["g"] = growth(c["f"])
+        if c["g"] and c["f"].get("fx_unk"):
+            c["g"].update(rev=None, op=None, cash=None)
         c["near"] = c["id"] in near_ids
         return c
 
