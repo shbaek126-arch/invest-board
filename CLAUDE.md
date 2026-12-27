@@ -7,7 +7,7 @@
   `python3 collector/datasync.py pull` 을 실행해서 최신 자료를 받아 오세요.
   (`briefing.py --dump`, `hangyeol.py` 는 Actions 밖에서 돌리면 알아서 한 번 받아 와요.)
 - main 에서 사람이·예약 작업이 직접 쓰는 파일만 main 에 커밋해요:
-  `docs/index.html`, `docs/advisor.json`, `docs/briefing_ai.json`, `docs/news_why.json`, `docs/coins.json`, `docs/discover_ai.json`, `docs/review_ai.json`, `docs/profile_ai.json`, `docs/checks_ai.json`(보이토스 확인 보고), `docs/watch_ai.json`(🧭 종목별 종합 점검), `docs/watch_research.json`(🔬 종목 딥리서치·교차검증), `docs/industry_ai.json`(🩺 산업 진단), `docs/data/event_guide.json`·`event_calendar.json`·`event_ai.json`·`event_backlog.json`(🗓️ 지표해석), `docs/data/monitor_guide.json`(신용·정책·실적 세 항목의 읽는 법), `docs/permits.json`(✅ 허락받은 출처), `docs/tts_lexicon.json`(음성 발음 사전), 코드(collector/, relay/, .github/).
+  `docs/index.html`, `docs/advisor.json`, `docs/briefing_ai.json`, `docs/news_why.json`, `docs/coins.json`, `docs/discover_ai.json`, `docs/review_ai.json`, `docs/profile_ai.json`, `docs/checks_ai.json`(보이토스 확인 보고), `docs/watch_ai.json`(🧭 종목별 종합 점검), `docs/watch_research.json`(🔬 종목 딥리서치·교차검증), `docs/industry_ai.json`(🩺 산업 진단), `docs/coin_track_ai.json`(🧿 코인 추적 판단), `docs/data/event_guide.json`·`event_calendar.json`·`event_ai.json`·`event_backlog.json`(🗓️ 지표해석), `docs/data/monitor_guide.json`(신용·정책·실적 세 항목의 읽는 법), `docs/permits.json`(✅ 허락받은 출처), `docs/tts_lexicon.json`(음성 발음 사전), 코드(collector/, relay/, .github/).
   그 밖의 수집 자료 파일은 main 에 커밋하지 마세요.
 - 수집 workflow 는 `python collector/datasync.py pull` → 수집 → `python collector/datasync.py push "메시지" 파일...` 순서로 돌아요.
 - 화면은 Cloudflare 워커(relay/worker.js)가 raw.githubusercontent.com 의 data 브랜치 → main 순서로 찾아서 보여 줘요.
@@ -171,7 +171,7 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
    - 저장소는 누구나 볼 수 있어요. 담당자 이름·메일 주소·답장 원문과, 거절했거나 답을 기다리는 곳은 저장소에 적지 않아요. 회귀 테스트 `tests/test_permits.py`·`tests/test_permits.mjs`(게이트 9/11).
 
 24. **아이디마다 자기 종목만 (2026-12-25 사용자 요청)**
-   - 아이디마다 관심 종목이 달라서, 지금 브리핑 ②(글·음성), 지분구조·회사 프로필의 `감시 종목`, 다가오는 일정, 투자검토 관찰 카드, 비서 노트·확인 보고의 종목 이야기는 로그인한 사람의 목록만 보여요. 💠 XRP 추적은 모두 함께 보는 화면이에요. 종목 목록을 쓰는 화면을 새로 만들면 `trkList()`(감시)·`rvCards()`(관찰 카드)·`myTags()`(종목 묶음)를 거쳐요. `RAI.cards` 나 수집 자료의 `감시` 표시를 바로 쓰면 다른 사람 종목이 섞여요.
+   - 아이디마다 관심 종목이 달라서, 지금 브리핑 ②(글·음성), 지분구조·회사 프로필의 `감시 종목`, 다가오는 일정, 투자검토 관찰 카드, 비서 노트·확인 보고의 종목 이야기는 로그인한 사람의 목록만 보여요. 🧿 코인 추적_1종도 아이디마다 고른 코인이 달라요(27번). 종목 목록을 쓰는 화면을 새로 만들면 `trkList()`(감시)·`rvCards()`(관찰 카드)·`myTags()`(종목 묶음)를 거쳐요. `RAI.cards` 나 수집 자료의 `감시` 표시를 바로 쓰면 다른 사람 종목이 섞여요.
    - 미리 만든 글과 mp3 는 관리자 목록이에요. 다른 아이디는 `now_brief.json` 의 종목별 토막(`items`)에서 자기 것만 골라 화면이 이어 읽어요(`nowSecs`).
    - 비서 노트의 시장 이야기는 모두 같은 글이고, 종목 이야기는 `stocks`(감시 종목마다 한 토막)에 적어 아이디마다 자기 것만 보여요. 관리자가 아니면 화면의 `noteMine`·`chkMine` 이 내 목록에 없는 감시 종목이 든 줄과 문장을 빼고, 음성도 그 글로 새로 만들어요. 그래서 노트는 한 줄에 감시 종목 하나만, 제목에는 종목 이름 없이 써요. 쓰는 법은 `briefing.py` `NOTE_GUIDE`(예약 작업이 읽는 guide.txt)와 `checks.py` `HOW` 에 있고, `factbase.py --check-advisor` 가 빠진 종목과 섞인 줄을 찾아요. 시장 이야기에 늘 나오는 큰 회사는 화면 `NM_BIG` 과 `factbase.note_stocks` 를 똑같이 맞춰요.
    - 관찰 카드의 글은 `review_ai.json` 하나를 함께 쓰고, 다른 아이디의 목록은 워커 KV `rvw:아이디`(12곳까지, 관리자 말고 모두 합쳐 30곳까지)에만 둬요. 저장소에는 합친 목록(`others`)과 관리자 목록에 없는 회사(`hid`)만 남고 **아이디는 적지 않아요**. 이 칸들은 `review_req.py`·`cardswap.py` 만 고쳐요. 관리자 목록은 `cards` 에서 `hid` 를 뺀 것이고, 자동 교체는 관리자 목록에만 해요. 회귀 테스트 `tests/test_review_req.py`·`tests/test_note_stocks.py`·`tests/test_personal.mjs`·`tests/test_worker_auth.mjs`(게이트 8·9/11).
@@ -186,3 +186,9 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
 26. **지분구조 표의 뜻 (2026-12-27 사용자 요청)**
    - `다른 큰 주주` 칸은 최대주주 쪽을 뺀 5% 이상 주주만 세고(`oBigs`), 정기보고서 명단과 그 뒤의 5% 보고를 합쳐 한 주주를 한 번만 세요. ▲▼ 같은 기호 대신 `늘림·줄임·빠짐`(최근 2년 안 첫 보고와 견준 결과, 빠짐은 5% 아래)으로 적어요.
    - 칸 제목 아래 작은 글씨에 기간이나 대상을 꼭 적어요(`1년 변화`는 최대주주 쪽 지분율, 매매 흐름은 12개월). 회귀 테스트 `tests/test_own_big.mjs`(게이트 9/11).
+
+27. **코인 추적_1종 (2026-12-27 사용자 요청, 옛 이름 XRP 추적)**
+   - 코인 하나를 정해 오래 지켜보는 화면이에요. 화면 열쇠는 `xrp` 를 그대로 쓰고(저장된 값·정정 이력이 이어지게), 고른 코인은 아이디마다 워커 `/api/coins` 의 `one`(코인 id·기호·이름·시작일)에만 둬요. 저장한 적이 없으면 XRP 를 보여요. 며칠째인지는 한국 날짜로 세고 시작한 날이 1일째예요.
+   - 시장온도(주간·월간·연간)·걸림돌·자동 판정은 `collector/cointrack.py`(crypto.yml, AI 없음)가 `docs/coin_track.json`(data 브랜치)에 적어요. 못 받은 값은 빼고, 1년 치 기록이 없으면 연간 온도를 비워요. 심각한 걸림돌이 하나면 `중단 검토`, 주의가 셋이면 `계속하되 점검`이에요. 기사 건수는 '확인할 것'으로만 보이고 판정에 넣지 않아요. 기준 숫자를 바꾸면 화면 설명과 `read_guide.json` 도 함께 바꿔요. 날마다 적는 `log` 의 지난 줄은 고치지 않아요.
+   - 보이토스 판단은 `docs/coin_track_ai.json`(main)이고, 종합 점검 예약 작업의 `watchai.py --dump` 안 `코인 추적` 묶음에 쓰는 법과 차례(이레가 지났거나 자동 판정이 바뀐 코인, 한 번에 1종)가 들어 있어요. 계속할 까닭·걸림돌·멈출 조건을 모두 적고, 중단 판단은 직접 연 1차 자료가 있어야 해요. 자동 판정이 '중단 검토'면 글보다 먼저 보여요. '추적할지'의 판단이고 사고팔라는 말은 쓰지 않아요.
+   - ETF·거래소 지갑·원장·도입 기사는 XRP 를 골랐을 때만 나와요. 다른 코인에서는 없는 자료를 없다고 적어요. 회귀 테스트 `tests/test_cointrack.py`·`tests/test_cointrack.mjs`(게이트 9/11).

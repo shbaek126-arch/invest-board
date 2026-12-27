@@ -953,6 +953,22 @@ table.al-m>:is(tbody,tfoot)>tr>td{vertical-align:middle}th.al-r .srtx>i{margin:0
 @media(min-width:1101px){.duty{order:9;flex:none;padding:0 20px 4px;border:0}main{padding-bottom:4px}}
 @media(prefers-reduced-motion:no-preference){.duty{animation:duty 1.6s ease-in-out 1s 3}}
 @keyframes duty{50%{opacity:.15}}
+/* 🧿 코인 추적_1종 */
+.c1v{display:flex;flex-direction:column;gap:14px;margin-bottom:14px}.c1v h3{margin:0 0 6px;font-size:16px}.c1v h4{margin:10px 0 4px;font-size:13px}.c1v p{margin:4px 0}
+.c1w{font-size:13px;padding:4px 8px;border-left:2px solid var(--gold,#d9b25a)}.c1h,.c1j,.c1g,.c1o,.c1s2{border:1px solid var(--rule2);border-radius:6px;padding:12px 14px}
+.c1hd{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}.c1hd h3{font-size:20px;color:var(--gold,#d9b25a);margin:0}.c1d b{font-size:16px;color:var(--teal)}.c1d small{color:var(--mute)}
+.c1c{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.c1c span,.c1vd{border:1px solid var(--rule2);border-radius:14px;padding:3px 10px;font-size:13px}.c1c .up,.c1cf .up{color:var(--up)}.c1c .down{color:var(--down)}
+.c1vd{margin-left:6px;font-size:14px}.v-keep.c1j{border-left:4px solid var(--teal)}.v-check.c1j{border-left:4px solid var(--gold,#d9b25a)}.v-stop.c1j{border-left:4px solid #e2554a}.v-hold.c1j{border-left:4px solid var(--mute)}
+.c1c .v-keep,.v-keep .c1vd{border-color:var(--teal)}.c1c .v-check,.v-check .c1vd{border-color:var(--gold,#d9b25a)}.c1c .v-stop,.v-stop .c1vd{border-color:#e2554a}
+.c1hl{font-size:15px;font-weight:600;line-height:1.6}.c1s{font-size:12px}.c1q label{display:block;font-weight:600;font-size:13px;margin:6px 0 4px}.c1q label small{font-weight:400;color:var(--mute)}
+#c1res{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.c1cf{border:1px solid var(--teal);border-radius:5px;padding:8px 12px;margin:8px 0}.c1cf .lnk{margin:0 6px 0 0;padding:5px 12px}
+.c1p summary{cursor:pointer;font-size:13px;color:var(--mute)}.c1p ul{margin:4px 0;padding-left:18px;font-size:13px}.c1p small,.c1hl2 small{color:var(--mute)}
+.c1ts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:8px 0}.c1t{border:1px solid var(--rule);border-radius:6px;padding:8px 12px}.c1t h4{margin:0}.c1n{font-size:18px}.c1n b{font-size:26px;margin:0 6px 0 2px}.c1n span{font-size:14px}
+.c1b{position:relative;height:8px;border-radius:4px;background:linear-gradient(90deg,#4c7fd9,#6fb7d9 35%,#8a96a8 50%,#e0b04a 70%,#e2554a);margin:6px 0 10px}.c1b i{position:absolute;top:-4px;width:4px;height:16px;margin-left:-2px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 2px var(--sheet)}
+.c1t ul{list-style:none;margin:0;padding:0;font-size:12.5px}.c1t li{display:grid;grid-template-columns:1fr 32px 104px;gap:6px;padding:2px 0}.c1t li b{text-align:right}.c1t li small{color:var(--mute);text-align:right}
+.xsig.c1ol li{display:flex;gap:10px;align-items:flex-start}.xsig.c1ol li>b{flex:0 0 104px;width:auto}.xsig.c1ol li small{margin-left:0}.c1ol .l-stop>b{color:#e2554a}.c1ol .l-warn>b{color:var(--gold,#d9b25a)}
+.c1hl2{list-style:none;margin:0;padding:0;font-size:13px;display:flex;flex-wrap:wrap;gap:4px 20px}.c1v tr.on td{background:color-mix(in srgb,var(--teal) 14%,transparent)}
+@media(max-width:600px){.xsig.c1ol li{flex-direction:column;gap:2px}.xsig.c1ol li>b{flex:none}}
 </style>
 <script src="prose.js"></script>
 </head>
@@ -984,7 +1000,7 @@ table.al-m>:is(tbody,tfoot)>tr>td{vertical-align:middle}th.al-r .srtx>i{margin:0
     <div class="pmtb" id="pmt" hidden></div>
     <div class="scroll" id="newsgrid"><div class="nowbar" id="nowbar" hidden><div><small>지금 보는 종목</small><b id="nwnm"></b><span id="nwmk"></span><span class="mono" id="nwx"></span><button id="nwup" type="button" title="이 종목 맨 위로 올라가기">↑ 종목 맨 위로</button></div></div><p class="cyc" id="cyc"></p><div class="nfil" id="nfil" hidden></div><div class="qpan" id="qpan" hidden></div><table class="nst"><thead><tr><th>기사 시각<small>한국 시간</small></th><th>분류</th><th>헤드라인 · 요약</th><th class="s">출처<button class="ngtop" id="ngtop" type="button" hidden title="뉴스 맨 위로 올라가기">▲ 맨 위로</button></th></tr></thead>
       <tbody id="news"></tbody>
-    </table><div class="brcard" id="brief" hidden></div><div class="ins" id="ins" hidden></div><div class="ind" id="ind" hidden></div><div class="mny" id="mny" hidden></div><div class="mny thm" id="thm" hidden></div><div class="mny xrpv" id="xrpv" hidden></div><div class="mny trk" id="trk" hidden></div><div class="mny trk" id="vpv" hidden></div><div class="mny trd" id="trd" hidden></div><div class="mny gau" id="gau" hidden></div><div class="mny evt" id="evt" hidden></div><div class="mny evt" id="mon" hidden></div><div class="mny cry" id="cry" hidden></div><div class="mny own" id="own" hidden></div><div class="mny own prf" id="prf" hidden></div><div class="mny trd dsc" id="dsc" hidden></div><div class="mny trd dsc rvw" id="rvw" hidden></div><div class="adv" id="adv" hidden></div></div>
+    </table><div class="c1v" id="cnv" hidden></div><div class="brcard" id="brief" hidden></div><div class="ins" id="ins" hidden></div><div class="ind" id="ind" hidden></div><div class="mny" id="mny" hidden></div><div class="mny thm" id="thm" hidden></div><div class="mny xrpv" id="xrpv" hidden></div><div class="mny trk" id="trk" hidden></div><div class="mny trk" id="vpv" hidden></div><div class="mny trd" id="trd" hidden></div><div class="mny gau" id="gau" hidden></div><div class="mny evt" id="evt" hidden></div><div class="mny evt" id="mon" hidden></div><div class="mny cry" id="cry" hidden></div><div class="mny own" id="own" hidden></div><div class="mny own prf" id="prf" hidden></div><div class="mny trd dsc" id="dsc" hidden></div><div class="mny trd dsc rvw" id="rvw" hidden></div><div class="adv" id="adv" hidden></div></div>
   </section>
   <div class="spl" data-spl="m" role="separator" aria-orientation="vertical" tabindex="0" aria-label="시세 칸 폭 조절" title="끌어서 폭을 조절해요. 두 번 누르면 처음 폭으로 돌아가요"></div>
   <div class="spl" data-spl="s" role="separator" aria-orientation="vertical" tabindex="0" aria-label="메뉴 칸 폭 조절" title="끌어서 폭을 조절해요. 두 번 누르면 처음 폭으로 돌아가요"></div>
@@ -1047,11 +1063,11 @@ const CYC={advisor:"비서 노트는 매일 20:50(베트남 18:50)에 새로 써
   profile:"새 사업·분기 보고서와 공시를 21:00(베트남 19:00) 뒤에 하루 한 번 확인해요. 못 읽은 종목이 남으면 1시간마다 이어서 읽어요. 보이토스 정리는 매일 01:19(베트남 23:19)에 감시 종목부터 몇 곳씩 더해져요.",
   discover:"매주 일요일 03:17(베트남 01:17)에 새로 찾아요. GitHub 사정으로 몇 시간 늦을 수 있고, 자료를 못 받으면 두 시간마다 자동으로 다시 찾아요. 08:43(베트남 06:43)에는 회사별 정성 평가를 더해요.",
   review:"새싹 후보는 매주 일요일 03:17(베트남 01:17) 종목 발굴 뒤에 새로 찾아요. 09:43(베트남 07:43)에는 보이토스가 관찰 카드를 고치고 조건에서 벗어난 카드를 새 회사로 바꿔요.",
-  xrp:"30분마다 업데이트돼요."};
+  xrp:"30분마다 업데이트돼요. 추적할 코인을 바꾸면 몇 분 안에 첫 자료를 받아요. 보이토스 판단은 일주일에 한 번, 또는 자동 판정이 바뀌면 새로 써요."};
 function cycLine(){const c=CYC[cat],t=c==null?NEWS_CYC:typeof c==="string"?c:(c[msub]||"");return (t?`<b>🔄 업데이트 주기</b><span class="cycx">${t}${/베트남/.test(t)?" <small>시각은 한국 시간이고, 괄호 안은 베트남 시간이에요.</small>":""}</span>`:"")+MKLG}
 const CATS=[["all","전체","투자"],["breaking","⚡ 속보","투자"],["국내주식","국내주식","투자"],["미국주식","미국주식","투자"],["가상자산","가상자산","투자"],["watch","★ 관심종목","투자"],
   ["gen","일반 전체","일반"],["경제","경제","일반"],["부동산","부동산","일반"],["정치","정치","일반"],["사회","사회","일반"],["국제","국제","일반"],["IT·과학","IT·과학","일반"],["문화·생활","문화·생활","일반"],["every","투자+일반 모두","일반"],
-  ["advisor","🧑‍💼 보이토스 비서 브리핑","분석"],["insight","📊 보이토스 인사이트","분석"],["gauge","📐 투자지표","분석"],["events","🗓️ 지표해석 (이벤트 일정)","분석"],["gls","📖 경제용어","분석"],["liq","💧 신용·유동성 모니터","분석"],["policy","⚖️ 정책·규제·관세 레이더","분석"],["crypto","🪙 가상자산 동향","분석"],["industry","🏭 산업 흐름","분석"],["trade","🚢 수출입 동향","분석"],["money","🏦 기관·수급","분석"],["theme","🧩 국내 테마","분석"],["vinv","💼 가상투자(모의투자)","분석"],["track","🔭 종목 감시","분석"],["own","👥 지분구조","분석"],["profile","🏢 회사 프로필","분석"],["discover","🔎 종목 발굴","분석"],["review","🌱 투자검토","분석"],["earn","🗂️ 실적·가이던스 캘린더","분석"],["xrp","💠 XRP 추적","분석"],
+  ["advisor","🧑‍💼 보이토스 비서 브리핑","분석"],["insight","📊 보이토스 인사이트","분석"],["gauge","📐 투자지표","분석"],["events","🗓️ 지표해석 (이벤트 일정)","분석"],["gls","📖 경제용어","분석"],["liq","💧 신용·유동성 모니터","분석"],["policy","⚖️ 정책·규제·관세 레이더","분석"],["crypto","🪙 가상자산 동향","분석"],["industry","🏭 산업 흐름","분석"],["trade","🚢 수출입 동향","분석"],["money","🏦 기관·수급","분석"],["theme","🧩 국내 테마","분석"],["vinv","💼 가상투자(모의투자)","분석"],["track","🔭 종목 감시","분석"],["own","👥 지분구조","분석"],["profile","🏢 회사 프로필","분석"],["discover","🔎 종목 발굴","분석"],["review","🌱 투자검토","분석"],["earn","🗂️ 실적·가이던스 캘린더","분석"],["xrp","🧿 코인 추적_1종","분석"],
   ["permit","✅ 허락받은 출처","출처"]];
 /* 분석 항목 묶음(2026-12-23 사용자 요청). 분석 항목을 새로 만들면 여기에도 꼭 넣어요. "gls"(경제용어)는 수집 자료가 아니라 사전 화면이라 corrections.py 에는 없어요 */
 const AGRP=[["거시·해석",["advisor","insight","gauge","events","gls","liq","policy"]],["산업·수급",["industry","trade","money","theme"]],["종목·기업·검증",["track","own","profile","discover","review","earn","vinv"]],["디지털자산",["crypto","xrp"]]];
@@ -1274,7 +1290,7 @@ function renderTopicBox(){const b=$("tpbox");
   b.innerHTML=`<div class="tph"><b>보고 싶은 분야를 고르세요 <small>(최대 ${TOPIC_MAX}개 · ${myTopics.length}개 골랐어요)</small></b><button data-tpclose type="button" aria-label="닫기">✕</button></div><div class="tpg">${TOPICS.map(([k])=>{const on=myTopics.includes(k);return `<label${!on&&myTopics.length>=TOPIC_MAX?' class="off"':""}><input type="checkbox" data-tpk="${esc(k)}"${on?" checked":""}${!on&&myTopics.length>=TOPIC_MAX?" disabled":""}>${esc(k)}</label>`}).join("")}</div><p>고른 분야는 왼쪽 메뉴의 '내 분야'에 나와요. '뉴스분야' 다섯 묶음은 늘 있어요. 기사 제목·요약에 그 분야 낱말이 있으면 골라 보여 주고, 일반뉴스에 실린 기사도 함께 나와요. 반도체·2차전지·전고체 배터리·수소는 이름으로 따로 찾고, 모든 분야는 업계 전문 매체(가스신문·디일렉 등) 기사까지 더해 최근 7일치를 보여 줘요.${acct?" 로그인 계정에 저장돼서 다른 기기에서도 똑같이 보여요.":""}</p>`}
 function setTopics(L){myTopics=TOPICS.map(t=>t[0]).filter(n=>L.includes(n));topicSet=true;store.set("mytopics",myTopics);store.set("mytopicsset",true);tsel=tsel.filter(n=>isTG(n)||myTopics.includes(n));saveSel();pushWatch();renderTopicBox();renderNews()}
 /* 검색어와 이어지는 보드 안 항목(2026-12-23 사용자 요청). 이름·별칭·분야 낱말이 맞는 것만 보이고, 까닭은 단추의 title 에 적어요. 보던 화면은 관련 항목이 아니에요 */
-const QCAT=[["policy",/관세|규제|법안|통상|정책/],["liq",/금리|신용|유동성|스프레드|하이일드|회사채/],["gauge",/금리|환율|물가|공포|코스피|코스닥|나스닥|S&P|VIX|유가|달러|RSI|OBV/i],["events",/금리|물가|고용|실업|연준|FOMC|CPI|PCE|GDP|금통위/i],["trade",/수출|수입|무역/],["money",/국민연금|연기금|외국인|기관|수급/],["earn",/실적|가이던스|어닝/],["own",/지분|대주주/],["crypto",/비트코인|이더리움|솔라나|가상자산|암호화폐|스테이블코인|BTC|ETH/i],["xrp",/XRP|리플|엑스알피/i]];
+const QCAT=[["policy",/관세|규제|법안|통상|정책/],["liq",/금리|신용|유동성|스프레드|하이일드|회사채/],["gauge",/금리|환율|물가|공포|코스피|코스닥|나스닥|S&P|VIX|유가|달러|RSI|OBV/i],["events",/금리|물가|고용|실업|연준|FOMC|CPI|PCE|GDP|금통위/i],["trade",/수출|수입|무역/],["money",/국민연금|연기금|외국인|기관|수급/],["earn",/실적|가이던스|어닝/],["own",/지분|대주주/],["crypto",/비트코인|이더리움|솔라나|가상자산|암호화폐|스테이블코인|BTC|ETH/i],["xrp",/XRP|리플|엑스알피|코인\s*추적/i]];
 let QGL=null,qRelSt=0,qRelBad=false;
 async function qRelLoad(){if(qRelSt)return;qRelSt=1;await Promise.all([IDG||loadIDG(),themes||loadThemes(),TRK||WT||loadWatch(),getJSON("data/glossary.json").then(j=>{QGL=(j.terms||[]).map(t=>({t:t.term,x:t,n:[t.term,t.term.replace(/\s*\(.*/,""),...(t.aliases||[])]}))}).catch(()=>{})]);
   qRelBad=!QGL||!themes||!IDG||!!IDG.fail;qRelSt=2;const b=$("qrel");if(b)b.innerHTML=qRelHtml($("q").value.trim())}
@@ -1344,8 +1360,8 @@ function renderNews(){
   const nRow=(g,lb)=>{const L=CATS.filter(c=>c[2]===g);return sFold(g,lb,L.length,L.some(c=>c[0]===cat),L.map(cb).join(""))};
   drawFilters(AGRP.map(([n,L])=>`<section role="group" aria-label="${n}"><h6>${n}</h6>${L.map(k=>cb(CATS.find(c=>c[0]===k))).join("")}</section>`).join("")+`<section role="group" aria-label="NEWS"><h6>NEWS</h6>${nRow("투자","투자뉴스")}${nRow("일반","일반뉴스")}${topicRow()}${cntNote()}${cb(CATS.find(c=>c[0]==="permit"))}</section>`);
   if([glsShow(cat==="gls"),pmtShow(cat==="permit")].some(Boolean)){BRFN.hidden=true;$("cnt").textContent="";const co=$("corr");if(co)co.hidden=true;return}
-  $("cyc").innerHTML=cycLine();$("nfil").hidden=true;if(ANA.includes(cat)&&window._cc!==cat)$("cnt").textContent="";window._cc=cat;const isIns=cat==="insight",isInd=cat==="industry",isM=cat==="money",isT=cat==="theme",isX=cat==="xrp",isA=cat==="advisor",isK=cat==="track",isR=cat==="trade",isD=cat==="discover",isV=cat==="review",isG=cat==="gauge",isC=cat==="crypto",isO=cat==="own",isP=cat==="profile",isVP=cat==="vinv",isE=cat==="events",isMN=MONC.includes(cat);$("evt").hidden=!isE;$("mon").hidden=!isMN;$("vpv").hidden=!isVP;$("own").hidden=!isO;$("prf").hidden=!isP;$("gau").hidden=!isG;$("cry").hidden=!isC;$("rvw").hidden=!isV;$("trk").hidden=!isK;$("trd").hidden=!isR;$("dsc").hidden=!isD;$("adv").hidden=!isA;$("xrpv").hidden=!isX;$("ins").hidden=!isIns;$("ind").hidden=!isInd;$("mny").hidden=!isM;$("thm").hidden=!isT;$("newsgrid").querySelector("table").hidden=isIns||isInd||isM||isT||isX||isA||isK||isR||isD||isV||isG||isC||isO||isP||isVP||isE||isMN;
-  BRFN.hidden=false;if(!(isIns||isInd||isM||isT||isX||isA||isK||isR||isD||isV||isG||isO||isP||isVP||isE||isMN)&&!NB)loadNB();$("brief").hidden=!(isIns||isInd||isM||isT||isX||isR||isC)||(isInd&&indV()==="diag");if(!$("brief").hidden)renderBrief();brBtns();
+  $("cyc").innerHTML=cycLine();$("nfil").hidden=true;if(ANA.includes(cat)&&window._cc!==cat)$("cnt").textContent="";window._cc=cat;const isIns=cat==="insight",isInd=cat==="industry",isM=cat==="money",isT=cat==="theme",isX=cat==="xrp",isA=cat==="advisor",isK=cat==="track",isR=cat==="trade",isD=cat==="discover",isV=cat==="review",isG=cat==="gauge",isC=cat==="crypto",isO=cat==="own",isP=cat==="profile",isVP=cat==="vinv",isE=cat==="events",isMN=MONC.includes(cat);$("evt").hidden=!isE;$("mon").hidden=!isMN;$("vpv").hidden=!isVP;$("own").hidden=!isO;$("prf").hidden=!isP;$("gau").hidden=!isG;$("cry").hidden=!isC;$("rvw").hidden=!isV;$("trk").hidden=!isK;$("trd").hidden=!isR;$("dsc").hidden=!isD;$("adv").hidden=!isA;$("xrpv").hidden=$("cnv").hidden=!isX;$("ins").hidden=!isIns;$("ind").hidden=!isInd;$("mny").hidden=!isM;$("thm").hidden=!isT;$("newsgrid").querySelector("table").hidden=isIns||isInd||isM||isT||isX||isA||isK||isR||isD||isV||isG||isC||isO||isP||isVP||isE||isMN;
+  BRFN.hidden=false;if(!(isIns||isInd||isM||isT||isX||isA||isK||isR||isD||isV||isG||isO||isP||isVP||isE||isMN)&&!NB)loadNB();$("brief").hidden=!(isIns||isInd||isM||isT||isX||isR||isC)||(isInd&&indV()==="diag")||(isX&&!c1Xrp());if(!$("brief").hidden)renderBrief();brBtns();
   try{renderCorr()}catch{}
   if(!qCtx){$("nfil").classList.remove("stk");$("newsgrid").style.setProperty("--qh","0px");qStk()}
   $("qpan").hidden=!qPane();if(qPane()){$("newsgrid").querySelector("table").hidden=true;$("cnt").textContent="";$("qpan").innerHTML=qPaneHtml();qBar("");return}if(qCtx)qBar("");
@@ -1385,7 +1401,7 @@ function put(it){it.key=it.t==="coin"&&it.usd?"cg:"+it.id:it.t+":"+it.id;const o
 let acct=null,syncT=null;
 /* 자료 파일을 못 받으면 한 번 더 받고, 그래도 안 되면 공개 저장소에서 바로 받아요 (2026-12-25: 배포 뒤 워커가 파일을 못 줘서 관찰 카드가 '없어요'로 보인 일).
    저장소 파일만 이렇게 받아요. 로그인이 풀렸거나(401·403) 개인 자료(api/)·바깥 주소는 그대로 실패로 둬요 */
-const GH_RAW="https://raw.githubusercontent.com/shbaek126-arch/invest-board/",GH_MAIN=/^(coins|advisor|briefing_ai|news_why|discover_ai|review_ai|profile_ai|checks_ai|watch_ai|watch_research|industry_ai|tts_lexicon)\.json$/;
+const GH_RAW="https://raw.githubusercontent.com/shbaek126-arch/invest-board/",GH_MAIN=/^(coins|advisor|briefing_ai|news_why|discover_ai|review_ai|profile_ai|checks_ai|watch_ai|watch_research|industry_ai|tts_lexicon|coin_track_ai)\.json$/;
 const repoFile=u=>/^[\w\-/]+\.json$/.test(u)&&!/^api\//.test(u)&&u!=="config.json";
 async function rawJSON(u){for(const b of GH_MAIN.test(u)?["main"]:["data","main"]){const r=await fetch(`${GH_RAW}${b}/docs/${u}?t=${Math.floor(Date.now()/6e4)}`,{credentials:"omit",referrerPolicy:"no-referrer"}).catch(()=>null);if(r&&r.ok)return r.json();if(!r||r.status!==404)break}throw new Error("자료를 못 받았어요: "+u)}
 async function getJSON(u){for(let i=0;;i++){let st=0;try{const r=await fetch(u,{cache:"no-cache"});st=r.status;if(st===401&&acct)location.reload();if(!r.ok)throw new Error(st);return await r.json()}
@@ -1397,14 +1413,14 @@ function pushWatch(){if(!acct)return;clearTimeout(syncT);syncT=setTimeout(()=>fe
 // 로그아웃 뒤 '뒤로 가기'로 저장된 화면이 다시 보이지 않게: 로그인이 풀렸으면 바로 로그인 화면으로
 addEventListener("pageshow",e=>{if(!e.persisted||!acct)return;const d=document.documentElement.style;d.visibility="hidden";fetch("api/me",{cache:"no-store"}).then(r=>{if(r.ok)d.visibility="";else location.reload()}).catch(()=>{d.visibility=""})});
 /* 로그아웃하면 이 기기에 남은 내 관심종목·관심 분야를 지워서 다음 사람에게 보이지 않게 */
-function logoutClean(){for(const k of ["watch2","mytopics","mytopicsset","topics","topic","wtsel","owner","osel","psel","rvops"])try{localStorage.removeItem(k)}catch{}}
+function logoutClean(){for(const k of ["watch2","mytopics","mytopicsset","topics","topic","wtsel","owner","osel","psel","rvops","cone"])try{localStorage.removeItem(k)}catch{}}
 async function initAccount(){
   try{const r=await fetch("api/me",{cache:"no-store"});if(!r.ok)return;const ct=r.headers.get("content-type")||"";if(!ct.includes("json"))return;acct=await r.json()}catch{return}
-  loadTrk().then(mineRe);loadRvm().then(mineRe);
+  loadTrk().then(mineRe);loadRvm().then(mineRe);c1Load();
   $("acct").hidden=false;$("acct").innerHTML=`<span class="aid">👤 ${esc(acct.id)}</span><span class="alk">${acct.admin?'<a href="admin">사용자 관리</a>':'<a href="account">내 계정</a>'}<a href="logout" onclick="logoutClean();location.replace('logout');return false">로그아웃</a></span>`;
   // 관심종목·관심 분야는 사람마다 따로 (2026-12-14): 이 기기에 남은 값이 다른 아이디 것이면 버리고 기본값에서 시작
   const owner=store.get("owner",null),mine=owner===acct.id||(owner==null&&acct.admin);
-  if(!mine){watch=DEFAULT_WATCH.slice();store.set("watch2",watch);myTopics=["반도체","2차전지","전고체 배터리","수소"];store.set("mytopics",myTopics);store.set("mytopicsset",false);topicSet=false;tsel=[];saveSel();store.set("wtsel",null);wtSel=null;oSel=pSel="";store.set("osel","");store.set("psel","");store.set("rvops",[]);
+  if(!mine){watch=DEFAULT_WATCH.slice();store.set("watch2",watch);myTopics=["반도체","2차전지","전고체 배터리","수소"];store.set("mytopics",myTopics);store.set("mytopicsset",false);topicSet=false;tsel=[];saveSel();store.set("wtsel",null);wtSel=null;oSel=pSel="";store.set("osel","");store.set("psel","");store.set("rvops",[]);store.set("cone",null);
     try{buildWatchRx();renderSegs();renderMkt();renderTopicBox();renderNews()}catch{}}
   store.set("owner",acct.id);
   try{const j=await getJSON("api/watch");
@@ -2027,10 +2043,10 @@ const nbOf=()=>{if(ANA.includes(cat)||!NB)return null;
     return {label:KS.join("·")+" 분야",hours:Math.max(...L.map(b=>b.hours)),n:L.reduce((a,b)=>a+b.n,0),lines,stories:L.flatMap(b=>b.stories||[]),audios:L.map(b=>b.audio).filter(Boolean)}}
   return (NB.cats||{})[cat]};
 function catItems(){return items.filter(it=>catOk(it,false))}
-async function briefText(){if(cat==="advisor"){if(!nowOk())await loadNow();if(nowOk())return nowText()}const nb=nbOf();if(nb)return newsText(nb);const b=cat==="advisor"?advB():ANA.includes(cat)&&BRF&&!(cat==="industry"&&indV()==="diag")&&(BRF.tabs||{})[cat];const lines=speakLines();const sp=ttsSpans(lines);
+async function briefText(){if(cat==="advisor"){if(!nowOk())await loadNow();if(nowOk())return nowText()}const nb=nbOf();if(nb)return newsText(nb);const b=cat==="advisor"?advB():ANA.includes(cat)&&BRF&&!(cat==="industry"&&indV()==="diag")&&cat!=="xrp"&&(BRF.tabs||{})[cat];const lines=speakLines();const sp=ttsSpans(lines);
   const title=b?b.title:ANA.includes(cat)?"브리핑":"뉴스 브리핑";const sub=b?`${dtW(b.date,b.time)} · ${b.ai?"AI 분석":"수치 요약"}`:ANA.includes(cat)?"지금 화면 수치로 만든 브리핑":"지금 목록의 최신 기사 제목";
   let m=$("brmodal");if(!m){m=document.createElement("div");m.id="brmodal";m.className="brmodal";document.body.appendChild(m)}
-  m.innerHTML=`<div class="brbox" role="dialog" aria-modal="true" aria-label="브리핑 내용"><div class="brmh"><div><small>🧭 ${esc({advisor:"보이토스 브리핑",insight:"보이토스 인사이트",industry:"산업 흐름",money:"기관·수급",theme:"국내 테마",xrp:"XRP 추적",trade:"수출입 동향"}[cat]||"")} 브리핑 · ${esc(sub)}</small><h3>${esc(title)}</h3></div><button class="brx" data-brclose type="button" aria-label="닫기">✕</button></div>
+  m.innerHTML=`<div class="brbox" role="dialog" aria-modal="true" aria-label="브리핑 내용"><div class="brmh"><div><small>🧭 ${esc({advisor:"보이토스 브리핑",insight:"보이토스 인사이트",industry:"산업 흐름",money:"기관·수급",theme:"국내 테마",xrp:"코인 추적_1종",trade:"수출입 동향"}[cat]||"")} 브리핑 · ${esc(sub)}</small><h3>${esc(title)}</h3></div><button class="brx" data-brclose type="button" aria-label="닫기">✕</button></div>
     <div class="brmb">${sp.reduce((g,l,i)=>(i%3?g[g.length-1].push(l):g.push([l]),g),[]).map(g=>`<p>${g.join(" ")}</p>`).join("")}</div>
     <div class="brmf"><button class="brfin brvm" data-devvoice type="button" title="선희 음성(서버에서 만든 mp3)과 이 기기에 깔린 음성 중 고르기">${store.get("devvoice",false)?"🗣 이 기기 음성":"🎙 선희 음성"}</button><button class="brfin" data-brief type="button">${brMine()?"⏹ 멈춤":"🔊 브리핑 듣기"}</button><button class="brfin" data-brclose type="button">닫기</button></div></div>`;
   m.hidden=false;document.body.style.overflow="hidden"}
@@ -2045,7 +2061,7 @@ function newsText(nb){const t=new Date(NB.updated);
 function briefTextClose(){const m=$("brmodal");if(m){m.hidden=true;document.body.style.overflow=""}}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")briefTextClose()});
 async function briefAudio(){if(!ANA.includes(cat)&&(!NB||Date.now()-new Date(NB.updated)>36e5))await loadNB();
-  if(cat==="advisor"&&brMode==="now"&&!nowOk())await loadNow();if((cat==="advisor"||cat==="discover"||cat==="review")&&!BRF)await loadBrief();if((cat==="track"||cat==="vinv")&&!WT)await loadWatch().catch(()=>{});if(cat==="trade"&&!TRD)await loadTrade();if(cat==="industry"&&indV()==="diag")return false;const b=cat==="advisor"?(brMode==="now"&&nowOk()?(NOW.audio&&!trkMine()?{audio:NOW.audio,date:NOW.updated,marks:NOW.marks}:{audio:null}):advB(true)):cat==="track"?(trkMine()?null:WT&&WT.brief):cat==="trade"?TRD&&TRD.brief:cat==="review"&&rvOwn()?null:(cat==="discover"||cat==="review")?BRF&&(BRF.extra||{})[cat]:ANA.includes(cat)?BRF&&(BRF.tabs||{})[cat]:nbOf();if(b&&b.audios&&b.audios.length>1)return playSeq(b.audios);if(b&&b.audios&&!b.audio)b.audio=b.audios[0];if(!b||!b.audio)return false;
+  if(cat==="advisor"&&brMode==="now"&&!nowOk())await loadNow();if((cat==="advisor"||cat==="discover"||cat==="review")&&!BRF)await loadBrief();if((cat==="track"||cat==="vinv")&&!WT)await loadWatch().catch(()=>{});if(cat==="trade"&&!TRD)await loadTrade();if(cat==="industry"&&indV()==="diag"||cat==="xrp")return false;const b=cat==="advisor"?(brMode==="now"&&nowOk()?(NOW.audio&&!trkMine()?{audio:NOW.audio,date:NOW.updated,marks:NOW.marks}:{audio:null}):advB(true)):cat==="track"?(trkMine()?null:WT&&WT.brief):cat==="trade"?TRD&&TRD.brief:cat==="review"&&rvOwn()?null:(cat==="discover"||cat==="review")?BRF&&(BRF.extra||{})[cat]:ANA.includes(cat)?BRF&&(BRF.tabs||{})[cat]:nbOf();if(b&&b.audios&&b.audios.length>1)return playSeq(b.audios);if(b&&b.audios&&!b.audio)b.audio=b.audios[0];if(!b||!b.audio)return false;
   try{const k=b.audio+(b.date||"")+(b.time||"");if(!brUrl[k]){const r=await fetch(b.audio.includes("?")?b.audio:b.audio+"?t="+encodeURIComponent((b.date||"")+(b.time||"")),{cache:"no-cache"});if(!r.ok)return false;brUrl[k]=URL.createObjectURL(new Blob([await r.arrayBuffer()],{type:"audio/mpeg"}))}
     brAud=new Audio(brUrl[k]);brAud.playbackRate=brRate;brAud.onended=()=>briefStop();if(b.marks&&b.marks.length){const mk=b.marks;brAud.ontimeupdate=()=>{const t=brAud?brAud.currentTime:0;let i=0;mk.forEach((m,j)=>{if(t>=m)i=j});if(i!==nowCur){nowCur=i;nowHi(i)}}}brOn=true;brBtns();await brAud.play();return true}catch{briefStop();return false}}
 const seqP={};async function playSeq(list){/* 분야 mp3를 차례로: 첫 파일만 받고 바로 재생, 다음 파일은 듣는 동안 미리 받아요 */
@@ -2304,7 +2320,7 @@ async function briefPlay(){
 const BRIEF_END="오늘 브리핑은 여기까지예요.",BRIEF_END_REF="여기까지 참고용 정보였고, 브리핑을 마칠게요.";
 function speakLines(){const L=speakBody();return L.length<2||/여기까지/.test(L[L.length-1])?L:[...L,BRIEF_END]}
 function speakBody(){if(cat==="advisor"&&brMode==="now"&&nowOk())return nowSecs().map(x=>x.text);
-  const nb=nbOf();if(nb)return nb.lines;
+  const nb=nbOf();if(nb)return nb.lines;if(cat==="xrp")return c1Lines();
   const b=cat==="advisor"?advB():ANA.includes(cat)&&BRF&&(BRF.tabs||{})[cat];
   return b&&b.script?b.script.split(/(?<=[.!?요다])\s+/):briefLines()}
 function alertBox(m){$("cnt").textContent=m}
@@ -2488,14 +2504,118 @@ async function stockBriefPlay(key,given){key=sbNorm(key);if(brOn&&(brKey==="sb:"
   if(!$("ttscap")){const c=document.createElement("div");c.id="ttscap";c.hidden=true;c.setAttribute("aria-live","polite");document.body.appendChild(c)}
   if(!ttsP.start(lines,brRate))briefStop()}
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{};$("brfrate").textContent="속도 "+brRate.toFixed(1)+"배"}catch{}
-/* ---------- XRP 추적 ---------- */
+/* ---------- 🧿 코인 추적_1종 (2026-12-27 사용자 요청) ----------
+   코인 하나를 정해 오래 지켜보는 화면. 화면 열쇠는 예전 이름 xrp 를 그대로 써요(저장된 값·정정 이력이 이어지게).
+   고른 코인은 아이디마다 따로예요: 워커 /api/coins 의 one. 워커가 아직 모르면 이 기기(cone)에만 두고, 되면 옮겨요.
+   온도·걸림돌·자동 판정은 collector/cointrack.py → coin_track.json, 보이토스 판단은 coin_track_ai.json 이에요. */
+let C1=null,C1T=null,C1A=null,C1P=null,C1B=null,c1Msg="",c1Pick=null,c1Bad=false,c1Busy=false,c1Ld=false,c1Sq=0;
+const C1_WHAT="코인 하나를 정해서 오래 추적하며 추세와 흐름이 어떻게 바뀌는지 보는 곳이에요. 짧은 등락보다 주간·월간·연간 온도, 추적의 걸림돌, 계속 추적할 까닭이 남아 있는지를 봐요. 사고파는 신호가 아니에요.";
+const C1_V={keep:["✅","추적 계속"],check:["🔎","계속하되 점검"],stop:["⛔","중단 검토"],hold:["⏸","판단 보류"]},C1_LV={stop:["⛔","심각"],warn:["⚠️","주의"],watch:["👁","확인할 것"]};
+const c1Def=()=>{const w=trkList().current.find(c=>c.type==="coin"&&c.id==="XRP");return {id:"ripple",s:"XRP",n:"XRP",since:w&&w.since||null,def:true}};
+const c1Cur=()=>C1&&C1.one||c1Def(),c1Xrp=()=>c1Cur().id==="ripple",c1It=()=>C1T&&C1T.items?C1T.items[c1Cur().id]:null;
+const c1Day=c=>c.since?Math.max(1,1-agDays(c.since)):null;
+function c1Redo(){if(cat==="xrp")renderNews()}
+async function c1Load(){let j=null;try{const r=await fetch("api/coins",{cache:"no-store"});if(r.ok&&(r.headers.get("content-type")||"").includes("json"))j=await r.json()}catch{}
+  const L=store.get("cone",null);
+  if(j&&"one" in j){C1={one:j.one,past:j.past||[],fav:j.fav||[],srv:true};if(!j.one&&L&&L.one){const o=L.one;C1.one=o;c1Post(o).then(ok=>{if(ok)store.set("cone",null)})}}
+  else C1={one:L&&L.one||null,past:L&&L.past||[],fav:[],srv:false};
+  c1Redo()}
+async function c1Post(o){try{const r=await fetch("api/coins",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({one:{id:o.id,s:o.s,n:o.n,since:o.since}})});if(!r.ok)return false;const j=await r.json().catch(()=>({}));if(j.one)C1.one=j.one;if(j.past)C1.past=j.past;return true}catch{return false}}
+async function c1Set(o){if(c1Busy)return;c1Busy=true;const old=c1Cur(),t=todayK(),was=C1,one={id:o.id,s:o.s,n:o.n,since:o.since||t};
+  C1={...(C1||{srv:false,fav:[]}),one,past:old.id===one.id?(C1&&C1.past)||[]:[{id:old.id,s:old.s,n:old.n,since:old.since||t,until:t},...((C1&&C1.past)||[]).filter(x=>x.id!==old.id&&x.id!==one.id)].slice(0,10)};
+  c1Pick=null;const q=$("c1q");if(q)q.value="";
+  if(C1.srv){if(!await c1Post(one)){C1=was;c1Msg="저장하지 못했어요. 추적하던 코인은 그대로예요. 잠시 뒤 다시 눌러 주세요."}else c1Msg=`${jo(one.n,"을","를")} 추적 코인으로 저장했어요.`}
+  else{store.set("cone",{one,past:C1.past});c1Msg=`${jo(one.n,"을","를")} 추적 코인으로 정했어요.`}
+  c1Busy=false;brPer=null;c1Redo();c1Data();$("newsgrid").scrollTop=0}
+async function c1Data(){const [a,b,c,d]=await Promise.allSettled(["coin_track.json","coin_track_ai.json","coin_px.json","coin_pool.json"].map(u=>getJSON(u)));
+  if(a.value)C1T=a.value;c1Bad=!C1T;if(b.value)C1A=b.value;if(c.value)C1P=c.value;if(d.value)C1B=d.value;if(!CRY)await loadCrypto();c1Redo()}
+/* 하루 종가 [[날짜, 달러], …]: 공통 수집 → XRP 자료 → 4코인 자료 순 */
+function c1Rows(o){const p=C1P&&C1P.items&&C1P.items[o.id];if(p&&p.rows&&p.rows.length)return p.rows;if(o.id==="ripple"&&xrp&&xrp.market)return xrp.market;return ((CRY&&CRY.px||{}).rows||{})[o.s]||[]}
+/* 보이토스 판단은 자동 판정이 그대로이고 열흘이 안 지났을 때만 앞세워요. 자동 판정이 '중단 검토'면 늘 그것이 먼저예요 */
+function c1Final(){const it=c1It(),a=C1A&&C1A.items&&C1A.items[c1Cur().id];if(!it)return{a};const v=it.judge.v,ok=!!a&&a.auto===v&&Date.now()-Date.parse(a.t)<10*864e5;return{a,ok,v:ok&&v!=="stop"&&v!=="hold"?a.v:v}}
+function c1Cands(q){const m=new Map();for(const c of [{id:"bitcoin",s:"BTC",n:"비트코인"},{id:"ethereum",s:"ETH",n:"이더리움"},{id:"ripple",s:"XRP",n:"XRP",x:"리플 엑스알피"},{id:"solana",s:"SOL",n:"솔라나"}])m.set(c.id,c);
+  const K=(CRY&&CRY.kr&&CRY.kr.names)||{};for(const c of (CRY&&CRY.coins)||[])if(!m.has(c.id))m.set(c.id,{id:c.id,s:c.s,n:K[c.s]||c.n,x:c.n});
+  return [...m.values()].map(c=>[qn(c.s)===q||qn(c.n)===q?0:qn(c.n).startsWith(q)||qn(c.s).startsWith(q)?1:qn(c.n+" "+(c.x||"")).includes(q)?2:9,c]).filter(a=>a[0]<9).sort((a,b)=>a[0]-b[0]).map(a=>a[1])}
+async function c1Search(v){const q=qn(v),k=++c1Sq,put=h=>{const b=$("c1res");if(b&&k===c1Sq)b.innerHTML=h};if(!q){put("");return}
+  let L=[];try{L=typeof coinFind==="function"?await coinFind(v):c1Cands(q)}catch{L=c1Cands(q)}
+  const cur=c1Cur();put((L||[]).slice(0,10).map(c=>`<button class="wpick" type="button" data-c1pick="${esc(JSON.stringify({id:c.id,s:c.s,n:c.n||c.s}))}" ${c.id===cur.id?"disabled":""}><b>${esc(c.n||c.s)}</b><small>${esc(c.s)}${c.r?` · 시가총액 ${c.r}위`:""}</small><i>${c.id===cur.id?"지금 추적 중":"이 코인 추적하기"}</i></button>`).join("")||`<p class="note">'${esc(v.trim())}'에 맞는 코인을 못 찾았어요. ${typeof coinFind==="function"?"시가총액 상위 코인과 업비트 코인":"지금은 시가총액 상위 30개 안의 코인"}에서 찾았어요. 다른 이름이나 기호로 쳐 보세요.</p>`)}
+const c1Src=o=>o&&o.as_of_timestamp?`${ymdhm(o.as_of_timestamp)} 기준${Date.now()-Date.parse(o.as_of_timestamp)>o.max_age_hours*36e5?' <b class="gold">⚠ 오래된 값</b>':""}${/^https?:/.test(o.source_url||"")?` · <a href="${esc(o.source_url)}" target="_blank" rel="noopener">출처</a>`:""}`:"";
+function c1Temp(t){if(t.v==null)return `<div class="c1t"><h4>🌡️ ${t.name}</h4><p class="c1n"><b>–</b> <span>기록 부족</span></p><p class="note">${esc(t.why)}</p></div>`;
+  return `<div class="c1t"><h4>🌡️ ${t.name}</h4><p class="c1n">${t.icon} <b class="mono">${t.v}</b><span>${esc(t.band)}</span></p><div class="c1b" role="img" aria-label="${t.name} 온도 ${t.v}, ${esc(t.band)}"><i style="left:${t.v}%"></i></div>
+    <ul>${t.parts.map(p=>`<li><span>${esc(p[0])}</span><b class="mono">${p[1]}</b><small>${esc(p[2])}</small></li>`).join("")}</ul></div>`}
+function c1Judge(it){const F=c1Final(),a=F.a,V=C1_V[F.v],J=it.judge,li=L=>`<ul class="brl">${L.join("")}</ul>`;
+  const S=a?Object.fromEntries((a.sources||[]).map(s=>[s.id,s])):{},sr=x=>(x.src||[]).map(i=>S[i]).filter(Boolean).map(s=>` <a class="c1s" href="${esc(/^https?:/.test(s.url)?s.url:"#")}" target="_blank" rel="noopener" title="${esc(s.title)}">출처</a>`).join("");
+  const who=F.v==="keep"||F.v==="check"?"추적을 계속하는 까닭":F.v==="stop"?"추적 중단을 검토하는 까닭":"판단을 미룬 까닭";
+  return `<div class="c1j v-${F.v}"><h3>🧭 보이토스 판단 <span class="c1vd">${V[0]} ${V[1]}</span></h3>
+    <p class="c1hl">${esc(F.ok&&F.v!=="stop"?a.headline:J.line)}</p>
+    <div class="brgrid"><div><h4>${who}</h4>${F.ok&&F.v!=="stop"?li(a.why.map(w=>`<li>${esc(w.t)}${sr(w)}</li>`)):li((F.v==="stop"?J.bad:J.good).map(x=>`<li>${esc(x)}</li>`))||""}
+      ${F.ok&&F.v!=="stop"?"":F.v==="stop"?"":J.bad.length?`<h4>주의할 까닭</h4>${li(J.bad.map(x=>`<li>${esc(x)}</li>`))}`:""}</div>
+    <div><h4>이렇게 되면 추적을 멈추고 다른 코인을 살펴봐요</h4>${li((F.ok&&F.v!=="stop"?a.stop_if:J.flip.map(x=>x.replace(/^중단 검토로 바뀌는 때: /,""))).map(x=>`<li>${esc(x)}</li>`))}
+      ${F.ok&&(a.next||[]).length?`<h4>다음에 확인할 것</h4>${li(a.next.map(x=>`<li>${esc(x)}</li>`))}`:""}</div></div>
+    ${F.ok&&(a.gaps||[]).length?`<p class="note">확인하지 못한 것: ${a.gaps.map(esc).join(" ")}</p>`:""}
+    <p class="note">자동 판정은 '${C1_V[J.v][1]}'이에요. ${F.ok?`보이토스 글은 ${ymdhm(a.t)}에 썼어요.`:a?`${ymdhm(a.t)}에 쓴 보이토스 글은 그 뒤로 상황이 바뀌었거나 오래돼서 내려 두었어요. 다음 정리 때 새로 써요.`:"보이토스가 자료를 직접 조사해 쓴 글은 다음 정리 때 더해져요."} 이 코인을 계속 지켜볼지에 대한 판단이고, 사고팔라는 뜻이 아니에요.</p></div>`}
+function c1Obs(it){const O=it.obs,a=c1Final().ok?C1A.items[it.id].obstacles||[]:[];
+  return `<div class="c1o"><h3>🚧 추적의 걸림돌 <small class="sm">심각 ${O.filter(o=>o.lv==="stop").length} · 주의 ${O.filter(o=>o.lv==="warn").length} · 확인할 것 ${O.filter(o=>o.lv==="watch").length}</small></h3>
+    ${O.length?`<ul class="xsig c1ol">${O.map(o=>`<li class="l-${o.lv}"><b>${C1_LV[o.lv][0]} ${C1_LV[o.lv][1]}</b><div>${esc(o.t)}<small>${esc(o.why)}</small>${(o.heads||[]).map(h=>`<small>📰 <a href="${esc(/^https?:/.test(h.u||"")?h.u:"#")}" target="_blank" rel="noopener">${esc(h.t)}</a> ${esc(h.s||"")}</small>`).join("")}<small>${c1Src(o)}</small></div></li>`).join("")}</ul>`:'<p>지금은 자동 점검에 걸린 것이 없어요.</p>'}
+    ${a.length?`<h4>보이토스가 조사한 걸림돌</h4><ul class="brl">${a.map(x=>`<li><b>${esc(x.t)}</b> ${esc(x.why)}</li>`).join("")}</ul>`:""}</div>`}
+function c1Cmp(){const I=C1T.items,ids=[...new Set([c1Cur().id,"bitcoin","ethereum","ripple","solana",...((C1&&C1.fav)||[]).map(x=>x.id)])].filter(k=>I[k]);
+  const c=t=>`<td class="r mono" data-v="${t.v==null?"":t.v}">${t.v==null?"–":t.v}</td>`,R={stop:0,hold:1,check:2,keep:3};
+  return `<div><h3>⚖️ 다른 코인과 견주기 <small class="sm">추적할 코인을 바꿀지 살펴볼 때 봐요. 추천이 아니에요</small></h3><table class="dt srt"><thead><tr><th>코인</th><th data-al="c">추적 판정</th><th class="r">주간 온도</th><th class="r">월간 온도</th><th class="r">연간 온도</th><th class="r hide-s">걸림돌 수</th></tr></thead><tbody>
+    ${ids.map(k=>{const x=I[k],n=x.obs.filter(o=>o.lv!=="watch").length;return `<tr${k===c1Cur().id?' class="on"':""}><td class="nm"><b>${esc(x.n)}</b><small>${esc(x.s)}${k===c1Cur().id?" · 추적 중":""}</small></td><td data-v="${R[x.judge.v]}">${C1_V[x.judge.v][0]} ${C1_V[x.judge.v][1]}</td>${c(x.temp.w)}${c(x.temp.m)}${c(x.temp.y)}<td class="r mono hide-s">${n}</td></tr>`}).join("")}</tbody></table></div>`}
+function c1Chg(o){const R=c1Rows(o),z=R[R.length-1];if(!o.since||!z)return null;const b=R.filter(r=>r[0]<=o.since).slice(-1)[0];return b&&b[1]&&b[0]!==z[0]?(z[1]/b[1]-1)*100:null}
+function c1Top(){const box=$("cnv");if(!box||box.hidden)return;if(!C1T&&!c1Bad){if(!c1Ld){c1Ld=true;c1Data().finally(()=>{c1Ld=false})}}
+  const o=c1Cur(),it=c1It(),d=c1Day(o),F=it?c1Final():{},ch=c1Chg(o),H=it&&it.health,nm=o.n===o.s?o.n:`${o.n} (${o.s})`;
+  const hs=!H?["⏳",C1T||!c1Bad?"첫 자료를 기다리는 중":"자료를 못 받았어요"]:H.st==="ok"?["🟢","자료가 잘 들어오고 있어요"]:H.st==="late"?["🟡",`자료 ${H.bad}가지가 늦거나 비었어요`]:["⏳","첫 자료를 기다리는 중"];
+  const past=(C1&&C1.past)||[],Lg=it&&C1T.log&&C1T.log[o.id]||[],lg=Lg.slice(-90);
+  box.innerHTML=`<p class="c1w"><b>🧿 이 화면은</b> ${esc(C1_WHAT)}</p>
+    <div class="c1h"><div class="c1hd"><h3>🧿 ${esc(nm)} 코인 추적 중</h3><p class="c1d">${d?`<b>추적 ${d.toLocaleString()}일째</b> <small>${o.since.replace(/-/g,".")} 시작</small>`:"<b>아직 고르기 전이에요</b> <small>처음에는 XRP를 보여 드려요</small>"}</p></div>
+      <div class="c1c"><span>${hs[0]} ${hs[1]}</span>${F.v?`<span class="v-${F.v}">${C1_V[F.v][0]} ${C1_V[F.v][1]}</span>`:""}${it&&it.p!=null?`<span>지금 ${cyPx(it.p)}</span>`:""}${ch!=null?`<span>추적을 시작한 뒤 <b class="${sgn(ch)}">${xP(ch)}</b></span>`:""}</div>
+      <div class="wsrch c1q"><label for="c1q">🔍 추적할 코인 찾기 <small>한 번에 하나만 추적해요</small></label><input id="c1q" placeholder="코인 이름이나 기호 (예: 솔라나, ETH, 스텔라루멘)" autocomplete="off"><div id="c1res"></div></div>
+      ${c1Pick?`<div class="c1cf" role="alertdialog" aria-label="추적 코인 바꾸기"><p><b>${esc(c1Pick.n)}</b> 추적을 오늘부터 시작할까요? ${d?`${esc(o.n)} 추적은 ${d}일째에서 끝나고 지난 추적에 남아요.`:""}</p><button class="lnk" type="button" data-c1ok>바꾸기</button><button class="lnk" type="button" data-c1no>그만두기</button></div>`:""}
+      ${o.def?`<p class="note"><button class="lnk" type="button" data-c1keep>XRP로 계속 추적하기</button></p>`:""}
+      ${c1Msg?`<p class="note" role="status">${esc(c1Msg)}</p>`:""}
+      <p class="note">고른 코인은 아이디마다 따로예요. ${C1&&!C1.srv?"지금은 이 기기에만 저장돼요.":""}</p>
+      ${past.length?`<details class="c1p"><summary>지난 추적 ${past.length}개</summary><ul>${past.map(x=>`<li>${esc(x.n)} <small>${esc((x.since||"").replace(/-/g,"."))} ~ ${esc((x.until||"").replace(/-/g,"."))}</small> <button class="lnk" type="button" data-c1pick="${esc(JSON.stringify({id:x.id,s:x.s,n:x.n}))}">다시 추적</button></li>`).join("")}</ul></details>`:""}</div>
+    ${it?`${c1Judge(it)}
+    <div class="c1g"><h3>🌡️ ${esc(o.n)} 시장온도 <small class="sm">0은 얼어붙음, 100은 뜨거움</small></h3><p>${esc(it.flow)}</p><div class="c1ts">${["w","m","y"].map(k=>c1Temp(it.temp[k])).join("")}</div>
+      <p class="note">기간 안 가격 자리, 오르내린 폭, 비트코인 대비, 거래대금 변화를 0~100으로 바꿔 평균한 보드의 자예요. 뜨겁다고 좋다는 뜻이 아니고, 80이 넘으면 과열도 함께 봐요. ${it.src?`가격은 ${esc(it.src)} 하루 종가예요.`:""} ${c1Src(it)}</p>
+      ${lg.length>4?`<h4>온도가 바뀐 기록</h4>${lineChart([["주간","#7aa7ff",2],["월간","var(--gold,#d9b25a)",3],["연간","var(--teal)",4]].map(([n,c,i])=>({name:n,c,v:lg.map(r=>r[i]),last:lg[lg.length-1][i]??"–"})),[lg[0][0].slice(2),lg[lg.length-1][0].slice(2)])}`:`<p class="note">온도는 날마다 한 줄씩 적어요. 닷새가 쌓이면 바뀐 흐름을 그래프로 보여요.</p>`}</div>
+    ${c1Obs(it)}
+    <div class="c1s2"><h3>📡 추적 상황 <small class="sm">${hs[0]} ${hs[1]}</small></h3><ul class="c1hl2">${H.rows.map(h=>`<li>${h.ok?"🟢":"🟡"} <b>${esc(h.name)}</b> <small>${h.at?ymdhm(h.at)+" 기준":""}${h.note?` · ${esc(h.note)}`:""}</small></li>`).join("")}</ul>${Lg.length?`<p class="note">날마다 적은 판정 ${Lg.length}일 치: ${["keep","check","stop","hold"].map(v=>[v,Lg.filter(r=>r[1]===v).length]).filter(x=>x[1]).map(([v,n])=>`${C1_V[v][1]} ${n}일`).join(", ")}</p>`:""}</div>
+    ${c1Cmp()}`:`<p class="empty">${C1T?`${esc(o.n)}의 온도와 판정은 첫 수집이 끝나면 나와요. 보통 몇 분 걸리고, 이 화면을 켜 두면 저절로 바뀌어요.`:c1Bad?"온도와 판정 자료를 못 받았어요. 잠시 뒤 다시 받아요.":"온도와 판정을 불러오는 중이에요."}</p>`}`}
+/* XRP 가 아닌 코인의 자세히 보기: 어느 코인이나 받을 수 있는 자료만. 못 받은 것은 없다고 적어요 */
+function c1Other(){const o=c1Cur(),it=c1It(),R=c1Rows(o),B=(C1B&&C1B.items||{})[o.id]||{};if(!R.length)return"";
+  const P=XD[perGet("xrp")]?perGet("xrp"):"1개월",n=XD[P],from=kstDay(n),w=R.filter(r=>r[0]>=from),b=((CRY&&CRY.px||{}).rows||{}).BTC||[],bm=new Map(b.map(r=>[r[0],r[1]]));
+  const full=R[0][0]<=from,b0=w.length&&bm.get(w[0][0]),pc=w.length>1?(w[w.length-1][1]/w[0][1]-1)*100:null;
+  const S=[{name:o.n,c:"#7aa7ff",v:w.map(r=>(r[1]/w[0][1]-1)*100),last:xP(pc)}];if(b0&&o.id!=="bitcoin"){const v=w.map(r=>bm.has(r[0])?(bm.get(r[0])/b0-1)*100:null);S.push({name:"비트코인",c:"var(--gold,#d9b25a)",v,last:xP(v.filter(x=>x!=null).slice(-1)[0])})}
+  const k=(t,v,s="")=>`<div><span>${t}</span><b class="mono">${v}</b><small>${s}</small></div>`,E=((CRY&&CRY.etf)||{})[o.s],er=E?E.rows.filter(r=>r[0]>=from&&r[1]!=null):[],es=er.reduce((a,r)=>a+r[1],0);
+  const N=((CRY&&CRY.news)||[]).filter(x=>(x.coin||[]).includes(o.s)).slice(0,15);
+  return `<div class="tq"><h3 style="margin:0">📈 ${esc(o.n)} 자세히 보기</h3></div>${perBar("xrp",PERS_X,`${from.slice(2)} ~ 오늘`)}
+    <div class="kpis">${k(`${P} 등락`,xP(pc),full?"":`${w[0]?w[0][0].slice(2):""}부터의 기록이에요`)}${it&&it.mc?k("시가총액",cyU(it.mc),it.r?it.r+"위":""):""}${B.krw?k("업비트 원화",B.krw.toLocaleString()+"원",B.kimp!=null?`김치 프리미엄 ${xP(B.kimp)}`:""):""}${B.v?k("하루 거래대금",cyU(B.v),"전체 거래소"):""}${it&&it.ath!=null?k("역대 최고가 대비",xP(it.ath)):""}${B.fund_y!=null?k("펀딩비 (연 환산)",xP(B.fund_y),"OKX 한 곳"):""}${er.length?k(`${P} 현물 ETF`,cyM(es),`${er.length}거래일`):""}</div>
+    <div><h3>가격 흐름 <small class="sm">기간 처음을 0으로 둔 등락률</small></h3>${w.length>1?lineChart(S,[w[0][0].slice(2),w[w.length-1][0].slice(2)]):'<p class="note">이 기간의 기록이 아직 모자라요.</p>'}</div>
+    <div><h3>최근 기사 <small class="sm">제목에 이 코인이 나온 기사, 최근 7일</small></h3><ul class="ihead xart">${N.map(x=>`<li><a href="${esc(/^https?:/.test(x.url||"")?x.url:"#")}" target="_blank" rel="noopener">${esc(x.title)}</a><small>${esc(x.source||"")} · ${ymdhm(x.time)}</small></li>`).join("")||"<li>모은 기사 가운데 이 코인 기사가 없어요.</li>"}</ul></div>
+    <p class="insnote">거래소 지갑 물량, 원장 기록, 도입 소식 분류는 지금 XRP만 모으고 있어요. ${E?"":"이 코인의 현물 ETF 자료도 아직 없어요."}</p>`}
+function c1Lines(){const o=c1Cur(),it=c1It(),d=c1Day(o),F=c1Final(),L=[`코인 추적 브리핑이에요. 지금 ${jo(o.n,"을","를")} 추적하고 있어요.${d?` 오늘로 ${d}일째예요.`:""}`];
+  if(!it)L.push("온도와 판정 자료는 아직 받지 못했어요.");else{const T=it.temp;
+    L.push(`시장온도는 ${["w","m","y"].filter(k=>T[k].v!=null).map(k=>`${T[k].name} ${T[k].v}점`).join(", ")}이에요. ${it.flow}`);
+    L.push(`추적 판단은 ${C1_V[F.v][1]}예요.`,F.ok&&F.v!=="stop"?F.a.headline:it.judge.line);
+    if(F.ok&&F.v!=="stop")L.push(...F.a.why.map(w=>w.t));
+    const O=it.obs.filter(x=>x.lv!=="watch");L.push(O.length?`걸림돌은 ${O.length}가지예요. ${O.map(x=>x.t+".").join(" ")}`:"지금 자동 점검에 걸린 걸림돌은 없어요.");
+    if(it.health.st!=="ok")L.push("일부 자료가 늦거나 비어 있어서 판단이 바뀔 수 있어요.")}
+  if(c1Xrp())L.push(...(XBR||[]));return L}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-c1pick],[data-c1ok],[data-c1no],[data-c1keep]");if(!b||!$("cnv").contains(b))return;c1Msg="";
+  if(b.dataset.c1pick){c1Pick=JSON.parse(b.dataset.c1pick);const q=$("c1q");if(q)q.value="";c1Top();$("cnv").querySelector("[data-c1ok]")?.focus();return}
+  if(b.dataset.c1no!==undefined){c1Pick=null;c1Top();return}
+  if(b.dataset.c1keep!==undefined){c1Set(c1Def());return}
+  if(c1Pick)c1Set(c1Pick)});
+/* ---------- XRP 자세히 보기 (코인 추적_1종에서 XRP 를 골랐을 때) ---------- */
 let xrp=null,xsel=null;const PERS_X=[["1주","1주"],["1개월","1개월"],["3개월","3개월"],["6개월","6개월"],["1년","1년"]],XD={"1주":7,"1개월":30,"3개월":90,"6개월":180,"1년":365};
 PER_DEF.xrp="1개월";
 async function loadXrp(){try{xrp=await getJSON("xrp.json")}catch{}if(cat==="xrp")renderXrp()}
 const xN=v=>v==null?"-":Math.abs(v)>=1e8?(v/1e8).toFixed(2)+"억":Math.abs(v)>=1e4?Math.round(v/1e4).toLocaleString()+"만":Math.round(v).toLocaleString();
 const xP=v=>v==null?"-":(v>0?"+":"")+v.toFixed(1)+"%";
 function renderXrp(){
-  const box=$("xrpv");$("cnt").textContent="";
+  const box=$("xrpv");$("cnt").textContent="";c1Top();if(!c1Xrp()){box.innerHTML=c1Other();return}
   if(!xrp){box.innerHTML='<p class="empty">XRP 자료를 불러오는 중이에요. 첫 수집은 몇 분 걸려요.</p>';loadXrp();return}
   const P=XD[perGet("xrp")]?perGet("xrp"):"1개월",n=XD[P];const from=kstDay(n-1),pfrom=kstDay(2*n-1);
   // 시세
@@ -2573,14 +2693,14 @@ function renderXrp(){
   const tpHtml=`<div class="xtopic"><b>주제</b>${tps.map(k=>`<button class="xchip${xsel==="t:"+k?" on":""}" data-xsel="t:${esc(k)}">${esc(k)} ${tp[k]}</button>`).join("")}
     <label><input type="checkbox" id="xnopx" ${noPx?"checked":""}> 시세·전망 기사는 동향 집계에서 빼기</label></div>`;
   const firstNews=N.length?N[N.length-1].time.slice(0,10):"",firstChain=ds[0]||"";
-  XBR=[`XRP 추적, ${P} 브리핑입니다.`,`종합 판단은 ${verdict[0]}입니다. 매집 신호 ${sig.filter(s=>s[0]>0).length}개, 매도 신호 ${sig.filter(s=>s[0]<0).length}개예요.`,
+  XBR=[`XRP의 ${P} 흐름을 자세히 볼게요.`,`종합 판단은 ${verdict[0]}입니다. 매집 신호 ${sig.filter(s=>s[0]>0).length}개, 매도 신호 ${sig.filter(s=>s[0]<0).length}개예요.`,
     ...sig.map(([o,t])=>`${o>0?"매집 신호":o<0?"매도 신호":"중립"}, ${t}.`),
     mz?`XRP 가격은 ${mz[1].toFixed(3)}달러로, ${P} 동안 ${pW(pr)}. 김치 프리미엄은 ${prem==null?"알 수 없어요":prem.toFixed(1)+"퍼센트"}.`:"",
     etZ?`현물 ETF는 XRP ${xN(etZ[1])}개를 보유하고 있고, ${P} 동안 ${etUsd>=0?"순유입":"순유출"} ${xN(Math.abs(etUsd||0))}달러${Math.abs(etStreak)>=2?`, 최근 ${Math.abs(etStreak)}일 연속 ${etStreak>0?"유입":"유출"}`:""}.`:"",
     `기사로는 도입·제휴 ${ev["도입·제휴"]||0}건, 인가·규제 ${ev["인가·규제"]||0}건, ETF·상품 ${ev["ETF·상품"]||0}건이 나왔어요.`,
     (()=>{const c=cnt(cur,"c");const k=Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,3);return k.length?`나라별로는 ${k.map(x=>x+" "+c[x]+"건").join(", ")} 순으로 많았어요.`:""})()].filter(Boolean);
   const X2=xMore({P,n,from,mz,exT:last&&last.ex?Object.values(last.ex).reduce((a,b)=>a+b,0):null,etX:etZ?etZ[1]:null});XBR.push(...X2.say);
-  box.innerHTML=`<div class="tq"><h3 style="margin:0">💠 XRP 추적</h3><small style="color:var(--mute)">${ymdhm(xrp.updated)} 갱신 · 뉴스·시세·선물 약 30분마다, 지갑·원장 하루 한 번</small></div>
+  box.innerHTML=`<div class="tq"><h3 style="margin:0">💠 XRP 자세히 보기</h3><small style="color:var(--mute)">${ymdhm(xrp.updated)} 갱신 · 뉴스·시세·선물 약 30분마다, 지갑·원장 하루 한 번</small></div>
     ${(xrp.missing||[]).length?`<p class="note">⏸ 이번에 못 받은 자료: ${xrp.missing.map(esc).join(", ")}. 아래에는 마지막으로 받은 값이 보여요.</p>`:""}
     ${wtXrp()}${perBar("xrp",PERS_X,`${from.slice(2)} ~ 오늘`)}${sigHtml}${kp}${X2.html}${etfHtml}
     <div><h3>거래소 보유량 흐름 <small class="sm">온체인 · 이름이 공개된 거래소 지갑 중 큰 지갑 기준, 기간 처음 대비 늘고 준 양</small></h3>
@@ -3811,7 +3931,7 @@ function renderTrack(){const box=$("trk");$("cnt").textContent="";
     ${canEdit()&&LL.current.length?`<p class="note wide">💼 수량·평단가를 넣어 손익을 보는 가상투자(모의투자 연습)는 따로 떼어 냈어요. <button class="lnk" data-c="vinv">💼 가상투자(모의투자) 바로가기</button></p>`:""}
     ${alerts.length?`<details class="wide sigbox"${store.get("sigopen",false)?" open":""}><summary><b>지금 걸린 신호 모아 보기</b> <span class="up">좋음 ${alerts.filter(a=>a[1][0]>0).length}</span> · <span class="down">주의 ${alerts.filter(a=>a[1][0]<0).length}</span> <small class="sm">눌러서 펼치기</small></summary><ul class="wsig">${alerts.slice(0,12).map(([x,[lv,t]])=>`<li class="${lv>0?"g":"b"}"><i>${lv>0?"좋음":"주의"}</i><span><b data-wt="${esc(x.id)}" class="wlink">${esc(x.name)}</b>${x.type!=="coin"?mkb(x.id,x.name,null,true):""} ${esc(t)}</span></li>`).join("")}</ul></details>`:""}`;
   h+=agBox()+coMatrix()+scBox("techins");
-  if(it){if(it.type==="coin")h+=`<p class="note wide">XRP는 💠 XRP 추적 탭에서 ETF·거래소 지갑·도입 소식까지 더 자세히 볼 수 있어요. <button class="lnk" data-c="xrp">XRP 추적 열기</button></p>`;
+  if(it){if(it.type==="coin")h+=`<p class="note wide">코인 하나를 오래 지켜보려면 🧿 코인 추적_1종에서 골라 보세요. XRP를 고르면 ETF·거래소 지갑·도입 소식까지 나와요. <button class="lnk" data-c="xrp">코인 추적_1종 열기</button></p>`;
     const pc=LL.past.find(c=>c.id===it.id),ph=pc&&!LL.current.some(c=>c.id===it.id)&&myHold(it,pc);
     if(ph)h+=`<p class="wsay wide">지난 종목이에요. ${esc(ph.since)}부터 ${esc(ph.until||"")}까지 감시했고, 그동안 ${wpc(ph.from_since)}, 뺀 뒤 지금까지 ${wpc(ph.after)}예요.</p>`;
     h+=wtDetail(it)}
@@ -5364,16 +5484,16 @@ $("findf").addEventListener("submit",e=>e.preventDefault());
 $("fq").addEventListener("input",()=>{limit=100;renderMkt();clearTimeout(window._ft);window._ft=setTimeout(()=>tickRelay().then(renderMkt),400)});
 $("fclr").addEventListener("click",()=>{$("fq").value="";renderMkt()});
 /* 3분마다 새 자료로 화면을 다시 그릴 때 분석 화면의 검색창에 치던 글자·결과·커서를 지켜요. 한글을 조합하는 중이면 끝난 뒤에 그려요 */
-let qComp=false;const qPend=new Set(),QBOX=["wtq","rvq","cyq","oq","pq"];
+let qComp=false;const qPend=new Set(),QBOX=["wtq","rvq","cyq","oq","pq","c1q"];
 const keepQ=f=>function g(){if(qComp){qPend.add(g);return}
   const S=QBOX.map(id=>$(id)).filter(e=>e&&e.value).map(e=>({e,id:e.id,v:e.value,on:document.activeElement===e,a:e.selectionStart,b:e.selectionEnd}));f();
   for(const s of S){const n=$(s.id);if(!n||n===s.e||n.disabled)continue;n.value=s.v;n.dispatchEvent(new Event("input",{bubbles:true}));if(s.on){n.focus({preventScroll:true});n.setSelectionRange(s.a,s.b)}}};
 document.addEventListener("compositionstart",e=>{if(QBOX.includes(e.target.id))qComp=true});
 document.addEventListener("compositionend",()=>{qComp=false;setTimeout(()=>{if(qComp)return;const L=[...qPend];qPend.clear();L.forEach(g=>g())})});
-renderTrack=keepQ(renderTrack);renderReview=keepQ(renderReview);renderCrypto=keepQ(renderCrypto);renderOwn=keepQ(renderOwn);renderPrf=keepQ(renderPrf);
+renderTrack=keepQ(renderTrack);renderReview=keepQ(renderReview);renderCrypto=keepQ(renderCrypto);renderOwn=keepQ(renderOwn);renderPrf=keepQ(renderPrf);c1Top=keepQ(c1Top);
 $("q").addEventListener("input",qSearch);
 $("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&$("q").value.trim()){qSearch();if(innerWidth<=1100){$("q").blur();mGo("news")}}});
-document.addEventListener("input",e=>{if(e.target.id==="tqi"){tqv=e.target.value;tqNo=null;renderThemes()}if(e.target.id==="cyq")cySearch(e.target.value)});
+document.addEventListener("input",e=>{if(e.target.id==="tqi"){tqv=e.target.value;tqNo=null;renderThemes()}if(e.target.id==="cyq")cySearch(e.target.value);if(e.target.id==="c1q")c1Search(e.target.value)});
 $("rf").addEventListener("click",async()=>{const b=$("rf");b.disabled=true;b.textContent="↻ 받는 중";
   await Promise.allSettled([loadNews(),loadInsights(),loadSnapshots(),tickCoins(),tickGecko(),tickRelay(),tickIdx()]);renderMkt();b.disabled=false;b.textContent="↻ 새로고침"});
 function tick(){const d=new Date();$("clock").innerHTML=`<small>${d.toLocaleDateString("ko-KR",{year:"numeric",month:"long",day:"numeric",weekday:"short"})}</small><b>${d.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false})}</b>`}
@@ -5406,7 +5526,7 @@ tick();sess();setInterval(tick,1000);setInterval(sess,20000);
   setInterval(()=>tickIdx().then(renderMkt),60000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden){tickRelay().then(renderMkt);tickIdx().then(renderMkt);loadNews()}});
   setInterval(()=>tickGecko().then(renderMkt),60000);
-  setInterval(()=>{if(!document.hidden)loadNews()},180000);setInterval(()=>{if(!ANA.includes(cat))loadNB()},600000);setInterval(()=>{if(!document.hidden)loadInsights()},120000);setInterval(()=>{if(cat==="advisor")loadAdv()},600000);setInterval(()=>{if(cat==="track"||cat==="xrp"||cat==="vinv")loadWatch()},600000);setInterval(()=>{if(cat==="vinv"&&!document.hidden&&!document.activeElement?.closest?.(".vpf"))renderVinv()},60000);setInterval(()=>{if(cat==="money")loadMoney()},300000);setInterval(()=>{if(cat==="theme")loadThemes()},300000);setInterval(()=>{if(cat==="xrp")loadXrp()},600000);setInterval(()=>{if(cat==="crypto"&&!document.hidden)loadCrypto()},180000);
+  setInterval(()=>{if(!document.hidden)loadNews()},180000);setInterval(()=>{if(!ANA.includes(cat))loadNB()},600000);setInterval(()=>{if(!document.hidden)loadInsights()},120000);setInterval(()=>{if(cat==="advisor")loadAdv()},600000);setInterval(()=>{if(cat==="track"||cat==="xrp"||cat==="vinv")loadWatch()},600000);setInterval(()=>{if(cat==="vinv"&&!document.hidden&&!document.activeElement?.closest?.(".vpf"))renderVinv()},60000);setInterval(()=>{if(cat==="money")loadMoney()},300000);setInterval(()=>{if(cat==="theme")loadThemes()},300000);setInterval(()=>{if(cat==="xrp"){loadXrp();c1Data()}},600000);setInterval(()=>{if(cat==="xrp"&&!document.hidden&&C1T&&!c1It())c1Data()},60000);setInterval(()=>{if(cat==="crypto"&&!document.hidden)loadCrypto()},180000);
   setInterval(()=>{if(!RELAY)loadSnapshots().then(renderMkt)},120000);
 })();
 /* ---------- 지금 보는 종목 띠 (2026-12-09 사용자 요청) ----------

@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["collector/crypto.py", "collector/cryptoobs.py"]
+    paths: ["collector/crypto.py", "collector/cryptoobs.py", "collector/cointrack.py"]
 
 permissions:
   contents: write
@@ -31,4 +31,5 @@ jobs:
           python collector/datasync.py pull
           python collector/crypto.py
           python collector/cryptoobs.py || echo "가드레일 관측 실패 — 지난 파일 그대로(점검 작업이 늦음으로 알려요)"
-          python collector/datasync.py push "가상자산 동향 업데이트" docs/crypto.json $([ -f docs/crypto_news.json ] && echo docs/crypto_news.json) $([ -f docs/crypto_obs.json ] && echo docs/crypto_obs.json)
+          python collector/cointrack.py || echo "코인 추적 판정 실패 — 지난 파일 그대로"
+          python collector/datasync.py push "가상자산 동향 업데이트" docs/crypto.json $([ -f docs/crypto_news.json ] && echo docs/crypto_news.json) $([ -f docs/crypto_obs.json ] && echo docs/crypto_obs.json) $([ -f docs/coin_track.json ] && echo docs/coin_track.json)
