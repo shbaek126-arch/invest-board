@@ -230,7 +230,7 @@ def _industry(F, j):
 def _commodity(F, j):
     for i in j["items"]:   # 지난 고점·저점 값이 소리 없이 바뀌는지
         p = i.get("price")
-        if p and p.get("full_year"):
+        if p and p.get("full_year") and not p.get("basis"):   # 대신 쓰는 값은 나중에 거래소 값으로 바뀌어요
             for k, lb in (("hi", "1년 고점"), ("lo", "1년 저점")):
                 F.put(i["name"], lb, p[k]["d"], p[k]["v"], i["source_url"])
 

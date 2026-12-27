@@ -4,12 +4,15 @@
   python collector/commodities.py --check    docs/data/commodity_guide.json(읽는 법)·docs/commodity_ai.json(보이토스 풀이) 점검
   python collector/commodities.py --dump 파일 풀이를 다시 쓸 때 볼 자료 묶음
 
-값      네이버 증권 시장지표(뉴욕·시카고·런던 거래소 종가). 날마다 data/commodity_hist.json 에 쌓아요.
+값      네이버 증권 시장지표 목록(뉴욕·시카고·런던 거래소 종가). 날마다 data/commodity_hist.json 에 쌓아요.
+지난값  런던 금속은 네이버가 날짜별 값을 열어 둬요(guide 의 hist: prices). 뉴욕·시카고 선물은 2026-12-27 확인 때 로그인해야 보여서
+        받지 않고(hist: list), 1년이 쌓일 때까지 추세만 대신하는 값(px: 상장지수펀드 또는 FRED)으로 재요. 화면에 무엇으로 쟀는지 꼭 적어요.
 산업    실물 = 한국 품목별 수출 증가율(trade.json), 기대 = 관련 테마 주가(theme_perf.json).
 한계    한국 수출과 테마 주가는 세계 수요 전체가 아니라 한국에서 보이는 창이에요. 화면에도 늘 적어요.
 못 받은 원자재는 지난 값과 지난 날짜를 그대로 두고 errors 에 적어요. 새 값인 척하지 않아요.
 """
 import json
+import os
 import re
 import subprocess
 import sys
@@ -37,6 +40,7 @@ TRADE_BAND = 5.0                     # 수출 3개월 평균 증가율: +5% 이�
 REL_BAND = 5.0                       # 테마가 코스피보다 5%p 넘게 다르면 강함·약함
 SAME_MIN = 10
 LIST_URL = "https://stock.naver.com/api/securityService/marketindex/{}"
+PX_URL = {"us": "https://m.stock.naver.com/worldstock/etf/{}/total", "fred": "https://fred.stlouisfed.org/series/{}"}
 PAGE = "https://stock.naver.com/marketindex/{}/{}"
 TREND = ("오름세", "쉬어 감", "반등 시도", "내림세", "옆걸음", "기록 부족")
 MODES = ("demand", "cost", "money")
@@ -115,11 +119,17 @@ def trend_of(chg, wide=1.0):
     return "옆걸음", q
 
 
-def monthly(rows):
+def monthly(rows, least=5):
     m = {}
     for d, v in rows:
         m.setdefault(d[:7], []).append(v)
-    return {k: sum(v) / len(v) for k, v in m.items() if len(v) >= 5}
+    return {k: sum(v) / len(v) for k, v in m.items() if len(v) >= least}
+
+
+def clean(rows):
+    """하루에 40% 넘게 뛴 자리(주식 나누기·합치기)가 있으면 그 뒤 값만 써요. 이어 붙여 셈하지 않아요."""
+    cut = max([k for k in range(1, len(rows)) if not .6 < rows[k][1] / rows[k - 1][1] < 1.67], default=0)
+    return rows[cut:]
 
 
 def weekly(rows, n=110):
@@ -184,9 +194,9 @@ def industry_dir(uses):
     return ("up" if up > dn and up * 2 >= len(seen) else "down" if dn > up and dn * 2 >= len(seen) else "mixed"), up, dn, len(seen)
 
 
-def together(rows, sers):
+def together(rows, sers, least=5):
     """값과 수출이 1년 전보다 늘었나 줄었나가 같은 쪽이었던 달 수(석 달 평균으로 비교). 최근 12달까지."""
-    p = monthly(rows)
+    p = monthly(rows, least)
     if not sers:
         return None
     e = {}
@@ -213,9 +223,9 @@ def together(rows, sers):
     return {"n": len(out), "same": sum((a > 0) == (b > 0) for _, a, b in out), "enough": len(out) >= SAME_MIN, "rows": out}
 
 
-def pair(rows, sers, names, n=25):
+def pair(rows, sers, names, n=25, least=5):
     """그림용: 달마다 값 평균과 수출액(관련 품목 합). 함께 있는 첫 석 달 평균을 100 으로 맞춰요."""
-    p = monthly(rows)
+    p = monthly(rows, least)
     e = {}
     for ser in sers:
         for ym, v, *_ in ser:
@@ -277,7 +287,8 @@ def summary(items):
         if len(L) < 2:
             S.append({"group": grp, "text": f"{gun(grp)} 석 달 값을 잴 수 있는 것이 {x['name']} 하나예요. 석 달 새 {move(x['price']['chg']['3m'])}."})
             continue
-        S.append({"group": grp, "text": f"{gun(grp)} 석 달 동안 {len(L)}개 가운데 {len(up)}개가 오르고 {len(dn)}개가 내렸어요. 가장 크게 움직인 것은 {x['name']}이고, 석 달 새 {move(x['price']['chg']['3m'])}."})
+        how = f"{len(L)}개 모두 올랐어요" if len(up) == len(L) else f"{len(L)}개 모두 내렸어요" if len(dn) == len(L) else f"{len(L)}개 가운데 {len(up)}개가 오르고 {len(dn)}개가 내렸어요" if up and dn else f"{len(L)}개 가운데 {len(up or dn)}개가 {'올랐어요' if up else '내렸어요'}" if up or dn else "뚜렷하게 움직인 것이 없어요"
+        S.append({"group": grp, "text": f"{gun(grp)} 석 달 동안 {how}. 가장 크게 움직인 것은 {x['name']}이고, 석 달 새 {move(x['price']['chg']['3m'])}."})
     return S
 
 
@@ -321,7 +332,7 @@ def flip(items, trade):
     return sorted(out, key=lambda x: -len(x["mats"]))
 
 
-def build(guide, hist, old, now, docs, prices, snaps):
+def build(guide, hist, old, now, docs, prices, snaps, proxy=None):
     """docs: trade·themes·perf·ihist·cards. prices(g)->[(날짜, 값)], snaps: {code: {...}}."""
     today = now.date().isoformat()
     linked = set(guide["linked"])
@@ -335,7 +346,7 @@ def build(guide, hist, old, now, docs, prices, snaps):
         have = hist.get(i) or []
         got, err = [], None
         try:
-            got = prices(g, FULL_PAGES if len(have) < ENOUGH else DAILY_PAGES)
+            got = [] if g.get("hist") == "list" else prices(g, FULL_PAGES if len(have) < ENOUGH else DAILY_PAGES)
         except Exception as ex:  # noqa: BLE001
             err = str(ex)[:120]
         s = snaps.get(code)
@@ -343,10 +354,23 @@ def build(guide, hist, old, now, docs, prices, snaps):
             got = [*got, (s["d"], s["v"])]
         if not got:
             errors[i] = err or "값을 받지 못했어요"
-        elif err and len(have) < ENOUGH:
-            errors[i] = "지난 값을 아직 못 받아 오늘 값만 쌓았어요"
         rows = nh[i] = merge(have, got, today)
-        p = price(g, rows, today)
+        p, x, line = price(g, rows, today), g.get("px"), rows
+        if x and p and p["chg"]["1y"] is None:   # 1년치가 쌓이기 전에는 추세만 대신하는 값으로 재요
+            pk, pr, perr = f"px:{i}", [], None
+            try:
+                pr = proxy(x) if proxy else []
+            except Exception as ex:  # noqa: BLE001
+                perr = str(ex)[:120]
+            line2 = nh[pk] = merge(hist.get(pk), pr, today)
+            q = price(g, clean(line2), today)
+            if q and q["dir"]:
+                line, url = clean(line2), PX_URL[x["kind"]].format(x["code"].split(".")[0])
+                p = {**q, "v": p["v"], "date": p["date"], "basis": {"name": x["name"], "date": q["date"], "v": q["v"], **src(q["date"] + "T00:00:00+09:00", 24 * 100 if x["monthly"] else 240, "aggregator_api", url)}}
+                p["late"] = (date.fromisoformat(today) - date.fromisoformat(q["date"])).days > (100 if x["monthly"] else LATE_DAYS)
+            if not pr:
+                errors[i] = "추세를 재는 값을 받지 못했어요" + (f"({perr})" if perr else "")
+        least = 1 if p and p.get("basis") and x["monthly"] else 5
         uses = uses_of(g, trade, themes, perf, linked)
         tn = list(dict.fromkeys(t["name"] for u in uses for t in u["trade"] if not t["linked"]))[:1]   # 대표 품목 하나. 여럿을 더하면 큰 품목(자동차)이 다 가려요
         sers = [trade[n]["ser"] for n in tn if trade[n].get("ser")]
@@ -354,8 +378,8 @@ def build(guide, hist, old, now, docs, prices, snaps):
         r = reading(g, p, uses)
         ok_at = now.isoformat(timespec="seconds") if got else (prev.get(i) or {}).get("ok_at")
         items.append({"id": i, "name": g["name"], "group": g["group"], "unit": g["unit"], "mode": g["mode"], "price": p, "uses": uses, "read": r,
-                      "pair": pair(rows, sers, tn) if sers and g["mode"] == "demand" else None,
-                      "same": together(rows, sers) if sers and g["mode"] == "demand" else None,
+                      "pair": pair(line, sers, tn, least=least) if sers and g["mode"] == "demand" else None,
+                      "same": together(line, sers, least) if sers and g["mode"] == "demand" else None,
                       "alt": {"name": alt["name"], "v": alt["v"], "unit": alt["unit"], "date": alt["d"], **src(alt["d"] + "T00:00:00+09:00", 120, "aggregator_api", PAGE.format(g["cat"], g["alt"]))} if alt else None,
                       "ok_at": ok_at, **(src(p["date"] + "T00:00:00+09:00", 120, "aggregator_api", PAGE.format(g["cat"], code)) if p else src(None, None, "PENDING_SOURCE", PAGE.format(g["cat"], code), False))})
     P, ks = perf["periods"], (perf.get("bench") or {}).get("KOSPI") or []
@@ -495,7 +519,8 @@ def dump(path):
 
 
 def main():
-    from indicators import get, naver_prices  # noqa: PLC0415  (requests 가 있어야 하는 부분은 여기서만)
+    from fredcache import get_csv  # noqa: PLC0415
+    from indicators import get, naver_prices, naver_rows  # noqa: PLC0415  (requests 가 있어야 하는 부분은 여기서만)
     now = datetime.now(KST)
     G, hist = load(GUIDE), load(HIST)
     ih = load(ROOT / "data" / "indicators_hist.json")
@@ -515,8 +540,18 @@ def main():
         if not got:
             raise RuntimeError("네이버 과거 값 없음")
         return got
+
+    def proxy(x):
+        start = now - timedelta(days=KEEP_DAYS)
+        if x["kind"] == "us":
+            r = get(f"https://api.stock.naver.com/chart/foreign/item/{x['code']}/day?startDateTime={start:%Y%m%d}0000&endDateTime={now:%Y%m%d}2359")
+            return naver_rows(r.json())
+        if not os.environ.get("FRED_API_KEY"):
+            raise RuntimeError("FRED 열쇠 없음")
+        rows = [ln.split(",") for ln in get_csv(x["code"], f"{start:%Y-%m-%d}", timeout=(5, 12), direct=False).splitlines()[1:]]
+        return [(d, fnum(v)) for d, v in rows if fnum(v)]
     docs = {"trade": load(DOCS / "trade.json"), "themes": load(DOCS / "themes.json"), "perf": load(DOCS / "theme_perf.json"), "ihist": ih, "cards": load(DOCS / "indicators.json")}
-    D, nh = build(G, hist, load(OUT), now, docs, prices, snaps)
+    D, nh = build(G, hist, load(OUT), now, docs, prices, snaps, proxy)
     if bad:
         D["errors"]["list"] = " / ".join(bad)
     HIST.parent.mkdir(exist_ok=True)

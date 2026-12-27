@@ -40,7 +40,8 @@ test("원자재·산업 화면", { skip: chromium ? false : "playwright 없음",
       const fit = () => p.evaluate(() => { const b = document.querySelector("#newsgrid"); return document.documentElement.scrollWidth <= innerWidth + 1 && b.scrollWidth <= b.clientWidth + 1; });
       assert.ok(await fit(), `${viewport.width}px 넘침`);
       // 자료 없는 원자재는 채우지 않고 적어요
-      await click('[data-cmdp="corn"]'); assert.match(await txt("#cmdd"), /값 기록 부족/); assert.match(await txt("#cmd"), /비어 있는 것: 옥수수/);
+      await click('[data-cmdp="gas"]'); assert.match(await txt("#cmdd"), /값 기록 부족/); assert.match(await txt("#cmd"), /비어 있는 것:.*천연가스/);
+      await click('[data-cmdp="silver"]'); assert.match(await txt("#cmdd"), /추세와 고점·저점은 은 실물을 담은 상장지수펀드/);
       // 고르는 단추를 눌러도 화면 자리는 그대로
       await click('tr[data-cmd="copper"]'); await p.waitForTimeout(900);
       const top = () => p.evaluate(() => document.querySelector("#cmpick").getBoundingClientRect().top);

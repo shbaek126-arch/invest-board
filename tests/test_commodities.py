@@ -44,12 +44,23 @@ def docs():
 def prices(g, pages):
     if g["id"] == "corn":
         raise RuntimeError("응답 없음")
-    slope = {"copper": .05, "gas": .05, "iron": -.05}.get(g["id"], 0)
+    slope = {"alu": .05}.get(g["id"], 0)
     return days(850, lambda k: 100 * (1 + slope * min(k, 100) / 20) + 3 * math.sin(k / 30))
 
 
-SNAP = {"Ccv1": {"d": "2026-12-24", "v": 445.75, "name": "옥수수", "unit": "USd/bu"}, "CMCU0": {"d": "2026-12-24", "v": 12017.57, "name": "구리(현물)", "unit": "USD/TONNE"}}
-D, H = C.build(G, {}, {}, NOW, docs(), prices, SNAP)
+def proxy(x):
+    """은은 하루에 반토막(주식 나누기) 난 자리가 있고, 천연가스는 못 받아요."""
+    if x["code"] == "DHHNGSP":
+        raise RuntimeError("열쇠 없음")
+    if x["monthly"]:
+        return [(f"{y}-{m:02d}-01", 100 + m) for y in (2024, 2025, 2026) for m in range(1, 13) if (y, m) <= (2026, 11)]
+    return days(850, lambda k: (200 if k > 500 else 100) * (1 + .05 * min(k, 100) / 20))
+
+
+SNAP = {g["code"]: {"d": "2026-12-24", "v": {"SIcv1": 42.75, "TIOc1": 88.81}.get(g["code"], 100.0), "name": g["name"], "unit": ""} for g in G["items"] if g["hist"] == "list"}
+SNAP["CMCU0"] = {"d": "2026-12-24", "v": 12017.57, "name": "구리(현물)", "unit": "USD/TONNE"}
+SEED = {i: [list(r) for r in days(850, lambda k: 100 * (1 + s * min(k, 100) / 20) + 3 * math.sin(k / 30))] for i, s in (("copper", .05), ("gold", 0), ("wti", 0))}
+D, H = C.build(G, SEED, {}, NOW, docs(), prices, SNAP, proxy)
 if "--fixture" in sys.argv:
     print(json.dumps(D, ensure_ascii=False))
     sys.exit()
@@ -78,7 +89,14 @@ assert set(C.READING) == {(a, b) for a in ("up", "down", "flat") for b in ("up",
 
 # 4) 못 받은 원자재: 채우지 않고 적어요
 corn = by["corn"]
-assert "corn" in D["errors"] and corn["price"]["trend"] == "기록 부족" and corn["read"]["resolved"] is False and corn["price"]["pos"] is None
+gas = by["gas"]
+assert "gas" in D["errors"] and gas["price"]["trend"] == "기록 부족" and gas["read"]["resolved"] is False and gas["price"]["pos"] is None and "basis" not in gas["price"]
+# 대신 쓰는 값: 지금 값은 거래소 값 그대로, 추세만 다른 값으로 재고 무엇인지 적어요
+ag, fe = by["silver"]["price"], by["iron"]["price"]
+assert ag["v"] == 42.75 and ag["dir"] == "down" and "SLV" in ag["basis"]["name"] and ag["basis"]["source_url"].endswith("/SLV/total") and ag["n"] < 400   # 나누기 앞의 값은 버려요
+assert fe["v"] == 88.81 and fe["basis"]["date"] == "2026-11-01" and fe["chg"]["3m"] is not None and not fe["late"]
+assert corn["price"]["dir"] == "down" and "corn" not in D["errors"]
+assert "basis" not in by["copper"]["price"]
 D2, _ = C.build(G, H, D, NOW + timedelta(days=5), docs(), lambda g, p: (_ for _ in ()).throw(RuntimeError("막힘")), {})
 c2 = {i["id"]: i for i in D2["items"]}["copper"]
 assert c2["price"]["date"] == "2026-12-24" and c2["ok_at"] == cu["ok_at"] and len(D2["errors"]) == len(G["items"])

@@ -125,7 +125,8 @@
     }
    ],
    "mode": "demand",
-   "alt": "CMCU0"
+   "alt": "CMCU0",
+   "hist": "list"
   },
   {
    "id": "alu",
@@ -200,7 +201,8 @@
      "source_tier": "TIER_1_OFFICIAL"
     }
    ],
-   "mode": "demand"
+   "mode": "demand",
+   "hist": "prices"
   },
   {
    "id": "iron",
@@ -285,7 +287,14 @@
      "source_tier": "TIER_1_OFFICIAL"
     }
    ],
-   "mode": "demand"
+   "mode": "demand",
+   "hist": "list",
+   "px": {
+    "kind": "fred",
+    "code": "PIORECRUSDM",
+    "name": "국제통화기금이 달마다 내는 세계 철광석값(FRED)",
+    "monthly": true
+   }
   },
   {
    "id": "nickel",
@@ -347,7 +356,8 @@
      "source_tier": "TIER_1_OFFICIAL"
     }
    ],
-   "mode": "demand"
+   "mode": "demand",
+   "hist": "prices"
   },
   {
    "id": "zinc",
@@ -402,7 +412,8 @@
      "source_tier": "TIER_1_OFFICIAL"
     }
    ],
-   "mode": "demand"
+   "mode": "demand",
+   "hist": "prices"
   },
   {
    "id": "tin",
@@ -455,7 +466,8 @@
      "source_tier": "TIER_2_RESEARCH"
     }
    ],
-   "mode": "demand"
+   "mode": "demand",
+   "hist": "prices"
   },
   {
    "id": "silver",
@@ -517,7 +529,14 @@
      "source_tier": "TIER_1_OFFICIAL"
     }
    ],
-   "mode": "demand"
+   "mode": "demand",
+   "hist": "list",
+   "px": {
+    "kind": "us",
+    "code": "SLV",
+    "name": "은 실물을 담은 상장지수펀드(SLV)",
+    "monthly": false
+   }
   },
   {
    "id": "gold",
@@ -566,7 +585,8 @@
      "source_tier": "TIER_2_PRESS"
     }
    ],
-   "mode": "money"
+   "mode": "money",
+   "hist": "list"
   },
   {
    "id": "plat",
@@ -628,7 +648,14 @@
      "source_tier": "TIER_2_PRESS"
     }
    ],
-   "mode": "demand"
+   "mode": "demand",
+   "hist": "list",
+   "px": {
+    "kind": "us",
+    "code": "PPLT.K",
+    "name": "백금 실물을 담은 상장지수펀드(PPLT)",
+    "monthly": false
+   }
   },
   {
    "id": "pall",
@@ -679,7 +706,14 @@
      "source_tier": "TIER_2_RESEARCH"
     }
    ],
-   "mode": "demand"
+   "mode": "demand",
+   "hist": "list",
+   "px": {
+    "kind": "us",
+    "code": "PALL.K",
+    "name": "팔라듐 실물을 담은 상장지수펀드(PALL)",
+    "monthly": false
+   }
   },
   {
    "id": "wti",
@@ -764,7 +798,8 @@
     }
    ],
    "mode": "cost",
-   "alt": "DCBc1"
+   "alt": "DCBc1",
+   "hist": "list"
   },
   {
    "id": "gas",
@@ -826,7 +861,14 @@
      "source_tier": "TIER_1_OFFICIAL"
     }
    ],
-   "mode": "cost"
+   "mode": "cost",
+   "hist": "list",
+   "px": {
+    "kind": "fred",
+    "code": "DHHNGSP",
+    "name": "미국 헨리허브 현물값(FRED)",
+    "monthly": false
+   }
   },
   {
    "id": "corn",
@@ -885,7 +927,14 @@
      "source_tier": "TIER_2_PRESS"
     }
    ],
-   "mode": "cost"
+   "mode": "cost",
+   "hist": "list",
+   "px": {
+    "kind": "us",
+    "code": "CORN.K",
+    "name": "옥수수 선물을 담은 상장지수펀드(CORN)",
+    "monthly": false
+   }
   },
   {
    "id": "wheat",
@@ -934,7 +983,14 @@
      "source_tier": "TIER_2_PRESS"
     }
    ],
-   "mode": "cost"
+   "mode": "cost",
+   "hist": "list",
+   "px": {
+    "kind": "us",
+    "code": "WEAT.K",
+    "name": "밀 선물을 담은 상장지수펀드(WEAT)",
+    "monthly": false
+   }
   },
   {
    "id": "soy",
@@ -976,7 +1032,14 @@
      "source_tier": "TIER_2_PRESS"
     }
    ],
-   "mode": "cost"
+   "mode": "cost",
+   "hist": "list",
+   "px": {
+    "kind": "us",
+    "code": "SOYB.K",
+    "name": "대두 선물을 담은 상장지수펀드(SOYB)",
+    "monthly": false
+   }
   }
  ],
  "planned": [

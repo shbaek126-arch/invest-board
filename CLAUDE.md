@@ -205,5 +205,5 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
 29. **원자재·산업 (2026-12-27 사용자 요청)**
    - 원자재값의 추세와 그 원자재를 많이 쓰는 산업의 움직임을 엮어 보는 탭(`cmdt`)이에요. 숫자는 `collector/commodities.py`(indicators.yml, 2시간마다, AI·열쇠 없음)가 `docs/commodities.json`·`data/commodity_hist.json`(data 브랜치)에 적어요. 쓰임과 읽는 법은 `docs/data/commodity_guide.json`, 보이토스 풀이는 `docs/commodity_ai.json`(둘 다 main 에 직접 커밋)이에요.
    - 산업 쪽은 한국 수출(실물)과 테마 주가(기대)로 봐요. 세계 수요 전체가 아니라는 안내(`scope`)를 빼지 않아요. 테마 주가는 늘 같은 기간 코스피와 견줘 적어요. 석유제품·석유화학·철강·비철금속 수출은 원자재값이 오르면 금액도 저절로 늘어서 판정에서 빼요(`linked`).
-   - 추세 선(`BAND`·`WIDE`)과 엮어 읽기 이름(`READING`)을 바꾸면 화면 설명, `docs/tips.js`, `read_guide.json` 도 함께 바꿔요. 지난 값이 없으면 메우지 않고 `기록 부족`으로 둬요.
+   - 추세 선(`BAND`·`WIDE`)과 엮어 읽기 이름(`READING`)을 바꾸면 화면 설명, `docs/tips.js`, `read_guide.json` 도 함께 바꿔요. 지난 값이 없으면 메우지 않고 `기록 부족`으로 둬요. 뉴욕·시카고 선물의 지난 값은 네이버가 로그인을 요구해서 받지 않아요(`hist: list`). 1년치가 쌓일 때까지는 상장지수펀드나 FRED 값(`px`)으로 추세만 재고, 무엇으로 쟀는지 화면에 꼭 적어요.
    - 풀이는 본문을 연 출처만 쓰고 `사실`·`해석`을 나누며, 앞으로의 흐름은 조건(`paths`)으로만 적어요. `history` 는 뒤에만 더해요: `python3 collector/commodities.py --dump 파일` → 조사 → `--check`. 회귀 테스트 `tests/test_commodities.py`·`tests/test_commodities.mjs`(게이트 9/11).
