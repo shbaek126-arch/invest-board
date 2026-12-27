@@ -1915,13 +1915,16 @@ setTimeout(kvSave,1500);
    '볼 내용·기간·시장' 같은 단추를 누르면 아래 내용만 바뀌고, 누른 단추는 화면의 같은 자리에 있어요. 위쪽 글의 길이가 달라지면 그만큼 되돌리고,
    아래 내용이 짧아 자리가 모자라면 빈칸(--kp)으로 받쳐요. 위에 붙어 따라오는 줄에서 누르면 새 내용의 첫머리로 가요. */
 const TK_IN=".seg2,.subt,.brper,.idgs,.idpick,.chipsel",TK_NO=".vpchips";let tkN=0;/* 일부러 다른 자리로 옮기는 단추는 tkN 을 올려 자리 지키기를 멈춰요 */
-addEventListener("click",e=>{const g=$("newsgrid"),b=e.target.closest&&e.target.closest("button[aria-pressed]");if(!b||!g.contains(b)||!b.closest(TK_IN)||b.closest(TK_NO))return;
+addEventListener("click",e=>{tkN++;const g=$("newsgrid"),b=e.target.closest&&e.target.closest("button[aria-pressed]");if(!b||!g.contains(b)||!b.closest(TK_IN)||b.closest(TK_NO))return;
   const at=[...b.attributes].filter(a=>a.name.startsWith("data-"));if(!at.length)return;const sel="button[aria-pressed]"+at.map(a=>`[${a.name}="${CSS.escape(a.value)}"]`).join("");
   let st=null;for(let x=b.parentElement;x&&x!==g;x=x.parentElement)if(getComputedStyle(x).position==="sticky"){st=x;break}
   const stuck=st&&(()=>{const p=st.style.position;st.style.position="static";const y=st.getBoundingClientRect().top;st.style.position=p;return st.getBoundingClientRect().top-y>2})();
   const same=[...g.querySelectorAll(sel)].indexOf(b),top=b.getBoundingClientRect().top,c=cat,my=++tkN;
   const stop=()=>{if(tkN===my)tkN++};const EV=["wheel","touchstart","pointerdown","keydown"];
-  const fix=()=>{if(tkN!==my||cat!==c)return;const L=g.querySelectorAll(sel),n=L[same]||L[0];if(!n||!n.offsetParent)return;const bx=kvBox();
+  /* 그사이 다른 까닭으로 화면이 움직였으면(내용이 짧아져 끝에 걸린 것은 빼고) 되돌리지 않아요 */
+  const sc=()=>kvBox()||document.scrollingElement;let last=null;const moved=()=>{if(last==null)return false;const x=sc();return x.scrollTop>last+2||x.scrollTop<last-2&&x.scrollTop<x.scrollHeight-x.clientHeight-2};
+  const fix=()=>{if(tkN!==my||cat!==c)return;if(moved()){stop();return}fix1();last=sc().scrollTop};
+  const fix1=()=>{const L=g.querySelectorAll(sel),n=L[same]||L[0];if(!n||!n.offsetParent)return;const bx=kvBox();
     if(stuck){let y=n;while(y.parentElement&&getComputedStyle(y).position!=="sticky"&&y.parentElement!==g)y=y.parentElement;const p=y.style.position;y.style.position="static";const d=y.getBoundingClientRect().top-kvTop();y.style.position=p;if(Math.abs(d)>1)bx?bx.scrollTop+=d:scrollBy({top:d,behavior:"instant"});return}
     const d=n.getBoundingClientRect().top-top;if(Math.abs(d)<=1)return;const go=x=>{bx?bx.scrollTop+=x:scrollBy({top:x,behavior:"instant"})};go(d);
     const left=n.getBoundingClientRect().top-top;if(left>1){g.style.setProperty("--kp",(parseFloat(g.style.getPropertyValue("--kp"))||0)+Math.ceil(left)+"px");go(left)}};
