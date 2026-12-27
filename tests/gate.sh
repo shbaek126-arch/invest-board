@@ -62,13 +62,15 @@ python3 tests/test_gaugewatch.py
 python3 tests/test_postclose.py
 node --test tests/test_worker_auth.mjs
 node --test tests/test_personal.mjs
+node --test tests/test_watchnews.mjs
 echo "== 10/11 용어사전: 형식·권유 표현·구간 기준·깨진 참조·고립 용어(경고도 실패)·묵은 결과 파일, 양방향 연결, 화면"
 python3 scripts/build_glossary.py --strict --check
 python3 tests/test_glossary.py
 node --test tests/test_glossary.mjs
-echo "== 11/11 표 정렬·맞춤·읽는 법(정렬 표시 빠진 표, 조건마다 읽는 법, 권유 말투, 화면)"
+echo "== 11/11 표 정렬·맞춤·이름 줄 고정·읽는 법(정렬 표시 빠진 표, 조건마다 읽는 법, 권유 말투, 화면)"
 python3 tests/test_read_guide.py
 node --test tests/test_table_sort.mjs
 node --test tests/test_table_align.mjs
+node --test tests/test_table_sticky.mjs
 node --test tests/test_prose.mjs
 echo "게이트 통과"
