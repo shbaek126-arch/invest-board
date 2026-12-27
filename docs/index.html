@@ -771,6 +771,18 @@ th.spkh,td.spkc{width:56px;text-align:center;white-space:nowrap}td.spkc .spk{mar
 .prf .pph{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.prf .pph b{flex:1}.prf .pprod p{font-size:13px!important}
 .prf .pchip{display:inline-block;font-size:12.5px;padding:1px 7px;margin:1px 4px 1px 0;border:1px solid var(--rule2);border-radius:9px;white-space:nowrap}.prf .pchip b{color:var(--gold);font-weight:700}
 .prf .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:4px 18px}
+.prf .pdj{margin:6px 0}.prf .pdj button{border:1px solid var(--rule2);padding:3px 9px;font-size:12.5px;color:var(--ink)}
+.prf .pds{margin-top:14px;scroll-margin-top:70px}.prf .pai .pds>h4{font-size:15px;border-bottom:1px solid var(--rule2);padding-bottom:4px}
+.prf .pdc{border:1px solid var(--rule2);border-left:3px solid var(--teal);padding:10px 12px;margin:8px 0}.prf .pdc.na{border-left-color:var(--rule2);color:var(--mute)}
+.prf .pdh{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}.prf .pdh h5{margin:0;font-size:15px;color:var(--ink)}
+.prf .pdsg{font-size:12.5px;color:var(--mute);border:1px solid var(--rule2);border-radius:20px;padding:1px 10px}
+.prf .pdg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 22px;margin-top:8px}.prf .pdg h6{margin:0 0 4px;font-size:12.5px;color:var(--mute);font-weight:700}
+.prf .pdc dl{margin:0}.prf .pdc dl>div{display:grid;grid-template-columns:122px minmax(0,1fr);gap:4px 10px;padding:6px 0;border-top:1px solid var(--rule)}.prf .pdc dt{font-size:12.5px;font-weight:700;color:var(--gold);line-height:1.5}.prf .pdc dd{margin:0;font-size:13.5px;line-height:1.65}
+.prf .pdc dd ul{margin:0;padding-left:16px}.prf .pdt{display:table;font-style:normal;font-weight:400;font-size:11px;padding:0 5px;border:1px solid var(--rule2);color:var(--mute);margin-top:2px}.prf .pdt.ok{color:var(--teal);border-color:var(--teal)}.prf .pdt.est{color:var(--gold);border-color:var(--gold)}.prf .pdt.no{border-style:dashed}
+.prf .pdr .up{color:var(--up)}.prf .pdr .down{color:var(--down)}.prf .pdr{display:flex;flex-wrap:wrap;gap:2px 12px}.prf .pdr+small{display:block}
+.prf .pdst{list-style:none;display:flex;margin:10px 0 4px;padding:0;font-size:12px;color:var(--mute)}.prf .pdst li{flex:1;padding-right:4px;border-top:3px solid var(--rule2);padding-top:4px}.prf .pdst li.done{border-color:var(--teal);color:var(--ink)}.prf .pdst li.now{border-color:var(--gold);color:var(--gold);font-weight:700}
+.prf .pdsrc{margin-top:6px;font-size:12.5px}.prf .pdsrc summary{cursor:pointer;color:var(--mute)}.prf .pdsrc ul{margin:4px 0;padding-left:18px}
+@media(max-width:900px){.prf .pdg{grid-template-columns:minmax(0,1fr)}.prf .pdc{padding:9px 9px}.prf .pdc dl>div{grid-template-columns:84px minmax(0,1fr)}.prf .pdst{font-size:10.5px}}
 .prf .pevc button{border:1px solid var(--rule2);padding:2px 8px;font-size:12.5px;color:var(--ink)}.prf .pevc button[aria-pressed=true]{border-color:var(--teal);color:var(--teal)}.prf .pev li{margin:3px 0}
 @media(max-width:900px){.own .ogrid{columns:1}.own .odeals{grid-template-columns:1fr}}
 @media(max-width:760px){.own .ogl{grid-template-columns:1fr}.own .ogl dd{margin-bottom:3px}.own .otab td.nm{max-width:none}.own .otab td.nm small{display:none!important}.own .seg2{display:flex;flex-wrap:wrap}.own .only-s{display:inline}.own .oq{width:100%}.own .otw{max-height:360px}}
@@ -1439,7 +1451,7 @@ function put(it){it.key=it.t==="coin"&&it.usd?"cg:"+it.id:it.t+":"+it.id;const o
 let acct=null,syncT=null;
 /* 자료 파일을 못 받으면 한 번 더 받고, 그래도 안 되면 공개 저장소에서 바로 받아요 (2026-12-25: 배포 뒤 워커가 파일을 못 줘서 관찰 카드가 '없어요'로 보인 일).
    저장소 파일만 이렇게 받아요. 로그인이 풀렸거나(401·403) 개인 자료(api/)·바깥 주소는 그대로 실패로 둬요 */
-const GH_RAW="https://raw.githubusercontent.com/shbaek126-arch/invest-board/",GH_MAIN=/^(coins|advisor|briefing_ai|news_why|discover_ai|review_ai|profile_ai|checks_ai|watch_ai|watch_research|industry_ai|tts_lexicon)\.json$/;
+const GH_RAW="https://raw.githubusercontent.com/shbaek126-arch/invest-board/",GH_MAIN=/^(coins|advisor|briefing_ai|news_why|discover_ai|review_ai|profile_ai|checks_ai|watch_ai|watch_research|industry_ai|tts_lexicon|profile_deep\/\w+)\.json$/;
 const repoFile=u=>/^[\w\-/]+\.json$/.test(u)&&!/^api\//.test(u)&&u!=="config.json";
 async function rawJSON(u){for(const b of GH_MAIN.test(u)?["main"]:["data","main"]){const r=await fetch(`${GH_RAW}${b}/docs/${u}?t=${Math.floor(Date.now()/6e4)}`,{credentials:"omit",referrerPolicy:"no-referrer"}).catch(()=>null);if(r&&r.ok)return r.json();if(!r||r.status!==404)break}throw new Error("자료를 못 받았어요: "+u)}
 async function getJSON(u){for(let i=0;;i++){let st=0;try{const r=await fetch(u,{cache:"no-cache"});st=r.status;if(st===401&&acct)location.reload();if(!r.ok)throw new Error(st);return await r.json()}
@@ -4317,8 +4329,8 @@ document.addEventListener("change",e=>{if(e.target.id!=="oq")return;const o=oqFi
 /* ---------- 🏢 회사 프로필 (2026-12-08 사용자 요청) ----------
    collector/company.py → profile.json(공시에서 바로 뽑은 표·숫자), 매일 예약 작업 → profile_ai.json(보이토스 정리).
    이 회사가 무엇을 만들어 팔고, 품목별 매출 비중과 흐름, 잘 팔리는지, 새 품목, 직원·연구개발·공장 흐름, 계약·IR 같은 회사 소식을 한 장에. */
-let PRF=null,PRFAI=null,pSel=store.get("psel",""),pTag=store.get("ptag","감시"),pEv=store.get("pev","");
-async function loadPrf(){const [a,b]=await Promise.allSettled([getJSON("profile.json"),getJSON("profile_ai.json")]);PRF=a.status==="fulfilled"?a.value:(PRF||{});PRFAI=b.status==="fulfilled"?b.value:(PRFAI||{});await tagLoad();if(cat==="profile")renderPrf()}
+let PRF=null,PRFAI=null,PRFDX=null,PRFDP={},pSel=store.get("psel",""),pTag=store.get("ptag","감시"),pEv=store.get("pev","");
+async function loadPrf(){const [a,b]=await Promise.allSettled([getJSON("profile.json"),getJSON("profile_ai.json"),getJSON("profile_deep/index.json").then(x=>{if(PRFDX&&PRFDX.updated!==x.updated)PRFDP={};PRFDX=x})]);PRF=a.status==="fulfilled"?a.value:(PRF||{});PRFAI=b.status==="fulfilled"?b.value:(PRFAI||{});await tagLoad();if(cat==="profile")renderPrf()}
 const pAI=o=>((PRFAI||{}).items||{})[o.mk+":"+o.code];
 const pMoney=(v,mk)=>v==null||isNaN(v)?"-":mk==="us"?(v<0?"-":"")+(Math.abs(v)>=1000?"$"+(Math.abs(v)/1000).toFixed(1)+"B":"$"+Math.round(Math.abs(v)).toLocaleString()+"M"):oEok(v);
 const pG=v=>v==null||isNaN(v)?'<span class="sm">-</span>':`<b class="mono ${v>0?"up":v<0?"down":""}">${v>0?"+":""}${(+v).toFixed(1)}%</b>`;
@@ -4370,17 +4382,55 @@ const pKey=o=>o.mk+":"+o.code;
 /* 보고서 글의 천원·백만원 단위 큰 숫자를 억원·조원으로 바꿔 보여요(원본 자료와 음성 대본은 그대로) */
 const prfWon=h=>String(h).replace(/([\d,]+(?:\.\d+)?)\s*(천원|백만원)(?:\s*\(약 ([\d.,]+(?:조|억)[^()]*)\))?/g,(all,n,u,ab)=>{if(ab)return ab;const v=+n.replace(/,/g,"")*(u==="천원"?1e3:1e6);if(!isFinite(v)||v<1e6)return all;
   if(v>=1e12)return (v/1e12).toFixed(2)+"조원";if(v>=1e8){const e=v/1e8;return (e<10?e.toFixed(1):Math.round(e).toLocaleString())+"억원"}return Math.round(v/1e4).toLocaleString()+"만원"});
+/* PDEEP-BEGIN 항목별 인사이트 (2026-12-27 사용자 요청): 한 줄 요약 대신 언제 결정·어디·지금 단계·완공·매출·시장 반응·주주에게 돌아가는 것·리스크까지.
+   collector/profiledeep.py 의 SEC·OUT·STEPS 와 같은 칸이에요. 회사 파일(profile_deep/<시장>_<코드>.json)은 고른 회사만 받아요. */
+const PD_SEC=[["new_items","🆕 새로 더해진 품목·사업"],["volume","📦 판매량·가동"],["people","👷 직원"],["rnd","🧪 연구개발"],["plants","🏭 공장·설비"],["customers","🤝 고객·판매처"],["deals","📑 굵직한 계약·인수"]];
+const PD_OUT=[["expect","🔭 예상되는 변화"],["when","🗓️ 언제부터 숫자에 보이나"],["profit","📈 이익 효과"],["holder","🏢 회사와 주주에게"],["market","💹 시장 반응"]];
+const PD_STEP=["검토","결정","착공","준공","시험 가동","상업 생산"];
+const pDeepHas=o=>!!((PRFDX||{}).items||{})[pKey(o)];
+function pDeep(o){const k=pKey(o);if(!pDeepHas(o))return null;const v=PRFDP[k];if(v)return typeof v==="object"?v:null;
+  PRFDP[k]="load";getJSON("profile_deep/"+k.replace(":","_")+".json").then(d=>{PRFDP[k]=d}).catch(()=>{PRFDP[k]="fail"}).then(()=>{if(cat==="profile"&&pSel===k)renderPrf()});return null}
+const pDeepWhy=o=>!PRFDX?"항목별 인사이트 자료를 못 받았어요. 잠시 뒤 새로고침해 주세요.":!pDeepHas(o)?"언제·어디서·얼마·이익 효과까지 풀어 쓴 항목별 인사이트는 감시 종목부터 매일 몇 곳씩 채우고 있어요. 이 회사는 아직 차례 전이에요.":PRFDP[pKey(o)]==="fail"?"항목별 인사이트를 못 받았어요. 잠시 뒤 새로고침해 주세요.":"항목별 인사이트를 불러오는 중이에요.";
+const pdDate=d=>{const m=String(d).match(/^(\d{4})-(\d\d)-(\d\d)$/);return m?`${m[1]}년 ${+m[2]}월 ${+m[3]}일`:String(d)};
+function pdTag(f,S){if(f.resolved===false)return'<i class="pdt no">확인 안 됨</i>';if(f.est)return'<i class="pdt est">추정·계산</i>';const L=(f.src||[]).map(k=>S[k]).filter(Boolean);
+  if(L.some(x=>x.source_tier==="TIER_1_FILING_TRADE"))return'<i class="pdt ok">공시</i>';if(L.some(x=>x.source_tier==="TIER_2_COMPANY"))return'<i class="pdt ok">회사 발표</i>';
+  return new Set(L.map(x=>x.url)).size>1?'<i class="pdt">여러 곳 보도</i>':'<i class="pdt">한 곳 보도</i>'}
+/* 발표 전날 종가와 견준 움직임. 까닭은 붙이지 않아요 */
+function pdReact(r,us){if(!r)return"";const w=v=>us?"$"+v.toLocaleString("en-US",{maximumFractionDigits:2}):Math.round(v).toLocaleString()+"원",g=v=>`<b class="mono ${sgn(v)}">${v>0?"+":""}${v.toFixed(1)}%</b>`;
+  return `<span class="pdr"><span>${pdDate(r.on)} 전 종가 <b class="mono">${w(r.base[1])}</b></span>${(r.after||[]).map(([n,,v])=>`<span>${n===1?"첫 거래일":n+"거래일째"} ${g(v)}</span>`).join("")}${r.last?`<span>${pdDate(r.last[0]).slice(6)}까지 ${g(r.last[2])}</span>`:""}</span><small class="sm">같은 기간 시장과 다른 소식이 섞여 있어서 이 일 때문이라고 말할 수는 없어요.</small>`}
+function pdCard(c,S,k,us){if(c.na)return `<div class="pdc na"><p>${esc(c.na)}</p></div>`;const ids=[...new Set((c.facts||[]).flatMap(f=>f.src||[]))].filter(x=>S[x]),O=c.out||{};
+  const row=(l,h)=>h?`<div><dt>${l}</dt><dd>${h}</dd></div>`:"";
+  return `<div class="pdc"><div class="pdh"><h5>${esc(c.title)}</h5><span class="pdsg">${esc(c.stage)}</span></div>
+    ${k==="plants"&&c.step!=null?`<ol class="pdst" aria-label="공장 진행 단계">${PD_STEP.map((x,i)=>`<li class="${i<c.step?"done":i===c.step?"now":""}"${i===c.step?' aria-current="step"':""}>${x}</li>`).join("")}</ol>`:""}
+    <div class="pdg"><div><h6>확인된 사실</h6><dl>${(c.facts||[]).map(f=>row(esc(f.k)+pdTag(f,S),esc(f.resolved===false?f.v.replace(/^확인 안 됨[.\s]*/,"")||"아직 찾지 못했어요.":f.v))).join("")}</dl></div>
+    <div><h6>앞으로 어떻게 되나 <small>보이토스 해석</small></h6><dl>${PD_OUT.map(([x,l])=>row(l,(O[x]?esc(O[x])+" ":"")+(x==="market"?pdReact(c.react,us):""))).join("")}
+      ${row("⚠️ 리스크",`<ul>${(c.risk||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`)}${row("👀 다음에 확인할 것",`<ul>${(c.next||[]).map(x=>`<li><b>${esc(pdDate(x.when))}</b> ${esc(x.what)}</li>`).join("")}</ul>`)}</dl></div></div>
+    <details class="pdsrc"><summary>근거 ${ids.length}건</summary><ul>${ids.map(x=>`<li><a href="${esc(S[x].url)}" target="_blank" rel="noopener">${esc(S[x].title)}</a> <small class="sm">${esc(S[x].as_of_timestamp.slice(0,10))}${S[x].note?" · "+esc(S[x].note):""}</small></li>`).join("")}</ul></details></div>`}
+function pDeepBox(o,a){const d=pDeep(o);if(!d)return"";
+  const s=o.src||{},m=s.main||{},sig=(m.rcp||m.u||"")+"|"+((s.q||{}).rcp||"");
+  return `<div class="pdeep"><h4>🔎 항목별 인사이트</h4><p class="note">왼쪽은 공시와 보도로 확인한 사실, 오른쪽은 그 사실로 본 해석이에요. 해석은 조건이 달라지면 바뀔 수 있어요. ${ymdhm(d.t)} 정리${d.sig&&d.sig!==sig?" · 그 뒤 새 보고서가 나와서 다시 정리할 차례예요":""}</p>
+    <div class="ochips pdj">${PD_SEC.map(([k,l])=>`<button class="lnk" data-pdj="${k}">${l}</button>`).join("")}</div>
+    ${PD_SEC.map(([k,l])=>{const t=(a[k]||{}).trend,C=(d.sec||{})[k]||[];return `<section class="pds" id="pd-${k}"><h4>${l} ${t&&t!=="자료 없음"?pTag2(t):""}</h4>${C.map(c=>pdCard(c,d.src||{},k,o.mk==="us")).join("")}</section>`}).join("")}</div>`}
+/* 음성: 항목마다 지금 상태와 예상되는 변화를 읽고, 품목·공장·계약은 언제 보이는지와 조심할 점까지 */
+function pDeepSay(d){const f=(c,k)=>((c.facts||[]).find(x=>x.k===k&&x.resolved!==false)||{}).v,L=[];
+  const now={new_items:["새로 키우는 품목","지금 단계"],volume:["판매량과 가동","지금 수준"],people:["직원","흐름"],rnd:["연구개발","쓰는 돈"],plants:["공장과 설비","지금 단계"],customers:["고객","쏠린 정도"],deals:["굵직한 계약","금액"]};
+  for(const [k] of PD_SEC){const c=((d.sec||{})[k]||[])[0];if(!c)continue;const n=now[k];L.push(`${n[0]} 이야기예요.`);if(c.na){L.push(c.na);continue}
+    if(k==="plants"&&f(c,"위치"))L.push(f(c,"위치"));if(k==="deals"&&f(c,"상대"))L.push(f(c,"상대"));if(f(c,n[1]))L.push(f(c,n[1]));const O=c.out||{};L.push(O.expect);
+    if(["new_items","plants","deals"].includes(k))L.push(O.when,(c.risk||[])[0]&&"조심할 점도 있어요. "+c.risk[0])}
+  return L.filter(Boolean)}
+/* PDEEP-END */
 function pAIBox(o){const a=pAI(o);
   if(!a)return `<div class="wide sigbox onote"><b>🧑‍💼 보이토스 정리</b><p class="note">아직 정리 전이에요. 매일 감시 종목부터 몇 곳씩 보고서를 읽고 '품목별로 잘 팔리는지, 새 품목, 직원·연구개발·공장 흐름'을 정리해요(지금 ${((PRF||{}).items||[]).filter(pAI).length}/${((PRF||{}).items||[]).length}곳). 아래는 공시에서 바로 뽑은 숫자와 표예요.</p></div>`;
-  const P=a.products||[],N=a.new_items||[];const sec=(t,x)=>x&&(x.text||typeof x==="string")?`<div><h4>${t} ${x.trend?pTag2(x.trend):""}</h4><p>${esc(x.text||x)}</p></div>`:"";
+  const P=a.products||[],N=a.new_items||[],dp=pDeepBox(o,a);const sec=(t,x)=>x&&(x.text||typeof x==="string")?`<div><h4>${t} ${x.trend?pTag2(x.trend):""}</h4><p>${esc(x.text||x)}</p></div>`:"";
   return `<div class="wide sigbox pai"><h3>🧑‍💼 보이토스가 정리한 회사 프로필</h3><p class="pone">${esc(a.one_line||"")}</p>${a.what?`<p>${esc(a.what)}</p>`:""}
     ${P.length?`<h4>📦 무엇을 팔아 얼마 버나</h4><div class="pprod">${P.map(p=>`<div class="${P_TR[p.verdict]||"mid"}"><div class="pph"><b>${esc(p.name)}</b>${p.share!=null&&p.share!==""?`<span class="mono">${esc(p.share)}%</span>`:""}${pTag2(p.verdict)}</div>${p.what?`<small class="sm">${esc(p.what)}</small>`:""}
       ${p.sales?`<p>💰 ${esc(p.sales)}</p>`:""}${p.volume?`<p>📦 ${esc(p.volume)}</p>`:""}${p.profit?`<p>📈 ${esc(p.profit)}</p>`:""}${p.why?`<p class="sm">왜: ${esc(p.why)}</p>`:""}${p.basis?`<small class="sm">근거: ${esc(p.basis)}</small>`:""}</div>`).join("")}</div>`:""}
-    ${N.length?`<h4>🆕 새로 더해진 품목·사업</h4><ul class="olist">${N.map(n=>`<li><b>${esc(n.name)}</b>${n.when?` <small class="sm">${esc(n.when)}</small>`:""} — ${esc(n.status||"")}${n.basis?` <small class="sm">(${esc(n.basis)})</small>`:""}</li>`).join("")}</ul>`:""}
+    ${dp?dp+`<div class="pgrid">${sec("🎤 IR",a.ir)}</div>`:`${N.length?`<h4>🆕 새로 더해진 품목·사업</h4><ul class="olist">${N.map(n=>`<li><b>${esc(n.name)}</b>${n.when?` <small class="sm">${esc(n.when)}</small>`:""} — ${esc(n.status||"")}${n.basis?` <small class="sm">(${esc(n.basis)})</small>`:""}</li>`).join("")}</ul>`:""}
     <div class="pgrid">${sec("📦 판매량·가동",a.volume)}${sec("👷 직원",a.people)}${sec("🧪 연구개발",a.rnd)}${sec("🏭 공장·설비",a.plants)}${sec("🤝 고객·판매처",a.customers)}${sec("📑 굵직한 계약·인수",a.deals)}${sec("🎤 IR",a.ir)}</div>
+    <p class="note">${pDeepWhy(o)}</p>`}
     ${(a.good||[]).length||(a.watch||[]).length?`<div class="pgrid"><div><h4 class="up">👍 좋아지는 점</h4><ul class="olist">${(a.good||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div><div><h4 class="down">👀 지켜볼 점</h4><ul class="olist">${(a.watch||[]).map(x=>`<li>${esc(x)}${chkBox(chkGet("profile",pKey(o),x),true)}</li>`).join("")}</ul></div></div>`:""}
     ${(a.gaps||[]).length?`<p class="note">확인 못 한 것: ${a.gaps.map(esc).join(" · ")}</p>`:""}
-    <p class="note">${a.t?ymdhm(a.t)+" 정리 · ":""}아래 보고서·공시의 숫자로만 썼어요.</p></div>`}
+    <p class="note">${a.t?ymdhm(a.t)+" 정리 · ":""}${dp?"품목별 매출과 좋아지는 점·지켜볼 점은 ":""}아래 보고서·공시의 숫자로만 썼어요.</p></div>`}
 function pEvents(o){const E=o.events||[];if(!E.length)return'<p class="sm">최근 3년 해당 공시가 없어요.</p>';const c={};E.forEach(e=>c[e.k]=(c[e.k]||0)+1);const L=pEv?E.filter(e=>e.k===pEv):E;
   const lab=k=>(P_EV.find(x=>x[0]===k)||[k,k])[1];const link=e=>e.u||oDart(e.rcp);
   return `<div class="ochips pevc"><button class="lnk" data-pev="" aria-pressed="${!pEv}">전체 ${E.length}</button>${P_EV.filter(([k])=>c[k]).map(([k,l])=>`<button class="lnk" data-pev="${k}" aria-pressed="${pEv===k}">${l} ${c[k]}</button>`).join("")}</div>
@@ -4471,8 +4521,8 @@ function prfPeople(t){const P=[...String(t||"").matchAll(/(20\d\d)\.(\d{2})\s*([
   return [`직원은 ${w(a)}에서 ${w(b)}으로 ${d}.`]}
 function prfLines(){if(!PRF||!PRF.items)return[];const o=PRF.items.find(x=>pKey(x)===pSel);if(!o)return["회사 프로필 탭이에요. 위 표에서 종목을 고르면 그 회사를 읽어 드려요."];const a=pAI(o),s=o.sum||{};const L=[`${o.name} 회사 프로필이에요.`];
   if(a){if(a.one_line)L.push(String(a.one_line).replace(/([가-힣A-Za-z0-9])\.?$/,(m,c)=>/[요다까]$/.test(c)?m:c+(hasB(c)?"이에요.":"예요.")));const P=(a.products||[]).slice(0,4);if(P.length)L.push("무엇을 팔아 얼마 버는지부터 볼게요.");P.forEach((p,i)=>L.push(...prfProduct(p,i)));
-    (a.new_items||[]).slice(0,2).forEach(n=>{L.push(`새로 키우는 품목은 ${jo(prfName(n.name),"이에요","예요")}.`);if(n.when&&(n.when.match(/\d[\d,.]*/g)||[]).length<=3)L.push(`${n.when.replace(/[,.]\s*$/,"")}.`)});
-    if(a.people&&a.people.text)L.push(...prfPeople(a.people.text));["rnd","plants"].forEach(k=>{if(a[k]&&a[k].text&&a[k].trend!=="자료 없음")L.push(...prfProse(a[k].text).map((x,i)=>i||k!=="rnd"||/연구/.test(x)?x:(/써요\.$/.test(x)?"연구개발비는 ":"연구개발 쪽은 ")+x))})}
+    (PRFDP[pSel]&&PRFDP[pSel].sec?[]:a.new_items||[]).slice(0,2).forEach(n=>{L.push(`새로 키우는 품목은 ${jo(prfName(n.name),"이에요","예요")}.`);if(n.when&&(n.when.match(/\d[\d,.]*/g)||[]).length<=3)L.push(`${n.when.replace(/[,.]\s*$/,"")}.`)});
+    const dp=PRFDP[pSel]&&PRFDP[pSel].sec;if(dp)L.push(...pDeepSay(PRFDP[pSel]));if(!dp&&a.people&&a.people.text)L.push(...prfPeople(a.people.text));if(!dp)["rnd","plants"].forEach(k=>{if(a[k]&&a[k].text&&a[k].trend!=="자료 없음")L.push(...prfProse(a[k].text).map((x,i)=>i||k!=="rnd"||/연구/.test(x)?x:(/써요\.$/.test(x)?"연구개발비는 ":"연구개발 쪽은 ")+x))})}
   else{if(s.rev_g!=null)L.push(`최근 연 매출은 1년 전보다 ${Math.abs(s.rev_g)}퍼센트 ${s.rev_g>=0?"늘었어요":"줄었어요"}.`);if(s.staff)L.push(`직원은 ${s.staff.toLocaleString()}명${s.staff_tr?`, ${s.staff_tr}`:""}.`);if(s.rnd!=null)L.push(`연구개발비는 매출의 ${s.rnd}퍼센트예요.`)}
   L.push(BRIEF_END_REF);return L}
 function renderPrf(){const box=$("prf");if(!box||box.hidden)return;
@@ -4483,7 +4533,7 @@ function renderPrf(){const box=$("prf");if(!box||box.hidden)return;
   const cnt=t=>t==="전체"?all.length:all.filter(o=>tg(o).includes(t)).length;const nAI=all.filter(pAI).length;
   const sel=`<div class="perbar"><b class="pick">👆 종목 묶음</b><span class="seg2">${O_TAGS.map(([k,l])=>`<button data-ptag="${k}" aria-pressed="${pTag===k}">${l} <small>${cnt(k)}</small></button>`).join("")}</span>
     <input class="oq" id="pq" type="search" placeholder="종목 이름·코드 찾기" aria-label="종목 찾기" list="pql"><datalist id="pql">${all.map(o=>`<option value="${esc(o.name)} (${esc(o.code)})">`).join("")}</datalist><span class="oqm" role="status">${oqHtml("pq","psel")}</span>
-    <small>${PRF.updated?ymdhm(PRF.updated)+" 업데이트":""}${PRF.pending?` · 아직 못 읽은 종목 ${PRF.pending}개(1시간마다 이어서 읽어요)`:""} · 보이토스 정리 ${nAI}/${all.length}곳</small></div>`;
+    <small>${PRF.updated?ymdhm(PRF.updated)+" 업데이트":""}${PRF.pending?` · 아직 못 읽은 종목 ${PRF.pending}개(1시간마다 이어서 읽어요)`:""} · 보이토스 정리 ${nAI}/${all.length}곳 · 항목별 인사이트 ${all.filter(pDeepHas).length}곳</small></div>`;
   const o=PRF.items.find(x=>pKey(x)===pSel);
   box.innerHTML=`<div class="wide${oqK.pq?" oqk":""}">${sel}</div>
     <div class="wide sigbox"><h3>🏢 회사 프로필 한눈에</h3><p class="note">최근 연 매출과 1년 변화, 최근 분기 매출, 직원 수 흐름, 연구개발 비중을 모았어요. 분기 매출은 1년 전 같은 분기와, 연구개발 비중은 최근 연 매출과 같은 해 값을 전년과 견줘요. 공장·설비, 공급 계약, IR(기업설명회)은 최근 1년 동안 나온 공시 건수예요. 제목을 누르면 그 순서로 정렬, 종목을 누르면 아래에 자세히 보여요.</p>
@@ -4491,8 +4541,9 @@ function renderPrf(){const box=$("prf");if(!box||box.hidden)return;
     <div class="wide odet" id="pdet">${o?(o.mk==="us"?pDetailUs(o):pDetailKr(o)):""}</div>
     <details class="wide sigbox"><summary><b>📦 기초 자료</b> <small class="sm">어디서 무엇을 모으나</small></summary><ul class="olist">${(PRF.src||[]).map(s=>`<li>${esc(s)}</li>`).join("")}</ul>
       <p class="note">국내 직원 수는 DART 사업보고서 3년치에서 읽어요. 주요 제품, 원재료 및 생산설비, 매출 및 수주, 연구개발은 최신 사업·분기 보고서의 '사업의 내용'에서 직접 읽어요. 표는 보고서에 적힌 그대로 옮겼어요. 대상 국내 ${PRF.n_kr||0}종목·미국 ${PRF.n_us||0}종목.</p></details>`}
-document.addEventListener("click",e=>{if(cat!=="profile")return;const b=e.target.closest("[data-ptag],[data-psel],[data-pev]");if(!b||!$("prf").contains(b))return;const d=b.dataset;
+document.addEventListener("click",e=>{if(cat!=="profile")return;const b=e.target.closest("[data-ptag],[data-psel],[data-pev],[data-pdj]");if(!b||!$("prf").contains(b))return;const d=b.dataset;
   if(d.ptag){pTag=d.ptag;store.set("ptag",pTag);pSel="";renderPrf();return}
+  if(d.pdj){$("pd-"+d.pdj)?.scrollIntoView({block:"start"});return}
   if(d.pev!=null){pEv=d.pev;store.set("pev",pEv);renderPrf();return}
   if(d.psel){pSel=d.psel;store.set("psel",pSel);renderPrf();if(brOn)brBtns();setTimeout(()=>qGo($("pdet"),$("prf").querySelector(".oqk")),30)}});
 document.addEventListener("change",e=>{if(e.target.id!=="pq")return;const o=oqFind(e.target,PRF,pKey,"psel");

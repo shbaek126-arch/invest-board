@@ -31,6 +31,11 @@ MAIN_ONLY = {"docs/index.html", "docs/coins.json", "docs/config.json", "docs/adv
              "docs/watch_research.json", "docs/industry_ai.json", "docs/tts_lexicon.json",
              "docs/data/event_guide.json", "docs/data/event_calendar.json", "docs/data/event_ai.json",
              "docs/data/event_backlog.json", "docs/data/monitor_guide.json", "docs/permits.json"}
+MAIN_DIRS = ("docs/profile_deep/",)  # 폴더째 main 에만 두는 것(회사 프로필 항목별 인사이트, 2026-12-27)
+
+
+def main_only(f):
+    return f in MAIN_ONLY or f.startswith(MAIN_DIRS)
 
 
 def git(*args, env=None, check=True, inp=None):
@@ -59,7 +64,7 @@ def pull():
     if not tip:
         print("data 브랜치가 아직 없어요. main 에 있는 자료를 그대로 씁니다.")
         return
-    files = [f for f in git("ls-tree", "-r", "--name-only", tip).stdout.splitlines() if f not in MAIN_ONLY]
+    files = [f for f in git("ls-tree", "-r", "--name-only", tip).stdout.splitlines() if not main_only(f)]
     for f in files:
         blob = subprocess.run(["git", "cat-file", "blob", f"{tip}:{f}"], capture_output=True, check=True).stdout
         p = Path(f)
@@ -79,7 +84,7 @@ def expand(paths):
         else:
             print(f"  (없어서 건너뜀: {a})")
     out = [x.replace(os.sep, "/") for x in out]
-    bad = [x for x in out if x in MAIN_ONLY]
+    bad = [x for x in out if main_only(x)]
     if bad:
         raise SystemExit(f"main 전용 파일은 data 브랜치에 넣지 않아요: {bad}")
     return out
@@ -94,7 +99,7 @@ def seed_files():
     for d in SEED_DIRS:
         if Path(d).is_dir():
             files += [str(x).replace(os.sep, "/") for x in Path(d).rglob("*") if x.is_file()]
-    return [f for f in files if f not in MAIN_ONLY and "__pycache__" not in f
+    return [f for f in files if not main_only(f) and "__pycache__" not in f
             and not (f.startswith("docs/audio/sample-"))]
 
 
