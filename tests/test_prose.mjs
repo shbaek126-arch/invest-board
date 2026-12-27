@@ -42,6 +42,13 @@ test("설명 글 줄바꿈", { skip: chromium ? false : "playwright 없음", tim
     }), w);
     let v3 = await lay(1200); assert.equal(v3.length, 3); assert.ok(v3.every((x) => x[2] === 0)); assert.ok(v3.slice(1).every((x) => x[1] > 10 && x[1] < 40), JSON.stringify(v3));
     v3 = await lay(420); assert.deepEqual(v3.map((x) => x[2]), [0, 0, 1]); assert.equal(v3[2][0], 0); assert.equal(v3[2][3], 1);
+    // 작은 제목(2026-12-27): 줄 앞 굵은 말은 이름표, 길면 색 글자, 이미 색 글자인 줄은 속을 채움. 이름·숫자·문장 속 강조·표·카드 제목은 그대로
+    const lab = (html) => p.evaluate((html) => new Promise((ok) => { const d = document.createElement("div"); d.innerHTML = html; document.body.append(d); const raw = d.textContent; setTimeout(() => { const b = d.querySelector("b"), r = [b.className, d.textContent === raw, getComputedStyle(b).color !== getComputedStyle(d).color]; d.remove(); ok(r); }, 40); }), html);
+    assert.deepEqual(await lab("<p><b>함께 볼 점</b> 물가를 뺀 소비는 줄었어요.</p>"), ["lbk lbkt", true, true]);
+    assert.deepEqual(await lab("<p>앞 줄이에요.<br><b>뺀 이유</b> 위험 신호가 확인됐어요.</p>"), ["lbk lbkt", true, true]);
+    assert.deepEqual(await lab("<li><b>기관 매수가 배당락 뒤에도 남는지</b> 기관은 9거래일 연속 샀어요.</li>"), ["lbkc", true, true]);
+    assert.deepEqual(await lab('<div class="evres"><div><p class="evwy"><b>이유</b> 에너지값이 한 달 새 내렸어요.</p></div></div>'), ["lbk lbks", true, true]);
+    for (const t of ["<p><b>기관</b>은 사는 쪽이고 외국인은 파는 쪽이에요.</p>", "<p>오늘은 <b>기관</b> 매수가 많았어요.</p>", "<p><b>3.8%</b> 앞 달보다 조금 높아요.</p>", "<table><tr><td><b>반도체</b> 수출의 절반이에요.</td></tr></table>", '<div><b>기준금리 결정</b> <span class="trtag">공식 원문 확인 전</span><br>3.25%</div>', "<p data-nolbk><b>이유</b> 여기는 표시를 달아 뺐어요.</p>"]) assert.equal((await lab(t))[0], "", t);
     // 나누면 안 되는 곳: 소수·날짜·영어 줄임말·차례 표시·짧은 글·뺀 곳
     for (const t of ["기준일은 2026. 12. 24 이고 코스피는 5,251.33으로 0.53% 오른 채 마감했다고 해요", "가. 경영상의 주요계약 현황은 다음과 같고 금액은 백만원 단위로 적었어요", "올랐어요. 내렸어요."]) await is(`<p>${t}</p>`, t);
     const no = "문장이 끝났어도 나누지 않는 자리예요. 여기는 표시를 달아 뺐어요. 그대로 이어져요.";

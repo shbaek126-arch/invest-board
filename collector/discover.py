@@ -247,9 +247,10 @@ def run_us(spec, limit, cache, base=()):
     U = [c for c in U if not rx.search(c["name"]) and not re.search(r"\b(Trust|Fund|Notes?|Depositary Shares? Each|Rights?)\b", c["name"])]
     F.append(("스팩·리츠·우선주·ETF·워런트 제외", len(U)))
     m = spec["market"]["US"]
-    gone = small(U, base, m["market_cap_min"], "us")
-    U = [c for c in U if c["cap"] >= m["market_cap_min"]]
-    U.sort(key=lambda c: -c["cap"])
+    keep = us.admit(U, m["market_cap_min"])
+    kid = {c["id"] for c in keep}
+    gone = {i: w for i, w in small(U, base, m["market_cap_min"], "us").items() if i not in kid}
+    U = sorted(keep, key=lambda c: -c["cap"])
     seen = set()
     out = []
     for c in U:
@@ -260,7 +261,7 @@ def run_us(spec, limit, cache, base=()):
         c["cik"] = cik
         out.append(c)
     U = out[:limit] if limit else out
-    F.append((f"시가총액 {money(m['market_cap_min'], 'us')} 이상(회사 기준)", len(U)))
+    at = len(F)
     try:
         us.set_ric_map(load(D / "market" / "us.json", {}).get("rows", []))
     except Exception:  # noqa: BLE001
@@ -272,7 +273,7 @@ def run_us(spec, limit, cache, base=()):
 
     def core(c):
         hit = uc.get(str(c["cik"]))
-        if hit and (hit.get("t", "") > fresh or cm.out_of_time()):
+        if us.fin_fresh(hit, fresh) or (hit and cm.out_of_time()):
             f = hit["f"]
         else:
             fx = safe(lambda: us.facts(c["cik"]), c, "SEC 재무")
@@ -282,6 +283,7 @@ def run_us(spec, limit, cache, base=()):
         if not hit or hit["f"] is not f:
             uc[str(c["cik"])] = {"t": datetime.now(timezone.utc).isoformat(), "f": f}
         c["f"] = f
+        us.fix_cap(c, f)
         c["name_kr"] = kname.get(c["code"].upper(), "")
         c["peer"] = c.get("industry") or c.get("sector")
         c["fin_sector"] = c.get("sector") in us.FIN_SECTORS
@@ -296,6 +298,9 @@ def run_us(spec, limit, cache, base=()):
         U = pmap(lambda c: us.fill(c, info), U, 4, label="[미국] 업종·상장 시기")
         log(f"[미국] 업종·상장 시기를 못 채운 곳 {sum(bool(c.get('blank')) for c in U)}곳")
     U = pmap(core, U, 4, label="[미국] 재무")
+    gone.update(small(U, [i for i in base if i in {c["id"] for c in U}], m["market_cap_min"], "us"))
+    U = [c for c in U if c["cap"] >= m["market_cap_min"]]
+    F.insert(at, (f"시가총액 {money(m['market_cap_min'], 'us')} 이상(회사 기준)", len(U)))
     U = [c for c in U if c.get("f") and c["f"].get("years")]
     F.append(("재무 자료 있음(SEC XBRL)", len(U)))
     pre = [c for c in U if len(fails(c, G3)) <= 1]
@@ -377,6 +382,7 @@ def company_out(c, spec, status):
     return {
         "id": c["id"], "mk": mk, "code": c["code"], "name": c["name"], "name_kr": c.get("name_kr", ""), "market": c["market"],
         "sector": c.get("sector") or c.get("industry") or "", "cap": c.get("cap"), "price": c.get("price"),
+        **({"cap_list": c["cap_list"]} if c.get("cap_list") else {}), **({"cap_unk": True} if c.get("cap_unk") else {}),
         "summary": c.get("summary") or "", "status": status, "fails": fails_all, "tags": sorted(set(c.get("tags") or [])),
         "score": score(c["metrics"], mk, spec), "metrics": mt, "fin": fin,
         "checks": [ch for ch in c["checks"]], "insight": insight.numeric(c, spec), "risk": c.get("risk_ev") or {},

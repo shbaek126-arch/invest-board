@@ -402,7 +402,7 @@ def run_us(rv, spec, cache, watch, near_ids, offline, limit):
 
     def core(c):
         hit = uc.get(str(c["cik"]))
-        if hit and (hit.get("t", "") > fresh or offline or common.out_of_time() or c["cap"] >= 2e9):
+        if hit and (us.fin_fresh(hit, fresh) or offline or common.out_of_time() or (c["cap"] >= 2e9 and hit["f"].get("v") == us.FIN_V)):
             c["f"] = hit["f"]
         elif offline:
             return c
@@ -415,6 +415,8 @@ def run_us(rv, spec, cache, watch, near_ids, offline, limit):
                 c["f"] = hit["f"]   # 이번에 못 받으면 지난 자료
             else:
                 return c
+        if not offline:
+            us.fix_cap(c, c["f"])
         c["g"] = growth(c["f"])
         c["near"] = c["id"] in near_ids
         return c

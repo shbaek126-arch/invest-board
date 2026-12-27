@@ -30,6 +30,7 @@ python3 tests/test_cardswap.py
 python3 tests/test_review_req.py
 python3 tests/test_note_stocks.py
 echo "== 9/11 판정 성적·일정·알림·이름 겹침·산업 진단·지표해석·기간별 인사이트·분석 묶음과 뉴스분야·종목별 수급 기준일·투자지표 출처 칸·사후 점검, 로그인 잠금·백업"
+python3 tests/test_uscap.py
 python3 tests/test_scoreboard.py
 python3 tests/test_flows.py
 python3 tests/test_krclose.py
@@ -43,6 +44,7 @@ python3 tests/test_topicnews.py
 python3 tests/test_newsnoise.py
 python3 collector/industry.py --check
 python3 tests/test_industry.py
+node --test tests/test_industry_view.mjs
 python3 collector/events.py --check
 python3 tests/test_events.py
 node --test tests/test_events.mjs
@@ -54,18 +56,22 @@ python3 tests/test_monitor.py
 node --test tests/test_monitor.mjs
 node --test tests/test_search.mjs
 node --test tests/test_hgmap.mjs
+node --test tests/test_own_big.mjs
 node --test tests/test_gauge_say.mjs
 python3 tests/test_indicators.py
 python3 tests/test_postclose.py
 node --test tests/test_worker_auth.mjs
 node --test tests/test_personal.mjs
+node --test tests/test_watchnews.mjs
 echo "== 10/11 용어사전: 형식·권유 표현·구간 기준·깨진 참조·고립 용어(경고도 실패)·묵은 결과 파일, 양방향 연결, 화면"
 python3 scripts/build_glossary.py --strict --check
 python3 tests/test_glossary.py
 node --test tests/test_glossary.mjs
-echo "== 11/11 표 정렬·맞춤·읽는 법(정렬 표시 빠진 표, 조건마다 읽는 법, 권유 말투, 화면)"
+echo "== 11/11 표 정렬·맞춤·이름 줄 고정·읽는 법(정렬 표시 빠진 표, 조건마다 읽는 법, 권유 말투, 화면)"
 python3 tests/test_read_guide.py
 node --test tests/test_table_sort.mjs
 node --test tests/test_table_align.mjs
+node --test tests/test_table_sticky.mjs
 node --test tests/test_prose.mjs
+node --test tests/test_tips.mjs
 echo "게이트 통과"
