@@ -23,28 +23,30 @@ CACHE = ROOT / "data" / "13f_cache.json"
 META = ROOT / "data" / "sec_meta.json"
 UA = {"User-Agent": "InvestBoard research bot admin@investboard-bot.org", "Accept-Encoding": "gzip, deflate"}
 
-FILERS = [  # (표시 이름, 설명, CIK)
-    ("버크셔 해서웨이", "워런 버핏", 1067983),
-    ("블랙록", "세계 최대 자산운용사", 2012383),
-    ("뱅가드", "인덱스 펀드 운용사 (2026년부터 Vanguard Portfolio Management 이름으로 공시)", 2100121),
-    ("스테이트 스트리트", "SPDR ETF 운용사", 93751),
-    ("JP모건", "미국 최대 은행", 19617),
-    ("골드만삭스", "투자은행", 886982),
-    ("모건스탠리", "투자은행", 895421),
-    ("노르웨이 국부펀드", "Norges Bank", 1374170),
-    ("국민연금", "한국 NPS 해외주식", 1608046),
-    ("테마섹", "싱가포르 국부펀드", 1021944),
-    ("브리지워터", "레이 달리오", 1350694),
-    ("시타델", "켄 그리핀", 1423053),
-    ("르네상스", "퀀트 헤지펀드", 1037389),
-    ("소로스 펀드", "조지 소로스", 1029160),
-    ("퍼싱스퀘어", "빌 애크먼", 1336528),
-    ("듀케인 패밀리오피스", "스탠리 드러켄밀러", 1536411),
-    ("사이언", "마이클 버리", 1649339),
-    ("타이거 글로벌", "기술주 펀드", 1167483),
-    ("코튜", "기술주 펀드", 1135730),
-    ("아크인베스트", "캐시 우드", 1697748),
+FILERS = [  # (표시 이름, CIK). 설명·성격·전체 자산은 docs/data/inst_profile.json 에 적어요
+    ("버크셔 해서웨이", 1067983),
+    ("블랙록", 2012383),
+    ("뱅가드", 2100121),
+    ("스테이트 스트리트", 93751),
+    ("JP모건", 19617),
+    ("골드만삭스", 886982),
+    ("모건스탠리", 895421),
+    ("노르웨이 국부펀드", 1374170),
+    ("국민연금", 1608046),
+    ("테마섹", 1021944),
+    ("브리지워터", 1350694),
+    ("시타델", 1423053),
+    ("르네상스", 1037389),
+    ("소로스 펀드", 1029160),
+    ("퍼싱스퀘어", 1336528),
+    ("듀케인 패밀리오피스", 1536411),
+    ("사이언", 1649339),
+    ("타이거 글로벌", 1167483),
+    ("코튜", 1135730),
+    ("아크인베스트", 1697748),
 ]
+PROFILE = ROOT / "docs" / "data" / "inst_profile.json"
+INDEX = {"블랙록", "뱅가드", "스테이트 스트리트"}  # 지수를 따라 사는 곳. 발행주식 수·상장폐지를 견주는 기준
 TOP = 25  # 기관마다 보여줄 종목 수
 
 SIC_GROUPS = [  # (SIC 범위, 분야)
@@ -146,6 +148,28 @@ def parse_table(raw):
     return agg
 
 
+def fix_unit(q):
+    """평가액을 천 달러로 적어 낸 공시를 달러로 고쳐요 (2023년부터 달러로 적어야 하는데 듀케인은 천 달러로 냄, 2026-12-27).
+    주식 한 주 값의 가운데 값이 1달러도 안 되면 천 달러로 적은 것으로 봐요. 여러 번 불러도 한 번만 고쳐요."""
+    px = sorted(v[0] / v[1] for v in q["top"].values() if v[1])
+    if len(px) >= 5 and px[len(px) // 2] < 1:
+        small = q["total"] < 1.5 * sum(v[0] for v in q["top"].values())  # 합계도 천 달러 그대로인 분기(2022년 앞은 합계만 이미 고침)
+        for v in q["top"].values():
+            v[0] *= 1000
+        if small:
+            q["total"] *= 1000
+    return q
+
+
+def drop_bad_stake(result):
+    """발행주식 수를 잘못 받아 지분율이 터무니없는 종목은 모든 기관에서 비워요 (버크셔 B주·폭스·마스터카드, 2026-12-27)."""
+    bad = {h["cusip"] for r in result for h in r["holds"] if h.get("stake", 0) > (25 if r["name"] in INDEX else 100)}
+    for r in result:
+        for h in r["holds"]:
+            if h["cusip"] in bad or h.get("ticker", "").startswith("BRK"):
+                h.pop("stake", None)
+
+
 def figi(cusips, meta):
     need = [c for c in cusips if c not in meta or "ticker" not in meta[c] or "stype" not in meta[c]]
     for i in range(0, len(need), 10):
@@ -208,7 +232,7 @@ def main():
     old = load(OUT, {})
     # 목록에 새로 넣거나 바꾼 기관(CIK)이 있으면 오늘 이미 받았어도 다시 받아요
     have = {f.get("cik") for f in old.get("filers", [])}
-    new = [n for n, _, c in FILERS if c not in have]
+    new = [n for n, c in FILERS if c not in have]
     if new:
         print("13F: 새 기관", ", ".join(new), "- 다시 받음")
     if not force and not new and old.get("updated") and datetime.fromisoformat(old["updated"]) > datetime.now(timezone.utc) - timedelta(hours=20):
@@ -230,7 +254,9 @@ def main():
     except Exception:
         pass
     result = []
-    for name, desc, cik in FILERS:
+    prof = load(PROFILE, {}).get("filers", {})
+    for name, cik in FILERS:
+        desc = prof.get(name, {}).get("desc", "")
         if time.time() - t0 > 1500:
             print("시간 제한, 나머지는 다음에")
             break
@@ -274,6 +300,8 @@ def main():
         periods = sorted((p for p in c if maxn <= 50 or c[p].get("n", 0) > 5), reverse=True)
         if not periods:
             continue
+        for p in periods:
+            fix_unit(c[p])
         cur, prev = c[periods[0]], (c[periods[1]] if len(periods) > 1 else None)
         sets = [set(c[p]["all"][i:i + 9] for i in range(0, len(c[p]["all"]), 9)) for p in periods]
         holds = []
@@ -319,6 +347,14 @@ def main():
         for h in r["holds"]:
             sec[h["sector"]] = sec.get(h["sector"], 0) + (h["weight"] or 0)
         r["sectors"] = sorted(([k, round(v, 1)] for k, v in sec.items()), key=lambda x: -x[1])
+    drop_bad_stake(result)
+    # 판 것이 아니라 상장폐지·합병·종목번호 바뀜으로 사라진 종목 (지수를 따라 사는 큰 운용사도 더는 없음)
+    idx = "".join(cache.get(str(c), {}).get(r["period"], {}).get("all", "") for n, c in FILERS for r in result if r["name"] == n and n in INDEX)
+    held = {idx[i:i + 9] for i in range(0, len(idx), 9)}
+    for r in result:
+        for s in r["sold"]:
+            if held and r["name"] not in INDEX and s["cusip"] not in held:
+                s["gone"] = True
     # 여러 기관이 함께 들고 있는 종목
     common = {}
     for r in result:

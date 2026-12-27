@@ -7,6 +7,7 @@
   advisor-todo   보이토스 비서 노트의 '보이토스가 확인할 일'(옛 '해 볼 일')       — 노트 뒤 14일까지, 매일
   advisor-focus  비서 노트 '이번에 지켜볼 것'의 확인 방법(check)                     — 노트 뒤 14일까지, 매일
   advisor-stock  비서 노트 '내 감시 종목'의 종목별 확인할 것(stocks[].check)       — 가장 최근 노트 것만, 매일
+  gauge          📡 보이토스가 추적하는 지표가 선을 넘거나 되돌아온 일(indicators.json watch.log) — 14일까지, 매일
   discover       🔎 종목 발굴 4단계 정성 평가의 '더 확인해 볼 것'(verify)            — 7일마다
   profile        🏢 회사 프로필 보이토스 정리의 '지켜볼 점'(watch)                    — 7일마다
 
@@ -32,9 +33,9 @@ TODAY = NOW.date()
 STATES = ["확인함", "계속 지켜봄", "아직 때가 아님", "확인 못 함"]
 DONE = {"확인함"}  # 이 상태가 되면 다시 고르지 않아요 (advisor 는 기한이 지나면 자연히 빠져요)
 ADVISOR_DAYS = 14   # 비서 노트의 확인할 일은 노트 날짜 뒤 14일까지 지켜봐요
-RECHECK = {"advisor-todo": 1, "advisor-focus": 1, "advisor-stock": 1, "discover": 7, "profile": 7}
+RECHECK = {"advisor-todo": 1, "advisor-focus": 1, "advisor-stock": 1, "gauge": 1, "discover": 7, "profile": 7}
 SRC_NAME = {"advisor-todo": "비서 노트 · 확인할 일", "advisor-focus": "비서 노트 · 지켜볼 것", "advisor-stock": "비서 노트 · 감시 종목",
-            "discover": "종목 발굴 · 더 확인해 볼 것", "profile": "회사 프로필 · 지켜볼 점"}
+            "gauge": "추적하는 지표", "discover": "종목 발굴 · 더 확인해 볼 것", "profile": "회사 프로필 · 지켜볼 점"}
 
 # 어떤 자료에서 확인하면 되는지 (예약 작업이 datasync pull 뒤 읽는 파일)
 WHERE = {
@@ -61,6 +62,8 @@ HOW = """너는 사용자의 투자 비서 '보이토스'야. 아래 items 는 �
    - basis: 쓴 자료의 짧은 이름(예: 보유감시, 수급, 지표, 웹:DART).
    - checked: 웹에서 확인한 사실 [{what, source, url, date}] (없으면 빈 배열).
    - next: 다시 볼 날 YYYY-MM-DD (계속 지켜봄·아직 때가 아님일 때).
+   - src 가 gauge 면 보이토스가 정해 둔 선을 지표가 실제로 넘거나 되돌아온 일이야(2026-12-27 사용자 요청). 네 가지를 한 문장씩 써: 지금 값과 선 / 왜 넘었는지(웹이나 보드 뉴스로 확인한 것만, 못 찾으면 '이유는 아직 확인하지 못했어요') / 이어지면 어떻게 되는지(조건부) / 다음에 무엇의 어떤 숫자를 볼지.
+   - '살펴봐야 해요·지켜봐야 해요'로 끝내지 마. 무엇의 어떤 숫자를 보는지 적거나, 보이토스가 언제 다시 보고할지(next)를 적어.
    - key 는 items 의 key 를 그대로.
    - 화면은 아이디마다 자기 감시 종목 이야기만 보여 줘(2026-12-25 사용자 요청). 그래서 result 에 감시 종목이 여럿 나오면 한 문장에 한 종목만 쓰고, 문장마다 종목 이름을 넣어.
      src 가 advisor-stock 이면 그 종목 이야기만 써. '사용자가 들고 있는'처럼 누가 갖고 있는지 드러나는 말은 쓰지 마.
@@ -89,6 +92,13 @@ def todo_text(x):
     return (x.get("what") or x.get("name") or ""), (x.get("due") or None), (x.get("how") or "")
 
 
+def gauge_ask(x):
+    """선을 넘은 기록 한 줄 → 확인할 일. 화면(chkGet)이 같은 ref 로 결과를 찾아요"""
+    how = "선을 넘었어요" if x["to"] == "넘음" else "선 안쪽으로 돌아왔어요"
+    return {"src": "gauge", "ref": f"{x['key']}@{x['t']}", "name": x["name"], "due": x["t"][:10], "how": "",
+            "ask": f"{x['name']}: {x['d']} 값이 {x['now']}, {how}(선: {x['line_txt']}). 왜 그런지와 이어질 흐름을 확인해요."}
+
+
 def gather():
     """지금 지켜봐야 할 모든 확인할 일 (기한이 지난 비서 노트 일은 빼요)."""
     out = []
@@ -115,6 +125,9 @@ def gather():
                 if s.get("check"):
                     out.append({"src": "advisor-stock", "ref": s["id"], "ask": s["check"], "name": s.get("name", ""),
                                 "why": s.get("text", ""), "due": s.get("due"), "how": ""})
+    for x in ((load(D / "indicators.json", {}) or {}).get("watch") or {}).get("log") or []:
+        if (TODAY - datetime.fromisoformat(x["t"]).date()).days <= ADVISOR_DAYS:
+            out.append(gauge_ask(x))
     Dv = load(D / "discover_ai.json", {}) or {}
     DJ = load(D / "discover.json", {}) or {}
     disc = {c.get("id"): c for c in (DJ.get("passed") or []) + (DJ.get("near") or []) if isinstance(c, dict)}
@@ -159,7 +172,7 @@ def pick(n):
         if prev and last and (NOW - last) < timedelta(days=RECHECK[x["src"]]) - timedelta(hours=6):
             continue
         # 순서: 오늘까지 기한인 비서 노트 일 → 처음 보는 비서 노트 일 → 처음 보는 종목 일 → 오래 안 본 것
-        adv = x["src"].startswith("advisor")
+        adv = x["src"].startswith("advisor") or x["src"] == "gauge"
         dued = bool(due and due <= TODAY.isoformat())
         stock = x["src"] == "advisor-stock"  # 종목별 확인은 시장 확인 다음에
         rank = (2.5 if stock else 0 if adv and dued else 1 if adv and not prev else 2 if adv else 3 if not prev else 4,

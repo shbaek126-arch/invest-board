@@ -35,3 +35,12 @@ with tempfile.TemporaryDirectory() as t:
     assert [g for g in got if g[0] == "advisor-stock"] == [("advisor-stock", "1", "가나전자 공시")], got
     assert checks.pick(16)[0][-1]["src"] == "advisor-stock"  # 시장 확인이 먼저
 print("비서 노트 종목 나누기 테스트 통과")
+
+# 지켜볼 것마다 뜻·조건·판단이 있어야 해요(2026-12-27 사용자 요청)
+full = {"name": "높은 금리", "why": "10년 금리가 높아요.", "so": "이자가 비싸요.", "flow": [{"when": "더 오르면", "then": "부담이 커져요."}, {"when": "내리면", "then": "부담이 줄어요."}], "judge": "빚의 이자를 견줘요."}
+assert factbase.thin({"watch": [full], "focus": [full], "early": [{"name": "a", "why": "b", "judge": "c"}]}) == []
+assert [w for w, _ in factbase.thin({"watch": [{"name": "금리", "why": "올랐어요."}, dict(full, flow=full["flow"][:1])], "early": [{"name": "로봇", "why": "b"}]})] == ["watch.금리", "watch.높은 금리", "early.로봇"]
+import briefing  # noqa: E402
+assert briefing.SCHEMA["properties"]["watch"]["items"]["required"] == ["name", "why", "so", "flow", "judge", "basis"]
+assert briefing.SCHEMA_INSIGHT["properties"]["early"]["items"]["required"] == ["name", "why", "judge", "basis"] and "focus 에는" in briefing.NOTE_GUIDE
+print("ok 뜻·조건·판단 칸")
