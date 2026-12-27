@@ -27,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from screener import insight, kr, track, us  # noqa: E402
 from screener import common as cm  # noqa: E402
 from screener.common import ROOT, r1  # noqa: E402
-from screener.rules import CORE, Checker, money, peer_check, score  # noqa: E402
+from screener.rules import CORE, Checker, fx_note, money, peer_check, score  # noqa: E402
 
 D = ROOT / "docs"
 OUT = D / "discover.json"
@@ -94,7 +94,7 @@ def pmap(fn, items, workers=6, label=""):
 
 def read_ok(c):
     """공시 지뢰 검사를 실제로 했는가. 공시를 못 읽으면 통과가 아니라 보류예요 (2026-12-23)"""
-    return any(ch["k"] == "delist" for ch in c["checks"]) and not c.get("blank")
+    return any(ch["k"] == "delist" for ch in c["checks"]) and not c.get("blank") and not c.get("fx_unk")
 
 
 def why_out(c):
@@ -282,7 +282,7 @@ def run_us(spec, limit, cache, base=()):
             f = us.build_fin(fx) if fx else hit["f"]   # 이번에 못 받으면 지난 자료
         if not hit or hit["f"] is not f:
             uc[str(c["cik"])] = {"t": datetime.now(timezone.utc).isoformat(), "f": f}
-        c["f"] = f
+        f = c["f"] = us.to_usd(f, cache)
         us.fix_cap(c, f)
         c["name_kr"] = kname.get(c["code"].upper(), "")
         c["peer"] = c.get("industry") or c.get("sector")
@@ -290,6 +290,7 @@ def run_us(spec, limit, cache, base=()):
         ck = Checker(spec, "us")
         ck.financial(c, f, c["fin_sector"])
         c["checks"], c["tags"], c["metrics"], c["ck"] = ck.out, ck.tags, ck.metrics, ck
+        fx_note(c, f)
         return c
 
     cm.set_budget(BUDGET["us_core"])
@@ -369,6 +370,8 @@ def company_out(c, spec, status):
     fin = {"years": f.get("years", [])[-5:], "unit": "원" if mk == "kr" else "달러"}
     for k in keep:
         fin[k.replace("_list", "")] = (c["metrics"].get("fcf_list") if k == "fcf_list" else f.get(k) or [])[-5:]
+    if c.get("fx_unk"):   # 달러로 못 바꾼 금액은 달러처럼 보이지 않게 비움
+        fin.update({k: [None] * len(v) for k, v in fin.items() if isinstance(v, list) and k != "years"})
     fin["opm"] = (c["metrics"].get("opm_list") or [])[-5:]
     fin["roe"] = (c["metrics"].get("roe_list") or [])[-5:]
     fails_all = [ch["t"] for _, k in STEPS for ch in fails(c, k)]
@@ -383,6 +386,7 @@ def company_out(c, spec, status):
         "id": c["id"], "mk": mk, "code": c["code"], "name": c["name"], "name_kr": c.get("name_kr", ""), "market": c["market"],
         "sector": c.get("sector") or c.get("industry") or "", "cap": c.get("cap"), "price": c.get("price"),
         **({"cap_list": c["cap_list"]} if c.get("cap_list") else {}), **({"cap_unk": True} if c.get("cap_unk") else {}),
+        **({"fx": c["fx"]} if c.get("fx") else {}), **({"fx_unk": c["fx_unk"]} if c.get("fx_unk") else {}),
         "summary": c.get("summary") or "", "status": status, "fails": fails_all, "tags": sorted(set(c.get("tags") or [])),
         "score": score(c["metrics"], mk, spec), "metrics": mt, "fin": fin,
         "checks": [ch for ch in c["checks"]], "insight": insight.numeric(c, spec), "risk": c.get("risk_ev") or {},
@@ -520,7 +524,7 @@ def main():
     for mk in bad:
         markets[mk] = track.state(old, mk, False, now, reason=bad[mk])
     for mk, r in res.items():
-        markets[mk] = track.state(old, mk, True, now, held=len(r["hold"]), src=r.get("src"), blank=sum(bool(c.get("blank")) for c in r["hold"]))
+        markets[mk] = track.state(old, mk, True, now, held=len(r["hold"]), src=r.get("src"), blank=sum(bool(c.get("blank") or c.get("fx_unk")) for c in r["hold"]))
         if a.limit:
             continue
         rows, base[mk] = track.diff(

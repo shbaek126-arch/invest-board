@@ -32,6 +32,8 @@ python3 tests/test_review_req.py
 python3 tests/test_note_stocks.py
 echo "== 9/11 판정 성적·일정·알림·이름 겹침·산업 진단·지표해석·기간별 인사이트·분석 묶음과 뉴스분야·종목별 수급 기준일·투자지표 출처 칸·사후 점검, 로그인 잠금·백업"
 python3 tests/test_uscap.py
+python3 tests/test_inst.py
+node --test tests/test_inst.mjs
 python3 tests/test_scoreboard.py
 python3 tests/test_flows.py
 python3 tests/test_krclose.py
