@@ -871,7 +871,6 @@ th.spkh,td.spkc{width:56px;text-align:center;white-space:nowrap}td.spkc .spk{mar
 :root{--tap:var(--teal);--tapbg:color-mix(in srgb,var(--teal) 9%,transparent);--tapbg2:color-mix(in srgb,var(--teal) 18%,transparent);--tapline:color-mix(in srgb,var(--teal) 60%,transparent)}
 .lnk{border:1px solid var(--tapline)!important;background:var(--tapbg)!important;color:var(--tap)!important;font-size:13px!important;font-weight:600;padding:3px 10px;border-radius:4px;text-decoration:none!important;display:inline-block;line-height:1.4}
 .lnk:hover,.sbr:hover,.advlink:hover,summary:hover::after,.brtog:hover::after{background:var(--tapbg2)!important}
-button.lnk[data-c]::after{content:" ›";font-weight:700}
 span.lnk.mrgo{padding:1px 8px}
 .sbr{border:1px solid var(--tapline);background:var(--tapbg);color:var(--tap);font-size:14px;line-height:1.2;padding:2px 6px;border-radius:4px;min-height:22px}
 .sbr.on{border-color:var(--gold)}
@@ -887,7 +886,20 @@ details.sigbox>summary::before{color:var(--tap)}details.sigbox>summary>small.sm:
 #newsgrid a[href]:not(.lnk){font-size:max(12px,1em)}
 #newsgrid :is(li,p,small,td:not(.h),.psn)>a[href]:not(.lnk){color:var(--tap);text-decoration:underline;text-decoration-color:var(--tapline);text-underline-offset:3px}
 td.h a:hover{text-decoration-color:var(--tap)}
-td.h>a[href]::after{content:"↗";display:inline-block;margin-left:5px;font-size:12px;font-weight:700;color:var(--tap);text-decoration:none;vertical-align:2px}
+/* 누르면 어디로 가는지 (2026-12-27 사용자 요청): 밖으로 나가면 'DART ↗'처럼 가는 곳, 보드 안이면 '세부사항 ›'. 글자가 아니라 꾸밈(::after)이라 음성·검색·정렬에는 섞이지 않아요 */
+a[data-to]::after,[data-in]::after{content:attr(data-to) " ↗";display:inline-block;margin-left:5px;font-size:11.5px;font-weight:700;line-height:1.3;color:var(--tap);text-decoration:none;white-space:nowrap;opacity:.9}
+a[data-to=""]::after{content:"↗"}
+[data-in]::after{content:attr(data-in) " ›"}[data-in=""]::after{content:"›"}
+tr>td [data-in]::after,tr>td[data-in]::after{font-weight:400}
+/* 칸이 많은 지분구조·회사 프로필 표는 폭이 늘지 않게 이름 아래 줄에 */tr.orow>td.nm[data-in]::after{display:block;margin:0 0 0 13px}
+/* 보던 자리로 돌아가기 */
+.bkbar{position:sticky;bottom:12px;height:0;z-index:8;align-self:flex-start;margin-left:14px}.bkbar[hidden]{display:none}
+.bkbar>div{position:absolute;left:0;bottom:0;display:flex;width:max-content;max-width:calc(100vw - 24px);border:1px solid var(--gold);border-radius:6px;background:var(--sheet);box-shadow:0 4px 14px #0008;overflow:hidden}
+.bkbar button{font:inherit;font-size:13.5px;font-weight:700;color:var(--gold);background:transparent;border:0;padding:8px 13px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bkbar button+button,.bkbar span+button{border-left:1px solid var(--rule2);color:var(--mute);flex:none}.bkbar button:hover{background:var(--tapbg)}
+.bkbar span{padding:8px 13px;font-size:13px}
+@media(max-width:1100px){.bkbar{position:fixed;left:12px;bottom:12px;margin:0}}
+@media(max-width:760px){.bkbar{bottom:calc(66px + env(safe-area-inset-bottom,0px))}}
+.bkhit{outline:2px solid var(--gold)!important;outline-offset:2px}
 :is(tr.sr,tr.wsr,tr.orow,tr.xr)>td:first-child::before{content:"▸";float:left;color:var(--tap);font-weight:700;margin-right:5px;line-height:inherit}
 :is(tr.orow.on,tr.sr.on,tr.wsr.on,tr.xr.on)>td:first-child::before{content:"▾"}
 .tkr.wt .n{text-decoration:underline dotted var(--tapline);text-underline-offset:3px}
@@ -993,6 +1005,7 @@ table.pinx>thead>tr>th{transform:translateY(var(--pinY,0px))}
     <div class="scroll" id="newsgrid"><div class="nowbar" id="nowbar" hidden><div><small>지금 보는 종목</small><b id="nwnm"></b><span id="nwmk"></span><span class="mono" id="nwx"></span><button id="nwup" type="button" title="이 종목 맨 위로 올라가기">↑ 종목 맨 위로</button></div></div><p class="cyc" id="cyc"></p><div class="nfil" id="nfil" hidden></div><div class="qpan" id="qpan" hidden></div><table class="nst"><thead><tr><th>기사 시각<small>한국 시간</small></th><th>분류</th><th>헤드라인 · 요약</th><th class="s">출처<button class="ngtop" id="ngtop" type="button" hidden title="뉴스 맨 위로 올라가기">▲ 맨 위로</button></th></tr></thead>
       <tbody id="news"></tbody>
     </table><div class="brcard" id="brief" hidden></div><div class="ins" id="ins" hidden></div><div class="ind" id="ind" hidden></div><div class="mny" id="mny" hidden></div><div class="mny thm" id="thm" hidden></div><div class="mny xrpv" id="xrpv" hidden></div><div class="mny trk" id="trk" hidden></div><div class="mny trk" id="vpv" hidden></div><div class="mny trd" id="trd" hidden></div><div class="mny gau" id="gau" hidden></div><div class="mny evt" id="evt" hidden></div><div class="mny evt" id="mon" hidden></div><div class="mny cry" id="cry" hidden></div><div class="mny own" id="own" hidden></div><div class="mny own prf" id="prf" hidden></div><div class="mny trd dsc" id="dsc" hidden></div><div class="mny trd dsc rvw" id="rvw" hidden></div><div class="adv" id="adv" hidden></div></div>
+    <div class="bkbar" id="bkbar" hidden></div>
   </section>
   <div class="spl" data-spl="m" role="separator" aria-orientation="vertical" tabindex="0" aria-label="시세 칸 폭 조절" title="끌어서 폭을 조절해요. 두 번 누르면 처음 폭으로 돌아가요"></div>
   <div class="spl" data-spl="s" role="separator" aria-orientation="vertical" tabindex="0" aria-label="메뉴 칸 폭 조절" title="끌어서 폭을 조절해요. 두 번 누르면 처음 폭으로 돌아가요"></div>
@@ -1155,7 +1168,7 @@ function link(it){
   if(m=u.match(/marketindex\/(\w+)\/(.+)$/))return `https://m.stock.naver.com/marketindex/${m[1]}/${m[2]}`;
   return "https://m.stock.naver.com/";
 }
-const linkLabel=it=>it.t==="coin"?(it.usd?"상세↗":"업비트↗"):"상세↗";
+const linkLabel=it=>it.t==="coin"?(it.usd?"코인게코":"업비트"):"네이버";
 
 /* 미국주식 거래대금은 원화로 통일: 네이버 원화 값이 있으면 그대로, 'N억 USD' 꼴이면 원/달러 환율로 바꾼다 */
 function usKrw(d){if(d.accumulatedTradingValueKrwHangeul)return String(d.accumulatedTradingValueKrwHangeul).replace(/(\d)\s*원$/,"$1원");
@@ -1245,7 +1258,7 @@ function buildWatchRx(){const M=new Map();for(const k of watch){const it=all.get
 /* 찾기용 글: 기사는 짧은 앞부분만 남기므로 잘린 부분의 종목·분야 낱말(kw)도 함께 봐요 (2026-12-24) */
 function nText(it){return it.title+" "+(it.summary||"")+(it.kw&&it.kw.length?" · "+it.kw.join(" · "):"")}
 /* 텔레그램이 옮겨 온 기사: 제목은 언론사 원문으로, 텔레그램 글은 작은 링크로 */
-function tgFrom(it){if(!/^https:\/\/t\.me\//.test(it.tg||""))return"";let o="";try{o=new URL(it.url).hostname.replace(/^www\./,"")}catch{}return ` <small class="tgo">원문 ${esc(o)} · <a href="${esc(it.tg)}" target="_blank" rel="noopener">텔레그램 글 ↗</a></small>`}
+function tgFrom(it){if(!/^https:\/\/t\.me\//.test(it.tg||""))return"";let o="";try{o=new URL(it.url).hostname.replace(/^www\./,"")}catch{}return ` <small class="tgo">원문 ${esc(o)} · <a href="${esc(it.tg)}" target="_blank" rel="noopener">텔레그램 글</a></small>`}
 let whC={};function watchHits(it){if(whC.rx!==watchRx)whC={rx:watchRx,m:new WeakMap()};let h=whC.m.get(it);if(!h){const s=nText(it);whC.m.set(it,h=watchRx.filter(w=>(it.wk&&it.wk.has(w.key))||w.test(s)))}return h}
 /* ★ 관심종목에 보일 기사: 보드 뉴스 + 분야 뉴스 + 종목 감시가 종목 이름으로 따로 찾은 최근 7일 기사(제목만).
    작은 회사는 보드 전체 뉴스에 거의 나오지 않아서 앞의 둘만으로는 코인 기사만 남아요 */
@@ -1338,7 +1351,7 @@ function qRelHtml(q){const k=qn(q);if(k.length<2)return"";const has=qHas(q),out=
 /* 관련 항목을 눌러도 검색어와 '관련 항목' 줄은 그대로 두고, 그 아래에 고른 항목의 내용을 보여요(2026-12-23 사용자 요청). qCtx: 지금 고른 단추(sel)와 그 화면(cat) */
 let qCtx=null;
 const qPane=()=>!!qCtx&&/^(mkt|gl)\|/.test(qCtx.sel),qText=()=>qCtx&&qCtx.sel.startsWith("news|")?"":$("q").value.trim().toLowerCase();
-function qRelGo(v){const [k,a,...b]=v.split("|");if(!qFrom)qFrom={cat,tsel:tsel.slice()};if(pick){pick=null;renderMkt()}
+function qRelGo(v){const [k,a,...b]=v.split("|");if(!qFrom)qFrom={cat,tsel:tsel.slice(),snap:bkSnap()};if(pick){pick=null;renderMkt()}
   tsel=k==="news"?[a]:[];cat={ind:"industry",theme:"theme",trk:"track",cat:a}[k]||"every";qCtx={sel:v,cat};
   if(k==="ind"){store.set("indv","diag");store.set("indk",a)}else if(k==="theme"){tgrp=b.join("|");store.set("tgrp",tgrp);tth=+a;tqv="";if($("tqi"))$("tqi").value=""}else if(k==="trk"){wtSel=a;store.set("wtsel",wtSel)}
   renderNews();qShow()}
@@ -1360,8 +1373,8 @@ function qPaneHtml(){const q=$("q").value.trim();if(qCtx.sel.startsWith("mkt|"))
   const L=qTerms(q);return `<h3>📖 '${esc(q)}'${josa(q,"과","와")} 이어지는 경제용어 <small>${L.length}개</small></h3>${L.map((t,i)=>`<details class="qgl"${i?"":" open"}><summary><b>${esc(t.t)}</b></summary><p>${esc(t.x.summary||"")}</p>${[["읽는 법",t.x.how_to_read],["기준",t.x.baseline],["흐름",t.x.flow_signal],["조심할 점",t.x.caveat]].filter(x=>x[1]).map(([l,v])=>`<p><b class="sm">${l}</b> ${esc(v)}</p>`).join("")}${(t.x.examples||[]).length?`<ul>${t.x.examples.map(e=>`<li>${esc(e.case)} <b>${esc(e.level)}</b> · ${esc(e.read)}</li>`).join("")}</ul>`:""}<a class="lnk" href="./glossary.html?q=${encodeURIComponent(t.t)}" target="_blank" rel="noopener">📖 사전에서 더 보기(새 창)</a></details>`).join("")}`}
 /* 머리글 검색은 뉴스에서 찾아요. 분석 화면에서 치면 뉴스 목록(투자+일반 모두)으로 옮기고, 보던 화면으로 돌아갈 단추를 남겨요 */
 let qFrom=null;
-function qSearch(){const ctx=qCtx;qCtx=null;if($("q").value.trim()&&(ctx||ANA.includes(cat))){if(!ctx)qFrom={cat,tsel:tsel.slice()};cat="every";tsel=[];if(pick){pick=null;renderMkt()}}renderNews();$("newsgrid").scrollTop=0}
-function qBack(){if(!qFrom)return;qCtx=null;cat=qFrom.cat;tsel=qFrom.tsel;$("q").value="";renderNews();$("newsgrid").scrollTop=0}
+function qSearch(){const ctx=qCtx;qCtx=null;if($("q").value.trim()&&(ctx||ANA.includes(cat))){if(!ctx)qFrom={cat,tsel:tsel.slice(),snap:bkSnap()};cat="every";tsel=[];if(pick){pick=null;renderMkt()}}renderNews();$("newsgrid").scrollTop=0}
+function qBack(){if(!qFrom)return;const s=qFrom.snap;qCtx=null;cat=qFrom.cat;tsel=qFrom.tsel;$("q").value="";renderNews();$("newsgrid").scrollTop=0;bkPlace(s)}
 /* 📖 경제용어: 새 화면으로 옮기지 않고 본문 칸에서 사전(glossary.html)을 열어요(2026-12-24 사용자 선택).
    다른 항목에 다녀와도 검색어와 읽던 자리가 남게 한 번 만든 칸은 지우지 않고 숨겨만 둬요 */
 function glsShow(on){const b=$("gls");$("newsgrid").hidden=on;b.hidden=!on;
@@ -1850,7 +1863,7 @@ function renderToday(){const el=$("today");if(!el)return;const[L,R]=tkCells();
   if(sig!==tkSig){tkSig=sig;tkBuild(el,L,R)}else tkFill(el)}
 getJSON("watch.json").then(j=>{WTB=j;renderToday()}).catch(()=>{});
 getJSON("hangyeol.json").then(j=>{HGT=j;renderToday()}).catch(()=>{});
-function mGo(w){const y=el=>{const r=el.getBoundingClientRect();window.scrollTo({top:window.scrollY+r.top-document.querySelector(".mast").offsetHeight-6,behavior:"smooth"})};
+function mGo(w){if(w==="news"&&bkHold)return;const y=el=>{const r=el.getBoundingClientRect();window.scrollTo({top:window.scrollY+r.top-document.querySelector(".mast").offsetHeight-6,behavior:"smooth"})};
   if(w==="top"){window.scrollTo({top:0,behavior:"smooth"});return}
   if(w==="mkt"){y(document.querySelector(".mkp"));return}
   if(w==="hg"&&cat!=="advisor"){cat="advisor";store.set("cat",cat);renderNews()}
@@ -1873,9 +1886,10 @@ function kvPick(){const g=$("newsgrid");if(!g)return null;const r=g.getBoundingC
     while(el&&el!==g&&g.contains(el)){const t=(el.textContent||"").trim(),w=t.replace(/[\d\s.,:;·%()+\-#년월일시분]/g,"").length;if(w>=6&&t.length<=600&&!/^(SPAN|B|I|SMALL|A|EM|STRONG|SVG|PATH|RECT|TEXT)$/i.test(el.tagName))return{sig:kvSig(el),tag:el.tagName,top:el.getBoundingClientRect().top};el=el.parentElement}}
   return null}
 function kvSave(){const g=$("newsgrid");if(!g)return;KV.a=kvPick();KV.open=new Set([...g.querySelectorAll("details[open]>summary")].map(kvSig))}
+function kvFind(a){let best=null,bd=1e9;for(const el of $("newsgrid").getElementsByTagName(a.tag)){if(kvSig(el)!==a.sig||a.key&&bkEl(el)!==a.key)continue;const d=Math.abs(el.getBoundingClientRect().top-a.top);if(d<bd){bd=d;best=el}}return best}
 function kvRestore(){const g=$("newsgrid");if(!g)return;KV.busy=true;
   try{if(KV.open.size)g.querySelectorAll("details:not([open])>summary").forEach(s=>{if(KV.open.has(kvSig(s)))s.parentElement.open=true});
-    const a=KV.a;if(a){let best=null,bd=1e9;for(const el of g.getElementsByTagName(a.tag)){if(kvSig(el)!==a.sig)continue;const d=Math.abs(el.getBoundingClientRect().top-a.top);if(d<bd){bd=d;best=el}}
+    const a=KV.a;if(a){const best=kvFind(a);
       if(best){const dy=best.getBoundingClientRect().top-a.top;if(Math.abs(dy)>1){const b=kvBox();if(b)b.scrollTop+=dy;else window.scrollBy(0,dy)}}}}
   finally{KV.busy=false}}
 ["pointerdown","keydown","wheel","touchstart"].forEach(t=>addEventListener(t,()=>{KV.userT=Date.now()},{capture:true,passive:true}));
@@ -1885,6 +1899,87 @@ new MutationObserver(()=>{if(KV.busy)return;const now=Date.now();
   if(now-KV.userT>1500&&now-KV.scrT>400)kvRestore();   // 사람이 누른 직후의 다시 그리기는 그대로 둬요(탭·종목 바꾸기 등)
   kvSave()}).observe($("newsgrid"),{childList:true,subtree:true});
 setTimeout(kvSave,1500);
+/* ---------- 보던 자리로 돌아가기 (2026-12-27 사용자 요청) ----------
+   보드 안의 단추로 다른 화면이나 아래쪽 세부사항으로 옮기면, 누르기 직전의 화면·고른 종목·펼친 칸·스크롤을 적어 두고
+   '← 종목 감시 보던 자리로' 단추를 띄워요. 브라우저의 뒤로 가기도 똑같이 돌아와요.
+   왼쪽 메뉴로 분석 화면에 다시 들어가면 떠날 때 보던 자리부터 보여 주고, 같은 메뉴를 한 번 더 누르면 맨 위로 가요. */
+const BK=[],bkSeen={};let bkHold=0,bkPend=null,bkRun=0,bkMsgT=0;
+const BK_MENU="#filters [data-c],#filters [data-topic],#mnav",BK_SKIP="#bkbar,#nfil,[data-qback],[data-qr],[data-qr0],[data-brback],[data-nunq],[data-nunt],[data-nunpick],[data-seg]";
+/* 같은 화면 안에서 아래 세부사항으로 내려가는 단추 */
+const BK_IN="[data-dsi],[data-rvi],[data-tri],[data-wsec],[data-wt],[data-osel],[data-psel],[data-gjump],[data-evg],[data-evo],[data-mongo],[data-vpi]";
+const bkName=c=>((CATS.find(x=>x[0]===c)||[])[1]||"").replace(/^[^\w가-힣]+\s*/,"").replace(/\s*\(.*\)$/,"")+(ANA.includes(c)?"":" 뉴스");
+const bkGet=()=>({cat,tsel:tsel.slice(),csel:csel.slice(),wmk,pick,q:$("q").value,qCtx,qFrom,newsLimit,dup:[...openDup],wtSel,wtTab,oSel,oTag,pSel,pTag,dsSel,dsView,dsMk,rvSel,rvView,rvMk,trSel,trView,gMkt,gOpen:[...gOpen],msub,per:JSON.stringify(per),tgrp,tth,wsec,xsel,openSec,pickInst,vpSel,evOpen,evBackY,st:["indv","indk","evs","evp","evv"].map(k=>[k,store.get(k,null)])});
+function bkSet(v){({cat,wmk,pick,qCtx,qFrom,wtSel,wtTab,oSel,oTag,pSel,pTag,dsSel,dsView,dsMk,rvSel,rvView,rvMk,trSel,trView,gMkt,msub,tgrp,tth,wsec,xsel,openSec,pickInst,vpSel,evOpen,evBackY}=v);
+  per=JSON.parse(v.per);gOpen.clear();v.gOpen.forEach(k=>gOpen.add(k));openDup.clear();v.dup.forEach(k=>openDup.add(k));window._xlast=xsel;$("q").value=v.q;tsel=v.tsel.slice();csel=v.csel.slice();saveSel();
+  for(const [k,x] of [["cat",cat],["wtsel",wtSel],["wttab",wtTab],["osel",oSel],["otag",oTag],["psel",pSel],["ptag",pTag],["dsview",dsView],["dsmk",dsMk],["rvview",rvView],["rvmk",rvMk],["trview",trView],["gmkt",gMkt],["gopen",v.gOpen],["msub",msub],["per",per],["tgrp",tgrp],["vpsel",vpSel],...v.st])if(x!=null)store.set(k,x);else localStorage.removeItem(k)}
+/* 표처럼 본문 안에서 따로 넘기는 칸의 자리도 함께 적어요 */
+const bkSame=e=>[...$("newsgrid").getElementsByTagName(e.tagName)].filter(x=>x.className===e.className&&x.offsetParent);
+const bkBoxes=()=>[...$("newsgrid").querySelectorAll("div,table,ul,section")].filter(e=>e.scrollTop||e.scrollLeft).map(e=>({tagName:e.tagName,className:e.className,n:bkSame(e).indexOf(e),t:e.scrollTop,l:e.scrollLeft}));
+/* 숫자만 다른 줄이 많아서 단추에 적힌 값(data-*)까지 같은 것을 찾아요 */
+const bkEl=e=>Object.entries(e.dataset).filter(([k])=>k!=="in"&&k!=="to"&&k!=="pw").map(x=>x.join("=")).join("&");
+/* 지금 보는 자리. el(누른 단추)이 본문 안에 있으면 그 단추를, 아니면 위쪽에 보이는 줄을 기준으로 삼아요 */
+function bkSnap(el){const g=$("newsgrid"),b=el&&g.contains(el)?el:null;return{v:bkGet(),y:scrollY,g:g.scrollTop,box:bkBoxes(),open:new Set([...g.querySelectorAll("details[open]>summary")].map(kvSig)),a:b?{sig:kvSig(b),key:bkEl(b),tag:b.tagName,top:b.getBoundingClientRect().top,hit:true}:kvPick()}}
+/* 자료를 늦게 받는 화면도 있어서 잠깐 동안 몇 번 더 맞춰요. 그사이 사람이 움직이면 바로 멈춰요 */
+function bkTry(f){const t0=Date.now(),run=++bkRun;bkHold=1;setTimeout(()=>{if(run===bkRun)bkHold=0},250);f(true);for(const ms of [0,60,250,600,1200,2200,3500])setTimeout(()=>{if(run===bkRun&&KV.userT<=t0)f(false)},ms)}
+function bkPlace(s){if(!s)return;let lit=false;
+  bkTry(first=>{const g=$("newsgrid"),el0=!first&&s.a&&kvFind(s.a);if(el0&&Math.abs(el0.getBoundingClientRect().top-s.a.top)<2&&lit)return;
+    g.scrollTo({top:s.g,behavior:"instant"});window.scrollTo({top:s.y,behavior:"instant"});for(const b of s.box){const e=bkSame(b)[b.n];if(e)e.scrollTo({top:b.t,left:b.l,behavior:"instant"})}KV.a=s.a;KV.open=s.open;kvRestore();
+    const el=s.a&&kvFind(s.a);if(el&&s.a.hit&&!lit){el.classList.add("bkhit");setTimeout(()=>el.classList.remove("bkhit"),2200)}lit=lit||!!el})}
+/* 옮겨 간 화면에서는 고른 종목의 세부사항이 바로 보이게 */
+const BK_DET={own:"#odet",profile:"#pdet",track:"#trk .wdet"};
+function bkArrive(){const g=$("newsgrid"),q=BK_DET[cat];let done=false;g.scrollTo({top:0,behavior:"instant"});
+  bkTry(()=>{if(done)return;const el=q&&g.querySelector(q);if(el&&el.offsetParent&&el.textContent.trim()){done=true;el.style.scrollMarginTop=qTop()+8+"px";el.scrollIntoView({behavior:"instant",block:"start"})}
+    else if(innerWidth<=1100)window.scrollTo({top:Math.max(0,scrollY+g.getBoundingClientRect().top-qTop()-8),behavior:"instant"})})}
+function bkBar(msg){const b=$("bkbar"),s=BK[BK.length-1];clearTimeout(bkMsgT);
+  if(msg){b.innerHTML=`<div role="status"><span>보던 자리부터 이어서 보여요</span><button type="button" data-bktop>▲ 맨 위로</button></div>`;bkMsgT=setTimeout(()=>bkBar(),7000)}
+  else b.innerHTML=s?`<div><button type="button" data-bk title="누르기 전에 보던 자리로 돌아가요. 브라우저의 뒤로 가기도 같아요">← ${s.v.cat===cat?"":esc(bkName(s.v.cat))+" "}보던 자리로</button><button type="button" data-bkx aria-label="돌아가기 단추 닫기">✕</button></div>`:"";
+  b.hidden=!b.innerHTML}
+/* 브라우저 기록은 용어사전 칸이 따로 더하지 않았을 때만 함께 되감아요 */
+function bkWind(n){const s=history.state;if(n&&s&&s.bk===BK.length&&BK[BK.length-1].h===history.length)history.go(-n)}
+function bkPush(s){if(BK.length>=20)BK.shift();BK.push(s);try{history.scrollRestoration="manual";history.pushState({bk:BK.length},"")}catch{}s.h=history.length;bkBar()}
+function bkClear(){bkWind(BK.length);BK.length=0;bkBar()}
+function bkTo(n){const s=BK[n];if(!s)return;BK.length=n;if(n&&s.h===history.length)BK[n-1].h=s.h;if(ANA.includes(cat))bkSeen[cat]=bkSnap();bkSet(s.v);renderMkt();renderNews();if(newsLimit<s.v.newsLimit&&!ANA.includes(cat)){newsLimit=s.v.newsLimit;renderNews()}bkPlace(s);bkBar()}
+addEventListener("popstate",()=>{const n=(history.state&&history.state.bk)||0;if(n<BK.length)bkTo(n)});
+if(history.state&&history.state.bk)try{history.replaceState(null,"")}catch{}
+const bkKey=v=>[v.cat,{own:v.oSel,profile:v.pSel,track:v.wtSel}[v.cat]].join("|");
+addEventListener("click",e=>{const t=e.target;if(!t.closest||bkPend)return;
+  if(t.closest("[data-bk]")){const n=BK.length-1;bkWind(1);bkTo(n);return}
+  if(t.closest("[data-bkx]")){bkClear();return}
+  if(t.closest("[data-bktop]")){bkRun++;$("newsgrid").scrollTo({top:0,behavior:"smooth"});if(innerWidth<=1100)mGo("news");bkBar();return}
+  if(t.closest(BK_SKIP)||t.closest("a"))return;
+  const el=t.closest("button,tr,li,[data-rvi],[data-wt]"),inn=t.closest(BK_IN),menu=t.closest(BK_MENU);if(!el&&!inn)return;
+  const s=bkPend=bkSnap(el||inn),same=$("newsgrid").contains(t);bkRun++;
+  setTimeout(()=>{bkPend=null;const now=bkGet(),moved=cat!==s.v.cat;
+    if(moved&&ANA.includes(s.v.cat))bkSeen[s.v.cat]={...s,a:s.a&&{...s.a,hit:!menu&&s.a.hit}};
+    if(menu){if(!moved){if(!t.closest("#mnav"))bkClear();return}bkClear();const p=ANA.includes(cat)&&bkSeen[cat];if(p&&(p.g>80||p.y>80)&&p.a){bkPlace(p);if(p.g>80||innerWidth<=1100&&p.y>innerHeight/2)bkBar(true)}return}
+    if(moved||(bkKey(now)!==bkKey(s.v)&&!inn)){bkPush(s);bkArrive();return}
+    if(!inn||!same)return;
+    /* 같은 화면: 실제로 멀리 내려갔을 때만 단추를 띄워요. 인사이트의 읽는 법(evBackY)은 닫으면 스스로 돌아가요 */
+    let n=0;const id=setInterval(()=>{if(cat!==s.v.cat||bkPend||evBackY!=null||++n>6){clearInterval(id);return}
+      const opened=["dsSel","rvSel","trSel","wsec","evOpen"].every(k=>!s.v[k]||now[k]);
+      if(opened&&Math.abs($("newsgrid").scrollTop-s.g)+Math.abs(scrollY-s.y)>160){clearInterval(id);bkPush(s)}},200)},0)},true);
+/* ---------- 누르면 어디로 가는지 (2026-12-27 사용자 요청) ----------
+   밖으로 나가는 링크에는 가는 곳(data-to), 보드 안에서 옮기는 단추에는 '세부사항'(data-in)을 달고 화면의 CSS 가 뒤에 보여 줘요.
+   새 사이트를 이으면 TO_N 에 이름을 더해요. 없으면 사이트 주소를 그대로 적어요 */
+const TO_N=[["kind.krx.co.kr","KIND"],["dart.fss.or.kr","DART"],["n.news.naver.com","네이버 뉴스"],["naver.com","네이버"],["news.google.com","구글 뉴스"],["t.me","텔레그램"],["sec.gov","SEC"],["nasdaq.com","나스닥"],["krx.co.kr","한국거래소"],["wisereport.co.kr","와이즈리포트"],["fnguide.com","에프앤가이드"],["daum.net","다음"],["upbit.com","업비트"],["coingecko.com","코인게코"],["coinbase.com","코인베이스"],["okx.com","OKX"],["llama.fi","디파이라마"],["xrpscan.com","XRPSCAN"],["github.com","깃허브"],["githubusercontent.com","깃허브"],["motir.go.kr","산업통상부"],["mods.go.kr","국가데이터처"],["customs.go.kr","관세청"],["bok.or.kr","한국은행"],["fsc.go.kr","금융위"],["stlouisfed.org","FRED"],["federalreserve.gov","연준"],["bls.gov","미 노동통계국"],["bea.gov","미 경제분석국"],["census.gov","미 인구조사국"],["dol.gov","미 노동부"],["treasury.gov","미 재무부"],["federalregister.gov","미 연방관보"],["boj.or.jp","일본은행"],["ecb.europa.eu","유럽중앙은행"],["twse.com.tw","대만증권거래소"],["finviz.com","핀비즈"],["yahoo.com","야후 파이낸스"]];
+const toName=u=>{try{const h=new URL(u).hostname.replace(/^(www|m)\./,"");return [(TO_N.find(([d])=>h===d||h.endsWith("."+d))||[])[1]||"",h]}catch{return["",""]}};
+const toSq=t=>String(t||"").replace(/\s+/g,"").toLowerCase();
+function toLink(a){if(!/^https?:/.test(a.getAttribute("href")||"")){if(/glossary\.html/.test(a.getAttribute("href")||"")){a.dataset.to="새 창";a.title||="경제용어 사전이 새 창으로 열려요"}else a.removeAttribute("data-to");return}
+  const [n,h]=toName(a.href),t=toSq(a.textContent),nx=a.nextElementSibling,art=!!a.closest("td.h")||!!nx&&nx.matches("small,.src")&&nx.textContent.trim().length>1;
+  /* 이름이 이미 글에 있으면 화살표만. 언론사 기사는 옆에 매체 이름이 있어서 '기사'라고만 적어요 */
+  const gn=h==="news.google.com",to=n&&!(gn&&art)?(t.includes(toSq(n))?"":n):art?"기사":a.classList.contains("ids")&&!/출처|원문/.test(t)?"":t.includes(h)?"":h;
+  a.dataset.to=to;a.title||=gn?"구글 뉴스를 거쳐 기사 원문으로 이동해요. 새 창으로 열려요":`${n||h}(으)로 이동해요. 새 창으로 열려요`.replace("(으)로",josa(n||h,"으로","로"))}
+const TO_IN=[["[data-ogo]",()=>"own"],["[data-pgo]",()=>"profile"],["[data-wtgo]",()=>"track"],["[data-evgo]",()=>"events"],["button[data-c]",b=>b.dataset.c]];
+const TO_ROW=[["tr[data-osel],tr[data-psel],tr[data-dsi],tr[data-rvi],tr[data-tri],tr[data-wsec]","세부사항"],["tr[data-xsel],tr[data-sec]","관련 기사"]];
+function toMark(r){const Q=q=>[...(r.matches(q)?[r]:[]),...r.querySelectorAll(q)];
+  Q("a[href]").forEach(a=>{if(!a.closest("#filters,.acct"))toLink(a)});
+  for(const [q,f] of TO_IN)Q(q).forEach(b=>{if(b.closest("#filters,#nfil"))return;const n=bkName(f(b)),t=toSq(b.textContent);b.dataset.in=t.includes(toSq(n))||t.includes(toSq(n).slice(0,4))?"세부사항":n+" 세부사항";b.title||=`보드 안의 ${n} 화면으로 이동해요. 다시 보던 자리로 돌아올 수 있어요`});
+  for(const [q,l] of TO_ROW)Q(q).forEach(x=>{const c=x.cells[0],b=c&&(x.classList.contains("orow")?c:c.querySelector("b")||c);if(b)b.dataset.in=l;x.title||="누르면 보드 안에서 세부사항이 열려요"});
+  Q(".rvcard[data-rvi] .rvch>b").forEach(b=>{b.dataset.in="세부사항"});
+  Q("button[data-gjump],button[data-tri]:not([data-tri='']),button[data-rvi]:not([data-rvi='']),button.lnk[data-evg],b[data-wt]").forEach(b=>{b.dataset.in="";b.title||="아래 세부사항으로 이동해요"});
+  Q("button[data-topic]").forEach(b=>{if(!b.closest("#filters,#nfil")){b.dataset.in="";b.title||="이 분야의 뉴스 목록으로 이동해요"}})}
+new MutationObserver(M=>{const S=new Set();for(const m of M)for(const n of m.addedNodes){const e=n.nodeType===1?n:n.parentElement;if(e&&e.isConnected)S.add(e)}S.forEach(toMark)}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener("DOMContentLoaded",()=>toMark(document.body));
 /* ---------- 보이토스 종합 분석 ---------- */
 const sg=v=>v==null?"":v>0?"+"+v:String(v);
 /* 문장 사이 빈칸(prose.js 의 .psg 와 같은 폭) */
@@ -2499,7 +2594,7 @@ function renderCorr(){let el=document.getElementById("corr");if(!ANA.includes(ca
   if(BRFN.nextElementSibling!==el)BRFN.after(el);
   if(el.dataset.cat!==cat){el.open=false;el.dataset.cat=cat}
   el.hidden=false;if(Date.now()-corrAt>6e5)loadCorr();loadAmd();
-  const src=e=>/^https:/.test(e.source_url||"")?`<a href="${esc(e.source_url)}" target="_blank" rel="noopener">출처 ↗</a>`:"출처 주소 미확인";
+  const src=e=>/^https:/.test(e.source_url||"")?`<a href="${esc(e.source_url)}" target="_blank" rel="noopener">출처</a>`:"출처 주소 미확인";
   const prov=e=>`${src(e)} · ${esc(TIER_KO[e.source_tier]||"등급 미확인")} · 기준 ${esc(String(e.as_of_timestamp||"미확인").slice(0,10))}${e.max_age_hours?` · ${e.max_age_hours}시간 지나면 다시 확인`:""}`;
   if(!CORR){el.innerHTML=`<summary>🧾 정정 이력 <span class="h">${corrBad?"미확인 — 이력 파일을 아직 못 받았어요":"불러오는 중이에요"}</span></summary>`;return}
   const c=(CORR.cats||{})[cat]||{last:[],holds:[],n:0},H=c.holds||[],L=c.last||[];
@@ -2509,7 +2604,7 @@ function renderCorr(){let el=document.getElementById("corr");if(!ANA.includes(ca
     ${H.length?`<h4>⏸ 보류·미확인</h4><ul>${H.map(h=>`<li><b class="need">${esc(h.status)}</b> ${esc(h.field)} — ${esc(h.reason)}${h.last_ok?` (마지막으로 받은 때 ${esc(String(h.last_ok).slice(0,16).replace("T"," "))})`:""} <small class="sm">${prov(h)}</small></li>`).join("")}</ul>`:""}
     ${amdAll()}
     <h4>정정 이력 <small class="sm">일시 · 항목 · 사유 · 정정 전 → 후</small></h4>
-    ${L.length?`<ul>${L.map(e=>`<li class="ce"><span class="k">${esc(e.kind)}</span><b>${esc(e.item)}</b> ${esc(e.field)}${e.period?` (${esc(e.period)})`:""}${e.resolved?"":` <b class="need">${e.after==null?"보류":e.kind==="공시 정정"?"각주 보류":"사유 미확인"}</b>`}${e.round||e.by?`<br><small class="sm">${[e.round?e.round+"차":"",e.by?BY_KO(e.by):"",e.parsed?"본문 읽음":e.parsed===false?"본문 미확인":""].filter(Boolean).join(" · ")}${e.prev_ref&&/^https:/.test(e.prev_ref)?` · <a href="${esc(e.prev_ref)}" target="_blank" rel="noopener">바로 앞 서류 ↗</a>`:""}</small>`:""}<br>${e.kind==="추가"?"없음":corrV(e.before)} → <b>${corrV(e.after)}</b><small>사유: ${esc(e.reason)} · 알아챈 때 ${ymdhm(e.at)}(한국)</small><small>${prov(e)}</small></li>`).join("")}</ul>${c.n>L.length?`<p class="note">최근 ${L.length}건만 보여요. 전체 ${c.n}건은 장부 파일에 그대로 남아 있어요.</p>`:""}`:cat==="vinv"?"":`<p class="note">${ymdhm(CORR.since)}부터 지켜봤고 아직 바뀐 값이 없어요.</p>`}
+    ${L.length?`<ul>${L.map(e=>`<li class="ce"><span class="k">${esc(e.kind)}</span><b>${esc(e.item)}</b> ${esc(e.field)}${e.period?` (${esc(e.period)})`:""}${e.resolved?"":` <b class="need">${e.after==null?"보류":e.kind==="공시 정정"?"각주 보류":"사유 미확인"}</b>`}${e.round||e.by?`<br><small class="sm">${[e.round?e.round+"차":"",e.by?BY_KO(e.by):"",e.parsed?"본문 읽음":e.parsed===false?"본문 미확인":""].filter(Boolean).join(" · ")}${e.prev_ref&&/^https:/.test(e.prev_ref)?` · <a href="${esc(e.prev_ref)}" target="_blank" rel="noopener">바로 앞 서류</a>`:""}</small>`:""}<br>${e.kind==="추가"?"없음":corrV(e.before)} → <b>${corrV(e.after)}</b><small>사유: ${esc(e.reason)} · 알아챈 때 ${ymdhm(e.at)}(한국)</small><small>${prov(e)}</small></li>`).join("")}</ul>${c.n>L.length?`<p class="note">최근 ${L.length}건만 보여요. 전체 ${c.n}건은 장부 파일에 그대로 남아 있어요.</p>`:""}`:cat==="vinv"?"":`<p class="note">${ymdhm(CORR.since)}부터 지켜봤고 아직 바뀐 값이 없어요.</p>`}
     <p class="note">이 이력은 뒤에 더하기만 하고, 한 번 적은 줄은 고치거나 지우지 않아요.${c.checked?` 지금 견주는 값 ${c.checked.toLocaleString()}개.`:""}</p></div>`}
 const sbCache={};
 async function sbAudio(lines){await ttsLexLoad();const pieces=sbPieces(lines);const k=TTS_NORM_VER+JSON.stringify(pieces);if(sbCache[k])return sbCache[k];
@@ -2980,7 +3075,7 @@ function wtTechRead(it,where){const x=(it.trend||{}).tech;if(!x||!x.read)return"
   const G=x.guides||{},gk=(where||"card")+":guide";
   const gcard=(g,nm)=>g?`<div class="gd"><b>${esc(nm)}</b><p><i>해석</i>${esc(g.what)}</p><p><i>볼 것</i>${esc(g.look)}</p><p><i>스탠스 방향</i>${esc(g.stance)}</p></div>`:"";
   const guide=(G.rsi||G.obv)?`<details class="wtgl" data-gl="${esc(gk)}"${GLOPEN[gk]?" open":""}><summary>RSI·OBV 칩 풀이</summary><div class="gds">${gcard(G.rsi,b.rsi||"RSI")}${gcard(G.obv,b.obv||"OBV")}</div></details>`:"";
-  const ev=(rd.event||[]).filter(e=>/^https:/.test(e.u||"")).map(e=>`<a class="rev" href="${esc(e.u)}" target="_blank" rel="noopener">📄 ${esc(e.d.slice(5))} ${esc(e.t)} ↗</a>`).join("");
+  const ev=(rd.event||[]).filter(e=>/^https:/.test(e.u||"")).map(e=>`<a class="rev" href="${esc(e.u)}" target="_blank" rel="noopener">📄 ${esc(e.d.slice(5))} ${esc(e.t)}</a>`).join("");
   const detail=`${BR.length?`<p class="rt"><i>판독 근거</i>${esc(rd.line)}</p>`:""}${x.risk?`<p class="rt rr"><i>핵심 리스크</i>${esc(x.risk.line)}</p>`:""}${x.trigger?`<p class="rt"><i>확인 조건</i>${esc(x.trigger.line)}</p>`:""}${x.check?`<p class="rt"><i>핵심 체크</i><b class="chk">${esc(x.check.label)}</b></p>`:""}`;
   return `<div class="wtrd ${TREAD[rd.k]||""}">${head}${three}
     <div class="wtfl"><span class="tbd" title="${esc((G.rsi||{}).what||"")}">${esc(b.rsi||"")}</span><span class="tbd" title="${esc((G.obv||{}).what||"")}">${esc(b.obv||"")}</span>${fl}<span class="tsm${sm.ok?"":" w"}" title="${esc(sm.of||"")} 과거 통계 표본 ${sm.n??"-"}건. ${x.min_n||10}건 미만이면 통계적 유의성이 낮아 '오른다/내린다'의 근거로 쓰지 않고 보조 참고로만 봐요">${esc(sm.label||("n="+(sm.n??"-")))}</span></div>
@@ -3000,7 +3095,7 @@ function wtTechBox(it,title){const x=(it.trend||{}).tech;
       <p class="fn">* n&lt;${N}: 표본이 적어 통계 유의성이 없어요(참고용). 20거래일 뒤 수익률과 그 사이 최대 낙폭(MDD)이에요.</p>
       <p class="fn"><b>다이버전스</b> ${dv}${Z.last_return?` · 마지막 복귀 ${Z.last_return.days}일 전(${Z.last_return.from==="hi"?"70 위→아래":"30 아래→위"})`:""}</p></details>
     ${(()=>{const w="box:"+(title||"")+":dict";return `<details class="wtgl wdict" data-gl="${esc(w)}"${GLOPEN[w]?" open":""}><summary>용어 사전</summary><div class="windh"><p><b class="windt">RSI란</b><br>최근 14일 오른 폭과 내린 폭을 견줘 0~100으로 나타낸 힘의 지표예요. 70 이상 과열, 30 이하 과매도(80·25는 강한 신호)이고, 70 위에서 내려오거나 30 아래에서 올라올 때를 신호로 많이 봐요.</p><p><b class="windt">OBV란</b><br>오른 날 거래량은 더하고 내린 날 거래량은 빼서 쌓은 값이에요. 상한·하한 없이 방향을 보고, 이 보드는 OBV 20일 평균선 위·아래로 매수·매도 쪽 우세를 나눠요.</p>${wtTerms("box:"+(title||""))}</div></details>`})()}
-    <small class="src">기준 ${esc(x.as_of_timestamp||"미확인")} 종가 · ${x.max_age_hours?`${esc(String(x.max_age_hours))}시간 지나면 옛 값`:"유효 시간 미확인"} · 출처 등급 ${esc(TIER_KO[x.source_tier]||x.source_tier||"미확인")} · 출처 ${/^https:/.test(x.source_url||"")?`<a href="${esc(x.source_url)}" target="_blank" rel="noopener">${it.type==="coin"?"코인베이스 일봉":"네이버 증권 일봉"} ↗</a>`:"-"} · 일봉 ${x.rows_used||"-"}개로 규칙 계산. 매수·매도 추천이 아니라 확인할 점이에요.</small></details>`}
+    <small class="src">기준 ${esc(x.as_of_timestamp||"미확인")} 종가 · ${x.max_age_hours?`${esc(String(x.max_age_hours))}시간 지나면 옛 값`:"유효 시간 미확인"} · 출처 등급 ${esc(TIER_KO[x.source_tier]||x.source_tier||"미확인")} · 출처 ${/^https:/.test(x.source_url||"")?`<a href="${esc(x.source_url)}" target="_blank" rel="noopener">${it.type==="coin"?"코인베이스 일봉":"네이버 증권 일봉"}</a>`:"-"} · 일봉 ${x.rows_used||"-"}개로 규칙 계산. 매수·매도 추천이 아니라 확인할 점이에요.</small></details>`}
 function wtIndHelp(it){const B=(it.trend||{}).rsi_band||RSI_BAND;const op=k=>store.get("wind_"+k,0)?" open":"";return `<div class="windh">
   <details class="windd" data-wind="rsi"${op("rsi")}><summary><b class="windt">RSI란</b></summary><p>최근 14일 동안 오른 날의 상승 폭과 내린 날의 하락 폭을 견줘서, 사려는 힘과 팔려는 힘 중 어느 쪽이 센지를 0~100 숫자로 나타낸 지표예요. 50보다 높으면 최근 오르는 힘이, 낮으면 내리는 힘이 더 센 거예요.
   <br><b>이렇게 해석해요.</b> 상한 ${B.hi} 이상은 짧은 기간 너무 많이 올라 <b>과열</b>, 하한 ${B.lo} 이하는 너무 많이 빠져 <b>과매도</b> 구간이에요(1978년 RSI를 만든 와일더의 기준으로, 증권사 차트도 대부분 이 값을 써요). ${B.hi2} 이상·${B.lo2} 이하는 더 강한 신호로 따로 표시해요.
@@ -3044,7 +3139,7 @@ function amOut(it,full){const o=it.amend_out;if(!o)return"";
   const h=`<b class="need">조회 기간 외 정정 ${o.n}건 존재(별도 확인 필요)</b>`;
   if(!full)return `<div class="wide amwarn">${h} <small class="sm">${esc(o.from)} ~ ${esc(o.to)} · '공시' 탭에서 목록 보기</small></div>`;
   return `<div class="amwarn">${h}<br><small class="sm">아래 목록은 ${esc(o.shown_from||"-")} 이후 공시예요. 그보다 앞선 ${esc(o.from)} ~ ${esc(o.to)} 정정은 이 화면에서 내용을 다루지 않아 미확인이에요. 원문에서 따로 확인해 주세요.</small>
-    <details class="amd"><summary>목록 보기</summary><ul class="amch">${o.items.map(x=>`<li><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.d)} ${esc(x.t)} ↗</a></li>`).join("")}</ul>${o.n>o.items.length?`<small class="sm">외 ${o.n-o.items.length}건은 DART에서 보세요.</small>`:""}</details><small class="sm">출처 <a href="${esc(o.source_url)}" target="_blank" rel="noopener">DART 공시 목록 ↗</a> · 공시 원문(1차 자료) · ${ymdhm(o.as_of_timestamp)} 확인 · ${o.max_age_hours}시간마다 다시 확인</small></div>`}
+    <details class="amd"><summary>목록 보기</summary><ul class="amch">${o.items.map(x=>`<li><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.d)} ${esc(x.t)}</a></li>`).join("")}</ul>${o.n>o.items.length?`<small class="sm">외 ${o.n-o.items.length}건은 DART에서 보세요.</small>`:""}</details><small class="sm">출처 <a href="${esc(o.source_url)}" target="_blank" rel="noopener">DART 공시 목록</a> · 공시 원문(1차 자료) · ${ymdhm(o.as_of_timestamp)} 확인 · ${o.max_age_hours}시간마다 다시 확인</small></div>`}
 /* 이번에 못 받은 자료: 지난 값을 조용히 쓰지 않고 보류·미확인으로 */
 function wtMiss(it){const M=it.missing||[];if(!M.length)return"";
   return `<div class="wide amwarn"><b class="h">⏸ 이번에 못 받은 자료</b><ul>${M.map(m=>`<li><b class="need">${esc(m.status)}</b> ${esc(m.field)} — ${esc(m.reason)}${m.last_ok?` <small class="sm">지금 보이는 값은 ${ymdhm(m.last_ok)}에 받은 거예요.</small>`:m.status==="보류"?' <small class="sm">지금 보이는 값은 지난번에 받은 거예요.</small>':""}</li>`).join("")}</ul></div>`}
@@ -3066,14 +3161,14 @@ function amdBadge(c){const x=amdOf(c);if(!x)return"";
   if(x.n_deals_changed)return ` <em class="amdb cau" title="같은 제목의 공급계약 정정 중 상대방·금액·기간이 바뀐 계약">계약 내용 변경 ${x.n_deals_changed}건</em>`;
   return x.n_out?` <em class="amdb out" title="최근 ${AMD.near}일보다 앞선 정정 공시예요">조회 기간 외 정정 ${x.n_out}건</em>`:""}
 function amdPanel(c){const x=amdOf(c);if(!x)return amdBad?'<div class="wide amwarn"><b class="need">정정 공시 현황 미확인</b> — 자료를 아직 못 받았어요.</div>':"";if(x.status==="대상 아님")return"";
-  const src=`<small class="sm">출처 <a href="${esc(x.source_url)}" target="_blank" rel="noopener">${x.mk==="us"?"SEC":"DART"} 공시 목록 ↗</a> · 공시 원문(1차 자료) · ${ymdhm(x.as_of_timestamp)} 확인 · ${x.max_age_hours}시간 지나면 다시 확인</small>`;
+  const src=`<small class="sm">출처 <a href="${esc(x.source_url)}" target="_blank" rel="noopener">${x.mk==="us"?"SEC":"DART"} 공시 목록</a> · 공시 원문(1차 자료) · ${ymdhm(x.as_of_timestamp)} 확인 · ${x.max_age_hours}시간 지나면 다시 확인</small>`;
   if(x.status!=="확인")return `<div class="wide amwarn"><b class="need">정정 공시 ${x.status}</b> — ${esc(x.reason||"")}${x.last_ok?` (마지막으로 받은 때 ${ymdhm(x.last_ok)})`:""}<br>${src}</div>`;
   if(!x.n_amend)return `<p class="note wide">정정 공시: ${esc(x.from||"-")} 이후 없어요. 그 전은 미확인이에요. ${src}</p>`;
   return `<details class="wide amwarn"${x.grade==="high"?" open":""}><summary><b class="h">정정 공시 ${x.n_amend}건</b>${amdBadge(c)}</summary>
     ${x.alerts.length?`<ul>${x.alerts.map(a=>`<li><a href="${esc(a.u)}" target="_blank" rel="noopener">${esc(a.d)} ${esc(a.base)}</a> — <b>${amG(a)[0].replace("⚠ ","")}</b>${a.round?` ${a.round}차`:""} · ${BY_KO(a.by)}<br><small>등급 이유: ${esc(a.why)}${(a.items||[]).length?` · 정정된 항목: ${esc(a.items.slice(0,4).join(", "))}`:""}</small>${(a.unread||[]).length?`<br><small>${esc(a.unread.join(", "))}: ${AM_SRC}</small>`:""}</li>`).join("")}</ul>`:""}
     ${x.mk==="us"?`<p><b class="need">본문 미열람</b> <small class="sm">SEC 정정 제출(/A) 건수만 셌어요. 무엇이 바뀌었는지는 원문을 보세요.</small></p>`:""}${dealList(x.deals)}
     ${x.n_out?`<p><b class="need">조회 기간 외 정정 ${x.n_out}건 존재(별도 확인 필요)</b> <small class="sm">${esc(x.out_from)} ~ ${esc(x.out_to)}</small></p>`:""}
-    <ul class="amch">${x.list.map(l=>`<li><a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.d)} ${esc(l.t)} ↗</a> <small class="sm">${l.round?l.round+"차 · ":""}${l.parsed?"본문 읽음":"본문 미확인"}${l.prev?` · <a href="${esc(l.prev)}" target="_blank" rel="noopener">바로 앞 서류 ↗</a>`:""}</small></li>`).join("")}</ul>${x.n_amend>x.list.length?`<small class="sm">외 ${x.n_amend-x.list.length}건은 공시 목록에서 보세요.</small><br>`:""}${src}</details>`}
+    <ul class="amch">${x.list.map(l=>`<li><a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.d)} ${esc(l.t)}</a> <small class="sm">${l.round?l.round+"차 · ":""}${l.parsed?"본문 읽음":"본문 미확인"}${l.prev?` · <a href="${esc(l.prev)}" target="_blank" rel="noopener">바로 앞 서류</a>`:""}</small></li>`).join("")}</ul>${x.n_amend>x.list.length?`<small class="sm">외 ${x.n_amend-x.list.length}건은 공시 목록에서 보세요.</small><br>`:""}${src}</details>`}
 /* 같은 제목으로 여러 번 내는 공급계약 정정을 계약별로 (collector/amend.py deals) */
 const dealWon=n=>n==null?"금액 미확인":Number(n).toLocaleString("ko-KR")+"원";
 function dealList(L){return L&&L.length?`<p><b>공급계약 정정 ${L.length}건(계약별)</b> <small class="sm">최근 90일 · 제목이 같아도 계약일자·계약명·상대방·금액으로 나눠요. 공시 양식에 계약번호 칸이 없어 번호는 비워 둬요.</small></p><ul>${L.map(g=>`<li><a href="${esc(g.u)}" target="_blank" rel="noopener">${esc(g.d)} ${esc(g.name||"계약명 미확인")}</a> — 상대방 <b>${esc(g.party||"미확인")}</b> · ${dealWon(g.amount)} · 계약일 ${esc(g.signed||"미확인")}${g.n>1?` · 이 계약의 정정 ${g.n}번`:""}<br><small>${!g.parsed?`<b class="need">원문 미확인</b> 계약을 가르는 값을 못 읽었어요.`:g.changed?`바뀐 내용: ${g.changes.map(c=>`<b>${esc(c.k)}</b> ${c.before||c.after?`${esc(c.before||"-")} → ${esc(c.after||"-")}`:esc(c.item)}${c.days?` (${c.days>0?c.days+"일 늦춤":-c.days+"일 당김"})`:""}${c.days>=365?' <b class="need">1년 이상 지연</b>':""}`).join(" · ")}`:"계약 상대방·금액·기간은 그대로예요(그 밖의 기재 정정)."}</small></li>`).join("")}</ul>`:""}
@@ -3100,13 +3195,13 @@ function amFacts(x){const a=x.am;if(!a)return"";const yn=v=>v===true?"예":v===f
     <dt>(b) 정정요구·명령</dt><dd>${a.correction_demand?`<b>이 서류에 정정요구·명령 이력 있음</b> — ${dem}`:a.parsed?"없음(이 목록 기간 안)":"목록에는 없음 · 원문 연혁 "+AM_NEED}${a.demand_items!=null?` · 이번 정정에서 정정요구 관련 항목 ${a.demand_items}개`:""}${last&&last.note?` · 이번 정정(연혁 비고): ${esc(last.note)}`:""}</dd>
     <dt>(c) 정정 전→후</dt><dd>${tbl}</dd>
     <dt>(d) 굵은 빨간색 추가 기재</dt><dd>${red}</dd>
-    <dt>정정 주체</dt><dd>${BY_KO(a.by)}${a.prev?` · 바로 앞 서류 <a href="${esc(a.prev.u)}" target="_blank" rel="noopener">${esc(a.prev.d)} ↗</a>`:""} · 본문 ${a.parsed?"읽음":AM_NEED}</dd>
+    <dt>정정 주체</dt><dd>${BY_KO(a.by)}${a.prev?` · 바로 앞 서류 <a href="${esc(a.prev.u)}" target="_blank" rel="noopener">${esc(a.prev.d)}</a>`:""} · 본문 ${a.parsed?"읽음":AM_NEED}</dd>
     ${a.deal?`<dt>계약 구분</dt><dd>상대방 <b>${esc(a.deal.party||"미확인")}</b> · ${esc(a.deal.name||"계약명 미확인")} · ${dealWon(a.deal.amount)} · 계약일 ${esc(a.deal.signed||"미확인")} · 계약번호 칸 없음(공시 양식)</dd>`:""}
     ${a.grade?`<dt>등급</dt><dd><b>${amG(a)[0].replace("⚠ ","")}</b> — ${esc(a.grade_why||"")}</dd>`:""}
     ${a.risk&&a.risk.read&&!a.risk.absent?`<dt>핵심투자위험 비교</dt><dd>${a.risk.n_add||a.risk.n_del?`바로 앞 서류와 견줘 새 줄 ${a.risk.n_add}개, 빠진 줄 ${a.risk.n_del}개${a.risk.del.map(t=>`<span class="nt">− ${esc(t)}</span>`).join("")}${a.risk.add.map(t=>`<span class="nt">+ ${esc(t)}</span>`).join("")}`:`바로 앞 서류와 같은 글이에요(${a.risk.n}줄 비교).`}</dd>`:""}
     ${a.core_risk_note||(a.unread||[]).includes("핵심투자위험 알림문")?`<dt>핵심투자위험</dt><dd>${a.core_risk_note?esc(a.core_risk_note)+" ":""}${(a.unread||[]).includes("핵심투자위험 알림문")?AM_SRC:""}</dd>`:""}
     ${(a.unread||[]).length?`<dt>아직 못 읽은 것</dt><dd>${esc(a.unread.join(", "))} — ${AM_SRC}</dd>`:""}
-    <dt>출처</dt><dd><a href="${esc(a.source_url)}" target="_blank" rel="noopener">DART 원문 ↗</a> · 공시 원문(1차 자료) · ${esc((a.as_of_timestamp||"").slice(0,10))} 접수${a.parsed?"":" · 정정사항 본문은 아직 못 읽음(보류)"}</dd></dl></details>`}
+    <dt>출처</dt><dd><a href="${esc(a.source_url)}" target="_blank" rel="noopener">DART 원문</a> · 공시 원문(1차 자료) · ${esc((a.as_of_timestamp||"").slice(0,10))} 접수${a.parsed?"":" · 정정사항 본문은 아직 못 읽음(보류)"}</dd></dl></details>`}
 function wtAmendBox(it){const A=it.amend_alert||[],dl=(it.deals||[]).length?`<div class="wide amwarn">${dealList(it.deals)}</div>`:"";if(!A.length)return dl;
   return `<div class="wide amwarn"><b class="h">${amG(A.find(a=>amG(a)===AMG.high)||A[0])[0]} 공시</b> <small class="sm">최근 90일 · 고위험 = 금감원 정정요구·명령 이력, 합병·분할비율·발행가액·모집규모·일정 지연·핵심 투자위험 변경, 큰 거래의 해지·철회·중단, 365일 이상 지연 · 주의 = 납입일만 바뀌었거나(365일 미만) 그 밖의 정정이 거듭됨</small><ul>${A.map(a=>`<li><a href="${esc(a.u)}" target="_blank" rel="noopener">${esc(a.d)} ${esc(a.base)}</a> — <b>${amG(a)[0].replace("⚠ ","")}</b> · ${a.round?`기재정정 ${a.round}차`:"정정"}${a.by?" · "+BY_KO(a.by):""}${a.demand?" · 정정요구·명령 이력 있음":""}${a.red_bold===true?" · 굵은 빨간색 추가 기재 있음":a.red_bold==null?" · 굵은 빨간색 여부 원문 확인 필요":""}${(a.items||[]).length?`<br><small>정정된 핵심 항목: <b>${esc(a.items.slice(0,4).join(", "))}</b>${a.items_total>4?` 외 ${a.items_total-4}개`:""}</small>`:""}${(a.unread||[]).length?`<br><small>${esc(a.unread.join(", "))}: ${AM_SRC}</small>`:""}</li>`).join("")}</ul><small class="sm">정정 전→후 항목은 '공시' 탭의 '정정 근거 보기'에 있어요. 정정이 거듭되면 거래 조건·일정이 바뀔 수 있으니 원문을 먼저 확인하세요.</small></div>`+dl}
 function wtDisc(it){const X=(it.disc||[]);if(!X.length)return amOut(it,true);
@@ -3191,7 +3286,7 @@ function wtFlows(it){const F=it.flows||[];if(!F.length)return"";const sum=(k,n)=
     <div class="wflc"><div class="kpis">${kp.join("")}</div><small class="sm">규칙으로 만든 설명이에요. 순매수가 많아도 주가가 꼭 오르는 건 아니에요. 연기금(국민연금 포함)의 종목별 하루 매매는 한국거래소가 회원에게만 공개해서 매일 숫자 대신 국민연금 보유 지분(연말 공개 자료·5% 보고)을 보여 줘요. 연기금 하루 매매는 기관 숫자 안에 들어 있어요.</small></div></div>${FS.table}${say.length?`<p class="wsay">${say.filter(Boolean).map(x=>`<span class="sn">${x}</span>`).join(SGAP)}</p>`:""}</div>`}
 function wtExtra(it){const e=it.extra;if(!e)return"";const m=v=>v==null?"-":(v>0?"+":v<0?"−":"")+(Math.abs(v)>=1e8?(Math.abs(v)/1e8).toFixed(1)+"억":Math.abs(v)>=1e4?Math.round(Math.abs(v)/1e4).toLocaleString()+"만":Math.round(Math.abs(v)).toLocaleString())+" XRP";
   return `<div class="kpis" style="margin-top:8px"><div><span>현물 ETF 5일 순유입</span><b class="mono ${sgn(e.etf5)}">${m(e.etf5)}</b><small>20일 ${m(e.etf20)}</small></div><div><span>거래소 지갑 1주 변화</span><b class="mono ${sgn(-(e.exb7||0))}">${m(e.exb7)}</b><small>줄면 오래 들고 가려는 쪽 · 30일 ${m(e.exb30)}</small></div><div><span>김치 프리미엄</span><b class="mono">${e.prem!=null?wpc(e.prem):"-"}</b><small>국내가 해외보다 비싼 정도</small></div><div><span>CMF(20일)</span><b class="mono ${sgn(e.cmf)}">${e.cmf!=null?e.cmf.toFixed(2):"-"}</b><small>+ 매수세 · − 매도세</small></div></div>`}
-function wtLinks(it){return `<div class="wlinks">${(it.links||[]).map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join("")}</div>`}
+function wtLinks(it){return `<div class="wlinks">${(it.links||[]).map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join("")}</div>`}
 function wtCard(it,c){const t=it.trend||{};const b=it.bal&&it.bal.d7||[0,0,0];const ns=(it.signals||[]).filter(x=>x[0]).length;
   const since=c&&c.since||(it.hold&&it.hold.since),memo=c?c.memo:it.memo;
   const isNew=!(c&&c.until)&&since&&since>((TRK&&TRK.start)||WT.start||"")&&(Date.now()-new Date(since))<30*864e5;
@@ -3208,7 +3303,7 @@ document.addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.
 let WAI={};
 function waiAgo(t){if(!t)return"";const h=(Date.now()-new Date(t))/36e5;return h<1?"방금":h<24?Math.round(h)+"시간 전":Math.round(h/24)+"일 전"}
 function wtAI(it){const x=WAI[it.id];if(!x)return"";const L=arr=>(arr||[]).filter(Boolean);const pr=x.price||{},fl=x.flows||{};const op=store.get("waiopen",1);
-  const li=(g)=>`<li>${esc(g.t||"")}${g.why||g.d||g.src?`<small>${esc(g.why||"")}${g.d?` · ${esc(g.d)}`:""}${g.src?` · ${/^https?:/.test(g.src)?`<a href="${esc(g.src)}" target="_blank" rel="noopener">출처 ↗</a>`:esc(g.src)}`:""}</small>`:""}</li>`;
+  const li=(g)=>`<li>${esc(g.t||"")}${g.why||g.d||g.src?`<small>${esc(g.why||"")}${g.d?` · ${esc(g.d)}`:""}${g.src?` · ${/^https?:/.test(g.src)?`<a href="${esc(g.src)}" target="_blank" rel="noopener">출처</a>`:esc(g.src)}`:""}</small>`:""}</li>`;
   const lv=L(x.levels).map(v=>{const n=parseFloat(String(v.px).replace(/[^0-9.\-]/g,""));const d=it.last&&isFinite(n)?(n/it.last-1)*100:null;return `<span><b>${esc(isFinite(n)?wpx(it,n):String(v.px))}</b>${esc(v.label||"")}${d!=null?` <small class="sm">(지금보다 ${d>=0?"+":""}${d.toFixed(1)}%)</small>`:""}</span>`});
   if(lv.length&&it.last)lv.unshift(`<span class="now"><b>${wpx(it,it.last)}</b>지금</span>`);
   const fc=x.fact_check;const fcT=fc?`숫자 ${fc.numbers}개 중 ${fc.matched}개 자료와 맞음${fc.checked?` · 웹 확인 ${fc.checked}건`:""}${fc.calc?` · 계산 ${fc.calc}건`:""}`:"";
@@ -3224,7 +3319,7 @@ function wtAI(it){const x=WAI[it.id];if(!x)return"";const L=arr=>(arr||[]).filte
     ${L(x.watch).length?`<h4 style="margin-top:10px">앞으로 확인할 일</h4><ul>${L(x.watch).map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""}
     ${x.risk?`<p class="wrk">⚠ ${esc(x.risk)}</p>`:""}
     <div class="wft">사라·팔아라가 아니라 근거와 조건을 정리한 거예요.${L(x.basis).length?` 쓴 자료: ${esc(L(x.basis).join(", "))}.`:""}${fcT?` 숫자 대조: ${fcT}.`:""}
-      ${L(x.checked).length||L(x.gaps).length||L(x.calc).length?`<details><summary>근거 더 보기</summary>${L(x.checked).length?`<p><b>웹에서 확인한 것</b></p><ul>${L(x.checked).map(c=>`<li>${esc(c.what||"")}: ${esc(c.value||"")}${c.source?` <a href="${esc(c.source)}" target="_blank" rel="noopener">출처 ↗</a>`:""}</li>`).join("")}</ul>`:""}${L(x.calc).length?`<p><b>계산한 것</b></p><ul>${L(x.calc).map(c=>`<li>${esc(c.what||"")}: ${esc(c.value||"")} <small>${esc(c.how||"")}</small></li>`).join("")}</ul>`:""}${L(x.gaps).length?`<p><b>자료가 모자란 것</b></p><ul>${L(x.gaps).map(g=>`<li>${esc(g)}</li>`).join("")}</ul>`:""}</details>`:""}</div></details>`}
+      ${L(x.checked).length||L(x.gaps).length||L(x.calc).length?`<details><summary>근거 더 보기</summary>${L(x.checked).length?`<p><b>웹에서 확인한 것</b></p><ul>${L(x.checked).map(c=>`<li>${esc(c.what||"")}: ${esc(c.value||"")}${c.source?` <a href="${esc(c.source)}" target="_blank" rel="noopener">출처</a>`:""}</li>`).join("")}</ul>`:""}${L(x.calc).length?`<p><b>계산한 것</b></p><ul>${L(x.calc).map(c=>`<li>${esc(c.what||"")}: ${esc(c.value||"")} <small>${esc(c.how||"")}</small></li>`).join("")}</ul>`:""}${L(x.gaps).length?`<p><b>자료가 모자란 것</b></p><ul>${L(x.gaps).map(g=>`<li>${esc(g)}</li>`).join("")}</ul>`:""}</details>`:""}</div></details>`}
 document.addEventListener("toggle",e=>{const d=e.target;if(!d.dataset||d.dataset.wai===undefined)return;store.set("waiopen",d.open?1:0);const g=d.querySelector(":scope>summary .mrgo");if(g)g.textContent=d.open?"접기":"펼쳐 보기"},true);
 /* ---------- 🔬 딥리서치 · 교차검증 (watch_research.json, 2026-12-18) ----------
    핵심 경쟁력 · 가치사슬 · 설비투자 일정 · 매출 시점 · 손절 조건(가설이 깨지는 신호) · 출처 · 모델 간 의견 차이.
@@ -3263,7 +3358,7 @@ const WRS_ORD=`<div class="wrsord"><b>🗓 딥리서치는 이런 순서로 해�
 /* 📎 근거 현황: evidence_view.json (evidence.py 가 1시간마다) — 종목·이슈별 단계 건수와 최근 원문 링크 */
 function wtEvView(it){const v=EVV&&EVV.stocks&&EVV.stocks[it.id];if(!v)return"";
   const c=v.counts||{},n=k=>(c[k]||0).toLocaleString("ko-KR");
-  const ln=r=>`<li><span class="rtag ${r.st==="RUMOR"?"r":r.st==="SINGLE_SOURCE"?"":"v"}">${esc((RS_ST[r.st]||[r.st])[0].split(" · ")[0])}</span>${r.hold?`<span class="rtag r" title="${r.hold==="conflict"?"같은 이야기인데 반대 방향 낱말이 있어 교차 확인을 보류했어요":"발행 시각이 수집 시각보다 뒤라 교차 확인을 보류했어요"}">보류</span>`:""}${/^https?:/.test(r.u||"")?`<a href="${esc(r.u)}" target="_blank" rel="noopener">${esc(r.t)} ↗</a>`:esc(r.t)}<small>${esc(String(r.d||"").replace("T"," "))} · ${esc(r.src)}</small></li>`;
+  const ln=r=>`<li><span class="rtag ${r.st==="RUMOR"?"r":r.st==="SINGLE_SOURCE"?"":"v"}">${esc((RS_ST[r.st]||[r.st])[0].split(" · ")[0])}</span>${r.hold?`<span class="rtag r" title="${r.hold==="conflict"?"같은 이야기인데 반대 방향 낱말이 있어 교차 확인을 보류했어요":"발행 시각이 수집 시각보다 뒤라 교차 확인을 보류했어요"}">보류</span>`:""}${/^https?:/.test(r.u||"")?`<a href="${esc(r.u)}" target="_blank" rel="noopener">${esc(r.t)}</a>`:esc(r.t)}<small>${esc(String(r.d||"").replace("T"," "))} · ${esc(r.src)}</small></li>`;
   const iss=Object.entries(v.issues||{}).slice(0,6);
   return `<details class="wrsev"${(v.main||[]).length?"":" open"}><summary>📎 이 종목 근거 현황 <small>확정 ${n("VERIFIED")} · 교차 확인 ${n("CORROBORATED")} · 단독 보도 ${n("SINGLE_SOURCE")} · 단서 ${n("RUMOR")}${v.hold?` · 교차 확인 보류 ${v.hold}`:""}</small></summary>
     ${iss.length?`<div class="tblw"><table class="dt wrsevt nst"><thead><tr><th>이슈</th><th>확정</th><th>교차 확인</th><th>단독 보도</th><th>단서</th></tr></thead><tbody>${iss.map(([k,x])=>`<tr><td>${esc(k)}</td><td>${x.VERIFIED||""}</td><td>${x.CORROBORATED||""}</td><td>${x.SINGLE_SOURCE||""}</td><td>${x.RUMOR||""}</td></tr>`).join("")}</tbody></table></div>`:""}
@@ -3338,7 +3433,7 @@ function wtResearch(it){const x=WRS[it.id];const L=a=>(Array.isArray(a)?a:[]).fi
     ${body}${cut?`<p class="note">확인 안 된 단서(텔레그램 단독)만 근거인 줄 ${cut}개는 메인 칸에서 뺐어요.</p>`:""}
     ${sec("모델 간 의견 차이 (model disagreements)",md.length?(()=>{const oth=md.some(r=>r.other);const w=oth?[13,21,26,15,25]:[15,24,31,0,30];return `<div class="tblw"><table class="dt wrsmd"><colgroup>${w.filter(x=>x).map(x=>`<col style="width:${x}%">`).join("")}</colgroup><thead><tr><th>주제</th><th>Claude</th><th>Gemini</th>${oth?"<th>다른 의견</th>":""}<th>정리</th></tr></thead><tbody>${md.map(r=>`<tr><td class="tp">${esc(r.topic||"")}</td><td>${esc(r.claude||"")}</td><td>${r.gemini?esc(r.gemini):'<span class="wrsemp">의견 없음</span>'}</td>${oth?`<td>${r.other?esc(r.other):'<span class="wrsemp">—</span>'}</td>`:""}<td>${res(r)}<span class="rrefs">${refs(r.src)}</span></td></tr>`).join("")}</tbody></table></div>`})():"")}
     ${wtDeepDive(x,refs)}
-    ${sec("출처 (sources)",L(x.sources).length?`<ul>${L(x.sources).map(r=>`<li><b>[${esc(r.id||"")}]</b> ${tag(r)}${r.url&&/^https?:/.test(r.url)?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title||r.url)} ↗</a>`:esc(r.title||"")}${r.date?`<small>${esc(r.date)}${r.note?` · ${esc(r.note)}`:""}</small>`:r.note?`<small>${esc(r.note)}</small>`:""}${r.date_check?`<small><b class="rtag r">날짜 ${esc(r.date_check.status||"보류")}</b> 접수번호 ${esc(r.date_check.filing_no_date)} · 접수일 ${esc(r.date_check.list_date)} — ${esc(r.date_check.reason)}</small>`:""}</li>`).join("")}</ul>`:"")}
+    ${sec("출처 (sources)",L(x.sources).length?`<ul>${L(x.sources).map(r=>`<li><b>[${esc(r.id||"")}]</b> ${tag(r)}${r.url&&/^https?:/.test(r.url)?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title||r.url)}</a>`:esc(r.title||"")}${r.date?`<small>${esc(r.date)}${r.note?` · ${esc(r.note)}`:""}</small>`:r.note?`<small>${esc(r.note)}</small>`:""}${r.date_check?`<small><b class="rtag r">날짜 ${esc(r.date_check.status||"보류")}</b> 접수번호 ${esc(r.date_check.filing_no_date)} · 접수일 ${esc(r.date_check.list_date)} — ${esc(r.date_check.reason)}</small>`:""}</li>`).join("")}</ul>`:"")}
   </div>`}
 function wtDetail(it,compact){
   const T=[["sig","🚨 신호",()=>wtSig(it)],
@@ -4171,7 +4266,7 @@ function oTable(L){const kr=L.filter(o=>o.mk==="kr"),us=L.filter(o=>o.mk==="us")
 const O_GUIDE=`<dl class="ogl"><dt>최대주주 쪽 · 1년 변화</dt><dd>최대주주와 가족·계열사(특수관계인)의 지분을 더한 값과, 그 지분율이 1년쯤 전보다 몇 %p 바뀌었는지예요.</dd><dt>임원·대주주 / 외국인 / 기관</dt><dd>최근 12개월 동안 산 달과 판 달을 센 흐름이에요. '1년 변화'와는 따로 계산해요. 종목을 누르면 아래에 몇 달씩인지 나와요.</dd><dt>꾸준히 매수·매도</dt><dd>한쪽으로 움직인 달이 절반을 넘고, 반대쪽 달의 두 배 이상일 때예요. 보고가 드문 임원·대주주는 넉 달 이상이면 붙여요.</dd><dt>다른 큰 주주</dt><dd>최대주주 쪽을 빼고 지분을 5% 이상 가진 곳의 수예요. 옆의 늘림·줄임은 최근 2년 안 첫 보고보다 지분이 늘거나 준 곳, 빠짐은 5% 아래로 내려간 곳의 수예요.</dd><dt>주식 늘 몫</dt><dd>유상증자·전환사채·BW로 앞으로 늘어날 수 있는 주식 비율이에요. 클수록 내 지분이 묽어져요.</dd><dt>시장 유통</dt><dd>큰 주주·자사주를 뺀, 시장에서 실제로 사고파는 몫이에요. 작으면 값이 크게 출렁여요.</dd></dl>`;
 function oSec(t,sub,body,cls){return `<section class="osec${cls?" "+cls:""}"><h4>${t}${sub?` <small class="sm">${sub}</small>`:""}</h4>${body}</section>`}
 function oDetailKr(o){const f=o.flows||{},i=o.insider||{},np=oNps(o);
-  const head=`<div class="ohd"><h3>${esc(o.name)}${mkb(o.code,o.name)} <small class="sm">${esc(o.code)}</small> ${sbBtn("kr:"+o.code,o.name)}${amdBadge(o.code)}</h3><a class="lnk" href="${esc(o.dart)}" target="_blank" rel="noopener">DART 공시 ↗</a></div>${amdPanel(o.code)}`;
+  const head=`<div class="ohd"><h3>${esc(o.name)}${mkb(o.code,o.name)} <small class="sm">${esc(o.code)}</small> ${sbBtn("kr:"+o.code,o.name)}${amdBadge(o.code)}</h3><a class="lnk" href="${esc(o.dart)}" target="_blank" rel="noopener">DART 공시</a></div>${amdPanel(o.code)}`;
   const notes=(o.notes||[]).length?`<div class="sigbox onote"><b>🧑‍💼 보이토스가 본 지분 흐름</b><ul>${o.notes.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><p class="note">공시에 적힌 숫자로만 계산했어요. 투자 판단은 직접 하셔야 해요.</p></div>`:"";
   const bar=oSec("📊 지분 구조",o.asof?`${esc(o.asof)} 기준 · ${esc((o.src||{}).t||"")}`:"",`${oBar(o)||'<p class="sm">정기보고서 주주 표를 아직 못 읽었어요.</p>'}
     <div class="okpi">${[["최대주주·특수관계인",oPct(o.major_pct),o.major_ytd!=null?`올해 ${o.major_ytd>0?"+":""}${o.major_ytd}%p`:""],["외국인 지분율",oPct(f.fr_now),f.fr_1y!=null?`1년 ${f.fr_1y>0?"+":""}${f.fr_1y}%p`:f.fr_3m!=null?`3달 ${f.fr_3m>0?"+":""}${f.fr_3m}%p`:""],["국민연금",np?oPct(np.pct):"-",np?`${np.how} ${esc(np.d||"")}`:"5% 미만이거나 자료 없음"],["자사주",oPct(o.treasury_pct),o.shares_asof?`${o.shares_asof} 기준`:""],["소액주주",o.minor?oPct(o.minor.sp):"-",o.minor?`${oN(o.minor.holders)}명`:""],["시장에서 도는 주식(대략)",oPct(o.free_pct,0),"큰 주주·자사주 뺀 몫"],["주가(최근 종가)",o.px?oN(o.px)+"원":"-",o.dil_2y?`2년 증자·사채로 +${o.dil_2y}% 늘 수 있음`:""]].map(([a,b,c])=>`<div><small>${a}</small><b class="mono">${b}</b><small>${c}</small></div>`).join("")}</div>
@@ -4210,7 +4305,7 @@ const O_DK={rights:"유상증자",both:"유·무상증자",bonus:"무상증자",
 const O_IMP={"하락 압력":"bad","물량 부담":"bad","큰 악재":"bad","주가 받침":"good","단기 관심↑":"mid","영향 작음":"mid","엇갈림":"mid","상황 따라":"mid"};
 /* 증자·사채·자사주: 왜 했고 얼마나 크고 주가에 어떻게 */
 function oDeals(o){const D=o.deals||[],e1=o.ev_1y||{};
-  const card=d=>`<div class="odeal ${O_IMP[d.impact]||"mid"}"><div class="odh"><b class="mono">${esc((d.d||"").slice(2))}</b> <b>${esc(O_DK[d.k]||d.k)}</b>${d.how?` <small class="sm">${esc(d.how)}</small>`:""} <span class="gt ${O_IMP[d.impact]||"mid"}">${esc(d.impact)}</span><a class="lnk" href="${oDart(d.rcp)}" target="_blank" rel="noopener">공시 ↗</a></div>
+  const card=d=>`<div class="odeal ${O_IMP[d.impact]||"mid"}"><div class="odh"><b class="mono">${esc((d.d||"").slice(2))}</b> <b>${esc(O_DK[d.k]||d.k)}</b>${d.how?` <small class="sm">${esc(d.how)}</small>`:""} <span class="gt ${O_IMP[d.impact]||"mid"}">${esc(d.impact)}</span><a class="lnk" href="${oDart(d.rcp)}" target="_blank" rel="noopener">공시</a></div>
     <div class="odk">${d.amt?`<span>규모 <b>${oEok(d.amt)}</b></span>`:""}${d.n?`<span>주식 <b>${oN(d.n)}주</b></span>`:""}${d.dil!=null?`<span>${d.k==="bonus"?"주식 수":"지금 주식 대비"} <b class="${d.lv>=3?"down":""}">+${(+d.dil).toFixed(1)}%</b></span>`:""}${d.px?`<span>${/cb|bw|eb/.test(d.k)?"전환·행사 가격":"발행 가격"} <b>${oN(d.px)}원</b></span>`:""}${d.floor?`<span>최저 조정 <b>${oN(d.floor)}원</b></span>`:""}${d.rate!=null?`<span>이자 <b>${d.rate}% / ${d.ytm??"-"}%</b></span>`:""}${d.from?`<span>전환 시작 <b>${esc(d.from)}</b></span>`:""}</div>
     ${(d.why||[]).length?`<p class="odw">💡 ${d.why.map(esc).join("<br>💡 ")}</p>`:""}
     <ul class="odp">${(d.pts||[]).map(p=>`<li class="${p[0]==="+"?"up":p[0]==="-"?"down":""}"><i>${p[0]==="+"?"▲":p[0]==="-"?"▼":"●"}</i>${esc(p[1])}</li>`).join("")}</ul></div>`;
@@ -4231,7 +4326,7 @@ function oDeals(o){const D=o.deals||[],e1=o.ev_1y||{};
     ${guide}</section>`}
 
 function oDetailUs(o){const i=o.insider||{},p=o.inst_pos||{};
-  const head=`<div class="ohd"><h3>${esc(o.name)}${mkb(o.code,o.name)} <small class="sm">${esc(o.code)}</small> ${sbBtn("us:"+o.code,o.name)}${amdBadge(o.code)}</h3><a class="lnk" href="${esc(o.link)}" target="_blank" rel="noopener">나스닥 ↗</a></div>${amdPanel(o.code)}`;
+  const head=`<div class="ohd"><h3>${esc(o.name)}${mkb(o.code,o.name)} <small class="sm">${esc(o.code)}</small> ${sbBtn("us:"+o.code,o.name)}${amdBadge(o.code)}</h3><a class="lnk" href="${esc(o.link)}" target="_blank" rel="noopener">나스닥</a></div>${amdPanel(o.code)}`;
   const notes=(o.notes||[]).length?`<div class="sigbox onote"><b>🧑‍💼 보이토스가 본 지분 흐름</b><ul>${o.notes.map(n=>`<li>${esc(n)}</li>`).join("")}</ul></div>`:"";
   const inst=oSec("🏛️ 기관 보유",`발행 주식 ${o.shares_m?oN(o.shares_m)+"백만 주":"-"} 중 ${oPct(o.inst_pct)}`,`<div class="obar">${[["기관",o.inst_pct||0,"var(--c-us)"],["그 밖(개인·내부자 등)",Math.max(0,100-(o.inst_pct||0)),"var(--rule2)"]].map(([l,v,c])=>`<span style="flex:${v};background:${c}" title="${l} ${oPct(v)}"></span>`).join("")}</div>
     <div class="okpi">${[["늘린 기관",p.inc],["줄인 기관",p.dec],["새로 산 기관",p.new],["모두 판 기관",p.out]].map(([l,v])=>`<div><small>${l}</small><b class="mono">${v?oN(v[0])+"곳":"-"}</b><small>${v?oN(v[1])+"주":""}</small></div>`).join("")}</div>
@@ -4378,7 +4473,7 @@ function pLinks(o){const L=o.links||{},a=pAI(o);const kr=o.mk==="kr";const C=L.c
   const note=kr?`<p class="note">공급 계약 금액과 '매출 대비'는 공시에 적힌 그대로예요(계약 기간 전체 금액이라 한 해 매출과 바로 같지 않아요). 매출처 이름을 'A사'처럼 가린 회사도 많아요. '연결된 회사'는 보드에 있는 종목 이름이 이 표·문장에 나온 경우예요.</p>`:`<p class="note">미국 회사는 10-K에 매출의 10% 넘는 고객만 적어요. '연결된 회사'는 보드에 있는 종목 이름이 자료에 나온 경우예요.</p>`;
   return oSec("🔗 거래 관계 · 연결된 회사",kr&&L.c1y&&L.c1y.n?`최근 1년 공급 계약 ${L.c1y.n}건${L.c1y.of_rev!=null?` · 연 매출의 ${L.c1y.of_rev}%`:""}`:"",empty?(kr&&!L.lv?'<p class="sm">거래 관계 자료를 아직 안 읽었어요. 다음 수집 때 보고서를 다시 읽어 채워요.</p>':'<p class="sm">거래처·계약 자료를 못 찾았어요.</p>'):body+note,"full")}
 function pDetailKr(o){const s=o.sum||{};const st=o.staff||[];const r=o.rnd;
-  const head=`<div class="ohd"><h3>${esc(o.name)}${mkb(o.code,o.name)} <small class="sm">${esc(o.code)}</small> ${sbBtn("kr:"+o.code,o.name)} <button class="lnk" data-ogo="kr:${esc(o.code)}">👥 지분 구조</button>${amdBadge(o.code)}</h3><a class="lnk" href="${esc(o.dart)}" target="_blank" rel="noopener">DART 공시 ↗</a></div>${amdPanel(o.code)}`;
+  const head=`<div class="ohd"><h3>${esc(o.name)}${mkb(o.code,o.name)} <small class="sm">${esc(o.code)}</small> ${sbBtn("kr:"+o.code,o.name)} <button class="lnk" data-ogo="kr:${esc(o.code)}">👥 지분 구조</button>${amdBadge(o.code)}</h3><a class="lnk" href="${esc(o.dart)}" target="_blank" rel="noopener">DART 공시</a></div>${amdPanel(o.code)}`;
   const src=o.src||{};const srcL=[src.main,src.q].filter(Boolean).map(x=>`<a href="${oDart(x.rcp)}" target="_blank" rel="noopener">${esc(x.t)}</a> <small class="sm">${esc(x.d)} 제출</small>`).join(" · ");
   const fin=oSec("📈 실적 흐름","네이버 증권 (억원)",`<div class="two"><div><h5>연간</h5>${pFin(o.fin_y,"kr","억원")}${(o.fin_e||[]).length?`<p class="sm">${esc(o.fin_e[0][0])} 증권사 예상: 매출 ${oEok(o.fin_e[0][1])} · 영업이익 ${oEok(o.fin_e[0][2])}</p>`:""}</div><div><h5>분기</h5>${pFin(o.fin_q,"kr","억원")}</div></div>`);
   const prod=oSec("📦 품목별 매출과 비중",src.q?`${esc(src.q.t)} 기준`:src.main?esc(src.main.t):"",`${(o.products||[]).map(pTbl).join("")||'<p class="sm">주요 제품 표를 못 읽었어요.</p>'}
@@ -4394,7 +4489,7 @@ function pDetailKr(o){const s=o.sum||{};const st=o.staff||[];const r=o.rnd;
   const ev=oSec("📑 회사 소식 (최근 3년 공시)",`최근 1년 ${Object.values(o.ev_1y||{}).reduce((a,b)=>a+b,0)}건`,pEvents(o)+'<p class="note">공급 계약은 계약 금액과 최근 매출 대비 비율을, 시설 투자는 금액과 자기자본 대비 비율을 함께 적었어요. IR 자료(발표 파일)는 공시를 누르면 첨부로 볼 수 있어요.</p>');
   return head+`<p class="sm">근거 보고서: ${srcL||"-"}</p>`+prfWon(pAIBox(o))+`<div class="ogrid pgr">${fin.replace('class="osec"','class="osec full"')}${prod}${pLinks(o)}${sales}${staff}${rnd}${plant}${ev.replace('class="osec"','class="osec full"')}</div>`}
 function pDetailUs(o){const s=o.sum||{};const st=o.staff||[];
-  const head=`<div class="ohd"><h3>${esc(o.name)}${mkb(o.code,o.name)} <small class="sm">${esc(o.code)}${o.sic?" · "+esc(o.sic):""}</small> ${sbBtn("us:"+o.code,o.name)} <button class="lnk" data-ogo="us:${esc(o.code)}">👥 지분 구조</button>${amdBadge(o.code)}</h3><a class="lnk" href="${esc(o.link)}" target="_blank" rel="noopener">SEC 공시 ↗</a></div>${amdPanel(o.code)}`;
+  const head=`<div class="ohd"><h3>${esc(o.name)}${mkb(o.code,o.name)} <small class="sm">${esc(o.code)}${o.sic?" · "+esc(o.sic):""}</small> ${sbBtn("us:"+o.code,o.name)} <button class="lnk" data-ogo="us:${esc(o.code)}">👥 지분 구조</button>${amdBadge(o.code)}</h3><a class="lnk" href="${esc(o.link)}" target="_blank" rel="noopener">SEC 공시</a></div>${amdPanel(o.code)}`;
   const m=(o.src||{}).main||{};
   const fin=oSec("📈 실적 흐름","SEC XBRL (백만 달러)",`<div class="two"><div><h5>연간</h5>${pFin(o.fin_y,"us","")}</div><div><h5>분기</h5>${pFin(o.fin_q,"us","")}</div></div>`);
   const staff=oSec("👷 직원 수",s.staff_tr?`${pTag2(s.staff_tr)} ${pG(s.staff_g)}`:"",st.length?`<table class="dt nst"><thead><tr><th>10-K 기준</th><th class="r">직원</th><th class="r">변화</th></tr></thead><tbody>${st.map((x,i)=>`<tr><td class="mono">${esc(x[0])}</td><td class="r mono">${x[1].toLocaleString()}명</td><td class="r">${i?pG((x[1]/st[i-1][1]-1)*100):""}</td></tr>`).join("")}</tbody></table><p class="note">10-K 'Human Capital'에 적힌 직원 수예요.</p>`:'<p class="sm">10-K에서 직원 수를 못 찾았어요.</p>');
@@ -4528,7 +4623,7 @@ function renderGauge(){const box=$("gau");if(box.hidden)return;
     <p class="note">지표마다 '지금 방향'과 '구간'으로 이 시장에 좋은지·부담인지 자동으로 판단해 세었어요. 한 지표만 보지 말고 여러 지표가 같은 쪽을 가리킬 때 믿을 만해요.</p></div>`;
   const rt=(GAU.routine||{})[gMkt]||[];
   const rout=rt.length?`<details class="wide sigbox"><summary><b>🗓️ ${esc(M[gMkt])} 지표 확인 순서</b> <small class="sm">매일·매주·매월 무엇부터 보나</small></summary><ol class="grt">${rt.map(([a,b])=>`<li><b>${esc(a)}</b> ${esc(b)}</li>`).join("")}</ol></details>`:"";
-  const base=`<details class="wide sigbox"><summary><b>📦 기초 자료</b> <small class="sm">어디서 무엇을 모으나</small></summary><table class="dt nst"><thead><tr><th>지표</th><th>출처</th><th class="hide-s">발표 주기</th><th class="r">기록</th></tr></thead><tbody>${cs.map(c=>`<tr><td>${esc(c.name)}</td><td><small>${/^https:/.test(c.source_url||"")?`<a href="${esc(c.source_url)}" target="_blank" rel="noopener">${esc(c.src)} ↗</a>`:esc(c.src)}</small></td><td class="hide-s"><small>${esc(c.freq)}</small></td><td class="r"><small>${c.missing?"받는 중":`${c.n}개 · ${esc(c.since)}~${esc(c.date)}`}</small></td></tr>`).join("")}</tbody></table>
+  const base=`<details class="wide sigbox"><summary><b>📦 기초 자료</b> <small class="sm">어디서 무엇을 모으나</small></summary><table class="dt nst"><thead><tr><th>지표</th><th>출처</th><th class="hide-s">발표 주기</th><th class="r">기록</th></tr></thead><tbody>${cs.map(c=>`<tr><td>${esc(c.name)}</td><td><small>${/^https:/.test(c.source_url||"")?`<a href="${esc(c.source_url)}" target="_blank" rel="noopener">${esc(c.src)}</a>`:esc(c.src)}</small></td><td class="hide-s"><small>${esc(c.freq)}</small></td><td class="r"><small>${c.missing?"받는 중":`${c.n}개 · ${esc(c.since)}~${esc(c.date)}`}</small></td></tr>`).join("")}</tbody></table>
     <p class="note">모든 자료는 무료 공개 자료예요. 과거값을 주지 않는 자료(도미넌스 등)는 이 보드가 날마다 쌓아서 변화를 계산해요. 1주·1달·3달 변화와 1년 범위 위치로 방향을 정해요.</p></details>`;
   box.innerHTML=`<div class="wide">${sel}</div>${sum}${rout}<div class="wide ggrid">${cs.map(gCard).join("")}</div>${base}
     <p class="insnote wide">투자 판단을 돕는 참고 정보예요. 지표는 서로 엇갈릴 때가 많아서 한 지표만으로는 판단하기 어려워요.</p>`}
