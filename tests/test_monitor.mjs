@@ -14,10 +14,10 @@ const ag = (o) => ({ id: "1", name: "가나전자", prec: "day", guess: false, r
 const DATA = {
   "/news.json": { updated: NOW, sources: [], items: [art(1, "HBM 증설", "국내주식"), art(2, "수전해 설비 확대"), art(3, "한은, 기준금리 동결"), art(4, "축제 소식", "사회")] },
   "/topic_news.json": { updated: NOW, items: [art(9, "전고체 배터리 양산 준비", "IT·과학")] },
-  "/indicators.json": { updated: "2026-12-23T12:00:00Z", cards: [card("hy", "하이일드 스프레드"), card("credit", "신용융자 잔고", "2026-12-01T00:00:00+09:00"), card("fedbs", "연준 보유 증권"), card("deposit", "예탁금"), card("stable", "스테이블코인 시가총액")] },
-  "/feeds.json": { updated: "2026-12-23T12:00:00Z", errors: {}, items: { us_treasury: [2, 5, 10, 30].map((y) => ({ id: "ust" + y, n: `미국 국채 ${y}년물 입찰 응찰률`, v: "2.54배", value: 2.54, sub: "앞선 6번 평균 2.41배", as_of_timestamp: "2026-10-08T13:00:00-05:00", max_age_hours: 1080, source_tier: "primary_filing", source_url: "https://a.example/t" })) } },
+  "/indicators.json": { updated: "2026-12-23T12:00:00Z", cards: [{ ...card("hy", "하이일드 스프레드"), lv: "mid" }, card("credit", "신용융자 잔고", "2026-12-01T00:00:00+09:00"), card("fedbs", "연준 보유 증권"), card("deposit", "예탁금"), card("stable", "스테이블코인 시가총액")] },
+  "/feeds.json": { updated: "2026-12-23T12:00:00Z", errors: {}, items: { us_treasury: [2, 5, 10, 30].map((y) => ({ id: "ust" + y, n: `미국 국채 ${y}년물 입찰 응찰률`, v: "2.54배", value: 2.54, sub: "앞선 6번 평균 2.41배", as_of_timestamp: "2026-10-08T13:00:00-05:00", max_age_hours: 1080, source_tier: "primary_filing", source_url: "https://a.example/t" })), tariff: [["fr2026-24600", "Technical Corrections to the Harmonized Tariff Schedule"], ["frX", "Request for Comments on Something New"]].map(([id, v]) => ({ id, n: "미국 관세 공식 문서", v, en: true, sub: "12월 4일 관보 게재", as_of_timestamp: at, max_age_hours: 4440, source_tier: "primary_filing", source_url: "https://a.example/f" })) } },
   "/agenda.json": { updated: "2026-12-23T11:00:00Z", items: [ag({ d: "2027-01-20", t: "4분기 실적 발표" }), ag({ d: "2027-02-02", t: "실적 발표(예상)", guess: true, resolved: false, source_tier: "ESTIMATE", source_url: null }), ag({ d: "2026-12-01", t: "지난 실적" }),
-    ag({ d: "2027-01-25", t: "관세 인상안 공청회", kind: "위험", note: "현재 12.5%에서 15%", source_tier: "TIER_2_PRESS" })] },
+    ag({ d: "2027-01-25", t: "관세 인상안 공청회", kind: "위험", note: "현재 13.1%에서 17%", source_tier: "TIER_2_PRESS" })] },
 };
 
 test("분석 묶음·뉴스분야·세 항목", { skip: chromium ? false : "playwright 없음", timeout: 90000 }, async () => {
@@ -108,8 +108,18 @@ test("분석 묶음·뉴스분야·세 항목", { skip: chromium ? false : "play
       for (const [id, want] of [["liq", /하이일드 스프레드.*3\.57%p.*신용융자 잔고.*오래된 값/s], ["policy", /연방|FOMC.*관세 인상안 공청회.*2027/s], ["earn", /4분기 실적 발표.*D-28.*예상/s]]) {
         await click(`#filters [data-c="${id}"]`); await p.waitForFunction((id) => document.getElementById("mon").dataset.mon === id, id);
         assert.deepEqual(await p.$$eval("#mon [data-mons]", (L) => L.map((x) => x.dataset.mons)), ["fact", "risk", "next"]);
-        assert.match(await txt(), want); assert.match(await txt(), /최종 갱신 시각.*2026년.*준비 중인 자료/s); assert.doesNotMatch(await txt(), /undefined|NaN|null|PENDING|12\.5%|지난 실적/);
+        assert.match(await txt(), want); assert.match(await txt(), /최종 갱신 시각.*2026년.*준비 중인 자료/s); assert.doesNotMatch(await txt(), /undefined|NaN|null|PENDING|13\.1%|지난 실적/);
       }
+      // 짧은 표기를 풀어 쓰고 판단까지 이어져요(2026-12-27 사용자 요청)
+      await click('#filters [data-c="liq"]'); await p.waitForFunction(() => document.getElementById("mon").dataset.mon === "liq");
+      assert.match(await p.textContent("[data-montake]"), /가운데 자리예요|가운데예요.*판단에 쓰는 법/s);
+      assert.match(await p.textContent('[data-monf="us_treasury"]'), /평균보다 주문이 많았어요.*무슨 뜻.*250억.*이렇게 되면.*판단에 쓰는 법/s);
+      await click('#filters [data-c="policy"]'); await p.waitForFunction(() => document.getElementById("mon").dataset.mon === "policy");
+      assert.match(await p.textContent('[data-monf="banks"]'), /12대 0\).*무슨 뜻.*25만 원.*12명이 모두 찬성.*이렇게 되면 이렇게 돼요.*판단에 쓰는 법/s);
+      assert.match(await p.textContent('[data-monf="tariff"]'), /관세 품목표의 기술적인 고침.*원문 제목: Technical.*의견 요청/s);
+      const say = await p.evaluate(() => monLines().join(" ")); assert.match(say, /12명이 모두 찬성/); assert.doesNotMatch(say, /12대 0\)|undefined|Technical/);
+      await click('#filters [data-c="earn"]'); await p.waitForFunction(() => document.getElementById("mon").dataset.mon === "earn");
+      assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
       assert.equal(await p.$("[data-montracks]"), null); await click('#filters [data-c="policy"]'); await p.waitForSelector("[data-montracks]");
       assert.match(await p.textContent("[data-montracks]"), /아직 확정되지 않았어요.*한국 영향.*확인할 점.*언론 보도/s); await click('#filters [data-c="earn"]');
       const y = p.url(); await click("#mon .evchips [data-c]"); assert.equal(p.url(), y);

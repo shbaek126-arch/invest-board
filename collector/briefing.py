@@ -506,10 +506,21 @@ script 필드는 소리 내어 읽을 대본이야. 아나운서 말투가 아�
 '24시간 동안 1.1퍼센트 내렸고, 7일 동안 13.8퍼센트 내렸어요. 김치 프리미엄은 0.8퍼센트예요. ETF는 5일 동안 5백만 달러 순유출이에요.
 뉴스 기사는 24시간 동안 9건이 확인됐어요.'처럼 무엇이·얼마 동안·얼마나·어느 방향(올랐어요/내렸어요, 순유입/순유출, 늘었어요/줄었어요)인지 문장으로 풀어 말해.
 자료 묶음 안의 한 줄 요약이 짧게 줄인 꼴이어도 그대로 옮기지 말고 이렇게 풀어 써.
-김치 프리미엄·펀딩비처럼 부호가 뜻인 값은 '마이너스 1퍼센트'처럼 말로 쓰고, 마이너스 기호 뒤 퍼센트를 '하락'으로 바꾸지 마."""
+김치 프리미엄·펀딩비처럼 부호가 뜻인 값은 '마이너스 1퍼센트'처럼 말로 쓰고, 마이너스 기호 뒤 퍼센트를 '하락'으로 바꾸지 마.
+짧은 표기는 뜻까지 풀어 써. '4.00~4.25퍼센트로 0.25퍼센트포인트 인상(12대 0)'으로 끝내지 말고
+'기준금리를 0.25퍼센트포인트 올려 4.00~4.25퍼센트가 됐어요. 투표한 위원 12명이 모두 찬성해서 방향이 쉽게 뒤집히기 어려워요.'처럼 써.
+사실 한 줄을 적었으면 그것이 무엇을 의미하는지, 어떤 흐름을 봐야 하는지, 투자 판단에서 무엇을 견줄지까지 이어서 써.
+"지표가 나오는지 살펴봐야 해요", "흐름을 지켜봐야 해요"처럼 무엇을 볼지 모르는 말로 끝내지 마. 셋을 적어: 어떤 지표인지 이름, 지금 값, 얼마가 되면 뜻이 바뀌는지.
+조심할 점(risks·caution)도 무엇이 얼마가 되면 위험이 커지는지까지 써. 보이토스가 추적해서 보고하겠다고 적으면 비서 노트의 todo 에 같은 일을 꼭 넣어(그래야 매일 확인 보고로 이어져).
+대본도 중요한 이야기 두세 가지는 사실 → 뜻 → 이렇게 되면 이렇게 된다 → 판단할 때 볼 것 순서로 말해."""
 
 BASIS = {"type": "array", "items": {"type": "string"},
          "description": "근거로 삼은 자료의 출처 이름(자료 묶음 '출처 목록'의 키, 예: 수급, 지표, 리포트). 보드 밖에서 확인한 것은 '웹:매체 이름'"}
+FLOW = {"type": "array", "minItems": 2, "maxItems": 3, "description": "이렇게 되면 이렇게 된다. 서로 다른 방향을 2~3개",
+        "items": {"type": "object", "additionalProperties": False, "required": ["when", "then"],
+                  "properties": {"when": {"type": "string", "description": "'…면'으로 끝나는 조건"}, "then": {"type": "string", "description": "그러면 무엇이 어떻게 되나 1~2문장"}}}}
+SO = {"type": "string", "description": "그래서 어떻게 읽어야 하나 1~2문장. why 를 되풀이하지 말고 그 사실이 무엇을 의미하는지"}
+JUDGE = {"type": "string", "description": "투자 판단에 쓰는 법 1~2문장. 무엇을 견주고, 무엇이 확인되면 생각이 바뀌는지. 사고팔라는 말은 쓰지 않음"}
 BASE_REQ = ["title", "mood", "summary", "periods", "watch", "early", "risks", "changes", "script"]
 FACT_REQ = ["confidence", "gaps", "checked", "calc"]
 SCHEMA = {
@@ -521,10 +532,10 @@ SCHEMA = {
         "summary": {"type": "string", "description": "전체 흐름 3~5문장"},
         "periods": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["period", "text"],
                     "properties": {"period": {"type": "string", "enum": [p for p, _ in PERIODS]}, "text": {"type": "string"}}}},
-        "watch": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["name", "why", "basis"],
-                  "properties": {"name": {"type": "string"}, "why": {"type": "string"}, "basis": BASIS}}},
-        "early": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["name", "why", "basis"],
-                  "properties": {"name": {"type": "string"}, "why": {"type": "string"}, "basis": BASIS}}},
+        "watch": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["name", "why", "so", "flow", "judge", "basis"],
+                  "properties": {"name": {"type": "string"}, "why": {"type": "string"}, "so": SO, "flow": FLOW, "judge": JUDGE, "basis": BASIS}}},
+        "early": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["name", "why", "judge", "basis"],
+                  "properties": {"name": {"type": "string"}, "why": {"type": "string"}, "judge": JUDGE, "basis": BASIS}}},
         "risks": {"type": "array", "items": {"type": "string"}},
         "changes": {"type": "string", "description": "지난 브리핑과 비교해 달라진 점. 지난 브리핑이 없으면 빈 문자열"},
         "script": {"type": "string"},
@@ -744,6 +755,7 @@ FACT_GUIDE = """[사실 기반으로 쓰는 순서] — 보이토스가 꼭 지�
    ✗ 로 나온 숫자는 고치거나(자료 값으로), 계산한 값이면 calc 에, 밖에서 확인한 값이면 checked 에 넣어. 그 다음 --write 를 붙여 결과를 남겨."""
 
 EXTRA = """[탭별로 더 쓸 것]
+- watch 마다 so(그래서 어떻게 읽나)·flow(이렇게 되면 이렇게 된다 2~3개)·judge(투자 판단에 쓰는 법), early 마다 judge 를 꼭 써(2026-12-27 사용자 요청). 빠지면 --check 가 ✗ 로 알려 줘.
 - insight 탭은 schema_insight.json 형식이야: 기본 항목에 더해 markets 를 꼭 써. markets 는 {"국내주식": {...}, "미국주식": {...}, "가상자산": {...}} 이고
   각각 point(한 줄 핵심), insight(많이 언급된 종목·헤드라인·지수 움직임을 엮어 왜 이런 흐름인지 2~4문장), watch(지켜볼 것 1~3개, 문자열), risks(조심할 점 0~2개, 문자열).
   화면에서 각 시장 카드의 '많이 언급된 종목' 바로 아래에 '보이토스 인사이트'으로 보여 줘.
@@ -774,6 +786,11 @@ NOTE_GUIDE = """[비서 노트(docs/advisor.json)를 쓸 때 — 아이디마다
 - summary·long 은 시장 이야기 위주로 쓰고, 감시 종목을 말할 때는 그 문장에 종목 이름을 넣어(다른 아이디에서는 그 문장을 통째로 빼요).
 - focus·caution·followup·todo 는 한 줄에 감시 종목 하나만. 두 종목을 한 줄에 묶지 마. headline 에는 감시 종목 이름을 넣지 마.
 - '보유 종목', '들고 계신 종목'처럼 누가 무엇을 갖고 있는지 드러나는 말과 아이디는 쓰지 마.
+- focus 에는 name·why·check·basis 와 함께 so(그래서 어떻게 읽나), flow([{when, then}] 2~3개, 이렇게 되면 이렇게 된다), judge(투자 판단에 쓰는 법: 무엇을 견주고 무엇이 확인되면 생각이 바뀌나)를
+  꼭 써(2026-12-27 사용자 요청). why 를 되풀이하지 말고, 사고팔라는 말은 쓰지 마.
+- '살펴봐야 해요·지켜봐야 해요'로 끝내려면 지표 이름, 지금 값, 기준 숫자를 함께 적어. 자동으로 재는 지표는 docs/indicators.json 의 watch.items(state 가 넘음·가까움인 것)에 이름(name)·선(line_txt)·지금 값(now)이 있으니
+  focus 나 caution 에 그대로 써. 자동으로 재지 않는 것을 '보이토스가 지켜볼게요'라고 쓰면 todo 에 {what, how, due} 로 꼭 넣어. 확인 보고가 todo 를 날마다 확인해.
+- 지난 노트 뒤에 watch.log 에 새 줄이 있으면(선을 넘거나 되돌아온 일) summary 나 focus 에 먼저 말해.
 - script 는 watch.json 에서 cfg.adm 이 true 인 종목(그 표시가 아무 데도 없으면 전부)만 말해. 다른 아이디의 음성은 화면이 따로 만들어."""
 
 
