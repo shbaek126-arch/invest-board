@@ -7,7 +7,7 @@
   `python3 collector/datasync.py pull` 을 실행해서 최신 자료를 받아 오세요.
   (`briefing.py --dump`, `hangyeol.py` 는 Actions 밖에서 돌리면 알아서 한 번 받아 와요.)
 - main 에서 사람이·예약 작업이 직접 쓰는 파일만 main 에 커밋해요:
-  `docs/index.html`, `docs/advisor.json`, `docs/briefing_ai.json`, `docs/news_why.json`, `docs/coins.json`, `docs/discover_ai.json`, `docs/review_ai.json`, `docs/profile_ai.json`, `docs/checks_ai.json`(보이토스 확인 보고), `docs/watch_ai.json`(🧭 종목별 종합 점검), `docs/watch_research.json`(🔬 종목 딥리서치·교차검증), `docs/industry_ai.json`(🩺 산업 진단), `docs/coin_track_ai.json`(🧿 코인 추적 판단), `docs/commodity_ai.json`·`docs/data/commodity_guide.json`(🛢️ 원자재 풀이와 읽는 법), `docs/data/event_guide.json`·`event_calendar.json`·`event_ai.json`·`event_backlog.json`(🗓️ 지표해석), `docs/data/monitor_guide.json`(신용·정책·실적 세 항목의 읽는 법), `docs/data/inst_profile.json`(세계 기관 소개·자산 순위), `docs/permits.json`(✅ 허락받은 출처), `docs/tts_lexicon.json`(음성 발음 사전), 코드(collector/, relay/, .github/).
+  `docs/index.html`, `docs/advisor.json`, `docs/briefing_ai.json`, `docs/news_why.json`, `docs/coins.json`, `docs/discover_ai.json`, `docs/review_ai.json`, `docs/profile_ai.json`, `docs/profile_deep/`(🏢 회사 프로필 항목별 인사이트, 회사마다 파일 하나), `docs/checks_ai.json`(보이토스 확인 보고), `docs/watch_ai.json`(🧭 종목별 종합 점검), `docs/watch_research.json`(🔬 종목 딥리서치·교차검증), `docs/industry_ai.json`(🩺 산업 진단), `docs/coin_track_ai.json`(🧿 코인 추적 판단), `docs/commodity_ai.json`·`docs/data/commodity_guide.json`(🛢️ 원자재 풀이와 읽는 법), `docs/data/event_guide.json`·`event_calendar.json`·`event_ai.json`·`event_backlog.json`(🗓️ 지표해석), `docs/data/monitor_guide.json`(신용·정책·실적 세 항목의 읽는 법), `docs/data/inst_profile.json`(세계 기관 소개·자산 순위), `docs/permits.json`(✅ 허락받은 출처), `docs/tts_lexicon.json`(음성 발음 사전), 코드(collector/, relay/, .github/).
   그 밖의 수집 자료 파일은 main 에 커밋하지 마세요.
 - 수집 workflow 는 `python collector/datasync.py pull` → 수집 → `python collector/datasync.py push "메시지" 파일...` 순서로 돌아요.
 - 화면은 Cloudflare 워커(relay/worker.js)가 raw.githubusercontent.com 의 data 브랜치 → main 순서로 찾아서 보여 줘요.
@@ -241,3 +241,9 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
    - 산업 쪽은 한국 수출(실물)과 테마 주가(기대)로 봐요. 세계 수요 전체가 아니라는 안내(`scope`)를 빼지 않아요. 테마 주가는 늘 같은 기간 코스피와 견줘 적어요. 석유제품·석유화학·철강·비철금속 수출은 원자재값이 오르면 금액도 저절로 늘어서 판정에서 빼요(`linked`).
    - 추세 선(`BAND`·`WIDE`)과 엮어 읽기 이름(`READING`)을 바꾸면 화면 설명, `docs/tips.js`, `read_guide.json` 도 함께 바꿔요. 지난 값이 없으면 메우지 않고 `기록 부족`으로 둬요. 뉴욕·시카고 선물의 지난 값은 네이버가 로그인을 요구해서 받지 않아요(`hist: list`). 1년치가 쌓일 때까지는 상장지수펀드나 FRED 값(`px`)으로 추세만 재고, 무엇으로 쟀는지 화면에 꼭 적어요.
    - 풀이는 본문을 연 출처만 쓰고 `사실`·`해석`을 나누며, 앞으로의 흐름은 조건(`paths`)으로만 적어요. `history` 는 뒤에만 더해요: `python3 collector/commodities.py --dump 파일` → 조사 → `--check`. 회귀 테스트 `tests/test_commodities.py`·`tests/test_commodities.mjs`(게이트 9/11).
+
+35. **회사 프로필 항목별 인사이트 (2026-12-27 사용자 요청)**
+   - 회사 프로필의 일곱 항목(새 품목·사업 / 판매량·가동 / 직원 / 연구개발 / 공장·설비 / 고객·판매처 / 계약·인수)은 한 줄 요약으로 끝내지 않아요. 언제 결정했고 어디이며 지금 어느 단계이고 언제 끝나는지, 매출은 얼마가 예상되고 언제부터 숫자에 보이는지, 이익 효과와 회사·주주에게 돌아가는 것, 시장 반응, 리스크, 다음에 확인할 것까지 적어요.
+   - 칸 이름과 쓰는 법은 `collector/profiledeep.py` 의 `SEC`·`OUT`·`HOW` 에만 두고, 화면 `PDEEP` 묶음의 `PD_SEC`·`PD_OUT`·`PD_STEP` 과 똑같이 맞춰요. 자료는 `docs/profile_deep/<시장>_<코드>.json`(main 에 직접 커밋)이고 `index.json` 은 `--finish` 가 만들어요(손으로 고치지 않음).
+   - 사실 칸마다 출처를 달고, 못 찾은 칸은 지우지 않고 `resolved: false`·'확인 안 됨'으로 남겨요. 전망과 계산은 `est`. 시장 반응 숫자는 `--finish` 가 종가로 계산하고, 주가가 움직인 까닭이라고 쓰지 않아요.
+   - 회사를 더할 때는 `--dump 파일 --n 3` → 조사 → `--finish` → `--check` 순서예요. 매일 밤 저절로 채우는 예약 작업은 두지 않았어요(2026-12-28 사용자 선택). 아직 없는 회사는 옛 요약과 '정리 전'을 함께 보여요. 회귀 테스트 `tests/test_profile_deep.py`·`tests/test_profile_deep.mjs`(게이트 9/11).

@@ -54,6 +54,9 @@ node --test tests/test_events.mjs
 python3 collector/horizons.py --check
 python3 tests/test_horizons.py
 node --test tests/test_horizons.mjs
+python3 collector/profiledeep.py --check
+python3 tests/test_profile_deep.py
+node --test tests/test_profile_deep.mjs
 python3 collector/commodities.py --check
 python3 tests/test_commodities.py
 node --test tests/test_commodities.mjs

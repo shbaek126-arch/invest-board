@@ -313,6 +313,14 @@ def _ai_lines(fields):
     return f
 
 
+def _deep(F, j):
+    """항목별 인사이트의 공장·설비: 지금 단계와 완공 예정이 바뀌면 남겨요 (2026-12-27)"""
+    for k, x in j["items"].items():
+        for c in x.get("plants") or []:
+            F.put(x.get("name") or k, "공장·설비 단계", c["title"], c.get("stage"))
+            F.put(x.get("name") or k, "공장·설비 완공 예정", c["title"], c.get("end"))
+
+
 def _fin(F, j):
     for x in (j.get("passed") or []) + (j.get("near") or []) + [i for i in j.get("items") or [] if isinstance(i, dict)] + (j.get("watch") or []):
         fin = x.get("fin") or {}
@@ -376,7 +384,8 @@ PLAN = {
               ("watch_research.json", _research, 24 * 7, AI, None, AI_WHY), ("agenda.json", _agenda, 6, FIL, None, "일정이 바뀜(사유 미확인, 출처 원문 확인 필요)")],
     "own": [("ownership.json", _own, 48, FIL, "https://dart.fss.or.kr/", "새 보고서에서 지난 값이 바뀜(사유 미확인)")],
     "profile": [("profile.json", _profile, 48, FIL, "https://dart.fss.or.kr/", "재무 자료의 지난 값이 바뀜(사유 미확인)"),
-                ("profile_ai.json", _ai_lines([("one_line", "한 줄 정리"), ("what", "무슨 회사")]), 48, AI, None, AI_WHY)],
+                ("profile_ai.json", _ai_lines([("one_line", "한 줄 정리"), ("what", "무슨 회사")]), 48, AI, None, AI_WHY),
+                ("profile_deep/index.json", _deep, 24 * 30, AI, None, AI_WHY)],
     "discover": [("discover.json", _fin, 24 * 9, API, None, "재무 자료의 지난 값이 바뀜(사유 미확인)"),
                  ("discover_ai.json", _ai_lines([("total", "정성 평가 점수"), ("one_line", "한 줄 정리")]), 24 * 9, AI, None, AI_WHY)],
     "review": [("review.json", _fin, 24 * 9, API, None, "재무 자료의 지난 값이 바뀜(사유 미확인)"),
@@ -471,7 +480,7 @@ BLOB = "https://github.com/shbaek126-arch/invest-board/blob/"
 
 def _file_url(f):
     """원래 출처 주소가 따로 없는 값(보드 정리·집계)은 그 자료 파일 주소."""
-    return f"{BLOB}{'main' if 'docs/' + f in datasync.MAIN_ONLY else 'data'}/docs/{f}"
+    return f"{BLOB}{'main' if datasync.main_only('docs/' + f) else 'data'}/docs/{f}"
 
 
 def _row(cat, kind, item, field, period, before, after, reason, as_of, max_age, tier, url, resolved, now):
