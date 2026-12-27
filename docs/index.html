@@ -975,7 +975,7 @@ table.pinx>thead>tr>th{transform:translateY(var(--pinY,0px))}
 .tops li{align-items:flex-start}.tops li b{overflow:visible;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}.tops li .gauge{margin-top:7px}
 .tstock td.nm{max-width:none}.tstock small.oth{overflow:visible;white-space:normal;word-break:keep-all;line-height:1.5}
 .brl li,.wrel li,.evt td{overflow-wrap:anywhere}.wnews li>div{min-width:0;overflow-wrap:anywhere}
-.nowbar>div{flex-wrap:wrap;row-gap:2px;white-space:normal}.nowbar b{max-width:70%;overflow:visible;overflow-wrap:anywhere}.nowbar #nwx{overflow:visible}
+.nowbar b{max-width:60%}.nowbar #nwx{overflow:visible;white-space:normal;line-height:1.25}
 .news td.h p{-webkit-line-clamp:4}
 .slx::before{content:"↔ 옆으로 밀면 나머지 칸이 보여요";display:block;position:sticky;left:0;width:max-content;max-width:100%;padding:3px 9px;margin:0 0 4px;font-size:12px;color:var(--gold);background:var(--sheet)}
 .slx:is(.cyscr,.hgscroll,.tblw) tr>:first-child{position:sticky;left:0;z-index:1;background:var(--sheet)}
@@ -987,7 +987,7 @@ table.pinx>thead>tr>th{transform:translateY(var(--pinY,0px))}
 .w-s .own .otab td,.w-s .own .otab th{padding-left:3px!important;padding-right:3px!important}.w-s .own .otab td.nm{min-width:140px}.w-s .own .otab .gt{white-space:normal!important;word-break:keep-all;display:inline-block;line-height:1.3;padding:1px 5px}
 /* 줄을 바꿔도 안 들어가는 종목 표는 한 줄을 카드로 풀어요: 칸 제목은 값 위에, 정렬 단추는 맨 위에 모아요 */
 table.fcard,table.fcard>tbody{display:block;width:100%}table.fcard>caption{display:block}table.fcard .hide-s{display:block!important}
-table.fcard>thead,table.fcard>thead>tr{display:block;position:static}table.fcard>thead>tr{display:flex;flex-wrap:wrap;gap:4px 12px;padding:4px 2px 8px;border-bottom:1px solid var(--rule2)}table.fcard>thead th{display:block!important;position:static!important;border:0;min-width:0!important;padding:2px 0!important;text-align:left!important}table.fcard.fcard.fcard>thead th :is(small,br){display:none!important}.own .otw:has(.fcard){max-height:68vh}.own table.fcard tr.on>td{background:none}.own table.fcard tr.on{background:color-mix(in srgb,var(--teal) 18%,transparent)}.w-s .prf .pbar{min-width:76px}
+table.fcard.fcard.fcard>thead,table.fcard.fcard.fcard>thead th{position:static!important;transform:none!important;top:auto}table.fcard>thead{display:block}table.fcard>thead>tr{display:flex;flex-wrap:wrap;gap:4px 12px;padding:4px 2px 8px;border-bottom:1px solid var(--rule2)}table.fcard>thead th{display:block!important;position:static!important;border:0;min-width:0!important;padding:2px 0!important;text-align:left!important}table.fcard.fcard.fcard>thead th :is(small,br){display:none!important}.own .otw:has(.fcard){max-height:68vh}.own table.fcard tr.on>td{background:none}.own table.fcard tr.on{background:color-mix(in srgb,var(--teal) 18%,transparent)}.w-s .prf .pbar{min-width:76px}
 table.fcard>tbody>tr{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px 10px;padding:9px 6px;border-bottom:1px solid var(--rule2)}table.fcard>tbody>tr[hidden]{display:none}
 table.fcard>tbody>tr>td{display:block!important;border:0;padding:0!important;width:auto;max-width:none!important;min-width:0!important;text-align:left!important}table.fcard>tbody>tr>td:first-child,table.fcard td.nm,table.fcard td[colspan]{grid-column:1/-1}
 table.fcard td :is(span,small):not(.mono,.mkb,.mkb *){white-space:normal}.brbs{white-space:normal}table.fcard>tbody>tr:has(>td.st){position:relative}table.fcard>tbody>tr>td.st:first-child{position:absolute;right:8px;top:9px}table.fcard>tbody>tr>td[data-l]:not(:first-child,.nm)::before{content:attr(data-l);display:block;font-size:11.5px;font-weight:400;line-height:1.4;color:var(--mute);white-space:normal}
@@ -5567,7 +5567,7 @@ tick();sess();setInterval(tick,1000);setInterval(sess,20000);
       const e=end?(b.parentElement.querySelector(end)||b):b;const hb=hd.getBoundingClientRect().bottom,eb=e.getBoundingClientRect().bottom;
       if(hb<edge+2&&eb>edge+60){show=[b,hd];break}}if(show)break}
     if(!show){if(!bar.hidden)bar.hidden=true;head=null;return}
-    const [b,hd]=show;head=hd;const h3=hd.matches("h3")?hd:hd.querySelector("h3");const nm=txt(h3);
+    const [b,hd]=show;head=hd;const h3=hd.matches("h3")?hd:hd.querySelector("h3");const nc=h3&&h3.cloneNode(true);if(nc)nc.querySelectorAll("button,a,small,.mkb,.amdb,.gt,.tbadge,.sbr").forEach(x=>x.remove());const nm=nc?txt(nc)||txt(h3):"";
     const pr=hd.querySelector(":scope>span.mono");const badge=hd.querySelector(".tbadge");
     $("nwnm").textContent=nm;const mk=h3&&h3.querySelector(".mkb");$("nwmk").innerHTML=mk?mk.outerHTML:"";$("nwx").innerHTML=(pr?pr.innerHTML:"")+(badge?" "+badge.outerHTML:"");bar.hidden=false}
   /* ---------- 표의 항목 이름 줄 고정 (2026-12-27 사용자 요청, 모든 표) ----------
@@ -5593,7 +5593,7 @@ tick();sess();setInterval(tick,1000);setInterval(sess,20000);
   const pinKick=()=>{pinDirty=true;kick()};
   const kick=()=>{if(!raf)raf=requestAnimationFrame(upd)};
   document.addEventListener("scroll",kick,{capture:true,passive:true});addEventListener("resize",pinKick);document.addEventListener("toggle",pinKick,true);document.addEventListener("click",()=>setTimeout(pinKick,0));
-  if("ResizeObserver" in window)new ResizeObserver(pinKick).observe(grid);
+  if("ResizeObserver" in window){new ResizeObserver(pinKick).observe(grid);new ResizeObserver(kick).observe(bar.firstElementChild)}
   new MutationObserver(pinKick).observe(grid,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});
   $("nwup").addEventListener("click",()=>{if(!head)return;const y=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--mastH"))||0;head.style.scrollMarginTop=(y+8)+"px";head.scrollIntoView({behavior:"smooth",block:"start"})});
 })();

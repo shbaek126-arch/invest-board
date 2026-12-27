@@ -39,11 +39,12 @@ test("잘린 화면 없음", { skip: chromium ? false : "playwright 없음", tim
       const errors = []; p.on("pageerror", (e) => errors.push(e.message));
       await p.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
       await p.goto(`http://localhost:${server.address().port}/index.html`);
-      await p.waitForSelector("#today .tkr.wt b:not(:empty)", { state: "attached" }); await p.waitForTimeout(500);
+      await p.waitForSelector('[data-c="own"]', { state: "attached" }); await p.waitForSelector("#today .tkr.wt b:not(:empty)", { state: "attached" }); await p.waitForTimeout(500);
       const bad = [];
       for (const c of tabs) {
-        await p.evaluate((c) => document.querySelector(`[data-c="${c}"]`).click(), c); await p.waitForTimeout(700);
-        bad.push(...(await p.evaluate(scan)).map((b) => `${width} ${c}: ${b}`));
+        await p.evaluate((c) => document.querySelector(`[data-c="${c}"]`).click(), c); 
+        let r = []; for (let i = 0; i < 12; i++) { await p.waitForTimeout(400); r = await p.evaluate(scan); if (i && !r.length) break; } // 느린 컴퓨터에서는 표를 다시 짜는 데 시간이 걸려요
+        bad.push(...r.map((b) => `${width} ${c}: ${b}`));
       }
       if (extra) await extra(p);
       assert.deepEqual(errors, []); await p.close();

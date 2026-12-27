@@ -47,6 +47,8 @@ test("모든 표의 항목 이름 줄 고정", { skip: chromium ? false : "playw
           for (const t of g.querySelectorAll("table")) {
             // 자체 높이가 있는 칸(지분구조 목록)은 칸 안에서 고정되므로 여기서는 재지 않아요
             if (!t.offsetParent || t.closest("details:not([open])") || !t.tHead || !t.tBodies[0] || t.parentElement === g || t.closest(".otw")) continue;
+            // 좁은 화면에서 카드로 풀린 표는 값마다 이름이 붙어 있어 이름 줄을 고정하지 않아요. 대신 이름이 빠진 칸이 없는지 봐요
+            if (t.classList.contains("fcard")) { const L = [...t.tHead.rows[0].cells], r = t.tBodies[0].rows[0]; if ([...r.cells].some((c, i) => i && L[i].textContent.trim() && !c.dataset.l)) bad.push(`${t.className} 카드에 칸 이름 없음`); continue; }
             const h = [...t.tHead.rows[0].cells].find((c) => c.offsetWidth > 3 && c.textContent.trim()); if (!h) continue;
             const b = t.tBodies[0].getBoundingClientRect(); sc.scrollTop += b.top + b.height / 2 - edge(); await wait();
             const q = t.tBodies[0].getBoundingClientRect(); if (q.top > edge() || q.bottom < edge() + t.tHead.offsetHeight + 45) continue; // 쪽 끝이거나 짧은 표
