@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["collector/crypto.py", "collector/cryptoobs.py"]
+    paths: ["collector/crypto.py", "collector/cryptoobs.py", "collector/coinpool.py"]
 
 permissions:
   contents: write
@@ -16,7 +16,7 @@ concurrency:
 jobs:
   crypto:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -32,3 +32,14 @@ jobs:
           python collector/crypto.py
           python collector/cryptoobs.py || echo "가드레일 관측 실패 — 지난 파일 그대로(점검 작업이 늦음으로 알려요)"
           python collector/datasync.py push "가상자산 동향 업데이트" docs/crypto.json $([ -f docs/crypto_news.json ] && echo docs/crypto_news.json) $([ -f docs/crypto_obs.json ] && echo docs/crypto_obs.json)
+      - name: 관심 코인(아이디마다 고른 것을 합친 목록) 모으기
+        run: |
+          python collector/datasync.py pull   # 앞 단계가 도는 동안 목록이 바뀌었을 수 있어 다시 받아요
+          F="docs/coin_pool.json docs/coin_px.json"
+          [ -f docs/coin_list.json ] || F="$F docs/coin_list.json"   # 목록은 처음 한 번만. 그 뒤로는 coin_req.yml 만 고쳐요
+          OLD=$(sha1sum docs/coin_index.json 2>/dev/null || true)
+          python collector/coinpool.py
+          [ -f collector/cointrack.py ] && { python collector/cointrack.py || echo "코인 추적 정리 실패(다음 실행 때 다시)"; }
+          [ ! -f docs/coin_track.json ] || F="$F docs/coin_track.json"
+          [ "$OLD" = "$(sha1sum docs/coin_index.json 2>/dev/null || true)" ] || F="$F docs/coin_index.json"
+          python collector/datasync.py push "관심 코인 업데이트" $F
