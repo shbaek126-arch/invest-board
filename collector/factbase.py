@@ -528,7 +528,7 @@ def texts_of(x, tab=None):
     for k in ("watch", "early", "focus"):
         for it in x.get(k) or []:
             if isinstance(it, dict):
-                out.append((f"{k}.{it.get('name', '')}", " ".join(str(it.get(f) or "") for f in ("why", "check"))))
+                out.append((f"{k}.{it.get('name', '')}", " ".join(str(it.get(f) or "") for f in ("why", "check", "so", "judge")) + " " + " ".join(f"{o.get('when')} {o.get('then')}" for o in it.get("flow") or [])))
             else:
                 out.append((k, str(it)))
     for k in ("risks", "caution", "todo"):
@@ -553,6 +553,38 @@ def hard_to_hear(text):
 
 def spoken_bad(x):
     return [(where, s) for where, t in texts_of(x) + [("script", x.get("script") or "")] for s in hard_to_hear(t)]
+
+
+def thin(x):
+    """사실만 적고 뜻·조건·판단을 빼먹은 줄(2026-12-27 사용자 요청). watch·focus 는 so·flow(둘 이상)·judge, early 는 judge 가 있어야 해요."""
+    out = []
+    for k, need in (("watch", ("so", "flow", "judge")), ("focus", ("so", "flow", "judge")), ("early", ("judge",))):
+        for it in x.get(k) or []:
+            if not isinstance(it, dict):
+                out.append((k, "이름·뜻·조건·판단으로 나눠 적어 주세요"))
+                continue
+            miss = [f for f in need if not it.get(f)]
+            if "flow" in need and it.get("flow") and (len(it["flow"]) < 2 or not all(o.get("when") and o.get("then") for o in it["flow"])):
+                miss.append("flow 둘 이상(when·then)")
+            if miss:
+                out.append((f"{k}.{it.get('name')}", f"{', '.join(miss)} 칸이 비었어요"))
+    return out
+
+
+# "과열 구간에 들어서는 지표가 나오는지 살펴봐야 해요"처럼 무엇을 볼지 모르는 말(2026-12-27 사용자 요청)
+LOOK = re.compile(r"(살펴|지켜|눈여겨|확인|주의|조심|유의|점검|따져)[가-힣]*\s?[가-힣]*\s?(해요|돼요|필요해요|때예요|좋아요|봐요|보세요)[.!]?$")
+LOOSE = re.compile(r"지표|신호|변수|종목|업종|흐름|움직임|상황|변동성|분위기|수급|추세|이슈|시장|소식|여부|이어지는지|나오는지")
+NAMED = re.compile(r"\d|보이토스|코스피|코스닥|나스닥|S&P|다우|VIX|공포지수|공포·탐욕|금리|환율|달러|물가|고용|실업|수출|유가|스프레드|예탁금|신용융자|외국인|기관|연기금|펀딩비|프리미엄|"
+                   r"거래대금|거래량|평균선|RSI|OBV|ETF|FOMC|연준|한국은행|공시|실적|영업이익|매출|임상|계약|법안|관세|삼성전자|하이닉스|엔비디아|비트코인|이더리움|XRP|솔라나|스테이블코인")
+
+
+def vague(text):
+    """이름도 숫자도 없이 '살펴봐야 해요'로 끝나는 문장. 지표 이름과 기준을 적거나, 보이토스가 추적해 언제 어디에 보고하는지 적어야 해요"""
+    return [t for t in re.split(r"(?<=[.!?])\s+", text or "") if LOOK.search(t.strip()) and LOOSE.search(t) and not NAMED.search(t)]
+
+
+def vague_of(x):
+    return [(where, s) for where, t in texts_of(x) + [("script", x.get("script") or "")] + [(f"stocks.{q.get('name')}", q.get("text")) for q in x.get("stocks") or [] if isinstance(q, dict)] for s in vague(t)]
 
 
 def check_one(x, pool, valid_sources):
@@ -619,6 +651,12 @@ def check_briefing(folder, path, write=False):
         for where, s in spoken_bad(x):
             bad += 1
             print(f"   ✗ 귀로 들으면 헷갈리는 문장  ({where}) '{s}' → '…할지' 대신 '… 여부를'로 고쳐 주세요")
+        for where, s in thin(x):
+            bad += 1
+            print(f"   ✗ 뜻과 판단 빠짐  ({where}) {s}")
+        for where, s in vague_of(x):
+            bad += 1
+            print(f"   ✗ 무엇을 볼지 없음  ({where}) '{s}' → 지표 이름과 숫자 기준을 적거나, 보이토스가 언제 확인해 어디에 보고할지 적어 주세요")
         if write:
             x["fact_check"] = r
     if write:
@@ -680,10 +718,16 @@ def check_advisor(folder, path, write=False):
     mixed = note_stocks(n, load("watch.json"))
     for where, s in mixed:
         print(f"   ✗ 종목 나누기  ({where}) {s}")
+    short = thin(n)
+    for where, s in short:
+        print(f"   ✗ 뜻과 판단 빠짐  ({where}) {s}")
+    loose = vague_of(n)
+    for where, s in loose:
+        print(f"   ✗ 무엇을 볼지 없음  ({where}) '{s}' → 지표 이름과 숫자 기준을 적거나 todo 에 넣고 보이토스가 확인하겠다고 적어 주세요")
     if write:
         n["fact_check"] = r
         path.write_text(json.dumps(A, ensure_ascii=False, indent=1), encoding="utf-8")
-    return len(r["unmatched"]) + len(heard) + len(mixed)
+    return len(r["unmatched"]) + len(heard) + len(mixed) + len(short) + len(loose)
 
 
 def main():
