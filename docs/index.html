@@ -813,7 +813,7 @@ th.spkh,td.spkc{width:56px;text-align:center;white-space:nowrap}td.spkc .spk{mar
 @media(min-width:761px) and (max-width:1600px){.mast{column-gap:12px}.mast .search{flex-basis:215px}.mast h1{padding-right:16px}.sess>div{padding:0 10px}.mast .acct{padding-left:11px}.mast .stat{padding:4px 9px}
  .mast .rf{font-size:0;padding:8px 11px}.mast .rf::before{content:"↻";font-size:17px}}
 /* 1341~1799px(노트북): 머리글 마지막 칸(아이디·사용자 관리·로그아웃)이 혼자 둘째 줄로 내려가 화면 위가 60px 넘게 낭비됐어요(2026-12-14 주간 점검) → 간격·검색칸만 조금 줄여 한 줄에 맞춰요 */
-@media(min-width:1601px) and (max-width:1799px){.mast{column-gap:12px}.mast .search{flex-basis:190px}.mast .rf{font-size:0;padding:8px 11px}.mast .rf::before{content:"↻";font-size:17px}}
+@media(min-width:1601px) and (max-width:1899px){.mast{column-gap:12px}.mast .search{flex-basis:190px}.mast .rf{font-size:0;padding:8px 11px}.mast .rf::before{content:"↻";font-size:17px}}
 @media(min-width:1341px) and (max-width:1600px){.mast{column-gap:8px}.mast .search{flex-basis:150px}.mast h1 .brand small{display:none}}
 @media(min-width:1341px) and (max-width:1599px){.sess>div.ny2{display:none}}
 @media(min-width:761px) and (max-width:1340px){.mast{column-gap:10px}.mast .search{flex-basis:150px}.mast h1 .brand small{display:none}.clock b{font-size:17px}.sess b{font-size:15px}.clock small,.sess small{font-size:12.5px}.sess>div{padding:0 8px}.mast .acct a{margin-right:7px}
@@ -938,6 +938,12 @@ table.al-m>:is(tbody,tfoot)>tr>td{vertical-align:middle}th.al-r .srtx>i{margin:0
 /* 본문이 좁을 때 칸이 많은 표는 화면을 넓히지 않고 그 칸 안에서 옆으로 밀어 봐요 */
 @media(min-width:761px) and (max-width:1300px){:is(#trd,#dsc,#rvw) .wide:has(>table.srt){overflow-x:auto}}
 @media(max-width:760px){.rgd{grid-template-columns:1fr;gap:0}.rgd dd{margin-bottom:5px}.srton{display:table-cell!important}table.srtw{display:block;overflow-x:auto}.rgcap details{max-width:calc(100vw - 60px)}.wctl .srtb{display:flex}}
+/* 2026-12-27 주간 점검: 수집 실패·점검 건수가 함께 뜨면 머리글이 길어져 아이디 칸이 둘째 줄로 내려갔어요 → 한 줄로 두고 검색칸이 먼저 줄어요 */
+@media(min-width:1341px){.mast{flex-wrap:nowrap}.mast .search{flex-shrink:1;min-width:110px}.mast>:not(.search),.mast .sess>div{flex-shrink:0}}
+@media(min-width:1341px) and (max-width:1899px){.mast .clock,.mast .sess>div,.mast .stat,.mast .rf,.mast .acct{padding:0 9px!important}.mast .stat::after{margin-left:8px}}
+@media(min-width:1501px) and (max-width:1800px){.tkc{padding:0 7px}.tkr{grid-template-columns:minmax(3.2em,1fr) auto auto;gap:4px;font-size:12px}}
+/* 휴대폰에서 마지막 칸이 화면 밖으로 잘리던 표: 칸 너비를 줄이고, 그래도 넓으면 표만 옆으로 밀어요 */
+@media(max-width:760px){.brfact,.vpsec,.ogd{overflow-x:auto}.vprel td:first-child{min-width:4.4em}.vprel th,.vprel td{padding-left:3px;padding-right:3px;font-size:12.5px}.brsrc td{overflow-wrap:anywhere}}
 /* 투자 책임 안내(2026-12-24 사용자 요청): 넓은 화면은 맨 아래 한 줄로 늘 보이고, 좁은 화면은 본문 위에 있어 내리면 같이 올라가요. 문구는 relay/worker.js DUTY 와 같게.
    눈에 띄게 앞뒤 ⚠ 기호와 금색으로 두고, 화면을 열 때와 그 뒤 10분마다 세 번 천천히 깜빡인 뒤 멈춰요(계속 깜빡이면 본문 읽기를 방해해요. 10분 간격은 아래 dutyBlink) */
 .duty{margin:0;padding:6px 14px;font-size:13px;font-weight:700;line-height:1.5;color:var(--gold);text-align:center;word-break:keep-all;border-bottom:1px solid var(--rule)}
@@ -3766,7 +3772,7 @@ function vpInfoBody(c,it){const t=it.trend||{},ma=t.ma||{},{p:pxNow,usd}=vpPx(c)
     flow=`<div class="vpsec"><h4>🏦 수급 <small class="sm">순매수 금액</small></h4><table class="dt nst"><thead><tr><th></th><th class="r">5일</th><th class="r">20일</th></tr></thead><tbody><tr><td>외국인</td><td class="r mono ${sgn(f5)}">${plus(Math.round(f5*10)/10)}</td><td class="r mono ${sgn(f20)}">${plus(Math.round(f20*10)/10)}</td></tr><tr><td>기관</td><td class="r mono ${sgn(i5)}">${plus(Math.round(i5*10)/10)}</td><td class="r mono ${sgn(i20)}">${plus(Math.round(i20*10)/10)}</td></tr></tbody></table>${fr0!=null&&fr1!=null?`<p class="note">외국인 보유율 ${fr1.toFixed(2)}% (한 달 전보다 ${(fr1-fr0>=0?"+":"")+(fr1-fr0).toFixed(2)}%p)</p>`:""}</div>`}
   let rel="";if(kr&&perf&&perf.stocks&&perf.stocks[c.id]){const S=perf.stocks[c.id],mk=(themes&&themes.stocks&&themes.stocks[c.id]&&themes.stocks[c.id][5])==="코스닥"?"KOSDAQ":"KOSPI",B=perf.bench[mk]||[];
     const g=S[1]!=null&&B[1]!=null?S[1]-B[1]:null;if(g!=null){if(g>=5)bull.push(`1개월 ${mk === "KOSDAQ"?"코스닥":"코스피"}보다 ${g.toFixed(1)}%p 강함`);else if(g<=-5)bear.push(`1개월 ${mk==="KOSDAQ"?"코스닥":"코스피"}보다 ${(-g).toFixed(1)}%p 약함`)}
-    rel=`<div class="vpsec"><h4>📊 시장 대비 <small class="sm">${perf.asof?esc(perf.asof.slice(4,6)+"/"+perf.asof.slice(6))+" 기준":""}</small></h4><table class="dt nst"><thead><tr><th></th>${perf.periods.map(p=>`<th class="r">${p}</th>`).join("")}</tr></thead><tbody><tr><td>${esc(c.name)}</td>${S.map(v=>`<td class="r mono ${sgn(v)}">${wpc(v)}</td>`).join("")}</tr><tr><td>${mk==="KOSDAQ"?"코스닥":"코스피"}</td>${B.map(v=>`<td class="r mono ${sgn(v)}">${wpc(v)}</td>`).join("")}</tr></tbody></table></div>`}
+    rel=`<div class="vpsec"><h4>📊 시장 대비 <small class="sm">${perf.asof?esc(perf.asof.slice(4,6)+"/"+perf.asof.slice(6))+" 기준":""}</small></h4><table class="dt nst vprel"><thead><tr><th></th>${perf.periods.map(p=>`<th class="r">${p}</th>`).join("")}</tr></thead><tbody><tr><td>${esc(c.name)}</td>${S.map(v=>`<td class="r mono ${sgn(v)}">${wpc(v)}</td>`).join("")}</tr><tr><td>${mk==="KOSDAQ"?"코스닥":"코스피"}</td>${B.map(v=>`<td class="r mono ${sgn(v)}">${wpc(v)}</td>`).join("")}</tr></tbody></table></div>`}
   // 5) 가치·목표가 (네이버 투자정보)
   let val="";if(!coin){if(!V)val=`<div class="vpsec"><h4>💰 가치·목표가</h4><p class="note">네이버 투자정보를 받는 중이에요.</p></div>`;else if(V.err)val=`<div class="vpsec"><h4>💰 가치·목표가</h4><p class="note">투자정보를 받지 못했어요. 잠시 뒤 다시 열어 보세요.</p></div>`;else{
     const pick=["per","cnsPer","pbr","eps","cnsEps","bps","dividendYieldRatio","marketValue","foreignRate"].map(k=>V.T[k]).filter(Boolean);
