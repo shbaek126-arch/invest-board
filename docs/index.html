@@ -940,10 +940,13 @@ table.al-m>:is(tbody,tfoot)>tr>td{vertical-align:middle}th.al-r .srtx>i{margin:0
 /* 본문이 좁을 때 칸이 많은 표는 화면을 넓히지 않고 그 칸 안에서 옆으로 밀어 봐요 */
 @media(min-width:761px) and (max-width:1300px){:is(#trd,#dsc,#rvw) .wide:has(>table.srt){overflow-x:auto}}
 @media(max-width:760px){.rgd{grid-template-columns:1fr;gap:0}.rgd dd{margin-bottom:5px}.srton{display:table-cell!important}table.srtw{display:block;overflow-x:auto}.rgcap details{max-width:calc(100vw - 60px)}.wctl .srtb{display:flex}}
-/* 기관·수급: 표를 아래로 내려도 항목 이름 줄이 위에 남아요 (2026-12-27 사용자 요청). 쪽 전체가 움직이는 좁은 화면에서는 머리글 바로 아래에 붙여요.
+/* 표를 아래로 내려도 항목 이름 줄이 위에 남아요. 보드의 모든 표 (2026-12-27 사용자 요청). 표에 pin·pinx 를 붙이는 일은 화면 끝의 pinTables 가 해요.
+   pin 은 브라우저가 붙여 두는 표, pinx 는 옆으로 미는 칸 안이라 내려간 만큼(--pinY) 옮겨 주는 표, ovok 는 옆으로 밀 것이 없어서 풀어 둔 칸이에요.
    줄이 붙어 있을 때는 표의 밑줄이 따라오지 않아서 그림자로 그어요 */
-#mny .dt thead th{position:sticky;top:0;z-index:2;box-shadow:inset 0 -1px 0 var(--rule2)}
-@media(max-width:1100px){#mny .dt thead th{top:calc(var(--mastH,0px) - 1px)}#mny .srtw thead th{top:0}/* 옆으로 미는 표는 그 칸 안에서 재므로 내려오지 않게 */}
+.ovok{overflow:visible!important}
+table.pin>thead{position:sticky;top:var(--pin,0px);z-index:2}
+:is(table.pin,table.pinx):not(#_)>thead>tr>th{position:relative;top:auto;z-index:2;box-shadow:inset 0 -1px 0 var(--rule2)}
+table.pinx>thead>tr>th{transform:translateY(var(--pinY,0px))}
 /* 2026-12-27 주간 점검: 수집 실패·점검 건수가 함께 뜨면 머리글이 길어져 아이디 칸이 둘째 줄로 내려갔어요 → 한 줄로 두고 검색칸이 먼저 줄어요 */
 @media(min-width:1341px){.mast{flex-wrap:nowrap}.mast .search{flex-shrink:1;min-width:110px}.mast>:not(.search),.mast .sess>div{flex-shrink:0}}
 @media(min-width:1341px) and (max-width:1899px){.mast .clock,.mast .sess>div,.mast .stat,.mast .rf,.mast .acct{padding:0 9px!important}.mast .stat::after{margin-left:8px}}
@@ -5420,7 +5423,8 @@ tick();sess();setInterval(tick,1000);setInterval(sess,20000);
   const D=[[".wdet",".wdh",".wtpane"],[".odet",".ohd",null],[".dsdet",":scope>h3",null]];
   const txt=el=>{if(!el)return"";const c=el.cloneNode(true);c.querySelectorAll("button,a,.tbadge,.mkb").forEach(x=>x.remove());return c.textContent.replace(/\s+/g," ").trim()};
   let head=null,raf=0;
-  function upd(){raf=0;if(mast)document.documentElement.style.setProperty("--mastH",(getComputedStyle(mast).position==="sticky"?mast.offsetHeight:0)+"px");
+  function upd(){raf=0;updBar();const own=/auto|scroll/.test(getComputedStyle(grid).overflowY);pinTables(own,own?grid.getBoundingClientRect().top:mast.getBoundingClientRect().bottom-1)}
+  function updBar(){if(mast)document.documentElement.style.setProperty("--mastH",(getComputedStyle(mast).position==="sticky"?mast.offsetHeight:0)+"px");
     const g=grid.getBoundingClientRect().top,m=mast&&getComputedStyle(mast).position==="sticky"?mast.getBoundingClientRect().bottom:0;const edge=Math.max(g,m,0);
     let show=null;for(const [box,h,end] of D){for(const b of grid.querySelectorAll(box)){if(!b.offsetParent)continue;const hd=b.querySelector(h);if(!hd)continue;
       const e=end?(b.parentElement.querySelector(end)||b):b;const hb=hd.getBoundingClientRect().bottom,eb=e.getBoundingClientRect().bottom;
@@ -5429,9 +5433,31 @@ tick();sess();setInterval(tick,1000);setInterval(sess,20000);
     const [b,hd]=show;head=hd;const h3=hd.matches("h3")?hd:hd.querySelector("h3");const nm=txt(h3);
     const pr=hd.querySelector(":scope>span.mono");const badge=hd.querySelector(".tbadge");
     $("nwnm").textContent=nm;const mk=h3&&h3.querySelector(".mkb");$("nwmk").innerHTML=mk?mk.outerHTML:"";$("nwx").innerHTML=(pr?pr.innerHTML:"")+(badge?" "+badge.outerHTML:"");bar.hidden=false}
+  /* ---------- 표의 항목 이름 줄 고정 (2026-12-27 사용자 요청, 모든 표) ----------
+     새 표는 thead 만 있으면 저절로 붙어요. 뉴스 목록과 시세 표는 전부터 스스로 고정돼서 빼요. 회귀 테스트 tests/test_table_sticky.mjs */
+  let pinDirty=true,pinL=[];
+  function pinScan(){const out=[];
+    for(const t of grid.querySelectorAll("table")){if(!t.tHead||t.parentElement===grid||!t.offsetParent)continue;let W=null;
+      for(let e=t;e&&e!==grid;e=e.parentElement){const ok=e.classList.contains("ovok"),c=getComputedStyle(e);if(!ok&&!/auto|scroll|hidden/.test(c.overflowX+c.overflowY))continue;
+        const fit=e!==t&&(ok||!/hidden/.test(c.overflowX+c.overflowY))&&c.maxHeight==="none"&&e.scrollWidth<=e.clientWidth+1;
+        if(fit){out.push([e,"ovok",true]);continue}
+        if(ok)out.push([e,"ovok",false]);W=e;break}
+      out.push([t,W])}
+    pinL=[];for(const [e,k,on] of out){if(k==="ovok"){e.classList.toggle("ovok",on);continue}
+      const v=k&&k!==e&&k.scrollHeight>k.clientHeight+1&&getComputedStyle(k).maxHeight!=="none";e.classList.toggle("pin",!k||!!v);e.classList.toggle("pinx",!!k);if(!k)e.style.removeProperty("--pinY");pinL.push([e,k,v])}}
+  function pinTables(own,edge){if(pinDirty){pinDirty=false;pinScan()}
+    const mh=own?0:Math.max(0,mast.offsetHeight-1),nb=bar.hidden?0:bar.firstElementChild.offsetHeight,W=[];
+    for(const [t,k,v] of pinL){if(!t.isConnected)continue;const nav=t.closest(".cry")?.querySelector(".cynav"),up=nb+(nav?Math.max(0,nav.offsetHeight-mh):0);
+      if(!k){W.push([t,"--pin",mh+up+"px"]);continue}
+      if(v)W.push([t,"--pin","0px"]);
+      const h=t.tHead.getBoundingClientRect(),b=Math.min(t.getBoundingClientRect().bottom,k.getBoundingClientRect().bottom);
+      W.push([t,"--pinY",Math.round(Math.max(0,Math.min(edge+up-h.top,b-h.bottom)))+"px"])}
+    for(const [t,n,x] of W)if(t.style.getPropertyValue(n)!==x)t.style.setProperty(n,x)}
+  const pinKick=()=>{pinDirty=true;kick()};
   const kick=()=>{if(!raf)raf=requestAnimationFrame(upd)};
-  document.addEventListener("scroll",kick,{capture:true,passive:true});addEventListener("resize",kick);
-  new MutationObserver(kick).observe(grid,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});
+  document.addEventListener("scroll",kick,{capture:true,passive:true});addEventListener("resize",pinKick);document.addEventListener("toggle",pinKick,true);document.addEventListener("click",()=>setTimeout(pinKick,0));
+  if("ResizeObserver" in window)new ResizeObserver(pinKick).observe(grid);
+  new MutationObserver(pinKick).observe(grid,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});
   $("nwup").addEventListener("click",()=>{if(!head)return;const y=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--mastH"))||0;head.style.scrollMarginTop=(y+8)+"px";head.scrollIntoView({behavior:"smooth",block:"start"})});
 })();
 }
