@@ -70,4 +70,5 @@ python3 tests/test_read_guide.py
 node --test tests/test_table_sort.mjs
 node --test tests/test_table_align.mjs
 node --test tests/test_prose.mjs
+node --test tests/test_tips.mjs
 echo "게이트 통과"
