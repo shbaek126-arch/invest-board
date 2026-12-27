@@ -161,6 +161,13 @@ def _f13(F, j):
         F.put(f["name"], "13F 종목 수", f.get("period"), f.get("n"))
 
 
+def _inst(F, j):
+    src = {s["id"]: s for s in j["sources"]}
+    for r in j["ranks"]:
+        for n, _, v in r["rows"]:
+            F.put(n, f"{r['name']} 자산(10억 달러)", src[r["src"]]["as_of_timestamp"], v, src[r["src"]]["source_url"])
+
+
 def _themes(F, j):
     nm = {c: s[0] for c, s in (j.get("stocks") or {}).items()}
     for g in j["groups"]:
@@ -329,7 +336,8 @@ PLAN = {
                  ("industry_ai.json", _industry, 24 * 10, AI, None, AI_WHY)],
     "trade": [("trade.json", _trade, 48, FIL, "https://www.motir.go.kr/", "산업통상부 잠정치·확정치 바뀜(원문 사유 미확인)")],
     "money": [("briefing_ai.json", _brief("money"), 48, AI, None, AI_WHY), ("flows.json", _flows, 80, API, "https://m.stock.naver.com/", SRC_WHY),
-              ("holdings.json", _f13, 48, FIL, "https://www.sec.gov/", "13F 정정 보고 또는 다시 읽음(사유 미확인)")],
+              ("holdings.json", _f13, 48, FIL, "https://www.sec.gov/", "13F 정정 보고 또는 다시 읽음(사유 미확인)"),
+              ("data/inst_profile.json", _inst, 9600, API, None, "순위 자료의 지난 값을 고침(사유 미확인)")],
     "theme": [("briefing_ai.json", _brief("theme"), 48, AI, None, AI_WHY), ("themes.json", _themes, 80, API, "https://finance.naver.com/sise/theme.naver", "네이버 증권이 테마에 든 회사를 바꿈(사유 미확인)")],
     "track": [("watch.json", _watch, 3, API, "https://m.stock.naver.com/", SRC_WHY), ("watch_ai.json", _watch_ai, 48, AI, None, AI_WHY),
               ("watch_research.json", _research, 24 * 7, AI, None, AI_WHY), ("agenda.json", _agenda, 6, FIL, None, "일정이 바뀜(사유 미확인, 출처 원문 확인 필요)")],
