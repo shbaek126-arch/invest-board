@@ -1,0 +1,40 @@
+name: 관심 코인 목록 바꾸기
+
+# 보드 🪙 가상자산 동향 → '내가 관심있는 코인 8종'에서 코인을 넣거나 빼면 워커가 이 작업을 불러요 (2026-12-27).
+# 모든 아이디의 목록을 합친 것만 받고, 누가 골랐는지는 받지 않아요. 그 뒤로는 crypto.yml 이 30분마다 이어서 모아요.
+on:
+  workflow_dispatch:
+    inputs:
+      list:
+        description: '모을 코인 목록 JSON (예: [{"id":"dogecoin","s":"DOGE","n":"도지코인"}])'
+        required: true
+
+permissions:
+  contents: write
+
+# 목록은 늘 전체를 받으니, 기다리던 요청이 새 요청에 밀려 취소돼도 빠지는 코인이 없어요
+concurrency:
+  group: coin-req
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: 목록을 저장하고 바로 한 번 모으기
+        env:
+          COIN_LIST: ${{ inputs.list }}
+        run: |
+          git config user.name "news-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python collector/datasync.py pull
+          python collector/coinpool.py
+          [ -f collector/cointrack.py ] && { python collector/cointrack.py || echo "코인 추적 정리 실패(다음 실행 때 다시)"; }
+          python collector/datasync.py push "관심 코인 목록과 자료" docs/coin_list.json docs/coin_pool.json docs/coin_px.json $([ -f docs/coin_track.json ] && echo docs/coin_track.json)

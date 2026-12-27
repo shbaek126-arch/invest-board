@@ -42,6 +42,18 @@ d = copy.deepcopy(doc)
 d["items"].pop("수소")
 assert any("통째로" in p for p in I.check(d, doc))
 
+# 산업 명단(2026-12-27 사용자 요청): 명단에 없는 산업·명단에서 뺀 산업은 막고, 조사 전 산업부터 채우되 묵은 산업도 한 자리
+d = copy.deepcopy(doc)
+d["catalog"] = [c for c in d["catalog"] if c["id"] != "수소"]
+P = I.check(d, doc)
+assert any("명단(catalog)에 없는" in p for p in P) and any("명단에서 빠졌어요" in p for p in P), P
+assert len(doc["catalog"]) >= 30 and len({c["group"] for c in doc["catalog"]}) >= 6
+assert set(I.FIRST) | set(I.TRADE) <= {c["id"] for c in doc["catalog"]}
+few = {"catalog": doc["catalog"], "items": {k: doc["items"][k] for k in ("수소", "반도체")}}
+few["items"]["수소"] = {**few["items"]["수소"], "updated_at": "2026-01-01T00:00:00+09:00"}
+assert I.pick(few) == [I.FIRST[0], I.FIRST[1], "수소"], I.pick(few)
+full = {"catalog": [{"id": "가"}, {"id": "나"}, {"id": "다"}], "items": {k: {"updated_at": f"2026-01-0{n}T00:00:00+09:00"} for n, k in enumerate("나다가", 1)}}
+assert I.pick(full) == ["나", "다"] and I.pick(full, 1) == ["나"]
 page = (ROOT / "docs/index.html").read_text(encoding="utf-8")
 for s in I.STATES:   # 화면에 상태·갈래가 모두 있음
     assert f'"{s}":' in page[page.index("const ID_ST="):][:200], s
@@ -49,6 +61,8 @@ for c in I.CAUSES:
     assert f"{c}:" in page[page.index("ID_C={"):][:260], c
 topics = re.findall(r'\["([^"]+)","', page[page.index("const TOPICS=["):page.index("].map(([n,r])")])
 assert all(t in topics for x in doc["items"].values() for t in x["topics"])
+assert all(t in topics for c in doc["catalog"] for t in c["topics"])
+assert f"ID_OLD={I.OLD_DAYS}" in page and f"timedelta(days={I.OLD_DAYS})" in (ROOT / "collector/health.py").read_text(encoding="utf-8")
 assert "docs/industry_ai.json" in datasync.MAIN_ONLY and '"/industry_ai.json"' in (ROOT / "relay/worker.js").read_text(encoding="utf-8")
 assert any(f[0] == "industry_ai.json" for f in C.PLAN["industry"])
 from datetime import datetime  # noqa: E402

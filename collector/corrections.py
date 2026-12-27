@@ -38,7 +38,7 @@ KST = timezone(timedelta(hours=9))
 
 CATS = {"advisor": "보이토스 비서 브리핑", "insight": "보이토스 인사이트", "gauge": "투자지표", "events": "지표해석", "crypto": "가상자산 동향", "industry": "산업 흐름",
         "trade": "수출입 동향", "money": "기관·수급", "theme": "국내 테마", "vinv": "가상투자(모의투자)", "track": "종목 감시", "own": "지분구조",
-        "profile": "회사 프로필", "discover": "종목 발굴", "review": "투자검토", "xrp": "XRP 추적",
+        "profile": "회사 프로필", "discover": "종목 발굴", "review": "투자검토", "xrp": "코인 추적_1종",
         "liq": "신용·유동성 모니터", "policy": "정책·규제·관세 레이더", "earn": "실적·가이던스 캘린더"}
 KEEP_VIEW = 30     # 화면 파일에 항목마다 싣는 최근 줄 수(전체는 월별 장부)
 MAX_PER_RUN = 80   # 한 번에 항목마다 적는 줄 수. 넘으면 나머지는 한 줄로 묶어 건수를 적어요
@@ -134,6 +134,12 @@ def _obs(F, j):
             for k, lb in (("total", "전체 발행량(개)"), ("circ", "유통량(개)")):
                 if d < max(h):  # 오늘 값은 하루 안에 새로 고쳐지는 것이 정상
                     F.day(f"{a} 공식 공급량", lb, d, v.get(k))
+
+
+def _coinpx(F, j):
+    for i, x in (j.get("items") or {}).items():
+        for r in (x.get("rows") or [])[:-1]:  # 마지막 줄은 오늘 값이라 계속 바뀜. 출처가 바뀌면 다른 줄로 세요
+            F.day(f"{i} 일봉({x.get('src')})", "종가(달러)", r[0], r[1])
 
 
 def _trade(F, j):
@@ -319,6 +325,18 @@ def _xrp(F, j):
         F.day("XRP 선물(OKX)", "미결제약정(달러)", d, v)
 
 
+def _cointrack(F, j):
+    for cid, L in (j.get("log") or {}).items():
+        nm = ((j.get("items") or {}).get(cid) or {}).get("n") or cid
+        for r in L:
+            F.day(nm, "추적 판정(주간/월간/연간 온도)", r[0], f"{r[1]} ({r[2]}/{r[3]}/{r[4]})")
+
+
+def _cointrack_ai(F, j):
+    for x in (j.get("items") or {}).values():
+        F.put(x["n"], "보이토스 추적 판단", x["t"][:10], f"{x['v']} {x['headline']}")
+
+
 AI, API, FIL = "board_summary", "aggregator_api", "primary_filing"
 AI_WHY = "보이토스 정리를 새 자료로 다시 씀"
 SRC_WHY = "출처가 지난 값을 고침(사유 미확인)"
@@ -331,7 +349,8 @@ PLAN = {
                ("data/event_ai.json", _event_reads, 24 * 7, AI, None, AI_WHY),
                ("horizons.json", _horizons, 12, API, None, "지난 주의 기간별 판독이 바뀜(사유 미확인)")],
     "crypto": [("briefing_ai.json", _brief("crypto"), 48, AI, None, AI_WHY), ("crypto.json", _etf, 3, API, "https://farside.co.uk/", SRC_WHY),
-               ("crypto_obs.json", _obs, 26, FIL, "https://xrpl.org/", "공식 공급량의 지난 값이 바뀜(사유 미확인)")],
+               ("crypto_obs.json", _obs, 26, FIL, "https://xrpl.org/", "공식 공급량의 지난 값이 바뀜(사유 미확인)"),
+               ("coin_px.json", _coinpx, 24, API, "https://www.okx.com/", SRC_WHY)],
     "industry": [("briefing_ai.json", _brief("industry"), 48, AI, None, AI_WHY), ("sector_history.json", _sector, 30, API, None, "보드 뉴스 집계를 다시 셈"),
                  ("industry_ai.json", _industry, 24 * 10, AI, None, AI_WHY)],
     "trade": [("trade.json", _trade, 48, FIL, "https://www.motir.go.kr/", "산업통상부 잠정치·확정치 바뀜(원문 사유 미확인)")],
@@ -348,7 +367,8 @@ PLAN = {
                  ("discover_ai.json", _ai_lines([("total", "정성 평가 점수"), ("one_line", "한 줄 정리")]), 24 * 9, AI, None, AI_WHY)],
     "review": [("review.json", _fin, 24 * 9, API, None, "재무 자료의 지난 값이 바뀜(사유 미확인)"),
                ("review_ai.json", _ai_lines([("status", "단계"), ("why", "보는 이유"), ("now", "지금 상황")]), 24 * 9, AI, None, AI_WHY)],
-    "xrp": [("briefing_ai.json", _brief("xrp"), 48, AI, None, AI_WHY), ("xrp.json", _xrp, 3, API, "https://xrp-insights.com/", SRC_WHY)],
+    "xrp": [("briefing_ai.json", _brief("xrp"), 48, AI, None, AI_WHY), ("xrp.json", _xrp, 3, API, "https://xrp-insights.com/", SRC_WHY),
+            ("coin_track.json", _cointrack, 3, API, "https://www.okx.com/api/v5/market/candles", "지난 날의 추적 판정이 바뀜(사유 미확인)"), ("coin_track_ai.json", _cointrack_ai, 24 * 10, AI, None, AI_WHY)],
     **{c: [("data/monitor_guide.json", _monitor(c), 24 * 90, AI, None, AI_WHY)] for c in ("liq", "policy", "earn")},
 }
 for _c, _k, _u in (("liq", "us_treasury", "https://fiscaldata.treasury.gov/"), ("earn", "tsmc_rev", "https://openapi.twse.com.tw/")):

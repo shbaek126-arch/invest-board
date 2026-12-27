@@ -175,14 +175,13 @@ check("핵심 체크: 깨끗한 동행 → 추세 유지 확인", tr2["check"]["
 check("핵심 체크 문구가 리스크·조건 문장과 겹치지 않음", all(x["check"]["label"] not in x["risk"]["line"] + x["trigger"]["line"] for x in (tg, tl, tr2, t4)))
 check("핵심 체크가 음성 3번째 문장에 '…이에요/예요'로", "핵심 체크는 거래 회복 확인이에요." in tl["tts"][2], str(tl["tts"]))
 html = (ROOT / "docs/index.html").read_text(encoding="utf-8")
-gl = html[html.index("const TGLOSS="):html.index("const TGL=")]
+gl = (ROOT / "docs/tips.js").read_text(encoding="utf-8")  # 마우스를 올리면 뜨는 뜻 창(2026-12-27). 화면에서 뜨는지는 tests/test_tips.mjs
 need = list(techins.PHASES.values()) + ["유동성 공백(신뢰도 낮음)", "얇은 거래 속 동행", "레짐 충돌", "변동성 극단", "괴리 주의"]
-check("라벨 사전이 지금 화면 라벨을 모두 설명", all(f'["{w}"' in gl for w in need), str([w for w in need if f'["{w}"' not in gl]))
+check("라벨 사전이 지금 화면 라벨을 모두 설명", all(f"[TECH, /^{w.split('(')[0]}" in gl for w in need), str([w for w in need if f"[TECH, /^{w.split('(')[0]}" not in gl]))
 tt2 = html[html.index("const TTERMS="):html.index("function wtTerms")]
 check("용어 사전에 RVOL·상위 1~2일·1년 범위 위치·레짐 충돌·판정 라벨", all(w in tt2 for w in ("RVOL(상대 거래대금)", "상위 1~2일 제외 민감도·성격", "1년 범위 위치·레짐 충돌", "판정 라벨")))
 check("판정 라벨 설명에 옛 이름 4종 대응", all(f"'{w}'" in tt2 for w in ("수급 동행", "스파이크 주의", "괴리 경계", "거래 공백")))
 check("RSI란·OBV란 설명 유지", "RSI란</b>" in html and "OBV란</b>" in html)
-check("라벨 사전에 옛 이름(수급 동행·스파이크 주의·괴리 경계·거래 공백) 대응", all(w in gl for w in ("수급 동행", "스파이크 주의", "괴리 경계", "거래 공백")))
 
 # 판단 스탠스·무효화 조건·충돌 병기 (2026-12-21)
 check("스탠스는 중립 상태 표현 3종 중 하나", all(x["stance"]["label"] in techins.STANCES for x in (t, t2, t3, t4, te, tl, tm, tg)))

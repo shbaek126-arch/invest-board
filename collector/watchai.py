@@ -245,10 +245,13 @@ def dump(path, n=12, only=None):
                      "지난 점검": ({"t": prev.get("t"), "headline": prev.get("headline")} if prev else None)})
     out = {"how": "todo 의 종목마다 data 를 system 대로 읽고(필요하면 웹으로 공시·뉴스를 확인) schema 모양 JSON 을 만들어 docs/watch_ai.json 의 items[id] 에 넣는다. "
                   "updated 도 고친다. 다른 종목은 그대로 둔다. 다 쓰면 `python collector/watchai.py --check 덤프파일 --write` 로 숫자를 대조하고, "
-                  "어긋난 숫자는 고치거나 checked·calc 에 근거를 적은 뒤 다시 돌린다. '지난 점검'은 비교용일 뿐, 그 숫자를 다시 쓰지 않는다.",
+                  "어긋난 숫자는 고치거나 checked·calc 에 근거를 적은 뒤 다시 돌린다. '코인 추적'의 due 에 코인이 있으면 그 how 대로 docs/coin_track_ai.json 도 고쳐 함께 커밋한다(todo 가 비어도 한다). '지난 점검'은 비교용일 뿐, 그 숫자를 다시 쓰지 않는다.",
+           "코인 추적": __import__("cointrack").pack(),
            "system": SYSTEM, "schema": SCHEMA, "left": sum(1 for it in cur if need(it)) - len(todo), "todo": todo}
     Path(path).write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"정리할 종목 {len(todo)}개 (남은 {out['left']}개) -> {path}")
+    for t in out["코인 추적"]["due"]:
+        print("  코인 추적 판단을 새로 쓸 코인:", t["id"])
     for t in todo:
         print(" ", t["id"], t["name"], "공시 본문", sum(1 for x in t["data"]["disc"] if x.get("body")), "건")
 
