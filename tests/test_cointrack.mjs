@@ -53,6 +53,8 @@ test("코인 추적_1종", { skip: chromium ? false : "playwright 없음", timeo
       assert.match(await text(".c1vd"), /계속하되 점검/);
       assert.equal(await p.evaluate(() => { const a = document.querySelector("#cyc").getBoundingClientRect(), b = document.querySelector("#cnv").getBoundingClientRect(); return a.bottom <= b.top; }), true);
       // 검색: 없는 것은 없다고, 3분마다 다시 그려도 글자가 남아요
+      // 빈 칸을 누른 직후 자료가 도착해 화면이 다시 그려져도 커서가 남아 첫 글자부터 들어가요
+      await p.focus("#c1q"); await p.evaluate(() => renderNews()); assert.equal(await p.evaluate(() => document.activeElement.id), "c1q"); await p.keyboard.type("SOL"); await has("#c1res", /솔라나/);
       await p.fill("#c1q", "ㅋㅋㅋ"); await has("#c1res", /못 찾았어요/);
       await p.fill("#c1q", "도지"); await has("#c1res", /도지코인/); await p.evaluate(() => renderNews()); assert.equal(await p.inputValue("#c1q"), "도지"); await has("#c1res", /도지코인/);
       // 바꾸기 전에 한 번 묻고, 그만두면 그대로

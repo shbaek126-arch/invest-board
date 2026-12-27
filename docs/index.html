@@ -5903,11 +5903,11 @@ document.addEventListener("click",e=>{
 $("findf").addEventListener("submit",e=>e.preventDefault());
 $("fq").addEventListener("input",()=>{limit=100;renderMkt();clearTimeout(window._ft);window._ft=setTimeout(()=>tickRelay().then(renderMkt),400)});
 $("fclr").addEventListener("click",()=>{$("fq").value="";renderMkt()});
-/* 3분마다 새 자료로 화면을 다시 그릴 때 분석 화면의 검색창에 치던 글자·결과·커서를 지켜요. 한글을 조합하는 중이면 끝난 뒤에 그려요 */
+/* 3분마다 새 자료로 화면을 다시 그릴 때 분석 화면의 검색창에 치던 글자·결과·커서를 지켜요. 막 눌러서 아직 비어 있는 칸도 커서를 지켜야 첫 글자가 사라지지 않아요. 한글을 조합하는 중이면 끝난 뒤에 그려요 */
 let qComp=false;const qPend=new Set(),QBOX=["wtq","rvq","cyq","cfq","oq","pq","c1q"];
 const keepQ=f=>function g(){if(qComp){qPend.add(g);return}
-  const S=QBOX.map(id=>$(id)).filter(e=>e&&e.value).map(e=>({e,id:e.id,v:e.value,on:document.activeElement===e,a:e.selectionStart,b:e.selectionEnd}));f();
-  for(const s of S){const n=$(s.id);if(!n||n===s.e||n.disabled)continue;n.value=s.v;n.dispatchEvent(new Event("input",{bubbles:true}));if(s.on){n.focus({preventScroll:true});n.setSelectionRange(s.a,s.b)}}};
+  const S=QBOX.map(id=>$(id)).filter(e=>e&&(e.value||document.activeElement===e)).map(e=>({e,id:e.id,v:e.value,on:document.activeElement===e,a:e.selectionStart,b:e.selectionEnd}));f();
+  for(const s of S){const n=$(s.id);if(!n||n===s.e||n.disabled)continue;if(s.v){n.value=s.v;n.dispatchEvent(new Event("input",{bubbles:true}))}if(s.on){n.focus({preventScroll:true});n.setSelectionRange(s.a,s.b)}}};
 document.addEventListener("compositionstart",e=>{if(QBOX.includes(e.target.id))qComp=true});
 document.addEventListener("compositionend",()=>{qComp=false;setTimeout(()=>{if(qComp)return;const L=[...qPend];qPend.clear();L.forEach(g=>g())})});
 renderTrack=keepQ(renderTrack);renderReview=keepQ(renderReview);renderCrypto=keepQ(renderCrypto);renderOwn=keepQ(renderOwn);renderPrf=keepQ(renderPrf);c1Top=keepQ(c1Top);
