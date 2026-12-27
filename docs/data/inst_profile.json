@@ -1,0 +1,328 @@
+{
+ "about": "세계 기관 보유종목 화면의 기관 소개·전체 자산·자산 순위예요(2026-12-27 사용자 요청). 숫자는 10억 달러. desc 는 12자까지, 긴 설명은 note 에 적어 화면 맨 아래에 모아요. 순위는 해마다 새 보고서가 나오면 고쳐요.",
+ "updated": "2026-12-27",
+ "sources": [
+  {
+   "id": "tai",
+   "name": "Thinking Ahead Institute 세계 500대 운용사(2026년판)",
+   "as_of_timestamp": "2025-12-31",
+   "max_age_hours": 9600,
+   "source_tier": "aggregator_api",
+   "source_url": "https://www.thinkingaheadinstitute.org/news/article/worlds-largest-asset-managers-2026-press-release/",
+   "resolved": true
+  },
+  {
+   "id": "spg",
+   "name": "S&P 글로벌 은행 순위(2026년 4월), 언론 두 곳이 옮긴 값",
+   "as_of_timestamp": "2025-12-31",
+   "max_age_hours": 9600,
+   "source_tier": "media_summary",
+   "source_url": "https://ceoworld.biz/2026/11/05/the-worlds-largest-banks-in-2026-china-owns-the-balance-sheet-wall-street-the-profits/",
+   "also": [
+    "https://finance.yahoo.com/markets/stocks/articles/ranked-world-30-largest-banks-123631154.html"
+   ],
+   "resolved": false,
+   "note": "S&P 원문은 열지 못했어요."
+  },
+  {
+   "id": "swf",
+   "name": "글로벌SWF 공공 투자기관 순위(2026년 12월 갱신)",
+   "as_of_timestamp": "2026-12-27",
+   "max_age_hours": 4400,
+   "source_tier": "aggregator_api",
+   "source_url": "https://www.globalswf.com/ranking",
+   "resolved": false,
+   "note": "기관이 밝힌 최근 값이고, 밝히지 않은 곳은 글로벌SWF가 추정한 값이에요. 확인한 날을 기준일로 적었어요."
+  },
+  {
+   "id": "pi",
+   "name": "P&I 헤지펀드 순위(2025년 6월 말), 언론이 옮긴 값",
+   "as_of_timestamp": "2025-06-30",
+   "max_age_hours": 9600,
+   "source_tier": "media_summary",
+   "source_url": "https://rankiapro.com/en/insights/worlds-largest-hedge-funds/",
+   "resolved": false,
+   "note": "헤지펀드로 굴리는 돈만 센 값이에요. P&I 원문은 열지 못했어요."
+  },
+  {
+   "id": "brk",
+   "name": "버크셔 해서웨이 2026년 3분기 보고서",
+   "as_of_timestamp": "2026-09-30",
+   "max_age_hours": 3600,
+   "source_tier": "primary_filing",
+   "source_url": "https://www.berkshirehathaway.com/qtrly/3rdqtr26.pdf",
+   "resolved": true
+  },
+  {
+   "id": "tem",
+   "name": "테마섹 2026년 연례 발표",
+   "as_of_timestamp": "2026-03-31",
+   "max_age_hours": 11000,
+   "source_tier": "primary_filing",
+   "source_url": "https://www.temasek.com.sg/en/news-and-resources/news-room/news/2026/temasek-net-portfolio-value-grows-to-518b-up-49b-from-last-year",
+   "resolved": true
+  }
+ ],
+ "ranks": [
+  {
+   "id": "am",
+   "name": "자산운용사",
+   "what": "고객이 맡긴 돈",
+   "src": "tai",
+   "rows": [
+    ["블랙록", "미국", 14041.5],
+    ["뱅가드", "미국", 12031.0],
+    ["피델리티", "미국", 6570.5],
+    ["스테이트 스트리트", "미국", 5664.9],
+    ["JP모건 자산운용", "미국", 4791.0],
+    ["골드만삭스 자산운용", "미국", 3606.0],
+    ["크레디아그리콜(아문디)", "프랑스", 3512.5],
+    ["UBS 자산운용", "스위스", 3346.0],
+    ["캐피털그룹", "미국", 3336.5],
+    ["알리안츠", "독일", 2954.9],
+    ["BNP파리바 자산운용", "프랑스", 2873.7],
+    ["BNY 인베스트먼트", "미국", 2178.5],
+    ["인베스코", "미국", 2169.9],
+    ["지오드 캐피털", "미국", 1963.4],
+    ["모건스탠리 자산운용", "미국", 1850.7],
+    ["노던트러스트", "미국", 1803.2],
+    ["티로프라이스", "미국", 1775.6],
+    ["프랭클린템플턴", "미국", 1684.0],
+    ["푸르덴셜파이낸셜", "미국", 1609.1],
+    ["찰스슈왑 인베스트먼트", "미국", 1606.5]
+   ]
+  },
+  {
+   "id": "bank",
+   "name": "은행",
+   "what": "은행 장부의 총자산",
+   "src": "spg",
+   "rows": [
+    ["중국공상은행", "중국", 7650.0],
+    ["중국농업은행", "중국", 6970.0],
+    ["중국건설은행", "중국", 6520.0],
+    ["중국은행", "중국", 5480.0],
+    ["JP모건체이스 은행", "미국", 4420.0],
+    ["뱅크오브아메리카", "미국", 3410.0],
+    ["BNP파리바 은행", "프랑스", 3280.0],
+    ["HSBC", "영국", 3210.0],
+    ["크레디아그리콜 은행", "프랑스", 3150.0],
+    ["중국우정저축은행", "중국", 2670.0],
+    ["미쓰비시UFJ", "일본", 2670.0],
+    ["씨티그룹", "미국", 2620.0],
+    ["산탄데르", "스페인", 2250.0],
+    ["중국교통은행", "중국", 2220.0],
+    ["웰스파고", "미국", 2150.0],
+    ["바클리스", "영국", 2080.0],
+    ["미쓰이스미토모", "일본", 2020.0],
+    ["BPCE", "프랑스", 1990.0],
+    ["미즈호", "일본", 1900.0],
+    ["중국초상은행", "중국", 1870.0]
+   ]
+  },
+  {
+   "id": "pub",
+   "name": "국부펀드·연기금",
+   "what": "나라와 가입자의 돈",
+   "src": "swf",
+   "rows": [
+    ["노르웨이 국부펀드", "노르웨이", 2294.0],
+    ["중국 SAFE 투자공사", "중국", 2157.0],
+    ["일본 공적연금(GPIF)", "일본", 2012.0],
+    ["중국투자공사(CIC)", "중국", 1813.0],
+    ["국민연금", "한국", 1232.0],
+    ["싱가포르 GIC", "싱가포르", 1161.0],
+    ["아부다비투자청(ADIA)", "아랍에미리트", 1156.0],
+    ["쿠웨이트투자청(KIA)", "쿠웨이트", 1085.0],
+    ["미국 연방공무원연금(FRTIB)", "미국", 1085.0],
+    ["사우디 국부펀드(PIF)", "사우디아라비아", 906.0],
+    ["네덜란드 APG", "네덜란드", 730.0],
+    ["인도네시아 다난타라", "인도네시아", 695.0],
+    ["캘리포니아 공무원연금", "미국", 651.0],
+    ["캐나다연금(CPP)", "캐나다", 610.0],
+    ["카타르투자청(QIA)", "카타르", 574.0],
+    ["중국 사회보장기금", "중국", 545.0],
+    ["싱가포르 중앙적립기금", "싱가포르", 520.0],
+    ["두바이투자공사(ICD)", "아랍에미리트", 500.0],
+    ["튀르키예 국부펀드", "튀르키예", 442.0],
+    ["캘리포니아 교직원연금", "미국", 415.0]
+   ]
+  }
+ ],
+ "kinds": [
+  [
+   "idx",
+   "지수를 따라 사는 운용사"
+  ],
+  [
+   "bank",
+   "은행"
+  ],
+  [
+   "pub",
+   "국부펀드·연기금"
+  ],
+  [
+   "act",
+   "골라 담는 투자회사·헤지펀드"
+  ]
+ ],
+ "filers": {
+  "버크셔 해서웨이": {
+   "desc": "CEO 그레그 에이블",
+   "kind": "act",
+   "asset": {
+    "src": "brk",
+    "v": 1303.9,
+    "what": "회사 총자산"
+   },
+   "note": "워런 버핏은 2026년 12월 1일 별세했어요. 최고경영자는 2026년 1월부터 그레그 에이블이고, 이사회 의장은 2026년 9월부터 하워드 버핏이에요.",
+   "note_url": "https://www.berkshirehathaway.com/dec0126.pdf"
+  },
+  "블랙록": {
+   "desc": "세계 최대 운용사",
+   "kind": "idx",
+   "asset": {
+    "src": "tai",
+    "v": 14041.5,
+    "what": "맡아 굴리는 돈"
+   }
+  },
+  "뱅가드": {
+   "desc": "인덱스 펀드 운용사",
+   "kind": "idx",
+   "asset": {
+    "src": "tai",
+    "v": 12031.0,
+    "what": "맡아 굴리는 돈"
+   },
+   "note": "2026년부터 보유종목을 Vanguard Portfolio Management 이름으로 공시해요. 그 회사 몫만 보여서 뱅가드 전체보다 작게 나와요.",
+   "note_url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=2100121&type=13F-HR"
+  },
+  "스테이트 스트리트": {
+   "desc": "SPDR ETF 운용사",
+   "kind": "idx",
+   "asset": {
+    "src": "tai",
+    "v": 5664.9,
+    "what": "맡아 굴리는 돈"
+   }
+  },
+  "JP모건": {
+   "desc": "미국 최대 은행",
+   "kind": "bank",
+   "asset": {
+    "src": "tai",
+    "v": 4791.0,
+    "what": "맡아 굴리는 돈"
+   }
+  },
+  "골드만삭스": {
+   "desc": "투자은행",
+   "kind": "bank",
+   "asset": {
+    "src": "tai",
+    "v": 3606.0,
+    "what": "맡아 굴리는 돈"
+   }
+  },
+  "모건스탠리": {
+   "desc": "투자은행",
+   "kind": "bank",
+   "asset": {
+    "src": "tai",
+    "v": 1850.7,
+    "what": "맡아 굴리는 돈"
+   },
+   "note": "전체 자산은 자산운용 부문만 센 값이에요. 고객 계좌에 맡겨 둔 주식은 13F에 들어가서 13F 금액이 더 클 수 있어요.",
+   "note_url": "https://www.thinkingaheadinstitute.org/news/article/worlds-largest-asset-managers-2026-press-release/"
+  },
+  "노르웨이 국부펀드": {
+   "desc": "Norges Bank",
+   "kind": "pub",
+   "asset": {
+    "src": "swf",
+    "v": 2294,
+    "what": "기금 전체"
+   }
+  },
+  "국민연금": {
+   "desc": "한국 연기금",
+   "kind": "pub",
+   "asset": {
+    "src": "swf",
+    "v": 1232,
+    "what": "기금 전체"
+   }
+  },
+  "테마섹": {
+   "desc": "싱가포르 국부펀드",
+   "kind": "pub",
+   "asset": {
+    "src": "tem",
+    "v": 401,
+    "what": "순자산"
+   }
+  },
+  "브리지워터": {
+   "desc": "헤지펀드",
+   "kind": "act",
+   "asset": {
+    "src": "pi",
+    "v": 78.0,
+    "what": "헤지펀드로 굴리는 돈"
+   },
+   "note": "창업자 레이 달리오는 2025년에 남은 지분을 팔고 이사회에서 물러났어요. 최고경영자는 니르 바르 데아예요.",
+   "note_url": "https://finance.yahoo.com/news/ray-dalio-just-sold-last-213012383.html"
+  },
+  "시타델": {
+   "desc": "켄 그리핀",
+   "kind": "act",
+   "asset": {
+    "src": "pi",
+    "v": 67.6,
+    "what": "헤지펀드로 굴리는 돈"
+   },
+   "note": "13F에는 빌린 돈으로 산 주식도 잡혀서 굴리는 돈보다 금액이 더 클 수 있어요."
+  },
+  "르네상스": {
+   "desc": "퀀트 헤지펀드",
+   "kind": "act",
+   "asset": {
+    "src": "pi",
+    "v": 46.0,
+    "what": "헤지펀드로 굴리는 돈"
+   }
+  },
+  "소로스 펀드": {
+   "desc": "조지 소로스 설립",
+   "kind": "act"
+  },
+  "퍼싱스퀘어": {
+   "desc": "빌 애크먼",
+   "kind": "act"
+  },
+  "듀케인 패밀리오피스": {
+   "desc": "드러켄밀러",
+   "kind": "act"
+  },
+  "사이언": {
+   "desc": "마이클 버리",
+   "kind": "act",
+   "note": "2025년 11월 투자자문사 등록을 거두어 그 뒤로 새 13F가 없어요. 오래된 값이라 종합 인사이트에서 빼요.",
+   "note_url": "https://sherwood.news/markets/michael-burry-de-registers-his-hedge-fund-scion-asset-management-as-he-warns/"
+  },
+  "타이거 글로벌": {
+   "desc": "기술주 펀드",
+   "kind": "act"
+  },
+  "코튜": {
+   "desc": "기술주 펀드",
+   "kind": "act"
+  },
+  "아크인베스트": {
+   "desc": "캐시 우드",
+   "kind": "act"
+  }
+ }
+}
