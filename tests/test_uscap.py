@@ -1,0 +1,95 @@
+"""미국 시가총액(주식 종류 여럿)·빚 자료 회귀 시험: python3 tests/test_uscap.py"""
+import sys
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "collector"))
+from screener import us  # noqa: E402
+from screener.rules import Checker  # noqa: E402
+
+us._TICK.update({"HEI": 1, "HEI-A": 1, "GOOGL": 2, "GOOG": 2, "NVDA": 3, "JPM": 4, "JPM-PC": 4, "META": 5, "XADS": 6, "XADSB": 6, "SPL": 7, "SPL-B": 7})
+
+
+def fx(sh, eps, ni, form="10-K", dei=None, ltd=None, tag="LongTermDebtAndCapitalLeaseObligations", interest=133e6):
+    """companyfacts 모양의 작은 자료 (4년)"""
+    g = {}
+
+    def put(name, unit, v, instant=False):
+        L = []
+        for y in range(2023, 2027):
+            e = {"end": f"{y}-10-31", "form": form, "filed": f"{y}-12-20", "val": v}
+            if not instant:
+                e["start"] = f"{y - 1}-11-01"
+            L.append(e)
+        g[name] = {"units": {unit: L}}
+    put("Revenues", "USD", 5426e6)
+    put("OperatingIncomeLoss", "USD", 1342e6)
+    put("NetIncomeLoss", "USD", ni)
+    put("EarningsPerShareDiluted", "USD/shares", eps)
+    put("WeightedAverageNumberOfSharesOutstandingBasic", "shares", sh)
+    put("StockholdersEquity", "USD", 5122e6, True)
+    put("CashAndCashEquivalentsAtCarryingValue", "USD", 237e6, True)
+    put("LongTermDebtCurrent", "USD", 3e6, True)
+    put("InterestExpense", "USD", interest)
+    if ltd:
+        put(tag, "USD", ltd, True)
+    d = {"us-gaap": g}
+    if dei:
+        d["dei"] = {"EntityCommonStockSharesOutstanding": {"units": {"shares": [{"end": dei, "val": sh, "form": form}]}}}
+    return us.build_fin(d)
+
+
+def co(code, cap, px):
+    return {"id": "us:" + code, "code": code, "cap": cap, "price": px}
+
+
+def main():
+    # 헤이코: 보통주 5,531만 주만 센 193억 달러 -> 두 종류를 더한 값
+    f = fx(139.3e6, 6.45, 909.9e6, ltd=2437e6)
+    c = us.fix_cap(co("HEI", 19.2555e9, 348.14), f)
+    assert 48e9 < c["cap"] < 49e9 and c["cap_list"] == 19.2555e9, c
+    # 이미 고친 값은 다시 불어나지 않음
+    assert us.fix_cap(dict(c), f)["cap"] == c["cap"]
+    # 예전에 한 종류였던 회사의 묵은 주식 수는 '한 종류'의 근거가 아님
+    assert us.fix_cap(co("HEI", 19.2555e9, 348.14), fx(139.3e6, 6.45, 909.9e6, dei="2020-12-01"))["cap"] > 48e9
+    # 구글
+    assert 3.5e12 < us.fix_cap(co("GOOGL", 1.96689e12, 292.91), fx(12.1e9, 10.8, 132e9))["cap"] < 3.6e12
+    # 그대로 두는 회사: 한 종류, 우선주만 따로 있음, 목록이 이미 합계, 해외 회사(20-F, 주식예탁증서 비율이 다름), 주식 한 종류로 신고
+    for code, cap, px, ff in (("NVDA", 3.4e12, 141.83, fx(50e9, 4.9, 120e9)), ("JPM", 8e11, 300, fx(5.4e9, 20, 55e9)),
+                              ("GOOGL", 3.6e12, 292.91, fx(12.1e9, 10.8, 132e9)), ("XADS", 1e11, 90, fx(5.6e9, 2, 1e10, form="20-F")),
+                              ("HEI", 19.2e9, 348.14, fx(139e6, 6.45, 909e6, dei="2026-12-14"))):
+        x = us.fix_cap(co(code, cap, px), ff)
+        assert x["cap"] == cap and "cap_list" not in x and "cap_unk" not in x, (code, x)
+    # 10배가 넘게 어긋나면(주식 병합 등) 고치지 않고 확인 필요로 남김
+    x = us.fix_cap(co("SPL", 1e9, 50), fx(1e9, 1, 1e9))
+    assert x["cap"] == 1e9 and x["cap_unk"], x
+    # 기준보다 작아 보여도 다른 종류가 있으면 재무를 볼 때까지 남김
+    got = [c["code"] for c in us.admit([co("HEI", 1.2e9, 1), co("NVDA", 1.2e9, 1), co("JPM", 1.2e9, 1), co("GOOGL", 1e8, 1), co("META", 3e9, 1)], 2e9)]
+    assert got == ["HEI", "META"], got
+
+    # 빚: 이름이 다른 칸에서도 찾고, 못 찾으면 '순현금'이라고 하지 않음
+    assert f["debt"][-1] == 2440e6 and not f["debt_unk"][-1], f["debt"]
+    bad = fx(139.3e6, 6.45, 909.9e6)
+    assert bad["debt_unk"][-1]
+    assert not us.debt_missing(2.5e6, None, 1907e6) and not us.debt_missing(None, None, 1e9) and not us.debt_missing(736e6, 48.5e9, 126e9)
+    spec = yaml.safe_load((ROOT / "collector" / "screen_spec.yaml").read_text(encoding="utf-8"))
+    for ff, val in ((f, 237e6 - 2440e6), (bad, None)):
+        ck = Checker(spec, "us")
+        it = us.fix_cap(co("HEI", 19.2555e9, 348.14), ff)
+        ck.financial(it, ff, False)
+        ck.valuation(it, ff, [])
+        assert ck.metrics["net_cash"] == val and "순현금 기업 우대" not in ck.tags, ck.metrics
+        assert 53 < ck.metrics["per"] < 54, ck.metrics["per"]
+        assert (ck.metrics["ev_ebitda"] is None) == (val is None) and (ck.metrics["roic"] is None) == (val is None)
+    clean = fx(24.4e9, 4.9, 120e9, interest=1e5)
+    ck = Checker(spec, "us")
+    ck.financial(co("NVDA", 3.4e12, 141.83), clean, False)
+    assert "순현금 기업 우대" in ck.tags
+    # 옛 캐시는 새것으로 치지 않음
+    assert not us.fin_fresh({"t": "2099", "f": {}}, "2026") and us.fin_fresh({"t": "2099", "f": f}, "2026") and not us.fin_fresh(None, "2026")
+    print("test_uscap 통과")
+
+
+main()
