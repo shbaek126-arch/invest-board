@@ -164,6 +164,18 @@ def spark(v, n=42):
     return [round((x - lo) / ((hi - lo) or 1) * 99) for x in pts]
 
 
+def cg_row(c):
+    """CoinGecko coins/markets 한 줄 → 보드 모양 (상위 코인 표와 관심 코인 카드가 함께 써요)"""
+    r = lambda k: None if c.get(k) is None else round(c[k], 2)  # noqa: E731
+    return {"id": c["id"], "s": c["symbol"].upper(), "n": c["name"], "p": c["current_price"], "mc": c["market_cap"],
+            "v": c["total_volume"], "r": c.get("market_cap_rank"),
+            "d1": r("price_change_percentage_24h_in_currency"), "d7": r("price_change_percentage_7d_in_currency"),
+            "d30": r("price_change_percentage_30d_in_currency"),
+            "h1": r("price_change_percentage_1h_in_currency"), "ath": r("ath_change_percentage"),
+            "sup": round(c["circulating_supply"] / c["max_supply"] * 100, 1) if c.get("max_supply") and c.get("circulating_supply") else None,
+            "sp": spark(((c.get("sparkline_in_7d") or {}).get("price")) or [])}
+
+
 def cg_coins():
     url = f"{CG}/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=60&page=1&sparkline=true&price_change_percentage=1h,24h,7d,30d"
     out = []
@@ -171,14 +183,7 @@ def cg_coins():
         if c["symbol"].lower() in STABLE or c["id"] in ("tether", "usd-coin", "ethena-usde", "dai", "first-digital-usd") \
                 or c["id"].startswith(("wrapped-", "staked-", "lido-", "weth", "coinbase-wrapped")) or "bridged" in c["id"]:
             continue
-        r = lambda k: None if c.get(k) is None else round(c[k], 2)  # noqa: E731
-        out.append({"id": c["id"], "s": c["symbol"].upper(), "n": c["name"], "p": c["current_price"], "mc": c["market_cap"],
-                    "v": c["total_volume"], "r": c.get("market_cap_rank"),
-                    "d1": r("price_change_percentage_24h_in_currency"), "d7": r("price_change_percentage_7d_in_currency"),
-                    "d30": r("price_change_percentage_30d_in_currency"),
-                    "h1": r("price_change_percentage_1h_in_currency"), "ath": r("ath_change_percentage"),
-                    "sup": round(c["circulating_supply"] / c["max_supply"] * 100, 1) if c.get("max_supply") and c.get("circulating_supply") else None,
-                    "sp": spark(((c.get("sparkline_in_7d") or {}).get("price")) or [])})
+        out.append(cg_row(c))
     out.sort(key=lambda c: c["mc"] or 0, reverse=True)
     return out[:30]
 
@@ -228,27 +233,33 @@ def defi_tvl():
     return out[-KEEP_DAYS:]
 
 
+def okx_one(c):
+    """코인 하나의 OKX 무기한 선물: 펀딩비·미결제약정·롱숏 비율. 못 받은 칸은 비워 둬요"""
+    inst = f"{c}-USDT-SWAP"
+    d = {}
+    try:
+        f = get(f"https://www.okx.com/api/v5/public/funding-rate?instId={inst}").json()["data"][0]
+        d["fund"] = round(float(f["fundingRate"]) * 100, 4)  # 8시간 %
+        d["fund_y"] = round(float(f["fundingRate"]) * 3 * 365 * 100, 1)
+    except Exception as e:  # noqa: BLE001
+        log("  펀딩비", c, e)
+    try:
+        o = get(f"https://www.okx.com/api/v5/public/open-interest?instType=SWAP&instId={inst}").json()["data"][0]
+        d["oi"] = float(o.get("oiUsd") or 0) or None
+    except Exception as e:  # noqa: BLE001
+        log("  미결제약정", c, e)
+    try:
+        rows = get(f"https://www.okx.com/api/v5/rubik/stat/contracts/long-short-account-ratio?ccy={c}&period=1D").json()["data"]
+        d["ls"] = [[datetime.fromtimestamp(int(t) / 1000, timezone.utc).date().isoformat(), round(float(v), 2)] for t, v in rows[:60]][::-1]
+    except Exception as e:  # noqa: BLE001
+        log("  롱숏", c, e)
+    return d
+
+
 def okx_deriv():
     out = {}
     for c in ("BTC", "ETH", "XRP", "SOL"):
-        inst = f"{c}-USDT-SWAP"
-        d = {}
-        try:
-            f = get(f"https://www.okx.com/api/v5/public/funding-rate?instId={inst}").json()["data"][0]
-            d["fund"] = round(float(f["fundingRate"]) * 100, 4)  # 8시간 %
-            d["fund_y"] = round(float(f["fundingRate"]) * 3 * 365 * 100, 1)
-        except Exception as e:  # noqa: BLE001
-            log("  펀딩비", c, e)
-        try:
-            o = get(f"https://www.okx.com/api/v5/public/open-interest?instType=SWAP&instId={inst}").json()["data"][0]
-            d["oi"] = float(o.get("oiUsd") or 0) or None
-        except Exception as e:  # noqa: BLE001
-            log("  미결제약정", c, e)
-        try:
-            rows = get(f"https://www.okx.com/api/v5/rubik/stat/contracts/long-short-account-ratio?ccy={c}&period=1D").json()["data"]
-            d["ls"] = [[datetime.fromtimestamp(int(t) / 1000, timezone.utc).date().isoformat(), round(float(v), 2)] for t, v in rows[:60]][::-1]
-        except Exception as e:  # noqa: BLE001
-            log("  롱숏", c, e)
+        d = okx_one(c)
         out[c] = d
         time.sleep(0.5)
     if not any(out.values()):
@@ -628,11 +639,22 @@ def coin_rx(sym, ko="", en=""):
     return re.compile("|".join(parts)) if parts else None
 
 
+def picks():
+    """보드에서 고른 관심 코인(모든 아이디를 합친 것, 아이디는 없음): [{id, s, n}]. 기사 검색과 꼬리표에 써요. 모으는 일은 coinpool.py"""
+    try:
+        L = json.loads((ROOT / "docs" / "coin_list.json").read_text(encoding="utf-8")).get("items") or []
+    except (OSError, ValueError):
+        return []
+    return [x for x in L if x.get("s") and x["s"] not in {k for k, _, _ in CORE}]
+
+
 def coin_tags(kr, coins):
     """[(기호, 한글 이름, 정규식)] — 핵심 4코인은 원래 넓은 규칙, 나머지는 coin_rx"""
     core_s = {k for k, _, _ in CORE}
     names = dict((kr or {}).get("names") or {})
     en = {c["s"]: c["n"] for c in coins or [] if c.get("s") and c.get("n")}
+    for c in picks():
+        en.setdefault(c["s"], c.get("en") or c.get("n") or "")
     out = [(k, nm, rx) for (k, nm, _), (_, rx) in zip(CORE, CORE_RX)]
     for s in sorted(set(names) | set(en)):
         if s in core_s:
@@ -691,17 +713,24 @@ def classify(text):
     return k, nat, ops, laws
 
 
+def pick_queries():
+    """관심 코인마다 기사 검색 하나 (한글 이름이 있으면 한글로). 흔한 낱말과 겹치는 이름은 '코인'·'crypto' 를 붙여 좁혀요"""
+    return [f'"{c["n"]}" 코인' if re.search("[가-힣]", c.get("n") or "") else f'"{c.get("n") or c["s"]}" crypto' for c in picks()]
+
+
 def collect_news(old, tags=None):
     old = tgkeep.keep(old)  # 수집 목록에서 뺀 텔레그램 채널의 글은 남기지 않아요
     items = {i["id"]: i for i in old}
     keys = {norm_key(i["title"]) for i in old}
     got = fails = 0
+    mine = {c["s"] for c in picks()}
+    prx = [rx for k, _, rx in tags or [] if k in mine]
 
     def add(r):
         nonlocal got
         title = re.sub(r"\s+", " ", r["title"]).strip()
         title = re.sub(r"^\[(.+)\]$", r"\1", title)
-        if not title or not CRYPTO_RX.search(title + " " + r.get("summary", "")[:200] + " " + " ".join(r.get("kw") or [])):
+        if not title or not (CRYPTO_RX.search(title + " " + r.get("summary", "")[:200] + " " + " ".join(r.get("kw") or [])) or any(x.search(title) for x in prx)):
             return
         key = norm_key(title)
         if not key or key in keys:
@@ -720,7 +749,8 @@ def collect_news(old, tags=None):
                      "time": n["time"], "summary": n.get("summary", ""), "kw": n.get("kw")})
     except Exception as e:  # noqa: BLE001
         log("  news.json", e)
-    for q in Q_KO + Q_EN:
+    Q = Q_KO + Q_EN + pick_queries()
+    for q in Q:
         try:
             for r in google(q, "ko" if re.search("[가-힣]", q) else "en"):
                 add(r)
@@ -728,7 +758,7 @@ def collect_news(old, tags=None):
             fails += 1
         time.sleep(1.2)
     log("  뉴스 새로", got, "검색 실패", fails)
-    if fails > len(Q_KO + Q_EN) // 2:
+    if fails > len(Q) // 2:
         ERR["news_google"] = f"구글 뉴스 검색 {fails}개 실패"
     now = datetime.now(timezone.utc)
     cut = (now - timedelta(days=NEWS_DAYS)).isoformat()
@@ -868,8 +898,9 @@ def long_periods(o):
     return {**{k: P.get(k) for k in ("as_of_timestamp", "max_age_hours", "source_tier", "source_url")}, "periods": out}
 
 
-def core(o):
-    """핵심 4코인(비트코인·이더리움·XRP·솔라나): 수집한 모든 자료를 코인별로 모아 한눈에"""
+def core(o, who=None):
+    """핵심 4코인(비트코인·이더리움·XRP·솔라나): 수집한 모든 자료를 코인별로 모아 한눈에.
+    who=[(기호, 이름)] 을 주면 그 코인들로 (coinpool.py 의 관심 코인 카드)"""
     coins = {c["s"]: c for c in o.get("coins") or []}
     kr = (o.get("kr") or {}).get("px") or {}
     fx = (o.get("kimchi") or {}).get("usdt_krw")
@@ -878,7 +909,7 @@ def core(o):
     cut7 = (datetime.now(timezone.utc) - timedelta(days=7)).isoformat()
     N = o.get("news") or []
     out = []
-    for k, nm, _ in CORE:
+    for k, nm in who or [(k, nm) for k, nm, _ in CORE]:
         c = coins.get(k) or {}
         u = kr.get(k)
         x = {"s": k, "n": nm, "p": c.get("p"), "h1": c.get("h1"), "d1": c.get("d1"), "d7": c.get("d7"), "d30": c.get("d30"),

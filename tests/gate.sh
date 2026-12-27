@@ -12,6 +12,7 @@ if [ ! -d src/node_modules/zod ]; then echo "  (zod 없음 → cd src && npm ins
 node --test tests/test_crypto_board_v2.mjs
 python3 tests/test_crypto_long.py
 python3 tests/test_crypto_news.py
+python3 tests/test_coinpool.py
 echo "== 3/11 TTS 정규화 회귀"
 python3 tests/test_ttsnorm.py
 python3 tests/test_voice.py
@@ -52,6 +53,9 @@ python3 collector/horizons.py --check
 python3 tests/test_horizons.py
 node --test tests/test_horizons.mjs
 python3 tests/test_xrp.py
+python3 collector/cointrack.py --check
+python3 tests/test_cointrack.py
+node --test tests/test_cointrack.mjs
 python3 tests/test_monitor.py
 node --test tests/test_monitor.mjs
 node --test tests/test_search.mjs
@@ -62,6 +66,7 @@ python3 tests/test_indicators.py
 python3 tests/test_postclose.py
 node --test tests/test_worker_auth.mjs
 node --test tests/test_personal.mjs
+node --test tests/test_mycoins.mjs
 node --test tests/test_watchnews.mjs
 echo "== 10/11 용어사전: 형식·권유 표현·구간 기준·깨진 참조·고립 용어(경고도 실패)·묵은 결과 파일, 양방향 연결, 화면"
 python3 scripts/build_glossary.py --strict --check
@@ -75,4 +80,5 @@ node --test tests/test_table_sticky.mjs
 node --test tests/test_prose.mjs
 node --test tests/test_fit.mjs
 node --test tests/test_tips.mjs
+node --test tests/test_goback.mjs
 echo "게이트 통과"
