@@ -1,4 +1,4 @@
-"""미국 시가총액(주식 종류 여럿)·빚 자료 회귀 시험: python3 tests/test_uscap.py"""
+"""미국 시가총액(주식 종류 여럿)·빚·환율 회귀 시험: python3 tests/test_uscap.py"""
 import sys
 from pathlib import Path
 
@@ -7,7 +7,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "collector"))
 from screener import us  # noqa: E402
-from screener.rules import Checker  # noqa: E402
+from screener.rules import Checker, fx_note  # noqa: E402
 
 us._TICK.update({"HEI": 1, "HEI-A": 1, "GOOGL": 2, "GOOG": 2, "NVDA": 3, "JPM": 4, "JPM-PC": 4, "META": 5, "XADS": 6, "XADSB": 6, "SPL": 7, "SPL-B": 7})
 
@@ -43,6 +43,73 @@ def fx(sh, eps, ni, form="10-K", dei=None, ltd=None, tag="LongTermDebtAndCapital
 
 def co(code, cap, px):
     return {"id": "us:" + code, "code": code, "cap": cap, "price": px}
+
+
+def mxn(cur="MXN", conv=True):
+    """ASR 모양: 페소로 적고 가장 늦은 해만 달러로도 바꿔 적은 20-F"""
+    g = {}
+    for tax_name, v, inst in (("Revenue", 3.4e10, False), ("ProfitLossFromOperatingActivities", 2.0e10, False), ("ProfitLossAttributableToOwnersOfParent", 1.403e10, False),
+                              ("EquityAttributableToOwnersOfParent", 5.4e10, True), ("CashAndCashEquivalents", 2e10, True), ("CashFlowsFromUsedInOperatingActivities", 1.8e10, False)):
+        L = []
+        for filed in (2024, 2025, 2026):
+            for y in (filed - 3, filed - 2, filed - 1):
+                e = {"end": f"{y}-12-31", "form": "20-F", "filed": f"{filed}-04-20", "val": v * (1.1 ** (y - 2025))}
+                if not inst:
+                    e["start"] = f"{y}-01-01"
+                L.append(e)
+        g[tax_name] = {"units": {cur: L}}
+        if conv:
+            g[tax_name]["units"]["USD"] = [dict(L[-1], val=v / 18)]
+    L = [{"end": f"{y}-12-31", "start": f"{y}-01-01", "form": "20-F", "filed": "2026-04-20", "val": 46.8} for y in (2022, 2023, 2024, 2025)]
+    g["DilutedEarningsLossPerShare"] = {"units": {cur + "/shares": L}}
+    return us.build_fin({"ifrs-full": g})
+
+
+def fx_cases(spec):
+    """다른 나라 돈으로 내는 실적: PER 0.5배(ASR) 되풀이 막기"""
+    xml = "<Cube time='2026-12-24'><Cube currency='USD' rate='1.0695'/><Cube currency='MXN' rate='21.3220'/><Cube currency='CNY' rate='7.1433'/></Cube>"
+    day, R = us.parse_ecb(xml)
+    assert day == "2026-12-24" and abs(1 / R["MXN"] - 19.936) < 0.01 and R["EUR"] == 1.0695
+    us._FX.clear()
+    us._FX["ecb"] = (day, R)
+    f = mxn()
+    # 달러로 바꿔 적은 해가 섞여도 장부 통화 하나로 읽음
+    assert f["cur"] == "MXN" and abs(f["ni"][-1] / f["ni"][-2] - 1.1) < 1e-6, f["ni"]
+    cache = {}
+    u = us.to_usd(f, cache)
+    assert f["ni"][-1] == 1.403e10 and u["fx"]["date"] == day and cache["fx"]["MXN"]["src"] == us.ECB_URL   # 캐시의 원래 값은 그대로
+    c = {"id": "us:ASR", "code": "ASR", "cap": 7.5717e9, "price": 252.39}
+
+    def run(ff):
+        ck = Checker(spec, "us")
+        it = dict(c)
+        ck.financial(it, ff, False)
+        ck.valuation(it, ff, [("20251231", 250.0, 1, None), ("20241231", 240.0, 1, None)])
+        it.update(checks=ck.out, tags=ck.tags, metrics=ck.metrics)
+        fx_note(it, ff)
+        return it
+    a, raw = run(u), run(f)
+    assert 10.5 < a["metrics"]["per"] < 11 and a["metrics"]["per_band"] is None, a["metrics"]
+    assert a["metrics"]["rev_cagr"] == raw["metrics"]["rev_cagr"] and a["metrics"]["opm"] == raw["metrics"]["opm"]
+    # 환율이 없으면 셈하지 않고, 다른 돈에 달러 표시를 붙이지 않음
+    us._FX.clear()
+    us._FX["ecb"] = ("", {})
+    n = us.to_usd(mxn("ARS"), {})
+    b = run(n)
+    m = b["metrics"]
+    assert n["fx_unk"] and m["per"] is None and m["pbr"] is None and m["ev_ebitda"] is None and b["fx_unk"] == "ARS"
+    assert not [x for x in b["checks"] if x["k"] != "cap" and "$" in str(x["v"])]
+    # 지난 환율은 7일 안에 받은 것만
+    from datetime import date, timedelta
+    for days, ok in ((3, True), (30, False)):
+        us._FX.clear()
+        us._FX["ecb"] = ("", {})
+        old = {"cur": "MXN", "rate": 0.05, "date": (date.today() - timedelta(days=days)).isoformat(), "src": us.ECB_URL}
+        assert bool(us.to_usd(f, {"fx": {"MXN": old}}).get("fx")) == ok
+    us._FX.clear()
+    # 달러로 내는 회사는 건드리지 않음
+    d = fx(24.4e9, 4.9, 120e9)
+    assert d["cur"] == "USD" and us.to_usd(d, {}) is d
 
 
 def main():
@@ -89,6 +156,7 @@ def main():
     assert "순현금 기업 우대" in ck.tags
     # 옛 캐시는 새것으로 치지 않음
     assert not us.fin_fresh({"t": "2099", "f": {}}, "2026") and us.fin_fresh({"t": "2099", "f": f}, "2026") and not us.fin_fresh(None, "2026")
+    fx_cases(spec)
     print("test_uscap 통과")
 
 
