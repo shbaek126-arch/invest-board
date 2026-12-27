@@ -11,7 +11,7 @@ const html = readFileSync(new URL("../docs/index.html", import.meta.url), "utf8"
 
 test("새 검색창은 이 시험에도 넣어요", () => {
   const ids = [...html.matchAll(/<input[^>]*\bid="(\w+)"[^>]*placeholder=/g)].map((m) => m[1]).sort();
-  assert.deepEqual(ids, ["cyq", "fq", "oq", "pq", "q", "rvq", "tqi", "wtq"]);
+  assert.deepEqual(ids, ["cfq", "cyq", "fq", "oq", "pq", "q", "rvq", "tqi", "wtq"]);
 });
 
 const art = (n, title, market = "경제") => ({ id: "rss:" + n, time: "2026-12-23T11:00:00Z", title, summary: "", source: "시험신문", url: "https://a.example/" + n, market });

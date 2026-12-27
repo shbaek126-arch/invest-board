@@ -186,3 +186,9 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
 26. **지분구조 표의 뜻 (2026-12-27 사용자 요청)**
    - `다른 큰 주주` 칸은 최대주주 쪽을 뺀 5% 이상 주주만 세고(`oBigs`), 정기보고서 명단과 그 뒤의 5% 보고를 합쳐 한 주주를 한 번만 세요. ▲▼ 같은 기호 대신 `늘림·줄임·빠짐`(최근 2년 안 첫 보고와 견준 결과, 빠짐은 5% 아래)으로 적어요.
    - 칸 제목 아래 작은 글씨에 기간이나 대상을 꼭 적어요(`1년 변화`는 최대주주 쪽 지분율, 매매 흐름은 12개월). 회귀 테스트 `tests/test_own_big.mjs`(게이트 9/11).
+
+27. **내가 관심있는 코인 8종 (2026-12-27 사용자 요청)**
+   - 가상자산 동향 '한눈에'의 코인 카드는 아이디마다 고른 코인이에요(최대 8종, 고른 적 없으면 비트코인·이더리움·XRP·솔라나). 목록은 워커 `/api/coins`(KV `cfav:아이디`, 코인 추적 1종은 `cone:아이디`)에만 두고, 저장소에는 모두 합친 `docs/coin_list.json` 만 남겨요. **누가 골랐는지는 적지 않아요.** 화면은 `cfList()`·`cfRow()`·`coinFind()`·`saveMyc()` 를 거쳐요.
+   - 목록이 바뀌면 `coin_req.yml` 이 바로 한 번, 그 뒤로는 `crypto.yml` 이 30분마다 `collector/coinpool.py` 를 돌려요(AI·열쇠 없음): 카드 `coin_pool.json`, 일봉 `coin_px.json`, 검색 목록 `coin_index.json`(하루 한 번). 모두 data 브랜치예요. 합친 목록은 40종까지(워커 `COIN_ALL_MAX` ↔ `coinpool.py` `MAX`)이고 기본 4종은 늘 모아요.
+   - 코인은 기호가 아니라 CoinGecko id 로 가려요. 기호가 같은 다른 코인이 많아서 업비트·OKX 값은 시세가 맞을 때만(`same`) 붙여요. 못 받은 값은 비워 두고, 시세를 못 받으면 지난 값과 지난 시각을 그대로 보여요.
+   - AI 브리핑과 `crypto.json` 의 `core` 는 시장 전체를 보는 기준이라 비트코인·이더리움·XRP·솔라나 그대로예요. 회귀 테스트 `tests/test_coinpool.py`(게이트 2/11)·`tests/test_mycoins.mjs`·`tests/test_worker_auth.mjs`(게이트 9/11).
