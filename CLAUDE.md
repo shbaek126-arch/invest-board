@@ -7,7 +7,7 @@
   `python3 collector/datasync.py pull` 을 실행해서 최신 자료를 받아 오세요.
   (`briefing.py --dump`, `hangyeol.py` 는 Actions 밖에서 돌리면 알아서 한 번 받아 와요.)
 - main 에서 사람이·예약 작업이 직접 쓰는 파일만 main 에 커밋해요:
-  `docs/index.html`, `docs/advisor.json`, `docs/briefing_ai.json`, `docs/news_why.json`, `docs/coins.json`, `docs/discover_ai.json`, `docs/review_ai.json`, `docs/profile_ai.json`, `docs/checks_ai.json`(보이토스 확인 보고), `docs/watch_ai.json`(🧭 종목별 종합 점검), `docs/watch_research.json`(🔬 종목 딥리서치·교차검증), `docs/industry_ai.json`(🩺 산업 진단), `docs/data/event_guide.json`·`event_calendar.json`·`event_ai.json`·`event_backlog.json`(🗓️ 지표해석), `docs/data/monitor_guide.json`(신용·정책·실적 세 항목의 읽는 법), `docs/permits.json`(✅ 허락받은 출처), `docs/tts_lexicon.json`(음성 발음 사전), 코드(collector/, relay/, .github/).
+  `docs/index.html`, `docs/advisor.json`, `docs/briefing_ai.json`, `docs/news_why.json`, `docs/coins.json`, `docs/discover_ai.json`, `docs/review_ai.json`, `docs/profile_ai.json`, `docs/checks_ai.json`(보이토스 확인 보고), `docs/watch_ai.json`(🧭 종목별 종합 점검), `docs/watch_research.json`(🔬 종목 딥리서치·교차검증), `docs/industry_ai.json`(🩺 산업 진단), `docs/coin_track_ai.json`(🧿 코인 추적 판단), `docs/data/event_guide.json`·`event_calendar.json`·`event_ai.json`·`event_backlog.json`(🗓️ 지표해석), `docs/data/monitor_guide.json`(신용·정책·실적 세 항목의 읽는 법), `docs/permits.json`(✅ 허락받은 출처), `docs/tts_lexicon.json`(음성 발음 사전), 코드(collector/, relay/, .github/).
   그 밖의 수집 자료 파일은 main 에 커밋하지 마세요.
 - 수집 workflow 는 `python collector/datasync.py pull` → 수집 → `python collector/datasync.py push "메시지" 파일...` 순서로 돌아요.
 - 화면은 Cloudflare 워커(relay/worker.js)가 raw.githubusercontent.com 의 data 브랜치 → main 순서로 찾아서 보여 줘요.
@@ -112,7 +112,10 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
    - 산업 흐름 탭의 첫 화면이에요. 산업마다 커지는지 멈췄는지(`확대`·`확대 둔화`·`정체`·`위축`·`엇갈림`·`상용화 전`)와 그 까닭을 `docs/industry_ai.json`(main 에 직접 커밋)에 적어요. 기사 건수나 주가로 판정하지 않고, 업계 전문지와 공식 자료의 본문을 열어 읽어요.
    - 까닭은 여섯 가지(비용·가격 / 법과 정책 / 인프라 / 수요 / 기업·경쟁 / 기술·양산)를 빠짐없이 따져요. 확인하지 못한 까닭은 `미확인`으로 두고 `gaps` 에 적어요. 판정과 `주된 까닭`은 서로 다른 매체 두 곳 이상이 뒷받침할 때만 써요. 출처마다 다른 숫자는 `conflicts` 에 함께 남겨요.
    - 지난 판정(`history`)은 고치거나 지우지 않고 덧붙이기만 해요.
-   - 예약 작업이 매주 수요일·토요일 03:17(KST)에 오래된 산업부터 두 곳씩 다시 조사해요: `python3 collector/industry.py --dump 파일 --n 2` → 조사 → `--check`. 10일 넘게 묵으면 `health.py` 가 알려요. 산업을 더할 때는 `items` 에 같은 모양으로 넣고, 이름은 `topicnews.py` 의 분야 이름과 맞춰요. 산업이 늘면 예약 작업의 `--n` 이나 횟수도 함께 늘려요. 회귀 테스트 `tests/test_industry.py`(게이트 9/11).
+   - 전체 산업 명단은 `catalog`(여섯 묶음 30개, 2026-12-27 사용자 요청)이고 조사한 산업만 `items` 에 있어요. 조사 전 산업은 화면에 `조사 전`으로 두고 판정을 지어내지 않아요. 산업을 더할 때는 `catalog` 에 한 줄(`id`·`group`·`scope`·`topics`, 분야 이름과 다르면 `kw`)을 더해요.
+   - 예약 작업이 매일 03:17(KST)에 `python3 collector/industry.py --dump 파일` → 조사 → `--check` 로 돌아요. 조사 전 산업이 남았으면 새 산업 둘과 가장 오래된 산업 하나, 다 채우면 오래된 산업 둘이에요(`pick`). 20일 넘게 묵으면 `health.py` 가 알려요(`OLD_DAYS`, 화면 `ID_OLD` 와 같게).
+   - 화면은 `★ 내 산업`·`전체`·묶음에서 골라 봐요. 내 산업은 `/api/watch` 목록에 `ind:` 로 실어 아이디마다 따로 저장해요. `뉴스로 본 흐름`은 산업 카드를 그대로 두고 단추 아래 칸(`#idpane`)에 나와요. 회귀 테스트 `tests/test_industry.py`·`tests/test_industry_view.mjs`(게이트 9/11).
+   - **고르는 단추를 눌러도 화면은 그대로 (2026-12-27 사용자 요청)**: 본문에서 볼 내용·기간·시장을 고르는 단추(`TK_IN`)를 누르면 누른 단추는 화면의 같은 자리에 있고 아래 내용만 바뀌어요. 새 화면을 만들 때 단추 위쪽 내용을 바꾸지 말고, 일부러 다른 자리로 옮기는 단추는 `tkN` 을 올려요.
 
 15. **지표해석·이벤트 일정 (2026-12-23 사용자 요청)**
    - 국내·해외 발표 일정과 읽는 법을 모은 탭이에요. 발표마다 확인 순서 / 결과별 뜻 / 단기 흔들림·장기 하락·경제위기 구분 / 대응 전 점검 순서 / 헷갈리기 쉬운 점을 빠짐없이 적어요(`docs/data/event_guide.json`, main 에 직접 커밋). 확인 순서(`look`, 사건은 `first`)에는 항목마다 '이런 결과면 이렇게 돼요'(`look_if`·`first_if` 의 `when`·`then`)를 둘 이상 붙이고, 조건부로 써요(2026-12-23 사용자 요청). 지표마다 숫자가 높으면·적정하면·낮으면 각각 어떤 영향인지(`levels` 세 줄의 `band`·`effect`)도 꼭 적고, 결과 풀이를 더하면 `event_ai.json` 의 `levels` 에 지금 자리(high·mid·low)를 기준(`band`)대로 골라 적어요(2026-12-24 사용자 요청). '대응'은 점검할 것만 적고 사고팔라는 말투는 쓰지 않아요.
@@ -158,6 +161,7 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
    - 설명 글은 문장을 옆으로 이어 오른쪽 공간을 쓰고, 문장 사이에 빈칸을 넓게 둬요. 오른쪽 끝에서 잘리는 문장은 통째로 다음 줄로 내려가요. 문장마다 줄을 바꾸는 방식은 오른쪽이 비어서 쓰지 않아요. `docs/prose.js` 가 보드와 용어사전의 모든 글에 똑같이 붙이므로(나중에 그려지는 글 포함) 글마다 `<br>` 을 넣지 않아요. 브리핑 글(`sents`)은 `SGAP` 으로 같은 빈칸을 둬요. 뉴스 제목·요약처럼 두 줄만 보여 주는 미리보기와 `data-nosb` 를 단 곳은 빠져요.
    - 문장 끝에 붙은 괄호 설명은 한 덩어리로 움직이고, `(베트남 18:50)` 처럼 짧은 괄호는 가운데서 갈라지지 않아요. 새 글을 쓸 때 문장 가운데에 긴 괄호 설명을 넣지 말고 문장을 나눠 적어요.
    - 글자는 바꾸지 않고 문장을 `.psn`, 사이 빈칸을 `.psg` 로 감싸기만 하므로 음성·검색·표 정렬은 그대로예요. 설명 글 안의 `>` 선택자는 `.psn` 을 거치는 경우도 함께 적어요. 회귀 테스트 `tests/test_prose.mjs`(게이트 11/11).
+   - **작은 제목은 본문과 다른 색 (2026-12-27 사용자 요청)**: 줄 맨 앞의 `<b>이유</b> …` 같은 작은 제목은 `prose.js` 의 `label` 이 저절로 동그란 색 이름표(`.lbk`)로, 길거나 숫자가 들었으면 색 글자(`.lbkc`)로 바꿔요. 그래서 새 화면은 `<b>제목</b> 글` 모양으로만 쓰면 돼요. 종목 이름·숫자·문장 속 강조·표는 그대로 두고, 빼려면 `data-nolbk` 를 달아요. `h4`·`h5`·`dt` 는 금색·청록이 기본이라 제목에 `--ink`·`--mute` 색을 주지 않아요.
 
 22. **남의 글은 짧게만 (2026-12-24 사용자 결정, 저작권 점검 뒤)**
    - 저장소와 자료 파일은 누구나 볼 수 있어요. 언론사 기사와 텔레그램 글은 제목·앞부분 60자(`collector/excerpt.py` `LIMIT`)·원문 링크만 남기고, 기사 본문·사진은 담지 않아요. 새 뉴스 출처를 만들면 저장하기 전에 `excerpt.clip`·`shorten` 을 꼭 거쳐요.
@@ -172,7 +176,7 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
    - 저장소는 누구나 볼 수 있어요. 담당자 이름·메일 주소·답장 원문과, 거절했거나 답을 기다리는 곳은 저장소에 적지 않아요. 회귀 테스트 `tests/test_permits.py`·`tests/test_permits.mjs`(게이트 9/11).
 
 24. **아이디마다 자기 종목만 (2026-12-25 사용자 요청)**
-   - 아이디마다 관심 종목이 달라서, 지금 브리핑 ②(글·음성), 지분구조·회사 프로필의 `감시 종목`, 다가오는 일정, 투자검토 관찰 카드, 비서 노트·확인 보고의 종목 이야기는 로그인한 사람의 목록만 보여요. 💠 XRP 추적은 모두 함께 보는 화면이에요. 종목 목록을 쓰는 화면을 새로 만들면 `trkList()`(감시)·`rvCards()`(관찰 카드)·`myTags()`(종목 묶음)를 거쳐요. `RAI.cards` 나 수집 자료의 `감시` 표시를 바로 쓰면 다른 사람 종목이 섞여요.
+   - 아이디마다 관심 종목이 달라서, 지금 브리핑 ②(글·음성), 지분구조·회사 프로필의 `감시 종목`, 다가오는 일정, 투자검토 관찰 카드, 비서 노트·확인 보고의 종목 이야기는 로그인한 사람의 목록만 보여요. 🧿 코인 추적_1종도 아이디마다 고른 코인이 달라요(31번). 종목 목록을 쓰는 화면을 새로 만들면 `trkList()`(감시)·`rvCards()`(관찰 카드)·`myTags()`(종목 묶음)를 거쳐요. `RAI.cards` 나 수집 자료의 `감시` 표시를 바로 쓰면 다른 사람 종목이 섞여요.
    - 미리 만든 글과 mp3 는 관리자 목록이에요. 다른 아이디는 `now_brief.json` 의 종목별 토막(`items`)에서 자기 것만 골라 화면이 이어 읽어요(`nowSecs`).
    - 비서 노트의 시장 이야기는 모두 같은 글이고, 종목 이야기는 `stocks`(감시 종목마다 한 토막)에 적어 아이디마다 자기 것만 보여요. 관리자가 아니면 화면의 `noteMine`·`chkMine` 이 내 목록에 없는 감시 종목이 든 줄과 문장을 빼고, 음성도 그 글로 새로 만들어요. 그래서 노트는 한 줄에 감시 종목 하나만, 제목에는 종목 이름 없이 써요. 쓰는 법은 `briefing.py` `NOTE_GUIDE`(예약 작업이 읽는 guide.txt)와 `checks.py` `HOW` 에 있고, `factbase.py --check-advisor` 가 빠진 종목과 섞인 줄을 찾아요. 시장 이야기에 늘 나오는 큰 회사는 화면 `NM_BIG` 과 `factbase.note_stocks` 를 똑같이 맞춰요.
    - 관찰 카드의 글은 `review_ai.json` 하나를 함께 쓰고, 다른 아이디의 목록은 워커 KV `rvw:아이디`(12곳까지, 관리자 말고 모두 합쳐 30곳까지)에만 둬요. 저장소에는 합친 목록(`others`)과 관리자 목록에 없는 회사(`hid`)만 남고 **아이디는 적지 않아요**. 이 칸들은 `review_req.py`·`cardswap.py` 만 고쳐요. 관리자 목록은 `cards` 에서 `hid` 를 뺀 것이고, 자동 교체는 관리자 목록에만 해요. 회귀 테스트 `tests/test_review_req.py`·`tests/test_note_stocks.py`·`tests/test_personal.mjs`·`tests/test_worker_auth.mjs`(게이트 8·9/11).
@@ -194,7 +198,28 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
    - **뉴스 고르기 (2026-12-27 사용자 요청)**: 투자뉴스·일반뉴스·뉴스분야·내 분야는 모두 똑같이 여러 개 켜고 꺼요. 고른 것 중 하나라도 해당하는 기사를 보여요(`selHit`). 겹치는 기사만 남기는 방식은 '속보가 2건만 보인다'는 오해가 있어 쓰지 않아요. `전체`·`일반 전체`·`투자+일반 모두`(`WHOLE`)를 누르면 모두 풀리고, 마지막 하나를 빼면 전체로 돌아가요.
    - 둘 이상 고르면 조합을 제목과 그 아래 줄(`qBar`)에 늘 보이고, 거기서 하나씩 빼거나 모두 풀 수 있어요. 코드에서 분류를 옮길 때는 `cat` 을 바로 바꾸지 말고 `goCat` 을 써요. 뉴스가 한 시간 넘게 새로 오지 않으면 머리글에 적어요. 회귀 테스트 `tests/test_watchnews.mjs`(게이트 9/11).
 
-28. **한 줄로 끝내지 않기 (2026-12-27 사용자 요청)**
+28. **요약어 뜻 창 (2026-12-27 사용자 요청)**
+   - `이벤트 드리븐`·`약한 동행(확인 필요)` 같은 짧은 표시에 마우스를 올리면(휴대폰은 누르면) 뜻이 떠요. 뜻은 `docs/tips.js` 의 `T` 한 곳에만 적고, 화면 코드에 따로 적지 않아요. 글 속의 용어는 `abT`(점선 밑줄)를 거치고 낱말은 `WORDS` 에 둬요.
+   - 새 배지·판정 이름을 만들거나 기준 숫자를 바꾸면 `T` 도 함께 고쳐요. 같은 글자라도 자리(`.idst`·`.cytr` 등)마다 뜻이 다르면 줄을 나눠요. 상태와 확인할 점만 적고 사고팔라는 말투는 쓰지 않아요. 회귀 테스트 `tests/test_tips.mjs`(게이트 11/11).
+
+29. **보던 자리로 돌아가기와 이동 위치 표시 (2026-12-27 사용자 요청)**
+   - 보드 안에서 다른 화면이나 아래쪽 세부사항으로 옮기면 `← 종목 감시 보던 자리로` 단추(`#bkbar`)가 뜨고, 브라우저 뒤로 가기도 같은 자리로 돌아와요. 누르기 직전의 화면·고른 종목·펼친 칸·스크롤을 `bkSnap` 이 적고 `bkPlace` 가 되돌려요. 왼쪽 메뉴로 분석 화면에 다시 들어가도 떠날 때 자리부터 보이고, 같은 메뉴를 한 번 더 누르면 맨 위로 가요.
+   - 화면을 옮기는 단추는 `renderNews` 로 `cat` 만 바꾸면 저절로 걸려요. 같은 화면 안에서 아래로 내려가는 단추를 새로 만들면 `BK_IN` 에, 화면이 기억해야 할 새 선택 값은 `bkGet`·`bkSet` 에 넣어요.
+   - 밖으로 나가는 링크 뒤에는 가는 곳(`DART ↗`·`네이버 ↗`·`기사 ↗`), 보드 안 이동에는 `세부사항 ›` 이 붙어요. `toMark` 가 `data-to`·`data-in` 으로 저절로 붙이니 글에 `↗` 를 직접 적지 않아요. 새 사이트는 `TO_N`, 새 이동 단추는 `TO_IN`·`TO_ROW` 에 더해요. 꾸밈(::after)이라 음성·검색·정렬 글에는 섞이지 않아요. 회귀 테스트 `tests/test_goback.mjs`(게이트 11/11).
+
+30. **내가 관심있는 코인 8종 (2026-12-27 사용자 요청)**
+   - 가상자산 동향 '한눈에'의 코인 카드는 아이디마다 고른 코인이에요(최대 8종, 고른 적 없으면 비트코인·이더리움·XRP·솔라나). 목록은 워커 `/api/coins`(KV `cfav:아이디`, 코인 추적 1종은 `cone:아이디`)에만 두고, 저장소에는 모두 합친 `docs/coin_list.json` 만 남겨요. **누가 골랐는지는 적지 않아요.** 화면은 `cfList()`·`cfRow()`·`coinFind()`·`saveMyc()` 를 거쳐요.
+   - 목록이 바뀌면 `coin_req.yml` 이 바로 한 번, 그 뒤로는 `crypto.yml` 이 30분마다 `collector/coinpool.py` 를 돌려요(AI·열쇠 없음): 카드 `coin_pool.json`, 일봉 `coin_px.json`, 검색 목록 `coin_index.json`(하루 한 번). 모두 data 브랜치예요. 합친 목록은 40종까지(워커 `COIN_ALL_MAX` ↔ `coinpool.py` `MAX`)이고 기본 4종은 늘 모아요.
+   - 코인은 기호가 아니라 CoinGecko id 로 가려요. 기호가 같은 다른 코인이 많아서 업비트·OKX 값은 시세가 맞을 때만(`same`) 붙여요. 못 받은 값은 비워 두고, 시세를 못 받으면 지난 값과 지난 시각을 그대로 보여요.
+   - AI 브리핑과 `crypto.json` 의 `core` 는 시장 전체를 보는 기준이라 비트코인·이더리움·XRP·솔라나 그대로예요. 회귀 테스트 `tests/test_coinpool.py`(게이트 2/11)·`tests/test_mycoins.mjs`·`tests/test_worker_auth.mjs`(게이트 9/11).
+
+31. **코인 추적_1종 (2026-12-27 사용자 요청, 옛 이름 XRP 추적)**
+   - 코인 하나를 정해 오래 지켜보는 화면이에요. 화면 열쇠는 `xrp` 를 그대로 쓰고(저장된 값·정정 이력이 이어지게), 고른 코인은 아이디마다 워커 `/api/coins` 의 `one`(코인 id·기호·이름·시작일)에만 둬요. 저장한 적이 없으면 XRP 를 보여요. 며칠째인지는 한국 날짜로 세고 시작한 날이 1일째예요.
+   - 시장온도(주간·월간·연간)·걸림돌·자동 판정은 `collector/cointrack.py`(crypto.yml, AI 없음)가 `docs/coin_track.json`(data 브랜치)에 적어요. 못 받은 값은 빼고, 1년 치 기록이 없으면 연간 온도를 비워요. 심각한 걸림돌이 하나면 `중단 검토`, 주의가 셋이면 `계속하되 점검`이에요. 기사 건수는 '확인할 것'으로만 보이고 판정에 넣지 않아요. 기준 숫자를 바꾸면 화면 설명과 `read_guide.json` 도 함께 바꿔요. 날마다 적는 `log` 의 지난 줄은 고치지 않아요.
+   - 보이토스 판단은 `docs/coin_track_ai.json`(main)이고, 종합 점검 예약 작업의 `watchai.py --dump` 안 `코인 추적` 묶음에 쓰는 법과 차례(이레가 지났거나 자동 판정이 바뀐 코인, 한 번에 1종)가 들어 있어요. 계속할 까닭·걸림돌·멈출 조건을 모두 적고, 중단 판단은 직접 연 1차 자료가 있어야 해요. 자동 판정이 '중단 검토'면 글보다 먼저 보여요. '추적할지'의 판단이고 사고팔라는 말은 쓰지 않아요.
+   - ETF·거래소 지갑·원장·도입 기사는 XRP 를 골랐을 때만 나와요. 다른 코인에서는 없는 자료를 없다고 적어요. 회귀 테스트 `tests/test_cointrack.py`·`tests/test_cointrack.mjs`(게이트 9/11).
+
+32. **한 줄로 끝내지 않기 (2026-12-27 사용자 요청)**
    - 결과나 사실을 한 줄로 적었으면 네 가지를 이어서 적어요: 무슨 뜻(`mean`) → 어떻게 읽나(`so`) → 이렇게 되면 이렇게 돼요(`flow`, `when`·`then` 둘 이상) → 판단에 쓰는 법(`judge`). `0.25%p 인상(12대 0)` 같은 짧은 표기는 숫자의 크기와 괄호의 뜻까지 풀어요. 화면은 `xBox` 하나로 그리고, 음성은 표기를 그대로 읽지 않고 `xSay` 로 풀이를 읽어요.
    - 넣는 곳: 발표 결과는 `event_ai.json` 의 `insights`(`events.py --check` 가 막음), 신용·정책·실적은 `monitor_guide.json` 의 `reads`·`tracks`·`docs`·`risk[].judge`·`next_if`, 매일 브리핑의 `watch` 와 비서 노트의 `focus` 는 `so`·`flow`·`judge`, `early` 는 `judge`(`factbase.py --check`·`--check-advisor` 가 막음). 새 자료 줄을 이으면 `reads` 도 함께 넣어요.
    - `판단에 쓰는 법`은 무엇을 견주고 무엇이 확인되면 생각이 바뀌는지예요. 사고팔라는 말투는 여전히 쓰지 않아요(`boardcheck.DIRECT`). `mean` 의 보기 숫자 말고는 `reads` 에 지금 값을 적지 않아요.

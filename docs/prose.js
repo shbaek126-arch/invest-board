@@ -101,7 +101,31 @@
   const stops = (n) => n.classList.contains("psn") || n.classList.contains("psg") || !getComputedStyle(n).display.startsWith("inline");
   const prev = (n) => { let x = n.previousSibling; while (x && !x.textContent && x.nodeType !== 1) x = x.previousSibling; return x; };
 
+  /* 작은 제목 눈에 띄게 (2026-12-27 사용자 요청): 줄 맨 앞의 굵은 말("이유", "영향")이 뒤 글과 색이 같으면 묻혀서 안 보여요.
+     짧으면 동그란 색 이름표(.lbk), 길거나 숫자가 들었으면 색 글자(.lbkc)로 바꿔요. 뒤 글이 이미 색 글자면 속을 채운 이름표(.lbks)예요.
+     종목 이름·숫자·문장 속 강조('기관</b>은')는 제목이 아니라서 그대로 두고, 글자는 고치지 않아요. 빼려면 data-nolbk 를 달아요. */
+  const TAG = 14, TAGMAX = 44;
+  const hue = (c) => { const m = (c.match(/[\d.]+/g) || []).slice(0, 3).map(Number); return m.length === 3 && Math.max(...m) - Math.min(...m) >= 60; };
+  const inl = (n) => n.nodeType === 3 || (n.nodeType === 1 && n.tagName !== "BR" && flows(n));
+  function label(b) {
+    if (b.classList.contains("lbk") || b.classList.contains("lbkc") || b.classList.contains("mono") || b.childElementCount || b.closest("td,th,button,summary,h1,h2,h3,h4,h5,svg,[data-nolbk]")) return;
+    const t = b.textContent.trim(); if (!t || t.length > TAGMAX || (/^[\d$₩+\-−.,%\s]/.test(t) && !/\s[가-힣]{2,}/.test(t)) || !/[가-힣A-Za-z]/.test(t)) return;
+    let n = b.nextSibling; while (n && n.nodeType === 8) n = n.nextSibling;
+    if (!n || n.nodeType !== 3 || !(/^\s+[^\s·|/)]/.test(n.data) || /^\s*:\s*\S/.test(n.data) || (/^\s+$/.test(n.data) && n.nextSibling && n.nextSibling.nodeType === 1))) return;
+    let rest = "", say = ""; for (let x = n; x && x.nodeName !== "BR" && (x.nodeType !== 1 || getComputedStyle(x).display.startsWith("inline")); x = x.nextSibling) { rest += x.textContent; if (x.nodeType === 3 || !x.matches("i,em,.trtag")) say += x.textContent; }
+    if (rest.trim().length < 6 || !say.trim()) return; // 뒤에 배지만 있으면 카드 제목이에요
+    for (let x = b.previousSibling; x && x.nodeName !== "BR"; x = x.previousSibling) if (x.nodeType !== 8 && x.textContent.trim()) return;
+    const p = b.parentElement; if (inl(p) && p.tagName !== "SPAN") return;
+    if (/flex|grid/.test(getComputedStyle(p).display)) return;
+    const c = getComputedStyle(b); if (c.display !== "inline" || c.borderTopWidth !== "0px" || !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(c.backgroundColor)) return;
+    const same = c.color === getComputedStyle(p).color, own = hue(c.color);
+    if (t.length > TAG || /[,\d]/.test(t) || /^\s*:/.test(n.data)) { if (!own) b.classList.add("lbkc"); return; }
+    b.classList.add("lbk"); if (!own) b.classList.add("lbkt"); else if (same) b.classList.add("lbks");
+  }
+  css.textContent += ".lbk{display:inline-block;font-weight:700;font-size:.92em;line-height:1.45;padding:0 8px;margin-right:2px;border-radius:10px;white-space:nowrap;background:color-mix(in srgb,currentColor 17%,transparent)}.lbk.lbkt,.lbkc{color:var(--teal,#3cc4b4)!important}.lbk.lbks{background:currentColor;-webkit-text-fill-color:var(--sheet,#0d182a)}";
+
   function run(roots) {
+    for (const r of roots) if (r.isConnected && r.nodeType === 1) { if (r.tagName === "B" || r.tagName === "STRONG") label(r); r.querySelectorAll("b,strong").forEach(label); }
     const boxes = new Set();
     const add = (t) => {
       if (!/[.!?(]/.test(t.data)) return;

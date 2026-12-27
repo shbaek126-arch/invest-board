@@ -43,7 +43,7 @@ ISSUE_TITLE = "🩺 보이토스 점검: 확인이 필요한 문제"
 
 # 작업 이름 (화면에 쓰는 말)
 WF_NAME = {
-    "collect.yml": "뉴스·시세·수급 수집(10분마다)", "crypto.yml": "가상자산 동향(30분마다)", "xrp.yml": "XRP 추적(30분마다)",
+    "collect.yml": "뉴스·시세·수급 수집(10분마다)", "crypto.yml": "가상자산 동향(30분마다)", "xrp.yml": "코인 추적_1종의 XRP 자료(30분마다)",
     "indicators.yml": "투자지표(2시간마다)", "watch.yml": "보유 종목 감시(1시간마다)", "news_audio.yml": "뉴스 음성 브리핑·종합 분석",
     "perf.yml": "테마 기간 수익률(장 마감 뒤 하루 1번)", "whobuys.yml": "누가 사고 파나·국민연금(하루 1번)",
     "holdings.yml": "세계 기관 보유종목 13F(하루 1번)", "trade.yml": "수출입 동향(하루 1번 확인)",
@@ -353,10 +353,10 @@ def check_analysis():
     if old_r:
         prob("ai:watch_research_old", "info", "분석", f"🔬 딥리서치가 2주 넘은 종목 {len(old_r)}개", ", ".join(old_r[:8]), "예약 작업이 오래된 순으로 다시 정리해요")
 
-    # 🩺 산업 진단 (industry_ai.json, 2026-12-23): 수·토 예약 작업이 두 산업씩 다시 조사해요
-    old_i = [k for k, x in ((factbase.load("industry_ai.json") or {}).get("items") or {}).items() if not ts(x.get("updated_at")) or NOW - ts(x["updated_at"]) > timedelta(days=10)]
+    # 🩺 산업 진단 (industry_ai.json, 2026-12-23): 예약 작업이 매일 두세 산업씩 조사해요
+    old_i = [k for k, x in ((factbase.load("industry_ai.json") or {}).get("items") or {}).items() if not ts(x.get("updated_at")) or NOW - ts(x["updated_at"]) > timedelta(days=20)]
     if old_i:
-        prob("ai:industry_ai", "warn", "분석", f"🩺 산업 진단이 10일 넘게 안 바뀐 산업 {len(old_i)}개", ", ".join(old_i), "수·토 03:17(베트남 01:17) 예약 작업이 돌았는지 확인해야 해요")
+        prob("ai:industry_ai", "warn", "분석", f"🩺 산업 진단이 20일 넘게 안 바뀐 산업 {len(old_i)}개", ", ".join(old_i), "매일 03:17(베트남 01:17) 예약 작업이 돌았는지 확인해야 해요")
 
     # 🗓️ 지표해석 (2026-12-23): 국면 점검판이 멈췄는지, 일정표가 곧 끝나는지, 결과 풀이가 밀렸는지
     ev, cal = factbase.load("events.json") or {}, factbase.load("data/event_calendar.json") or {}
