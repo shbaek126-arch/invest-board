@@ -51,6 +51,9 @@ node --test tests/test_events.mjs
 python3 collector/horizons.py --check
 python3 tests/test_horizons.py
 node --test tests/test_horizons.mjs
+python3 collector/commodities.py --check
+python3 tests/test_commodities.py
+node --test tests/test_commodities.mjs
 python3 tests/test_xrp.py
 python3 tests/test_monitor.py
 node --test tests/test_monitor.mjs

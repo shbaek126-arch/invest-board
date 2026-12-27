@@ -1,7 +1,7 @@
 """정정 이력 장부 (2026-12-22 사용자 요청) — 무료, AI 없음
 
 왜: 보드 자료는 새 값으로 덮어쓰기 때문에, 출처가 지난 값을 고치거나 보이토스가 글을 다시 써도 예전 내용이 사라졌어요.
-이 모듈은 19개 분석 항목에서 '이미 정해진 값'(지난 날짜의 숫자, 같은 날 브리핑, 종목별 한 줄 정리 …)을 지난번과 견줘
+이 모듈은 20개 분석 항목에서 '이미 정해진 값'(지난 날짜의 숫자, 같은 날 브리핑, 종목별 한 줄 정리 …)을 지난번과 견줘
 바뀐 것만 장부에 한 줄씩 더해요. 한 번 적은 줄은 고치거나 지우지 않아요(append-only).
 
   python collector/corrections.py            견주고 장부·화면 파일 저장 (health.yml 이 1시간마다)
@@ -36,7 +36,7 @@ VIEW = D / "corrections.json"
 SNAP = ROOT / "data" / "corrections_snap.json"
 KST = timezone(timedelta(hours=9))
 
-CATS = {"advisor": "보이토스 비서 브리핑", "insight": "보이토스 인사이트", "gauge": "투자지표", "events": "지표해석", "crypto": "가상자산 동향", "industry": "산업 흐름",
+CATS = {"advisor": "보이토스 비서 브리핑", "insight": "보이토스 인사이트", "gauge": "투자지표", "events": "지표해석", "crypto": "가상자산 동향", "industry": "산업 흐름", "cmdt": "원자재·산업",
         "trade": "수출입 동향", "money": "기관·수급", "theme": "국내 테마", "vinv": "가상투자(모의투자)", "track": "종목 감시", "own": "지분구조",
         "profile": "회사 프로필", "discover": "종목 발굴", "review": "투자검토", "xrp": "XRP 추적",
         "liq": "신용·유동성 모니터", "policy": "정책·규제·관세 레이더", "earn": "실적·가이던스 캘린더"}
@@ -227,6 +227,19 @@ def _industry(F, j):
             F.put(x.get("name") or k, f"산업 진단 숫자 {m['name']}", m["as_of_timestamp"][:10], m["value"], m["source_url"])
 
 
+def _commodity(F, j):
+    for i in j["items"]:   # 지난 고점·저점 값이 소리 없이 바뀌는지
+        p = i.get("price")
+        if p and p.get("full_year"):
+            for k, lb in (("hi", "1년 고점"), ("lo", "1년 저점")):
+                F.put(i["name"], lb, p[k]["d"], p[k]["v"], i["source_url"])
+
+
+def _commodity_ai(F, j):
+    for k, x in j["items"].items():
+        F.put(k, "원자재 풀이", "", x["headline"], next(iter(x["sources"].values()))["url"])
+
+
 def _event_dates(F, j):
     for x in j["items"]:
         if x.get("p"):   # 몇 월치 발표인지 적힌 것만 날짜가 옮겨졌는지 견줄 수 있어요
@@ -327,6 +340,7 @@ PLAN = {
                ("crypto_obs.json", _obs, 26, FIL, "https://xrpl.org/", "공식 공급량의 지난 값이 바뀜(사유 미확인)")],
     "industry": [("briefing_ai.json", _brief("industry"), 48, AI, None, AI_WHY), ("sector_history.json", _sector, 30, API, None, "보드 뉴스 집계를 다시 셈"),
                  ("industry_ai.json", _industry, 24 * 10, AI, None, AI_WHY)],
+    "cmdt": [("commodities.json", _commodity, 12, API, "https://stock.naver.com/marketindex", SRC_WHY), ("commodity_ai.json", _commodity_ai, 24 * 14, AI, None, AI_WHY)],
     "trade": [("trade.json", _trade, 48, FIL, "https://www.motir.go.kr/", "산업통상부 잠정치·확정치 바뀜(원문 사유 미확인)")],
     "money": [("briefing_ai.json", _brief("money"), 48, AI, None, AI_WHY), ("flows.json", _flows, 80, API, "https://m.stock.naver.com/", SRC_WHY),
               ("holdings.json", _f13, 48, FIL, "https://www.sec.gov/", "13F 정정 보고 또는 다시 읽음(사유 미확인)")],
