@@ -51,14 +51,28 @@ READ = {
     "kr_aa": ("AA- 회사채 3년에서 국고채 3년을 뺀 값", {"worse": "국내 회사가 나라보다 이자를 더 얹어 줘야 해요. 투자자가 회사 빚을 꺼린다는 뜻이에요.", "better": "국내 회사가 돈을 빌리기 편해졌어요.", "flat": "국내 회사채는 조용해요. 주가가 내려도 돈줄은 막히지 않았어요."}),
     "kr_short": ("CD 91일에서 하루짜리 콜금리를 뺀 값", {"worse": "석 달짜리 돈이 비싸졌어요. 돈이 마른 것인지 금리 인상을 미리 반영한 것인지 나눠 봐요.", "better": "짧은 돈을 구하기 편해졌어요.", "flat": "짧은 돈은 평소처럼 돌고 있어요."}),
 }
-# 묶음마다: 이렇게 되면 이렇게 돼요, 판단에 쓰는 법
+# 묶음마다: 이렇게 되면(when) → 이렇게 돼요(then) → 이어서 확인할 것(look), 판단에 쓰는 법(judge).
+# 경우는 서로 겹치지 않고, 지금 어느 경우인지는 case_of 가 위 표의 방향으로만 골라요(AI 없음). 경우를 바꾸면 case_of 도 함께 바꿔요
 HOW = {
-    "price": {"flow": [{"when": "주가와 공포지수만 나빠지고 실물·신용이 버티면", "then": "시장 안의 흔들림으로 끝날 때가 많아요. 회복도 빠른 편이에요."}, {"when": "주가가 내리면서 원화까지 약해지면", "then": "외국인 돈이 빠져나가는 모습일 수 있어요. 국내 주가의 부담이 더 커져요."}],
-              "judge": "이 묶음만으로 결론을 내지 않아요. 아래 두 묶음이 함께 나빠지는지 확인되면 그때 생각을 바꿔요."},
-    "real": {"flow": [{"when": "실업수당 신청이 먼저 늘고 실업률이 뒤따라 오르면", "then": "경기가 실제로 식는 흐름이에요. 주가 하락이 길어질 수 있어요."}, {"when": "수출은 느는데 일자리가 줄면", "then": "몇몇 업종만 좋은 상태일 수 있어요. 반도체를 뺀 수출을 함께 봐요."}],
-             "judge": "한 달 숫자보다 석 달 방향을 봐요. 수출이 버티는 동안의 주가 하락과 수출이 꺾인 뒤의 하락은 무게가 달라요."},
-    "credit": {"flow": [{"when": "미국과 국내의 금리 차이가 함께 벌어지면", "then": "돈줄이 전체로 조여지는 모양이에요. 빚이 많은 회사부터 힘들어져요."}, {"when": "미국만 벌어지고 국내가 조용하면", "then": "아직 미국 쪽 사정일 수 있어요. 국내로 번지는지 몇 주 더 지켜봐요."}],
-               "judge": "관심 회사가 1년 안에 갚을 빚보다 가진 돈이 많은지 견줘 봐요. 금리 차이가 다시 좁혀지면 이 걱정은 덜어 내요."},
+    "price": {"flow": [
+        {"id": "spread", "when": "주가가 크게 밀리고, 실물이나 신용도 나빠지면", "then": "시장 안의 흔들림을 넘어 경기나 돈줄 문제로 번지는 모양이에요. 하락이 길어질 수 있어요.", "look": "실물과 신용 표에서 나빠진 지표가 다음 발표에도 나빠지는지 봐요."},
+        {"id": "won", "when": "주가가 크게 밀리고 원화도 약해지지만, 실물과 신용은 버티면", "then": "외국인 돈이 빠져나가는 모습일 수 있어요. 국내 주가의 부담이 더 커져요.", "look": "기관·수급 화면에서 외국인 순매도가 이어지는지 봐요."},
+        {"id": "only", "when": "주가만 크게 밀리고, 원화와 실물과 신용은 버티면", "then": "시장 안의 흔들림으로 끝날 때가 많아요. 회복도 빠른 편이에요.", "look": "하이일드 스프레드가 뒤늦게 벌어지지 않는지 봐요."},
+        {"id": "early", "when": "주가는 버티는데, 공포지수나 환율이 나빠지면", "then": "주가보다 불안이 먼저 커진 모양이에요. 주가가 뒤따라 흔들릴 수 있어요.", "look": "공포지수가 며칠 만에 가라앉는지, 몇 주 이어지는지 나눠 봐요."},
+        {"id": "calm", "when": "주가와 공포지수와 환율이 모두 버티면", "then": "시장이 편안한 상태예요. 다만 편안할 때는 작은 소식에도 크게 놀랄 수 있어요.", "look": "수출과 기업 실적이 주가를 뒷받침하는지 봐요."}],
+        "judge": "이 묶음만으로 결론을 내지 않아요. 실물이나 신용까지 함께 나빠지는 것이 확인되면 그때 생각을 바꿔요."},
+    "real": {"flow": [
+        {"id": "both", "when": "일자리가 나빠지고, 수출도 줄면", "then": "경기가 실제로 식는 흐름이에요. 기업 이익이 줄어 주가 하락이 길어질 수 있어요.", "look": "실업수당 신청이 계속 느는지, 실업률이 뒤따라 오르는지 봐요."},
+        {"id": "jobs", "when": "일자리는 나빠지는데, 수출은 버티면", "then": "몇몇 업종만 좋은 상태일 수 있어요. 소비와 내수가 먼저 약해질 수 있어요.", "look": "반도체를 뺀 수출도 늘고 있는지 봐요."},
+        {"id": "export", "when": "수출은 주는데, 일자리는 버티면", "then": "수출 기업의 이익이 먼저 줄어드는 모양이에요. 일자리는 보통 더 늦게 움직여요.", "look": "다음 달 수출도 줄어드는지, 조업일수가 적어서 준 것인지 봐요."},
+        {"id": "calm", "when": "일자리와 수출이 모두 버티면", "then": "경기가 받쳐 주는 상태예요. 이때의 주가 하락은 경기 침체보다 다른 이유일 때가 많아요.", "look": "실업수당 신청이 늘기 시작하는지 봐요. 실업률보다 먼저 움직여요."}],
+        "judge": "한 달 숫자보다 석 달 방향을 봐요. 수출이 버티는 동안의 주가 하락과 수출이 꺾인 뒤의 하락은 무게가 달라요."},
+    "credit": {"flow": [
+        {"id": "both", "when": "미국과 국내의 금리 차이가 함께 벌어지면", "then": "돈줄이 전체로 조여지는 모양이에요. 빚이 많은 회사부터 힘들어져요.", "look": "관심 회사가 1년 안에 갚을 빚과 가진 돈을 견줘 봐요."},
+        {"id": "us", "when": "미국만 벌어지고, 국내는 조용하면", "then": "아직 미국 쪽 사정일 수 있어요. 국내에는 몇 주 늦게 번질 수도 있어요.", "look": "국내 회사채 금리 차이가 뒤따라 벌어지는지 몇 주 더 봐요."},
+        {"id": "kr", "when": "국내만 벌어지고, 미국은 조용하면", "then": "국내만의 이유가 있을 수 있어요. 국내 회사가 돈을 빌리기 어려워져요.", "look": "회사채와 짧은 돈 가운데 어느 쪽이 벌어졌는지, 국내 금리 인상 때문인지 나눠 봐요."},
+        {"id": "calm", "when": "미국과 국내가 모두 조용하거나 좁혀지면", "then": "회사들이 돈을 빌리는 데 큰 어려움이 없어요. 주가가 흔들려도 회복할 힘이 남아 있어요.", "look": "하이일드 스프레드가 다시 벌어지기 시작하는지 봐요."}],
+        "judge": "신용은 주가보다 먼저 움직일 때가 있어요. 벌어진 금리 차이가 다시 좁혀지는 것이 확인되면 이 걱정은 덜어 내요."},
 }
 NV = "https://m.stock.naver.com/marketindex/domesticInterest/"
 KR_SRC = {"kr_aa": (NV + "KFIA103009", 240), "kr_short": (NV + "KFIA114000", 240), "kr_unrate": ("https://api.stock.naver.com/economic/indicator/KRUNR=ECIX", 1900)}   # 주소, 오래된 값으로 보는 시간(연휴가 길어도 버티게)
@@ -275,6 +289,39 @@ def layer_tag(rows, need):
     return "flat" if not w and not b else "worse" if w >= 2 * b and w else "better" if b >= 2 * w and b else "mixed"
 
 
+def case_of(k, I, tags):
+    """'이렇게 되면 이렇게 돼요'에서 지금 어느 경우인지. 자료가 모자라면 고르지 않고 이유를 적어요"""
+    st = {i: r["state"] for i, r in I.items()}
+    bad = lambda *K: any(st[i] in ("worse", "mixed") for i in K)
+    lack = lambda *K: [I[i]["name"].split(" (")[0] for i in K if st[i] not in SEEN]
+
+    def hold(names):
+        return {"id": None, "why": f"{', '.join(names)}{'을' if (ord(names[-1][-1]) - 44032) % 28 else '를'} 이 기간에 견줄 수 없어서 고르지 않았어요."}
+
+    def hit(i, *K):
+        return {"id": i, "why": ", ".join(f"{I[x]['name'].split(' (')[0]} " + (f"고점보다 {I[x]['from_high']:+.1f}%" if st[x] == "mixed" else I[x]["text"]) for x in K if st[x] in SEEN)}
+    if k == "credit":
+        us, kr = bad("hy"), bad("kr_aa", "kr_short")
+        no = lack("hy") + ([] if kr else lack("kr_aa", "kr_short"))
+        return hold(no) if no else hit("both" if us and kr else "us" if us else "kr" if kr else "calm", "hy", "kr_aa", "kr_short")
+    if k == "real":
+        J = ("unrate", "claims", "jobs", "kr_unrate")
+        job, ex = bad(*J), bad("export")
+        no = ([] if job else lack(*J)) + lack("export")
+        return hold(no) if no else hit("both" if job and ex else "jobs" if job else "export" if ex else "calm", *([x for x in J if bad(x)] or ["unrate", "claims"]), "export")
+    P, F = ("sp500", "kospi"), ("vix", "usdkrw", "usdjpy")
+    if not bad(*P):
+        no = lack(*P) + ([] if bad(*F) else lack(*F))
+        return hold(no) if no else hit("early" if bad(*F) else "calm", *P, *([x for x in F if bad(x)] or ["vix"]))
+    deep = [LAYER[x][0] for x in ("real", "credit") if tags[x] == "worse"]
+    down = [x for x in P if bad(x)]
+    if deep:
+        r = hit("spread", *down)
+        return dict(r, why=f"{r['why']}, {'·'.join(deep)} 나빠지는 쪽")
+    no = [LAYER[x][0] for x in ("real", "credit") if tags[x] == "short"] + lack("usdkrw")
+    return hold(no) if no else hit("won" if bad("usdkrw") else "only", *down, "usdkrw")
+
+
 def who(I):
     """어느 나라 신용이 약해졌는지"""
     kr, us = any(I[k]["state"] == "worse" for k in ("kr_aa", "kr_short")), I["hy"]["state"] == "worse"
@@ -359,6 +406,8 @@ def build(ind, hist, ev, trade, guide, cal, ai, prev, now, kr=None):
             wait = [{"id": i, "name": plan[i]["name"], "metrics": [m["name"] for m in plan[i]["metrics"]], "label": SHORT.format(n=len(plan[i]["metrics"]))} for i, x in PLAN.items() if x == k and i in plan]
             tags[k] = layer_tag(rows, need)
             L[k] = {"name": ln, "ask": ask, "tag": TAG[tags[k]], "state": tags[k], "included": sum(r["state"] in SEEN for r in rows), "need": need, "items": rows, "planned": wait, "say": layer_say(rows, ln, tags[k])}
+        for k in L:
+            L[k]["case"] = case_of(k, I, tags)
         reads = [r for r in ai.get("readings") or [] if r["released"] >= lo]
         na = [r["name"] for r in I.values() if r["state"] == "na"]
         wait = [m for x in L.values() for p in x["planned"] for m in p["metrics"]]

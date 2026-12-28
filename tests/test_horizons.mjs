@@ -12,9 +12,9 @@ const it = (o) => ({ id: "x", name: "지표", unit: "%", guide: null, source_url
 const planned = (name) => [{ id: name, name, metrics: ["가"], label: "누적 표본 부족(보류 2건 포함)" }];
 const hz = (k, i) => ({ horizon: k, name: NAMES[i], from: "2026-01-01", as_of: "2026-12-23T21:00:00+09:00", included_count: 10, missing_or_pending_count: 4 + i, direction_tag: `방향 ${k}`, tone: "m", summary: `${NAMES[i]} 요약이에요.`,
   pending: { values: i ? Array(i).fill("값") : [], planned: ["가", "나", "다", "라"], readings: [] }, sample: k === "1M" ? { ok: true, badge: null, why: [] } : { ok: false, badge: "", why: ["까닭"] }, background: [],
-  layer_rollup: { price: { name: "주가·변동성", ask: "", tag: "엇갈림", state: "mixed", items: [it({})], planned: [] }, real: { name: "실물·수출", ask: "", tag: "표본 부족", state: "short", items: [it({ name: "미국 실업률", guide: "us_jobs" }), it({ state: "na", label: "미확인", text: undefined, start: undefined, start_t: undefined, start_at: undefined, now_t: undefined, now_at: undefined, ser: undefined, from: undefined, to: undefined, now: undefined, read: undefined, rule: undefined, why: "처음 값이 없어요" })], planned: planned("국내 고용") }, credit: { name: "신용", ask: "", tag: "큰 변화 없음", state: "flat", items: [it({})], planned: planned("국내 신용") } },
+  layer_rollup: { price: { name: "주가·변동성", ask: "", tag: "엇갈림", state: "mixed", items: [it({})], planned: [] }, real: { name: "실물·수출", ask: "", tag: "표본 부족", state: "short", case: { id: null, why: "못 골랐어요." }, items: [it({ name: "미국 실업률", guide: "us_jobs" }), it({ state: "na", label: "미확인", text: undefined, start: undefined, start_t: undefined, start_at: undefined, now_t: undefined, now_at: undefined, ser: undefined, from: undefined, to: undefined, now: undefined, read: undefined, rule: undefined, why: "처음 값이 없어요" })], planned: planned("국내 고용") }, credit: { name: "신용", ask: "", tag: "큰 변화 없음", state: "flat", case: { id: "b", why: "이유 값" }, items: [it({})], planned: planned("국내 신용") } },
   divergences: i ? [{ a: "a", b: "b", text: "어긋나요" }] : [], next_checks: [{ d: "2027-01-08", tm: "22:30", id: "us_jobs", name: "미국 고용보고서", text: "확인", guess: false }, { d: "2026-12-01", tm: "22:30", id: "us_cpi", name: "지난 발표", text: "확인", guess: false }] });
-const FULL = { updated: "2026-12-23T12:00:00Z", scope: "범위예요.", note: "안내예요.", horizons: Object.fromEntries(KEYS.map((k, i) => [k, hz(k, i)])), log: [{ week: "2026-W52", t: "2026-12-23T21:00:00+09:00", tags: Object.fromEntries(KEYS.map((k) => [k, `기록 ${k}`])), layers: {}, short: ["1Y"] }] };
+const FULL = { updated: "2026-12-23T12:00:00Z", scope: "범위예요.", note: "안내예요.", how: { credit: { flow: [{ id: "a", when: "가가 되면", then: "나예요.", look: "다를 봐요." }, { id: "b", when: "라가 되면", then: "마예요.", look: "바를 봐요." }], judge: "사를 견줘요." }, real: { flow: [{ id: "a", when: "가", then: "나", look: "다" }], judge: "사" } }, horizons: Object.fromEntries(KEYS.map((k, i) => [k, hz(k, i)])), log: [{ week: "2026-W52", t: "2026-12-23T21:00:00+09:00", tags: Object.fromEntries(KEYS.map((k) => [k, `기록 ${k}`])), layers: {}, short: ["1Y"] }] };
 
 test("지표로 보는 인사이트", { skip: chromium ? false : "playwright 없음", timeout: 90000 }, async () => {
   const types = { html: "text/html", js: "text/javascript", json: "application/json" };
@@ -52,6 +52,10 @@ test("지표로 보는 인사이트", { skip: chromium ? false : "playwright 없
         assert.equal(G.length, 3); assert.deepEqual(G[1], G[0]); assert.deepEqual(G[2], G[0]);
         assert.equal(await p.evaluate(() => [...document.querySelectorAll(".evhl td")].filter((c) => c.scrollWidth > c.clientWidth + 1).length), 0);
         assert.equal(await p.evaluate(() => document.querySelectorAll(".evhl .hzsp path").length), 3, "값이 있는 줄마다 흐름 그래프");
+        // '이렇게 되면 이렇게 돼요'는 접지 않고 표로, 지금 해당하는 경우가 맨 위
+        assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll(".evhw")].map((t) => [t.rows[1].cells[0].textContent.replace(/\s/g, ""), t.querySelectorAll(".now").length])), [["가", 0], ["지금여기라가되면이유값", 1]]);
+        assert.match(t, /아직 정하지 않았어요\. 못 골랐어요/);
+        assert.equal(await p.evaluate(() => [...document.querySelectorAll(".evhw td")].filter((c) => c.scrollWidth > c.clientWidth + 1 || !c.offsetHeight).length), 0);
         assert.equal((await p.textContent(".evht")).includes(`누적 표본 부족(보류 ${4 + i}건 포함)`), k !== "1M", k);
         assert.doesNotMatch(t, /undefined|NaN|null|PENDING|지난 발표/, k);
         assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "가로로 넘치지 않음");
