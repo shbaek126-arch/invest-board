@@ -896,7 +896,7 @@ th.spkh,td.spkc{width:56px;text-align:center;white-space:nowrap}td.spkc .spk{mar
 /* 머리글이 꽉 차는 너비에서는 그림과 '받음'을 빼서 검색칸 자리를 지켜요 */
 @media(min-width:1341px) and (max-width:1440px),(min-width:1601px) and (max-width:1760px){.mast .rf{padding:0 8px!important}.rf>i,.rf small em{display:none}}
 /* 머리글이 한 줄에 다 안 들어가면(긴 아이디, '미국 개장까지 …') mastFit 이 덜 중요한 것부터 줄여요 */
-.mast.t1{column-gap:6px!important}.mast.t1 .rf{padding:0 8px!important}.mast.t1 .rf>i,.mast.t1 .rf small em{display:none}.mast.t2 h1 .brand small{display:none}.mast.t2 h1{padding-right:12px}.mast.t3 .sess>div.ny2{display:none}
+.mast.t1{column-gap:6px!important}.mast.t1 .rf{padding:0 8px!important}.mast.t1 .rf>i,.mast.t1 .rf small em{display:none}.mast.t2 h1 .brand small{display:none}.mast.t2 h1{padding-right:12px}.mast.t3 .sess>div.ny2{display:none}.mast.t4 .stat{flex:0 1 auto;min-width:0;white-space:normal}
 @media(max-width:760px){.mast .rf{padding:4px 8px}.rf b{display:none}.mast .stat{flex:1 1 140px}}
 .rfmsg{position:fixed;z-index:30;max-width:min(320px,calc(100vw - 16px));padding:11px 13px;border:1px solid var(--gold);border-radius:8px;background:var(--sheet);color:var(--ink);font-size:13.5px;line-height:1.6;box-shadow:0 8px 24px #0008}.rfmsg[hidden]{display:none}.rfmsg div{display:flex;gap:8px;margin-top:8px}.rfmsg button{border:1px solid var(--rule);border-radius:6px;background:transparent;color:var(--ink);font:inherit;font-size:13px;padding:4px 10px;cursor:pointer}
 /* 종목 시장 표시: 넓으면 '코스피', 좁은 화면(760px 이하)이나 좁은 칸(.s)은 약자 + 설명 줄 */
@@ -6406,8 +6406,8 @@ tick();sess();setInterval(tick,1000);setInterval(sess,20000);
   setInterval(()=>{if(!document.hidden)loadNews()},180000);setInterval(()=>{if(!ANA.includes(cat))loadNB()},600000);setInterval(()=>{if(!document.hidden)loadInsights()},120000);setInterval(()=>{if(cat==="advisor")loadAdv()},600000);setInterval(()=>{if(cat==="track"||cat==="xrp"||cat==="vinv")loadWatch()},600000);setInterval(()=>{if(cat==="vinv"&&!document.hidden&&!document.activeElement?.closest?.(".vpf"))renderVinv()},60000);setInterval(()=>{if(cat==="money")loadMoney()},300000);setInterval(()=>{if(cat==="theme")loadThemes()},300000);setInterval(()=>{if(cat==="xrp"){loadXrp();c1Data()}},600000);setInterval(()=>{if(cat==="xrp"&&!document.hidden&&C1T&&!c1It())c1Data()},60000);setInterval(()=>{if(cat==="crypto"&&!document.hidden)loadCrypto()},180000);
   setInterval(()=>{if(!RELAY)loadSnapshots().then(renderMkt)},120000);
 })();
-/* 머리글 한 줄 맞춤: 넘칠 때만 새로고침 칸 → 로고 옆 작은 글 → 다음 일정 순서로 줄여요 */
-;(()=>{const m=document.querySelector(".mast"),T=["t1","t2","t3"];if(!m)return;let key="";
+/* 머리글 한 줄 맞춤: 넘칠 때만 새로고침 칸 → 로고 옆 작은 글 → 다음 일정 순서로 줄이고, 그래도 넘치면(수집이 늦다는 안내가 길 때) 상태 글을 두 줄로 바꿔요 */
+;(()=>{const m=document.querySelector(".mast"),T=["t1","t2","t3","t4"];if(!m)return;let key="";
   const fit=()=>{const k=innerWidth+"|"+[...m.querySelectorAll(".sess,.stat,.acct,.rf,.clock")].map(e=>e.textContent.length+"."+e.hidden).join();if(k===key)return;key=k;
     m.classList.remove(...T);if(getComputedStyle(m).flexWrap!=="nowrap"||innerWidth<=760)return;const over=()=>m.scrollWidth>m.clientWidth+1;for(const t of T){if(!over())break;m.classList.add(t)}};
   addEventListener("resize",fit);new MutationObserver(fit).observe(m,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["hidden"]});if(document.fonts)document.fonts.ready.then(()=>{key="";fit()});fit()})();
