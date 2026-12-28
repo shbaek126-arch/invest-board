@@ -122,6 +122,9 @@ def growth(f):
 
 def fin_out(f, mk):
     keep = {"years": (f.get("years") or [])[-5:], "unit": "원" if mk == "kr" else "달러"}
+    old = us.old_fy(f) if mk == "us" else None
+    if old:
+        keep["old"] = old
     if f.get("fx"):
         keep["fx"] = f["fx"]
     if f.get("fx_unk"):   # 달러로 못 바꾼 금액은 달러처럼 보이지 않게 비움

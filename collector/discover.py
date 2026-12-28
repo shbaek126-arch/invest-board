@@ -370,6 +370,9 @@ def company_out(c, spec, status):
     fin = {"years": f.get("years", [])[-5:], "unit": "원" if mk == "kr" else "달러"}
     for k in keep:
         fin[k.replace("_list", "")] = (c["metrics"].get("fcf_list") if k == "fcf_list" else f.get(k) or [])[-5:]
+    old = us.old_fy(f) if mk == "us" else None
+    if old:
+        fin["old"] = old
     if c.get("fx_unk"):   # 달러로 못 바꾼 금액은 달러처럼 보이지 않게 비움
         fin.update({k: [None] * len(v) for k, v in fin.items() if isinstance(v, list) and k != "years"})
     fin["opm"] = (c["metrics"].get("opm_list") or [])[-5:]

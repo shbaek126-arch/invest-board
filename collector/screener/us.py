@@ -451,6 +451,18 @@ def to_usd(f, cache):
     return dict(f, fx=x, **{k: [None if v is None else v * x["rate"] for v in f.get(k) or []] for k in MONEY if k in f})
 
 
+OLD_FY = 500   # 결산일에서 이만큼 지나면 다음 해 연간 보고서가 이미 나왔을 때(1년 + 20-F 제출 기한 넉 달 + 여유)
+
+
+def old_fy(f, today=None):
+    """SEC 재무 자료에 다음 해 실적이 아직 없는 회사의 표시. {"end": 결산일, "label": "2024년 실적 기준"}, 아니면 None"""
+    end = (f.get("ends") or [""])[-1]
+    if not end or _days(end, today or datetime.now(KST).strftime("%Y-%m-%d")) <= OLD_FY:
+        return None
+    y, m = end[:4], int(end[5:7])
+    return {"end": end, "label": f"{y}년 실적 기준" if m == 12 else f"{y}년 {m}월 결산 실적 기준"}
+
+
 # ---------------- 주식이 여러 종류인 회사의 시가총액 ----------------
 CAP_UP = (1.1, 10)   # 다시 센 값이 목록 값의 몇 배일 때 고칠지. 10배가 넘으면 주식 병합 같은 다른 까닭일 수 있어 고치지 않음
 
