@@ -77,7 +77,11 @@ HOW = {
 NV = "https://m.stock.naver.com/marketindex/domesticInterest/"
 KR_SRC = {"kr_aa": (NV + "KFIA103009", 240), "kr_short": (NV + "KFIA114000", 240), "kr_unrate": ("https://api.stock.naver.com/economic/indicator/KRUNR=ECIX", 1900)}   # 주소, 오래된 값으로 보는 시간(연휴가 길어도 버티게)
 SCOPE = "미국과 국내 지표를 함께 봐요. 국내는 주가, 환율, 수출, 실업률, 회사채 금리를 보고, 취업자 수와 기업어음 금리는 아직 들어 있지 않아요."
-BACK = [("us10y", "미국 10년 금리"), ("kr3y", "한국 3년 금리"), ("cpi", "미국 소비자물가 상승률")]   # 배경. 판정에 넣지 않아요
+# 배경. 판정에 넣지 않아요: (지표, 이름, 오르면, 내리면). 0.1%p 아래로 움직였으면 '거의 그대로'로 적어요
+BACK = [("us10y", "미국 10년 금리", "돈을 빌리는 값이 비싸졌어요. 먼 앞날의 이익을 기대하는 성장주에 부담이에요.", "돈을 빌리는 값이 싸졌어요. 성장주의 부담은 줄지만, 경기 걱정 때문에 내린 것인지도 봐요."),
+        ("kr3y", "한국 3년 금리", "국내 대출과 회사채 금리도 오르기 쉬워요. 빚이 많은 회사에 부담이에요.", "국내 대출과 회사채 금리도 내리기 쉬워요. 기준금리를 내릴 것이라는 기대가 들어 있을 수 있어요."),
+        ("cpi", "미국 소비자물가 상승률", "물가가 더 빨리 올랐어요. 연준이 금리를 내리기 어려워져요.", "물가가 천천히 올랐어요. 연준이 금리를 내릴 여유가 생겨요.")]
+BACK_FLAT = 0.1
 PLAN = {"kr_credit": "credit", "kr_jobs": "real"}   # 자료를 이으면 이 층에 들어올 '준비 중' 지표
 STATE = {"worse": "나빠짐", "better": "나아짐", "flat": "큰 변화 없음", "mixed": "고점에서 크게 밀림", "none": "새 발표 없음", "na": "미확인"}
 TAG = {"worse": "나빠지는 쪽", "better": "나아지는 쪽", "mixed": "엇갈림", "flat": "큰 변화 없음", "short": "표본 부족"}
@@ -347,33 +351,41 @@ def direction(t, cr="미국 신용"):
 
 
 def diverge(I, trade, h):
-    """서로 어긋나는 것. 까닭은 짐작하지 않고 어긋난 사실과 확인할 점만 적어요"""
+    """서로 어긋나는 것: 제목 · 두 값 · 이런 뜻일 수 있어요(mean) · 이어서 확인할 것(look). 이유는 확정하지 않고 '…일 수 있어요'로만 적어요"""
     out = []
-
-    def add(a, b, t):
-        out.append({"a": a, "b": b, "text": t})
     st = {k: v["state"] for k, v in I.items()}
     tx = {k: v.get("text") for k, v in I.items()}
+
+    def add(a, b, title, mean, look, *more):
+        P = [[I[k]["name"].split(" (")[0], tx[k]] for k in (a, b) if k in I] + [list(m) for m in more]
+        out.append({"a": a, "b": b, "title": title, "pair": P, "mean": mean, "look": look, "text": f"{title} {', '.join(f'{n} {v}' for n, v in P)}. {look}"})
     for k in ("sp500", "kospi"):
         if st[k] == "mixed":
-            add(k, "high", f"{I[k]['name']}{'은' if k == 'sp500' else '는'} 기간의 처음보다 {tx[k]}지만, 기간 안 고점보다는 {I[k]['from_high']:+.1f}%예요. 처음과 끝만 견주면 중간에 크게 밀린 것이 안 보여요.")
+            add(k, "high", f"{I[k]['name']} 주가가 기간 안 고점에서 크게 밀렸어요.", "처음과 끝만 견주면 중간에 크게 밀린 것이 안 보여요. 회복한 것으로 보기는 일러요.", "고점과의 거리가 다시 좁혀지는지 봐요.", ("고점보다", f"{I[k]['from_high']:+.1f}%"))
     if {st["sp500"], st["kospi"]} == {"worse", "better"}:
-        add("sp500", "kospi", f"S&P 500은 {tx['sp500']}, 코스피는 {tx['kospi']}예요. 한국만의 이유가 있는지 확인할 때예요.")
+        add("sp500", "kospi", "미국과 한국 주가가 반대로 움직였어요.", "한 나라에만 있는 이유가 있을 수 있어요. 환율이나 큰 업종 하나가 지수를 움직였을 수도 있어요.", "원/달러 환율과 외국인 순매매도 같은 때에 바뀌었는지 봐요.")
     if st["export"] == "better" and st["kospi"] == "worse":
-        add("export", "kospi", f"수출 합계는 1년 전보다 {tx['export']}인데 코스피는 {tx['kospi']}예요. 기업 이익 전망이 어느 쪽을 따라가는지 확인해요.")
+        add("export", "kospi", "수출은 늘었는데 코스피는 내렸어요.", "주가가 앞으로 이익이 줄 것을 먼저 걱정하는 것일 수 있어요. 수출 금액이 늘어도 회사 이익은 덜 늘 수 있어요.", "기업 이익 전망이 수출과 주가 가운데 어느 쪽을 따라가는지 봐요.")
     if st["export"] == "worse" and st["kospi"] == "better":
-        add("export", "kospi", f"코스피는 {tx['kospi']} 올랐는데 수출 합계는 {tx['export']}예요. 실적이 따라오는지 확인해요.")
+        add("export", "kospi", "수출은 줄었는데 코스피는 올랐어요.", "주가가 앞으로의 회복을 먼저 기대하는 것일 수 있어요. 실적이 안 따라오면 되돌려질 수 있어요.", "다음 수출과 기업 실적이 따라오는지 봐요.")
     x = exports(trade, HZ[h][2], "반도체") if st["export"] in ("worse", "better", "flat") else None
     if x and abs(I["export"]["change"] - x[0]) >= 20:
-        add("export", "ex_semi", f"수출 합계는 {tx['export']}, 반도체를 빼면 {x[0]:+.1f}%예요(보드가 셈한 값). 반도체 하나에 얼마나 기대는지 함께 봐요.")
+        up = I["export"]["change"] > x[0]
+        add("export", "ex_semi", "반도체를 빼면 수출 모습이 달라요.", "반도체가 전체 숫자를 끌어올리고 있어요. 반도체 경기가 꺾이면 전체가 함께 약해질 수 있어요." if up else "반도체가 전체 숫자를 끌어내리고 있어요. 다른 품목은 더 잘 버티고 있어요.", "수출입 동향 화면에서 반도체 말고도 늘어난 품목이 있는지 봐요.", ("반도체를 뺀 수출(보드가 셈한 값)", f"{x[0]:+.1f}%"))
     if st["hy"] == "worse" and st["sp500"] in ("better", "flat"):
-        add("hy", "sp500", f"미국 주가는 버티는데 하이일드 스프레드는 {tx['hy']} 벌어졌어요. 돈줄이 먼저 조여지는지 확인해요.")
+        add("hy", "sp500", "미국 주가는 버티는데 미국 신용은 나빠졌어요.", "돈을 빌려주는 쪽이 주식시장보다 먼저 위험을 느낀 것일 수 있어요. 주가가 뒤따라 흔들릴 때도 있어요.", "하이일드 스프레드가 더 벌어지는지, 다시 좁혀지는지 봐요.")
     if st["hy"] in ("better", "flat") and st["kospi"] == "worse":
-        add("hy", "kospi", {"worse": f"코스피가 내리고 국내 회사채 금리 차이도 {tx['kr_aa']} 벌어졌는데 미국 신용은 조용해요. 국내만의 이유가 있는지 확인해요.", "na": "코스피는 내렸지만 미국 신용은 조용해요. 국내 회사채 금리는 이번에 확인하지 못했어요."}.get(st["kr_aa"], "코스피는 내렸지만 미국과 국내의 회사채 금리 차이는 조용해요. 주식시장 안의 흔들림인지, 돈줄로 번지는지 이어서 확인해요."))
+        kr = st["kr_aa"]
+        if kr == "worse":
+            add("hy", "kospi", "국내 주가와 국내 신용만 약해졌어요.", "미국 신용은 조용해서, 국내만의 이유가 있을 수 있어요.", "국내 짧은 돈 금리 차이도 함께 벌어지는지 봐요.", (I["kr_aa"]["name"], tx["kr_aa"]))
+        elif kr in SEEN:
+            add("hy", "kospi", "코스피는 내렸는데 신용은 조용해요.", "돈줄이 막혀서 내린 것은 아닐 수 있어요. 주식시장 안의 흔들림으로 끝날 때도 많아요.", "미국과 국내의 회사채 금리 차이가 뒤늦게 벌어지는지 봐요.", (I["kr_aa"]["name"], tx["kr_aa"]))
+        else:
+            add("hy", "kospi", "코스피는 내렸는데 미국 신용은 조용해요.", "국내 회사채 금리는 이번에 확인하지 못해서, 국내 돈줄이 괜찮은지는 아직 말할 수 없어요.", "국내 회사채 금리 차이가 다음 계산에 들어오는지 봐요.")
     if st["hy"] == "worse" and st["kr_aa"] in ("flat", "better"):
-        add("hy", "kr_aa", f"미국 하이일드 스프레드는 {tx['hy']} 벌어졌는데 국내 회사채 금리 차이는 {tx['kr_aa']}예요. 미국 쪽 사정인지, 국내로 번지는지 몇 주 더 확인해요.")
+        add("hy", "kr_aa", "미국 신용만 나빠지고 국내는 조용해요.", "아직 미국 쪽 사정일 수 있어요. 국내에는 늦게 번질 수도 있어요.", "국내 회사채 금리 차이가 뒤따라 벌어지는지 몇 주 더 봐요.")
     if st["unrate"] == "better" and st["jobs"] == "worse":
-        add("unrate", "jobs", "실업률은 내렸는데 일자리 수는 줄었어요. 일하려는 사람이 줄어 실업률이 낮아 보이는지 확인해요.")
+        add("unrate", "jobs", "미국 실업률은 내렸는데 일자리는 줄었어요.", "일하려는 사람이 줄어서 실업률이 낮아 보이는 것일 수 있어요.", "고용보고서에서 경제활동참가율도 내렸는지 봐요.")
     return out
 
 
@@ -421,8 +433,8 @@ def build(ind, hist, ev, trade, guide, cal, ai, prev, now, kr=None):
         H[h] = {"horizon": h, "name": nm, "from": lo, "as_of": now.isoformat(timespec="seconds"), "included_count": sum(x["included"] for x in L.values()), "missing_or_pending_count": n,
                 "pending": {"values": na, "planned": wait, "readings": weak}, "readings_count": len(reads), "direction_tag": tag, "tone": tone, "summary": f"지난 {'한 주' if h == '1W' else '한 달' if h == '1M' else '석 달' if h == '3M' else '여섯 달' if h == '6M' else '한 해'} 동안 {say}이에요.",
                 "sample": {"ok": not why, "badge": None if not why else SHORT.format(n=n), "why": why}, "layer_rollup": L, "divergences": diverge(I, trade, h), "next_checks": checks(h, cal, guide, now),
-                "background": [dict(name=b, text=f"{s[0][1]:.2f}% → {y[-1][1]:.2f}%", source_url=C[i]["source_url"], as_of_timestamp=C[i]["as_of_timestamp"], max_age_hours=C[i]["max_age_hours"], source_tier=C[i]["source_tier"])
-                               for i, b in BACK if i in C and not (h == "1W" and i == "cpi") for y in [rows_of(hist, i)] if y for s in [span(y, h, i)] if s]}
+                "background": [dict(name=b, change=f"{y[-1][1] - s[0][1]:+.2f}%p", read="거의 그대로예요. 지금 방향을 바꿀 만한 움직임은 아니에요." if abs(y[-1][1] - s[0][1]) < BACK_FLAT else up if y[-1][1] > s[0][1] else dn, text=f"{s[0][1]:.2f}% → {y[-1][1]:.2f}%", source_url=C[i]["source_url"], as_of_timestamp=C[i]["as_of_timestamp"], max_age_hours=C[i]["max_age_hours"], source_tier=C[i]["source_tier"])
+                               for i, b, up, dn in BACK if i in C and not (h == "1W" and i == "cpi") for y in [rows_of(hist, i)] if y for s in [span(y, h, i)] if s]}
     # 주마다 한 줄씩 쌓는 판독 기록. 앞 줄은 고치지 않아요
     log = list(prev.get("log") or [])
     wk = "{}-W{:02d}".format(*now.isocalendar()[:2])

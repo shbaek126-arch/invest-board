@@ -124,6 +124,16 @@ for k, v in Z.HOW.items():
     assert len(ids) == len(set(ids)) >= 4 and all(c["when"] and c["then"] and c["look"] for c in v["flow"]) and v["judge"], k
 assert all(y["case"]["id"] is None for x in empty["horizons"].values() for y in x["layer_rollup"].values())
 
+# 어긋나는 것과 배경도 같은 표: 제목·두 값·뜻·이어서 확인할 것이 빠지지 않아요(2026-12-28 사용자 요청)
+n = 0
+for d in (data(kospi=dn), data(kospi=dn, hy=up), data(kospi=dn, kr_aa=daily(lambda t: .5 + .5 * t)), data(hy=up), data(kospi=daily(lambda t: 100 + 200 * t if t < .6 else 130)), jump, (*data(kospi=dn)[:4], {})):
+    for x in run(d)["horizons"].values():
+        for v in x["divergences"]:
+            n += 1
+            assert all(v[k] for k in ("title", "mean", "look", "text")) and len(v["pair"]) >= 2 and all(a and b for a, b in v["pair"]), v
+        assert all(b["read"].endswith("요.") and b["change"].endswith("%p") for b in x["background"])
+assert n >= 10
+
 # 국내 신용: 어느 나라 신용인지 이름을 바로 적고, 못 받으면 지난 값과 지난 날짜 그대로
 assert run(data(kr_aa=daily(lambda t: .5 + .5 * t)))["horizons"]["1Y"]["direction_tag"] == "국내 신용이 약해짐"
 assert run(data(kr_aa=daily(lambda t: .5 + .5 * t), hy=daily(lambda t: 3 + 2 * t)))["horizons"]["1Y"]["direction_tag"] == "미국·국내 신용이 약해짐"
