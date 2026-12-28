@@ -59,6 +59,8 @@ test("보던 자리로 돌아오고, 가는 곳이 보여요", { skip: chromium 
       const y1 = await top(go);
       await click(go); await title("지분구조"); await p.waitForFunction(() => { const e = document.querySelector("#odet"); return e && /시험회사30/.test(e.textContent) && e.getBoundingClientRect().top < innerHeight / 2; });
       assert.match(await bar(), /← 회사 프로필 보던 자리로/);
+      const look = await p.evaluate(() => { const d = document.querySelector("#bkbar>div"), s = getComputedStyle(d); return [s.animationName, getComputedStyle(d.querySelector("[data-bk]")).color, s.borderColor]; });
+      assert.deepEqual(look, ["bkglow", "rgb(201, 182, 255)", "rgb(201, 182, 255)"], "연보라로 은은하게 깜빡임");
       await click("[data-bk]"); await title("회사 프로필"); await near(go, y1, "단추로 돌아오기"); await p.waitForTimeout(300);
       await click(go); await title("지분구조"); await p.waitForTimeout(300); await p.evaluate(() => history.back()); await title("회사 프로필"); await near(go, y1, "뒤로 가기");
 
