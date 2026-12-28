@@ -10,7 +10,7 @@
 --bg:light-dark(#e8edf4,#070e1a);--sheet:light-dark(#ffffff,#0d182a);--mast:#0a1424;--mastink:#e6edf7;--mastmute:#8a9bb5;--mastline:#1f2f4a;--mastfield:#111f35;
 --ink:light-dark(#0e1a2d,#dce5f1);--mute:light-dark(#5a6a82,#8394ad);--rule:light-dark(#e0e6ee,#18263c);--rule2:light-dark(#c2ccda,#26385a);
 --up:light-dark(#c8371e,#ff6f61);--ma5:light-dark(#d62828,#ff4d4d);--ma20:light-dark(#1f5fd6,#4d8dff);--ma60:light-dark(#7b3fd1,#b07cff);--ma120:light-dark(#e07b00,#ffb347);--down:light-dark(#1d5fbf,#64a6ff);--hi:light-dark(#eef4fb,#13233b);
---gold:light-dark(#a8790f,#d9b25a);--teal:light-dark(#0f7a73,#3cc4b4);
+--gold:light-dark(#a8790f,#d9b25a);--teal:light-dark(#0f7a73,#3cc4b4);--back:light-dark(#6a4bc4,#c9b6ff);
 --srch:light-dark(#3f5475,#dbe4f0);--srchbg:light-dark(#f3f6fb,#1a2b47);--c-watch:light-dark(#1f6f80,#5fc0cf);--c-kr:light-dark(#2f7a55,#6fd0a0);--c-us:light-dark(#1d5fbf,#7aa7ff);--c-idx:light-dark(#6b4fa8,#b9a3ef);--c-coin:light-dark(#a86200,#e8b050)}
 :root[data-theme]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -930,8 +930,11 @@ tr>td [data-in]::after,tr>td[data-in]::after{font-weight:400}
 /* 칸이 많은 지분구조·회사 프로필 표는 폭이 늘지 않게 이름 아래 줄에 */tr.orow>td.nm[data-in]::after{display:block;margin:0 0 0 13px}
 /* 보던 자리로 돌아가기 */
 .bkbar{position:sticky;bottom:12px;height:0;z-index:8;align-self:flex-start;margin-left:14px}.bkbar[hidden]{display:none}
-.bkbar>div{position:absolute;left:0;bottom:0;display:flex;width:max-content;max-width:calc(100vw - 24px);border:1px solid var(--gold);border-radius:6px;background:var(--sheet);box-shadow:0 4px 14px #0008;overflow:hidden}
-.bkbar button{font:inherit;font-size:13.5px;font-weight:700;color:var(--gold);background:transparent;border:0;padding:8px 13px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bkbar button+button,.bkbar span+button{border-left:1px solid var(--rule2);color:var(--mute);flex:none}.bkbar button:hover{background:var(--tapbg)}
+.bkbar>div{position:absolute;left:0;bottom:0;display:flex;width:max-content;max-width:calc(100vw - 24px);border:1px solid var(--back);border-radius:6px;background:color-mix(in srgb,var(--back) 10%,var(--sheet));box-shadow:0 4px 14px #0008;overflow:hidden}
+/* 돌아가기 단추만 쓰는 연보라(2026-12-28 사용자 요청). 바탕과 테두리 빛만 은은하게 밝아졌다 어두워지고 글자는 늘 또렷해요. 마우스를 올리면 멈춰요 */
+@keyframes bkglow{50%{background:color-mix(in srgb,var(--back) 34%,var(--sheet));box-shadow:0 4px 14px #0008,0 0 16px color-mix(in srgb,var(--back) 60%,transparent)}}
+@media(prefers-reduced-motion:no-preference){.bkbar>div:has([data-bk]){animation:bkglow 2.6s ease-in-out infinite}.bkbar>div:hover,.bkbar>div:focus-within{animation-play-state:paused!important}}
+.bkbar button{font:inherit;font-size:13.5px;font-weight:700;color:var(--back);background:transparent;border:0;padding:8px 13px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bkbar button+button,.bkbar span+button{border-left:1px solid var(--rule2);color:var(--mute);flex:none}.bkbar button:hover{background:var(--tapbg)}
 .bkbar span{padding:8px 13px;font-size:13px}
 @media(max-width:1100px){.bkbar{position:fixed;left:12px;bottom:12px;margin:0}}
 @media(max-width:760px){.bkbar{bottom:calc(66px + env(safe-area-inset-bottom,0px))}}
