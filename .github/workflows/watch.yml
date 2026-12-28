@@ -9,7 +9,7 @@ on:
         default: ""
   push:
     branches: [main]
-    paths: ["collector/watch.py", "collector/biopress.py", "collector/bio_feeds.txt"]
+    paths: ["collector/watch.py", "collector/biopress.py", "collector/bio_feeds.txt", "collector/origurl.py"]
 
 permissions:
   contents: write
@@ -42,6 +42,7 @@ jobs:
           python collector/datasync.py pull
           python -u collector/biopress.py || echo "바이오 전문지 수집 실패 (종목 감시는 계속)"
           python -u collector/watch.py
+          python -u collector/origurl.py || echo "원문 주소 바꾸기 실패(다음 실행 때 다시)"
           python -u collector/filingparse.py || echo "공시 숫자 읽기 실패(다음 실행 때 다시)"
           if [ -f /tmp/track-audio/track.mp3 ]; then
             (cd /tmp/track-audio && git init -q -b audio-track && git add -A && git -c user.name=news-bot -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -q -m "종목 감시 음성" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" audio-track) || echo "음성 올리기 실패"
