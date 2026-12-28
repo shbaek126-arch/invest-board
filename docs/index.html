@@ -895,6 +895,8 @@ th.spkh,td.spkc{width:56px;text-align:center;white-space:nowrap}td.spkc .spk{mar
 .rf small em{font-style:normal}.rf.on b{color:#3cc4b4}
 /* 머리글이 꽉 차는 너비에서는 그림과 '받음'을 빼서 검색칸 자리를 지켜요 */
 @media(min-width:1341px) and (max-width:1440px),(min-width:1601px) and (max-width:1760px){.mast .rf{padding:0 8px!important}.rf>i,.rf small em{display:none}}
+/* 머리글이 한 줄에 다 안 들어가면(긴 아이디, '미국 개장까지 …') mastFit 이 덜 중요한 것부터 줄여요 */
+.mast.t1{column-gap:6px!important}.mast.t1 .rf{padding:0 8px!important}.mast.t1 .rf>i,.mast.t1 .rf small em{display:none}.mast.t2 h1 .brand small{display:none}.mast.t2 h1{padding-right:12px}.mast.t3 .sess>div.ny2{display:none}
 @media(max-width:760px){.mast .rf{padding:4px 8px}.rf b{display:none}.mast .stat{flex:1 1 140px}}
 .rfmsg{position:fixed;z-index:30;max-width:min(320px,calc(100vw - 16px));padding:11px 13px;border:1px solid var(--gold);border-radius:8px;background:var(--sheet);color:var(--ink);font-size:13.5px;line-height:1.6;box-shadow:0 8px 24px #0008}.rfmsg[hidden]{display:none}.rfmsg div{display:flex;gap:8px;margin-top:8px}.rfmsg button{border:1px solid var(--rule);border-radius:6px;background:transparent;color:var(--ink);font:inherit;font-size:13px;padding:4px 10px;cursor:pointer}
 /* 종목 시장 표시: 넓으면 '코스피', 좁은 화면(760px 이하)이나 좁은 칸(.s)은 약자 + 설명 줄 */
@@ -4876,7 +4878,7 @@ const oKey=o=>o.mk+":"+o.code;
 const oPct=(v,d)=>v==null||isNaN(v)?"-":(+v).toFixed(d??(Math.abs(v)<1&&v!==0?2:1))+"%";
 const oPP=v=>v==null||isNaN(v)?'<span class="sm">-</span>':`<b class="${v>0?"up":v<0?"down":""}">${v>0?"+":""}${(+v).toFixed(2)}%p</b>`;
 const O_WORD={"매수 쪽":"사는 쪽 많음","매도 쪽":"파는 쪽 많음","엇갈림":"방향 없음","거래 없음":"매매 없음"};
-const oLab=(l,tip)=>{const c=/꾸준히 매수|매수 쪽|가끔 매수|늘림|증가|늘리는/.test(l||"")?"good":/꾸준히 매도|매도 쪽|가끔 매도|줄임|감소|줄이는/.test(l||"")?"bad":"mid";return `<span class="gt ${c}"${tip?` title="${esc(tip)}"`:""}>${esc(O_WORD[l]||l||"-")}</span>`};
+const oLab=(l,tip)=>{if(!l)return '<span class="gt mid" title="이번에 자료를 받지 못했거나 아직 기록이 없어요. 사고판 것이 없다는 뜻이 아니에요.">자료 없음</span>';const c=/꾸준히 매수|매수 쪽|가끔 매수|늘림|증가|늘리는/.test(l||"")?"good":/꾸준히 매도|매도 쪽|가끔 매도|줄임|감소|줄이는/.test(l||"")?"bad":"mid";return `<span class="gt ${c}"${tip?` title="${esc(tip)}"`:""}>${esc(O_WORD[l]||l)}</span>`};
 /* 매매 흐름 배지에 실제로 센 달 수를 붙여요 (2026-12-27 사용자 질문: '꾸준히 매수'가 옆 칸 '1년 변화'와 같은 뜻인지) */
 const oMon=(pn,ms)=>pn?`최근 ${(ms||[]).length||12}개월 가운데 산 달 ${pn[0]} · 판 달 ${pn[1]}`:"";
 const oN=v=>v==null||isNaN(v)?"-":Math.round(v).toLocaleString();
@@ -6404,6 +6406,11 @@ tick();sess();setInterval(tick,1000);setInterval(sess,20000);
   setInterval(()=>{if(!document.hidden)loadNews()},180000);setInterval(()=>{if(!ANA.includes(cat))loadNB()},600000);setInterval(()=>{if(!document.hidden)loadInsights()},120000);setInterval(()=>{if(cat==="advisor")loadAdv()},600000);setInterval(()=>{if(cat==="track"||cat==="xrp"||cat==="vinv")loadWatch()},600000);setInterval(()=>{if(cat==="vinv"&&!document.hidden&&!document.activeElement?.closest?.(".vpf"))renderVinv()},60000);setInterval(()=>{if(cat==="money")loadMoney()},300000);setInterval(()=>{if(cat==="theme")loadThemes()},300000);setInterval(()=>{if(cat==="xrp"){loadXrp();c1Data()}},600000);setInterval(()=>{if(cat==="xrp"&&!document.hidden&&C1T&&!c1It())c1Data()},60000);setInterval(()=>{if(cat==="crypto"&&!document.hidden)loadCrypto()},180000);
   setInterval(()=>{if(!RELAY)loadSnapshots().then(renderMkt)},120000);
 })();
+/* 머리글 한 줄 맞춤: 넘칠 때만 새로고침 칸 → 로고 옆 작은 글 → 다음 일정 순서로 줄여요 */
+;(()=>{const m=document.querySelector(".mast"),T=["t1","t2","t3"];if(!m)return;let key="";
+  const fit=()=>{const k=innerWidth+"|"+[...m.querySelectorAll(".sess,.stat,.acct,.rf,.clock")].map(e=>e.textContent.length+"."+e.hidden).join();if(k===key)return;key=k;
+    m.classList.remove(...T);if(getComputedStyle(m).flexWrap!=="nowrap"||innerWidth<=760)return;const over=()=>m.scrollWidth>m.clientWidth+1;for(const t of T){if(!over())break;m.classList.add(t)}};
+  addEventListener("resize",fit);new MutationObserver(fit).observe(m,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["hidden"]});if(document.fonts)document.fonts.ready.then(()=>{key="";fit()});fit()})();
 /* ---------- 지금 보는 종목 띠 (2026-12-09 사용자 요청) ----------
    종목 감시·지분구조·회사 프로필·종목 발굴·투자검토·XRP에서 종목 자세히 보기를 아래로 내리면
    종목 이름(머리)이 화면 위로 사라져요. 그때 위에 이름 띠를 붙여서 어느 종목을 보고 있는지 알려 줘요. */
