@@ -506,7 +506,7 @@ main{grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:
  .mast{gap:8px;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top,0px));flex-wrap:nowrap}.mast h1{font-size:17px}.mast h1 small,.clock{display:none}
  .qbtn{display:inline-block;margin-left:auto;background:none;border:1px solid var(--mastline);color:var(--mastink);font:inherit;font-size:14px;padding:3px 9px;cursor:pointer}
  .mast .search{display:none}.mast.qopen{flex-wrap:wrap}.mast.qopen .search{display:flex}
- .stat{font-size:12px}.rf{font-size:0;padding:4px 9px}.rf::before{content:"↻";font-size:14px}
+ .stat{font-size:12px}
  .today{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 8px;padding:11px 10px 6px;font-size:12px}.today .tt{grid-column:1/-1;justify-self:end;flex-direction:row;height:auto;padding:2px 12px;gap:6px;font-size:12px}.today .tt b{font-size:13px}.tkbox{height:70px}.tkc{height:56px}.tkpg{bottom:-10px}.tkbox{grid-template-columns:minmax(0,1fr)!important}.tkc{padding:0 8px;border-left:0}.tkc:not(.on){display:none}.tkr{grid-template-columns:minmax(0,1fr) auto auto;gap:5px;font-size:12px;line-height:18px}.tks{font-size:12px;line-height:16px}
  body{padding-bottom:calc(58px + env(safe-area-inset-bottom,0px))}.mnav{display:grid}
 }
@@ -851,9 +851,9 @@ th.spkh,td.spkc{width:56px;text-align:center;white-space:nowrap}td.spkc .spk{mar
  .sess>div{padding:0 16px}.sess b{font-size:16.5px;line-height:1.3}.sess b i{font-size:12.5px;vertical-align:1px}
 }
 @media(min-width:761px) and (max-width:1600px){.mast{column-gap:12px}.mast .search{flex-basis:215px}.mast h1{padding-right:16px}.sess>div{padding:0 10px}.mast .acct{padding-left:11px}.mast .stat{padding:4px 9px}
- .mast .rf{font-size:0;padding:8px 11px}.mast .rf::before{content:"↻";font-size:17px}}
+ }
 /* 1341~1799px(노트북): 머리글 마지막 칸(아이디·사용자 관리·로그아웃)이 혼자 둘째 줄로 내려가 화면 위가 60px 넘게 낭비됐어요(2026-12-14 주간 점검) → 간격·검색칸만 조금 줄여 한 줄에 맞춰요 */
-@media(min-width:1601px) and (max-width:1899px){.mast{column-gap:12px}.mast .search{flex-basis:190px}.mast .rf{font-size:0;padding:8px 11px}.mast .rf::before{content:"↻";font-size:17px}}
+@media(min-width:1601px) and (max-width:1899px){.mast{column-gap:12px}.mast .search{flex-basis:190px}}
 @media(min-width:1341px) and (max-width:1600px){.mast{column-gap:8px}.mast .search{flex-basis:150px}.mast h1 .brand small{display:none}}
 @media(min-width:1341px) and (max-width:1599px){.sess>div.ny2{display:none}}
 @media(min-width:761px) and (max-width:1340px){.mast{column-gap:10px}.mast .search{flex-basis:150px}.mast h1 .brand small{display:none}.clock b{font-size:17px}.sess b{font-size:15px}.clock small,.sess small{font-size:12.5px}.sess>div{padding:0 8px}.mast .acct a{margin-right:7px}
@@ -884,11 +884,19 @@ th.spkh,td.spkc{width:56px;text-align:center;white-space:nowrap}td.spkc .spk{mar
  .mast .sess{display:contents}.mast .sess>div{order:4}
  .mast .clock,.mast .sess>div,.mast .stat,.mast .rf,.mast .acct{border:1px solid #2b4268!important;border-radius:6px;padding:0 14px!important;box-sizing:border-box;height:50px;justify-content:center;background:#0f1d33}
  .mast .clock{min-width:150px}
- .mast .rf{display:flex;align-items:center}
  .mast .stat{gap:0;cursor:pointer}.mast .stat::after{content:"점검 ▸";margin-left:12px;padding:2px 7px;border:1px solid #3cc4b466;border-radius:9px;color:#7fd8cc;font-size:12px;line-height:1.3;white-space:nowrap}
  .mast .stat:hover,.mast .rf:hover,.mast .acct a:hover{border-color:#3cc4b4!important}
  .mast .acct a{color:#7fd8cc;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#7fd8cc88}.mast .acct a::after{content:"▸";font-size:12px;text-decoration:none;display:inline-block;margin-left:2px}
 }
+/* 새로고침 단추 하나 (2026-12-28 사용자 요청): 이름 아래에 마지막으로 모두 받은 시각 */
+.mast .rf{display:flex;align-items:center;gap:7px;line-height:1.25;text-align:left}.rf>i{font-style:normal;font-size:19px;line-height:1}.rf span{display:flex;flex-direction:column}.rf b{font-size:14px;font-weight:600}.rf small{font-size:12px;color:var(--mastmute);font-variant-numeric:tabular-nums}.rf small:empty{display:none}
+.rf.on{border-color:#3cc4b4!important;opacity:1!important}.rf.on>i{animation:rfspin .9s linear infinite;color:#3cc4b4}.rf.ok small{color:#7fd8cc}@keyframes rfspin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.rf.on>i{animation-duration:3s}}
+@media(max-width:1899px){.mast .rf{gap:5px}.rf>i{font-size:16px}.rf b{font-size:12.5px}}
+.rf small em{font-style:normal}.rf.on b{color:#3cc4b4}
+/* 머리글이 꽉 차는 너비에서는 그림과 '받음'을 빼서 검색칸 자리를 지켜요 */
+@media(min-width:1341px) and (max-width:1440px),(min-width:1601px) and (max-width:1760px){.mast .rf{padding:0 8px!important}.rf>i,.rf small em{display:none}}
+@media(max-width:760px){.mast .rf{padding:4px 8px}.rf b{display:none}.mast .stat{flex:1 1 140px}}
+.rfmsg{position:fixed;z-index:30;max-width:min(320px,calc(100vw - 16px));padding:11px 13px;border:1px solid var(--gold);border-radius:8px;background:var(--sheet);color:var(--ink);font-size:13.5px;line-height:1.6;box-shadow:0 8px 24px #0008}.rfmsg[hidden]{display:none}.rfmsg div{display:flex;gap:8px;margin-top:8px}.rfmsg button{border:1px solid var(--rule);border-radius:6px;background:transparent;color:var(--ink);font:inherit;font-size:13px;padding:4px 10px;cursor:pointer}
 /* 종목 시장 표시: 넓으면 '코스피', 좁은 화면(760px 이하)이나 좁은 칸(.s)은 약자 + 설명 줄 */
 .mkb{display:inline-block;font-style:normal;font-weight:600;font-size:11px;line-height:1.35;padding:0 4px;margin:0 4px 0 5px;border:1px solid currentColor;border-radius:3px;vertical-align:1px;white-space:nowrap;letter-spacing:0;color:var(--mute)}
 .mkb.mk-KS{color:var(--c-kr)}.mkb.mk-KQ{color:var(--c-idx)}.mkb.mk-NQ,.mkb.mk-NY,.mkb.mk-AX{color:var(--c-us)}
@@ -1112,7 +1120,7 @@ table.fcard td :is(span,small):not(.mono,.mkb,.mkb *){white-space:normal}.brbs{w
   <span class="clock" id="clock"></span><span class="sess" id="sess" aria-label="시장 시간"></span>
   <button class="qbtn" id="qbtn" type="button" aria-label="뉴스 검색 열기">🔍</button>
   <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="뉴스 검색" title="예: ETF, 테슬라" autocomplete="off"></label>
-  <span class="stat" id="stat"><b></b>불러오는 중</span><button class="rf" id="rf" title="뉴스와 시세 지금 새로 받기">↻ 새로고침</button><span class="acct" id="acct" hidden></span>
+  <span class="stat" id="stat"><b></b>불러오는 중</span><button type="button" class="rf" id="rf" aria-label="보드 전체 새로고침" title="뉴스, 시세, 분석 자료와 바뀐 화면까지 모두 새로 받고, 보던 자리로 돌아와요"><i aria-hidden="true">↻</i><span><b id="rfl">새로고침</b><small id="rfat"></small></span></button><span class="acct" id="acct" hidden></span>
 </div>
 <div class="today" id="today" aria-label="오늘 한눈에"></div>
 <button type="button" class="abm" data-ab="hello">📢 <b>처음 오신 분께</b><small>보이토스의 보드 안내</small></button>
@@ -1639,10 +1647,12 @@ let acct=null,syncT=null;
 const GH_RAW="https://raw.githubusercontent.com/shbaek126-arch/invest-board/",GH_MAIN=/^(data\/about_guide|coins|advisor|briefing_ai|news_why|discover_ai|review_ai|profile_ai|checks_ai|watch_ai|watch_research|flow_ai|industry_ai|commodity_ai|tts_lexicon|coin_track_ai|data\/xrp_etf|profile_deep\/\w+)\.json$/;
 const repoFile=u=>/^[\w\-/]+\.json$/.test(u)&&!/^api\//.test(u)&&u!=="config.json";
 async function rawJSON(u){for(const b of GH_MAIN.test(u)?["main"]:["data","main"]){const r=await fetch(`${GH_RAW}${b}/docs/${u}?t=${Math.floor(Date.now()/6e4)}`,{credentials:"omit",referrerPolicy:"no-referrer"}).catch(()=>null);if(r&&r.ok)return r.json();if(!r||r.status!==404)break}throw new Error("자료를 못 받았어요: "+u)}
-async function getJSON(u){for(let i=0;;i++){let st=0;try{const r=await fetch(u,{cache:"no-cache"});st=r.status;if(st===401&&acct)location.reload();if(!r.ok)throw new Error(st);return await r.json()}
+/* 항목마다 받은 파일: 새로고침할 때 지금 항목의 것을 먼저 받아 둬요 */
+const RFU={},rfUse=u=>{if(repoFile(u))(RFU[cat]=RFU[cat]||new Set()).add(u)};
+async function getJSON(u){rfUse(u);for(let i=0;;i++){let st=0;try{const r=await fetch(u,{cache:"no-cache"});st=r.status;if(st===401&&acct)location.reload();if(!r.ok)throw new Error(st);return await r.json()}
   catch(e){if(st===401||st===403||!repoFile(u))throw e;if(i)return rawJSON(u);await new Promise(k=>setTimeout(k,600))}}}
 // 바뀌었을 때만 새로 읽기: 서버가 같은 표식(ETag)을 주면 브라우저 캐시를 쓰고 null 을 돌려줌 (데이터·배터리 절약)
-const ETAG={};async function getNew(u){try{return await getNew1(u)}catch(e){if(ETAG[u]||/^40[13]$/.test(e.message)||!repoFile(u))throw e;return rawJSON(u)}}
+const ETAG={};async function getNew(u){rfUse(u);try{return await getNew1(u)}catch(e){if(ETAG[u]||/^40[13]$/.test(e.message)||!repoFile(u))throw e;return rawJSON(u)}}
 async function getNew1(u){const r=await fetch(u,{cache:"no-cache"});if(r.status===401&&acct)location.reload();if(!r.ok)throw new Error(r.status);const e=r.headers.get("etag")||r.headers.get("last-modified");if(e&&ETAG[u]===e)return null;const j=await r.json();ETAG[u]=e;return j}
 function pushWatch(){if(!acct)return;clearTimeout(syncT);syncT=setTimeout(()=>fetch("api/watch",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({list:watch.concat(topicSet||store.get("mytopicsset",false)?["topic:!",...myTopics.map(n=>"topic:"+n)]:[],store.get("indmineset",false)?["ind:!",...idMine.map(n=>"ind:"+n)]:[])})}).catch(()=>{}),1200)}
 // 로그아웃 뒤 '뒤로 가기'로 저장된 화면이 다시 보이지 않게: 로그인이 풀렸으면 바로 로그인 화면으로
@@ -1657,7 +1667,7 @@ async function initAccount(){
   const owner=store.get("owner",null),mine=owner===acct.id||(owner==null&&acct.admin);
   if(!mine){watch=DEFAULT_WATCH.slice();store.set("watch2",watch);myTopics=["반도체","2차전지","전고체 배터리","수소"];store.set("mytopics",myTopics);store.set("mytopicsset",false);idMine=ID_DEF.slice();store.set("indmine",idMine);store.set("indmineset",false);topicSet=false;tsel=[];csel=[];saveSel();store.set("wtsel",null);wtSel=null;oSel=pSel="";store.set("osel","");store.set("psel","");store.set("rvops",[]);store.set("cone",null);
     try{buildWatchRx();renderSegs();renderMkt();renderTopicBox();renderNews()}catch{}}
-  store.set("owner",acct.id);abFirst();
+  store.set("owner",acct.id);rfBack();abFirst();
   try{const j=await getJSON("api/watch");
     if(Array.isArray(j.list)){const tp=j.list.filter(x=>x.startsWith("topic:")).map(x=>x.slice(6));watch=j.list.filter(x=>!/^(topic|ind):/.test(x));store.set("watch2",watch);if(j.list.includes("ind:!")){idMine=j.list.filter(x=>x.startsWith("ind:")&&x!=="ind:!").map(x=>x.slice(4));store.set("indmine",idMine);store.set("indmineset",true);if(cat==="industry")renderNews()}if(j.list.includes("topic:!")||tp.length){myTopics=tp.filter(n=>TOPICS.some(t=>t[0]===n));store.set("mytopics",myTopics);tsel=tsel.filter(n=>isTG(n)||myTopics.includes(n));saveSel();renderNews()}}
     else{pushWatch()}  // 처음 로그인: 이 기기에 있던 관심종목을 계정으로 옮김
@@ -6317,8 +6327,50 @@ renderTrack=keepQ(renderTrack);renderReview=keepQ(renderReview);renderCrypto=kee
 $("q").addEventListener("input",qSearch);
 $("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&$("q").value.trim()){qSearch();if(innerWidth<=1100){$("q").blur();mGo("news")}}});
 document.addEventListener("input",e=>{if(e.target.id==="tqi"){tqv=e.target.value;tqNo=null;renderThemes()}if(e.target.id==="cyq")cySearch(e.target.value);if(e.target.id==="cfq")cfSearch(e.target.value);if(e.target.id==="c1q")c1Search(e.target.value);if(e.target.id==="c1cq")c1cSearch(e.target.value)});
-$("rf").addEventListener("click",async()=>{const b=$("rf");b.disabled=true;b.textContent="↻ 받는 중";
-  await Promise.allSettled([loadNews(),loadInsights(),loadSnapshots(),tickCoins(),tickGecko(),tickRelay(),tickIdx()]);renderMkt();b.disabled=false;b.textContent="↻ 새로고침"});
+/* ---------- 새로고침은 하나 (2026-12-28 사용자 요청) ----------
+   단추 하나로 뉴스·시세·분석 자료와 바뀐 화면(코드)까지 모두 새로 받아요. 결과는 Ctrl+F5 와 같고, 보던 자리로 돌아오는 것만 달라요.
+   ① 보던 화면은 그대로 두고 새 화면 파일과 지금 항목의 자료를 먼저 받아 둠 → ② 보던 자리를 이 탭(sessionStorage)에만 적음 → ③ 화면을 다시 열고 그 자리로.
+   화면 파일을 못 받으면 다시 열지 않아요(인터넷이 끊겼을 때 보던 화면까지 사라지지 않게). 화면이 기억할 새 선택 값은 bkGet·bkSet, 그 밖은 rfGet·rfSet 에 넣어요. */
+const RF_K="rfsnap",RF_CORE=["prose.js","tips.js","news.json","market/kr.json","market/us.json","market/idx.json"];
+let RF0=(()=>{try{const v=sessionStorage.getItem(RF_K);sessionStorage.removeItem(RF_K);const o=v&&JSON.parse(v,(k,x)=>x&&x.$set?new Set(x.$set):x);return o&&Date.now()-o.t<12e4?o:null}catch{return null}})(),rfBusy=false;
+const rfAcct=()=>acct?acct.id:"";
+const rfGl=()=>{try{return $("gls").querySelector("iframe").contentDocument.getElementById("q")}catch{return null}};
+const rfGet=()=>({seg,limit,mkS,fq:$("fq").value,mk:$("mkscroll").scrollTop,gq:(rfGl()||{}).value||"",box:QBOX.map(k=>[k,$(k)&&$(k).value]).filter(x=>x[1]),wtNews,wwho,wside,wstar,npsF,npsMore,npsTopN,mmkt,tInv,tPer,tqv,tqNo,cyK,cyOp,cyNat,cyLw,lwF,lw:[...lwOpen],agMore,evMon,evMore,advIdx});
+function rfSet(x){({seg,limit,mkS,wtNews,wwho,wside,wstar,npsF,npsMore,npsTopN,mmkt,tInv,tPer,tqv,tqNo,cyK,cyOp,cyNat,cyLw,lwF,agMore,evMon,evMore,advIdx}=x);lwOpen.clear();x.lw.forEach(k=>lwOpen.add(k));$("fq").value=x.fq;if($("tqi"))$("tqi").value=tqv}
+/* 저장하지 않은 입력(모의투자 수량, 답장 글): 다시 열면 지워지니 먼저 물어요. 검색창은 되살리니 빼요 */
+const rfDirty=()=>!!pmEd||/^저장하지 않은/.test(vpMsg)||[...$("newsgrid").querySelectorAll("input,textarea")].some(e=>e.offsetParent&&e.type!=="search"&&!QBOX.includes(e.id)&&e.id!=="tqi"&&!/^(checkbox|radio|range|button)$/.test(e.type)&&e.value!==e.defaultValue);
+function rfMsg(t,ask){let m=$("rfmsg");if(!m){m=document.createElement("div");m.id="rfmsg";m.className="rfmsg";m.setAttribute("role","alert");document.body.appendChild(m);m.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;m.hidden=true;if(b.dataset.rfgo!==undefined)rfGo(true)})}
+  if(!t){m.hidden=true;return}
+  m.innerHTML=`${esc(t)}<div>${ask?'<button type="button" data-rfgo>그래도 새로고침</button>':""}<button type="button">${ask?"취소":"닫기"}</button></div>`;m.hidden=false;const r=$("rf").getBoundingClientRect();m.style.top=r.bottom+6+"px";m.style.right=Math.max(8,innerWidth-r.right)+"px"}
+async function rfGo(force){if(rfBusy)return;rfMsg("");
+  if(!force&&rfDirty()){rfMsg("아직 저장하지 않은 입력이 있어요. 새로고침하면 그 입력은 지워져요.",true);return}
+  rfBusy=true;const b=$("rf"),name=t=>{$("rfl").textContent=t};b.classList.add("on");b.setAttribute("aria-busy","true");name("받는 중");
+  const end=t=>{rfBusy=false;b.classList.remove("on");b.removeAttribute("aria-busy");name("새로고침");if(t)rfMsg(t)};
+  const c=new AbortController(),tm=setTimeout(()=>c.abort(),25000),get=u=>fetch(u,{cache:"no-cache",signal:c.signal});
+  try{const page=get(location.pathname).then(async r=>{const t=await r.text();if(r.status!==401&&!r.redirected&&!(r.ok&&t.includes('id="newsgrid"')))throw 0});
+    const data=Promise.allSettled([...new Set([...RF_CORE,...(RFU[cat]||[])])].map(u=>get(u).then(r=>r.arrayBuffer())));
+    await page;await Promise.race([data,new Promise(k=>setTimeout(k,12000))]);
+  }catch{clearTimeout(tm);end("새 자료를 받지 못해서 보던 화면을 그대로 뒀어요. 인터넷 연결을 확인하고 잠시 뒤 다시 눌러 주세요.");return}
+  clearTimeout(tm);
+  try{const o={t:Date.now(),id:rfAcct(),s:bkSnap(),x:rfGet(),bk:BK,seen:bkSeen,n:history.length};sessionStorage.setItem(RF_K,JSON.stringify(o,(k,v)=>v instanceof Set?{$set:[...v]}:v))}catch{}
+  location.reload()}
+$("rf").addEventListener("click",()=>rfGo());
+/* 다시 연 화면에서: 같은 아이디일 때만 고른 것들을 되돌리고(로그인 확인 바로 뒤), 자료가 그려지는 대로 자리를 맞춰요. 사람이 움직이면 멈춰요 */
+function rfBack(){const o=RF0;RF0=null;if(!o||o.id!==rfAcct())return;
+  try{bkSet(o.s.v);rfSet(o.x);Object.assign(bkSeen,o.seen);if(o.bk.length&&o.n===history.length){BK.push(...o.bk);history.scrollRestoration="manual";history.replaceState({bk:BK.length},"");bkBar()}renderSegs();renderMkt();renderNews()}catch(e){console.warn("보던 자리를 다 되돌리지 못했어요",e);return}
+  const s=o.s,t0=Date.now(),top=s.g<4&&s.y<4;let ok=0,mk=!o.x.mk,gq=!o.x.gq,box=o.x.box.slice();
+  const id=setInterval(()=>{if(KV.userT>t0||cat!==s.v.cat||Date.now()-t0>15000){clearInterval(id);bkHold=0;return}
+    bkHold=1;
+    box=box.filter(([k,v])=>{const e=$(k);if(!e||e.disabled)return true;if(e.value!==v){e.value=v;e.dispatchEvent(new Event("input",{bubbles:true}))}return false});
+    if(!gq){const q=rfGl();if(q&&rfGl().ownerDocument.readyState==="complete"){q.value=o.x.gq;q.dispatchEvent(new Event("input",{bubbles:true}));gq=true}}
+    if(!mk){$("mkscroll").scrollTop=o.x.mk;mk=Math.abs($("mkscroll").scrollTop-o.x.mk)<3}
+    if(top)return;
+    const g=$("newsgrid");if(!ANA.includes(cat)&&newsLimit<s.v.newsLimit+30&&items.length){newsLimit=s.v.newsLimit+30;renderNews()}/* 새 기사가 위에 끼어들어도 읽던 기사가 목록에서 밀려나지 않게 넉넉히 */
+    let el=s.a&&kvFind(s.a);if(el&&Math.abs(el.getBoundingClientRect().top-s.a.top)<2){if(++ok>12&&mk&&gq&&!box.length){clearInterval(id);bkHold=0}return}
+    ok=0;g.style.setProperty("--kp",s.kp);g.scrollTo({top:s.g,behavior:"instant"});window.scrollTo({top:s.y,behavior:"instant"});for(const b of s.box){const e=bkSame(b)[b.n];if(e)e.scrollTo({top:b.t,left:b.l,behavior:"instant"})}
+    KV.a=s.a;KV.open=s.open;kvRestore()},120)}
+/* 마지막으로 모두 받은 시각: 화면을 열었거나(F5 포함) 새로고침이 끝난 때 */
+function rfDone(){const d=new Date(),b=$("rf"),t=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");$("rfat").innerHTML=t+"<em> 받음</em>";b.title=`${t}에 모두 받았어요. 누르면 뉴스, 시세, 분석 자료와 바뀐 화면까지 새로 받고 보던 자리로 돌아와요`;b.classList.add("ok");setTimeout(()=>b.classList.remove("ok"),4000)}
 function tick(){const d=new Date();$("clock").innerHTML=`<small>${d.toLocaleDateString("ko-KR",{year:"numeric",month:"long",day:"numeric",weekday:"short"})}</small><b>${d.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false})}</b>`}
 function zt(d,tz){const o={};for(const x of new Intl.DateTimeFormat("en-US",{timeZone:tz,hour12:false,weekday:"short",hour:"2-digit",minute:"2-digit"}).formatToParts(d))o[x.type]=x.value;const h=+o.hour%24,m=+o.minute;return {wd:o.weekday,h,m,min:h*60+m,txt:String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")}}
 function durT(n){if(n>=1440){const d=Math.floor(n/1440),h=Math.floor(n%1440/60);return `${d}일${h?" "+h+"시간":""}`}const h=Math.floor(n/60),m=n%60;return h?`${h}시간${m?" "+m+"분":""}`:`${m}분`}
@@ -6339,11 +6391,11 @@ tick();sess();setInterval(tick,1000);setInterval(sess,20000);
 (async()=>{
   try{RELAY=((await getJSON("config.json")).relay||"").trim().replace(/\/+$/,"")}catch{}
   RELAY=store.get("relay",RELAY)||RELAY;
-  await initAccount();acctDone=true;
+  await initAccount();acctDone=true;rfBack();
   renderSegs();renderMkt();
   await Promise.all([loadSnapshots(),loadCoins()]);
-  buildWatchRx();renderMkt();loadNews();loadInsights();
-  await Promise.all([tickCoins(),tickGecko(),tickRelay(),tickIdx()]);renderMkt();
+  buildWatchRx();renderMkt();const nw=Promise.all([loadNews(),loadInsights()]);
+  await Promise.all([tickCoins(),tickGecko(),tickRelay(),tickIdx()]);renderMkt();nw.then(()=>{if(items.length)rfDone()});
   setInterval(()=>tickCoins().then(renderMkt),5000);
   setInterval(()=>tickRelay().then(renderMkt),7000);
   setInterval(()=>tickIdx().then(renderMkt),60000);
