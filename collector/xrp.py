@@ -230,7 +230,7 @@ def collect_news(old_items, missing=None):
 
 def add_item(items, r):
     title = re.sub(r"\s+", " ", r["title"]).strip()
-    if not title or not XRP_RX.search(excerpt.text(r | {"title": title})):
+    if not title or tgkeep.gone(r.get("source")) or not XRP_RX.search(excerpt.text(r | {"title": title})):
         return 0
     key = re.sub(r"[^0-9a-z가-힣]", "", title.lower())[:60]
     iid = hashlib.md5(key.encode()).hexdigest()[:14]

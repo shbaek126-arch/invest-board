@@ -100,6 +100,22 @@ test("투자 책임 안내: 로그인 화면과 보드 화면의 문구가 같�
   assert.match(board, /권유하는 것이 아닙니다.*책임은 투자자 본인에게 있습니다/);
   assert.ok(t.includes(`<p class="duty">${board}</p>`));
 });
+test("허락받은 출처와 답장 원문은 관리자만", async () => {
+  const W = await worker(), E = env(), boss = cookie(await login(W, E, "boss", "right-password"));
+  assert.equal((await api(W, E, boss, "/api/users", "POST", { id: "guest", pw: "guest-pass-1" })).status, 200);
+  const guest = cookie(await login(W, E, "guest", "guest-pass-1"));
+  assert.equal((await api(W, E, guest, "/permits.json")).status, 403); assert.notEqual((await api(W, E, boss, "/permits.json")).status, 403);
+  for (const m of ["GET", "PUT"]) assert.equal((await api(W, E, guest, "/api/permit-notes", m, m === "PUT" ? { site: "a.example", text: "x" } : undefined)).status, 403);
+  assert.equal((await W.fetch(new Request(B + "/permits.json"), E)).status, 401);
+  assert.equal((await api(W, E, boss, "/api/permit-notes", "PUT", { site: "a.example", text: " 써도 돼요 " })).status, 200);
+  assert.equal((await (await api(W, E, boss, "/api/permit-notes")).json()).notes["a.example"].text, "써도 돼요");
+  for (const b of [null, { site: "", text: "x" }, { site: "a.example" }, { site: "a.example", text: "x".repeat(8001) }, { site: "__proto__", text: "x" }]) assert.equal((await api(W, E, boss, "/api/permit-notes", "PUT", b)).status, 400);
+  assert.equal((await api(W, E, boss, "/api/permit-notes", "PUT", { site: "n.example", text: "안 돼요", no: 1 })).status, 400);
+  const no = await (await api(W, E, boss, "/api/permit-notes", "PUT", { site: "n.example", text: "안 돼요", no: 1, name: "마바", day: "2026-12-24" })).json();
+  assert.deepEqual([no.notes["n.example"].no, no.notes["n.example"].name, no.notes["a.example"].no], [1, "마바", undefined]);
+  for (const site of ["a.example", "n.example"]) await api(W, E, boss, "/api/permit-notes", "PUT", { site, text: "" });
+  assert.deepEqual((await (await api(W, E, boss, "/api/permit-notes")).json()).notes, {});
+});
 test("관찰 카드 목록은 아이디마다 따로, 저장소로는 아이디 없이 합친 목록만", async () => {
   const W = await worker(), E = env({ GH_TOKEN: "t" }), sent = [], old = globalThis.fetch;
   let gh = 204;

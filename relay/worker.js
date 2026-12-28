@@ -1427,6 +1427,23 @@ async function handleAuth(request, env, here) {
       return json({ ok: true, saved: Object.keys(v.pos).length, lots: true });
     }
   }
+  // ✅ 허락받은 출처는 관리자만(2026-12-28). 답장 원문과 거절한 곳(no: 1)은 공개 저장소가 아니라 KV(permit:notes)에만 둬요. 메일 원본이 따로 있어 백업에는 넣지 않아요
+  if (p === "/permits.json" && !me.admin) return json({ error: "관리자만 볼 수 있어요" }, 403);
+  if (p === "/api/permit-notes") {
+    if (!me.admin) return json({ error: "관리자만 할 수 있어요" }, 403);
+    const N = (await env.USERS.get("permit:notes", "json")) || {};
+    if (m === "GET") return json({ notes: N });
+    if (m === "PUT") {
+      const b = await request.json().catch(() => null), k = String((b && b.site) || "").trim().toLowerCase(), t = b && b.text;
+      if (!/^[\w.:-]{3,80}$/.test(k) || k === "__proto__" || typeof t !== "string" || t.length > 8000) return json({ error: "답장 내용을 확인해 주세요(8천 자까지)" }, 400);
+      const no = !!b.no, name = String(b.name || "").trim().slice(0, 60), day = String(b.day || "");
+      if (no && t.trim() && (!name || !/^\d{4}-\d\d-\d\d$/.test(day))) return json({ error: "이름과 답장 받은 날을 적어 주세요" }, 400);
+      if (t.trim()) N[k] = { text: t.trim(), at: new Date().toISOString(), ...(no ? { no: 1, name, day } : {}) }; else delete N[k];
+      if (Object.keys(N).length > 300) return json({ error: "답장은 300곳까지 넣을 수 있어요" }, 400);
+      await env.USERS.put("permit:notes", JSON.stringify(N));
+      return json({ ok: true, notes: N });
+    }
+  }
   if (p === "/account") return accountPage(me);
   if (p === "/api/password" && m === "POST") {
     if (me.admin) return json({ error: "관리자 비밀번호는 Cloudflare 설정에서 바꿔요" }, 400);

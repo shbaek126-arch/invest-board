@@ -27,6 +27,7 @@ sys.path.insert(0, str(ROOT / "collector"))
 import news_brief  # noqa: E402  화면과 같은 분야 낱말
 import newsnoise  # noqa: E402
 import permits  # noqa: E402
+import tgkeep  # noqa: E402
 
 OUT = ROOT / "docs" / "topic_news.json"
 NEWS = ROOT / "docs" / "news.json"
@@ -70,7 +71,7 @@ yna.co.kr news1.kr newsis.com yonhapnewstv.co.kr einfomax.co.kr mk.co.kr hankyun
 heraldcorp.com asiae.co.kr ajunews.com etoday.co.kr newspim.com biz.chosun.com chosun.com joongang.co.kr donga.com hankookilbo.com
 seoul.co.kr segye.com kmib.co.kr munhwa.com khan.co.kr hani.co.kr nocutnews.co.kr asiatoday.co.kr kbs.co.kr imbc.com sbs.co.kr ytn.co.kr
 jtbc.co.kr ichannela.com mbn.co.kr wowtv.co.kr newstomato.com bizwatch.co.kr thebell.co.kr businesspost.co.kr
-etnews.com zdnet.co.kr dt.co.kr ddaily.co.kr digitaltoday.co.kr inews24.com bloter.net thelec.kr dongascience.com hellodd.com
+etnews.com zdnet.co.kr dt.co.kr ddaily.co.kr inews24.com bloter.net thelec.kr dongascience.com hellodd.com
 electimes.com e2news.com energydaily.co.kr gasnews.com todayenergy.kr energy-news.co.kr ekn.kr h2news.kr industrynews.co.kr hydrogennews.co.kr dnews.co.kr theguru.co.kr
 reuters.com bloomberg.com cnbc.com wsj.com ft.com apnews.com marketwatch.com nikkei.com techcrunch.com electrek.co electrive.com
 insideevs.com energy-storage.news fuelcellsworks.com gasworld.com hydrogeninsight.com h2-view.com pv-magazine.com spglobal.com eetimes.com
@@ -178,7 +179,7 @@ def merge(old, new, now, days=KEEP_DAYS, caps=None):
     for i in [*old, *new]:
         t = datetime.fromisoformat(i["time"])
         k = tkey(i["title"])
-        if not cut <= t <= soon or k in seen or i["id"] in ids:
+        if not cut <= t <= soon or k in seen or i["id"] in ids or tgkeep.gone(i.get("source")):
             continue
         ks = topics_of(i["title"], None if press_of(i) else DEEP)  # 낱말 규칙이 바뀌면 지난 기사도 새 규칙으로
         if ks:

@@ -730,7 +730,7 @@ def collect_news(old, tags=None):
         nonlocal got
         title = re.sub(r"\s+", " ", r["title"]).strip()
         title = re.sub(r"^\[(.+)\]$", r"\1", title)
-        if not title or not (CRYPTO_RX.search(title + " " + r.get("summary", "")[:200] + " " + " ".join(r.get("kw") or [])) or any(x.search(title) for x in prx)):
+        if not title or tgkeep.gone(r.get("source")) or not (CRYPTO_RX.search(title + " " + r.get("summary", "")[:200] + " " + " ".join(r.get("kw") or [])) or any(x.search(title) for x in prx)):
             return
         key = norm_key(title)
         if not key or key in keys:

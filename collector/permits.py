@@ -19,7 +19,7 @@ from urllib.parse import unquote, urlsplit
 HERE = Path(__file__).resolve().parent
 LIST = HERE.parent / "docs" / "permits.json"
 BASE = HERE / "sources_base.txt"
-BASE_MAX = 152   # sources_base.txt 의 처음 줄 수. 이보다 늘면 검사가 실패해요
+BASE_MAX = 151   # sources_base.txt 의 처음 줄 수. 이보다 늘면 검사가 실패해요
 KINDS = ("언론사", "전문 매체", "해외 매체", "텔레그램")
 PRIVATE = re.compile(r"[\w.+-]+@[\w-]+\.\w+|01[016789][- ]?\d{3,4}[- ]?\d{4}")
 
