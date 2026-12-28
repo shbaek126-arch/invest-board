@@ -67,15 +67,18 @@ test("코인 추적_1종", { skip: chromium ? false : "playwright 없음", timeo
       await p.fill("#c1q", "도지"); await has("#c1res", /도지코인/); await p.evaluate(() => renderNews()); assert.equal(await p.inputValue("#c1q"), "도지"); await has("#c1res", /도지코인/);
       // 견주기 표: XLM 은 처음부터 있고, 걸림돌은 표와 아래 세부사항에 내용까지, 체크로 켜고 끄고, 검색해서 넣고 빼요
       await p.fill("#c1q", ""); const row = (id) => p.evaluate((id) => document.querySelector(`[data-c1con="${id}"]`)?.closest("tr").textContent || "", id);
-      assert.match(await row("stellar"), /스텔라루멘XLM.*자료 기다리는 중/); assert.match(await row("solana"), /중단 검토.*1개.*유의 종목으로 지정했어요/); assert.match(await text(".c1cmp"), /걸림돌 수 세부사항.*솔라나 심각 1.*까닭/s);
+      assert.match(await row("stellar"), /스텔라루멘✕XLM.*자료 기다리는 중/); assert.match(await row("solana"), /중단 검토.*1개.*유의 종목으로 지정했어요/); assert.match(await text(".c1cmp"), /걸림돌 수 세부사항.*솔라나 심각 1.*까닭/s);
       assert.equal(await p.evaluate(() => document.querySelector('[data-c1con="ripple"]').disabled), true, "메인 코인은 끌 수 없어요");
       // 메인 코인 1종과 견주는 코인을 나눠 보여요(2026-12-28 사용자 요청): 동그란 단추는 늘 하나만 켜져 있어요
       assert.match(await text(".c1h"), /⭐ 메인 코인.*XRP 코인 추적 중.*지금은 XRP.*견주는 코인/s); assert.match(await row("ripple"), /⭐ 메인/); assert.match(await row("stellar"), /메인으로/);
       const mains = () => p.evaluate(() => [...document.querySelectorAll("[data-c1main]:checked")].map((e) => JSON.parse(e.dataset.c1main).id)); assert.deepEqual(await mains(), ["ripple"]);
       await click('[data-c1main*="stellar"]'); await has(".c1cmp .c1cf", /XRP에서 스텔라루멘으로 바꿀까요/); await click("[data-c1no]"); assert.deepEqual(await mains(), ["ripple"]); assert.equal(await p.$(".c1cf"), null);
-      await click('[data-c1con="solana"]'); await has(".c1cmp", /솔라나 추적을 멈췄어요/); assert.match(await row("solana"), /추적 안 함.*표에서 빼기/); assert.doesNotMatch(await text(".c1cmp"), /솔라나 심각 1/);
+      await click('[data-c1con="solana"]'); await has(".c1cmp", /솔라나 추적을 멈췄어요/); assert.match(await row("solana"), /추적 안 함/); assert.doesNotMatch(await text(".c1cmp"), /솔라나 심각 1/);
       await p.evaluate(() => renderNews()); assert.match(await row("solana"), /추적 안 함/);
-      await click('[data-c1cdel="solana"]'); await has(".c1cmp", /솔라나를 표에서 뺐어요/); assert.equal(await row("solana"), "");
+      await click('[data-c1cdel="solana"]'); await has(".c1cmp", /솔라나를 표에서 뺐어요.*다시 넣기/); assert.equal(await row("solana"), "");
+      // 되돌리면 있던 자리와 체크까지 그대로. 체크를 끄지 않아도 ✕ 로 바로 빠지고, 메인 코인에는 ✕ 가 없어요(2026-12-28 사용자 요청)
+      const order = () => p.evaluate(() => [...document.querySelectorAll("[data-c1con]")].map((e) => e.dataset.c1con)); await click("[data-c1cundo]"); await has(".c1cmp", /솔라나를 표에 다시 넣었어요/); assert.deepEqual(await order(), ["ripple", "bitcoin", "ethereum", "solana", "stellar"]); assert.match(await row("solana"), /추적 안 함/); assert.equal(await p.$("[data-c1cundo]"), null);
+      await click('[data-c1con="solana"]'); await has(".c1cmp", /추적을 다시 시작/); assert.equal(await p.$('[data-c1cdel="ripple"]'), null); await click('[data-c1cdel="solana"]'); await has(".c1cmp", /솔라나를 표에서 뺐어요/); assert.equal(await row("solana"), "");
       await p.fill("#c1cq", "솔라나"); await has("#c1cres", /솔라나.*표에 넣고 추적하기/); await click("[data-c1cadd]"); assert.match(await row("solana"), /중단 검토/);
       await p.fill("#c1cq", "XRP"); await p.fill("#c1cq", ""); assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem("c1cmp")).at(-1).id), "solana", "워커가 모르면 이 기기에만");
       // 바꾸기 전에 한 번 묻고, 그만두면 그대로
