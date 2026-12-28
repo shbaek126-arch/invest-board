@@ -1,0 +1,179 @@
+{
+ "note": "미국 XRP ETF 7개의 성격과 수수료(2026-12-28 사용자 요청). 운용사·SEC 원문을 열어 확인한 것만 적고, 바뀌는 숫자에는 날짜를 함께 적어요. 보유량과 자금 흐름은 xrp.json 의 etf 에 있어요.",
+ "kinds": {
+  "현물형": "받은 돈으로 XRP를 직접 사서 보관하는 펀드예요. 순유입이 거의 그대로 XRP 매수로 이어져요.",
+  "신탁 전환형": "일부 투자자만 사던 신탁이 ETF로 바뀐 펀드예요. 담는 것은 XRP지만 옛 투자자가 팔고 나가는 돈이 섞여요.",
+  "혼합형": "XRP를 직접 담으면서 다른 XRP 상장상품도 함께 담는 펀드예요. 직접 산 XRP는 표의 숫자보다 적어요.",
+  "코인 지수형": "여러 코인을 한 바구니에 담는 펀드예요. XRP는 그 가운데 일부라 자금 흐름이 XRP 때문이라고 보기 어려워요."
+ },
+ "items": [
+  {
+   "t": "XRP",
+   "name": "Bitwise XRP ETF",
+   "kind": "현물형",
+   "fee": 0.34,
+   "ex": "NYSE",
+   "since": "2025-11-20",
+   "what": "XRP를 직접 사서 보관하는 펀드예요. 종목 코드도 XRP라서 코인 XRP와 헷갈리기 쉬워요.",
+   "see": "들어온 돈이 거의 그대로 XRP 매수로 이어지는 곳이라, 기관 자금의 방향을 볼 때 먼저 봐요.",
+   "sources": [
+    {
+     "name": "Bitwise 발표문",
+     "url": "https://bitwiseinvestments.com/newsroom/bitwise-xrp-etf-ticker-xrp-begins-trading-on-nyse",
+     "source_tier": "issuer"
+    }
+   ],
+   "source_url": "https://bitwiseinvestments.com/newsroom/bitwise-xrp-etf-ticker-xrp-begins-trading-on-nyse",
+   "source_tier": "issuer",
+   "as_of_timestamp": "2026-12-28T09:43:00+07:00",
+   "max_age_hours": 2880,
+   "resolved": true
+  },
+  {
+   "t": "XRPZ",
+   "name": "Franklin XRP ETF",
+   "kind": "현물형",
+   "fee": 0.19,
+   "ex": "NYSE Arca",
+   "since": "2025-11-24",
+   "what": "대형 자산운용사 프랭클린템플턴이 굴리고, XRP와 현금만 담아요. 7개 가운데 수수료가 가장 낮아요.",
+   "see": "수수료가 낮아 오래 들고 가려는 돈이 고르기 쉬운 곳이에요. 다른 ETF에서 갈아탄 돈이 섞일 수 있어요.",
+   "sources": [
+    {
+     "name": "프랭클린템플턴 상품 설명서",
+     "url": "https://www.franklintempleton.com/forms-literature/download/47318-FF",
+     "source_tier": "issuer"
+    },
+    {
+     "name": "출시 발표문",
+     "url": "https://www.businesswire.com/news/home/20251124259829/en",
+     "source_tier": "issuer"
+    }
+   ],
+   "source_url": "https://www.franklintempleton.com/forms-literature/download/47318-FF",
+   "source_tier": "issuer",
+   "as_of_timestamp": "2026-12-28T09:43:00+07:00",
+   "max_age_hours": 2880,
+   "resolved": true
+  },
+  {
+   "t": "XRPC",
+   "name": "Canary XRP ETF",
+   "kind": "현물형",
+   "fee": 0.5,
+   "ex": "나스닥",
+   "since": "2025-11-13",
+   "what": "가상자산 전문 운용사 카나리캐피털의 펀드로, 자산 거의 전부가 XRP예요. 이 표의 현물형 가운데 가장 먼저 상장했어요.",
+   "see": "먼저 나와 돈을 일찍 모았지만 현물형 가운데 수수료가 가장 높아요. 여기서 빠진 돈이 다른 현물형으로 옮겨 갔는지 함께 봐요.",
+   "sources": [
+    {
+     "name": "SEC 분기 보고서(2026년 9월 말)",
+     "url": "https://www.sec.gov/Archives/edgar/data/0002039505/000199937126025352/xrpc-10q_093026.htm",
+     "source_tier": "primary_filing"
+    },
+    {
+     "name": "상장일 자료",
+     "url": "https://stockanalysis.com/etf/xrpc/",
+     "source_tier": "aggregator_api"
+    }
+   ],
+   "source_url": "https://www.sec.gov/Archives/edgar/data/0002039505/000199937126025352/xrpc-10q_093026.htm",
+   "source_tier": "primary_filing",
+   "as_of_timestamp": "2026-12-28T09:43:00+07:00",
+   "max_age_hours": 2880,
+   "resolved": true
+  },
+  {
+   "t": "TOXR",
+   "name": "21Shares XRP ETF",
+   "kind": "현물형",
+   "fee": 0.3,
+   "ex": "Cboe BZX",
+   "since": "2025-12-11",
+   "what": "실제 XRP를 담고 FTSE XRP 지수로 값을 매기는 펀드예요. 보관은 전문 수탁사 세 곳에 나눠 맡겨요.",
+   "see": "며칠씩 드나듦이 없다가 한 번에 크게 움직이는 편이라, 하루 값보다 한 달 값으로 봐요.",
+   "sources": [
+    {
+     "name": "21Shares 상품 화면",
+     "url": "https://www.21shares.com/en-us/product/toxr",
+     "source_tier": "issuer"
+    }
+   ],
+   "source_url": "https://www.21shares.com/en-us/product/toxr",
+   "source_tier": "issuer",
+   "as_of_timestamp": "2026-12-28T09:43:00+07:00",
+   "max_age_hours": 2880,
+   "resolved": true
+  },
+  {
+   "t": "GXRP",
+   "name": "Grayscale XRP Trust ETF",
+   "kind": "신탁 전환형",
+   "fee": 0.35,
+   "ex": "NYSE Arca",
+   "since": "2025-11-24",
+   "what": "2024년 9월에 일부 투자자만 살 수 있는 신탁으로 시작해, 2025년 11월에 누구나 사고파는 ETF로 바뀌었어요. 담는 것은 XRP뿐이에요.",
+   "see": "신탁 때부터 갖고 있던 투자자가 팔고 나가는 돈이 섞여서, 새로 들어온 기관 자금으로 바로 읽기 어려워요.",
+   "official": {
+    "xrp": 44302423,
+    "at": "2026-12-24"
+   },
+   "sources": [
+    {
+     "name": "그레이스케일 상품 화면",
+     "url": "https://etfs.grayscale.com/gxrp/",
+     "source_tier": "issuer"
+    }
+   ],
+   "source_url": "https://etfs.grayscale.com/gxrp/",
+   "source_tier": "issuer",
+   "as_of_timestamp": "2026-12-28T09:43:00+07:00",
+   "max_age_hours": 2880,
+   "resolved": true
+  },
+  {
+   "t": "XRPR",
+   "name": "REX-Osprey XRP ETF",
+   "kind": "혼합형",
+   "fee": 0.75,
+   "ex": "Cboe BZX",
+   "since": "2025-09-18",
+   "what": "XRP를 직접 담으면서 다른 XRP 상장상품도 함께 담아요. 2026년 12월 23일 기준으로 XRP가 60%, 코인셰어즈의 XRP 상품이 40%쯤이에요.",
+   "see": "표의 보유 XRP에는 다른 상품을 거쳐 담은 몫도 들어 있어요. 현물형과 똑같이 XRP를 직접 산 양으로 보면 많게 볼 수 있어요.",
+   "sources": [
+    {
+     "name": "REX 상품 화면",
+     "url": "https://www.rexshares.com/XRPR/",
+     "source_tier": "issuer"
+    }
+   ],
+   "source_url": "https://www.rexshares.com/XRPR/",
+   "source_tier": "issuer",
+   "as_of_timestamp": "2026-12-28T09:43:00+07:00",
+   "max_age_hours": 2880,
+   "resolved": true
+  },
+  {
+   "t": "BITW",
+   "name": "Bitwise 10 Crypto Index ETF",
+   "kind": "코인 지수형",
+   "fee": 0.75,
+   "ex": "NYSE Arca",
+   "since": "2025-12-09",
+   "what": "큰 코인 10종을 한 바구니에 담고 달마다 비중을 다시 맞춰요. 2026년 12월 24일 기준으로 비트코인이 75%쯤이고 XRP는 4%가 안 돼요.",
+   "see": "여기에 돈이 들어와도 대부분 비트코인을 사는 돈이에요. XRP를 보고 들어온 돈으로 세지 않는 편이 맞아요.",
+   "sources": [
+    {
+     "name": "Bitwise 상품 화면",
+     "url": "https://www.bitwiseetfs.com/diversified-crypto/bitw",
+     "source_tier": "issuer"
+    }
+   ],
+   "source_url": "https://www.bitwiseetfs.com/diversified-crypto/bitw",
+   "source_tier": "issuer",
+   "as_of_timestamp": "2026-12-28T09:43:00+07:00",
+   "max_age_hours": 2880,
+   "resolved": true
+  }
+ ]
+}

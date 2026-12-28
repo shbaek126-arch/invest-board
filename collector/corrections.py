@@ -284,6 +284,12 @@ def _laws(F, j):
         F.put(x["name"], "법안 단계", "", x["stage"], x["source_url"])
 
 
+def _xrp_etf(F, j):
+    for x in j["items"]:   # XRP ETF 의 성격과 수수료가 바뀐 이력
+        F.put(x["name"], "성격", "", x["kind"], x["source_url"])
+        F.put(x["name"], "수수료(연 %)", "", x["fee"], x["source_url"])
+
+
 def _horizons(F, j):
     for x in j["log"]:   # 주마다 쌓는 기간별 판독. 지난 줄은 바뀌면 안 돼요
         for h, t in x["tags"].items():
@@ -396,7 +402,8 @@ PLAN = {
     "review": [("review.json", _fin, 24 * 9, API, None, "재무 자료의 지난 값이 바뀜(사유 미확인)"),
                ("review_ai.json", _ai_lines([("status", "단계"), ("why", "보는 이유"), ("now", "지금 상황")]), 24 * 9, AI, None, AI_WHY)],
     "xrp": [("briefing_ai.json", _brief("xrp"), 48, AI, None, AI_WHY), ("xrp.json", _xrp, 3, API, "https://xrp-insights.com/", SRC_WHY),
-            ("coin_track.json", _cointrack, 3, API, "https://www.okx.com/api/v5/market/candles", "지난 날의 추적 판정이 바뀜(사유 미확인)"), ("coin_track_ai.json", _cointrack_ai, 24 * 10, AI, None, AI_WHY)],
+            ("coin_track.json", _cointrack, 3, API, "https://www.okx.com/api/v5/market/candles", "지난 날의 추적 판정이 바뀜(사유 미확인)"), ("coin_track_ai.json", _cointrack_ai, 24 * 10, AI, None, AI_WHY),
+            ("data/xrp_etf.json", _xrp_etf, 24 * 120, FIL, None, "운용사가 수수료나 담는 방식을 바꿈(사유 미확인)")],
     **{c: [("data/monitor_guide.json", _monitor(c), 24 * 90, AI, None, AI_WHY)] for c in ("liq", "policy", "earn")},
 }
 for _c, _k, _u in (("liq", "us_treasury", "https://fiscaldata.treasury.gov/"), ("earn", "tsmc_rev", "https://openapi.twse.com.tw/")):
