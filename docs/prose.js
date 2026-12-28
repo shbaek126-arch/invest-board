@@ -169,10 +169,10 @@
     const on = t.classList.contains("ihb") && t.querySelector(".ihi"); let e = t;
     for (let k = 0; k < 2; k++) { const p = e.parentElement, c = p && getComputedStyle(p), row = p && /flex/.test(c.display) && !c.flexDirection.startsWith("column"); if (!row && !(p && p.tagName === "SUMMARY")) break;
       if (row && e === t && c.flexWrap === "wrap" && RO) { p.hgT = t; fold(p); RO.observe(p); } e = p; }
-    down(e.nextElementSibling, t, on);
+    if (e.tagName !== "HEADER") down(e.nextElementSibling, t, on, e !== t && e.tagName !== "SUMMARY"); // 화면 맨 위 제목 줄은 바로 아래 글만 맞추고 본문 묶음은 밀지 않아요
   }
-  function down(d, t, on) {
-    for (; d && !HEAD.test(d.tagName); d = d.nextElementSibling) {
+  function down(d, t, on, top) {
+    for (; d && !HEAD.test(d.tagName) && !(top && !/^(P|UL|OL|DL|SMALL)$/.test(d.tagName)); d = d.nextElementSibling) {
       if (t.tagName === "P" && !d.matches("p.sm:not(.ihb)")) break;
       if (d.classList.contains("ihd")) { if (!on) back(d); continue; }
       if (on && !d.style.marginLeft && plain(d)) shift(d, t.hgW);

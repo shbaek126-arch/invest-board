@@ -66,6 +66,7 @@ test("화면", { skip: chromium ? false : "playwright 없음", timeout: 120000 }
           for (const h of document.querySelectorAll("#nttl,#newsgrid :is(h3,h4,h5).ihb")) { if (!h.offsetWidth) continue; const x = lefts(h)[0], i = h.querySelector(".ihi"); if (!i) continue; n++;
             if (Math.abs(i.getBoundingClientRect().bottom - h.getBoundingClientRect().top) > 45 || x < icon(h) + 8) B.push("아이콘이 떨어짐: " + h.textContent.slice(0, 30));
             const d = h.nextElementSibling; if (h.id !== "nttl" && d && Math.abs(d.getBoundingClientRect().left - icon(h)) < 60 && d.matches("p:not(.ihb)") && d.offsetWidth && getComputedStyle(d).backgroundColor === "rgba(0, 0, 0, 0)" && lefts(d).length && Math.min(...lefts(d)) < x - 2 && !d.closest('[style*="center"]')) B.push(h.textContent.slice(0, 30) + " ⇒ " + d.textContent.slice(0, 30)); }
+          if (document.querySelector("#newsgrid>.ihd,#newsgrid>div>.wide.ihd,#newsgrid>div>.sigbox.ihd")) B.push("본문 칸이 통째로 밀림");
           return { n, B }; });
         seen += r.n; r.B.forEach((b) => bad.add(`${width} ${c}: ${b}`));
       }
