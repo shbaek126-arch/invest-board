@@ -211,7 +211,9 @@
     }
     wide.forEach((b) => b.setAttribute("data-pw", "")); jobs.forEach(apply); hangs(roots);
   }
-  const mo = new MutationObserver((M) => { const S = new Set(); for (const m of M) for (const n of m.addedNodes) if (n.nodeType === 1 || n.nodeType === 3) S.add(n); if (S.size) { run(S); mo.takeRecords(); } });
+  const tidy = (M) => { const S = new Set(); for (const m of M) for (const n of m.addedNodes) if (n.nodeType === 1 || n.nodeType === 3) S.add(n); if (S.size) { run(S); mo.takeRecords(); } };
+  const mo = new MutationObserver(tidy);
+  window.proseNow = () => tidy(mo.takeRecords()); // 다시 그리자마자 자리를 재는 코드는 먼저 불러서 줄 맞춤을 끝내요
   const start = () => { run([document.body]); mo.observe(document.body, { childList: true, subtree: true }); };
   window.prosePlan = plan;
   if (document.body && document.readyState !== "loading") start(); else document.addEventListener("DOMContentLoaded", start);
