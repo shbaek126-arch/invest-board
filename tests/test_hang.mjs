@@ -38,6 +38,11 @@ test("화면", { skip: chromium ? false : "playwright 없음", timeout: 120000 }
       const abm = await p.evaluate(() => { const b = [...document.querySelectorAll(".abm")].find((e) => e.offsetWidth), x = (s) => b.querySelector(s).getBoundingClientRect().left; return [x("b"), x("small"), x("i")]; });
       assert.ok(Math.abs(abm[0] - abm[1]) < 1 && abm[1] > abm[2] + 12, "안내 단추의 설명은 제목 첫 글자 밑: " + abm);
 
+      // 안내 창의 항목 설명도 같은 자리에서 시작해요
+      await p.evaluate(() => document.querySelector(".abq").click()); await p.waitForSelector("#abb summary .ihi", { state: "attached" });
+      const pop = await p.evaluate(() => [...document.querySelectorAll("#abb details:not([open])>summary")].map((e) => { const R = document.createRange(), t = e.querySelector(".ihi")?.nextSibling; if (!t) return "아이콘 자리 없음: " + e.textContent.slice(0, 20); R.setStart(t, 0); R.setEnd(t, 1); return R.getBoundingClientRect().left - lefts(e.querySelector("small"))[0]; }));
+      assert.ok(pop.length > 15 && pop.every((v) => Math.abs(v) < 2), "안내 창 항목: " + pop); await p.keyboard.press("Escape");
+
       const at = await p.evaluate(async (html) => {
         const d = document.createElement("div"); d.id = "smp"; d.style.cssText = "position:fixed;left:20px;top:0;width:min(560px,calc(100vw - 40px));z-index:99"; d.innerHTML = html; const raw = d.textContent; document.body.append(d);
         await new Promise((ok) => setTimeout(ok, 200)); const $ = (i) => document.getElementById(i), base = d.getBoundingClientRect().left;

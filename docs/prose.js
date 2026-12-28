@@ -137,7 +137,9 @@
     if (box.classList.contains("ihb")) { if (box.querySelector(".ihi")) return; unhang(box); }
     if (!box.matches(HOLD) || box.closest(NOHG)) return;
     const c = getComputedStyle(box); const flex = /flex/.test(c.display); if (/grid/.test(c.display) || (flex && (!/^H/.test(box.tagName) || !/^(normal|start|flex-start)$/.test(c.justifyContent))) || /^(center|right|end)$/.test(c.textAlign) || c.textIndent !== "0px" || c.whiteSpace.startsWith("pre")) return;
-    if ((c.display === "list-item" && c.listStyleType !== "none" && c.listStylePosition === "inside") || !/^(none|normal)$/.test(getComputedStyle(box, "::before").content)) return;
+    // 앞에 ▶ 표시가 붙는 제목은 아이콘 자리만 잡고, 안에 든 설명 줄(small)을 첫 글자 밑으로 옮겨요
+    const mark = (c.display === "list-item" && c.listStyleType !== "none" && c.listStylePosition === "inside") || !/^(none|normal)$/.test(getComputedStyle(box, "::before").content);
+    const subs = mark ? [...box.children].filter((d) => d.tagName === "SMALL" && getComputedStyle(d).display === "block" && !d.classList.contains("ihd")) : []; if (mark && (!subs.length || box.querySelector(".ihi"))) return;
     const w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT); let t; while ((t = w.nextNode()) && !t.data.trim()); if (!t) return;
     const m = ICON.exec(t.data); if (!m || lineOf(t.parentElement) !== box) return;
     for (let e = t.parentElement; e !== box; e = e.parentElement) if (!e.classList.contains("psn") && boxed(getComputedStyle(e))) return; // 배지 안의 아이콘
@@ -149,6 +151,7 @@
     if (!i.firstChild) { t.before(i); i.append(t); }
     if (rest !== t && i.parentElement !== box && !i.parentElement.contains(rest)) i.parentElement.style.marginRight = "0";
     if (flex) { const g = document.createElement("span"); i.before(g); g.append(i, i.nextSibling); } // 가로로 늘어놓은 제목은 아이콘과 이름이 한 덩어리
+    if (mark) { i.style.marginLeft = "0"; subs.forEach((d) => shift(d, width)); return; }
     box.dataset.hg = box.style.paddingLeft; box.style.paddingLeft = parseFloat(c.paddingLeft) + width + "px"; box.classList.add("ihb"); box.hgW = width;
   }
   /* 제목 아래 글만: 표·그래프·단추·카드가 들었거나 가운데 맞춤이면 그대로 둬요 */
