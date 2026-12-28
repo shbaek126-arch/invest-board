@@ -26,7 +26,7 @@ test("안내는 시장 전체, 법안은 카드로 펼치고 고르기", { skip:
   await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
   const browser = await chromium.launch(), errs = [];
   const open = async (view, viewport = { width: 1600, height: 950 }, now = NOW) => {
-    const p = await browser.newPage({ viewport }); p.on("pageerror", (e) => errs.push(e.message)); await p.clock.setFixedTime(new Date(now));
+    const p = await browser.newPage({ viewport }); await p.addInitScript(() => localStorage.setItem("abseen", "1")); /* 첫 안내 팝업은 이미 본 것으로 */ p.on("pageerror", (e) => errs.push(e.message)); await p.clock.setFixedTime(new Date(now));
     await p.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort()); await p.addInitScript((v) => localStorage.setItem("cyview", JSON.stringify(v)), view);
     await p.goto(`http://127.0.0.1:${server.address().port}/index.html`); await p.waitForFunction(() => document.querySelector("#acct")?.textContent.includes("👤") && document.querySelector('#filters [data-c="crypto"]'));
     await p.evaluate(() => document.querySelector('#filters [data-c="crypto"]').click()); await p.waitForSelector("#cyabout"); return p;
