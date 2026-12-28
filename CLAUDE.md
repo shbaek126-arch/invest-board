@@ -7,7 +7,7 @@
   `python3 collector/datasync.py pull` 을 실행해서 최신 자료를 받아 오세요.
   (`briefing.py --dump`, `hangyeol.py` 는 Actions 밖에서 돌리면 알아서 한 번 받아 와요.)
 - main 에서 사람이·예약 작업이 직접 쓰는 파일만 main 에 커밋해요:
-  `docs/index.html`, `docs/advisor.json`, `docs/briefing_ai.json`, `docs/news_why.json`, `docs/coins.json`, `docs/discover_ai.json`, `docs/review_ai.json`, `docs/profile_ai.json`, `docs/profile_deep/`(🏢 회사 프로필 항목별 인사이트, 회사마다 파일 하나), `docs/checks_ai.json`(보이토스 확인 보고), `docs/watch_ai.json`(🧭 종목별 종합 점검), `docs/watch_research.json`(🔬 종목 딥리서치·교차검증), `docs/industry_ai.json`(🩺 산업 진단), `docs/coin_track_ai.json`(🧿 코인 추적 판단), `docs/commodity_ai.json`·`docs/data/commodity_guide.json`(🛢️ 원자재 풀이와 읽는 법), `docs/data/event_guide.json`·`event_calendar.json`·`event_ai.json`·`event_backlog.json`(🗓️ 지표해석), `docs/data/monitor_guide.json`(신용·정책·실적 세 항목의 읽는 법), `docs/data/inst_profile.json`(세계 기관 소개·자산 순위), `docs/permits.json`(✅ 허락받은 출처), `docs/tts_lexicon.json`(음성 발음 사전), 코드(collector/, relay/, .github/).
+  `docs/index.html`, `docs/advisor.json`, `docs/briefing_ai.json`, `docs/news_why.json`, `docs/coins.json`, `docs/discover_ai.json`, `docs/review_ai.json`, `docs/profile_ai.json`, `docs/profile_deep/`(🏢 회사 프로필 항목별 인사이트, 회사마다 파일 하나), `docs/checks_ai.json`(보이토스 확인 보고), `docs/watch_ai.json`(🧭 종목별 종합 점검), `docs/watch_research.json`(🔬 종목 딥리서치·교차검증), `docs/industry_ai.json`(🩺 산업 진단), `docs/coin_track_ai.json`(🧿 코인 추적 판단), `docs/commodity_ai.json`·`docs/data/commodity_guide.json`(🛢️ 원자재 풀이와 읽는 법), `docs/data/event_guide.json`·`event_calendar.json`·`event_ai.json`·`event_backlog.json`(🗓️ 지표해석), `docs/data/monitor_guide.json`(신용·정책·실적 세 항목의 읽는 법), `docs/data/crypto_laws.json`(⚖️ 가상자산 법안 풀이), `docs/data/inst_profile.json`(세계 기관 소개·자산 순위), `docs/permits.json`(✅ 허락받은 출처), `docs/tts_lexicon.json`(음성 발음 사전), 코드(collector/, relay/, .github/).
   그 밖의 수집 자료 파일은 main 에 커밋하지 마세요.
 - 수집 workflow 는 `python collector/datasync.py pull` → 수집 → `python collector/datasync.py push "메시지" 파일...` 순서로 돌아요.
 - 화면은 Cloudflare 워커(relay/worker.js)가 raw.githubusercontent.com 의 data 브랜치 → main 순서로 찾아서 보여 줘요.
@@ -249,3 +249,9 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
    - 칸 이름과 쓰는 법은 `collector/profiledeep.py` 의 `SEC`·`OUT`·`HOW` 에만 두고, 화면 `PDEEP` 묶음의 `PD_SEC`·`PD_OUT`·`PD_STEP` 과 똑같이 맞춰요. 자료는 `docs/profile_deep/<시장>_<코드>.json`(main 에 직접 커밋)이고 `index.json` 은 `--finish` 가 만들어요(손으로 고치지 않음).
    - 사실 칸마다 출처를 달고, 못 찾은 칸은 지우지 않고 `resolved: false`·'확인 안 됨'으로 남겨요. 전망과 계산은 `est`. 시장 반응 숫자는 `--finish` 가 종가로 계산하고, 주가가 움직인 까닭이라고 쓰지 않아요.
    - 회사를 더할 때는 `--dump 파일 --n 3` → 조사 → `--finish` → `--check` 순서예요. 매일 밤 저절로 채우는 예약 작업은 두지 않았어요(2026-12-28 사용자 선택). 아직 없는 회사는 옛 요약과 '정리 전'을 함께 보여요. 회귀 테스트 `tests/test_profile_deep.py`·`tests/test_profile_deep.mjs`(게이트 9/11).
+
+36. **가상자산 법안 풀이 (2026-12-28 사용자 요청)**
+   - 가상자산 동향의 `법안·규제` 화면은 기사 목록보다 법안 풀이가 먼저예요. 법안마다 무슨 법인지 / 코인에 미치는 영향 / 지금까지 온 길 / 늦어지는 까닭 / 걸림돌 / 이렇게 되면 이렇게 돼요 / 판단에 쓰는 법 / 다음에 확인할 것을 모두 적어요. 자료는 `docs/data/crypto_laws.json`(main 에 직접 커밋), 쓰는 법과 검사는 `collector/cryptolaws.py` 예요.
+   - 단계 묶음은 `막힘·지연`·`시행 앞둠`·`시행 중`·`발의 전` 넷이고 화면 `LW_ST`·`cryptolaws.py` `ST`·`tips.js` 를 함께 맞춰요. 본문을 연 출처만 쓰고, 못 연 원문과 엇갈린 숫자는 `gap` 에 적어요. `law` 는 `crypto.py` `LAWS` 의 이름과 같아야 관련 기사가 이어져요.
+   - 지표해석 예약 작업의 `events.py --dump` 안 `crypto_laws` 묶음이 다시 확인할 법안(적어 둔 날짜가 지났거나 확인한 지 닷새 넘은 것, 하루 셋까지)을 알려 줘요. 이레가 지나면 화면에 '확인한 지 오래됨'이 붙고 음성으로 읽지 않아요.
+   - 맨 위 안내(`cyAbout`)는 코인 하나가 아니라 가상자산 시장 전체 기준으로 써요. 회귀 테스트 `tests/test_cryptolaws.py`·`tests/test_cryptolaws.mjs`(게이트 9/11).

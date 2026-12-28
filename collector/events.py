@@ -820,12 +820,13 @@ def main(a):
         print("\n".join("✗ " + p for p in P) if P else f"지표해석 문제 없음 (읽는 법 {len(guide['items'])}개, 일정 {len(cal['items'])}건, 결과 풀이 {len(ai['readings'])}건, 준비 중 {len(guide.get('planned') or [])}개, 보류 {len(open_items(bl))}건)")
         return 1 if P else 0
     elif "--dump" in a:
+        import cryptolaws   # 가상자산 법안도 같은 예약 작업에서 단계를 다시 확인해요(2026-12-28)
         L = due(cal, ai, guide, now)
         I = {g["id"]: g for g in guide["items"]}
         ev = load(D / "events.json")
         Path(a[a.index("--dump") + 1]).write_text(json.dumps({"how": HOW, "todo": [dict(r, guide=I[r["id"]]) for r in L], "phase": ev.get("phase"), "series": ev.get("series"), "last": (ai.get("readings") or [])[-6:],
                                          "tracks_how": TRACKS_HOW, "tracks": [t for x in json.loads((G / "monitor_guide.json").read_text(encoding="utf-8"))["items"] for t in x.get("tracks") or []],
-                                         "policy": [{"take": x["take"], "docs_done": sorted(x.get("docs") or {})} for x in json.loads((G / "monitor_guide.json").read_text(encoding="utf-8"))["items"] if x.get("take")], "insight": ai.get("insight")},
+                                         "policy": [{"take": x["take"], "docs_done": sorted(x.get("docs") or {})} for x in json.loads((G / "monitor_guide.json").read_text(encoding="utf-8"))["items"] if x.get("take")], "insight": ai.get("insight"), "crypto_laws": cryptolaws.dump(now)},
                                                              ensure_ascii=False, indent=1), encoding="utf-8")
         print("결과 풀이를 기다리는 발표", len(L), "건:", ", ".join(f"{I[r['id']]['name']}({r['p']})" for r in L) or "없음")
     else:
