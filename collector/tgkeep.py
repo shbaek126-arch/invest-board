@@ -4,6 +4,7 @@ channels.txt 에서 채널 줄을 지우거나 끄면, 이미 모아 둔 그 채
 - 텔레그램 주소(t.me)나 글 번호(tg:)가 목록에 없는 채널이면 빼요.
 - 주소가 언론사 원문으로 바뀌어 채널을 알 수 없는 글은 출처 이름으로 알아봐요(GONE).
   지운 채널의 이름을 저장소에 다시 적지 않으려고 이름 대신 sha256 앞자리만 둬요.
+- 쓰지 않기로 한 언론사도 GONE 에 이름 표시를 넣어요(2026-12-28). 구글·네이버 검색으로 섞여 들어오는 기사까지 빠져요.
 """
 import hashlib
 import re
@@ -15,6 +16,7 @@ GONE = {
     "0ac3a8089e7d", "baec69670bd5", "d77f4c544226", "1c3e119130bc", "f6327ffba58e",
     "3fbc6b1f408f", "87ab8c44637c", "34cba5e41f8b", "21817423d49a",
     "af0d0b6b25b3", "0f1732fcfd4b", "9884f31e51bb", "7e18c8c7775d", "dd9210d0150d",
+    "68c1c88b001c", "512d654c3536", "280f1ce2f7c7", "4fa434b8dae1", "2860948c307c",
 }
 
 
@@ -28,10 +30,15 @@ def channels():
     return {re.sub(r"^(@|https?://t\.me/(s/)?)", "", r[1].strip()).strip("/").lower() for r in rows if len(r) > 1}
 
 
+def gone(name):
+    """쓰지 않기로 한 출처의 이름인지"""
+    return name_hash(name) in GONE
+
+
 def ok(it, on=None):
     """남길 글인지. 주소 칸 이름은 자료마다 달라요(url·u, source·s)."""
     on = channels() if on is None else on
-    if name_hash(it.get("source") or it.get("s")) in GONE:
+    if gone(it.get("source") or it.get("s")):
         return False
     hits = [LINK.match(str(it.get(k) or "")) for k in ("id", "tg", "url", "u")]
     return all(m.group(1).lower() in on for m in hits if m)

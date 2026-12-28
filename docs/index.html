@@ -10,7 +10,7 @@
 --bg:light-dark(#e8edf4,#070e1a);--sheet:light-dark(#ffffff,#0d182a);--mast:#0a1424;--mastink:#e6edf7;--mastmute:#8a9bb5;--mastline:#1f2f4a;--mastfield:#111f35;
 --ink:light-dark(#0e1a2d,#dce5f1);--mute:light-dark(#5a6a82,#8394ad);--rule:light-dark(#e0e6ee,#18263c);--rule2:light-dark(#c2ccda,#26385a);
 --up:light-dark(#c8371e,#ff6f61);--ma5:light-dark(#d62828,#ff4d4d);--ma20:light-dark(#1f5fd6,#4d8dff);--ma60:light-dark(#7b3fd1,#b07cff);--ma120:light-dark(#e07b00,#ffb347);--down:light-dark(#1d5fbf,#64a6ff);--hi:light-dark(#eef4fb,#13233b);
---gold:light-dark(#a8790f,#d9b25a);--teal:light-dark(#0f7a73,#3cc4b4);
+--gold:light-dark(#a8790f,#d9b25a);--teal:light-dark(#0f7a73,#3cc4b4);--back:light-dark(#6a4bc4,#c9b6ff);
 --srch:light-dark(#3f5475,#dbe4f0);--srchbg:light-dark(#f3f6fb,#1a2b47);--c-watch:light-dark(#1f6f80,#5fc0cf);--c-kr:light-dark(#2f7a55,#6fd0a0);--c-us:light-dark(#1d5fbf,#7aa7ff);--c-idx:light-dark(#6b4fa8,#b9a3ef);--c-coin:light-dark(#a86200,#e8b050)}
 :root[data-theme]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -642,7 +642,7 @@ details.mustread[open]>summary{border-bottom:1px solid color-mix(in srgb,var(--g
 .snav .tpset{color:var(--gold)}.snav .cntn{margin:8px 4px 0}
 .mbar,.spl,.wreset{display:none}
 /* 본문 칸에 여는 경제용어 사전 */
-#newsgrid[hidden],.glsb[hidden],.pmtb[hidden]{display:none}.pmtb{flex:1;min-height:0;overflow:auto;padding:14px 16px}.pmtb h3{margin:0 0 6px;font-size:16px;color:var(--gold)}.pmtb p,.pmtb ol{margin:0 0 12px;line-height:1.6}.pmtw{overflow-x:auto;margin:0 0 16px}.pmtw table{min-width:680px}.glsb{flex:1;min-height:0;display:flex}.glsb iframe{flex:1;width:100%;border:0;background:var(--sheet)}
+#newsgrid[hidden],.glsb[hidden],.pmtb[hidden]{display:none}.pmtb{flex:1;min-height:0;overflow:auto;padding:14px 16px}.pmtb h3{margin:0 0 6px;font-size:16px;color:var(--gold)}.pmtb p,.pmtb ol{margin:0 0 12px;line-height:1.6}.pmtw{overflow-x:auto;margin:0 0 16px}.pmtw table{min-width:680px}.pmtx{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;margin:6px 0}#pmtt td:last-child,#pmtn td:last-child{min-width:190px}#pmtt td summary,#pmtn td summary{cursor:pointer;color:var(--teal);white-space:nowrap}.pmb{border:1px solid var(--rule2);background:transparent;border-radius:4px;padding:3px 10px;cursor:pointer}.pmb:hover{border-color:var(--teal)}.pmed textarea{width:100%;min-width:240px;box-sizing:border-box;font:inherit;color:var(--ink);background:var(--sheet);border:1px solid var(--rule2);border-radius:4px;padding:6px}.pmtab{margin:0 0 14px}.pmtab button{padding:7px 14px;font-weight:700}.pmnf{max-width:560px}.pmnf label{display:block;margin:0 0 6px}.pmnf input{border:1px solid var(--rule2);border-radius:4px;background:var(--sheet);padding:4px 6px;max-width:100%}#pmtn{min-width:0}.pmed p{margin:4px 0!important}.glsb{flex:1;min-height:0;display:flex}.glsb iframe{flex:1;width:100%;border:0;background:var(--sheet)}
 @media(max-width:1100px){.glsb{height:calc(100dvh - 250px);min-height:420px}.sheet.news:has(>.glsb:not([hidden])){min-height:0!important}}
 .mkfold,.mkopen{font:inherit;color:var(--gold);background:transparent;border:1px solid color-mix(in srgb,var(--gold) 45%,var(--rule2));border-radius:4px;cursor:pointer}.mkfold{flex:none;padding:9px 14px;border-color:var(--gold);background:var(--gold);color:var(--sheet);font-size:14px;font-weight:700;line-height:1.3;white-space:nowrap}.mkfold:hover{filter:brightness(1.1)}.mkfold:focus-visible,.mkopen:focus-visible{outline:2px solid var(--teal);outline-offset:2px}.mkopen{display:none}
 .news>header{display:flex!important;align-items:center;gap:6px 12px;padding:8px 14px}
@@ -931,8 +931,11 @@ tr>td [data-in]::after,tr>td[data-in]::after{font-weight:400}
 /* 칸이 많은 지분구조·회사 프로필 표는 폭이 늘지 않게 이름 아래 줄에 */tr.orow>td.nm[data-in]::after{display:block;margin:0 0 0 13px}
 /* 보던 자리로 돌아가기 */
 .bkbar{position:sticky;bottom:12px;height:0;z-index:8;align-self:flex-start;margin-left:14px}.bkbar[hidden]{display:none}
-.bkbar>div{position:absolute;left:0;bottom:0;display:flex;width:max-content;max-width:calc(100vw - 24px);border:1px solid var(--gold);border-radius:6px;background:var(--sheet);box-shadow:0 4px 14px #0008;overflow:hidden}
-.bkbar button{font:inherit;font-size:13.5px;font-weight:700;color:var(--gold);background:transparent;border:0;padding:8px 13px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bkbar button+button,.bkbar span+button{border-left:1px solid var(--rule2);color:var(--mute);flex:none}.bkbar button:hover{background:var(--tapbg)}
+.bkbar>div{position:absolute;left:0;bottom:0;display:flex;width:max-content;max-width:calc(100vw - 24px);border:1px solid var(--back);border-radius:6px;background:color-mix(in srgb,var(--back) 10%,var(--sheet));box-shadow:0 4px 14px #0008;overflow:hidden}
+/* 돌아가기 단추만 쓰는 연보라(2026-12-28 사용자 요청). 바탕과 테두리 빛만 은은하게 밝아졌다 어두워지고 글자는 늘 또렷해요. 마우스를 올리면 멈춰요 */
+@keyframes bkglow{50%{background:color-mix(in srgb,var(--back) 34%,var(--sheet));box-shadow:0 4px 14px #0008,0 0 16px color-mix(in srgb,var(--back) 60%,transparent)}}
+@media(prefers-reduced-motion:no-preference){.bkbar>div:has([data-bk]){animation:bkglow 2.6s ease-in-out infinite}.bkbar>div:hover,.bkbar>div:focus-within{animation-play-state:paused!important}}
+.bkbar button{font:inherit;font-size:13.5px;font-weight:700;color:var(--back);background:transparent;border:0;padding:8px 13px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bkbar button+button,.bkbar span+button{border-left:1px solid var(--rule2);color:var(--mute);flex:none}.bkbar button:hover{background:var(--tapbg)}
 .bkbar span{padding:8px 13px;font-size:13px}
 @media(max-width:1100px){.bkbar{position:fixed;left:12px;bottom:12px;margin:0}}
 @media(max-width:760px){.bkbar{bottom:calc(66px + env(safe-area-inset-bottom,0px))}}
@@ -961,8 +964,8 @@ tr>td [data-in]::after,tr>td[data-in]::after{font-weight:400}
 .idv .n{--sc:var(--mute)}
 .idgs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}.idgs button{font:inherit;font-size:13px;padding:5px 11px;border:1px solid var(--tapline);border-radius:5px;background:transparent;color:var(--ink);cursor:pointer}.idgs button:hover{background:var(--tapbg)}.idgs button[aria-pressed=true]{background:var(--teal);color:var(--sheet);font-weight:700}.idgs small{opacity:.75}
 .idpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:8px;margin:8px 0 0}
-.idone{position:relative;min-width:0;word-break:keep-all}.idpick [data-indk]{width:100%;height:100%;font:inherit;color:var(--ink);text-align:left;background:transparent;border:1px solid var(--tapline);border-top:3px solid var(--sc);border-radius:5px;padding:8px 36px 8px 11px;cursor:pointer;display:flex;flex-direction:column;gap:4px}
-.idpick [data-indk]:hover{background:var(--tapbg)}.idpick [data-indk][aria-pressed=true]{background:var(--tapbg2);box-shadow:inset 0 0 0 1px var(--tap)}
+.idone{position:relative;min-width:0;word-break:keep-all}.idpick :is([data-indk],[data-tfk]){width:100%;height:100%;font:inherit;color:var(--ink);text-align:left;background:transparent;border:1px solid var(--tapline);border-top:3px solid var(--sc);border-radius:5px;padding:8px 36px 8px 11px;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.idpick :is([data-indk],[data-tfk]):hover{background:var(--tapbg)}.idpick :is([data-indk],[data-tfk])[aria-pressed=true]{background:var(--tapbg2);box-shadow:inset 0 0 0 1px var(--tap)}
 .idstar{position:absolute;top:4px;right:2px;font:inherit;font-size:17px;line-height:1;padding:7px;border:0;background:transparent;color:var(--mute);cursor:pointer}.idstar[aria-pressed=true],.idstar:hover{color:var(--gold)}
 .idpick span{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 8px}.idpick b{font-size:15.5px}.idpick small{font-size:12.5px;color:var(--mute);line-height:1.45}
 .idpick.many{grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:6px}.idpick.many [data-indk]{padding:6px 32px 6px 9px;justify-content:center}.idpick.many small{display:none}.idpick.many b{font-size:14px}.idpick.many .idst{font-size:11.5px;padding:0 7px}.idpick.many .idstar{top:50%;transform:translateY(-50%)}
@@ -979,6 +982,10 @@ tr>td [data-in]::after,tr>td[data-in]::after{font-weight:400}
 .idv a.ids{font-size:12px;white-space:nowrap;margin-left:4px}
 @media(max-width:760px){.idtwo{grid-template-columns:1fr}.idpick,.idpick.many{grid-template-columns:1fr 1fr}.idpick [data-indk]{padding:7px 30px 7px 9px}
  .idv .idc,.idv .idc tbody,.idv .idc tr{display:block}.idv .idc thead{display:none}.idv .idc td{display:block;border:0;padding:3px 10px}.idv .idc tr{border:1px solid var(--rule2);margin-bottom:8px;padding:5px 0}.idv .idc td.e small{display:inline;margin-left:6px}}
+/* 🧭 전체 흐름·테마 형성 */
+.idpick.tfpick .idone>button{gap:5px;padding-right:12px;justify-content:flex-start}.tfpick{margin-bottom:12px}#tfd p{color:var(--ink)}.idpick.tfpick span{justify-content:flex-start}.idpick.tfpick b{line-height:1.4}.tfv h4 .idst{margin-left:6px}.tfv .trtag{font-style:normal}.tfv li>b:first-child{color:var(--teal)}.tfv .hot{margin:6px 0}.tfco .hd a{color:inherit}
+.tfi{all:unset;cursor:pointer;color:var(--tap);font-weight:700}.tfi:hover{text-decoration:underline}.tfi:focus-visible{outline:2px solid var(--teal)}.tft td{vertical-align:middle}table.tft.fcard>tbody>tr{grid-template-columns:repeat(3,1fr)}table.tft.fcard>tbody>tr>td:last-child{grid-column:1/-1}
+.tfmy{border:1px solid var(--rule2);border-left:3px solid var(--gold);padding:8px 12px;margin:6px 0;font-size:13px;line-height:1.6}.tfmy ul{margin:4px 0;padding-left:18px}.tfmy p{margin:4px 0 0;color:var(--mute)}
 /* ↕ 표 정렬·📖 읽는 법 */
 .srtx{all:unset;cursor:pointer;color:var(--tap);font:inherit;font-weight:700;border-radius:3px;word-break:keep-all}.srtx>i,.sri{font-style:normal;font-size:10px;margin-left:2px;opacity:.6;white-space:nowrap}.srtx:focus-visible{outline:2px solid var(--teal)}
 th[aria-sort=ascending] .srtx,th[aria-sort=descending] .srtx{color:var(--gold)}th[aria-sort=ascending] i,th[aria-sort=descending] i{opacity:1}
@@ -1157,7 +1164,7 @@ const CYC={advisor:"비서 노트는 매일 20:50(베트남 18:50)에 새로 써
   policy:"규제·관세 일정은 1시간마다 정리하고, 미국 관세 공식 문서는 2시간마다 확인해요. 금리 결정 풀이는 새 발표가 있을 때 보이토스가 더해요.",
   earn:"실적·보고서 일정은 1시간마다 다시 정리하고, TSMC 월 매출은 2시간마다 확인해요.",
   crypto:"30분마다 새로 모아요. 화면은 켜 둔 동안 3분마다 새 자료가 있는지 확인해요. ETF는 미국 장이 끝난 뒤인 한국·베트남 아침에 하루 늦게 바뀌어요. 기업·국가 보유는 하루 몇 번 바뀌어요. 법안 풀이는 보이토스가 진행 단계를 다시 확인한 날에 바뀌고, 법안마다 확인한 날짜를 적어 뒀어요.",
-  industry:"산업 진단은 매일 03:17(베트남 01:17)에 두세 산업씩 돌아가며 조사해요. 분야 통계·기관 기사는 10분마다 다시 세요. AI 흐름 브리핑과 음성은 매일 20:50(베트남 18:50) 뒤에 새로 만들어요.",
+  industry:"산업 진단은 매일 03:17(베트남 01:17)에 두세 산업씩 돌아가며 조사하고, 산업군마다 파급력 있는 소식도 같은 때 살펴요. 테마 형성 단계는 장이 끝난 뒤 하루 한 번 계산해요. 분야 통계·기관 기사는 10분마다 다시 세요. AI 흐름 브리핑과 음성은 매일 20:50(베트남 18:50) 뒤에 새로 만들어요.",
   cmdt:"원자재값은 2시간마다 받아 추세를 다시 재요. 산업 쪽 수출은 매달 1일, 테마 주가는 매일 16:00(베트남 14:00) 뒤에 바뀌어요. 보이토스 풀이는 정리한 날짜를 함께 적어요.",
   trade:"하루 한 번 확인해요. 산업통상부가 매달 1일에 발표하니, 1~2일에는 3시간마다 확인해요.",
   money:{who:"평일 18:00(베트남 16:00) 이후 하루 한 번 업데이트돼요. 그날 값이 아직 없으면 20:45(베트남 18:45) 뒤에 다시 받아요.",pension:"연기금 하루 매매는 10분마다 업데이트돼요. 국민연금 5% 지분 공시는 평일 18:00(베트남 16:00) 이후 하루 한 번 확인해요. 국민연금 전체 보유 목록은 연말 기준으로 1년에 한 번 공개돼요.",
@@ -1173,11 +1180,11 @@ const CYC={advisor:"비서 노트는 매일 20:50(베트남 18:50)에 새로 써
 function cycLine(){const c=CYC[cat],t=c==null?NEWS_CYC:typeof c==="string"?c:(c[msub]||"");return (t?`<b>🔄 업데이트 주기</b><span class="cycx">${t}${/베트남/.test(t)?" <small>시각은 한국 시간이고, 괄호 안은 베트남 시간이에요.</small>":""}</span>`:"")+MKLG}
 const CATS=[["all","전체","투자"],["breaking","⚡ 속보","투자"],["국내주식","국내주식","투자"],["미국주식","미국주식","투자"],["가상자산","가상자산","투자"],["watch","★ 관심종목","투자"],
   ["gen","일반 전체","일반"],["경제","경제","일반"],["부동산","부동산","일반"],["정치","정치","일반"],["사회","사회","일반"],["국제","국제","일반"],["IT·과학","IT·과학","일반"],["문화·생활","문화·생활","일반"],["every","투자+일반 모두","일반"],
-  ["advisor","🧑‍💼 보이토스 비서 브리핑","분석"],["insight","📊 보이토스 인사이트","분석"],["gauge","📐 투자지표","분석"],["events","🗓️ 지표해석 (이벤트 일정)","분석"],["gls","📖 경제용어","분석"],["liq","💧 신용·유동성 모니터","분석"],["policy","⚖️ 정책·규제·관세 레이더","분석"],["crypto","🪙 가상자산 동향","분석"],["industry","🏭 산업 흐름","분석"],["cmdt","🛢️ 원자재·산업","분석"],["trade","🚢 수출입 동향","분석"],["money","🏦 기관·수급","분석"],["theme","🧩 국내 테마","분석"],["vinv","💼 가상투자(모의투자)","분석"],["track","🔭 종목 감시","분석"],["own","👥 지분구조","분석"],["profile","🏢 회사 프로필","분석"],["discover","🔎 종목 발굴","분석"],["review","🌱 투자검토","분석"],["earn","🗂️ 실적·가이던스 캘린더","분석"],["xrp","🧿 코인 추적_1종","분석"],
+  ["advisor","🧑‍💼 보이토스 비서 브리핑","분석"],["insight","📊 보이토스 인사이트","분석"],["gauge","📐 투자지표","분석"],["events","🗓️ 지표해석 (이벤트 일정)","분석"],["gls","📖 경제용어","분석"],["liq","💧 신용·유동성 모니터","분석"],["policy","⚖️ 정책·규제·관세 레이더","분석"],["crypto","🪙 가상자산 동향","분석"],["industry","🏭 산업 흐름","분석"],["cmdt","🛢️ 원자재·산업","분석"],["trade","🚢 수출입 동향","분석"],["money","🏦 기관·수급","분석"],["theme","🧩 국내 테마","분석"],["vinv","💼 모의투자","분석"],["track","🔭 종목 감시","분석"],["own","👥 지분구조","분석"],["profile","🏢 회사 프로필","분석"],["discover","🔎 종목 발굴","분석"],["review","🌱 투자검토","분석"],["earn","🗂️ 실적·가이던스 캘린더","분석"],["xrp","🧿 코인 추적_1종","분석"],
   ["permit","✅ 허락받은 출처","출처"]];
 /* 분석 항목 묶음(2026-12-23 사용자 요청). 분석 항목을 새로 만들면 여기에도 꼭 넣어요. "gls"(경제용어)는 수집 자료가 아니라 사전 화면이라 corrections.py 에는 없어요 */
-const AGRP=[["거시·해석",["advisor","insight","gauge","events","gls","liq","policy"]],["산업·수급",["industry","cmdt","trade","money","theme"]],["종목·기업·검증",["track","own","profile","discover","review","earn","vinv"]],["디지털자산",["crypto","xrp"]]];
-/* 가상투자는 연습 도구예요(2026-12-23 사용자 요청). 이름·설명만 바꾸고 화면 열쇠 vinv 와 저장 열쇠(vpf 등)는 그대로 둬요 */
+const AGRP=[["거시·해석",["advisor","insight","gauge","events","gls","liq","policy"]],["산업·수급",["industry","cmdt","trade","money","theme"]],["종목·기업·검증",["track","own","profile","discover","review","earn"]],["디지털자산",["crypto","xrp"]],["모의투자 연습",["vinv"]]];
+/* 모의투자는 연습 도구예요(2026-12-23 사용자 요청). 이름·설명만 바꾸고 화면 열쇠 vinv 와 저장 열쇠(vpf 등)는 그대로 둬요 */
 const VP_WHAT="실제 코인·종목 매매가 아닌 가설 검증·모의투자 연습 도구예요.";
 /* 내 분야: 기사 제목·요약의 낱말로 분야를 나눠요. 보이는 분야는 사용자가 ✎ 분야 편집에서 최대 10개 골라요. */
 const MONC=["liq","policy","earn"];
@@ -1481,17 +1488,50 @@ function qBack(){if(!qFrom)return;const s=qFrom.snap;qCtx=null;cat=qFrom.cat;tse
 function glsShow(on){const b=$("gls");$("newsgrid").hidden=on;b.hidden=!on;
   if(on&&!b.firstChild){const f=document.createElement("iframe");f.title="경제용어 사전";f.src="./glossary.html";f.addEventListener("load",()=>{let ok=false;try{ok=!!f.contentDocument.getElementById("grid")}catch{}if(!ok)b.innerHTML='<p class="empty">사전을 열지 못했어요. 새로고침해 주세요.</p>'});b.append(f)}
   return on}
-/* ✅ 허락받은 출처(2026-12-24 사용자 요청): 글로 사용 허락을 받은 언론사·텔레그램 채널만 보여 줘요. 자료는 docs/permits.json(main), 검사는 collector/permits.py */
-let PMT=null;
-function pmtShow(on){const b=$("pmt");b.hidden=!on;if(!on)return false;$("newsgrid").hidden=true;
-  if(!PMT){PMT={wait:true};getJSON("permits.json").then(j=>{PMT=j}).catch(()=>{PMT={err:true}}).finally(()=>{if(cat==="permit")pmtShow(true);if(PMT.err)PMT=null})}
+/* ✅ 허락받은 출처(2026-12-24 사용자 요청): 글로 사용 허락을 받은 언론사·텔레그램 채널만 보여 줘요. 자료는 docs/permits.json(main), 검사는 collector/permits.py
+   관리자 계정에서만 보여요(2026-12-28 사용자 요청). 답장 원문은 공개 저장소가 아니라 워커 /api/permit-notes 에만 있어요 */
+const pmtAdm=()=>!!(acct&&acct.admin)||location.hostname==="localhost";
+let acctDone=false,PMT=null,PMN=null,pmEd="",pmMsg="",pmDraft=null;const pmOpen=new Set();let pmTab="ok";
+async function pmLoad(){PMT={wait:true};
+  const [j,n]=await Promise.all([getJSON("permits.json").catch(()=>null),getJSON("api/permit-notes").then(r=>r.notes||null).catch(()=>null)]);
+  PMT=j||{err:true};PMN=n;if(cat==="permit")pmtShow(true);if(PMT.err)PMT=null}
+async function pmSave(k,text,no){pmMsg="저장하는 중이에요.";pmtShow(true,1);
+  try{const r=await fetch("api/permit-notes",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({site:k,text,...no})}),j=await r.json().catch(()=>({}));if(!r.ok||!j.notes)throw new Error(j.error||"");PMN=j.notes;pmEd=pmMsg="";pmDraft=null;pmOpen.add(k)}
+  catch(e){pmMsg="저장하지 못했어요. "+(e.message||"잠시 뒤 다시 눌러 주세요.")}
+  if(cat==="permit")pmtShow(true,1)}
+const pmTa=(name,v)=>`<textarea data-pmt aria-label="${esc(name)} 답장 내용" rows="8" maxlength="8000" placeholder="받은 답장을 붙여 넣어요">${esc(v)}</textarea><p class="sm" role="status">${esc(pmMsg)}</p>`;
+/* 거절한 곳(2026-12-28 사용자 요청): 이름과 답장 모두 워커에만 있고 저장소에는 없어요 */
+function pmForm(k){const n=pmDraft||(k&&PMN[k])||{};return`<div class="pmed pmnf"><label>이름 <input data-pmf="name" maxlength="60" value="${esc(n.name||"")}"></label><label>사이트 주소 <input data-pmf="site" maxlength="80" placeholder="example.co.kr" value="${esc(k||n.site||"")}"${k?" readonly":""}></label><label>답장 받은 날 <input data-pmf="day" type="date" value="${esc(n.day||"")}"></label>${pmTa(n.name||"거절한 곳",n.text||"")}<button type="button" class="pmb" data-pmno="${esc(k)}">저장</button> <button type="button" class="pmb" data-pmx>취소</button></div>`}
+function pmNoHtml(){if(!PMN)return'<h3>사용 허락 안 된 곳</h3><p class="empty">목록을 불러오지 못했어요. 새로고침하면 다시 받아요.</p>';
+  const R=Object.entries(PMN).filter(x=>x[1].no).sort((a,b)=>b[1].day<a[1].day?-1:1);
+  return`<h3>사용 허락 안 된 곳 <small class="sm">${R.length}곳</small></h3><p>사용하지 말라고 답한 곳이에요. 기사를 모으지 않고, 검색으로 들어온 기사도 빼요.</p>
+   ${R.length?`<div class="pmtw"><table class="dt srt" id="pmtn"><thead><tr><th>이름</th><th>답장 받은 날</th><th data-al="l">답장 내용</th></tr></thead><tbody>${R.map(([k,n])=>`<tr><td><b>${esc(n.name)}</b> <small class="sm">${esc(k)}</small></td><td data-v="${esc(n.day)}">${ymdOnly(n.day)}</td><td data-v="1">${pmEd==="no:"+k?pmForm(k):`<details data-pmd="${esc(k)}"${pmOpen.has(k)?" open":""}><summary>답장 보기</summary><div class="pmtx" data-nosb>${esc(n.text)}</div><button type="button" class="pmb" data-pme="no:${esc(k)}">고치기</button></details>`}</td></tr>`).join("")}</tbody></table></div>`:'<p class="empty" data-pmn0>아직 적어 둔 곳이 없어요(0곳).</p>'}
+   ${pmEd==="no:"?pmForm(""):'<p><button type="button" class="pmb" data-pme="no:">허락 안 된 곳 넣기</button></p>'}`}
+function pmNote(x){const k=x.sites[0].toLowerCase(),n=PMN&&PMN[k];
+  if(!PMN)return'<span class="sm">답장을 불러오지 못했어요</span>';
+  if(pmEd===k)return`<div class="pmed">${pmTa(x.name,pmDraft??(n?n.text:""))}<button type="button" class="pmb" data-pmsv="${esc(k)}">저장</button> <button type="button" class="pmb" data-pmx>취소</button></div>`;
+  return n?`<details data-pmd="${esc(k)}"${pmOpen.has(k)?" open":""}><summary>답장 보기</summary><div class="pmtx" data-nosb>${esc(n.text)}</div><button type="button" class="pmb" data-pme="${esc(k)}">고치기</button></details>`:`<button type="button" class="pmb" data-pme="${esc(k)}">답장 넣기</button>`}
+$("pmt").addEventListener("click",e=>{const b=e.target.closest("[data-pme],[data-pmsv],[data-pmx],[data-pmno],[data-pmk]");if(!b)return;
+  if(b.dataset.pmk){pmTab=b.dataset.pmk;pmEd=pmMsg="";pmDraft=null;return void pmtShow(true,1)}
+  if("pmno" in b.dataset){const f=k=>b.closest(".pmed").querySelector(`[data-pmf=${k}]`).value.trim(),site=f("site").toLowerCase().replace(/^https?:\/\/|^www\.|\/.*$/g,""),d={name:f("name"),site,day:f("day"),text:$("pmt").querySelector("[data-pmt]").value};
+    pmDraft=d;if(!d.name||!site||!d.day||!d.text.trim()){pmMsg="이름, 주소, 날짜, 답장을 모두 적어 주세요.";return void pmtShow(true,1)}
+    if((PMT.items||[]).some(x=>x.sites.some(s=>s.toLowerCase()===site))){pmMsg="허락받은 곳에 있는 주소예요. 먼저 확인해 주세요.";return void pmtShow(true,1)}
+    return void pmSave(site,d.text,{no:1,name:d.name,day:d.day})}
+  if(b.dataset.pmsv){pmDraft=$("pmt").querySelector("[data-pmt]").value;return void pmSave(b.dataset.pmsv,pmDraft)}
+  pmEd=b.dataset.pme||"";pmDraft=null;pmMsg="";pmtShow(true,1);const t=$("pmt").querySelector("[data-pmt]");if(t)t.focus()});
+$("pmt").addEventListener("toggle",e=>{const k=e.target.dataset&&e.target.dataset.pmd;if(k)pmOpen[e.target.open?"add":"delete"](k)},true);
+function pmtShow(on,mine){const b=$("pmt");b.hidden=!on;if(!on)return false;$("newsgrid").hidden=true;
+  if(!mine&&PMT&&b.querySelector("[data-pmt]"))return true; // 답장을 적는 동안에는 새 뉴스가 와도 다시 그리지 않아요
+  if(!PMT)pmLoad();
   const L=PMT.items,day=todayK(),end=x=>x.until&&x.until<day;
-  b.innerHTML=PMT.wait?'<p class="empty">불러오는 중이에요.</p>':!L?'<p class="empty">목록을 받지 못했어요. 새로고침하면 다시 받아요.</p>':`<h3>사용해도 되는 허락받은 언론사와 텔레그램방 <small class="sm">${L.filter(x=>!end(x)).length}곳</small></h3>
-   <p>글로 사용 허락을 받은 곳만 올려요. 마지막 정리 ${ymdOnly(PMT.updated)}</p>
-   ${L.length?`<div class="pmtw"><table class="dt srt" id="pmtt"><thead><tr><th>이름</th><th>종류</th><th>허락받은 범위</th><th>조건</th><th>허락받은 날</th><th>언제까지</th></tr></thead><tbody>${L.map(x=>`<tr><td><b>${esc(x.name)}</b> <small class="sm">${esc(x.sites.join(", "))}</small></td><td>${esc(x.kind)}</td><td>${esc(x.scope)}</td><td>${esc(x.terms||"따로 없음")}</td><td data-v="${esc(x.granted)}">${ymdOnly(x.granted)}</td><td data-v="${esc(x.until||"9999-12-31")}">${x.until?ymdOnly(x.until)+(end(x)?' <span class="trtag">기한 지남</span>':""):"기한 없음"}</td></tr>`).join("")}</tbody></table></div>`:'<p class="empty" data-pmt0>아직 허락받은 곳이 없어요(0곳). 답장을 받으면 여기에 올려요.</p>'}
+  b.innerHTML=PMT.wait?'<p class="empty">불러오는 중이에요.</p>':!L?'<p class="empty">목록을 받지 못했어요. 새로고침하면 다시 받아요.</p>':`<div class="seg2 pmtab" role="group" aria-label="사용 허락 여부">${[["ok","✅ 사용 허락된 곳",L.filter(x=>!end(x)).length+"곳"],["no","⛔ 사용 허락 안 된 곳",PMN?Object.values(PMN).filter(x=>x.no).length+"곳":"못 받음"]].map(([k,l,n])=>`<button type="button" data-pmk="${k}" aria-pressed="${pmTab===k}">${l} <small>${n}</small></button>`).join("")}</div>
+   ${pmTab==="no"?pmNoHtml():`<h3>사용 허락된 곳 <small class="sm">${L.filter(x=>!end(x)).length}곳</small></h3>
+   <p>글로 사용 허락을 받은 언론사와 텔레그램방이에요. 이 화면은 관리자 계정에서만 보여요. 마지막 정리 ${ymdOnly(PMT.updated)}</p>
+   ${L.length?`<div class="pmtw"><table class="dt srt" id="pmtt"><thead><tr><th>이름</th><th>종류</th><th>허락받은 범위</th><th>조건</th><th>허락받은 날</th><th>언제까지</th><th data-al="l">답장 내용</th></tr></thead><tbody>${L.map(x=>`<tr><td><b>${esc(x.name)}</b> <small class="sm">${esc(x.sites.join(", "))}</small></td><td>${esc(x.kind)}</td><td>${esc(x.scope)}</td><td>${esc(x.terms||"따로 없음")}</td><td data-v="${esc(x.granted)}">${ymdOnly(x.granted)}</td><td data-v="${esc(x.until||"9999-12-31")}">${x.until?ymdOnly(x.until)+(end(x)?' <span class="trtag">기한 지남</span>':""):"기한 없음"}</td><td data-v="${PMN&&PMN[x.sites[0].toLowerCase()]?1:0}">${pmNote(x)}</td></tr>`).join("")}</tbody></table></div>`:'<p class="empty" data-pmt0>아직 허락받은 곳이 없어요(0곳). 답장을 받으면 여기에 올려요.</p>'}`}
    <h3>새 출처를 넣는 순서</h3><ol><li>언론사나 채널 운영자에게 글로 허락을 받아요.</li><li>허락받은 범위와 조건을 이 목록에 올려요.</li><li>그다음부터 기사를 모으고 리서치에 써요.</li></ol>`;
   return true}
 function renderNews(){
+  if(cat==="permit"&&!pmtAdm()){if(!acctDone)return;goCat("all")} // 관리자 화면: 로그인을 확인하기 전에는 기다리고, 관리자가 아니면 뉴스로
   if(qCtx&&(qCtx.cat!==cat||!$("q").value.trim()||(qCtx.sel.startsWith("news|")?tsel.length!==1||!qCtx.sel.endsWith("|"+tsel[0]):tsel.length)))qCtx=null;if(!qCtx){if(cat!=="every")qFrom=null;if(ANA.includes(cat))$("q").value=""}
   if(wrxSig!==wrxNow())buildWatchRx();if(cSel().includes("watch")&&!WT&&!wnSt){wnSt=1;loadWatch().finally(()=>{wnSt=WT?0:2;if(cSel().includes("watch"))renderNews()})}
   const q=qText();const pickW=pick&&all.get(pick)?termRx(all.get(pick).terms||[all.get(pick).name]):null;
@@ -1500,7 +1540,7 @@ function renderNews(){
   const on=k=>WHOLE.includes(k)?k===cat&&!tsel.length:isCat(k)?cSel().includes(k):k===cat;
   const cb=([k,l,g])=>`<button type="button" class="si" aria-pressed="${on(k)}" data-c="${k}"${isCat(k)?` title="${on(k)?"다시 누르면 빠져요":"누르면 더해요(여러 개 함께 고를 수 있어요)"}"`:""}>${l}${ANA.includes(k)?"":`<i>${counts[k]||0}</i>`}</button>`;
   const nRow=(g,lb)=>{const L=CATS.filter(c=>c[2]===g);return sFold(g,lb,L.length,L.some(c=>on(c[0])),L.map(cb).join(""))};
-  drawFilters(AGRP.map(([n,L])=>`<section role="group" aria-label="${n}"><h6>${n}</h6>${L.map(k=>cb(CATS.find(c=>c[0]===k))).join("")}</section>`).join("")+`<section role="group" aria-label="NEWS"><h6>NEWS</h6>${nRow("투자","투자뉴스")}${nRow("일반","일반뉴스")}${topicRow()}${cntNote()}${cb(CATS.find(c=>c[0]==="permit"))}</section>`);
+  drawFilters(AGRP.map(([n,L])=>`<section role="group" aria-label="${n}"><h6>${n}</h6>${L.map(k=>cb(CATS.find(c=>c[0]===k))).join("")}</section>`).join("")+`<section role="group" aria-label="NEWS"><h6>NEWS</h6>${nRow("투자","투자뉴스")}${nRow("일반","일반뉴스")}${topicRow()}${cntNote()}${pmtAdm()?cb(CATS.find(c=>c[0]==="permit")):""}</section>`);
   if([glsShow(cat==="gls"),pmtShow(cat==="permit")].some(Boolean)){BRFN.hidden=true;$("cnt").textContent="";const co=$("corr");if(co)co.hidden=true;return}
   if(window._cc!==cat)$("newsgrid").style.setProperty("--kp","0px");$("cyc").innerHTML=cycLine();$("nfil").hidden=true;if(ANA.includes(cat)&&window._cc!==cat)$("cnt").textContent="";window._cc=cat;const isIns=cat==="insight",isInd=cat==="industry",isM=cat==="money",isT=cat==="theme",isX=cat==="xrp",isA=cat==="advisor",isK=cat==="track",isR=cat==="trade",isD=cat==="discover",isV=cat==="review",isG=cat==="gauge",isC=cat==="crypto",isO=cat==="own",isP=cat==="profile",isVP=cat==="vinv",isE=cat==="events",isMN=MONC.includes(cat),isCM=cat==="cmdt";$("cmd").hidden=!isCM;$("evt").hidden=!isE;$("mon").hidden=!isMN;$("vpv").hidden=!isVP;$("own").hidden=!isO;$("prf").hidden=!isP;$("gau").hidden=!isG;$("cry").hidden=!isC;$("rvw").hidden=!isV;$("trk").hidden=!isK;$("trd").hidden=!isR;$("dsc").hidden=!isD;$("adv").hidden=!isA;$("xrpv").hidden=$("cnv").hidden=!isX;$("ins").hidden=!isIns;$("ind").hidden=!isInd;$("mny").hidden=!isM;$("thm").hidden=!isT;$("newsgrid").querySelector("table").hidden=isIns||isInd||isM||isT||isX||isA||isK||isR||isD||isV||isG||isC||isO||isP||isVP||isE||isMN||isCM;
   BRFN.hidden=false;if(!(isIns||isInd||isM||isT||isX||isA||isK||isR||isD||isV||isG||isO||isP||isVP||isE||isMN||isCM)&&!NB)loadNB();brHome();$("brief").hidden=!(isIns||isInd||isM||isT||isX||isR||isC)||(isInd&&indV()==="diag")||(isX&&!c1Xrp());if(!$("brief").hidden)renderBrief();brBtns();
@@ -1544,7 +1584,7 @@ function put(it){it.key=it.t==="coin"&&it.usd?"cg:"+it.id:it.t+":"+it.id;const o
 let acct=null,syncT=null;
 /* 자료 파일을 못 받으면 한 번 더 받고, 그래도 안 되면 공개 저장소에서 바로 받아요 (2026-12-25: 배포 뒤 워커가 파일을 못 줘서 관찰 카드가 '없어요'로 보인 일).
    저장소 파일만 이렇게 받아요. 로그인이 풀렸거나(401·403) 개인 자료(api/)·바깥 주소는 그대로 실패로 둬요 */
-const GH_RAW="https://raw.githubusercontent.com/shbaek126-arch/invest-board/",GH_MAIN=/^(coins|advisor|briefing_ai|news_why|discover_ai|review_ai|profile_ai|checks_ai|watch_ai|watch_research|industry_ai|commodity_ai|tts_lexicon|coin_track_ai|data\/xrp_etf|profile_deep\/\w+)\.json$/;
+const GH_RAW="https://raw.githubusercontent.com/shbaek126-arch/invest-board/",GH_MAIN=/^(coins|advisor|briefing_ai|news_why|discover_ai|review_ai|profile_ai|checks_ai|watch_ai|watch_research|flow_ai|industry_ai|commodity_ai|tts_lexicon|coin_track_ai|data\/xrp_etf|profile_deep\/\w+)\.json$/;
 const repoFile=u=>/^[\w\-/]+\.json$/.test(u)&&!/^api\//.test(u)&&u!=="config.json";
 async function rawJSON(u){for(const b of GH_MAIN.test(u)?["main"]:["data","main"]){const r=await fetch(`${GH_RAW}${b}/docs/${u}?t=${Math.floor(Date.now()/6e4)}`,{credentials:"omit",referrerPolicy:"no-referrer"}).catch(()=>null);if(r&&r.ok)return r.json();if(!r||r.status!==404)break}throw new Error("자료를 못 받았어요: "+u)}
 async function getJSON(u){for(let i=0;;i++){let st=0;try{const r=await fetch(u,{cache:"no-cache"});st=r.status;if(st===401&&acct)location.reload();if(!r.ok)throw new Error(st);return await r.json()}
@@ -1795,7 +1835,7 @@ const idList=g=>idCat().filter(c=>g==="all"||(g==="mine"?idMine.includes(c.id):c
 function idStar(k){idMine=idCat().map(c=>c.id).filter(n=>n===k?!idMine.includes(n):idMine.includes(n));store.set("indmine",idMine);store.set("indmineset",true);pushWatch();renderNews()}
 const idCur=()=>{const k=store.get("indk",""),L=idCat();return L.some(c=>c.id===k)?k:((idList("mine")[0]||L[0]||{}).id)};
 /* 산업 카드는 그대로 두고, 이 단추 아래 칸(#idpane)만 바뀌어요(2026-12-27 사용자 요청) */
-const idBar=()=>`<div class="perbar idbar"><b class="pick">👇 아래에 볼 내용</b><span class="seg2"><button data-indv="diag" aria-pressed="${indV()==="diag"}">🩺 산업 진단</button><button data-indv="news" aria-pressed="${indV()==="news"}">📰 뉴스로 본 흐름</button></span></div>`;
+const idBar=()=>`<div class="perbar idbar"><b class="pick">👇 아래에 볼 내용</b><span class="seg2"><button data-indv="diag" aria-pressed="${indV()==="diag"}">🩺 산업 진단</button><button data-indv="flow" aria-pressed="${indV()==="flow"}">🧭 전체 흐름·테마 형성</button><button data-indv="news" aria-pressed="${indV()==="news"}">📰 뉴스로 본 흐름</button></span></div>`;
 const idSt=s=>`<i class="idst ${ID_ST[s]||"m"}">${esc(s)}</i>`;
 const idMain=it=>Object.entries(it.causes).filter(([,x])=>x.weight==="주된 까닭").map(([c,x])=>(ID_C[c]||c).replace(/^\S+\s/,"")+(x.effect==="키움"?"(키움)":""));
 const idCard=(c,k)=>{const x=IDG.items[c.id],m=idMine.includes(c.id);return `<div class="idone ${x?ID_ST[x.verdict.state]||"m":"n"}"><button type="button" data-indk="${esc(c.id)}" aria-pressed="${c.id===k}" title="${esc(c.scope||"")}"><span><b>${esc(c.id)}</b>${x?idSt(x.verdict.state):'<i class="idst n">조사 전</i>'}</span><small data-nosb>${x?`주된 까닭: ${esc(idMain(x).join(", "))}`:esc(c.scope||"")}</small></button><button type="button" class="idstar" data-indst="${esc(c.id)}" aria-pressed="${m}" title="${m?"내 산업에서 빼기":"내 산업에 담기"}" aria-label="${esc(c.id)} ${m?"내 산업에서 빼기":"내 산업에 담기"}">${m?"★":"☆"}</button></div>`};
@@ -1827,13 +1867,65 @@ function idDetail(k){
    <h4>아직 확인하지 못한 것</h4><ul>${it.gaps.map(x=>`<li>${esc(x.text)}</li>`).join("")}${(it.conflicts||[]).map(x=>`<li><b>출처마다 다른 숫자 · ${esc(x.topic)}</b> ${esc(x.text)}${lk(x.src)}</li>`).join("")}</ul>
    <h4>조사한 뒤 나온 새 기사 <small>아직 진단에 넣지 않았어요</small></h4>${idNewsHtml(news)}
    <details><summary>지난 판정과 출처 ${Object.keys(S).length}개</summary><ul>${it.history.slice().reverse().map(h=>`<li>${ymdOnly(h.t.slice(0,10))} ${idSt(h.state)} ${esc(h.note)}</li>`).join("")}</ul><ul>${Object.values(S).map(x=>`<li><a href="${linkOf(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a> <small>${esc(x.outlet)} · ${esc(x.date)}${x.note?` · ${esc(x.note)}`:""}</small></li>`).join("")}</ul></details></div>`}
+/* ---------- 🧭 전체 흐름·테마 형성 (theme_flow.json 자동 계산 + flow_ai.json 보이토스 조사, 2026-12-28 사용자 요청) ----------
+   소식 하나로 끝내지 않고 산업군마다 파급력 → 투자 관점 → 연관 회사 → 전망까지 보고, 30개 산업과 모든 테마가 새로 움직이는지 퍼지는지 식는지 함께 봐요.
+   단계 기준 숫자는 collector/themeflow.py 의 CUT 이에요. 바꾸면 여기 설명·tips.js·read_guide.json 도 함께 바꿔요 */
+let TFL=null,TFA=null;const TF_OLD=14,TF_ST={"새로 움직임":"g","퍼지는 중":"g","오른 뒤 쉼":"m","일부 종목만":"m","식는 중":"b","잠잠":"n","자료 부족":"n"},TF_V={"숫자가 따라옴":"g","조건 확인 먼저":"m","기대가 앞섬":"m","부담이 큼":"b"},TF_L={"큼":"g","보통":"m","작음":"n","아직 모름":"n"};
+async function loadTF(){const g=f=>getJSON(f).catch(()=>({fail:true}));[TFL,TFA]=await Promise.all([g("theme_flow.json"),g("flow_ai.json")]);if(cat==="industry"&&indV()!=="news")renderNews()}
+const tfB=(c,t)=>`<i class="idst ${c||"m"}">${esc(t)}</i>`,tfSt=s=>tfB(TF_ST[s],s),tfP=v=>v==null?"-":(v>0?"+":"")+v.toFixed(1)+"%p";
+const tfIss=()=>((TFA&&TFA.issues)||[]).slice().sort((a,b)=>b.updated_at.localeCompare(a.updated_at)),tfGrp=()=>{const g=store.get("tfg","all");return g==="all"||tfIss().some(x=>x.group===g)?g:"all"};
+const tfList=()=>{const g=tfGrp();return tfIss().filter(x=>g==="all"||x.group===g)},tfCur=()=>{const L=tfList();return L.find(x=>x.id===store.get("tfk",""))||L[0]};
+const tfDay=d=>d.length===7?`${+d.slice(0,4)}년 ${+d.slice(5)}월`:ymdOnly(d);
+/* 산업 진단(실제 숫자)과 형성 단계(주가로 잰 관심)를 엮어 읽기 */
+function tfRead(v,s){const up=/^(새로 움직임|퍼지는 중)$/.test(s),dn=/^(식는 중|잠잠)$/.test(s);if(!v)return "산업 진단 전이라 관심만 볼 수 있어요";
+  if(s==="자료 부족")return "주가 자료가 적어요";if(/^확대/.test(v))return up?"산업도 관심도 함께 커져요":dn?"산업은 크는데 관심은 낮아요":"산업은 크고 관심은 쉬어 가요";
+  if(/정체|위축|상용화 전/.test(v))return up?"숫자보다 기대가 먼저 움직여요":dn?"산업도 관심도 조용해요":"기대가 올랐다가 쉬어 가요";return up?"갈래마다 달라요. 어느 갈래가 움직이는지 봐요":"갈래마다 달라요"}
+function tfIssue(x){const lk=idLk(x),li=L=>`<ul>${L.map(p=>`<li>${p.when?`<b>${esc(p.when)}</b> `:""}${esc(p.t)}${p.est?' <i class="trtag">전망·추정</i>':""}${lk(p.src)}</li>`).join("")}</ul>`,S=Object.values(x.sources),old=Date.now()-new Date(x.updated_at)>TF_OLD*864e5,v=x.view;
+  const today=new Date(Date.now()+9*36e5).toISOString().slice(0,10),nx=x.next.slice().sort((a,b)=>a.d.localeCompare(b.d));
+  return `<div class="idans ${TF_V[v.state]||"m"}" id="tfd"><h3>${esc(x.title)}</h3><p>${esc(x.fact.text)}${lk(x.fact.src)}</p>${li(x.fact.points||[])}
+    <small class="sm">${esc(x.group)} · ${x.industries.map(esc).join(", ")} · ${ymdOnly(x.updated_at.slice(0,10))} 조사${old?` <b class="dn">조사한 지 ${TF_OLD}일이 넘어 바뀐 내용이 있을 수 있어요.</b>`:""}</small></div>
+   <h4>얼마나 파급력이 있나요? ${tfB(TF_L[x.reach.level],"파급력 "+x.reach.level)}</h4><p>${esc(x.reach.text)}${lk(x.reach.src)}</p>${li(x.reach.steps)}
+   <h4>앞으로 투자를 생각해도 괜찮을까요? ${tfB(TF_V[v.state],v.state)}</h4><p><b>${esc(v.text)}</b>${lk(v.src)}</p>${xBox(x.invest)}
+   <h4>연관 회사 <small>추천이 아니라 이 소식과 얼마나 이어졌는지예요</small></h4><div class="idgrid tfco">${x.companies.map(c=>`<div class="${{"공식 확인":"g","거래 확인":"g","같은 분야":"n"}[c.rel]||"m"}"><div class="hd">${c.code?`<a href="https://m.stock.naver.com/domestic/stock/${esc(c.code)}/total" target="_blank" rel="noopener">${esc(c.name)}</a>`:esc(c.name)}${tfB({"공식 확인":"g","거래 확인":"g","같은 분야":"n"}[c.rel],c.rel)}</div><p>${esc(c.text)}${lk(c.src)}</p></div>`).join("")}</div>
+   <h4>앞으로 어떻게 될까요?</h4>${li(x.outlook)}
+   <h4>다음에 확인할 날</h4><ul>${nx.map(n=>`<li><b>${esc(tfDay(n.d))}</b> ${esc(n.t)}${n.guess?' <i class="trtag">예상</i>':""}${n.d<today.slice(0,n.d.length)?' <small>지난 날짜예요. 결과는 다음 조사 때 넣어요.</small>':""}${lk(n.src)}</li>`).join("")}</ul>
+   ${(x.user_check||[]).length?`<h4>처음 받은 자료와 달랐던 점</h4>${li(x.user_check)}`:""}
+   <h4>아직 확인하지 못한 것</h4><ul>${x.gaps.map(g=>`<li>${esc(g.text)}</li>`).join("")}${(x.conflicts||[]).map(c=>`<li><b>출처마다 다른 숫자 · ${esc(c.topic)}</b> ${esc(c.text)}${lk(c.src)}</li>`).join("")}</ul>
+   <details><summary>조사 기록과 출처 ${S.length}개</summary><ul>${x.history.slice().reverse().map(h=>`<li>${ymdOnly(h.t.slice(0,10))} ${tfB(TF_V[h.view],h.view)} ${esc(h.note)}</li>`).join("")}</ul><ul>${S.map(s=>`<li><a href="${linkOf(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a> <small>${esc(s.outlet)} · ${esc(s.date)}${s.note?` · ${esc(s.note)}`:""}</small></li>`).join("")}</ul></details>`}
+const tfChip=(k,t,c)=>`<button type="button" data-tft="${esc(k)}" title="국내 테마에서 속한 회사 보기">${esc(t.name)}<i class="${sgn(t[c])}">${tfP(t[c])}</i><small>${+k>9e5?"보이토스 분류 · ":""}${esc(t.group)}</small></button>`;
+function tfHtml(){
+  if(!TFL||!TFA){if(!tfHtml.on){tfHtml.on=1;loadTF()}return '<p class="empty">전체 흐름을 불러오는 중이에요.</p>'}
+  const I=tfIss(),g=tfGrp(),L=tfList(),x=tfCur(),G=[...new Set(idCat().map(c=>c.group))];
+  $("cnt").textContent=TFL.asof?`${ymdOnly(TFL.asof)} 종가 기준`:"";
+  const gb=(v,l,n)=>`<button type="button" data-tfg="${esc(v)}" aria-pressed="${v===g}">${l} <small>${n}</small></button>`;
+  const news=I.length?`<h4>산업군마다 파급력 있는 소식 <small>보이토스가 본문을 연 출처로 조사했어요</small></h4>
+    <div class="idgs" role="group" aria-label="산업군">${gb("all","전체",I.length)}${G.filter(v=>I.some(i=>i.group===v)).map(v=>gb(v,esc(v),I.filter(i=>i.group===v).length)).join("")}</div>
+    <div class="idpick tfpick">${L.map(i=>`<div class="idone ${TF_V[i.view.state]||"m"}"><button type="button" data-tfk="${esc(i.id)}" aria-pressed="${i===x}"><small>${esc(i.group)}</small><b>${esc(i.title)}</b><span>${tfB(TF_L[i.reach.level],"파급력 "+i.reach.level)}${tfB(TF_V[i.view.state],i.view.state)}</span></button></div>`).join("")}</div>${tfIssue(x)}`
+    :'<p class="empty">소식 인사이트를 받지 못했어요. 새로고침하면 다시 받아요.</p>';
+  let flow='<p class="empty">형성 단계 자료를 아직 받지 못했어요. 하루 한 번 장이 끝난 뒤 계산해요.</p>';
+  if(TFL.industries){const T=Object.entries(TFL.themes),n=s=>T.filter(([,t])=>t.st===s).length,SS=["새로 움직임","퍼지는 중","오른 뒤 쉼","일부 종목만","식는 중"],s=SS.includes(store.get("tfs",""))?store.get("tfs",""):SS[0],C=TFL.cut;
+    const say={"새로 움직임":`최근 한 주에 보통 종목보다 ${C.w}%p 넘게 더 올랐어요. 막 관심이 생긴 자리라 까닭이 되는 소식과 숫자가 있는지 먼저 확인해요.`,"퍼지는 중":`최근 한 달에 보통 종목보다 ${C.m}%p 넘게 더 올랐고 이번 주에도 뒤지지 않았어요. 여러 종목으로 관심이 퍼진 상태라, 실적이 따라오는지 확인해요.`,"오른 뒤 쉼":`한 달로는 ${C.m}%p 넘게 더 올랐지만 이번 주에는 보통 종목보다 뒤졌어요. 쉬었다 가는지 끝나는지는 다음 소식이 갈라요.`,"일부 종목만":`몇 종목만 크게 올라 평균을 끌어올렸어요. 테마 전체가 움직인 것은 아니에요.`,"식는 중":`한 달 동안 보통 종목보다 ${C.m}%p 넘게 뒤졌거나, 석 달 크게 오른 뒤 꺾였어요. 산업이 나빠진 것인지 관심만 옮겨 간 것인지 나눠 봐요.`};
+    const log=(TFL.log||[]).slice(-60).reverse();
+    flow=`<h4>30개 산업의 흐름 <small>산업 진단은 실제 숫자, 형성 단계는 주가로 잰 시장의 관심이에요</small></h4>
+    <p>국내 전체 종목의 가운데 값보다 얼마나 더 움직였는지로 재요. 시장이 다 같이 오른 몫은 빠져 있어요. 산업 이름을 누르면 그 산업의 진단으로 가요.</p>
+    <div class="otw"><table class="dt srt tft"><thead><tr><th data-al="l">산업</th><th data-al="l">산업 진단</th><th data-al="l">형성 단계</th><th class="r">1주</th><th class="r">1개월</th><th class="r">3개월</th><th data-al="l">엮어 읽기</th></tr></thead><tbody>${idCat().map(c=>{const f=TFL.industries[c.id],v=IDG.items[c.id],q=v&&v.verdict.state,d=k=>`<td class="r mono ${f?sgn(f[k]):""}" data-v="${f&&f[k]!=null?f[k]:""}">${f?tfP(f[k]):"-"}</td>`;
+      return `<tr><td class="nm"><button type="button" class="tfi" data-indk="${esc(c.id)}">${esc(c.id)}</button></td><td>${q?idSt(q):'<i class="idst n">조사 전</i>'}</td><td>${f?tfSt(f.st):"-"}</td>${d("w")}${d("m")}${d("q")}<td>${f?esc(tfRead(q,f.st)):""}</td></tr>`}).join("")}</tbody></table></div>
+    <h4>테마가 생기고 퍼지고 식는 단계 <small>테마 ${T.length}개 · 누르면 국내 테마에서 속한 회사를 보여요</small></h4>
+    <div class="idgs" role="group" aria-label="형성 단계">${SS.map(k=>`<button type="button" data-tfs="${k}" aria-pressed="${k===s}">${k} <small>${n(k)}</small></button>`).join("")}</div>
+    <p>${say[s]}</p><div class="hot">${T.filter(([,t])=>t.st===s).sort((a,b)=>s==="식는 중"?a[1].m-b[1].m:s==="새로 움직임"?b[1].w-a[1].w:b[1].m-a[1].m).map(([k,t])=>tfChip(k,t,s==="새로 움직임"?"w":"m")).join("")||'<span class="legend">지금은 이 단계에 든 테마가 없어요.</span>'}</div><p class="note">옆의 숫자는 최근 ${s==="새로 움직임"?"한 주":"한 달"}에 보통 종목보다 더 움직인 폭이에요. 잠잠한 테마 ${n("잠잠")}개와 종목이 적어 재지 않은 테마 ${n("자료 부족")}개는 뺐어요.</p>
+    <details><summary>단계가 바뀐 기록 ${(TFL.log||[]).length}건</summary>${log.length?`<ul>${log.map(e=>`<li>${ymdOnly(e.d)} <b>${esc(e.kind)}</b> ${esc(e.name)} ${tfSt(e.from)} 에서 ${tfSt(e.to)} 로</li>`).join("")}</ul>`:`<p>${ymdOnly(TFL.started)}부터 재기 시작했어요. 단계가 바뀌면 날짜와 함께 여기에 쌓여요.</p>`}</details>
+    <p class="note">단계의 기준 숫자는 보드가 정한 선이고, 앞으로 오를지를 뜻하지 않아요. 네이버 증권 테마에 보이토스가 만든 분류를 더해 하루 한 번 계산해요.</p>`}
+  return `<div class="idv tfv"><p>소식 하나가 산업에 얼마나 퍼지는지, 앞으로 투자를 생각해 볼 만한지, 어느 회사와 이어지는지 산업군마다 정리해요. 그 아래에서 30개 산업과 테마가 지금 어느 단계인지 한눈에 볼 수 있어요.</p>${news}${flow}</div>`}
+/* 산업 진단 화면 안: 그 산업의 형성 단계와 관련 소식 */
+function tfFor(k){if(!TFL||!TFA){if(!tfHtml.on){tfHtml.on=1;loadTF()}return""}const f=(TFL.industries||{})[k],L=tfIss().filter(x=>x.industries.includes(k));if(!f&&!L.length)return"";const v=IDG.items[k];
+  return `<div class="idv"><h4>시장의 관심과 관련 소식</h4>${f?`<p>형성 단계 ${tfSt(f.st)} 최근 한 달 동안 보통 종목보다 ${tfP(f.m)} 움직였어요. ${esc(tfRead(v&&v.verdict.state,f.st))}.</p>`:""}${L.length?`<div class="evchips">${L.map(x=>`<button type="button" data-tfk="${esc(x.id)}">🧭 ${esc(x.title)}</button>`).join("")}</div>`:""}</div>`}
 /* 흐름 브리핑 카드(#brief)는 원래 화면 맨 위에 있어요. 산업 흐름에서는 위에 끼어들어 화면을 밀지 않게 아래 칸 안(#idbrf)으로 옮기고, 다시 그리기 전에 제자리로 돌려놔요 */
 const brHome=()=>{const b=$("brief");if(b.nextElementSibling!==$("ins"))$("ins").before(b)};
 function renderIndustry(){brHome();const box=$("ind");$("cnt").textContent="";
   if(!IDG){box.innerHTML='<p class="empty">산업 진단을 불러오는 중이에요.</p>';loadIDG();return}
   const ok=!!IDG.items,k=ok&&idCur(),v=indV();
   const top=ok&&k?idTop(k):'<p class="empty">산업 진단 자료를 받지 못했어요. 새로고침하면 다시 받아요.</p>';
-  box.innerHTML=top+idBar()+`<div id="idpane">${v==="news"?'<div id="idbrf"></div>'+indNews():ok&&k?idAns(k)+idDetail(k):""}</div>`;
+  box.innerHTML=top+idBar()+`<div id="idpane">${v==="news"?'<div id="idbrf"></div>'+indNews():v==="flow"&&ok?tfHtml():ok&&k?idAns(k)+tfFor(k)+idDetail(k):""}</div>`;
   if(v==="news")$("idbrf").append($("brief"))}
 function indNews(){const d=insights&&insights.industry;
   if(!d)return '<p class="empty">뉴스로 본 흐름을 불러오는 중이에요.</p>';
@@ -2055,7 +2147,7 @@ const BK_MENU="#filters [data-c],#filters [data-topic],#mnav",BK_SKIP="#bkbar,#n
 /* 같은 화면 안에서 아래 세부사항으로 내려가는 단추 */
 const BK_IN="[data-dsi],[data-rvi],[data-tri],[data-wsec],[data-wt],[data-osel],[data-psel],[data-pdj],[data-gjump],[data-evg],[data-evo],[data-mongo],[data-vpi],tr[data-cmd],[data-cmdgo],tr[data-cmf]";
 const bkName=c=>((CATS.find(x=>x[0]===c)||[])[1]||"").replace(/^[^\w가-힣]+\s*/,"").replace(/\s*\(.*\)$/,"")+(ANA.includes(c)?"":" 뉴스");
-const bkGet=()=>({cat,tsel:tsel.slice(),csel:csel.slice(),wmk,pick,q:$("q").value,qCtx,qFrom,newsLimit,dup:[...openDup],wtSel,wtTab,oSel,oTag,pSel,pTag,dsSel,dsView,dsMk,rvSel,rvView,rvMk,trSel,trView,gMkt,gOpen:[...gOpen],msub,irk,mfiler,per:JSON.stringify(per),tgrp,tth,wsec,xsel,openSec,pickInst,vpSel,evOpen,evBackY,cmdSel,cmdGrp,cmdFm,st:["indv","indk","indg","evs","evp","evv"].map(k=>[k,store.get(k,null)])});
+const bkGet=()=>({cat,tsel:tsel.slice(),csel:csel.slice(),wmk,pick,q:$("q").value,qCtx,qFrom,newsLimit,dup:[...openDup],wtSel,wtTab,oSel,oTag,pSel,pTag,dsSel,dsView,dsMk,rvSel,rvView,rvMk,trSel,trView,gMkt,gOpen:[...gOpen],msub,irk,mfiler,per:JSON.stringify(per),tgrp,tth,wsec,xsel,openSec,pickInst,vpSel,evOpen,evBackY,cmdSel,cmdGrp,cmdFm,st:["indv","indk","indg","tfg","tfk","tfs","evs","evp","evv"].map(k=>[k,store.get(k,null)])});
 function bkSet(v){({cat,wmk,pick,qCtx,qFrom,wtSel,wtTab,oSel,oTag,pSel,pTag,dsSel,dsView,dsMk,rvSel,rvView,rvMk,trSel,trView,gMkt,msub,irk,mfiler,tgrp,tth,wsec,xsel,openSec,pickInst,vpSel,evOpen,evBackY,cmdSel=cmdSel,cmdGrp=cmdGrp,cmdFm=cmdFm}=v);
   per=JSON.parse(v.per);gOpen.clear();v.gOpen.forEach(k=>gOpen.add(k));openDup.clear();v.dup.forEach(k=>openDup.add(k));window._xlast=xsel;$("q").value=v.q;tsel=v.tsel.slice();csel=v.csel.slice();saveSel();
   for(const [k,x] of [["cat",cat],["wtsel",wtSel],["wttab",wtTab],["osel",oSel],["otag",oTag],["psel",pSel],["ptag",pTag],["dsview",dsView],["dsmk",dsMk],["rvview",rvView],["rvmk",rvMk],["trview",trView],["gmkt",gMkt],["gopen",v.gOpen],["msub",msub],["per",per],["tgrp",tgrp],["vpsel",vpSel],["cmdsel",cmdSel],...v.st])if(x!=null)store.set(k,x);else localStorage.removeItem(k)}
@@ -2074,8 +2166,9 @@ function bkPlace(s){if(!s)return;let lit=false;
     const el=s.a&&kvFind(s.a);if(el&&s.a.hit&&!lit){el.classList.add("bkhit");setTimeout(()=>el.classList.remove("bkhit"),2200)}lit=lit||!!el})}
 /* 옮겨 간 화면에서는 고른 종목의 세부사항이 바로 보이게 */
 const BK_DET={own:"#odet",profile:"#pdet",track:"#trk .wdet"};
-function bkArrive(){const g=$("newsgrid"),q=BK_DET[cat];let done=false;g.scrollTo({top:0,behavior:"instant"});
-  bkTry(()=>{if(done)return;const el=q&&g.querySelector(q);if(el&&el.offsetParent&&el.textContent.trim()){done=true;el.style.scrollMarginTop=qTop()+8+"px";el.scrollIntoView({behavior:"instant",block:"start"})}
+let tfJump=false;/* 전체 흐름에서 테마를 눌러 온 때: 고른 테마(#tst)로. 브리핑 카드가 늦게 끼어들어 밀려도 다시 맞춰요 */
+function bkArrive(){const g=$("newsgrid"),tj=tfJump&&cat==="theme",q=tj?"#tst":BK_DET[cat];tfJump=false;let done=false;g.scrollTo({top:0,behavior:"instant"});
+  bkTry(()=>{if(done)return;const el=q&&g.querySelector(q);if(el&&el.offsetParent&&el.textContent.trim()){done=!tj;el.style.scrollMarginTop=qTop()+8+"px";el.scrollIntoView({behavior:"instant",block:"start"})}
     else if(innerWidth<=1100)window.scrollTo({top:Math.max(0,scrollY+g.getBoundingClientRect().top-qTop()-8),behavior:"instant"})})}
 function bkBar(msg){const b=$("bkbar"),s=BK[BK.length-1];clearTimeout(bkMsgT);
   if(msg){b.innerHTML=`<div role="status"><span>보던 자리부터 이어서 보여요</span><button type="button" data-bktop>▲ 맨 위로</button></div>`;bkMsgT=setTimeout(()=>bkBar(),7000)}
@@ -2504,6 +2597,7 @@ function briefLines(){
         const A=agg(cur),B=agg(prev);const si=t=>t.pos+t.neg?Math.round((t.pos-t.neg)/(t.pos+t.neg)*100):null;const s1=si(A),s0=si(B);
         const v=s1==null?"판단 보류":s1>=20?"긍정 우세":s1<=-20?"부정 우세":"혼조";
         L.push(`${label}. 뉴스 ${A.n}건, 분위기 지수 ${s1==null?"없음":s1<0?"마이너스 "+(-s1):s1}, ${v}${s0!=null&&s1!=null?`, 앞 기간보다 ${s1>s0?"좋아졌어요":s1<s0?"나빠졌어요":"같아요"}`:""}. 많이 언급된 종목은 ${jo(top3(Object.keys(A.m).sort((a,b)=>A.m[b]-A.m[a])),"이에요","예요")}.`)}}}
+  else if(cat==="industry"&&indV()==="flow"){const x=TFA&&TFL&&tfCur();if(!x)return[];return [`${x.group.replace("·","와 ")} 산업군 소식이에요.`,...x.say]}
   else if(cat==="industry"&&indV()==="diag"){const k=idCur(),it=k&&IDG.items[k];return it?it.say:[]}
   else if(cat==="industry"){const P=per0("ind");const d=insights&&insights.industry;
     if(P==="d"&&d){const ss=d.sectors.slice().sort((a,b)=>b.n24-a.n24);L.push("산업 흐름, 최근 24시간 브리핑입니다.");
@@ -3186,7 +3280,7 @@ function renderThemes(){
         <h3 style="margin-top:10px">주도 테마 <small class="sm">지수보다 많이 오르고, 속한 종목의 60% 이상이 오른 테마</small></h3><div class="hot">${lead.map(x=>chip(x,`오른 종목 ${perf.themes[x[1].no].b[pi]}%`)).join("")||'<span class="legend">조건에 맞는 테마가 없어요</span>'}</div>
         <h3 style="margin-top:10px">새로 뜨는 테마 <small class="sm">바로 앞 ${P}보다 순위가 크게 오른 테마</small></h3><div class="hot">${rise.map(([x,d])=>chip(x,`${prank[x[1].no]}위 → ${rank[x[1].no]}위`)).join("")||'<span class="legend">크게 오른 테마가 없어요</span>'}</div>
         <h3 style="margin-top:10px">식어가는 테마 <small class="sm">앞 ${P}에는 상위권이었는데 순위가 크게 내려간 테마</small></h3><div class="hot">${cool.map(([x,d])=>chip(x,`${prank[x[1].no]}위 → ${rank[x[1].no]}위`)).join("")||'<span class="legend">크게 내려간 테마가 없어요</span>'}</div></div>`}
-    b.innerHTML=`${bar}<div><p class="note" style="margin:0 0 6px">네이버 증권 테마 ${all.length}개를 ${G.length}개 분야로 묶었어요. 분야를 누르면 그 분야의 대표 회사와 세부 테마가, 세부 테마를 누르면 속한 회사가 나와요.</p>${sig}
+    b.innerHTML=`${bar}<div><p class="note" style="margin:0 0 6px">네이버 증권 테마에 보이토스가 더한 분류까지 ${all.length}개를 ${G.length}개 분야로 묶었어요. 분야를 누르면 그 분야의 대표 회사와 세부 테마가, 세부 테마를 누르면 속한 회사가 나와요.</p>${sig}
       <h3 style="margin-top:10px">${P==="d"?"오늘":P} 강한 테마</h3><div class="hot">${byR.slice(0,10).map(x=>chip(x)).join("")}</div>
       <h3 style="margin-top:10px">${P==="d"?"오늘":P} 약한 테마</h3><div class="hot">${byR.slice(-5).reverse().map(x=>chip(x)).join("")}</div></div>
       <div><h3>분야별 테마 <small class="sm">${P==="d"?"오늘":P} 평균 등락률이 높은 순 · 색이 진할수록 많이 움직였어요</small></h3>
@@ -3203,7 +3297,7 @@ function renderThemes(){
     <div class="gco"><h3>${esc(g.name)} 대표 회사 <small class="sm">이 분야가 본업인 회사 중 회사 크기(시가총액) 순 10곳${useP?` · ${P} 주가·시총 변화·흐름은 고른 기간 기준`:""} · 이름을 누르면 종목 정보 · ☆를 누르면 관심종목</small></h3>${coTable(coTop(g.themes,10,g.name),true,useP?pi:-1)}<p class="note" style="margin:4px 0 0">여러 분야에 걸친 회사는 속한 테마가 많은 분야에서만 대표로 넣었어요. 세부 테마를 누르면 그 테마의 모든 회사가 나와요.</p></div>
     <div class="tl"><div class="tlist">${ths.map(t=>{const tp=useP?perf.themes[t.no]:null;const n=(t.rise+t.fall+t.flat)||1;const upw=tp?tp.b[pi]??0:t.rise/n*100,dnw=tp?100-(tp.b[pi]??0):t.fall/n*100;
       return `<button data-tt="${t.no}" aria-pressed="${t===th}"><b>${esc(t.name)}</b><span class="${sgn(R(t))}" style="font-weight:700">${pc(R(t))}</span>
-      <small>${t.codes.length}종목 · ${tp?`오른 종목 ${tp.b[pi]}% · 전체 ${rk(t)}`:`상승 ${t.rise} 하락 ${t.fall} · 전체 ${rank[t.no]||"-"}위`}<span class="udbar" style="display:flex;margin:3px 0 0"><b style="width:${upw}%"></b><s style="width:${dnw}%"></s></span></small></button>`}).join("")}</div>
+      <small>${t.by==="board"?"보이토스 분류 · ":""}${t.codes.length}종목 · ${tp?`오른 종목 ${tp.b[pi]}% · 전체 ${rk(t)}`:`상승 ${t.rise} 하락 ${t.fall} · 전체 ${rank[t.no]||"-"}위`}<span class="udbar" style="display:flex;margin:3px 0 0"><b style="width:${upw}%"></b><s style="width:${dnw}%"></s></span></small></button>`}).join("")}</div>
     <div id="tst">${themeStocks(th,useP?pi:-1)}</div></div>`;
 }
 function stockRows(codes,showThemes,skip,pi,keep){const S=themes.stocks,PS=pi>=0&&perf?perf.stocks:null;
@@ -3218,7 +3312,8 @@ const stockTable=(rows,pl,sk)=>`<table class="dt tstock srt"${sk?` data-sk="${sk
 function themeStocks(t,pi){if(!t)return"";const tp=pi>=0?perf.themes[t.no]:null,P=pi>=0?perf.periods[pi]:"";
   const codes=t.codes.filter(c=>themes.stocks[c]).sort((a,c)=>(themes.stocks[c][4]||0)-(themes.stocks[a][4]||0));
   const seg=srtBtns("th",[["cap",-1,"시가총액 큰 순"],...(tp?[["per",-1,P+" 수익률 순"]]:[]),["chg",-1,"오늘 등락률 순"],["val",-1,"거래대금 순"]]);
-  return `<h3>${esc(t.name)} <span class="${sgn(tp?tp.r[pi]:t.chg)}">${pc(tp?tp.r[pi]:t.chg)}</span> <small class="sm">${t.codes.length}종목${tp?` · 오른 종목 ${tp.b[pi]}% · 중간값 ${pc(tp.med[pi])}`:""} · 이름을 누르면 종목 정보 · ☆를 누르면 관심종목</small></h3>
+  const mine=t.by==="board"?`<div class="tfmy"><b>보이토스 분류</b> ${esc(t.why)}<ul>${codes.map(c=>`<li><b>${esc(themes.stocks[c][0])}</b> ${esc((t.notes||{})[c]||"")}</li>`).join("")}</ul>${t.out?`<p>${esc(t.out)}</p>`:""}</div>`:"";
+  return `<h3>${esc(t.name)} <span class="${sgn(tp?tp.r[pi]:t.chg)}">${pc(tp?tp.r[pi]:t.chg)}</span> <small class="sm">${t.codes.length}종목${tp?` · 오른 종목 ${tp.b[pi]}% · 중간값 ${pc(tp.med[pi])}`:""} · 이름을 누르면 종목 정보 · ☆를 누르면 관심종목</small></h3>${mine}
     <div class="perbar" style="margin:4px 0 6px"><b>정렬</b>${seg}<small>칸 이름을 눌러도 정렬돼요</small></div>${stockTable(stockRows(codes,true,t.name,pi,true),tp?P:"","th")}`}
 let tqNo=null; // 테마 검색에서 고른 테마: 찾은 목록은 그대로 두고 그 아래에 회사를 보여요
 function themeSearch(q){
@@ -3844,7 +3939,7 @@ const tagEmpty=t=>t==="감시"&&!trkList().loading?'<p class="empty">아직 이 
 const tagLoad=()=>Promise.all([WT||TRK?0:loadWatch(),RVW&&RAI?0:loadReview()]);
 /* 내 감시 목록 (사람마다 따로, 2026-12-14) — 워커 /api/track 이 로그인한 사람의 목록만 돌려줘요 */
 async function loadTrk(){try{const r=await fetch("api/track",{cache:"no-store"});if(r.ok&&(r.headers.get("content-type")||"").includes("json")){const j=await r.json();if(j&&Array.isArray(j.current)){TRK=j;renderToday()}}}catch{}}
-/* 💼 가상투자: 수량·평단가는 워커 KV(vpf:아이디)에만 저장. 저장소·수집 자료에는 절대 넣지 않아요 */
+/* 💼 모의투자: 수량·평단가는 워커 KV(vpf:아이디)에만 저장. 저장소·수집 자료에는 절대 넣지 않아요 */
 async function loadVpf(){if(!acct&&location.hostname!=="localhost")return;try{const r=await fetch("api/vpf",{cache:"no-store"});if(r.ok&&(r.headers.get("content-type")||"").includes("json")){const j=await r.json();if(j&&j.pos)VPF={ok:!!j.ok,pos:j.pos}}}catch{}}
 /* 내가 감시를 시작한 날부터의 등락 (같은 종목이라도 사람마다 시작일이 달라서 화면에서 계산) */
 function myHold(it,c){const C=(it&&it.chart)||[];if(!C.length||!c||!c.since)return it&&it.hold||null;const b=C.find(r=>r[0]>=c.since);const e=c.until?[...C].reverse().find(r=>r[0]<=c.until):null;const L=C[C.length-1][1];const p=(a,z)=>a!=null&&z?(a/z-1)*100:null;
@@ -3892,7 +3987,7 @@ function trkDel(id){const L=trkList();const c=L.current.find(x=>x.id===id);if(!c
   trkSave({start:L.start,current:L.current.filter(x=>x.id!==id),past:[{...c,until:todayK()},...L.past.filter(x=>x.id!==id)]},`${c.name}을(를) 삭제 종목으로 옮겼어요.`)}
 function trkRe(id){const L=trkList();const c=L.past.find(x=>x.id===id);if(!c)return;if(L.current.length>=TRK_MAX){wtMsg=TRK_MAX+"개까지 감시할 수 있어요. 먼저 하나를 빼 주세요.";renderTrack();return}
   const nc={...c,since:todayK()};delete nc.until;trkSave({start:L.start,current:[...L.current,nc],past:L.past.filter(x=>x.id!==id)},`${c.name}을(를) 다시 감시해요.`)}
-/* ---------- 💼 가상투자 (2026-12-14): 내 감시 종목마다 수량·평단가를 넣고 지금 시세로 손익 보기 ---------- */
+/* ---------- 💼 모의투자 (2026-12-14): 내 감시 종목마다 수량·평단가를 넣고 지금 시세로 손익 보기 ---------- */
 const vpWon=v=>v==null||!isFinite(v)?"-":Math.round(v).toLocaleString("ko-KR")+"원";
 const vpUsd=v=>v==null||!isFinite(v)?"-":"$"+v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:v<1?4:2});
 const vpMoney=(v,usd)=>usd?vpUsd(v):vpWon(v);
@@ -3929,8 +4024,8 @@ function vpAvgTxt(c){const r=vpCalc(c);return r.buy?`${(+r.q.toFixed(8)).toLocal
 function vpSection(L){if(!canEdit()||!L.current.length)return"";const V=VPF||{ok:false,pos:{}};const ok=V.ok;
   const rows=L.current.map(c=>vpRows(c,ok)).join("");
   return `<div class="wide vpf"><h3>💼 모의투자 연습 <small class="sm">내 감시 종목에 가정한 수량·평단가를 넣어 보기</small></h3>
-    <div class="vpnote"><b>조건</b> ${VP_WHAT} 여기에 넣는 수량·평단가는 <b>가상투자 값</b>이에요. 본인이 실제로 투자한다고 가정하고 연습해 보는 곳이며, 실제 계좌·주문과는 연결되지 않아요. 넣은 값은 내 아이디에만 저장되고 다른 사용자에게는 보이지 않아요. 손익은 지금 시세로 계산한 참고 값이에요.
-      <label class="vpok"><input type="checkbox" data-vpok ${ok?"checked":""}> 위 조건을 이해했고, 가상투자로 써 볼게요</label></div>
+    <div class="vpnote"><b>조건</b> ${VP_WHAT} 여기에 넣는 수량·평단가는 <b>모의투자 값</b>이에요. 본인이 실제로 투자한다고 가정하고 연습해 보는 곳이며, 실제 계좌·주문과는 연결되지 않아요. 넣은 값은 내 아이디에만 저장되고 다른 사용자에게는 보이지 않아요. 손익은 지금 시세로 계산한 참고 값이에요.
+      <label class="vpok"><input type="checkbox" data-vpok ${ok?"checked":""}> 위 조건을 이해했고, 모의투자로 써 볼게요</label></div>
     <div class="vpwrap"><table class="vpt srt"><thead><tr><th>종목</th><th class="r" data-ns>수량</th><th class="r" data-ns>평단가</th><th class="r vph">현재가</th><th class="r vph">매입금액</th><th class="r vph">평가금액</th><th class="r">손익</th><th class="r">수익률</th></tr></thead>
     <tbody>${rows}</tbody><tfoot id="vpfoot">${vpFoot(L)}</tfoot></table></div>
     <div class="vpbar"><button class="wadd" data-vpsave ${ok?"":"disabled"}>저장</button><small class="sm">국내주식·코인 평단가는 원, 미국주식은 달러로 넣어요. 계좌가 여러 개면 종목 옆 ＋ 계좌로 줄을 나눠 넣어요(종목마다 ${VP_LOTS}개까지). 저장하지 않으면 새로 고칠 때 사라져요.</small>${vpMsg?`<small class="wmsg">${esc(vpMsg)}</small>`:""}</div></div>`}
@@ -3952,17 +4047,17 @@ async function vpSave(){const pos={};for(const id of Object.keys((VPF&&VPF.pos)|
     const lost=Object.values(pos).some(v=>v.lots)&&j.lots===undefined;
     VPF={ok:!!VPF.ok,pos};vpMsg=lost?"⚠ 계좌별 저장은 새 워커가 필요해요. worker.js를 Cloudflare에 붙여넣어 배포해 주세요.":`저장했어요 (${j.saved}종목).`}catch(e){vpMsg="⚠ "+e.message}
   vpRender()}
-/* 💼 가상투자 탭 (2026-12-14 종목 감시에서 따로 분리). 종목은 🔭 종목 감시의 내 목록을 그대로 써요 */
+/* 💼 모의투자 탭 (2026-12-14 종목 감시에서 따로 분리). 종목은 🔭 종목 감시의 내 목록을 그대로 써요 */
 const vpRender=()=>cat==="vinv"?renderVinv():renderTrack();
 function renderVinv(){const box=$("vpv");if(!box)return;$("cnt").textContent="";
-  if(!WT){box.innerHTML='<p class="empty">가상투자 자료를 불러오는 중이에요.</p>';loadWatch();return}
+  if(!WT){box.innerHTML='<p class="empty">모의투자 자료를 불러오는 중이에요.</p>';loadWatch();return}
   const L=trkList();
-  if(!canEdit()){box.innerHTML=`<h3 style="margin:0">💼 가상투자(모의투자)</h3><p class="empty">${VP_WHAT}<br>로그인하면 나만의 모의투자를 연습해 볼 수 있어요.</p>`;return}
-  const head=`<div class="tq wide"><h3 style="margin:0">💼 가상투자(모의투자)</h3><small class="sm">${VP_WHAT}<br>${acct?`👤 ${esc(acct.id)} · `:""}🔭 종목 감시에 넣은 내 종목으로 연습해 보기 · 시세는 실시간(국내·미국 네이버, 코인 업비트)</small></div>`;
+  if(!canEdit()){box.innerHTML=`<h3 style="margin:0">💼 모의투자</h3><p class="empty">${VP_WHAT}<br>로그인하면 나만의 모의투자를 연습해 볼 수 있어요.</p>`;return}
+  const head=`<div class="tq wide"><h3 style="margin:0">💼 모의투자</h3><small class="sm">${VP_WHAT}<br>${acct?`👤 ${esc(acct.id)} · `:""}🔭 종목 감시에 넣은 내 종목으로 연습해 보기 · 시세는 실시간(국내·미국 네이버, 코인 업비트)</small></div>`;
   if(!L.current.length){box.innerHTML=head+`<p class="empty wide">${L.loading?"내 종목을 불러오는 중이에요.":"아직 감시하는 종목이 없어요. 먼저 🔭 종목 감시에서 종목을 넣어 주세요."} <button class="lnk" data-c="track">🔭 종목 감시 열기</button></p>`;return}
   box.innerHTML=head+vpSection(L)+vpTrend(L)+vpRisk(L)+vpInfo(L)+`<p class="insnote wide">종목을 더하거나 빼려면 <button class="lnk" data-c="track">🔭 종목 감시</button>에서 바꿔요. 순서도 종목 감시의 ▲▼ 순서를 따라요.</p>`}
 /* ---------- 🔗 묶어서 보는 위험 (2026-12-22): 내 종목이 얼마나 같은 방향으로 움직이나 ----------
-   감시 자료의 날마다 종가(chart)로 하루 등락의 상관계수를 화면에서 계산해요. 비중은 가상투자 값으로 이 화면 안에서만 셈하고 어디에도 보내지 않아요 */
+   감시 자료의 날마다 종가(chart)로 하루 등락의 상관계수를 화면에서 계산해요. 비중은 모의투자 값으로 이 화면 안에서만 셈하고 어디에도 보내지 않아요 */
 const CO_N=90,CO_MIN=40,CO_HI=.7,CO_MID=.4;
 function coPair(a,b){const m=new Map((b.chart||[]).map(r=>[r[0],r[1]]));const X=(a.chart||[]).filter(r=>m.has(r[0])&&r[1]>0&&m.get(r[0])>0);
   const A=[],B=[];for(let i=1;i<X.length;i++){A.push(Math.log(X[i][1]/X[i-1][1]));B.push(Math.log(m.get(X[i][0])/m.get(X[i-1][0])))}
@@ -3990,10 +4085,10 @@ function vpRisk(L){if(!VPF||!VPF.ok)return"";const fx=fxRate(),H=[],miss=[];
   const B={};C.forEach((h,i)=>(B[f(i)]=B[f(i)]||[]).push(h));const big=Object.values(B).filter(x=>x.length>1).map(x=>({n:x.map(h=>coName(h.c)).join(" · "),p:x.reduce((s,h)=>s+w(h),0)})).sort((a,b)=>b.p-a.p);
   const say=[`가장 큰 종목은 ${coName(H[0].c)}이고 전체의 ${w(H[0]).toFixed(0)}%예요.`,H.length>3?`위에서부터 세 종목이 ${H.slice(0,3).reduce((s,h)=>s+w(h),0).toFixed(0)}%를 차지해요.`:"",...big.map(x=>`${x.n}은(는) 많이 닮게 움직여서 이름은 달라도 한 묶음(합쳐서 ${x.p.toFixed(0)}%)처럼 볼 수 있어요.`),!big.length&&C.length>1?`상관계수 ${CO_HI} 이상으로 닮은 쌍은 없어요.`:""].filter(Boolean);
   const no=H.filter(h=>!C.includes(h)).map(h=>h.c.name);
-  return `<div class="wide vptr" id="vprisk"><h3>🔗 묶어서 보는 위험 <small class="sm">가상투자 전체에서 한쪽으로 몰린 정도</small></h3><ul class="cosay">${say.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+  return `<div class="wide vptr" id="vprisk"><h3>🔗 묶어서 보는 위험 <small class="sm">모의투자 전체에서 한쪽으로 몰린 정도</small></h3><ul class="cosay">${say.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
     <div class="cogrid"><div><h4 class="dsg">종목별 비중</h4>${H.map(h=>bar(coName(h.c),w(h))).join("")}<h4 class="dsg">종류별 비중</h4>${Object.entries(K).sort((a,b)=>b[1]-a[1]).map(([n,p])=>bar(n,p)).join("")}</div>
     <div><h4 class="dsg">같이 움직인 쌍</h4>${P.length?`<table class="dt srt"><thead><tr><th>두 종목</th><th class="r">상관계수</th><th class="r">합친 비중</th></tr></thead><tbody>${P.slice(0,6).map(p=>`<tr><td>${esc(coName(C[p.i].c))} · ${esc(coName(C[p.j].c))} <small class="sm">${p.r>=CO_HI?"많이 닮음":p.r>=CO_MID?"조금 닮음":"따로 움직임"}</small></td><td class="r mono">${p.r.toFixed(2)}</td><td class="r mono">${(w(C[p.i])+w(C[p.j])).toFixed(0)}%</td></tr>`).join("")}</tbody></table>`:'<p class="note">같은 날 자료가 모자라 계산하지 못했어요.</p>'}</div></div>
-    ${coHelp}${miss.length||no.length?`<p class="note">빠진 종목: ${[...miss.map(x=>x+"(시세 미확인, 비중에서 뺌)"),...no.map(x=>x+"(날짜별 시세가 모자라 쌍 계산에서 뺌)")].map(esc).join(", ")}</p>`:""}${coSrc(C.map(h=>h.it))}<p class="sm">비중은 위에 넣은 가상투자 값으로 이 화면에서만 계산해요. 비중을 어떻게 바꾸라는 뜻은 아니에요.</p></div>`}
+    ${coHelp}${miss.length||no.length?`<p class="note">빠진 종목: ${[...miss.map(x=>x+"(시세 미확인, 비중에서 뺌)"),...no.map(x=>x+"(날짜별 시세가 모자라 쌍 계산에서 뺌)")].map(esc).join(", ")}</p>`:""}${coSrc(C.map(h=>h.it))}<p class="sm">비중은 위에 넣은 모의투자 값으로 이 화면에서만 계산해요. 비중을 어떻게 바꾸라는 뜻은 아니에요.</p></div>`}
 /* ---------- 🗓️ 지표해석 (이벤트 일정) (2026-12-23 사용자 요청) ----------
    읽는 법 data/event_guide.json · 일정 data/event_calendar.json · 결과 풀이 data/event_ai.json (main), 최근 값과 지금 국면 events.json (collector/events.py) */
 let EVG=null,EVC=null,EVA=null,EVN=null,EVH=null,evBackY=null,evOpen="",evMon="",evMore=false;
@@ -4303,7 +4398,7 @@ function scBox(k){if(!SCR){SCR={wait:true};loadScore();return""}if(SCR.wait||SCR
     ${done.length?`<details><summary><small class="sm">판정 하나하나 보기</small></summary><ul class="cosay">${done.slice().reverse().slice(0,30).map(x=>`<li><b>${esc(x.name)}</b> ${esc(x.label)} <small class="sm">${esc(String(x.at).slice(0,10))}${x.backfilled?" · 카드 기록으로 되짚어 적음":""}</small> ${Object.entries(x.r).map(([n,v])=>`${n}일 ${wpc(v.ret)}`).join(" · ")}</li>`).join("")}</ul></details>`:`<p class="note">기록을 2026-12-22에 시작해서 첫 결과는 판정하고 ${ST[0]}거래일이 지난 뒤부터 나와요.</p>`}
     ${(SCR.missing||[]).length?`<p class="note">⏸ 시세를 못 받아 보류한 종목 ${SCR.missing.length}곳</p>`:""}
     <p class="sm">${SCR.min_n||10}건이 안 되면 우연일 수 있어 '참고용'이에요. 같은 종목이 여러 번 들어갈 수 있고, 지난 성적이 앞으로를 뜻하지 않아요. 기준 ${ymdhm(SCR.updated)} · 시세 <a href="${esc(SCR.source_url)}" target="_blank" rel="noopener">네이버 증권</a>·코인베이스</p></details>`}
-/* ---------- 📈 가상투자 자산 추세 (2026-12-15): 내 가상투자 평가금액이 기간 동안 늘었나 줄었나 ----------
+/* ---------- 📈 모의투자 자산 추세 (2026-12-15): 내 모의투자 평가금액이 기간 동안 늘었나 줄었나 ----------
    감시 자료의 날마다 종가(chart)에 지금 넣어 둔 수량을 곱해 원화로 더해요. 미국주식은 지금 환율, 코인은 지금 업비트 원화값/달러값 비율로 바꿔요.
    수량·평단은 이 화면 안에서만 계산하고 어디에도 보내지 않아요 */
 let vpTp=store.get("vptp","3m");const VPTR={};
@@ -4345,7 +4440,7 @@ function vpTrend(L){if(!VPF||!VPF.ok)return"";const S=vpSeries(L);if(!S.H)return
   const con=S.H.map((h,j)=>{const P=S.per[j].slice(i0);return {n:h.c.name,d:P[P.length-1]-P[0]}}).sort((x,y)=>x.d-y.d);const cm=Math.max(...con.map(x=>Math.abs(x.d)))||1;
   const bars=con.map(x=>`<div class="vpcb"><span>${esc(x.n.replace(/\s*\(.*\)/,""))}</span><i><b class="${x.d>=0?"up":"down"}" style="width:${(Math.abs(x.d)/cm*50).toFixed(1)}%;${x.d>=0?"left:50%":"right:50%"}"></b></i><em class="mono ${sgn(x.d)}">${x.d>=0?"+":""}${vpWonS(x.d)}</em></div>`).join("");
   const seg=VP_TPS.map(([k,n])=>`<button data-vptp="${k}" aria-pressed="${k===tp[0]}">${n}</button>`).join("");
-  return `<div class="wide vptr"><h3>📈 내 자산 추세 <small class="sm">가상투자 평가금액이 늘었나 줄었나</small></h3>
+  return `<div class="wide vptr"><h3>📈 내 자산 추세 <small class="sm">모의투자 평가금액이 늘었나 줄었나</small></h3>
     <div class="perbar"><div class="seg2">${seg}</div><small>${fd(D[0].replace(/-/g,""))} ~ ${fd(D[D.length-1].replace(/-/g,""))}</small></div>
     <div class="kpis vpk"><div><span>기간 증감</span><b class="mono ${sgn(ch)}">${ch>=0?"+":""}${vpWonS(ch)}</b><small class="${sgn(ch)}">${vpPct(chp)} · ${ch>0?"증가":ch<0?"감소":"그대로"}</small></div>
       <div><span>기간 시작 → 지금</span><b class="mono">${vpWonS(z)}</b><small>시작 ${vpWonS(a)}</small></div>
@@ -4432,10 +4527,10 @@ function vpInfoBody(c,it){const t=it.trend||{},ma=t.ma||{},{p:pxNow,usd}=vpPx(c)
     ${(it.moves||[]).length?`<p class="sm">최근 크게 움직인 날: ${it.moves.slice(0,2).map(m=>`${esc(m.d)} ${wpc(m.r)}${m.why&&m.why[0]?` (${esc(m.why[0].replace(/^(호재|악재) 기사: /,""))})`:""}`).join(" · ")}</p>`:""}</div>`;
   // 8) 근거 정리
   const sum=`<div class="vpsec vpsum2"><h4>🧭 근거 정리 <small class="sm">위 자료를 규칙으로 나눈 거예요. 같은 근거라도 투자 기간에 따라 무게가 달라요</small></h4><div class="vpbb"><div class="g"><b>▲ 강세 쪽 근거 ${bull.length}</b><ul>${bull.map(x=>`<li>${esc(x)}</li>`).join("")||"<li>없음</li>"}</ul></div><div class="b"><b>▼ 약세 쪽 근거 ${bear.length}</b><ul>${bear.map(x=>`<li>${esc(x)}</li>`).join("")||"<li>없음</li>"}</ul></div></div>${note.length?`<p class="sm">참고: ${note.map(esc).join(" · ")}</p>`:""}
-    <p class="note">⚠ 매수·매도·보유를 권하는 게 아니에요. 근거와 가격대를 보고 직접 판단하는 데 쓰세요. 가상투자 값은 이 화면에서만 계산해요.</p></div>`;
+    <p class="note">⚠ 매수·매도·보유를 권하는 게 아니에요. 근거와 가격대를 보고 직접 판단하는 데 쓰세요. 모의투자 값은 이 화면에서만 계산해요.</p></div>`;
   return `<div class="vpihd"><b>${esc(c.name)}</b>${mkb(c.id,c.name)} ${wtBadge(t)} <span class="mono">${F(px)}</span> <span class="mono ${sgn(it.chg["1d"])}">${wpc(it.chg["1d"])}</span> <small class="sm">${it.date?wday(it.date)+(it.type==="coin"?" 기준 (09:00부터)":it.chg_basis==="after"?" 저녁(시간외) 거래 포함":" 종가 기준"):""}</small> <button class="lnk" data-wtgo="${esc(c.id)}">🔭 종목 감시에서 자세히</button></div>${my}${sum}<div class="vpgrid">${map}${sig}${val}${flow}${rel}${th}${disc}</div>`}
-function vinvLines(){const L=trkList();const t=vpTotal(L);if(!t.n)return[VP_WHAT,"가상투자에 아직 넣은 종목이 없어요."];
-  const w=v=>Math.round(v).toLocaleString("ko-KR")+"원";const out=[VP_WHAT,`가상투자 ${t.n}종목, 매입금액 ${w(t.buy)}, 지금 평가금액 ${w(t.val)}이에요.`,`손익은 ${t.pl>=0?"플러스":"마이너스"} ${w(Math.abs(t.pl))}, 수익률 ${t.pct.toFixed(1)}퍼센트예요.`];
+function vinvLines(){const L=trkList();const t=vpTotal(L);if(!t.n)return[VP_WHAT,"모의투자에 아직 넣은 종목이 없어요."];
+  const w=v=>Math.round(v).toLocaleString("ko-KR")+"원";const out=[VP_WHAT,`모의투자 ${t.n}종목, 매입금액 ${w(t.buy)}, 지금 평가금액 ${w(t.val)}이에요.`,`손익은 ${t.pl>=0?"플러스":"마이너스"} ${w(Math.abs(t.pl))}, 수익률 ${t.pct.toFixed(1)}퍼센트예요.`];
   for(const c of L.current){const r=vpCalc(c);if(r.pct!=null)out.push(`${c.name.replace(/\s*\(.*\)/,"")} ${r.pct>=0?"플러스":"마이너스"} ${Math.abs(r.pct).toFixed(1)}퍼센트.`)}return out}
 function renderTrack(){const box=$("trk");$("cnt").textContent="";
   if(!WT){box.innerHTML='<p class="empty">감시 자료를 불러오는 중이에요.</p>';loadWatch();return}
@@ -4444,7 +4539,7 @@ function renderTrack(){const box=$("trk");$("cnt").textContent="";
   const alerts=cur.flatMap(x=>(x.signals||[]).filter(s=>s[0]).map(s=>[x,s]));
   let h=`<div class="tq wide"><h3 style="margin:0">🔭 종목 감시</h3><small class="sm">${ymdhm(WT.updated)} 갱신 · 1시간마다</small></div>
     ${wtAbout(LL,cur)}${wtBar(LL)}<div class="wide">${LL.current.length?`<div class="wgrid">${LL.current.map(c=>wtWrap(c)).join("")}</div>`:`<p class="empty">${LL.loading?"내 감시 목록을 불러오는 중이에요.":"아직 감시하는 종목이 없어요. 위의 ＋ 종목 추가로 내 종목을 넣어 보세요. 넣은 종목은 나만 보여요."}</p>`}</div>
-    ${canEdit()&&LL.current.length?`<p class="note wide">💼 수량·평단가를 넣어 손익을 보는 가상투자(모의투자 연습)는 따로 떼어 냈어요. <button class="lnk" data-c="vinv">💼 가상투자(모의투자) 바로가기</button></p>`:""}
+    ${canEdit()&&LL.current.length?`<p class="note wide">💼 수량·평단가를 넣어 손익을 보는 모의투자는 따로 떼어 냈어요. <button class="lnk" data-c="vinv">💼 모의투자 바로가기</button></p>`:""}
     ${alerts.length?`<details class="wide sigbox"${store.get("sigopen",false)?" open":""}><summary><b>지금 걸린 신호 모아 보기</b> <span class="up">좋음 ${alerts.filter(a=>a[1][0]>0).length}</span> · <span class="down">주의 ${alerts.filter(a=>a[1][0]<0).length}</span> <small class="sm">눌러서 펼치기</small></summary><ul class="wsig">${alerts.slice(0,12).map(([x,[lv,t]])=>`<li class="${lv>0?"g":"b"}"><i>${lv>0?"좋음":"주의"}</i><span><b data-wt="${esc(x.id)}" class="wlink">${esc(x.name)}</b>${x.type!=="coin"?mkb(x.id,x.name,null,true):""} ${esc(t)}</span></li>`).join("")}</ul></details>`:""}`;
   h+=agBox()+coMatrix()+scBox("techins");
   if(it){if(it.type==="coin")h+=`<p class="note wide">코인 하나를 정해 시장온도와 계속 추적할지까지 보는 곳은 따로 있어요. <button class="lnk" data-c="xrp">코인 추적_1종 열기</button></p>`;
@@ -6049,8 +6144,11 @@ document.addEventListener("click",e=>{
   const sg=e.target.closest("[data-seg]");if(sg){seg=sg.dataset.seg;store.set("seg",seg);if(isW(seg)&&((CATS.find(c=>c[0]===cat)||[])[2]!=="분석")){goCat("watch");renderNews()}limit=100;$("fq").value="";renderSegs();renderMkt();$("mkscroll").scrollTop=0;tickRelay().then(renderMkt);return}
   if(e.target.closest("[data-more]")){limit+=200;renderMkt();tickRelay().then(renderMkt);return}
   const ik=e.target.closest("[data-ik]");if(ik){pick=ik.dataset.ik;goCat(NEWSCAT_REV[ik.closest(".card").className.match(/k-(\w+)/)[1]]||"all");renderMkt();renderNews();$("newsgrid").scrollTop=0;return}
-  const iv=e.target.closest("[data-indv],[data-indk],[data-indg],[data-indst]");if(iv){const d=iv.dataset;if(d.indst){idStar(d.indst);return}if(d.indv)store.set("indv",d.indv);else if(d.indg)store.set("indg",d.indg);else{store.set("indk",d.indk);store.set("indv","diag")}renderNews();
-    if(d.indk){const a=$("ind").querySelector(".idans");if(a&&a.getBoundingClientRect().top>innerHeight*.7){tkN++;a.scrollIntoView({behavior:"smooth",block:"center"})}}return}
+  const iv=e.target.closest("[data-indv],[data-indk],[data-indg],[data-indst],[data-tfg],[data-tfk],[data-tfs],[data-tft]");if(iv){const d=iv.dataset;
+    if(d.tft){const g=TFL.themes[d.tft].group;tgrp=g;store.set("tgrp",g);tth=+d.tft;tqv="";if($("tqi"))$("tqi").value="";tfJump=true;goCat("theme");renderNews();return}
+    if(d.tfg||d.tfs||d.tfk){if(d.tfg)store.set("tfg",d.tfg);else if(d.tfs)store.set("tfs",d.tfs);else{store.set("tfk",d.tfk);if(indV()!=="flow"){store.set("indv","flow");store.set("tfg","all")}}renderNews();if(d.tfk){const a=$("tfd");if(a&&a.getBoundingClientRect().top>innerHeight*.75){tkN++;a.scrollIntoView({behavior:"smooth",block:"center"})}}return}
+    if(d.indst){idStar(d.indst);return}if(d.indv)store.set("indv",d.indv);else if(d.indg)store.set("indg",d.indg);else{store.set("indk",d.indk);store.set("indv","diag")}renderNews();
+    if(d.indk){const a=$("ind").querySelector(".idans");if(a&&(a.getBoundingClientRect().top>innerHeight*.7||a.getBoundingClientRect().top<0)){tkN++;a.scrollIntoView({behavior:"smooth",block:"center"})}}return}
   const pb=e.target.closest("[data-per]");if(pb){const [t,k]=pb.dataset.per.split(":");per[t]=k;store.set("per",per);brPer=null;setTimeout(renderBrief);if(t==="theme")renderThemes();else if(t==="xrp")renderXrp();else renderNews();return}
   if(e.target.id==="brfgo"||e.target.closest("[data-brief]")){briefPlay();return}
   if(e.target.closest("[data-brmstop]")){briefStop();return}
@@ -6189,7 +6287,7 @@ tick();sess();setInterval(tick,1000);setInterval(sess,20000);
 (async()=>{
   try{RELAY=((await getJSON("config.json")).relay||"").trim().replace(/\/+$/,"")}catch{}
   RELAY=store.get("relay",RELAY)||RELAY;
-  await initAccount();
+  await initAccount();acctDone=true;
   renderSegs();renderMkt();
   await Promise.all([loadSnapshots(),loadCoins()]);
   buildWatchRx();renderMkt();loadNews();loadInsights();

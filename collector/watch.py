@@ -525,7 +525,7 @@ def news_for(it, old):
             print("바이오 전문지 기사 읽기 실패", it["name"], e, file=sys.stderr)
     for r in rows:
         title = re.sub(r"\s+", " ", r["title"]).strip()
-        if not title or re.search(r"\.(jpe?g|png|gif|pdf)$", title, re.I):
+        if not title or tgkeep.gone(r.get("source")) or re.search(r"\.(jpe?g|png|gif|pdf)$", title, re.I):
             continue
         key = re.sub(r"[^0-9a-z가-힣]", "", title.lower())[:50]
         iid = hashlib.md5(key.encode()).hexdigest()[:12]

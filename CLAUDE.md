@@ -7,7 +7,7 @@
   `python3 collector/datasync.py pull` 을 실행해서 최신 자료를 받아 오세요.
   (`briefing.py --dump`, `hangyeol.py` 는 Actions 밖에서 돌리면 알아서 한 번 받아 와요.)
 - main 에서 사람이·예약 작업이 직접 쓰는 파일만 main 에 커밋해요:
-  `docs/index.html`, `docs/advisor.json`, `docs/briefing_ai.json`, `docs/news_why.json`, `docs/coins.json`, `docs/discover_ai.json`, `docs/review_ai.json`, `docs/profile_ai.json`, `docs/profile_deep/`(🏢 회사 프로필 항목별 인사이트, 회사마다 파일 하나), `docs/checks_ai.json`(보이토스 확인 보고), `docs/watch_ai.json`(🧭 종목별 종합 점검), `docs/watch_research.json`(🔬 종목 딥리서치·교차검증), `docs/industry_ai.json`(🩺 산업 진단), `docs/coin_track_ai.json`(🧿 코인 추적 판단), `docs/commodity_ai.json`·`docs/data/commodity_guide.json`·`docs/data/commodity_firms.json`(🛢️ 원자재 풀이, 읽는 법, 연결되는 회사), `docs/data/event_guide.json`·`event_calendar.json`·`event_ai.json`·`event_backlog.json`(🗓️ 지표해석), `docs/data/monitor_guide.json`(신용·정책·실적 세 항목의 읽는 법), `docs/data/crypto_laws.json`(⚖️ 가상자산 법안 풀이), `docs/data/xrp_etf.json`(XRP ETF 성격·수수료), `docs/data/inst_profile.json`(세계 기관 소개·자산 순위), `docs/permits.json`(✅ 허락받은 출처), `docs/tts_lexicon.json`(음성 발음 사전), 코드(collector/, relay/, .github/).
+  `docs/index.html`, `docs/advisor.json`, `docs/briefing_ai.json`, `docs/news_why.json`, `docs/coins.json`, `docs/discover_ai.json`, `docs/review_ai.json`, `docs/profile_ai.json`, `docs/profile_deep/`(🏢 회사 프로필 항목별 인사이트, 회사마다 파일 하나), `docs/checks_ai.json`(보이토스 확인 보고), `docs/watch_ai.json`(🧭 종목별 종합 점검), `docs/watch_research.json`(🔬 종목 딥리서치·교차검증), `docs/industry_ai.json`(🩺 산업 진단), `docs/flow_ai.json`(🧭 산업군별 소식 인사이트와 보드가 더한 테마), `docs/coin_track_ai.json`(🧿 코인 추적 판단), `docs/commodity_ai.json`·`docs/data/commodity_guide.json`·`docs/data/commodity_firms.json`(🛢️ 원자재 풀이, 읽는 법, 연결되는 회사), `docs/data/event_guide.json`·`event_calendar.json`·`event_ai.json`·`event_backlog.json`(🗓️ 지표해석), `docs/data/monitor_guide.json`(신용·정책·실적 세 항목의 읽는 법), `docs/data/crypto_laws.json`(⚖️ 가상자산 법안 풀이), `docs/data/xrp_etf.json`(XRP ETF 성격·수수료), `docs/data/inst_profile.json`(세계 기관 소개·자산 순위), `docs/permits.json`(✅ 허락받은 출처), `docs/tts_lexicon.json`(음성 발음 사전), 코드(collector/, relay/, .github/).
   그 밖의 수집 자료 파일은 main 에 커밋하지 마세요.
 - 수집 workflow 는 `python collector/datasync.py pull` → 수집 → `python collector/datasync.py push "메시지" 파일...` 순서로 돌아요.
 - 화면은 Cloudflare 워커(relay/worker.js)가 raw.githubusercontent.com 의 data 브랜치 → main 순서로 찾아서 보여 줘요.
@@ -61,14 +61,14 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
 
 7. **정정 이력(append-only)·보류 표기 (2026-12-22 사용자 요청)**
    - 20개 분석 항목의 지난 값이 바뀌면 `collector/corrections.py`(health.yml, 1시간마다, AI 없음)가 `docs/corrections/YYYY-MM.json`(data 브랜치)에 일시·항목·사유·전/후와 출처 4칸을 한 줄씩 더해요. **앞 줄은 고치거나 지우지 않아요**(`datasync.py push` 가 거절). 새 분석 항목·자료 파일을 만들면 `PLAN` 에도 넣어요.
-   - 사유를 모르면 '사유 미확인'. 2026-12-22 뒤 줄(`v: 2`)에는 `round`·`by`·`parsed`·`prev_ref`(바로 앞 서류 주소 또는 이전 값의 sha256 앞자리)가 꼭 있어요. 옛 줄에는 뒤늦게 채우지 않아요. 가상투자 수량·평단가 등 개인 값은 넣지 않아요.
+   - 사유를 모르면 '사유 미확인'. 2026-12-22 뒤 줄(`v: 2`)에는 `round`·`by`·`parsed`·`prev_ref`(바로 앞 서류 주소 또는 이전 값의 sha256 앞자리)가 꼭 있어요. 옛 줄에는 뒤늦게 채우지 않아요. 모의투자 수량·평단가 등 개인 값은 넣지 않아요.
    - 수집 실패를 조용히 지난 값으로 메우지 않아요: `watch.json` 의 `missing`(보류·미확인), 화면 '⏸ 이번에 못 받은 자료'. 회귀 테스트 `tests/test_corrections.py`(게이트 6/7).
    - DART 접수번호 날짜와 접수일이 다음 영업일로 어긋난 출처는 `date_check`(사유·`status: 보류`·`resolved: false`)를 적어야 `--check` 경고가 사라져요.
 
 8. **외부 검토에 로그인 정보를 주지 않기 (2026-12-22 사용자 요청)**
    - 외부 AI(Gemini 등)나 외부 사람에게 아이디·비밀번호를 주지 않아요. 한시적 계정·비밀번호, 로그인 쿠키, 토큰, 로그인된 브라우저를 넘기는 방식도 쓰지 않아요.
    - 대신 `python3 collector/boardcheck.py --out 폴더` 로 만든 점검 묶음(전체 종목·20개 항목 상태·검사·토큰/캐시·로그인 없는 화면·음성 글·`7_검수로그`(등급 사유, 권유성 표현))을 줘요. 먼저 `datasync.py pull`, 결과는 저장소에 커밋하지 않아요.
-   - 묶음의 글은 `boardcheck.mask` 가 이메일·인증 머리글·서비스 열쇠·비밀값 칸·전화번호·가상투자 값·환경 비밀값을 가리고, 남은 것이 있으면 zip 을 만들지 않아요. 그림은 로그인하지 않은 로컬 화면만 찍어요. 누가 무엇을 갖고 있는지 드러나는 말('보유' 이름표·종목 메모)은 `boardshots.js` 가 빼고, 남아 있으면 그 탭은 찍지 않아요. 규칙을 느슨하게 바꾸지 말고, 새 개인 값이 생기면 `RULES` 에 더해요.
+   - 묶음의 글은 `boardcheck.mask` 가 이메일·인증 머리글·서비스 열쇠·비밀값 칸·전화번호·모의투자 값·환경 비밀값을 가리고, 남은 것이 있으면 zip 을 만들지 않아요. 그림은 로그인하지 않은 로컬 화면만 찍어요. 누가 무엇을 갖고 있는지 드러나는 말('보유' 이름표·종목 메모)은 `boardshots.js` 가 빼고, 남아 있으면 그 탭은 찍지 않아요. 규칙을 느슨하게 바꾸지 말고, 새 개인 값이 생기면 `RULES` 에 더해요.
    - 로그인해야 보이는 곳은 `ROUTES` 체크리스트로 빠진 채 적어요. 워커에 경로를 더하면 `ROUTES` 에도 넣어요(회귀 테스트 `tests/test_boardcheck.py`, 게이트 7/7). 꼭 화면이 필요하면 로컬에서 지어낸 값으로, 이름·숫자를 가려 찍어요.
 
 9. **빈틈 메우기 묶음 (2026-12-22 사용자 요청)**
@@ -76,8 +76,8 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
    - `agenda.py`(watch.yml) → `docs/agenda.json`: 종목·시장 일정. 공식 날짜가 없는 것은 `guess: true`·`ESTIMATE` 로 두고 화면에 '예상'을 붙여요. 종합 점검(`watch_ai.json`)의 `dates` 도 여기로 들어와요.
    - `scoreboard.py`(perf.yml, 하루 한 번) → `docs/score.json`: 발굴·투자검토·RSI·OBV 판정의 5·20·60거래일 뒤 결과. **적은 판정과 채운 결과는 고치지 않아요**(`kept`). 10건 미만은 '참고용'.
    - `alert.py`(watch.yml) → 텔레그램. Secrets `TG_TOKEN`·`TG_CHAT` 이 없으면 보내지 않아요. 공개 자료만 쓰고 보유 여부·금액은 넣지 않아요. 보낸 기록 `docs/alerts.json`.
-   - 화면 '묶어서 보는 위험'의 비중은 가상투자 값으로 **화면 안에서만** 계산해요(저장·전송 금지).
-   - 워커: 로그인 잠금(같은 곳 10번·같은 아이디 30번, 15분)과 하루 한 번 KV→D1 백업(14일). 백업 값(가상투자·비밀번호)은 관리자 화면에도 보여 주지 않아요. 회귀 테스트 `tests/test_worker_auth.mjs`, `tests/test_scoreboard.py`(게이트 9/9).
+   - 화면 '묶어서 보는 위험'의 비중은 모의투자 값으로 **화면 안에서만** 계산해요(저장·전송 금지).
+   - 워커: 로그인 잠금(같은 곳 10번·같은 아이디 30번, 15분)과 하루 한 번 KV→D1 백업(14일). 백업 값(모의투자·비밀번호)은 관리자 화면에도 보여 주지 않아요. 회귀 테스트 `tests/test_worker_auth.mjs`, `tests/test_scoreboard.py`(게이트 9/9).
    - 이름이 겹치는 회사 기사는 `watch.py` 의 `NAMESAKE` 에 넣어 걸러요(340570 티앤엘 ↔ 금호티앤엘).
 
    - **재검색·보류·교체 (2026-12-23 사용자 요청)**: `discover.json`·`review.json` 은 시장마다 `markets.kr/us`(`ok`·`as_of_timestamp`·`held`)를 따로 적어요. 한쪽을 못 받으면 지난 결과와 **지난 날짜**를 그대로 둬요. 공시를 못 읽은 회사는 통과·후보가 아니라 `hold`(보류)예요. 드나든 종목과 이유는 `changes`, 견주는 명단은 `base`(보류·자료 없음은 빠짐으로 세지 않음). 덜 끝나면 `health.py` 가 두 시간마다, 한 주 네 번까지 다시 돌려요(`screener/track.py`).
@@ -131,8 +131,8 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
    - 주마다 한 줄씩 쌓는 판독(`log`)은 고치거나 지우지 않아요. 읽는 법은 페이지를 옮기지 않고 그 자리에서 열고, 닫으면 읽던 자리로 돌아가요. `planned` 의 국내 지표를 이으면 `ITEMS` 에 넣고 `PLAN` 에서 빼요. 회귀 테스트 `tests/test_horizons.py`·`tests/test_horizons.mjs`(게이트 9/11).
 
 16. **분석 묶음·준비 중 항목·뉴스분야 (2026-12-23 사용자 요청)**
-   - 분석 항목은 화면 `AGRP` 의 네 묶음(거시·해석 / 산업·수급 / 종목·기업·검증 / 디지털자산)로 묶어요. 새 분석 항목은 `CATS`·`AGRP`·`ANA`·`corrections.py` `CATS`(와 `PLAN`)에 함께 넣어요. `gls`(경제용어)는 사전 화면이라 `corrections.py` 에는 넣지 않아요. 화면은 [시세 | 왼쪽 세로 메뉴(`#side`) | 본문] 세 칸이에요(2026-12-23 사용자 선택 B안). 본문 위쪽에 버튼 줄을 다시 쌓지 않아요. 시세 칸은 접고 펼 수 있고(`mkoff` 로 기억, 창이 1500px 아래면 처음에 접힘, 접어도 132px 은 남겨 펼치기 단추와 종목 등락률을 보임), 칸 사이 경계(`.spl`)를 끌어 폭을 바꿔요(`colw` 로 기억, 본문은 480px 아래로 안 줄고 두 번 누르거나 `#wreset` 으로 처음 폭). 시세 표의 거래대금은 칸이 530px 아래면 등락률 아래 줄(`.volin`)에, 넓으면 따로 한 칸으로 늘 보여요. 1100px 아래와 휴대폰은 메뉴를 한 줄(`#mbar`)로 접어 둬요.
-   - `가상투자(모의투자)`는 디지털자산이 아니라 종목·기업·검증 쪽이에요. "실제 코인·종목 매매가 아닌 가설 검증·모의투자 연습 도구"라는 설명(`VP_WHAT`)을 빼지 않고, 화면 열쇠 `vinv` 와 저장 열쇠 `vpf` 는 바꾸지 않아요.
+   - 분석 항목은 화면 `AGRP` 의 다섯 묶음(거시·해석 / 산업·수급 / 종목·기업·검증 / 디지털자산 / 모의투자 연습)로 묶어요. 새 분석 항목은 `CATS`·`AGRP`·`ANA`·`corrections.py` `CATS`(와 `PLAN`)에 함께 넣어요. `gls`(경제용어)는 사전 화면이라 `corrections.py` 에는 넣지 않아요. 화면은 [시세 | 왼쪽 세로 메뉴(`#side`) | 본문] 세 칸이에요(2026-12-23 사용자 선택 B안). 본문 위쪽에 버튼 줄을 다시 쌓지 않아요. 시세 칸은 접고 펼 수 있고(`mkoff` 로 기억, 창이 1500px 아래면 처음에 접힘, 접어도 132px 은 남겨 펼치기 단추와 종목 등락률을 보임), 칸 사이 경계(`.spl`)를 끌어 폭을 바꿔요(`colw` 로 기억, 본문은 480px 아래로 안 줄고 두 번 누르거나 `#wreset` 으로 처음 폭). 시세 표의 거래대금은 칸이 530px 아래면 등락률 아래 줄(`.volin`)에, 넓으면 따로 한 칸으로 늘 보여요. 1100px 아래와 휴대폰은 메뉴를 한 줄(`#mbar`)로 접어 둬요.
+   - `모의투자`(옛 이름은 2026-12-28 사용자 요청으로 모두 지웠으니 다시 쓰지 않아요)는 다른 분석 항목과 섞지 않고 `모의투자 연습` 묶음에 따로 둬요(2026-12-28 사용자 요청, 주식과 코인을 함께 담아서 두 묶음 뒤에 있음). "실제 코인·종목 매매가 아닌 가설 검증·모의투자 연습 도구"라는 설명(`VP_WHAT`)을 빼지 않고, 화면 열쇠 `vinv` 와 저장 열쇠 `vpf` 는 바꾸지 않아요.
    - 신용·유동성 모니터(`liq`), 정책·규제·관세 레이더(`policy`), 실적·가이던스 캘린더(`earn`)는 모두 [사실 요약 / 전이·리스크 조건 / 다음 확인 포인트]예요. 글과 자료 연결 상태는 `docs/data/monitor_guide.json`(main 에 직접 커밋)에 두고 숫자는 적지 않아요. 아직 잇지 않은 자료는 `state: planned`·`PENDING_SOURCE`(화면 '준비 중', 최종 갱신 시각 미확인)로 두고, 이으면 `linked` 로 바꿔요. 준비 중인 자료에는 지금 상황(`now`)과 없어서 못 보는 것(`lack`)을, 자주 늦는 자료에는 이유(`late`)를 꼭 적고, 접어 둔 줄은 '나머지 N건' 옆에 이름을 보여요(2026-12-24 사용자 요청). 화면 칸 자체에는 `data-c`(메뉴 단추 표시)를 달지 않아요. 달면 안쪽을 누를 때마다 맨 위로 튀어요. 관세율은 공식 고시를 잇기 전에는 숫자를 적지 않아요.
    - 뉴스분야 묶음은 화면 `TGROUPS` 다섯 개(분석 화면에서도 왼쪽 메뉴에 있음)이고, 사용자가 고른 분야는 `내 분야` 줄에 따로 있어요(계정 저장은 내 분야만). 작은 분야가 없는 두 묶음의 낱말은 `news_brief.py` `GROUPS` 와 똑같이 맞춰요. 숫자를 세는 기준 안내(`cntNote`)와 0건 표시를 없애지 않아요. 회귀 테스트 `tests/test_monitor.py`·`tests/test_monitor.mjs`(게이트 9/11).
 
@@ -175,9 +175,9 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
    - **지운 텔레그램 채널 (2026-12-24 사용자 요청)**: 개인 채널 14곳의 글과 주소를 지웠어요. `channels.txt` 에 없는 채널의 글은 `collector/tgkeep.py` 가 모든 자료에서 빼요. 텔레그램 글을 저장하거나 이어 쓰는 코드는 `tgkeep.keep` 을 거쳐요. 지운 채널의 이름과 주소는 저장소에 다시 적지 않고, 개인 채널은 사용자가 요청할 때만 더해요. 회귀 테스트 `tests/test_tgkeep.py`(게이트 9/11).
 
 23. **허락 → 등록 → 수집 (2026-12-24 사용자 요청)**
-   - 새 언론사나 텔레그램 채널은 글로 사용 허락을 받고, `docs/permits.json`(main, 화면 '✅ 허락받은 출처')에 범위·조건·날짜를 올린 다음에만 수집 목록과 리서치에 넣어요. 답이 없거나 말로만 들은 허락은 허락이 아니에요.
-   - `collector/permits.py` 가 등록하지 않은 출처를 수집할 때 건너뛰고 게이트(`--check`)에서 막아요. `sources_base.txt` 는 이 규칙 전부터 있던 출처라서 더 늘리지 않아요. 거절한 곳은 수집 목록과 `sources_base.txt` 에서 함께 빼요.
-   - 저장소는 누구나 볼 수 있어요. 담당자 이름·메일 주소·답장 원문과, 거절했거나 답을 기다리는 곳은 저장소에 적지 않아요. 회귀 테스트 `tests/test_permits.py`·`tests/test_permits.mjs`(게이트 9/11).
+   - 새 언론사나 텔레그램 채널은 글로 사용 허락을 받고, `docs/permits.json`(main, 화면 '✅ 허락받은 출처', 관리자 계정에서만 보임)에 범위·조건·날짜를 올린 다음에만 수집 목록과 리서치에 넣어요. 답이 없거나 말로만 들은 허락은 허락이 아니에요.
+   - `collector/permits.py` 가 등록하지 않은 출처를 수집할 때 건너뛰고 게이트(`--check`)에서 막아요. `sources_base.txt` 는 이 규칙 전부터 있던 출처라서 더 늘리지 않아요. 거절한 곳은 수집 목록과 `sources_base.txt` 에서 함께 빼고, 검색으로 섞여 들어오지 않게 이름 표시(sha256 앞자리)를 `tgkeep.py` 의 `GONE` 에 넣어요.
+   - 저장소는 누구나 볼 수 있어요. 담당자 이름·메일 주소·답장 원문과, 거절했거나 답을 기다리는 곳은 저장소에 적지 않아요. 답장 원문과 거절한 곳 목록은 워커 `/api/permit-notes`(KV `permit:notes`, 관리자만)에만 두고, 화면의 `답장 보기`로 펼치고 접어요(2026-12-28 사용자 요청). 화면은 `사용 허락된 곳`과 `사용 허락 안 된 곳` 두 갈래로 나눠요. 화면·메뉴·`permits.json` 도 관리자에게만 줘요. 회귀 테스트 `tests/test_permits.py`·`tests/test_permits.mjs`(게이트 9/11).
 
 24. **아이디마다 자기 종목만 (2026-12-25 사용자 요청)**
    - 아이디마다 관심 종목이 달라서, 지금 브리핑 ②(글·음성), 지분구조·회사 프로필의 `감시 종목`, 다가오는 일정, 투자검토 관찰 카드, 비서 노트·확인 보고의 종목 이야기는 로그인한 사람의 목록만 보여요. 🧿 코인 추적_1종도 아이디마다 고른 코인이 달라요(31번). 종목 목록을 쓰는 화면을 새로 만들면 `trkList()`(감시)·`rvCards()`(관찰 카드)·`myTags()`(종목 묶음)를 거쳐요. `RAI.cards` 나 수집 자료의 `감시` 표시를 바로 쓰면 다른 사람 종목이 섞여요.
@@ -209,6 +209,7 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
 
 29. **보던 자리로 돌아가기와 이동 위치 표시 (2026-12-27 사용자 요청)**
    - 보드 안에서 다른 화면이나 아래쪽 세부사항으로 옮기면 `← 종목 감시 보던 자리로` 단추(`#bkbar`)가 뜨고, 브라우저 뒤로 가기도 같은 자리로 돌아와요. 누르기 직전의 화면·고른 종목·펼친 칸·스크롤을 `bkSnap` 이 적고 `bkPlace` 가 되돌려요. 왼쪽 메뉴로 분석 화면에 다시 들어가도 떠날 때 자리부터 보이고, 같은 메뉴를 한 번 더 누르면 맨 위로 가요.
+   - 이 단추는 연보라(`--back`)이고 바탕과 테두리 빛만 은은하게 깜빡여요(`bkglow`, 2026-12-28 사용자 요청). 금색은 제목, 청록은 선택, 빨강·파랑은 오름·내림이라 `--back` 은 이 단추에만 써요.
    - 화면을 옮기는 단추는 `renderNews` 로 `cat` 만 바꾸면 저절로 걸려요. 같은 화면 안에서 아래로 내려가는 단추를 새로 만들면 `BK_IN` 에, 화면이 기억해야 할 새 선택 값은 `bkGet`·`bkSet` 에 넣어요.
    - 밖으로 나가는 링크 뒤에는 가는 곳(`DART ↗`·`네이버 ↗`·`기사 ↗`), 보드 안 이동에는 `세부사항 ›` 이 붙어요. `toMark` 가 `data-to`·`data-in` 으로 저절로 붙이니 글에 `↗` 를 직접 적지 않아요. 새 사이트는 `TO_N`, 새 이동 단추는 `TO_IN`·`TO_ROW` 에 더해요. 꾸밈(::after)이라 음성·검색·정렬 글에는 섞이지 않아요. 회귀 테스트 `tests/test_goback.mjs`(게이트 11/11).
 
@@ -260,3 +261,11 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
    - 단계 묶음은 `막힘·지연`·`시행 앞둠`·`시행 중`·`발의 전` 넷이고 화면 `LW_ST`·`cryptolaws.py` `ST`·`tips.js` 를 함께 맞춰요. 본문을 연 출처만 쓰고, 못 연 원문과 엇갈린 숫자는 `gap` 에 적어요. `law` 는 `crypto.py` `LAWS` 의 이름과 같아야 관련 기사가 이어져요.
    - 지표해석 예약 작업의 `events.py --dump` 안 `crypto_laws` 묶음이 다시 확인할 법안(적어 둔 날짜가 지났거나 확인한 지 닷새 넘은 것, 하루 셋까지)을 알려 줘요. 이레가 지나면 화면에 '확인한 지 오래됨'이 붙고 음성으로 읽지 않아요.
    - 맨 위 안내(`cyAbout`)는 코인 하나가 아니라 가상자산 시장 전체 기준으로 써요. 회귀 테스트 `tests/test_cryptolaws.py`·`tests/test_cryptolaws.mjs`(게이트 9/11).
+
+37. **전체 산업 흐름과 테마 형성 (2026-12-28 사용자 요청)**
+   - 산업 흐름 탭의 `🧭 전체 흐름·테마 형성` 칸이에요(처음 화면은 산업 진단 그대로). 사용자가 준 자료나 기사 하나는 주제가 아니라 참고 출처예요. 요약에서 끝내지 말고 전체 산업군의 흐름, 테마가 생기고 퍼지고 식는 단계까지 넓혀서 답해요.
+   - 형성 단계는 `collector/themeflow.py --build`(perf.yml, 하루 한 번, AI 없음)가 `docs/theme_flow.json`(data 브랜치)에 적어요. 속한 종목의 가운데 수익률에서 국내 전체 종목의 가운데 수익률을 뺀 값으로 재요. 주가로 잰 '관심'일 뿐 산업이 커진다는 근거로 쓰지 않아요. 기준(`CUT`)과 이름(`STAGES`)을 바꾸면 화면 설명·`tips.js`·`read_guide.json` 도 함께 바꾸고, `log` 의 지난 줄은 고치지 않아요.
+   - 소식 인사이트는 `docs/flow_ai.json`(main 에 직접 커밋)이에요. 소식마다 사실 / 파급력(크기·까닭·퍼지는 차례) / 투자 관점(`숫자가 따라옴`·`조건 확인 먼저`·`기대가 앞섬`·`부담이 큼`, 상태 표현이며 매매 지시 아님)과 `mean`·`so`·`flow`·`judge` / 연관 회사 / 전망 / 다음에 확인할 날 / 못 확인한 것을 모두 적어요. 본문을 연 출처만 쓰고 `history` 는 뒤에만 더해요.
+   - 연관 회사는 이어진 정도를 꼭 나눠요: `공식 확인`(공시·기관 원문) / `거래 확인`(보도) / `협의 보도` / `증권사 추정` / `같은 분야`. 받은 자료와 다르게 확인된 것은 `user_check` 에 남겨요.
+   - 맞는 테마가 없으면 `flow_ai.json` 의 `themes` 에 더해요(번호 900001 부터, 종목 4곳 이상, 종목마다 넣은 까닭). `themes.py` 가 국내 테마에 '보이토스 분류'로 함께 보여요. 맞는 산업이 없으면 `industry_ai.json` 의 `catalog` 에 더해요.
+   - 산업 진단 예약 작업이 날마다 이어서 해요: `python3 collector/themeflow.py --dump 파일` → 조사 → `--check`. 산업군은 오래 다루지 않은 곳부터 돌아요. 회귀 테스트 `tests/test_themeflow.py`·`tests/test_themeflow.mjs`(게이트 9/11).
