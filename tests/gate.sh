@@ -100,4 +100,5 @@ node --test tests/test_tips.mjs
 node --test tests/test_goback.mjs
 node --test tests/test_refresh.mjs
 node --test tests/test_about.mjs
+node --test tests/test_fold_click.mjs
 echo "게이트 통과"
