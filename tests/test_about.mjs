@@ -34,13 +34,13 @@ test("화면", { skip: chromium ? false : "playwright 없음", timeout: 90000 },
       res.setHeader("content-type", path === "/api/me" ? types.json : `${types[path.split(".").pop()] || "text/plain"}; charset=utf-8`); res.end(body);
     } catch { res.statusCode = 404; res.end(); }
   });
-  await new Promise((ok) => server.listen(0, "localhost", ok));
+  await new Promise((ok) => server.listen(0, ok));
   const browser = await chromium.launch(), base = `http://localhost:${server.address().port}/index.html`;
-  const open = async (viewport) => {
+  const open = async (viewport, url = base) => {
     const c = await browser.newContext({ viewport }), p = await c.newPage(), errors = [];
     p.on("pageerror", (e) => errors.push(e.message)); p.setDefaultTimeout(8000);
-    await c.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
-    await p.goto(base); await p.waitForSelector("#filters [data-c]", { state: "attached" });
+    await c.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, (r) => r.abort());
+    await p.goto(url); await p.waitForSelector("#filters [data-c]", { state: "attached" });
     return { c, p, errors };
   };
   const isOpen = (p) => p.evaluate(() => document.querySelector("#abt").open);
@@ -78,6 +78,16 @@ test("화면", { skip: chromium ? false : "playwright 없음", timeout: 90000 },
       await p.waitForFunction(() => document.querySelector("#abt").open); await p.waitForSelector("#abb h4"); await p.click(".abc");
       await p.reload(); await p.waitForSelector("#acct .aid"); await p.waitForTimeout(500); assert.equal(await isOpen(p), false);
       assert.deepEqual(errors, []); await c.close();
+    });
+    await t.test("허락받은 출처 설명은 관리자에게만 보여요", async () => {
+      for (const admin of [false, true]) {
+        me = { id: "tester", admin };
+        const { c, p, errors } = await open({ width: 1600, height: 900 }, base.replace("localhost", "127.0.0.1"));
+        await p.waitForFunction(() => document.querySelector("#abt").open); await p.click('[data-abt="items"]');
+        assert.equal(await p.locator('[data-abi="permit"]').count(), admin ? 1 : 0);
+        assert.equal(await p.locator("#abb [data-abi]").count(), Object.keys(G.items).length - (admin ? 0 : 1));
+        assert.deepEqual(errors, []); await c.close();
+      }
     });
   } finally { await browser.close(); server.close(); }
 });
