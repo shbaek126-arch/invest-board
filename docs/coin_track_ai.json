@@ -1,40 +1,323 @@
 {
- "updated": "2026-12-28T03:06:00+09:00",
+ "updated": "2026-12-29T04:45:48+09:00",
  "note": "코인 추적_1종 화면의 보이토스 판단(collector/cointrack.py HOW). main 에 직접 커밋해요. 바꾸기 전 글은 history 뒤에 더하고 지난 줄은 고치지 않아요. 누가 어떤 코인을 고르는지는 적지 않아요.",
  "items": {
   "ripple": {
-   "id": "ripple", "s": "XRP", "n": "XRP", "t": "2026-12-28T03:06:00+09:00", "by": "manual", "auto": "keep", "v": "keep",
-   "headline": "XRP 추적은 계속하는 쪽이에요. 거래와 자료가 충분하고 멈출 만한 사고도 없어요. 다만 리플의 성장이 XRP 원장으로 이어지는지가 약해져서 그 점을 가장 먼저 지켜봐야 해요.",
+   "id": "ripple",
+   "s": "XRP",
+   "n": "XRP",
+   "t": "2026-12-29T04:45:48+09:00",
+   "by": "scheduled",
+   "auto": "check",
+   "v": "check",
+   "headline": "XRP 추적은 이어 가되 점검할 것이 늘었어요. 가격이 기록 안 최저가에 가까워졌고, ETF 자금 유출에 더해 XRP 원장 위 RLUSD 도 지켜보던 7억 달러 아래로 내려왔어요. 멈출 만한 사고나 거래 제한은 확인되지 않았어요.",
    "why": [
-    {"t": "가장 컸던 소송 부담은 끝났어요. 미국 증권거래위원회와 리플은 2025년 8월 7일 항소를 함께 거두었어요.", "src": ["s1"]},
-    {"t": "거래소에 있는 물량이 한 달째 크게 늘지 않았어요. 큰 거래소 지갑의 합계는 11월 27일 239억 6천만 개에서 12월 28일 238억 9천만 개로 조금 줄었어요.", "src": ["s2"]},
-    {"t": "한 달로 보면 비트코인과 비슷하게 움직였어요. XRP 만 따로 무너지는 모습은 아직 아니에요.", "src": ["s3"]},
-    {"t": "12월 23일 에버노드 해킹은 XRP 원장이 아니라 Xahau 라는 다른 원장에서 났어요. 그 서버에 열쇠를 둔 사람의 XRP 계정은 위험할 수 있다는 한 곳 보도가 있어요.", "src": ["s9"]}
+    {
+     "t": "거래와 자료는 충분해요. 업비트에서 유의 지정 없이 거래되고, 시가총액 순위는 6위예요.",
+     "src": [
+      "s1"
+     ]
+    },
+    {
+     "t": "거래소에 있는 물량이 갑자기 늘지 않았어요. 큰 거래소 지갑의 합계는 11월 27일 239억 6천만 개에서 12월 29일 238억 9천만 개로 거의 그대로예요.",
+     "src": [
+      "s2"
+     ]
+    },
+    {
+     "t": "XRP 만 따로 무너진 것은 아니에요. 한 달 수익률은 -19.0%로 나쁘지만 비트코인보다 0.8%포인트 뒤진 정도예요. 다만 최근 한 주는 7.0%포인트 뒤져 약해졌어요.",
+     "src": [
+      "s3"
+     ]
+    },
+    {
+     "t": "12월 24일에는 현물 ETF 에 하루 427만 달러가 들어왔어요. 하루뿐이라 흐름이 바뀌었다고 보기는 일러요.",
+     "src": [
+      "s4"
+     ]
+    }
    ],
    "obstacles": [
-    {"t": "리플의 달러 코인은 느는데 XRP 원장 몫은 줄었어요.", "why": "한 달 동안 RLUSD 전체는 28억 달러에서 31억 7천만 달러로 늘었어요. 그런데 XRP 원장 위에 있는 양은 7억 4천만 달러에서 7억 1천만 달러로 줄었어요. 리플이 커져도 XRP 쓰임이 함께 늘지 않을 수 있다는 뜻이에요.", "src": ["s4", "s5"]},
-    {"t": "새 쓰임으로 기대한 대출 기능이 늦어지고 있어요.", "why": "점검에서 문제가 나와 12월 켜기가 취소됐고 새 날짜가 없어요. 원장을 직접 조회해 보니 12월 28일에도 아직 꺼져 있어요. 켜지기 전이라 자금 피해는 없었어요.", "src": ["s6", "s7"]},
-    {"t": "현물 ETF 에서 최근 20거래일 동안 약 1,981만 달러가 빠졌어요.", "why": "기관 쪽 새 돈이 아직 돌아오지 않았어요.", "src": ["s8"]}
+    {
+     "t": "가격이 기록 안 최저가 바로 위예요.",
+     "why": "최저가와 3.7% 차이예요. 1년 동안 59.2% 내렸고 주간·월간·연간 온도가 모두 차가워, 돌아섰다는 신호가 아직 없어요.",
+     "src": [
+      "s3"
+     ]
+    },
+    {
+     "t": "XRP 원장 위 RLUSD 가 7억 달러 아래로 내려왔어요.",
+     "why": "12월 28일 7억 1천만 달러에서 29일 6억 9천만 달러가 됐어요. 전체 RLUSD 는 한 달 새 28억 2천만 달러에서 31억 2천만 달러로 늘어, 리플이 커져도 XRP 원장 쓰임은 함께 늘지 않고 있어요. 날마다 오르내리는 값이라 며칠 더 봐야 해요.",
+     "src": [
+      "s2",
+      "s5"
+     ]
+    },
+    {
+     "t": "현물 ETF 에서 최근 20거래일 동안 약 2,002만 달러가 빠졌어요.",
+     "why": "12월 유출이 상장 뒤 월간 최대라는 보도도 나왔어요. 자료마다 센 금액이 달라 크기보다 방향을 봐요.",
+     "src": [
+      "s4",
+      "s6"
+     ]
+    },
+    {
+     "t": "새 쓰임으로 기대한 대출 기능은 아직 꺼져 있어요.",
+     "why": "12월 29일 원장을 직접 조회해도 대출과 보관함 기능이 모두 꺼짐이에요. 검증자 지지는 35곳 가운데 10곳이고, 켜려면 29곳이 필요하다는 한 곳 보도가 있어요. 새 날짜는 없어요.",
+     "src": [
+      "s7",
+      "s8"
+     ]
+    }
    ],
    "stop_if": [
-    "XRP 원장 위 RLUSD 가 석 달 더 줄고 전체에서 차지하는 몫이 15% 아래로 내려가면, XRP 를 계속 볼 까닭이 약해져요.",
-    "대출 기능이 2027년 6월 말까지 다시 투표에 오르지 못하면, 새 쓰임이 생긴다는 기대를 내려놓고 다시 판단해요.",
-    "업비트가 유의 종목으로 지정하거나 원장에서 큰 사고가 공식 확인되면, 그날 바로 중단을 검토해요."
+    "업비트가 유의 종목으로 지정하거나 원장에서 큰 사고가 공식 확인되면, 그날 바로 중단을 검토해요.",
+    "XRP 원장 위 RLUSD 가 2027년 3월 말까지 계속 줄고 전체에서 차지하는 몫이 15% 아래로 내려가면(지금 약 22%), XRP 를 계속 볼 까닭이 약해져요.",
+    "대출 기능이 2027년 6월 말까지 다시 투표에 오르지 못하면, 새 쓰임이 생긴다는 기대를 내려놓고 다시 판단해요."
    ],
-   "next": ["1월 1일에 풀리는 에스크로 10억 개 가운데 다시 묶는 양", "연휴 뒤 미국 현물 ETF 에 돈이 들어오는지", "XRP 원장 위 RLUSD 가 7억 달러를 지키는지"],
+   "next": [
+    "1월 1일에 풀리는 에스크로 10억 개 가운데 다시 묶는 양(12월에는 7억 개를 다시 묶었다는 한 곳 보도)",
+    "기록 안 최저가를 지키는지, 내주면 비트코인보다 더 크게 내리는지",
+    "연휴 뒤 미국 현물 ETF 에 들어오는 날이 이어지는지",
+    "XRP 원장 위 RLUSD 가 7억 달러를 되찾는지"
+   ],
    "sources": [
-    {"id": "s1", "title": "SEC 소송 공지 LR-26369 (Ripple Labs)", "url": "https://www.sec.gov/enforcement-litigation/litigation-releases/lr-26369", "opened": true, "as_of_timestamp": "2025-08-07T00:00:00-04:00", "max_age_hours": 8760, "source_tier": "primary_filing"},
-    {"id": "s2", "title": "XRP 원장의 거래소 지갑 잔액(보드 수집)", "url": "https://xrpscan.com/", "opened": true, "as_of_timestamp": "2026-12-28T00:14:00+09:00", "max_age_hours": 26, "source_tier": "primary_filing_onchain"},
-    {"id": "s3", "title": "XRP·비트코인 하루 종가(보드 수집)", "url": "https://api.exchange.coinbase.com/products/XRP-USD/candles", "opened": true, "as_of_timestamp": "2026-12-27T17:44:19+00:00", "max_age_hours": 30, "source_tier": "aggregator_api"},
-    {"id": "s4", "title": "RLUSD 전체 발행량(CoinGecko)", "url": "https://www.coingecko.com/en/coins/ripple-usd", "opened": true, "as_of_timestamp": "2026-12-27T17:43:50+00:00", "max_age_hours": 26, "source_tier": "aggregator_api"},
-    {"id": "s5", "title": "XRP 원장 위 RLUSD(원장 공개 조회)", "url": "https://xrpl.org/docs/references/http-websocket-apis/public-api-methods/account-methods/gateway_balances", "opened": true, "as_of_timestamp": "2026-12-27T15:14:52+00:00", "max_age_hours": 26, "source_tier": "primary_filing_onchain"},
-    {"id": "s6", "title": "Ripple and validators pull XRP Ledger lending votes (Yahoo Finance)", "url": "https://finance.yahoo.com/markets/crypto/articles/ripple-validators-pull-xrp-ledger-203654965.html", "opened": true, "as_of_timestamp": "2026-12-01T00:00:00+00:00", "max_age_hours": 1440, "source_tier": "media_summary"},
-    {"id": "s7", "title": "XRP 원장 기능 상태(feature 조회): LendingProtocol 꺼짐", "url": "https://xrplcluster.com/", "opened": true, "as_of_timestamp": "2026-12-28T03:05:00+09:00", "max_age_hours": 168, "source_tier": "primary_filing_onchain"},
-    {"id": "s8", "title": "XRP 현물 ETF 하루 자금 흐름(XRP Insights, 보드 수집)", "url": "https://xrp-insights.com/", "opened": true, "as_of_timestamp": "2026-12-24T00:00:00+00:00", "max_age_hours": 192, "source_tier": "aggregator_api"},
-    {"id": "s9", "title": "Evernode hack: 2.68 million EVR drained (CryptoTicker)", "url": "https://cryptoticker.io/en/evernode-hack-xrp-accounts-at-risk/", "opened": true, "as_of_timestamp": "2026-12-26T22:16:00+00:00", "max_age_hours": 336, "source_tier": "media_summary"}
+    {
+     "id": "s1",
+     "title": "XRP 시세·시가총액·업비트 거래 상태(보드 자동 판정)",
+     "url": "https://www.coingecko.com/en/coins/xrp",
+     "opened": true,
+     "as_of_timestamp": "2026-12-28T19:15:30+00:00",
+     "max_age_hours": 26,
+     "source_tier": "aggregator_api"
+    },
+    {
+     "id": "s2",
+     "title": "XRP 원장의 거래소 지갑 잔액과 원장 위 RLUSD(보드 수집)",
+     "url": "https://xrpl.org/docs/references/http-websocket-apis/public-api-methods/account-methods/gateway_balances",
+     "opened": true,
+     "as_of_timestamp": "2026-12-28T15:05:54+00:00",
+     "max_age_hours": 26,
+     "source_tier": "primary_filing_onchain"
+    },
+    {
+     "id": "s3",
+     "title": "XRP 하루 종가(OKX, 보드 수집)",
+     "url": "https://www.okx.com/api/v5/market/candles?instId=XRP-USDT&bar=1Dutc",
+     "opened": true,
+     "as_of_timestamp": "2026-12-28T18:15:56+00:00",
+     "max_age_hours": 30,
+     "source_tier": "aggregator_api"
+    },
+    {
+     "id": "s4",
+     "title": "XRP 현물 ETF 하루 자금 흐름(XRP Insights, 보드 수집)",
+     "url": "https://xrp-insights.com/",
+     "opened": true,
+     "as_of_timestamp": "2026-12-24T00:00:00+00:00",
+     "max_age_hours": 192,
+     "source_tier": "aggregator_api"
+    },
+    {
+     "id": "s5",
+     "title": "RLUSD 전체 발행량(CoinGecko, 보드 수집)",
+     "url": "https://www.coingecko.com/en/coins/ripple-usd",
+     "opened": true,
+     "as_of_timestamp": "2026-12-28T19:13:30+00:00",
+     "max_age_hours": 26,
+     "source_tier": "aggregator_api"
+    },
+    {
+     "id": "s6",
+     "title": "XRP Price Falls Below $0.77 Amid Record ETF Outflows (The Crypto Times)",
+     "url": "https://www.cryptotimes.io/2026/12/28/xrp-price-falls-below-0-77-amid-record-etf-outflows-bitcoin-slide/",
+     "opened": true,
+     "as_of_timestamp": "2026-12-28T00:00:00+00:00",
+     "max_age_hours": 168,
+     "source_tier": "media_summary"
+    },
+    {
+     "id": "s7",
+     "title": "XRP 원장 기능 상태(feature 조회): LendingProtocol·SingleAssetVault 꺼짐",
+     "url": "https://xrplcluster.com/",
+     "opened": true,
+     "as_of_timestamp": "2026-12-29T04:45:48+09:00",
+     "max_age_hours": 168,
+     "source_tier": "primary_filing_onchain"
+    },
+    {
+     "id": "s8",
+     "title": "XRP 2027 Outlook (Paul Barron Network)",
+     "url": "https://www.paulbarronnetwork.com/news/xrp-2027-outlook-xrpl-post-quantum-rlusd-etfs-catalyst-calendar",
+     "opened": true,
+     "as_of_timestamp": "2026-12-28T17:51:00+00:00",
+     "max_age_hours": 168,
+     "source_tier": "media_summary"
+    }
    ],
-   "gaps": ["거래소 지갑이 준 것이 실제로 산 물량인지, 거래소가 지갑을 옮긴 것인지는 원장만으로 가릴 수 없어요."],
-   "history": []
+   "gaps": [
+    "12월 ETF 유출액은 자료마다 달라요. 보드 자료와 보도(3,612만 달러)가 다른 까닭은 세는 상품과 날짜가 달라서로 보이지만 확인하지 못했어요.",
+    "거래소 지갑 합계만으로는 실제로 산 물량인지 지갑을 옮긴 것인지 가릴 수 없어요."
+   ],
+   "history": [
+    {
+     "id": "ripple",
+     "s": "XRP",
+     "n": "XRP",
+     "t": "2026-12-28T03:06:00+09:00",
+     "by": "manual",
+     "auto": "keep",
+     "v": "keep",
+     "headline": "XRP 추적은 계속하는 쪽이에요. 거래와 자료가 충분하고 멈출 만한 사고도 없어요. 다만 리플의 성장이 XRP 원장으로 이어지는지가 약해져서 그 점을 가장 먼저 지켜봐야 해요.",
+     "why": [
+      {
+       "t": "가장 컸던 소송 부담은 끝났어요. 미국 증권거래위원회와 리플은 2025년 8월 7일 항소를 함께 거두었어요.",
+       "src": [
+        "s1"
+       ]
+      },
+      {
+       "t": "거래소에 있는 물량이 한 달째 크게 늘지 않았어요. 큰 거래소 지갑의 합계는 11월 27일 239억 6천만 개에서 12월 28일 238억 9천만 개로 조금 줄었어요.",
+       "src": [
+        "s2"
+       ]
+      },
+      {
+       "t": "한 달로 보면 비트코인과 비슷하게 움직였어요. XRP 만 따로 무너지는 모습은 아직 아니에요.",
+       "src": [
+        "s3"
+       ]
+      },
+      {
+       "t": "12월 23일 에버노드 해킹은 XRP 원장이 아니라 Xahau 라는 다른 원장에서 났어요. 그 서버에 열쇠를 둔 사람의 XRP 계정은 위험할 수 있다는 한 곳 보도가 있어요.",
+       "src": [
+        "s9"
+       ]
+      }
+     ],
+     "obstacles": [
+      {
+       "t": "리플의 달러 코인은 느는데 XRP 원장 몫은 줄었어요.",
+       "why": "한 달 동안 RLUSD 전체는 28억 달러에서 31억 7천만 달러로 늘었어요. 그런데 XRP 원장 위에 있는 양은 7억 4천만 달러에서 7억 1천만 달러로 줄었어요. 리플이 커져도 XRP 쓰임이 함께 늘지 않을 수 있다는 뜻이에요.",
+       "src": [
+        "s4",
+        "s5"
+       ]
+      },
+      {
+       "t": "새 쓰임으로 기대한 대출 기능이 늦어지고 있어요.",
+       "why": "점검에서 문제가 나와 12월 켜기가 취소됐고 새 날짜가 없어요. 원장을 직접 조회해 보니 12월 28일에도 아직 꺼져 있어요. 켜지기 전이라 자금 피해는 없었어요.",
+       "src": [
+        "s6",
+        "s7"
+       ]
+      },
+      {
+       "t": "현물 ETF 에서 최근 20거래일 동안 약 1,981만 달러가 빠졌어요.",
+       "why": "기관 쪽 새 돈이 아직 돌아오지 않았어요.",
+       "src": [
+        "s8"
+       ]
+      }
+     ],
+     "stop_if": [
+      "XRP 원장 위 RLUSD 가 석 달 더 줄고 전체에서 차지하는 몫이 15% 아래로 내려가면, XRP 를 계속 볼 까닭이 약해져요.",
+      "대출 기능이 2027년 6월 말까지 다시 투표에 오르지 못하면, 새 쓰임이 생긴다는 기대를 내려놓고 다시 판단해요.",
+      "업비트가 유의 종목으로 지정하거나 원장에서 큰 사고가 공식 확인되면, 그날 바로 중단을 검토해요."
+     ],
+     "next": [
+      "1월 1일에 풀리는 에스크로 10억 개 가운데 다시 묶는 양",
+      "연휴 뒤 미국 현물 ETF 에 돈이 들어오는지",
+      "XRP 원장 위 RLUSD 가 7억 달러를 지키는지"
+     ],
+     "sources": [
+      {
+       "id": "s1",
+       "title": "SEC 소송 공지 LR-26369 (Ripple Labs)",
+       "url": "https://www.sec.gov/enforcement-litigation/litigation-releases/lr-26369",
+       "opened": true,
+       "as_of_timestamp": "2025-08-07T00:00:00-04:00",
+       "max_age_hours": 8760,
+       "source_tier": "primary_filing"
+      },
+      {
+       "id": "s2",
+       "title": "XRP 원장의 거래소 지갑 잔액(보드 수집)",
+       "url": "https://xrpscan.com/",
+       "opened": true,
+       "as_of_timestamp": "2026-12-28T00:14:00+09:00",
+       "max_age_hours": 26,
+       "source_tier": "primary_filing_onchain"
+      },
+      {
+       "id": "s3",
+       "title": "XRP·비트코인 하루 종가(보드 수집)",
+       "url": "https://api.exchange.coinbase.com/products/XRP-USD/candles",
+       "opened": true,
+       "as_of_timestamp": "2026-12-27T17:44:19+00:00",
+       "max_age_hours": 30,
+       "source_tier": "aggregator_api"
+      },
+      {
+       "id": "s4",
+       "title": "RLUSD 전체 발행량(CoinGecko)",
+       "url": "https://www.coingecko.com/en/coins/ripple-usd",
+       "opened": true,
+       "as_of_timestamp": "2026-12-27T17:43:50+00:00",
+       "max_age_hours": 26,
+       "source_tier": "aggregator_api"
+      },
+      {
+       "id": "s5",
+       "title": "XRP 원장 위 RLUSD(원장 공개 조회)",
+       "url": "https://xrpl.org/docs/references/http-websocket-apis/public-api-methods/account-methods/gateway_balances",
+       "opened": true,
+       "as_of_timestamp": "2026-12-27T15:14:52+00:00",
+       "max_age_hours": 26,
+       "source_tier": "primary_filing_onchain"
+      },
+      {
+       "id": "s6",
+       "title": "Ripple and validators pull XRP Ledger lending votes (Yahoo Finance)",
+       "url": "https://finance.yahoo.com/markets/crypto/articles/ripple-validators-pull-xrp-ledger-203654965.html",
+       "opened": true,
+       "as_of_timestamp": "2026-12-01T00:00:00+00:00",
+       "max_age_hours": 1440,
+       "source_tier": "media_summary"
+      },
+      {
+       "id": "s7",
+       "title": "XRP 원장 기능 상태(feature 조회): LendingProtocol 꺼짐",
+       "url": "https://xrplcluster.com/",
+       "opened": true,
+       "as_of_timestamp": "2026-12-28T03:05:00+09:00",
+       "max_age_hours": 168,
+       "source_tier": "primary_filing_onchain"
+      },
+      {
+       "id": "s8",
+       "title": "XRP 현물 ETF 하루 자금 흐름(XRP Insights, 보드 수집)",
+       "url": "https://xrp-insights.com/",
+       "opened": true,
+       "as_of_timestamp": "2026-12-24T00:00:00+00:00",
+       "max_age_hours": 192,
+       "source_tier": "aggregator_api"
+      },
+      {
+       "id": "s9",
+       "title": "Evernode hack: 2.68 million EVR drained (CryptoTicker)",
+       "url": "https://cryptoticker.io/en/evernode-hack-xrp-accounts-at-risk/",
+       "opened": true,
+       "as_of_timestamp": "2026-12-26T22:16:00+00:00",
+       "max_age_hours": 336,
+       "source_tier": "media_summary"
+      }
+     ],
+     "gaps": [
+      "거래소 지갑이 준 것이 실제로 산 물량인지, 거래소가 지갑을 옮긴 것인지는 원장만으로 가릴 수 없어요."
+     ]
+    }
+   ]
   }
  }
 }
