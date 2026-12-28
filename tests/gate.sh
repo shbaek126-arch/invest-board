@@ -48,6 +48,9 @@ python3 tests/test_newsnoise.py
 python3 collector/industry.py --check
 python3 tests/test_industry.py
 node --test tests/test_industry_view.mjs
+python3 collector/themeflow.py --check
+python3 tests/test_themeflow.py
+node --test tests/test_themeflow.mjs
 python3 collector/events.py --check
 python3 tests/test_events.py
 node --test tests/test_events.mjs
