@@ -31,6 +31,11 @@ T.GONE.add(T.name_hash("시험 채널"))
 assert not T.ok({"id": "ab12", "source": "시험채널", "url": "https://a.kr/1"}), "언론사 원문으로 이은 글은 이름으로 알아봐요"
 assert T.keep([{"id": "rss:2", "url": "https://a.kr", "link": "https://t.me/gone_channel"}])[0]["link"] == ""
 
+# 지난 브리핑 기록의 근거 칸에서도 쓰지 않기로 한 출처만 빠져요
+old = {"days": {"2026-12-22": {"insight": {"watch": [{"name": "물가", "basis": ["지표", "웹:시험 채널", "웹:어느신문"]}]}}}}
+assert T.clean_basis(old) == 1 and T.clean_basis(old) == 0
+assert old["days"]["2026-12-22"]["insight"]["watch"][0]["basis"] == ["지표", "웹:어느신문"]
+
 # 쓰지 않기로 한 언론사는 검색으로 섞여 들어와도 빠져요
 import topicnews  # noqa: E402
 import xrp  # noqa: E402
