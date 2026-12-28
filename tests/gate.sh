@@ -94,6 +94,7 @@ node --test tests/test_table_sort.mjs
 node --test tests/test_table_align.mjs
 node --test tests/test_table_sticky.mjs
 node --test tests/test_prose.mjs
+node --test tests/test_hang.mjs
 node --test tests/test_fit.mjs
 node --test tests/test_tips.mjs
 node --test tests/test_goback.mjs

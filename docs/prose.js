@@ -124,6 +124,70 @@
   }
   css.textContent += ".lbk{display:inline-block;font-weight:700;font-size:.92em;line-height:1.45;padding:0 8px;margin-right:2px;border-radius:10px;white-space:nowrap;background:color-mix(in srgb,currentColor 17%,transparent)}.lbk.lbkt,.lbkc{color:var(--teal,#3cc4b4)!important}.lbk.lbks{background:currentColor;-webkit-text-fill-color:var(--sheet,#0d182a)}";
 
+  /* 설명은 제목 첫 글자 밑에서 시작 (2026-12-28 사용자 요청): 📢 같은 아이콘은 왼쪽 자리(.ihi)에 따로 두고,
+     줄이 바뀐 글과 제목 아래 설명(.ihd)은 아이콘 밑이 아니라 첫 글자 밑에 맞춰요. 글자는 고치지 않고 감싸기만 해요.
+     표·그래프·단추 줄·테두리가 있는 카드는 제자리에 두고, 빼려면 data-nohg 를 달아요(회귀 테스트 tests/test_hang.mjs). */
+  const ICON = /^\s*((?:\p{Extended_Pictographic}|[★☆◆◇■□●○◐▶▷✓✕])[\uFE0F\u200D\p{Extended_Pictographic}]*)(?:\s+|$)/u, SYM = /^[★☆◆◇■□●○◐▶▷✓✕]/;
+  const HOLD = "p,li,dd,dt,h2,h3,h4,h5,h6,summary,div,small,label,figcaption,section", NOHG = "script,style,textarea,select,svg,button,nav,[contenteditable],[data-nohg]";
+  const HEAD = /^(H[2-6]|DT|SUMMARY)$/, em = (e, r) => parseFloat(getComputedStyle(e).fontSize) * r;
+  const boxed = (c) => c.borderTopWidth !== "0px" || c.borderLeftWidth !== "0px" || c.borderBottomWidth !== "0px" || !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(c.backgroundColor);
+  const lineOf = (e) => { while (e && e !== document.body && (flows(e) || e.classList.contains("psn") || (e.tagName === "SPAN" && getComputedStyle(e).display === "inline-block" && !boxed(getComputedStyle(e))))) e = e.parentElement; return e; };
+  function unhang(box) { box.classList.remove("ihb"); box.style.paddingLeft = box.dataset.hg || ""; delete box.dataset.hg; }
+  function hang(box) {
+    if (box.classList.contains("ihb")) { if (box.querySelector(".ihi")) return; unhang(box); }
+    if (!box.matches(HOLD) || box.closest(NOHG)) return;
+    const c = getComputedStyle(box); const flex = /flex/.test(c.display); if (/grid/.test(c.display) || (flex && (!/^H/.test(box.tagName) || !/^(normal|start|flex-start)$/.test(c.justifyContent))) || /^(center|right|end)$/.test(c.textAlign) || c.textIndent !== "0px" || c.whiteSpace.startsWith("pre")) return;
+    if ((c.display === "list-item" && c.listStyleType !== "none" && c.listStylePosition === "inside") || !/^(none|normal)$/.test(getComputedStyle(box, "::before").content)) return;
+    const w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT); let t; while ((t = w.nextNode()) && !t.data.trim()); if (!t) return;
+    const m = ICON.exec(t.data); if (!m || lineOf(t.parentElement) !== box) return;
+    for (let e = t.parentElement; e !== box; e = e.parentElement) if (!e.classList.contains("psn") && boxed(getComputedStyle(e))) return; // 배지 안의 아이콘
+    let rest = t; if (m[0].length === t.data.length) { while ((rest = w.nextNode()) && !rest.data.trim() && rest.data.length === 0); if (!rest || lineOf(rest.parentElement) !== box) return; }
+    if (flex && (rest !== t || t.parentElement !== box)) return;
+    const r = SYM.test(m[1]) ? 1.2 : 1.45, i = document.createElement("span"); i.className = "ihi"; i.style.setProperty("--hg", r + "em");
+    const width = em(t.parentElement, r);
+    if (rest === t) t.splitText(m[0].length); else { const sp = /^\s+/.exec(rest.data); if (sp) { const k = rest; k.splitText(sp[0].length); t.after(i); i.append(t, k); } }
+    if (!i.firstChild) { t.before(i); i.append(t); }
+    if (rest !== t && i.parentElement !== box && !i.parentElement.contains(rest)) i.parentElement.style.marginRight = "0";
+    if (flex) { const g = document.createElement("span"); i.before(g); g.append(i, i.nextSibling); } // 가로로 늘어놓은 제목은 아이콘과 이름이 한 덩어리
+    box.dataset.hg = box.style.paddingLeft; box.style.paddingLeft = parseFloat(c.paddingLeft) + width + "px"; box.classList.add("ihb"); box.hgW = width;
+  }
+  /* 제목 아래 글만: 표·그래프·단추·카드가 들었거나 가운데 맞춤이면 그대로 둬요 */
+  const card = (e) => { const c = getComputedStyle(e); return !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(c.backgroundColor) || (c.borderLeftWidth !== "0px" && c.borderRightWidth !== "0px"); };
+  const plain = (d) => { if (!/^(P|UL|OL|DL|DD|SMALL|DIV)$/.test(d.tagName) || d.matches(NOHG) || d.querySelector("table,svg,canvas,input,select,img,iframe")) return false;
+    const c = getComputedStyle(d); return !/inline|none/.test(c.display) && !card(d) && c.position !== "absolute" && !/^(center|right|end)$/.test(c.textAlign) && !(/flex|grid/.test(c.display) && [...d.children].some(card)) && ![...d.querySelectorAll("div,section,li,dl")].some(card); };
+  const shift = (d, w) => { d.style.marginLeft = parseFloat(getComputedStyle(d).marginLeft) + w + "px"; d.classList.add("ihd"); };
+  const back = (d) => { d.classList.remove("ihd"); d.style.marginLeft = ""; };
+  /* 제목 옆에 있다가 좁아지면 아래로 내려오는 설명: 내려왔을 때만 맞춰요 */
+  const fold = (row) => { const t = row.hgT; if (!t || !t.isConnected || !t.offsetWidth) return; const L = [...row.children].filter((d) => d !== t && /^(SMALL|P|SPAN)$/.test(d.tagName) && !card(d));
+    L.forEach((d) => d.classList.contains("ihd") && back(d)); if (!t.querySelector(".ihi")) return;
+    const a = t.getBoundingClientRect(), low = L.filter((d) => { const b = d.getBoundingClientRect(); return b.width && b.top >= a.bottom - 6 && Math.abs(b.left - a.left) < 4; }); low.forEach((d) => shift(d, t.hgW)); };
+  const RO = window.ResizeObserver ? new ResizeObserver((E) => E.forEach((e) => fold(e.target))) : null;
+  function under(t) {
+    const on = t.classList.contains("ihb") && t.querySelector(".ihi"); let e = t;
+    for (let k = 0; k < 2; k++) { const p = e.parentElement, c = p && getComputedStyle(p), row = p && /flex/.test(c.display) && !c.flexDirection.startsWith("column"); if (!row && !(p && p.tagName === "SUMMARY")) break;
+      if (row && e === t && c.flexWrap === "wrap" && RO) { p.hgT = t; fold(p); RO.observe(p); } e = p; }
+    down(e.nextElementSibling, t, on);
+  }
+  function down(d, t, on) {
+    for (; d && !HEAD.test(d.tagName); d = d.nextElementSibling) {
+      if (t.tagName === "P" && !d.matches("p.sm:not(.ihb)")) break;
+      if (d.classList.contains("ihd")) { if (!on) back(d); continue; }
+      if (on && !d.style.marginLeft && plain(d)) shift(d, t.hgW);
+      else if (d.tagName === "DIV" && !d.matches(NOHG) && getComputedStyle(d).display === "block" && !card(d)) down(d.firstElementChild, t, on); // 카드가 섞인 묶음은 그 안의 글만
+    }
+  }
+  css.textContent += ".ihi{display:inline-block;width:var(--hg);margin-left:calc(var(--hg)*-1);text-indent:0;white-space:nowrap;text-align:left}";
+  function hangs(roots) {
+    const B = new Set(), H = new Set();
+    for (const r of roots) { if (!r.isConnected) continue; const e = r.nodeType === 1 ? r : r.parentElement; if (!e || e.closest(NOHG)) continue;
+      const b = lineOf(e); if (b) B.add(b);
+      const w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT); let t = r.nodeType === 3 ? r : w.nextNode();
+      for (; t; t = w.nextNode()) if (ICON.test(t.data)) { const x = lineOf(t.parentElement); if (x) B.add(x); }
+      if (e.parentElement) for (const h of e.parentElement.children) if (HEAD.test(h.tagName)) H.add(h);
+      e.querySelectorAll("h2,h3,h4,h5,h6,dt,summary").forEach((h) => H.add(h)); if (HEAD.test(e.tagName)) H.add(e); }
+    B.forEach((b) => { if (b !== document.body) hang(b); if (HEAD.test(b.tagName) || (b.tagName === "P" && b.classList.contains("ihb"))) H.add(b); }); H.forEach(under);
+  }
+
   function run(roots) {
     for (const r of roots) if (r.isConnected && r.nodeType === 1) { if (r.tagName === "B" || r.tagName === "STRONG") label(r); r.querySelectorAll("b,strong").forEach(label); }
     const boxes = new Set();
@@ -145,7 +209,7 @@
       if (!box.closest("td,th")) wide.push(box); // 낱말 가운데서 줄이 갈라지지 않게
       const { s, L } = gather(box), p = plan(s); if (box.closest("td,th")) p.keep.length = 0; if (p.cuts.length || p.keep.length) jobs.push({ box, L, p });
     }
-    wide.forEach((b) => b.setAttribute("data-pw", "")); jobs.forEach(apply);
+    wide.forEach((b) => b.setAttribute("data-pw", "")); jobs.forEach(apply); hangs(roots);
   }
   const mo = new MutationObserver((M) => { const S = new Set(); for (const m of M) for (const n of m.addedNodes) if (n.nodeType === 1 || n.nodeType === 3) S.add(n); if (S.size) { run(S); mo.takeRecords(); } });
   const start = () => { run([document.body]); mo.observe(document.body, { childList: true, subtree: true }); };
