@@ -5359,7 +5359,7 @@ document.addEventListener("submit",e=>{if(e.target.id!=="cygf")return;e.preventD
   st.rates_tightening=f.get("rates_tightening")==="on";cygLoad({state:st,save:true})});
 /* 맨 위 안내: 코인 하나가 아니라 가상자산 시장 전체를 보는 화면이라고 알려요 (2026-12-28 사용자 요청) */
 function cyAbout(){const n=cfList().length,L=(CYL&&CYL.items)||[],st=L.filter(x=>x.st==="stuck").length;
-  return `<p class="c1w wide" id="cyabout"><b>🪙 이 화면은</b> 코인 하나가 아니라 가상자산 시장 전체의 흐름을 보는 곳이에요. 시장 크기와 자금, 현물 ETF, 운영사, 법안, 이벤트, 기업 보유를 나눠서 보여 줘요. ${n?`한눈에에는 내가 고른 관심 코인 ${n}종도 함께 나와요. `:""}${L.length?`지켜보는 법안은 ${L.length}개이고, 그 가운데 ${st}개가 막혔거나 늦어지고 있어요. `:""}사고파는 신호가 아니에요.</p>`}
+  return `<p class="c1w wide" id="cyabout"><b>🪙 이 화면은</b> 코인 하나가 아니라 가상자산 시장 전체의 흐름을 보는 곳이에요. 시장 크기와 자금, 현물 ETF, 운영사, 법안, 이벤트, 기업 보유를 아래 단추로 나눠 볼 수 있어요. ${n?`내가 고른 관심 코인 ${n}종은 '한눈에' 단추를 누르면 나와요. `:""}${st?`법안은 ${L.length}개를 지켜보고 있는데, 그 가운데 ${st}개가 막혔거나 늦어지고 있어요. 늦어지는 까닭은 '법안·규제' 단추에서 읽을 수 있어요. `:L.length?`법안은 ${L.length}개를 지켜보고 있어요. `:""}모두 시장을 이해하기 위한 참고 정보이고, 사고파는 신호가 아니에요.</p>`}
 function renderCrypto(){const box=$("cry");if(box.hidden)return;$("cnt").textContent="";
   if(!CRY){box.innerHTML='<p class="empty">불러오는 중이에요.</p>';return}
   if(!CRY.updated){box.innerHTML='<p class="empty">가상자산 자료를 처음 모으고 있어요. 10~20분 뒤 다시 열어 주세요.</p>';return}
