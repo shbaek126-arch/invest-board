@@ -4,7 +4,7 @@
 // 2) 시세 중계: https://<내 워커 주소>/?u=<네이버 시세 주소(URL 인코딩)>
 // 3) 10분마다 GitHub 뉴스 수집 깨우기 (아래 wakeCollector)
 // 4) 아이디·비밀번호 로그인
-//    - KV 저장소를 USERS 라는 이름으로 연결 (사용자·관심종목·사람마다 감시 목록 track:u:아이디·가상투자 vpf:아이디·관찰 카드 rvw:아이디·관심 코인 cfav:아이디·추적 코인 cone:아이디 저장)
+//    - KV 저장소를 USERS 라는 이름으로 연결 (사용자·관심종목·사람마다 감시 목록 track:u:아이디·가상투자 vpf:아이디·관찰 카드 rvw:아이디·관심 코인 cfav:아이디·추적 코인 cone:아이디·견주는 코인 ccmp:아이디 저장)
 //    - Secret ADMIN_ID, ADMIN_PASSWORD = 관리자 계정 (관리자는 /admin 에서 사용자 추가·차단)
 //    - 셋 중 하나라도 없으면 잠금 없이 열려 있습니다.
 //    - 비밀번호를 거듭 틀리면 15분 잠그고, 계정·목록을 하루 한 번 D1(CRYPTO_DB)에 백업해요(2026-12-22)
@@ -210,11 +210,14 @@ async function reviewReq(request, env, me) {
 }
 
 // ⭐ 관심 코인 8종과 코인 추적 1종: 아이디마다 따로 (2026-12-27). KV "cfav:<아이디>" = {list}, "cone:<아이디>" = {one, past}.
+// "ccmp:<아이디>" = {list} 는 코인 추적_1종의 견주기 표. on 이 false 면 표에만 남고 모으지 않아요 (2026-12-28).
 // 바꿀 때마다 모두의 코인을 합쳐(아이디는 빼고) coin_req.yml 에 넘기면 바로 한 번 모으고, 그 뒤로는 crypto.yml 이 30분마다 이어서 모아요.
 const COIN_MAX = 8, COIN_ALL_MAX = 40, COIN_PAST = 10; // 한 아이디, 모두 합쳐서(coinpool.py MAX 와 같게), 지난 추적 코인
 // 고른 적 없는 아이디가 보는 처음 목록. 늘 모아요
 const COIN_BASE = [["bitcoin", "BTC", "비트코인"], ["ethereum", "ETH", "이더리움"], ["ripple", "XRP", "XRP"], ["solana", "SOL", "솔라나"]].map(([id, s, n]) => ({ id, s, n }));
-const cfavKey = (id) => "cfav:" + id, coneKey = (id) => "cone:" + id;
+// 아무도 고르지 않아도 늘 모으는 코인이자 견주기 표의 처음 목록 (coinpool.py ALWAYS 와 같게)
+const COIN_ALWAYS = [...COIN_BASE, ...[["stellar", "XLM", "스텔라루멘"]].map(([id, s, n]) => ({ id, s, n }))], CMP_MAX = 12;
+const cfavKey = (id) => "cfav:" + id, coneKey = (id) => "cone:" + id, ccmpKey = (id) => "ccmp:" + id;
 function cleanCoin(x) {
   if (!x || typeof x !== "object" || !/^[a-z0-9][a-z0-9._\-]{0,79}$/.test(String(x.id || ""))) return null;
   const s = String(x.s || "").replace(/[^0-9A-Za-z._$\-]/g, "").slice(0, 15).toUpperCase();
@@ -222,14 +225,14 @@ function cleanCoin(x) {
   return s ? { id: String(x.id), s, n: n || s } : null;
 }
 async function getCoins(env, id) {
-  const [f, o] = await Promise.all([env.USERS.get(cfavKey(id), "json"), env.USERS.get(coneKey(id), "json")]);
-  return { fav: f && Array.isArray(f.list) ? f.list : null, one: (o && o.one) || null, past: (o && o.past) || [] };
+  const [f, o, c] = await Promise.all([cfavKey(id), coneKey(id), ccmpKey(id)].map((k) => env.USERS.get(k, "json")));
+  return { fav: f && Array.isArray(f.list) ? f.list : null, one: (o && o.one) || null, past: (o && o.past) || [], cmp: c && Array.isArray(c.list) ? c.list : null };
 }
 // 모두의 코인 합치기. 방금 바꾼 값은 KV 에 늦게 보일 수 있어 fresh({열쇠: 새 값 또는 null})로 받아요
 async function coinUnion(env, fresh = {}) {
-  const M = new Map(COIN_BASE.map((c) => [c.id, c])), put = (x) => { const c = cleanCoin(x); if (c && !M.has(c.id)) M.set(c.id, c); };
-  const add = (k, v) => { if (v) (k.startsWith("cfav:") ? v.list || [] : [v.one]).forEach(put); };
-  for (const prefix of ["cfav:", "cone:"]) {
+  const M = new Map(COIN_ALWAYS.map((c) => [c.id, c])), put = (x) => { const c = cleanCoin(x); if (c && !M.has(c.id)) M.set(c.id, c); };
+  const add = (k, v) => { if (v) (k.startsWith("cone:") ? [v.one] : (v.list || []).filter((c) => c && c.on !== false)).forEach(put); };
+  for (const prefix of ["cfav:", "cone:", "ccmp:"]) {
     let cursor;
     do {
       const r = await env.USERS.list({ prefix, cursor });
@@ -251,8 +254,8 @@ async function coinSync(env, fresh) {
 }
 async function saveCoins(request, env, me) {
   const b = await request.json().catch(() => null);
-  const isFav = !!b && Array.isArray(b.fav);
-  if (!isFav && !(b && b.one)) return json({ error: "잘못된 요청" }, 400);
+  const isFav = !!b && Array.isArray(b.fav), isCmp = !isFav && !!b && Array.isArray(b.cmp);
+  if (!isFav && !isCmp && !(b && b.one)) return json({ error: "잘못된 요청" }, 400);
   const now = await getCoins(env, me.id), at = new Date().toISOString();
   let key, val, before;
   if (isFav) {
@@ -260,6 +263,12 @@ async function saveCoins(request, env, me) {
     const list = b.fav.map(cleanCoin);
     if (list.includes(null)) return json({ error: "잘못된 코인" }, 400);
     key = cfavKey(me.id); before = now.fav || COIN_BASE;
+    val = { list: list.filter((c, i) => list.findIndex((x) => x.id === c.id) === i), updated: at };
+  } else if (isCmp) {
+    if (b.cmp.length > CMP_MAX) return json({ error: `견주는 코인은 ${CMP_MAX}종까지예요. 먼저 하나를 빼 주세요` }, 400);
+    const list = b.cmp.map((x) => { const c = cleanCoin(x); return c && { ...c, on: x.on !== false }; });
+    if (list.includes(null)) return json({ error: "잘못된 코인" }, 400);
+    key = ccmpKey(me.id); before = (now.cmp || COIN_ALWAYS).filter((c) => c.on !== false);
     val = { list: list.filter((c, i) => list.findIndex((x) => x.id === c.id) === i), updated: at };
   } else {
     const one = cleanCoin(b.one), day = todayKst(), sd = String(b.one.since || "");
@@ -269,11 +278,11 @@ async function saveCoins(request, env, me) {
     key = coneKey(me.id); before = now.one ? [now.one] : [];
     val = { one, past: (now.one ? [{ ...now.one, until: day }, ...now.past] : now.past).slice(0, COIN_PAST), updated: at };
   }
-  const had = new Set(before.map((x) => x.id)), next = isFav ? val.list : [val.one], added = next.filter((x) => !had.has(x.id));
+  const had = new Set(before.map((x) => x.id)), next = isFav ? val.list : isCmp ? val.list.filter((c) => c.on) : [val.one], added = next.filter((x) => !had.has(x.id));
   const all = await coinUnion(env, { [key]: val });
   if (added.length && all.length > COIN_ALL_MAX) return json({ error: "지금은 모두 합친 코인이 꽉 찼어요. 자리가 나면 다시 넣어 주세요" }, 400);
   await env.USERS.put(key, JSON.stringify(val));
-  const out = { ...now, ...(isFav ? { fav: val.list } : { one: val.one, past: val.past }) };
+  const out = { ...now, ...(isFav ? { fav: val.list } : isCmp ? { cmp: val.list } : { one: val.one, past: val.past }) };
   if (!added.length && next.length === before.length && !b.again) return json({ ok: true, dispatched: null, ...out }); // 순서만 바꾼 경우(again 은 화면의 다시 모으기)
   const r = env.GH_TOKEN ? await coinSend(env, all.slice(0, COIN_ALL_MAX)).catch(() => null) : null;
   return json({ ok: true, dispatched: !!(r && r.ok), ...out });
@@ -1244,9 +1253,9 @@ async function lockKeys(request, env, id) {
 }
 
 // ---------- 계정·목록 백업 (2026-12-22) ----------
-// KV 의 계정(user:)·관심종목(watch:)·감시 목록(track:)·가상투자(vpf:)·관찰 카드 목록(rvw:)·관심 코인(cfav:)·추적 코인(cone:)을 하루 한 번 D1 에 그대로 복사하고 14일 보관해요.
+// KV 의 계정(user:)·관심종목(watch:)·감시 목록(track:)·가상투자(vpf:)·관찰 카드 목록(rvw:)·관심 코인(cfav:)·추적 코인(cone:)·견주는 코인(ccmp:)을 하루 한 번 D1 에 그대로 복사하고 14일 보관해요.
 // Cloudflare 밖으로 나가지 않아요. 관리자 화면에는 날짜와 아이디만 보이고, 가상투자 값은 관리자에게도 보여 주지 않아요.
-const BK_DAYS = 14, BK_PREFIX = ["user:", "watch:", "track:", "vpf:", "rvw:", "cfav:", "cone:"];
+const BK_DAYS = 14, BK_PREFIX = ["user:", "watch:", "track:", "vpf:", "rvw:", "cfav:", "cone:", "ccmp:"];
 const bkTable = (env) => env.CRYPTO_DB.prepare("CREATE TABLE IF NOT EXISTS kv_backup (day TEXT NOT NULL, k TEXT NOT NULL, v TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (day, k))").run();
 async function kvBackup(env) {
   if (!authOn(env) || !env.CRYPTO_DB) return { ok: false, reason: "D1 이 연결되지 않았어요" };
@@ -1269,7 +1278,7 @@ async function kvBackup(env) {
     ...(lockReady ? [db.prepare("DELETE FROM login_fail WHERE at < ?1").bind(now - 864e5)] : [])]);
   return { ok: true, day, n: rows.length };
 }
-const bkKeys = (id) => ["user:" + id, "watch:" + id, trackKey(id), "vpf:" + id, rvwKey(id), cfavKey(id), coneKey(id)];
+const bkKeys = (id) => ["user:" + id, "watch:" + id, trackKey(id), "vpf:" + id, rvwKey(id), cfavKey(id), coneKey(id), ccmpKey(id)];
 async function handleBackup(request, env) { // 관리자만 (부르는 곳에서 확인)
   if (!env.CRYPTO_DB) return json({ error: "D1(CRYPTO_DB)이 연결되지 않아 백업이 없어요" }, 503);
   await bkTable(env);
@@ -1304,7 +1313,7 @@ async function handleBackup(request, env) { // 관리자만 (부르는 곳에서
     n++;
   }
   if (old.has(rvwKey(id))) await reviewSync(env, id, JSON.parse(old.get(rvwKey(id))));
-  const ck = [cfavKey(id), coneKey(id)].filter((k) => old.has(k));
+  const ck = [cfavKey(id), coneKey(id), ccmpKey(id)].filter((k) => old.has(k));
   if (ck.length) await coinSync(env, Object.fromEntries(ck.map((k) => [k, JSON.parse(old.get(k))])));
   return json({ ok: true, restored: n });
 }
@@ -1468,7 +1477,7 @@ async function handleAuth(request, env, here) {
       const u = await env.USERS.get(key, "json");
       if (!u) return json({ error: "없는 사용자예요" }, 404);
       if (m === "DELETE") { await env.USERS.delete(key); await env.USERS.delete("watch:" + id); await env.USERS.delete(trackKey(id)); await env.USERS.delete("vpf:" + id); const rv = await env.USERS.get(rvwKey(id)); if (rv) { await env.USERS.delete(rvwKey(id)); await reviewSync(env, id); }
-        const ck = []; for (const k of [cfavKey(id), coneKey(id)]) if (await env.USERS.get(k)) { await env.USERS.delete(k); ck.push(k); }
+        const ck = []; for (const k of [cfavKey(id), coneKey(id), ccmpKey(id)]) if (await env.USERS.get(k)) { await env.USERS.delete(k); ck.push(k); }
         if (ck.length) await coinSync(env, Object.fromEntries(ck.map((k) => [k, null])));
         userCache.delete(id); return json({ ok: true }); }
       if (m === "POST") {

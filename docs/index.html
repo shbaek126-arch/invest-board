@@ -1061,7 +1061,8 @@ table.fcard td :is(span,small):not(.mono,.mkb,.mkb *){white-space:normal}.brbs{w
 .c1vd{margin-left:6px;font-size:14px}.v-keep.c1j{border-left:4px solid var(--teal)}.v-check.c1j{border-left:4px solid var(--gold,#d9b25a)}.v-stop.c1j{border-left:4px solid #e2554a}.v-hold.c1j{border-left:4px solid var(--mute)}
 .c1c .v-keep,.v-keep .c1vd{border-color:var(--teal)}.c1c .v-check,.v-check .c1vd{border-color:var(--gold,#d9b25a)}.c1c .v-stop,.v-stop .c1vd{border-color:#e2554a}
 .c1hl{font-size:15px;font-weight:600;line-height:1.6}.c1s{font-size:12px}.c1q label{display:block;font-weight:600;font-size:13px;margin:6px 0 4px}.c1q label small{font-weight:400;color:var(--mute)}
-#c1res{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.c1cf{border:1px solid var(--teal);border-radius:5px;padding:8px 12px;margin:8px 0}.c1cf .lnk{margin:0 6px 0 0;padding:5px 12px}
+.c1ct td small{display:block;font-size:12px}.c1ct td,.c1ct th{padding:5px 7px}.c1ct:not(.fcard) :is(.c1ck,td.nm b,td.nm small){white-space:nowrap}@media(max-width:760px){.c1cmp .otw{overflow-x:auto}}.c1cmp table.fcard tr.on>td{background:none}.c1cmp table.fcard tr.on{background:color-mix(in srgb,var(--teal) 18%,transparent)}.c1cmp table.fcard td.c1ob{grid-column:1/-1;min-width:0}.c1ck{display:inline-flex;align-items:center;gap:6px;cursor:pointer}.c1ck input{width:17px;height:17px;accent-color:var(--teal);margin:0;flex:none}.c1ck input:disabled{cursor:default}.c1off td{color:var(--mute)}.c1ct .c1ob{font-size:13px;line-height:1.5;min-width:150px}.c1od{border-top:1px solid var(--rule);padding:6px 0}.c1od h5{margin:4px 0;font-size:14px}.c1od h5 small{color:var(--mute);font-weight:400;margin-left:6px}
+#c1res,#c1cres{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.c1cf{border:1px solid var(--teal);border-radius:5px;padding:8px 12px;margin:8px 0}.c1cf .lnk{margin:0 6px 0 0;padding:5px 12px}
 .c1p summary{cursor:pointer;font-size:13px;color:var(--mute)}.c1p ul{margin:4px 0;padding-left:18px;font-size:13px}.c1p small,.c1hl2 small{color:var(--mute)}
 .c1ts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:8px 0}.c1t{border:1px solid var(--rule);border-radius:6px;padding:8px 12px}.c1t h4{margin:0}.c1n{font-size:18px}.c1n b{font-size:26px;margin:0 6px 0 2px}.c1n span{font-size:14px}
 .c1b{position:relative;height:8px;border-radius:4px;background:linear-gradient(90deg,#4c7fd9,#6fb7d9 35%,#8a96a8 50%,#e0b04a 70%,#e2554a);margin:6px 0 10px}.c1b i{position:absolute;top:-4px;width:4px;height:16px;margin-left:-2px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 2px var(--sheet)}
@@ -2787,8 +2788,8 @@ const c1Day=c=>c.since?Math.max(1,1-agDays(c.since)):null;
 function c1Redo(){if(cat==="xrp")renderNews()}
 async function c1Load(){let j=null;try{const r=await fetch("api/coins",{cache:"no-store"});if(r.ok&&(r.headers.get("content-type")||"").includes("json"))j=await r.json()}catch{}
   const L=store.get("cone",null);
-  if(j&&"one" in j){C1={one:j.one,past:j.past||[],fav:j.fav||[],srv:true};if(!j.one&&L&&L.one){const o=L.one;C1.one=o;c1Post(o).then(ok=>{if(ok)store.set("cone",null)})}}
-  else C1={one:L&&L.one||null,past:L&&L.past||[],fav:[],srv:false};
+  if(j&&"one" in j){C1={one:j.one,past:j.past||[],fav:j.fav||[],srv:true,cmpSrv:"cmp" in j,cmp:j.cmp||store.get("c1cmp",null)};if(C1.cmpSrv&&!j.cmp&&C1.cmp)c1cSave(C1.cmp,"").then(()=>store.set("c1cmp",null));if(!j.one&&L&&L.one){const o=L.one;C1.one=o;c1Post(o).then(ok=>{if(ok)store.set("cone",null)})}}
+  else C1={one:L&&L.one||null,past:L&&L.past||[],fav:[],srv:false,cmp:store.get("c1cmp",null)};
   c1Redo()}
 async function c1Post(o){try{const r=await fetch("api/coins",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({one:{id:o.id,s:o.s,n:o.n,since:o.since}})});const j=await r.json().catch(()=>({}));if(!r.ok){c1Err=j.error||"";return false}if(j.one)C1.one=j.one;if(j.past)C1.past=j.past;return true}catch{return false}}
 async function c1Set(o){if(c1Busy)return;c1Busy=true;const old=c1Cur(),t=todayK(),was=C1,one={id:o.id,s:o.s,n:o.n,since:o.since||t};
@@ -2808,7 +2809,7 @@ function c1Cands(q){const m=new Map();for(const c of [{id:"bitcoin",s:"BTC",n:"�
   return [...m.values()].map(c=>[qn(c.s)===q||qn(c.n)===q?0:qn(c.n).startsWith(q)||qn(c.s).startsWith(q)?1:qn(c.n+" "+(c.x||"")).includes(q)?2:9,c]).filter(a=>a[0]<9).sort((a,b)=>a[0]-b[0]).map(a=>a[1])}
 function c1Search(v){const q=qn(v),put=h=>{const b=$("c1res");if(b)b.innerHTML=h};if(!q){put("");return}
   /* 전체 목록이 아직 없으면 상위 30개에서 먼저 보여 주고, 받는 대로 다시 찾아요 */
-  if(!CFI&&!c1Fi){c1Fi=true;loadCfi().finally(()=>{c1Fi=false;const e=$("c1q");if(CFI&&e&&qn(e.value))c1Search(e.value)})}
+  if(!CFI&&!c1Fi){c1Fi=true;loadCfi().finally(()=>{c1Fi=false;const e=$("c1q");if(CFI&&e&&qn(e.value))c1Search(e.value);const f=$("c1cq");if(CFI&&f&&qn(f.value))c1cSearch(f.value)})}
   const L=CFI?coinFind(v):c1Cands(q);
   const cur=c1Cur();put((L||[]).slice(0,10).map(c=>`<button class="wpick" type="button" data-c1pick="${esc(JSON.stringify({id:c.id,s:c.s,n:c.n||c.s}))}" ${c.id===cur.id?"disabled":""}><b>${esc(c.n||c.s)}</b><small>${esc(c.s)}${c.r?` · 시가총액 ${c.r}위`:""}</small><i>${c.id===cur.id?"지금 추적 중":"이 코인 추적하기"}</i></button>`).join("")||`<p class="note">'${esc(v.trim())}'에 맞는 코인을 못 찾았어요. ${CFI?"시가총액 1,000위 안의 코인과 업비트 원화 코인":CFIerr&&!c1Fi?"검색 목록을 못 받아서 시가총액 상위 30개 코인":"전체 목록을 받는 중이라 우선 시가총액 상위 30개 코인"}에서만 찾았어요. 다른 이름이나 기호로 쳐 보세요.</p>`)}
 const c1Src=o=>o&&o.as_of_timestamp?`${ymdhm(o.as_of_timestamp)} 기준${Date.now()-Date.parse(o.as_of_timestamp)>o.max_age_hours*36e5?' <b class="gold">⚠ 오래된 값</b>':""}${/^https?:/.test(o.source_url||"")?` · <a href="${esc(o.source_url)}" target="_blank" rel="noopener">출처</a>`:""}`:"";
@@ -2828,12 +2829,42 @@ function c1Judge(it){const F=c1Final(),a=F.a,V=C1_V[F.v],J=it.judge,li=L=>`<ul c
     <p class="note">자동 판정은 '${C1_V[J.v][1]}'이에요. ${F.ok?`보이토스 글은 ${ymdhm(a.t)}에 썼어요.`:a?`${ymdhm(a.t)}에 쓴 보이토스 글은 그 뒤로 상황이 바뀌었거나 오래돼서 내려 두었어요. 다음 정리 때 새로 써요.`:"보이토스가 자료를 직접 조사해 쓴 글은 다음 정리 때 더해져요."} 이 코인을 계속 지켜볼지에 대한 판단이고, 사고팔라는 뜻이 아니에요.</p></div>`}
 function c1Obs(it){const O=it.obs,a=c1Final().ok?C1A.items[it.id].obstacles||[]:[];
   return `<div class="c1o"><h3>🚧 추적의 걸림돌 <small class="sm">심각 ${O.filter(o=>o.lv==="stop").length} · 주의 ${O.filter(o=>o.lv==="warn").length} · 확인할 것 ${O.filter(o=>o.lv==="watch").length}</small></h3>
-    ${O.length?`<ul class="xsig c1ol">${O.map(o=>`<li class="l-${o.lv}"><b>${C1_LV[o.lv][0]} ${C1_LV[o.lv][1]}</b><div>${esc(o.t)}<small>${esc(o.why)}</small>${(o.heads||[]).map(h=>`<small>📰 <a href="${esc(/^https?:/.test(h.u||"")?h.u:"#")}" target="_blank" rel="noopener">${esc(h.t)}</a> ${esc(h.s||"")}</small>`).join("")}<small>${c1Src(o)}</small></div></li>`).join("")}</ul>`:'<p>지금은 자동 점검에 걸린 것이 없어요.</p>'}
+    ${O.length?c1ObsL(O):'<p>지금은 자동 점검에 걸린 것이 없어요.</p>'}
     ${a.length?`<h4>보이토스가 조사한 걸림돌</h4><ul class="brl">${a.map(x=>`<li><b>${esc(x.t)}</b> ${esc(x.why)}</li>`).join("")}</ul>`:""}</div>`}
-function c1Cmp(){const I=C1T.items,ids=[...new Set([c1Cur().id,"bitcoin","ethereum","ripple","solana",...((C1&&C1.fav)||[]).map(x=>x.id)])].filter(k=>I[k]);
-  const c=t=>`<td class="r mono" data-v="${t.v==null?"":t.v}">${t.v==null?"–":t.v}</td>`,R={stop:0,hold:1,check:2,keep:3};
-  return `<div><h3>⚖️ 다른 코인과 견주기 <small class="sm">추적할 코인을 바꿀지 살펴볼 때 봐요. 추천이 아니에요</small></h3><table class="dt srt"><thead><tr><th>코인</th><th data-al="c">추적 판정</th><th class="r">주간 온도</th><th class="r">월간 온도</th><th class="r">연간 온도</th><th class="r hide-s">걸림돌 수</th></tr></thead><tbody>
-    ${ids.map(k=>{const x=I[k],n=x.obs.filter(o=>o.lv!=="watch").length;return `<tr${k===c1Cur().id?' class="on"':""}><td class="nm"><b>${esc(x.n)}</b><small>${esc(x.s)}${k===c1Cur().id?" · 추적 중":""}</small></td><td data-v="${R[x.judge.v]}">${C1_V[x.judge.v][0]} ${C1_V[x.judge.v][1]}</td>${c(x.temp.w)}${c(x.temp.m)}${c(x.temp.y)}<td class="r mono hide-s">${n}</td></tr>`}).join("")}</tbody></table></div>`}
+/* ⚖️ 견주기 표(2026-12-28 사용자 요청): 검색해서 넣고, '추적 판정' 칸의 체크로 추적을 켜고 꺼요. 아이디마다 워커 /api/coins 의 cmp 에 저장해요 */
+const C1_CMP=[["bitcoin","BTC","비트코인"],["ethereum","ETH","이더리움"],["ripple","XRP","XRP"],["solana","SOL","솔라나"],["stellar","XLM","스텔라루멘"]].map(([id,s,n])=>({id,s,n,on:true})),C1_CMAX=12;
+let c1cMsg="",c1cBusy=false;
+const c1cList=()=>{const cur=c1Cur(),L=(C1&&C1.cmp)||[...C1_CMP,...((C1&&C1.fav)||[]).filter(x=>!C1_CMP.some(c=>c.id===x.id)).map(x=>({id:x.id,s:x.s,n:x.n,on:true}))].slice(0,C1_CMAX);return[{id:cur.id,s:cur.s,n:cur.n,on:true,cur:true},...L.filter(x=>x.id!==cur.id)]};
+/* 저장할 목록: 지금 추적 중인 코인도 원래 목록에 있던 자리 그대로 남겨요 */
+const c1cRaw=()=>(C1&&C1.cmp)||c1cList().map(({id,s,n,on})=>({id,s,n,on}));
+const c1ObsL=O=>`<ul class="xsig c1ol">${O.map(o=>`<li class="l-${o.lv}"><b>${C1_LV[o.lv][0]} ${C1_LV[o.lv][1]}</b><div>${esc(o.t)}<small>${esc(o.why)}</small>${(o.heads||[]).map(h=>`<small>📰 <a href="${esc(/^https?:/.test(h.u||"")?h.u:"#")}" target="_blank" rel="noopener">${esc(h.t)}</a> ${esc(h.s||"")}</small>`).join("")}<small>${c1Src(o)}</small></div></li>`).join("")}</ul>`;
+const c1ObsN=O=>["stop","warn","watch"].map(l=>[l,O.filter(o=>o.lv===l).length]).filter(x=>x[1]).map(([l,n])=>`${C1_LV[l][1]} ${n}`).join(" · ");
+async function c1cSave(L,msg,focus){if(c1cBusy||!C1)return;c1cBusy=true;const was=C1.cmp;C1.cmp=L;c1cMsg=msg;c1Redo();let bad="";
+  if(C1.cmpSrv){try{const r=await fetch("api/coins",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cmp:L})}),j=await r.json().catch(()=>({}));if(!r.ok||!j.cmp)bad=j.error||"잠시 뒤 다시 눌러 주세요";else{C1.cmp=j.cmp;if(j.dispatched)for(const t of [120000,240000,360000])setTimeout(c1Data,t)}}catch{bad="인터넷 연결을 확인해 주세요"}}
+  else store.set("c1cmp",L);
+  if(bad){C1.cmp=was;c1cMsg=`저장하지 못했어요. ${bad}.`}c1cBusy=false;c1Redo();if(focus)$("cnv").querySelector(focus)?.focus({preventScroll:true})}
+function c1cSearch(v){const b=$("c1cres"),q=qn(v);if(!b)return;if(!q){b.innerHTML="";return}
+  if(!CFI&&!c1Fi){c1Fi=true;loadCfi().finally(()=>{c1Fi=false;for(const [i,f] of [["c1q",c1Search],["c1cq",c1cSearch]]){const e=$(i);if(CFI&&e&&qn(e.value))f(e.value)}})}
+  const have=new Map(c1cList().map(x=>[x.id,x])),full=c1cRaw().length>=C1_CMAX;
+  b.innerHTML=((CFI?coinFind(v):c1Cands(q))||[]).slice(0,10).map(c=>{const h=have.get(c.id),off=h&&!h.on;return `<button class="wpick" type="button" data-c1cadd="${esc(JSON.stringify({id:c.id,s:c.s,n:c.n||c.s}))}" ${h&&!off||full&&!h?"disabled":""}><b>${esc(c.n||c.s)}</b><small>${esc(c.s)}${c.r?` · 시가총액 ${c.r}위`:""}</small><i>${h?off?"다시 추적하기":"이미 표에 있어요":full?`${C1_CMAX}종이 모두 찼어요`:"표에 넣고 추적하기"}</i></button>`}).join("")||`<p class="note">'${esc(v.trim())}'에 맞는 코인을 못 찾았어요. ${CFI?"시가총액 1,000위 안의 코인과 업비트 원화 코인":CFIerr&&!c1Fi?"검색 목록을 못 받아서 시가총액 상위 30개 코인":"전체 목록을 받는 중이라 우선 시가총액 상위 30개 코인"}에서만 찾았어요.</p>`}
+function c1Cmp(){const I=C1T.items,L=c1cList(),R={stop:0,hold:1,check:2,keep:3},on=L.filter(x=>x.on),P=(v,u="%")=>v==null?"":`<small class="${sgn(v)}">${v>0?"+":""}${v}${u}</small>`,no='<td class="r mono" data-v="">–</td>';
+  const c=t=>`<td class="r mono" data-v="${t.v==null?"":t.v}">${t.v==null?"–":t.v}${P(t.ret)}</td>`,n=(v,u)=>v==null?no:`<td class="r mono ${sgn(v)}" data-v="${v}">${v>0?"+":""}${v}${u}</td>`;
+  const row=o=>{const x=o.on?I[o.id]:null,nm=esc(o.n),ck=`<label class="c1ck"><input type="checkbox" data-c1con="${esc(o.id)}" ${o.on?"checked":""} ${o.cur||c1cBusy||!C1?"disabled":""} aria-label="${nm} 추적하기"${o.cur?' title="지금 추적하는 코인이라 늘 켜져 있어요"':""}><span>${!o.on?"추적 안 함":x?`${C1_V[x.judge.v][0]} ${C1_V[x.judge.v][1]}`:"⏳ 자료 기다리는 중"}</span></label>${o.on?"":`<button class="lnk" type="button" data-c1cdel="${esc(o.id)}">표에서 빼기</button>`}`;
+    const O=x?x.obs.filter(z=>z.lv!=="watch"):[];
+    return `<tr class="${o.cur?"on":o.on?"":"c1off"}"><td class="nm"><b>${nm}</b><small>${esc(o.s)}${o.cur?" · 추적 중":""}</small></td><td data-v="${x?R[x.judge.v]:-1}">${ck}</td>${x?`<td class="r mono" data-v="${x.p??""}">${x.p==null?"–":cyPx(x.p)}${x.r?`<small>시총 ${x.r}위</small>`:""}</td>${c(x.temp.w)}${c(x.temp.m)}${c(x.temp.y)}${n(x.temp.m.rel,"%p")}${n(x.temp.m.vol,"%")}<td class="c1ob" data-v="${O.length}">${O.length?`<b>${O.length}개</b> ${O.map(z=>esc(z.t)).join(", ")}`:"없음"}</td>`:no.repeat(6)+'<td class="c1ob" data-v="">–</td>'}</tr>`};
+  const wait=on.filter(x=>!I[x.id]),D=on.filter(x=>I[x.id]);
+  return `<div class="c1cmp"><h3>⚖️ 다른 코인과 견주기 <small class="sm">추적할 코인을 바꿀지 살펴볼 때 봐요. 추천이 아니에요</small></h3>
+    <div class="wsrch c1q"><label for="c1cq">🔍 견줄 코인 찾기 <small>${c1cRaw().length}/${C1_CMAX}종 · '추적 판정'의 체크를 끄면 추적을 멈춰요</small></label><input id="c1cq" placeholder="코인 이름이나 기호 (예: 스텔라루멘, XLM)" autocomplete="off"><div id="c1cres"></div></div>
+    ${c1cMsg?`<p class="note" role="status">${esc(c1cMsg)}</p>`:""}${C1&&!C1.cmpSrv?'<p class="note">견주는 목록은 지금 이 기기에만 저장돼요.</p>':""}
+    ${wait.length?`<p class="note">${esc(wait.map(x=>x.n).join(", "))}: ${C1&&!C1.cmpSrv&&wait.some(x=>x.id!=="stellar")?"아직 모으지 않는 코인이에요. 중계 서버(워커)를 업데이트한 뒤에 자료를 모으기 시작해요.":"첫 자료를 모으고 있어요. 길면 30분쯤 걸려요."}</p>`:""}
+    <div class="otw"><table class="dt srt c1ct"><thead><tr><th>코인</th><th data-al="l">추적 판정</th><th class="r">지금 값</th><th class="r">주간 온도</th><th class="r">월간 온도</th><th class="r">연간 온도</th><th class="r">한 달 비트코인 대비</th><th class="r">한 달 거래 변화</th><th data-al="l">걸림돌</th></tr></thead><tbody>${L.map(row).join("")}</tbody></table></div>
+    <p class="note">온도 아래 작은 숫자는 그 기간의 등락률이에요. 비트코인은 스스로와 견줄 수 없어 비워 둬요.</p>
+    <h4>🚧 걸림돌 수 세부사항 <small class="sm">표의 개수는 심각과 주의만 세요. '확인할 것'은 기사나 일정이라 세지 않아요</small></h4>
+    ${D.map(o=>{const O=I[o.id].obs;return `<div class="c1od"><h5>${esc(o.n)} <small>${O.length?c1ObsN(O):"없음"}</small></h5>${O.length?c1ObsL(O):'<p class="note">지금은 자동 점검에 걸린 것이 없어요.</p>'}</div>`}).join("")}</div>`}
+document.addEventListener("change",e=>{const b=e.target;if(b.dataset?.c1con===undefined||!$("cnv").contains(b))return;const id=b.dataset.c1con,L=c1cRaw().map(x=>x.id===id?{...x,on:b.checked}:x),x=L.find(z=>z.id===id);if(x)c1cSave(L,b.checked?`${x.n} 추적을 다시 시작했어요.`:`${x.n} 추적을 멈췄어요. 체크를 켜면 다시 추적해요.`,`[data-c1con="${CSS.escape(id)}"]`)});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-c1cadd],[data-c1cdel]");if(!b||!$("cnv").contains(b))return;
+  if(b.dataset.c1cdel){const id=b.dataset.c1cdel,x=c1cRaw().find(z=>z.id===id);c1cSave(c1cRaw().filter(z=>z.id!==id),`${jo(x?x.n:"코인","을","를")} 표에서 뺐어요.`);return}
+  const o=JSON.parse(b.dataset.c1cadd),L=c1cRaw(),q=$("c1cq");if(q)q.value="";c1cSave(L.some(x=>x.id===o.id)?L.map(x=>x.id===o.id?{...x,on:true}:x):[...L,{...o,on:true}],`${jo(o.n,"을","를")} 추적하기 시작했어요.`,"#c1cq")});
 function c1Chg(o){const R=c1Rows(o),z=R[R.length-1];if(!o.since||!z)return null;const b=R.filter(r=>r[0]<=o.since).slice(-1)[0];return b&&b[1]&&b[0]!==z[0]?(z[1]/b[1]-1)*100:null}
 function c1Top(){const box=$("cnv");if(!box||box.hidden)return;if(!C1T&&!c1Bad){if(!c1Ld){c1Ld=true;c1Data().finally(()=>{c1Ld=false})}}
   const o=c1Cur(),it=c1It(),d=c1Day(o),F=it?c1Final():{},ch=c1Chg(o),H=it&&it.health,nm=o.n===o.s?o.n:`${o.n} (${o.s})`;
@@ -6055,7 +6086,7 @@ $("findf").addEventListener("submit",e=>e.preventDefault());
 $("fq").addEventListener("input",()=>{limit=100;renderMkt();clearTimeout(window._ft);window._ft=setTimeout(()=>tickRelay().then(renderMkt),400)});
 $("fclr").addEventListener("click",()=>{$("fq").value="";renderMkt()});
 /* 3분마다 새 자료로 화면을 다시 그릴 때 분석 화면의 검색창에 치던 글자·결과·커서를 지켜요. 막 눌러서 아직 비어 있는 칸도 커서를 지켜야 첫 글자가 사라지지 않아요. 한글을 조합하는 중이면 끝난 뒤에 그려요 */
-let qComp=false;const qPend=new Set(),QBOX=["wtq","rvq","cyq","cfq","oq","pq","c1q"];
+let qComp=false;const qPend=new Set(),QBOX=["wtq","rvq","cyq","cfq","oq","pq","c1q","c1cq"];
 const keepQ=f=>function g(){if(qComp){qPend.add(g);return}
   const S=QBOX.map(id=>$(id)).filter(e=>e&&(e.value||document.activeElement===e)).map(e=>({e,id:e.id,v:e.value,on:document.activeElement===e,a:e.selectionStart,b:e.selectionEnd}));f();
   for(const s of S){const n=$(s.id);if(!n||n===s.e||n.disabled)continue;if(s.v){n.value=s.v;n.dispatchEvent(new Event("input",{bubbles:true}))}if(s.on){n.focus({preventScroll:true});n.setSelectionRange(s.a,s.b)}}};
@@ -6064,7 +6095,7 @@ document.addEventListener("compositionend",()=>{qComp=false;setTimeout(()=>{if(q
 renderTrack=keepQ(renderTrack);renderReview=keepQ(renderReview);renderCrypto=keepQ(renderCrypto);renderOwn=keepQ(renderOwn);renderPrf=keepQ(renderPrf);c1Top=keepQ(c1Top);
 $("q").addEventListener("input",qSearch);
 $("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&$("q").value.trim()){qSearch();if(innerWidth<=1100){$("q").blur();mGo("news")}}});
-document.addEventListener("input",e=>{if(e.target.id==="tqi"){tqv=e.target.value;tqNo=null;renderThemes()}if(e.target.id==="cyq")cySearch(e.target.value);if(e.target.id==="cfq")cfSearch(e.target.value);if(e.target.id==="c1q")c1Search(e.target.value)});
+document.addEventListener("input",e=>{if(e.target.id==="tqi"){tqv=e.target.value;tqNo=null;renderThemes()}if(e.target.id==="cyq")cySearch(e.target.value);if(e.target.id==="cfq")cfSearch(e.target.value);if(e.target.id==="c1q")c1Search(e.target.value);if(e.target.id==="c1cq")c1cSearch(e.target.value)});
 $("rf").addEventListener("click",async()=>{const b=$("rf");b.disabled=true;b.textContent="↻ 받는 중";
   await Promise.allSettled([loadNews(),loadInsights(),loadSnapshots(),tickCoins(),tickGecko(),tickRelay(),tickIdx()]);renderMkt();b.disabled=false;b.textContent="↻ 새로고침"});
 function tick(){const d=new Date();$("clock").innerHTML=`<small>${d.toLocaleDateString("ko-KR",{year:"numeric",month:"long",day:"numeric",weekday:"short"})}</small><b>${d.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false})}</b>`}

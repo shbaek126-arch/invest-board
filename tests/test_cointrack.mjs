@@ -28,7 +28,7 @@ test("코인 추적_1종", { skip: chromium ? false : "playwright 없음", timeo
     if (path === "/api/track") return js({ start: "2026-12-04", current: [{ id: "XRP", type: "coin", name: "XRP (리플)", since: "2026-12-04" }], past: [] });
     if (path === "/api/coins" && api) {
       if (req.method === "GET") return js(api);
-      let b = ""; req.on("data", (d) => { b += d; }); req.on("end", () => { if (fail) return js({ error: "x" }, 500); const o = JSON.parse(b); posts.push(o); api = { ...api, one: o.one }; js({ ok: true, one: o.one }); }); return;
+      let b = ""; req.on("data", (d) => { b += d; }); req.on("end", () => { if (fail) return js({ error: "x" }, 500); const o = JSON.parse(b); posts.push(o); api = { ...api, ...(o.cmp ? { cmp: o.cmp } : { one: o.one }) }; js({ ok: true, ...(o.cmp ? { cmp: o.cmp, dispatched: true } : { one: o.one }) }); }); return;
     }
     if (path.startsWith("/api/")) return js({}, 404);
     try {
@@ -65,6 +65,15 @@ test("코인 추적_1종", { skip: chromium ? false : "playwright 없음", timeo
       await p.focus("#c1q"); await p.evaluate(() => renderNews()); assert.equal(await p.evaluate(() => document.activeElement.id), "c1q"); await p.keyboard.type("SOL"); await has("#c1res", /솔라나/);
       await p.fill("#c1q", "ㅋㅋㅋ"); await has("#c1res", /못 찾았어요/);
       await p.fill("#c1q", "도지"); await has("#c1res", /도지코인/); await p.evaluate(() => renderNews()); assert.equal(await p.inputValue("#c1q"), "도지"); await has("#c1res", /도지코인/);
+      // 견주기 표: XLM 은 처음부터 있고, 걸림돌은 표와 아래 세부사항에 내용까지, 체크로 켜고 끄고, 검색해서 넣고 빼요
+      await p.fill("#c1q", ""); const row = (id) => p.evaluate((id) => document.querySelector(`[data-c1con="${id}"]`)?.closest("tr").textContent || "", id);
+      assert.match(await row("stellar"), /스텔라루멘XLM.*자료 기다리는 중/); assert.match(await row("solana"), /중단 검토.*1개.*유의 종목으로 지정했어요/); assert.match(await text(".c1cmp"), /걸림돌 수 세부사항.*솔라나 심각 1.*까닭/s);
+      assert.equal(await p.evaluate(() => document.querySelector('[data-c1con="ripple"]').disabled), true, "지금 추적하는 코인은 끌 수 없어요");
+      await click('[data-c1con="solana"]'); await has(".c1cmp", /솔라나 추적을 멈췄어요/); assert.match(await row("solana"), /추적 안 함.*표에서 빼기/); assert.doesNotMatch(await text(".c1cmp"), /솔라나 심각 1/);
+      await p.evaluate(() => renderNews()); assert.match(await row("solana"), /추적 안 함/);
+      await click('[data-c1cdel="solana"]'); await has(".c1cmp", /솔라나를 표에서 뺐어요/); assert.equal(await row("solana"), "");
+      await p.fill("#c1cq", "솔라나"); await has("#c1cres", /솔라나.*표에 넣고 추적하기/); await click("[data-c1cadd]"); assert.match(await row("solana"), /중단 검토/);
+      await p.fill("#c1cq", "XRP"); await p.fill("#c1cq", ""); assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem("c1cmp")).at(-1).id), "solana", "워커가 모르면 이 기기에만");
       // 바꾸기 전에 한 번 묻고, 그만두면 그대로
       await p.fill("#c1q", "솔라나"); await has("#c1res", /솔라나/); await click("[data-c1pick]"); await has(".c1cf", /솔라나 추적을 오늘부터.*XRP 추적은 24일째에서 끝/);
       await click("[data-c1no]"); await has("#cnv", /XRP 코인 추적 중/); assert.equal(await p.$(".c1cf"), null);
@@ -74,8 +83,8 @@ test("코인 추적_1종", { skip: chromium ? false : "playwright 없음", timeo
       const say = await p.evaluate(() => speakLines().join(" ")); assert.match(say, /솔라나를 추적하고 있어요.*중단 검토.*유의 종목/); assert.doesNotMatch(say, /PENDING|XRP의/);
       assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
       // 워커가 생기면 이 기기에 둔 코인을 옮기고, 저장이 안 되면 그대로 둬요
-      api = { one: null, fav: [], past: [] }; await open(); await has("#cnv", /솔라나 \(SOL\) 코인 추적 중/);
-      await p.waitForFunction(() => localStorage.getItem("cone") === "null"); assert.deepEqual(posts[0].one, { id: "solana", s: "SOL", n: "솔라나", since: "2026-12-27" });
+      api = { one: null, fav: [], past: [], cmp: null }; await open(); await has("#cnv", /솔라나 \(SOL\) 코인 추적 중/);
+      await p.waitForFunction(() => localStorage.getItem("cone") === "null"); await p.waitForFunction(() => localStorage.getItem("c1cmp") === "null"); assert.equal(posts.find((x) => x.cmp).cmp.at(-1).id, "solana"); assert.deepEqual(posts.find((x) => x.one).one, { id: "solana", s: "SOL", n: "솔라나", since: "2026-12-27" });
       assert.doesNotMatch(await text("#cnv"), /이 기기에만/);
       // 전체 목록(coin_index.json)을 받으면 상위 30개 밖의 코인도 찾아요
       FILES["/coin_index.json"] = { rows: [["bitcoin", "BTC", "Bitcoin", "비트코인", 1], ["solana", "SOL", "Solana", "솔라나", 7], ["dogecoin", "DOGE", "Dogecoin", "도지코인", 9], ["far-coin", "FAR", "Far Coin", "먼코인", 700]] };

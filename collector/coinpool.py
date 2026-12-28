@@ -21,6 +21,7 @@ import crypto as C
 
 D = C.ROOT / "docs"
 BASE = [("bitcoin", "BTC", "비트코인"), ("ethereum", "ETH", "이더리움"), ("ripple", "XRP", "XRP"), ("solana", "SOL", "솔라나")]
+ALWAYS = [*BASE, ("stellar", "XLM", "스텔라루멘")]   # 아무도 고르지 않아도 늘 모으는 코인(코인 추적_1종의 견주기 표 처음 목록, 2026-12-28). 워커 COIN_ALWAYS 와 같게
 MAX = 40        # 모두 합친 코인 수 (워커 COIN_ALL_MAX 와 같게)
 PX_AGE = 6      # 일봉을 다시 받는 간격(시간)
 IDX_AGE = 24    # 검색 목록을 다시 받는 간격(시간)
@@ -54,8 +55,8 @@ def old_h(t):
 
 
 def clean(rows):
-    """목록 정리: 기본 4종은 늘 넣고(고른 적 없는 아이디의 처음 목록), 모양이 틀린 것과 겹친 것은 뺀다"""
-    out = {i: {"id": i, "s": s, "n": n} for i, s, n in BASE}
+    """목록 정리: 늘 모으는 코인(ALWAYS)은 꼭 넣고(고른 적 없는 아이디의 처음 목록), 모양이 틀린 것과 겹친 것은 뺀다"""
+    out = {i: {"id": i, "s": s, "n": n} for i, s, n in ALWAYS}
     for x in rows or []:
         if not isinstance(x, dict) or not ID_RX.fullmatch(str(x.get("id") or "")):
             continue

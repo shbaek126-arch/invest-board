@@ -129,16 +129,16 @@ test("관찰 카드 목록은 아이디마다 따로, 저장소로는 아이디 
   } finally { globalThis.fetch = old; }
 });
 test("관심 코인 8종·추적 코인은 아이디마다 따로, 저장소로는 아이디 없이 합친 목록만", async () => {
-  const W = await worker(), E = env({ GH_TOKEN: "t" }), sent = [], old = globalThis.fetch, base = ["bitcoin", "ethereum", "ripple", "solana"];
+  const W = await worker(), E = env({ GH_TOKEN: "t" }), sent = [], old = globalThis.fetch, base = ["bitcoin", "ethereum", "ripple", "solana", "stellar"];
   globalThis.fetch = async (u, o) => { if (String(u).includes("coin_req.yml")) { sent.push(JSON.parse(JSON.parse(o.body).inputs.list)); return new Response(null, { status: 204 }); } return new Response("{}", { status: 404 }); };
   try {
     const c = cookie(await login(W, E, "boss", "right-password")), who = {}, coin = (id) => ({ id, s: id.slice(0, 4), n: "코인 " + id });
     for (const id of ["friend", "sister"]) { await api(W, E, c, "/api/users", "POST", { id, pw: "friend-pass" }); who[id] = cookie(await login(W, E, id, "friend-pass")); }
     const get = async (k) => (await api(W, E, k, "/api/coins")).json(), post = async (k, b) => { const r = await api(W, E, k, "/api/coins", "POST", b); return [r.status, await r.json()]; };
-    assert.deepEqual(await get(who.friend), { fav: null, one: null, past: [] });
+    assert.deepEqual(await get(who.friend), { fav: null, one: null, past: [], cmp: null });
     let r = await post(who.friend, { fav: [coin("bitcoin"), coin("dogecoin")] }); assert.deepEqual([r[0], r[1].dispatched], [200, true]);
-    assert.deepEqual(sent[0].map((x) => x.id), [...base, "dogecoin"], "기본 4종은 늘 모음");
-    await post(who.sister, { fav: [coin("stellar")] }); assert.deepEqual(sent[1].map((x) => x.id).sort(), [...base, "dogecoin", "stellar"].sort());
+    assert.deepEqual(sent[0].map((x) => x.id), [...base, "dogecoin"], "기본 4종과 XLM 은 늘 모음");
+    await post(who.sister, { fav: [coin("stellar")] }); assert.deepEqual(sent[1].map((x) => x.id).sort(), [...base, "dogecoin"].sort());
     assert.deepEqual((await get(who.friend)).fav.map((x) => x.id), ["bitcoin", "dogecoin"]); assert.deepEqual((await get(who.sister)).fav.map((x) => x.id), ["stellar"]); assert.equal((await get(c)).fav, null);
     assert.equal((await post(who.friend, { fav: [coin("dogecoin"), coin("bitcoin")] }))[1].dispatched, null, "순서만 바꾸면 다시 모으지 않음"); assert.equal(sent.length, 2);
     assert.equal((await post(who.friend, { fav: [coin("dogecoin"), coin("bitcoin")], again: true }))[1].dispatched, true);
@@ -151,11 +151,17 @@ test("관심 코인 8종·추적 코인은 아이디마다 따로, 저장소로�
     await post(who.friend, { one: { ...coin("cardano"), since: "2999-01-01" } }); const j = await get(who.friend);
     assert.deepEqual([j.one.id, j.one.since, j.past[0].id, j.past[0].since, j.past[0].until, j.fav], ["cardano", day, "ripple", "2026-12-04", day, []]); assert.ok(sent.at(-1).some((x) => x.id === "cardano"));
     assert.ok(!/friend|sister|boss/.test(JSON.stringify(sent)), "아이디를 보내지 않음");
+    // 견주기 표: 체크한 것만 모으고, 끈 것은 표에만 남고, 아이디마다 따로
+    r = await post(who.friend, { cmp: [coin("bitcoin"), { ...coin("tron"), on: true }, { ...coin("litecoin"), on: false }] }); assert.deepEqual([r[0], r[1].dispatched], [200, true]);
+    assert.ok(sent.at(-1).some((x) => x.id === "tron") && !sent.at(-1).some((x) => x.id === "litecoin")); assert.deepEqual((await get(who.friend)).cmp.map((x) => [x.id, x.on]), [["bitcoin", true], ["tron", true], ["litecoin", false]]);
+    assert.equal((await get(who.friend)).one.id, "cardano", "추적 코인은 그대로"); assert.equal((await get(who.sister)).cmp, null);
+    await post(who.friend, { cmp: [coin("bitcoin"), { ...coin("tron"), on: false }] }); assert.ok(!sent.at(-1).some((x) => x.id === "tron"), "체크를 끄면 모으기를 멈춤");
+    assert.equal((await post(who.friend, { cmp: Array.from({ length: 13 }, (_, i) => coin("c" + i)) }))[0], 400, "12종까지"); assert.equal((await post(who.friend, { cmp: [{ id: "<x>", s: "X" }] }))[0], 400);
     // 모두 합쳐 40종까지
     for (let i = 0; i < 40; i++) E.USERS.m.set("cone:x" + i, JSON.stringify({ one: coin("z" + i) }));
     assert.equal((await post(who.sister, { fav: [coin("stellar"), coin("extra")] }))[0], 400); assert.equal((await post(who.sister, { fav: [] }))[0], 200, "꽉 차도 뺄 수 있음"); assert.ok(sent.at(-1).length <= 40);
     for (let i = 0; i < 40; i++) E.USERS.m.delete("cone:x" + i);
-    await api(W, E, c, "/api/users/friend", "DELETE"); assert.ok(!E.USERS.m.has("cfav:friend") && !E.USERS.m.has("cone:friend") && !sent.at(-1).some((x) => x.id === "cardano"), "계정을 지우면 코인도 지움");
+    await api(W, E, c, "/api/users/friend", "DELETE"); assert.ok(!E.USERS.m.has("cfav:friend") && !E.USERS.m.has("cone:friend") && !E.USERS.m.has("ccmp:friend") && !sent.at(-1).some((x) => x.id === "cardano"), "계정을 지우면 코인도 지움");
   } finally { globalThis.fetch = old; }
 });
 test("GitHub 이 파일을 안 줄 때: API → 보관한 사본 → 까닭을 적은 안내 화면, 옛 main 복사본은 쓰지 않음", async () => {
