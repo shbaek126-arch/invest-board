@@ -19,7 +19,7 @@ def check(name, cond, info=""):
 
 # 지어낸 값만 써요(저장소가 비밀값으로 잘못 잡지 않게 이어 붙여 만듦)
 FAKE = {"이메일": "someone" + "@example.com", "인증 머리글": "Bearer " + "abcdEFGH12345678", "서비스 열쇠": "ghp_" + "A1b2C3d4E5" * 3,
-        "비밀값 칸": '"password": "' + "hunter2hunter2" + '"', "휴대전화": "010-" + "1234-5678", "가상투자 값": '"lots": [{"n":"a","q":10,"a":71000}]'}
+        "비밀값 칸": '"password": "' + "hunter2hunter2" + '"', "휴대전화": "010-" + "1234-5678", "모의투자 값": '"lots": [{"n":"a","q":10,"a":71000}]'}
 for k, v in FAKE.items():
     t, n = B.mask(f"앞 {v} 뒤")
     check(f"가림: {k}", n.get(k) and v not in t and B.MASK in t, t)
@@ -65,7 +65,7 @@ from datetime import datetime  # noqa: E402
 now = datetime(2026, 12, 22, 9, 0, tzinfo=B.KST)
 cats, holds = B.cat_rows(now, lambda f: None)
 check("20개 항목 모두 나옴, 자료가 없으면 누락", len(cats) == 20 and all(r[6] == "일부 누락" for r in cats if r[1]) and all(h[2] == "미확인" for h in holds))
-check("가상투자는 묶음에서 뺌", next(r for r in cats if r[0].startswith("가상투자"))[6].startswith("대상 아님"))
+check("모의투자는 묶음에서 뺌", next(r for r in cats if r[0].startswith("모의투자"))[6].startswith("대상 아님"))
 json.dumps(holds)
 print(f"\n{len(fails)}개 실패" if fails else "\n모두 통과")
 sys.exit(1 if fails else 0)
