@@ -65,7 +65,8 @@ assert "음성 문장" in broken(lambda x, d: x["say"].append("늘었어요(30%)
 assert "번호는" in broken(lambda x, d: d["themes"][0].update(no=14))
 assert "넣은 까닭" in broken(lambda x, d: d["themes"][0]["notes"].popitem())
 assert {x["group"] for x in doc["issues"]} == {x["group"] for x in cat}, "여섯 산업군마다 소식이 하나는 있어야 해요"
-assert len(F.order(doc, cat)) == 6 and F.order({"issues": doc["issues"][1:]}, cat)[0] == doc["issues"][0]["group"]
+g0 = doc["issues"][0]["group"]   # 한 산업군에 소식이 여럿일 수 있어서 그 산업군의 소식을 모두 빼고 봐요
+assert len(F.order(doc, cat)) == 6 and F.order({"issues": [x for x in doc["issues"] if x["group"] != g0]}, cat)[0] == g0
 
 # 4) 보드가 더한 테마: 시세 있는 종목만 넣고, 넷보다 적으면 넣지 않아요
 t0 = doc["themes"][0]
