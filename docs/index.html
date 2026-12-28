@@ -243,7 +243,7 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .wai .wrk{margin-top:8px;padding:6px 10px;border-left:2px solid var(--down);font-size:13px;background:color-mix(in srgb,var(--down) 6%,transparent)}
 .wai .wft{margin-top:8px;font-size:12px;color:var(--mute);line-height:1.6}.wai .wft details summary{cursor:pointer}
 @media (max-width:700px){.waig{grid-template-columns:1fr}}
-.tkl{margin:6px 0;padding-left:0;list-style:none}.tkl li{padding:6px 0;border-top:1px solid var(--rule2);line-height:1.6}.tkl li:first-child{border-top:0}
+.tkl{margin:6px 0;padding-left:0;list-style:none}.tkl li{padding:6px 0;border-top:1px solid var(--rule2);line-height:1.6}.tkl li:first-child{border-top:0}.tkl .chgr{display:grid;grid-template-columns:86px minmax(0,1fr);align-items:start}.chgr .trtag{justify-self:start}
 .sigbox{border:1px solid var(--rule2);border-left:3px solid var(--gold,#d9b25a);padding:10px 12px;margin:6px 0}
 .hot button small{display:block;font-size:12px;color:var(--mute)}
 .lchart{position:relative}.lchart svg{width:100%;height:150px;display:block;border-bottom:1px solid var(--rule)}.lyax{position:absolute;left:0;top:0;height:150px;width:0;pointer-events:none;z-index:1}.lyax em{position:absolute;left:0;font-style:normal;font-size:12px;line-height:1;color:var(--mute);background:color-mix(in srgb,var(--sheet) 80%,transparent);padding:1px 3px;border-radius:3px;white-space:nowrap;font-variant-numeric:tabular-nums}.lyax em.t{transform:translateY(0)}.lyax em.b{transform:translateY(-100%)}.lyax em.z{transform:translateY(-50%)}.lax{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
@@ -553,12 +553,12 @@ details.mustread>summary{list-style:none;cursor:pointer;display:flex;align-items
 details.mustread>summary::-webkit-details-marker{display:none}details.mustread>summary::before{content:none!important}
 .mrtag{flex:none;font-size:12px;font-weight:700;color:var(--sheet);background:var(--gold);border-radius:4px;padding:3px 8px;letter-spacing:.5px}
 .mrhead{flex:1;min-width:220px;display:flex;flex-direction:column;gap:2px}
-.mrhead b{font-size:17px;color:var(--gold)}.mrhead small{font-size:13px;color:var(--ink)}
+.mrhead h4{margin:0;font-size:17px;line-height:1.45;font-weight:700;color:var(--gold)}.mrhead small{font-size:13px;color:var(--ink)}
 .mrgo{flex:none;font-size:13px;font-weight:700;color:var(--gold);border:1px solid var(--gold);border-radius:14px;padding:4px 12px}
 details.mustread>summary .mrgo::after{content:" ▾"}details.mustread[open]>summary .mrgo::after{content:" ▴"}
 details.mustread[open]>summary{border-bottom:1px solid color-mix(in srgb,var(--gold) 40%,transparent)}
 .mrbody{padding:4px 16px 12px}.mrbody h4{margin:10px 0 2px}.mrbody ul{margin:2px 0;padding-left:20px}.mrbody li{font-size:13.5px;line-height:1.65}
-@media(max-width:760px){.mrhead b{font-size:15.5px}.mrgo{margin-left:auto}}
+@media(max-width:760px){.mrhead h4{font-size:15.5px}.mrgo{margin-left:auto}}
 @media(max-width:760px){.subt::before{width:100%;padding:5px 10px 3px}.seg2 button{padding:6px 10px!important}}.sheet header>.brf{flex-direction:column;gap:5px;align-self:center;margin-left:auto;margin-right:-10px;flex:0 0 auto}.sheet header>.brf button{width:100%;text-align:center;padding:4px 12px}
 @media(max-width:700px){.sheet header>.brf{flex-direction:row;flex-wrap:wrap;width:100%;justify-content:flex-end}.sheet header>.brf button{width:auto}}
 .sess{display:flex;gap:0;align-items:stretch}.sess>div{display:flex;flex-direction:column;line-height:1.2;padding:0 14px;border-left:1px solid var(--mastline);white-space:nowrap}
@@ -1088,7 +1088,7 @@ table.fcard td :is(span,small):not(.mono,.mkb,.mkb *){white-space:normal}.brbs{w
 .c1t ul{list-style:none;margin:0;padding:0;font-size:12.5px}.c1t li{display:grid;grid-template-columns:1fr 32px 104px;gap:6px;padding:2px 0}.c1t li b{text-align:right}.c1t li small{color:var(--mute);text-align:right}
 .xsig.c1ol li{display:flex;gap:10px;align-items:flex-start}.xsig.c1ol li>b{flex:0 0 104px;width:auto}.xsig.c1ol li small{margin-left:0}.c1ol .l-stop>b{color:#e2554a}.c1ol .l-warn>b{color:var(--gold,#d9b25a)}
 .c1hl2{list-style:none;margin:0;padding:0;font-size:13px;display:flex;flex-wrap:wrap;gap:4px 20px}.c1v tr.on td{background:color-mix(in srgb,var(--teal) 14%,transparent)}
-@media(max-width:600px){.xsig.c1ol li{flex-direction:column;gap:2px}.xsig.c1ol li>b{flex:none}}
+@media(max-width:600px){.xsig.c1ol li{flex-direction:column;gap:2px}.xsig.c1ol li>b{flex:none}.xsig.c1ol li>div{margin-left:1.45em}}
 /* ==== 📢 처음 오신 분께 안내 팝업 (2026-12-28 사용자 요청) ==== */
 .abm{all:unset;box-sizing:border-box;display:flex;gap:7px;cursor:pointer;color:var(--gold);border:1px solid var(--gold);border-radius:6px;background:color-mix(in srgb,var(--gold) 10%,transparent);padding:8px 10px;font-size:14px;line-height:1.4;word-break:keep-all}
 .abm i{font-style:normal}.abm small{color:var(--mute);font-size:12px;display:block}.abm:hover,.abq:hover{background:color-mix(in srgb,var(--gold) 22%,transparent)}
@@ -4710,7 +4710,7 @@ function dsDetail(c){const m=c.metrics,a=dsAI(c),f=c.fin;const yrs=f.years||[];
     ${risk.length?`<details class="sigbox"><summary><b>눈여겨볼 공시</b> <small class="sm">${risk.length}건</small></summary><ul>${risk.slice(0,12).map(e=>`<li>${esc(e.d)} ${e.u?`<a href="${esc(e.u)}" target="_blank" rel="noopener">${esc(e.t)}</a>`:esc(e.t)}</li>`).join("")}</ul></details>`:""}
     <p class="note">${(c.links||[]).map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(" · ")}</p>${wrsSection(c.id,c.mk==="us"&&c.name_kr?c.name_kr:c.name)}</div>`}
 /* 📌 읽어볼 것 상자: 종목 발굴 '조건 한눈에 보기'·투자검토 '찾는 기준'이 같은 모양을 써요 */
-function mustRead(title,ask,body,key){const o=store.get("mr_"+key,0);return `<details class="mustread" data-mr="${key}"${o?" open":""}><summary><span class="mrtag">📌 읽어볼 것</span><span class="mrhead"><b>${title}</b><small>${ask}</small></span><span class="mrgo">${o?"접기":"기준 펼쳐 보기"}</span></summary><div class="mrbody">${body}</div></details>`}
+function mustRead(title,ask,body,key){const o=store.get("mr_"+key,0);return `<details class="mustread" data-mr="${key}"${o?" open":""}><summary><span class="mrtag">📌 읽어볼 것</span><span class="mrhead"><h4>${title}</h4><small>${ask}</small></span><span class="mrgo">${o?"접기":"기준 펼쳐 보기"}</span></summary><div class="mrbody">${body}</div></details>`}
 /* 조사: 받침이 있으면 a, 없으면 b. '으로'는 ㄹ 받침도 b. 영어 이름은 b */
 function josa(w,a,b){const s=String(w).replace(/[^가-힣A-Za-z0-9]/g,""),k=s.charCodeAt(s.length-1)-44032;if(!(k>=0&&k<11172))return b;const j=k%28;return j&&!(a==="으로"&&j===8)?a:b}
 /* 재검색 상태와 드나든 종목 (2026-12-23 사용자 요청): 시장마다 마지막으로 끝까지 찾은 날, 새로 들어온 곳·빠진 곳과 이유 */
@@ -4722,7 +4722,7 @@ function tkBox(d,mk){const M=d.markets||{},on=m=>mk==="all"||mk===m;const n=(d.r
   const warn=["kr","us"].filter(m=>M[m]&&on(m)).flatMap(m=>[M[m].ok?"":`${tkMk(m)}은 ${ymdhm(M[m].tried)}에 다시 찾지 못해서 ${ymdhm(M[m].as_of_timestamp)} 결과를 그대로 보여 드려요.${again}`,M[m].held-(M[m].blank||0)>0?`${tkMk(m)} ${M[m].held-(M[m].blank||0)}곳은 공시를 못 읽어 보류했어요.${M[m].ok?again:""}`:"",M[m].blank?`${tkMk(m)} ${M[m].blank}곳은 업종이나 상장 시기, 환율을 확인하지 못해 보류했어요.${M[m].ok?again:""}`:""]).filter(Boolean);
   const src=["us"].filter(m=>M[m]&&M[m].list&&on(m)).map(m=>`<p class="note">📋 미국 종목 목록: <a href="${esc(M[m].source_url)}" target="_blank" rel="noopener">${esc(M[m].list)}</a>${M[m].backup?" (나스닥이 응답하지 않아 쓴 예비 목록이에요. 업종과 상장 시기는 미국 증권거래위원회(SEC) 자료로 채웠어요)":""}</p>`).join("");
   const A=(d.changes||[]).filter(x=>on(x.mk)),R7=A.filter(x=>tkDay(x.d,8)),seen=new Set(),now=R7.filter(x=>{const k=x.mk+x.id;return !seen.has(k)&&seen.add(k)}),old=A.filter(x=>!now.includes(x));
-  const li=x=>`<li><span class="trtag ${x.act==="in"?"up":"down"}">${x.act==="in"?"새로 들어옴":"빠짐"}</span> <b>${esc(x.name)}</b> <small class="sm">${tkMk(x.mk)} · ${esc(x.d.slice(5).replace("-","/"))}</small><br>${esc(x.why)}</li>`;
+  const li=x=>`<li class="chgr"><span class="trtag ${x.act==="in"?"up":"down"}">${x.act==="in"?"새로 들어옴":"빠짐"}</span> <div data-nolbk><b>${esc(x.name)}</b> <small class="sm">${tkMk(x.mk)} · ${esc(x.d.slice(5).replace("-","/"))}</small><br>${esc(x.why)}</div></li>`;
   const ord=L=>L.slice().sort((a,b)=>a.act===b.act?0:a.act==="in"?-1:1);const ni=now.filter(x=>x.act==="in").length,no=now.length-ni;
   if(!warn.length&&!d.markets)return"";
   return `<div class="wide">${warn.map(w=>`<p class="wsay"><b class="warn">⏸</b> ${esc(w)}</p>`).join("")}${src}<details class="sigbox tkchg"${now.length&&now.length<=8?" open":""}><summary><b>🔁 최근 7일 바뀐 종목</b> <small class="sm">${now.length?`새로 들어온 곳 ${ni} · 빠진 곳 ${no}`:"들어오거나 빠진 곳이 없어요"}</small></summary>${now.length?`<ul class="tkl">${ord(now).map(li).join("")}</ul>`:""}${old.length?`<details><summary class="sm">지난 기록 ${old.length}건</summary><ul class="tkl">${old.slice(0,60).map(li).join("")}</ul></details>`:""}</details></div>`}

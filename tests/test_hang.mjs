@@ -68,6 +68,10 @@ test("화면", { skip: chromium ? false : "playwright 없음", timeout: 120000 }
             const d = h.nextElementSibling; if (h.id !== "nttl" && d && Math.abs(d.getBoundingClientRect().left - icon(h)) < 60 && d.matches("p:not(.ihb)") && d.offsetWidth && getComputedStyle(d).backgroundColor === "rgba(0, 0, 0, 0)" && lefts(d).length && Math.min(...lefts(d)) < x - 2 && !d.closest('[style*="center"]')) B.push(h.textContent.slice(0, 30) + " ⇒ " + d.textContent.slice(0, 30)); }
           if (document.querySelector("#newsgrid>.ihd,#newsgrid>div>.wide.ihd,#newsgrid>div>.sigbox.ihd")) B.push("본문 칸이 통째로 밀림");
           return { n, B }; });
+        // 읽어볼 것 상자와 바뀐 종목 줄: 설명은 아이콘이나 이름표 밑이 아니라 제목 밑에서 시작해요(2026-12-28 화면 확인 뒤)
+        if (c === "discover" || c === "review") { const v = await p.evaluate(() => [[...document.querySelectorAll(".mrhead")].filter((e) => e.offsetWidth).map((e) => e.querySelector("small .ihi").getBoundingClientRect().left - lefts(e.querySelector("h4"))[0]),
+          [...document.querySelectorAll(".chgr")].filter((e) => e.offsetWidth).map((e) => Math.min(...lefts(e.querySelector("div"))) - e.querySelector("b").getBoundingClientRect().left)]);
+          assert.ok(v[0].length && v.flat().every((n) => Math.abs(n) < 2), `${width} ${c}: ${JSON.stringify(v)}`); }
         seen += r.n; r.B.forEach((b) => bad.add(`${width} ${c}: ${b}`));
       }
       assert.deepEqual([...bad], []); assert.ok(seen > 20, "본 제목 " + seen); assert.deepEqual(errors, []); await p.close();
