@@ -1050,7 +1050,7 @@ table.fcard td :is(span,small):not(.mono,.mkb,.mkb *){white-space:normal}.brbs{w
 @media(prefers-reduced-motion:no-preference){.duty{animation:duty 1.6s ease-in-out 1s 3}}
 @keyframes duty{50%{opacity:.15}}
 /* 🧿 코인 추적_1종 */
-.c1v{display:flex;flex-direction:column;gap:14px;margin-bottom:14px}.c1v h3{margin:0 0 6px;font-size:16px}.c1v h4{margin:10px 0 4px;font-size:13px}.c1v p{margin:4px 0}
+.c1v{display:flex;flex-direction:column;gap:14px;margin-bottom:14px}.c1v[hidden]{display:none}.c1v h3{margin:0 0 6px;font-size:16px}.c1v h4{margin:10px 0 4px;font-size:13px}.c1v p{margin:4px 0}
 .c1w{font-size:13px;padding:4px 8px;border-left:2px solid var(--gold,#d9b25a)}.c1h,.c1j,.c1g,.c1o,.c1s2{border:1px solid var(--rule2);border-radius:6px;padding:12px 14px}
 .c1hd{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}.c1hd h3{font-size:20px;color:var(--gold,#d9b25a);margin:0}.c1d b{font-size:16px;color:var(--teal)}.c1d small{color:var(--mute)}
 .c1c{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.c1c span,.c1vd{border:1px solid var(--rule2);border-radius:14px;padding:3px 10px;font-size:13px}.c1c .up,.c1cf .up{color:var(--up)}.c1c .down{color:var(--down)}
@@ -1156,7 +1156,7 @@ const CYC={advisor:"비서 노트는 매일 20:50(베트남 18:50)에 새로 써
   money:{who:"평일 18:00(베트남 16:00) 이후 하루 한 번 업데이트돼요. 그날 값이 아직 없으면 20:45(베트남 18:45) 뒤에 다시 받아요.",pension:"연기금 하루 매매는 10분마다 업데이트돼요. 국민연금 5% 지분 공시는 평일 18:00(베트남 16:00) 이후 하루 한 번 확인해요. 국민연금 전체 보유 목록은 연말 기준으로 1년에 한 번 공개돼요.",
     flow:"10분마다 업데이트돼요.",hold:"하루 한 번 확인해요. 기관 보유 공시(13F)는 분기마다 한 번, 분기가 끝나고 45일 안에 나와요."},
   theme:"장이 열린 평일 08:50~16:00(베트남 06:50~14:00)에는 10분마다 업데이트돼요. 그 밖의 시간에는 3시간마다 업데이트돼요. 기간 수익률은 매일 16:00(베트남 14:00) 뒤에 한 번 계산해요.",
-  track:"1시간마다 업데이트돼요. 종목을 추가·삭제하면 2~3분 뒤 바로 다시 모아요. 기사 호재·악재 이유는 매일 20:50(베트남 18:50)에 보이토스가 새로 달아요.",
+  track:"감시 종목 전체를 1시간마다 업데이트해요. 종목을 추가·삭제하면 2~3분 뒤 바로 다시 모아요. 기사 호재·악재 이유는 매일 20:50(베트남 18:50)에 보이토스가 새로 달아요.",
   vinv:"시세는 실시간이에요. 국내·미국 주식은 네이버, 코인은 업비트 값이에요. 화면을 켜 둔 동안 1분마다 손익을 다시 계산해요. 종목 자료는 1시간마다 업데이트돼요.",
   own:"19:00(베트남 17:00) 뒤에 하루 한 번 새 공시를 확인해요. 못 읽은 종목이 남으면 1시간마다 이어서 읽어요. 정기보고서는 분기마다, 5% 보고·임원 보고는 나올 때마다 반영돼요.",
   profile:"새 사업·분기 보고서와 공시를 21:00(베트남 19:00) 뒤에 하루 한 번 확인해요. 못 읽은 종목이 남으면 1시간마다 이어서 읽어요. 보이토스 정리는 매일 01:19(베트남 23:19)에 감시 종목부터 몇 곳씩 더해져요.",
@@ -3781,8 +3781,12 @@ function wtWrap(c,past){const it=wtFind(c);const h=it&&myHold(it,c);const inner=
   const L=trkList().current,ix=L.findIndex(x=>x.id===c.id);
   const mv=`<div class="wmvb"><button data-wmv="${esc(c.id)}" data-d="-1" ${ix<=0?"disabled":""} title="앞으로(위로) 옮기기">▲ 위로</button><button data-wmv="${esc(c.id)}" data-d="1" ${ix>=L.length-1?"disabled":""} title="뒤로(아래로) 옮기기">▼ 아래로</button></div>`;
   return `<div class="wcw">${inner}${mv}${wtDel===c.id?`<div class="wdelq"><span>${esc(c.name)}을(를) 감시에서 뺄까요? 삭제 종목으로 옮겨서 기록은 남아요.${(()=>{const r=WRS[c.id];if(!r)return"";const md=(r.model_disagreements||[]),op=md.filter(d=>d.resolved===false).length;return ` 🔬 딥리서치${md.length?`(의견 차이 ${md.length}건${op?`, 미정 ${op}건`:""})`:""}는 지우지 않고 보관해요(다시 감시하면 그대로 보여요).`})()}</span><button data-wdelok="${esc(c.id)}">삭제</button><button data-wdelno>취소</button></div>`:`<button class="wdel" data-wdel="${esc(c.id)}" title="감시에서 빼기">✕<span class="wdt"> 삭제</span></button>`}</div>`}
+/* 맨 위 안내: 한 종목이 아니라 감시 종목 전체를 보는 화면이에요 (2026-12-28 사용자 요청) */
+function wtAbout(L,cur){const C=L.current,n=C.length,k=t=>C.filter(c=>c.type===t).length,g=x=>((x.trend||{}).label||""),up=cur.filter(x=>g(x).includes("상승")).length,dn=cur.filter(x=>g(x).includes("하락")).length,no=n-cur.length;
+  const by=[["국내주식","kr"],["미국주식","us"],["코인","coin"]].filter(([,t])=>k(t)).map(([a,t])=>`${a} ${k(t)}개`).join(", ");
+  return `<p class="c1w wide" id="wtabout"><b>🔭 이 화면은</b> ${n?`내 감시 종목 ${n}개를 모두 함께 지켜보는 곳이에요. ${by}예요.`:"내가 넣은 감시 종목을 모두 함께 지켜보는 곳이에요."} 종목마다 추세, 급등락 이유, 호재·악재 기사를 1시간마다 확인하고, 주식은 공시와 수급도 함께 봐요. ${cur.length?`지금 추세는 상승 쪽 ${up}개, 하락 쪽 ${dn}개${cur.length-up-dn?`, 그 밖 ${cur.length-up-dn}개`:""}예요. `:""}${n&&no?`${no}개는 아직 자료를 모으는 중이에요. `:""}사고파는 신호가 아니에요.</p>`}
 function wtBar(L){const n=L.current.length;
-  return `<div class="wide wtbar"><b>${acct?`<span class="wme">👤 ${esc(acct.id)}</span> `:""}내 감시 종목 ${n}/${TRK_MAX}</b>${canEdit()?`<button class="wadd" data-wtadd ${n>=TRK_MAX?"disabled":""}>${wtAdd?"닫기":"＋ 종목 추가"}</button><small class="sm">내 목록은 나만 보고 바꿀 수 있어요</small><p class="tapnote" style="flex-basis:100%;margin:2px 0 0">종목 카드를 누르면 아래에 신호·차트·🔬 딥리서치가 열려요. 카드의 <b>🔬 딥리서치 완료 / 안 됨</b> 표시로 정리 여부를 바로 볼 수 있어요.</p>`:'<small class="sm">로그인하면 나만의 종목을 넣을 수 있어요</small>'}${wtMsg?`<small class="wmsg">${esc(wtMsg)}</small>`:""}</div>
+  return `<div class="wide wtbar"><b>${acct?`<span class="wme">👤 ${esc(acct.id)}</span> `:""}내 감시 종목 ${n}/${TRK_MAX}</b>${canEdit()?`<button class="wadd" data-wtadd ${n>=TRK_MAX?"disabled":""}>${wtAdd?"닫기":"＋ 종목 추가"}</button><small class="sm">내 목록은 나만 보고 바꿀 수 있어요</small><p class="tapnote" style="flex-basis:100%;margin:2px 0 0">감시 종목 전체가 아래 카드로 나와요. 카드를 누르면 그 종목의 신호·차트·🔬 딥리서치가 아래에 열려요. 카드의 <b>🔬 딥리서치 완료 / 안 됨</b> 표시로 정리 여부를 바로 볼 수 있어요.</p>`:'<small class="sm">로그인하면 나만의 종목을 넣을 수 있어요</small>'}${wtMsg?`<small class="wmsg">${esc(wtMsg)}</small>`:""}</div>
   ${wtAdd&&canEdit()?`<div class="wide wsrch"><input id="wtq" placeholder="👆 종목 이름이나 코드 (예: 삼성전자, 005930, 테슬라, TSLA, 비트코인)" autocomplete="off"><div id="wtres"><p class="note">국내주식·미국주식·코인에서 찾아요. 눌러서 추가하세요.</p></div></div>`:""}`}
 function wtSearch(q){const box=$("wtres");if(!box)return;q=qn(q);if(!q){box.innerHTML='<p class="note">국내주식·미국주식·코인에서 찾아요. 눌러서 추가하세요.</p>';return}
   const L=trkList(),have=new Set(L.current.map(c=>c.id));const out=[];
@@ -4333,11 +4337,11 @@ function renderTrack(){const box=$("trk");$("cnt").textContent="";
   if(!wtSel||!WT.items.find(x=>x.id===wtSel)||!LL.current.concat(LL.past).find(c=>c.id===wtSel))wtSel=(cur[0]||{}).id;const it=WT.items.find(x=>x.id===wtSel);
   const alerts=cur.flatMap(x=>(x.signals||[]).filter(s=>s[0]).map(s=>[x,s]));
   let h=`<div class="tq wide"><h3 style="margin:0">🔭 종목 감시</h3><small class="sm">${ymdhm(WT.updated)} 갱신 · 1시간마다</small></div>
-    ${wtBar(LL)}<div class="wide">${LL.current.length?`<div class="wgrid">${LL.current.map(c=>wtWrap(c)).join("")}</div>`:`<p class="empty">${LL.loading?"내 감시 목록을 불러오는 중이에요.":"아직 감시하는 종목이 없어요. 위의 ＋ 종목 추가로 내 종목을 넣어 보세요. 넣은 종목은 나만 보여요."}</p>`}</div>
+    ${wtAbout(LL,cur)}${wtBar(LL)}<div class="wide">${LL.current.length?`<div class="wgrid">${LL.current.map(c=>wtWrap(c)).join("")}</div>`:`<p class="empty">${LL.loading?"내 감시 목록을 불러오는 중이에요.":"아직 감시하는 종목이 없어요. 위의 ＋ 종목 추가로 내 종목을 넣어 보세요. 넣은 종목은 나만 보여요."}</p>`}</div>
     ${canEdit()&&LL.current.length?`<p class="note wide">💼 수량·평단가를 넣어 손익을 보는 가상투자(모의투자 연습)는 따로 떼어 냈어요. <button class="lnk" data-c="vinv">💼 가상투자(모의투자) 바로가기</button></p>`:""}
     ${alerts.length?`<details class="wide sigbox"${store.get("sigopen",false)?" open":""}><summary><b>지금 걸린 신호 모아 보기</b> <span class="up">좋음 ${alerts.filter(a=>a[1][0]>0).length}</span> · <span class="down">주의 ${alerts.filter(a=>a[1][0]<0).length}</span> <small class="sm">눌러서 펼치기</small></summary><ul class="wsig">${alerts.slice(0,12).map(([x,[lv,t]])=>`<li class="${lv>0?"g":"b"}"><i>${lv>0?"좋음":"주의"}</i><span><b data-wt="${esc(x.id)}" class="wlink">${esc(x.name)}</b>${x.type!=="coin"?mkb(x.id,x.name,null,true):""} ${esc(t)}</span></li>`).join("")}</ul></details>`:""}`;
   h+=agBox()+coMatrix()+scBox("techins");
-  if(it){if(it.type==="coin")h+=`<p class="note wide">코인 하나를 오래 지켜보려면 🧿 코인 추적_1종에서 골라 보세요. XRP를 고르면 ETF·거래소 지갑·도입 소식까지 나와요. <button class="lnk" data-c="xrp">코인 추적_1종 열기</button></p>`;
+  if(it){if(it.type==="coin")h+=`<p class="note wide">코인 하나를 정해 시장온도와 계속 추적할지까지 보는 곳은 따로 있어요. <button class="lnk" data-c="xrp">코인 추적_1종 열기</button></p>`;
     const pc=LL.past.find(c=>c.id===it.id),ph=pc&&!LL.current.some(c=>c.id===it.id)&&myHold(it,pc);
     if(ph)h+=`<p class="wsay wide">지난 종목이에요. ${esc(ph.since)}부터 ${esc(ph.until||"")}까지 감시했고, 그동안 ${wpc(ph.from_since)}, 뺀 뒤 지금까지 ${wpc(ph.after)}예요.</p>`;
     h+=wtDetail(it)}
