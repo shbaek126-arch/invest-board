@@ -108,6 +108,22 @@ assert Z.people(47) == "+4만 7천 명" and Z.people(-6) == "-6천 명" and Z.pe
 q = Z.pick([[str(i), 99 if i == 77 else -9 if i == 5 else i % 3] for i in range(300)])
 assert len(q) <= 34 and {q[0][0], q[-1][0], "77", "5"} <= {"0", "299"} | {r[0] for r in q}
 
+# '이렇게 되면 이렇게 돼요': 지금 어느 경우인지 고르고, 자료가 모자라면 고르지 않아요(2026-12-28 사용자 요청)
+def cs(d, h="1Y"):
+    return {k: v["case"]["id"] for k, v in run(d)["horizons"][h]["layer_rollup"].items()}
+
+
+up, dn = daily(lambda t: 3 + 2 * t), daily(lambda t: 100 - 50 * t)
+assert cs(data())["real"] == cs(data())["credit"] == "calm"
+assert cs(data(hy=up))["credit"] == "us" and cs(data(kr_aa=daily(lambda t: .5 + .5 * t)))["credit"] == "kr" and cs(data(kr_aa=daily(lambda t: .5 + .5 * t), hy=up))["credit"] == "both"
+assert cs(data(kospi=dn))["price"] == "only" and cs(data(kospi=dn, hy=up))["price"] == "spread" and cs(data(kospi=dn, usdkrw=daily(lambda t: 1000 + 500 * t)))["price"] == "won"
+assert cs(data(vix=daily(lambda t: 15 + 40 * t)))["price"] == "early"
+assert cs(data(), "1W")["real"] is None and "고르지 않았어요" in run(data())["horizons"]["1W"]["layer_rollup"]["real"]["case"]["why"]
+for k, v in Z.HOW.items():
+    ids = [c["id"] for c in v["flow"]]
+    assert len(ids) == len(set(ids)) >= 4 and all(c["when"] and c["then"] and c["look"] for c in v["flow"]) and v["judge"], k
+assert all(y["case"]["id"] is None for x in empty["horizons"].values() for y in x["layer_rollup"].values())
+
 # 국내 신용: 어느 나라 신용인지 이름을 바로 적고, 못 받으면 지난 값과 지난 날짜 그대로
 assert run(data(kr_aa=daily(lambda t: .5 + .5 * t)))["horizons"]["1Y"]["direction_tag"] == "국내 신용이 약해짐"
 assert run(data(kr_aa=daily(lambda t: .5 + .5 * t), hy=daily(lambda t: 3 + 2 * t)))["horizons"]["1Y"]["direction_tag"] == "미국·국내 신용이 약해짐"
