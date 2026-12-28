@@ -138,6 +138,17 @@ def fix_future(when):
     return when
 
 
+NAIVE = re.compile(r"\s*\d{4}-\d\d-\d\d \d\d:\d\d(:\d\d)?\s*")
+
+
+def when_of(raw, parsed, site):
+    """기사 시각. 국내 사이트가 시간대 없이 적은 '2026-12-28 09:43:00' 은 한국 시간이에요(그대로 두면 9시간 늦은 새 기사로 보여요)."""
+    when = datetime.fromtimestamp(calendar.timegm(parsed), timezone.utc)
+    if NAIVE.fullmatch(raw or "") and (urlsplit(site).hostname or "").endswith(".kr"):
+        return when - timedelta(hours=9)
+    return fix_future(when)
+
+
 def rss(url, name, market):
     parsed = feedparser.parse(get(url).content)
     out = []
@@ -155,7 +166,7 @@ def rss(url, name, market):
         out.append({
             "id": "rss:" + hashlib.md5(link.encode()).hexdigest()[:16],
             "market": market, "source": name,
-            "time": fix_future(datetime.fromtimestamp(calendar.timegm(t), timezone.utc)).isoformat(),
+            "time": when_of(e.get("published") or e.get("updated"), t, url).isoformat(),
             "title": title,
             "summary": squash(summary)[:400], "url": link, "link": "",
         })
@@ -205,7 +216,10 @@ def trim(it, base):
             it["title"] = excerpt.clip(it["title"], limit=excerpt.TITLE_MAX)
             it["kw"] = list(dict.fromkeys(excerpt.words(full, it["title"], excerpt.board_rx(), it["title"]) + it.get("kw", [])))
             it["summary"] = ""  # 제목이 이미 글 앞부분이에요
-    return excerpt.shorten(it)
+    excerpt.shorten(it)
+    if permits.no_kw(it["url"]):
+        it["kw"] = []
+    return it
 
 
 SLOW_HOSTS = ("coindesk.com",)   # 자주 부르면 막는 해외 사이트: 30분에 한 번만
