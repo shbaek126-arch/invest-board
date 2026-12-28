@@ -39,6 +39,8 @@ python3 tests/test_flows.py
 python3 tests/test_krclose.py
 python3 tests/test_feeds.py
 python3 tests/test_excerpt.py
+node scripts/build_news.mjs --check
+node --test src/news/newsSanitizer.test.ts
 python3 tests/test_tgkeep.py
 python3 collector/permits.py --check
 python3 tests/test_permits.py

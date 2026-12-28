@@ -26,6 +26,7 @@ import feedparser
 import requests
 
 import excerpt
+import permits
 import tgkeep
 from bs4 import BeautifulSoup
 
@@ -696,6 +697,9 @@ def norm_key(title):
     return re.sub(r"[^0-9a-z가-힣]", "", t.lower())[:50]
 
 
+CLASS_RX = [rx for _, rx in KIND_RX + NAT_RX + LAW_RX] + [rx for _, _, rx in OPS_RX] + [MKT_RX]
+
+
 def classify(text):
     k = [n for n, rx in KIND_RX if rx.search(text)]
     if not k and MKT_RX.search(text):
@@ -728,7 +732,7 @@ def collect_news(old, tags=None):
 
     def add(r):
         nonlocal got
-        title = re.sub(r"\s+", " ", r["title"]).strip()
+        title = excerpt.headline(r["title"], r.get("source"))
         title = re.sub(r"^\[(.+)\]$", r"\1", title)
         if not title or tgkeep.gone(r.get("source")) or not (CRYPTO_RX.search(title + " " + r.get("summary", "")[:200] + " " + " ".join(r.get("kw") or [])) or any(x.search(title) for x in prx)):
             return
@@ -738,7 +742,7 @@ def collect_news(old, tags=None):
         keys.add(key)
         iid = hashlib.md5(key.encode()).hexdigest()[:12]
         items[iid] = {"id": iid, "title": title, "url": r.get("url", ""), "source": r.get("source", ""), "time": r["time"],
-                      "sum": excerpt.clip(r.get("summary"), title)}
+                      **({"kw": r["kw"][:3]} if r.get("kw") and len(title) < 25 else {})}
         got += 1
 
     try:
@@ -767,11 +771,14 @@ def collect_news(old, tags=None):
     for it in sorted(items.values(), key=lambda i: i["time"], reverse=True):
         if it["time"] < cut or it["time"] > (now + timedelta(hours=1)).isoformat():
             continue
-        # 제목으로 나눈다 (요약은 여러 소식을 묶은 글이 많아 엉뚱한 갈래가 붙음). 제목이 아주 짧을 때만 요약 앞부분을 더한다
-        txt = it["title"] if len(it["title"]) >= 25 else it["title"] + " " + it.get("sum", "")[:80]
+        # 남의 글은 남기지 않는다 (2026-12-28). 전에 남긴 앞부분은 짧은 제목일 때만 분류 낱말로 바꾸고 지운다
+        s = it.pop("sum", "")
+        if s and len(it["title"]) < 25 and not permits.no_kw(it.get("url")):
+            it["kw"] = list(dict.fromkeys(excerpt.words(s, it["title"], CLASS_RX + [rx for _, _, rx in tags or []]) + (it.get("kw") or [])))
+        # 제목으로 나눈다 (받은 글은 여러 소식을 묶은 것이 많아 엉뚱한 갈래가 붙음). 제목이 아주 짧을 때만 남긴 낱말을 더한다
+        txt = " ".join([it["title"], *(it.get("kw") or [])])
         it["k"], it["nat"], it["ops"], it["law"] = classify(txt)
         it["coin"] = [k for k, _, rx in tags or [(k, "", rx) for k, rx in CORE_RX] if rx.search(txt)]
-        it["sum"] = excerpt.clip(it.get("sum"), it["title"])  # 전에 길게 남긴 것도 줄여요 (2026-12-24)
         if not it["k"]:
             continue
         if it["k"] == ["시장 흐름"] and it["time"] < cut_mkt:  # 단순 시세 기사는 4일만

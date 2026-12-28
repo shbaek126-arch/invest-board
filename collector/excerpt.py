@@ -1,8 +1,10 @@
-"""기사·텔레그램 글을 짧게만 남기는 도구 (2026-12-24 사용자 결정, 저작권 점검 뒤).
+"""기사·텔레그램 글에서 제목·출처·원문 링크만 남기는 도구 (2026-12-28 사용자 결정, 앞부분 60자도 남기지 않아요).
 
-저장소와 자료 파일은 누구나 볼 수 있어요. 그래서 남의 글은 제목·짧은 앞부분·원문 링크만 남겨요.
-- clip : 앞부분 60자까지만. 제목을 되풀이하면 비워요.
-- words: 잘려 나간 글에 있던 분야·종목 이름·분위기 낱말만 (kw 칸). 문장은 남기지 않아요.
+저장소와 자료 파일은 누구나 볼 수 있어요. 그래서 남의 글은 한 문장도 옮기지 않아요.
+- shorten : 받은 글을 비우고 낱말(kw)만 남겨요. 전에 남겨 둔 앞부분도 지워요.
+- headline: [멕시코=홍길동 특파원] 같은 기자 이름표를 떼고, 출처 이름뿐인 제목은 비워요.
+- clip    : 텔레그램 글의 긴 첫 줄을 제목으로 쓸 때만 줄여요.
+- words   : 지운 글에 있던 분야·종목 이름·분위기 낱말만 (kw 칸). 문장은 남기지 않아요.
          낱말 통계(산업 흐름·분위기)와 관심 종목·분야 찾기가 전과 같은 기준으로 이어지게 하려는 거예요.
 """
 import json
@@ -10,25 +12,45 @@ import re
 from pathlib import Path
 
 import newsnoise
+import permits
 
 DOCS = Path(__file__).resolve().parent.parent / "docs"
-LIMIT = 60        # 앞부분 글자 수
-TITLE_MAX = 100   # 텔레그램 글은 제목이 따로 없어 첫 줄을 제목으로 써요. 그 첫 줄의 한도
+TITLE_MAX = 100   # 텔레그램 글은 제목이 따로 없어 첫 줄을 제목으로 써요. 이보다 길면 제목이 아니라 본문 문장이에요
+TITLE_CUT = 60    # 그런 첫 줄은 여기까지만
 WORD_MAX = 20     # 이보다 길게 걸린 것은 낱말이 아니라 문장이라서 담지 않아요
 KW_MAX = 30
 NOTICE = re.compile(r"<?\s*저작권자.{0,40}(?:무단|금지).*$", re.S)
 
+DROP = ("byline", "leadExcerpt", "summaryBullets", "telegramMirrorText", "sum")   # 저장하기 전에 지우는 칸 (src/news/newsSanitizer.ts 와 같게)
+# 제목 다듬기: src/news/newsSanitizer.ts cleanHeadline 과 같은 규칙. 두 쪽 모두 tests/news_titles.json 으로 확인해요
+BRACKETS = (re.compile(r"[\[(【][^\[\]()【】]{0,25}(?:특파원|기자|통신원)[\])】]"),
+            re.compile(r"[\[(【](?:[가-힣·\s]{1,12}=\s*)?(?:뉴스1|연합뉴스|뉴시스|이데일리|블록미디어|매일경제|한국경제|매경|한경|동아일보|경향신문)[\])】]"))
+BYLINE = re.compile(r"^[가-힣]{2,4}\s*(?:특파원|기자|통신원)\s*(?:[=:|/]\s*|$)")
+BULLET = re.compile(r"^(?:[•▪▶]\s*|❇\ufe0f?\s*|[-*]\s+)+")
 
-def key(s):
-    return re.sub(r"[\W_]", "", s or "").lower()
+
+def squash(s):
+    return re.sub(r"\s+", " ", s or "").strip()
 
 
-def clip(text, title="", limit=LIMIT):
-    """앞부분 limit 자까지 (낱말 가운데서 자르지 않아요). 이미 짧은 글은 그대로 둬요."""
-    s = re.sub(r"\s+", " ", NOTICE.sub("", text or "")).strip()
-    t = key(title)
-    if t and key(s).startswith(t[:40]):  # 구글 뉴스처럼 제목을 되풀이하는 요약
+def headline(title, source=""):
+    """기자 이름표와 앞 기호를 뗀 제목. 남는 것이 없거나 출처 이름뿐이면 빈 글"""
+    raw = squash(title)
+    s = BULLET.sub("", raw)
+    for rx in BRACKETS:
+        s = rx.sub(" ", s)
+    s = squash(BYLINE.sub("", squash(s)))
+    k = re.sub(r"[^a-z0-9가-힣]", "", s.lower())
+    if not k or (source and k == re.sub(r"[^a-z0-9가-힣]", "", source.lower())):
         return ""
+    if raw.startswith("- ") and re.fullmatch(r"[^-]{2,40}", s) and s.count(" ") < 2:  # 제목이 비면 구글 뉴스가 '- 매체명'만 돌려줘요
+        return ""
+    return s
+
+
+def clip(text, limit=TITLE_CUT):
+    """앞에서 limit 자까지 (낱말 가운데서 자르지 않아요). 이미 짧은 글은 그대로 둬요."""
+    s = re.sub(r"\s+", " ", NOTICE.sub("", text or "")).strip()
     if len(s) <= limit:
         return s
     cut = s[:limit - 1]
@@ -51,7 +73,7 @@ def words(full, kept, rxs, title=""):
 
 
 def text(it):
-    """낱말을 찾을 때 쓰는 글: 제목 + 앞부분 + 남긴 낱말"""
+    """낱말을 찾을 때 쓰는 글: 제목 + 남긴 낱말 (저장하기 전이면 받은 글도)"""
     return " · ".join(x for x in (it.get("title"), it.get("summary"), " · ".join(it.get("kw") or [])) if x)
 
 
@@ -81,12 +103,14 @@ def board_rx():
 
 
 def shorten(it, rxs=None):
-    """기사 한 건을 짧게. 두 번 돌려도 결과가 같아요."""
+    """기사 한 건에서 글을 비우고 낱말만 남겨요. 두 번 돌려도 결과가 같아요."""
     title, full = it.get("title") or "", it.get("summary") or ""
-    if len(full) <= LIMIT and "kw" in it:
-        return it
-    short = clip(full, title)
-    kw = words(full, title + " " + short, board_rx() if rxs is None else rxs, title)
-    it["summary"] = short
-    it["kw"] = kw + [w for w in it.get("kw") or [] if w not in kw]
+    if full or "kw" not in it:
+        kw = words(full, title, board_rx() if rxs is None else rxs, title)
+        it["kw"] = kw + [w for w in it.get("kw") or [] if w not in kw]
+    it["summary"] = ""
+    for k in DROP:
+        it.pop(k, None)
+    if permits.no_kw(it.get("url") or it.get("source_url")):  # 낱말도 남기지 않기로 한 곳
+        it["kw"] = []
     return it
