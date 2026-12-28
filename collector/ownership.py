@@ -1246,6 +1246,9 @@ def universe():
                 kr.setdefault(x["code"], x.get("name_kr") or x["name"]); tags[x["code"]].add(tg)
             elif x.get("mk") == "us" and x.get("code"):
                 us.setdefault(x["code"], x.get("name")); tags[x["code"]].add(tg)
+    for k, f in ((load("docs/data/commodity_firms.json", {}) or {}).get("firms") or {}).items():   # 🛢️ 원자재에 연결되는 회사
+        mk, code = k.split(":", 1)
+        (kr if mk == "kr" else us).setdefault(code, f["name"]); tags[code].add("원자재")
     wb = load("docs/whobuys.json", {}) or {}
     for s in sorted(wb.get("stocks", []), key=lambda s: -(s.get("cap") or 0)):
         kr.setdefault(s["c"], s["n"]); tags[s["c"]].add("수급")

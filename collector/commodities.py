@@ -4,6 +4,9 @@
   python collector/commodities.py --check    docs/data/commodity_guide.json(읽는 법)·docs/commodity_ai.json(보이토스 풀이) 점검
   python collector/commodities.py --dump 파일 풀이를 다시 쓸 때 볼 자료 묶음
 
+연결 회사(2026-12-28 사용자 요청)  생산·소비, 하는 일, 값이 오를 때 손익 방향, 매출처는 보고서를 읽고 docs/data/commodity_firms.json 에 손으로 적어요.
+        매출·이익과 주가는 여기서 하루 한 번 받아 commodities.json 의 firms 에 넣어요(국내 네이버 증권, 미국 회사 프로필 자료). 증권사 전망(E)은 넣지 않아요.
+
 값      네이버 증권 시장지표 목록(뉴욕·시카고·런던 거래소 종가). 날마다 data/commodity_hist.json 에 쌓아요.
 지난값  런던 금속은 네이버가 날짜별 값을 열어 둬요(guide 의 hist: prices). 뉴욕·시카고 선물은 2026-12-27 확인 때 로그인해야 보여서
         받지 않고(hist: list), 1년이 쌓일 때까지 추세만 대신하는 값(px: 상장지수펀드 또는 FRED)으로 재요. 화면에 무엇으로 쟀는지 꼭 적어요.
@@ -16,6 +19,7 @@ import os
 import re
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -27,6 +31,11 @@ OUT = DOCS / "commodities.json"
 HIST = ROOT / "data" / "commodity_hist.json"
 GUIDE = DOCS / "data" / "commodity_guide.json"
 AI = DOCS / "commodity_ai.json"
+FIRMS = DOCS / "data" / "commodity_firms.json"
+FIRM_HOURS = 20                      # 회사 숫자는 하루 한 번이면 넉넉해요
+ROLES = ("생산", "소비", "생산·소비", "유통·운반")
+RISE = ("gain", "loss", "mixed", "small", "unk")      # 값이 오를 때: 이익 쪽·부담 쪽·엇갈림·영향 작음·확인 안 됨
+BASIS = ("보고서", "해석")            # 회사가 보고서에 적은 방향인지, 보이토스가 사업 구조로 읽은 것인지
 KST = timezone(timedelta(hours=9))
 KEEP_DAYS = 900
 FULL_PAGES, DAILY_PAGES = 10, 1      # 한 쪽에 60거래일. 처음에만 길게 받아요
@@ -392,6 +401,84 @@ def build(guide, hist, old, now, docs, prices, snaps, proxy=None):
             "kospi": k3, "base": base, "summary": summary(items), "macro": macro(docs["ihist"], docs["cards"]), "items": items, "by_industry": flip(items, trade), "errors": errors}, nh
 
 
+def quarter_yoy(rows):
+    """분기 평균값이 1년 전 같은 분기보다 몇 % 달라졌는지 {"2026.09": 12.3}. 석 달이 다 있는 분기만 세요."""
+    q = {}
+    for d, v in rows:
+        y, m = int(d[:4]), int(d[5:7])
+        q.setdefault((y, (m + 2) // 3 * 3), {}).setdefault(m, []).append(v)
+    avg = {k: sum(sum(v) / len(v) for v in ms.values()) / 3 for k, ms in q.items() if len(ms) == 3}
+    return {f"{y}.{m:02d}": round((v / avg[(y - 1, m)] - 1) * 100, 1) for (y, m), v in sorted(avg.items()) if avg.get((y - 1, m))}
+
+
+def same_weeks(a, b, n=52, least=40):
+    """두 값이 같은 쪽으로 움직인 주의 수 [같은 쪽, 견준 주]. 기록이 모자라면 None."""
+    A, B = ({date.fromisoformat(d).isocalendar()[:2]: v for d, v in r} for r in (a, b))
+    ks = sorted(set(A) & set(B))[-(n + 1):]
+    mv = [((A[k] - A[j]), (B[k] - B[j])) for j, k in zip(ks, ks[1:]) if A[k] != A[j] and B[k] != B[j]]
+    return [sum((x > 0) == (y > 0) for x, y in mv), len(mv)] if len(mv) >= least else None
+
+
+def fin_rows(j, last):
+    """네이버 재무 응답 -> [[분기, 매출, 영업이익, 순이익]] (억원). 증권사 전망 칸은 빼요."""
+    f = j.get("financeInfo") or {}
+    cols = {r["title"]: r.get("columns") or {} for r in f.get("rowList") or []}
+    sales = next((k for k in ("매출액", "영업수익", "순영업수익") if k in cols), None)
+    out = []
+    for t in f.get("trTitleList") or []:
+        if t.get("isConsensus") == "Y":
+            continue
+        v = [fnum((cols.get(k) or {}).get(t["key"], {}).get("value")) for k in (sales, "영업이익", "당기순이익")]
+        if v[0] is not None:
+            out.append([f"{t['key'][:4]}.{t['key'][4:6]}", *v])
+    return sorted(out)[-last:]
+
+
+def firm_of(k, meta, mats, lines, now, get_json, chart, prof):
+    """회사 하나의 매출·이익과 주가. 못 받은 칸은 비워요."""
+    mk, code = k.split(":")
+    out = {"cur": "억원" if mk == "kr" else "백만달러"}
+    if mk == "kr":
+        base = f"https://m.stock.naver.com/api/stock/{code}/finance/"
+        out["y"], out["q"] = fin_rows(get_json(base + "annual"), 2), fin_rows(get_json(base + "quarter"), 5)
+        url, tier = f"https://m.stock.naver.com/domestic/stock/{code}/finance/quarter", "aggregator_api"
+    else:
+        x = prof.get(k) or {}
+        out["y"], out["q"] = [[*r, None] for r in (x.get("fin_y") or [])[-2:]], [[*r, None] for r in (x.get("fin_q") or [])[-5:]]
+        url, tier = ((x.get("src") or {}).get("main") or {}).get("u"), "primary_filing"
+    if not out["y"] and not out["q"]:
+        raise RuntimeError("실적 없음")
+    rows = [r for r in chart(k, meta) if r[0] < now.date().isoformat()]     # 오늘 값에는 저녁 거래가 섞일 수 있어 어제까지만 봐요
+    if rows:
+        b = back(rows, rows[-1][0], SPANS["3m"], SLACK["3m"])
+        out.update(px_d=rows[-1][0], m3=round((rows[-1][1] / b[1] - 1) * 100, 1) if b else None)
+        out["co"] = {m: w for m in mats if (w := same_weeks(rows, lines.get(m) or []))}
+    y, m = map(int, (out["q"] or out["y"])[-1][0].split("."))
+    end = (date(y + m // 12, m % 12 + 1, 1) - timedelta(days=1)).isoformat()
+    return {**out, "prof": k in prof, "at": now.isoformat(timespec="seconds"), **src(end + "T00:00:00+09:00", 24 * 175, tier, url, bool(url))}
+
+
+def firms_of(F, old, now, lines, get_json, chart, prof):
+    """연결 회사의 숫자. 하루 안에 받은 것은 다시 쓰고, 못 받으면 지난 숫자와 지난 날짜를 그대로 둬요."""
+    mats = {}
+    for i, x in (F.get("items") or {}).items():
+        for ln in x["links"]:
+            mats.setdefault(ln["firm"], []).append(i)
+    old = old or {}
+
+    def one(k):
+        o = old.get(k)
+        if o and _ts(o.get("at")) and now - _ts(o["at"]) < timedelta(hours=FIRM_HOURS):
+            return o, None
+        try:
+            return firm_of(k, F["firms"][k], mats[k], lines, now, get_json, chart, prof), None
+        except Exception:  # noqa: BLE001
+            return o, k
+    with ThreadPoolExecutor(4) as pool:
+        got = list(pool.map(one, mats))
+    return {k: o for k, (o, _) in zip(mats, got) if o}, [b for _, b in got if b]
+
+
 def snapshot(cats, get):
     """네이버 시장지표 목록의 지금 값 {코드: {d, v, name, unit}}. 실패한 묶음은 건너뛰어요."""
     out, bad = {}, []
@@ -452,6 +539,43 @@ def check_guide(G):
         if x.get("source_tier") != "PENDING_SOURCE" or x.get("resolved") is not False or not x.get("why"):
             P.append(f"준비 중 {x.get('name')}: PENDING_SOURCE·resolved·why 확인")
     P += [f"권유로 읽힐 수 있는 말: …{DIRECT.search(t).group(0)}…" for t in _texts(G) if DIRECT.search(t)]
+    return P
+
+
+def check_firms(F, G):
+    """연결 회사 파일: 모든 원자재에 회사가 있고, 칸이 다 찼고, 근거 보고서가 달렸는지."""
+    from boardcheck import DIRECT  # noqa: PLC0415
+    P, firms, its = [], F.get("firms") or {}, F.get("items") or {}
+    if not _ts(F.get("updated")):
+        P.append("연결 회사: updated 확인")
+    P += [f"연결 회사: {g['name']} 이 빠졌어요" for g in G["items"] if g["id"] not in its]
+    used = set()
+    for k, f in firms.items():
+        if not re.fullmatch(r"kr:\d{6}|us:[A-Z.]+", k) or any(not f.get(x) for x in ("name", "biz", "cust", "src")):
+            P.append(f"연결 회사 {k}: 이름·사업·매출처·출처 칸 확인")
+        for s in f.get("src") or []:
+            if not str(s.get("url", "")).startswith("https://") or s.get("source_tier") not in TIERS or s.get("read") not in READS or not s.get("title") or not re.fullmatch(r"\d{4}-\d\d-\d\d", str(s.get("date"))):
+                P.append(f"연결 회사 {k}: 출처의 주소·등급·읽음·제목·날짜 확인")
+    for i, x in its.items():
+        n = x.get("insight") or {}
+        if any(not n.get(f) for f in ("mean", "so", "flow", "judge")) or len(n.get("flow") or []) < 2 or any(not w.get("when") or not w.get("then") for w in n.get("flow") or []):
+            P.append(f"연결 회사 {i}: insight 의 mean·so·flow(둘 이상)·judge 확인")
+        if len(x.get("links") or []) < 2:
+            P.append(f"연결 회사 {i}: 회사가 두 곳이 안 돼요")
+        seen = set()
+        for ln in x.get("links") or []:
+            k = ln.get("firm")
+            used.add(k)
+            if k not in firms or k in seen:
+                P.append(f"연결 회사 {i}: {k} 이(가) 명단에 없거나 두 번 나와요")
+            seen.add(k)
+            if ln.get("role") not in ROLES or ln.get("rise") not in RISE or ln.get("basis") not in BASIS or any(not ln.get(f) for f in ("does", "size", "why", "fall", "check")):
+                P.append(f"연결 회사 {i}·{k}: role·rise·basis·does·size·why·fall·check 확인")
+        for g in x.get("gaps") or []:
+            if g.get("resolved") is not False or not g.get("text"):
+                P.append(f"연결 회사 {i}: gaps 는 text 와 resolved: false")
+    P += [f"연결 회사 {k}: 어느 원자재에도 이어지지 않아요" for k in firms if k not in used]
+    P += [f"권유로 읽힐 수 있는 말: …{DIRECT.search(t).group(0)}…" for t in _texts(F) if DIRECT.search(t)]
     return P
 
 
@@ -554,17 +678,31 @@ def main():
     D, nh = build(G, hist, load(OUT), now, docs, prices, snaps, proxy)
     if bad:
         D["errors"]["list"] = " / ".join(bad)
+    lines = {g["id"]: nh.get(g["id"]) or [] for g in G["items"]}     # 1년치가 안 쌓인 원자재는 대신 재는 값으로 견줘요
+    lines = {i: r if len(r) >= ENOUGH else clean(nh.get(f"px:{i}") or r) for i, r in lines.items()}
+    for i in D["items"]:
+        i["qy"] = dict(list(quarter_yoy(lines[i["id"]]).items())[-6:])
+    F, old = load(FIRMS), load(OUT)
+    prof = {f"{x['mk']}:{x['code']}": x for x in load(DOCS / "profile.json").get("items") or []}
+
+    def chart(k, meta):
+        kind, code = ("domestic", k[3:]) if k.startswith("kr:") else ("foreign", meta.get("nv") or k[3:])
+        try:
+            return naver_rows(get(f"https://api.stock.naver.com/chart/{kind}/item/{code}/day?startDateTime={now - timedelta(days=400):%Y%m%d}0000&endDateTime={now:%Y%m%d}2359").json())
+        except Exception:  # noqa: BLE001  (주가를 못 받아도 실적은 보여요)
+            return []
+    D["firms"], D["firms_bad"] = firms_of(F, old.get("firms"), now, lines, lambda u: get(u).json(), chart, prof)
     HIST.parent.mkdir(exist_ok=True)
     HIST.write_text(json.dumps(nh, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     OUT.write_text(json.dumps(D, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"원자재 {len(D['items'])}개, 추세를 잰 것 {sum(bool(i['price'] and i['price']['dir']) for i in D['items'])}개, 못 받은 것 {list(D['errors'])}")
+    print(f"원자재 {len(D['items'])}개, 추세를 잰 것 {sum(bool(i['price'] and i['price']['dir']) for i in D['items'])}개, 못 받은 것 {list(D['errors'])}, 연결 회사 {len(D['firms'])}곳, 이번에 못 받은 회사 {D['firms_bad']}")
 
 
 if __name__ == "__main__":
     if "--check" in sys.argv:
         G = load(GUIDE)
-        probs = check_guide(G) + check_ai(load(AI), G, head("docs/commodity_ai.json"))
-        print("\n".join("✗ " + p for p in probs) if probs else "commodity_guide.json·commodity_ai.json 문제 없음")
+        probs = check_guide(G) + check_firms(load(FIRMS), G) + check_ai(load(AI), G, head("docs/commodity_ai.json"))
+        print("\n".join("✗ " + p for p in probs) if probs else "commodity_guide.json·commodity_firms.json·commodity_ai.json 문제 없음")
         sys.exit(1 if probs else 0)
     elif "--dump" in sys.argv:
         dump(sys.argv[sys.argv.index("--dump") + 1])

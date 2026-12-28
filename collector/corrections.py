@@ -253,6 +253,14 @@ def _commodity_ai(F, j):
         F.put(k, "원자재 풀이", "", x["headline"], next(iter(x["sources"].values()))["url"])
 
 
+def _commodity_firms(F, j):
+    lab = {"gain": "이익 쪽", "loss": "부담 쪽", "mixed": "엇갈림", "small": "영향 작음", "unk": "확인 안 됨"}
+    for i, x in j["items"].items():
+        for ln in x["links"]:
+            f = j["firms"][ln["firm"]]
+            F.put(f["name"], f"원자재 {i} 값이 오를 때", "", f"{lab[ln['rise']]}({ln['basis']}): {ln['why']}", f["src"][-1]["url"])
+
+
 def _event_dates(F, j):
     for x in j["items"]:
         if x.get("p"):   # 몇 월치 발표인지 적힌 것만 날짜가 옮겨졌는지 견줄 수 있어요
@@ -385,7 +393,8 @@ PLAN = {
                ("coin_px.json", _coinpx, 24, API, "https://www.okx.com/", SRC_WHY), ("data/crypto_laws.json", _laws, 24 * 7, AI, None, AI_WHY)],
     "industry": [("briefing_ai.json", _brief("industry"), 48, AI, None, AI_WHY), ("sector_history.json", _sector, 30, API, None, "보드 뉴스 집계를 다시 셈"),
                  ("industry_ai.json", _industry, 24 * 10, AI, None, AI_WHY)],
-    "cmdt": [("commodities.json", _commodity, 12, API, "https://stock.naver.com/marketindex", SRC_WHY), ("commodity_ai.json", _commodity_ai, 24 * 14, AI, None, AI_WHY)],
+    "cmdt": [("commodities.json", _commodity, 12, API, "https://stock.naver.com/marketindex", SRC_WHY), ("commodity_ai.json", _commodity_ai, 24 * 14, AI, None, AI_WHY),
+             ("data/commodity_firms.json", _commodity_firms, 24 * 120, AI, None, AI_WHY)],
     "trade": [("trade.json", _trade, 48, FIL, "https://www.motir.go.kr/", "산업통상부 잠정치·확정치 바뀜(원문 사유 미확인)")],
     "money": [("briefing_ai.json", _brief("money"), 48, AI, None, AI_WHY), ("flows.json", _flows, 80, API, "https://m.stock.naver.com/", SRC_WHY),
               ("holdings.json", _f13, 48, FIL, "https://www.sec.gov/", "13F 정정 보고 또는 다시 읽음(사유 미확인)"),
