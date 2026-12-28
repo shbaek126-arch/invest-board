@@ -84,6 +84,27 @@ def group_of(name):
     return GROUPS[-1][0]
 
 
+def add_board(themes, stocks):
+    """보이토스가 더한 테마(docs/flow_ai.json 의 themes, 2026-12-28 사용자 요청). 네이버에 시세가 있는 종목이 넷 이상일 때만 넣어요."""
+    try:
+        mine = json.loads((OUT.parent / "flow_ai.json").read_text(encoding="utf-8")).get("themes") or []
+    except Exception as e:  # noqa: BLE001 - 이 파일이 없어도 네이버 테마는 그대로 보여요
+        print("보드 테마를 못 읽음", e)
+        return 0
+    n = 0
+    for t in mine:
+        codes = [c for c in t["codes"] if c in stocks]
+        v = [stocks[c][2] for c in codes if stocks[c][2] is not None]
+        if len(codes) < 4 or not v:
+            print("보드 테마 건너뜀(시세 있는 종목이 넷보다 적음)", t["name"])
+            continue
+        themes.setdefault(t["group"], []).append({
+            "no": t["no"], "name": t["name"], "chg": round(sum(v) / len(v), 2), "rise": sum(x > 0 for x in v), "fall": sum(x < 0 for x in v),
+            "flat": sum(x == 0 for x in v), "codes": codes, "by": "board", "why": t["why"], "out": t.get("out", ""), "notes": {c: t["notes"][c] for c in codes}})
+        n += 1
+    return n
+
+
 def market_open(now):
     if now.weekday() >= 5:
         return False
@@ -151,6 +172,7 @@ def main():
         seen[name] = th
         themes.setdefault(group_of(name), []).append(th)
 
+    print("보드가 더한 테마", add_board(themes, stocks))
     groups = []
     for g, desc, _ in GROUPS:
         ts = themes.get(g, [])

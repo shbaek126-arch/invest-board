@@ -330,7 +330,7 @@ const RAW = "https://raw.githubusercontent.com/shbaek126-arch/invest-board";
 // 사람이 쓰는 몇 개 파일과 화면(index.html)은 main 에 있습니다. data 에 없으면 main 에서 찾습니다.
 // 사람·예약 작업이 main 에 직접 쓰는 파일 (collector/datasync.py 의 MAIN_ONLY 와 같게, 2026-12-18)
 const MAIN_ONLY = new Set(["/coin_track_ai.json", "/index.html", "/coins.json", "/advisor.json", "/briefing_ai.json", "/news_why.json",
-  "/discover_ai.json", "/review_ai.json", "/profile_ai.json", "/checks_ai.json", "/watch_ai.json", "/watch_research.json", "/industry_ai.json", "/commodity_ai.json", "/tts_lexicon.json"]);
+  "/discover_ai.json", "/review_ai.json", "/profile_ai.json", "/checks_ai.json", "/watch_ai.json", "/watch_research.json", "/industry_ai.json", "/flow_ai.json", "/commodity_ai.json", "/tts_lexicon.json"]);
 const TYPES = {
   html: "text/html; charset=utf-8", json: "application/json; charset=utf-8", js: "text/javascript; charset=utf-8",
   css: "text/css; charset=utf-8", png: "image/png", svg: "image/svg+xml", ico: "image/x-icon", txt: "text/plain; charset=utf-8",
@@ -343,9 +343,9 @@ const TYPES = {
 //   진짜 없는 파일(404)일 때만 다음 브랜치를 봐요. 받기에 실패했다고 main 의 옛 복사본을 보여 주지 않아요.
 const GH_API = "https://api.github.com/repos/shbaek126-arch/invest-board/contents/docs";
 let ENV = {}; // 요청·예약 실행이 시작될 때 넣어 둬요 (열쇠와 KV)
-const SNAP = ["/index.html", "/prose.js", "/glossary.html", "/review_ai.json", "/advisor.json", "/checks_ai.json", "/briefing_ai.json", "/discover_ai.json", "/watch_ai.json", "/industry_ai.json", "/news_why.json",
+const SNAP = ["/index.html", "/prose.js", "/glossary.html", "/review_ai.json", "/advisor.json", "/checks_ai.json", "/briefing_ai.json", "/discover_ai.json", "/watch_ai.json", "/industry_ai.json", "/flow_ai.json", "/news_why.json",
   "/profile_ai.json", "/watch_research.json", "/coins.json", "/tts_lexicon.json", "/news.json", "/watch.json", "/review.json", "/discover.json", "/market/idx.json", "/market/kr.json", "/market/us.json", "/market/coins.json",
-  "/insights.json", "/briefing.json", "/now_brief.json", "/hangyeol.json", "/themes.json", "/theme_perf.json", "/flows.json", "/indicators.json", "/events.json", "/horizons.json", "/feeds.json", "/commodities.json", "/commodity_ai.json", "/data/commodity_guide.json", "/agenda.json", "/crypto.json", "/coin_pool.json", "/coin_index.json", "/coin_px.json", "/coin_track.json", "/coin_track_ai.json", "/xrp.json",
+  "/insights.json", "/briefing.json", "/now_brief.json", "/hangyeol.json", "/themes.json", "/theme_perf.json", "/theme_flow.json", "/flows.json", "/indicators.json", "/events.json", "/horizons.json", "/feeds.json", "/commodities.json", "/commodity_ai.json", "/data/commodity_guide.json", "/agenda.json", "/crypto.json", "/coin_pool.json", "/coin_index.json", "/coin_px.json", "/coin_track.json", "/coin_track_ai.json", "/xrp.json",
   "/trade.json", "/ownership.json", "/corrections.json", "/health.json", "/score.json", "/card_fin.json", "/data/event_guide.json", "/data/event_calendar.json", "/data/event_ai.json", "/data/monitor_guide.json", "/data/read_guide.json", "/data/glossary.json"];
 async function tryFetch(url, init, ms = 8000) { // 답이 늦으면 끊고 다음 길로. 답이 오기 시작한 뒤에는 끊지 않아요
   const c = new AbortController(), t = setTimeout(() => c.abort(), ms);

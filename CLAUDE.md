@@ -7,7 +7,7 @@
   `python3 collector/datasync.py pull` 을 실행해서 최신 자료를 받아 오세요.
   (`briefing.py --dump`, `hangyeol.py` 는 Actions 밖에서 돌리면 알아서 한 번 받아 와요.)
 - main 에서 사람이·예약 작업이 직접 쓰는 파일만 main 에 커밋해요:
-  `docs/index.html`, `docs/advisor.json`, `docs/briefing_ai.json`, `docs/news_why.json`, `docs/coins.json`, `docs/discover_ai.json`, `docs/review_ai.json`, `docs/profile_ai.json`, `docs/profile_deep/`(🏢 회사 프로필 항목별 인사이트, 회사마다 파일 하나), `docs/checks_ai.json`(보이토스 확인 보고), `docs/watch_ai.json`(🧭 종목별 종합 점검), `docs/watch_research.json`(🔬 종목 딥리서치·교차검증), `docs/industry_ai.json`(🩺 산업 진단), `docs/coin_track_ai.json`(🧿 코인 추적 판단), `docs/commodity_ai.json`·`docs/data/commodity_guide.json`(🛢️ 원자재 풀이와 읽는 법), `docs/data/event_guide.json`·`event_calendar.json`·`event_ai.json`·`event_backlog.json`(🗓️ 지표해석), `docs/data/monitor_guide.json`(신용·정책·실적 세 항목의 읽는 법), `docs/data/crypto_laws.json`(⚖️ 가상자산 법안 풀이), `docs/data/xrp_etf.json`(XRP ETF 성격·수수료), `docs/data/inst_profile.json`(세계 기관 소개·자산 순위), `docs/permits.json`(✅ 허락받은 출처), `docs/tts_lexicon.json`(음성 발음 사전), 코드(collector/, relay/, .github/).
+  `docs/index.html`, `docs/advisor.json`, `docs/briefing_ai.json`, `docs/news_why.json`, `docs/coins.json`, `docs/discover_ai.json`, `docs/review_ai.json`, `docs/profile_ai.json`, `docs/profile_deep/`(🏢 회사 프로필 항목별 인사이트, 회사마다 파일 하나), `docs/checks_ai.json`(보이토스 확인 보고), `docs/watch_ai.json`(🧭 종목별 종합 점검), `docs/watch_research.json`(🔬 종목 딥리서치·교차검증), `docs/industry_ai.json`(🩺 산업 진단), `docs/flow_ai.json`(🧭 산업군별 소식 인사이트와 보드가 더한 테마), `docs/coin_track_ai.json`(🧿 코인 추적 판단), `docs/commodity_ai.json`·`docs/data/commodity_guide.json`(🛢️ 원자재 풀이와 읽는 법), `docs/data/event_guide.json`·`event_calendar.json`·`event_ai.json`·`event_backlog.json`(🗓️ 지표해석), `docs/data/monitor_guide.json`(신용·정책·실적 세 항목의 읽는 법), `docs/data/crypto_laws.json`(⚖️ 가상자산 법안 풀이), `docs/data/xrp_etf.json`(XRP ETF 성격·수수료), `docs/data/inst_profile.json`(세계 기관 소개·자산 순위), `docs/permits.json`(✅ 허락받은 출처), `docs/tts_lexicon.json`(음성 발음 사전), 코드(collector/, relay/, .github/).
   그 밖의 수집 자료 파일은 main 에 커밋하지 마세요.
 - 수집 workflow 는 `python collector/datasync.py pull` → 수집 → `python collector/datasync.py push "메시지" 파일...` 순서로 돌아요.
 - 화면은 Cloudflare 워커(relay/worker.js)가 raw.githubusercontent.com 의 data 브랜치 → main 순서로 찾아서 보여 줘요.
@@ -258,3 +258,11 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
    - 단계 묶음은 `막힘·지연`·`시행 앞둠`·`시행 중`·`발의 전` 넷이고 화면 `LW_ST`·`cryptolaws.py` `ST`·`tips.js` 를 함께 맞춰요. 본문을 연 출처만 쓰고, 못 연 원문과 엇갈린 숫자는 `gap` 에 적어요. `law` 는 `crypto.py` `LAWS` 의 이름과 같아야 관련 기사가 이어져요.
    - 지표해석 예약 작업의 `events.py --dump` 안 `crypto_laws` 묶음이 다시 확인할 법안(적어 둔 날짜가 지났거나 확인한 지 닷새 넘은 것, 하루 셋까지)을 알려 줘요. 이레가 지나면 화면에 '확인한 지 오래됨'이 붙고 음성으로 읽지 않아요.
    - 맨 위 안내(`cyAbout`)는 코인 하나가 아니라 가상자산 시장 전체 기준으로 써요. 회귀 테스트 `tests/test_cryptolaws.py`·`tests/test_cryptolaws.mjs`(게이트 9/11).
+
+37. **전체 산업 흐름과 테마 형성 (2026-12-28 사용자 요청)**
+   - 산업 흐름 탭의 `🧭 전체 흐름·테마 형성` 칸이에요(처음 화면은 산업 진단 그대로). 사용자가 준 자료나 기사 하나는 주제가 아니라 참고 출처예요. 요약에서 끝내지 말고 전체 산업군의 흐름, 테마가 생기고 퍼지고 식는 단계까지 넓혀서 답해요.
+   - 형성 단계는 `collector/themeflow.py --build`(perf.yml, 하루 한 번, AI 없음)가 `docs/theme_flow.json`(data 브랜치)에 적어요. 속한 종목의 가운데 수익률에서 국내 전체 종목의 가운데 수익률을 뺀 값으로 재요. 주가로 잰 '관심'일 뿐 산업이 커진다는 근거로 쓰지 않아요. 기준(`CUT`)과 이름(`STAGES`)을 바꾸면 화면 설명·`tips.js`·`read_guide.json` 도 함께 바꾸고, `log` 의 지난 줄은 고치지 않아요.
+   - 소식 인사이트는 `docs/flow_ai.json`(main 에 직접 커밋)이에요. 소식마다 사실 / 파급력(크기·까닭·퍼지는 차례) / 투자 관점(`숫자가 따라옴`·`조건 확인 먼저`·`기대가 앞섬`·`부담이 큼`, 상태 표현이며 매매 지시 아님)과 `mean`·`so`·`flow`·`judge` / 연관 회사 / 전망 / 다음에 확인할 날 / 못 확인한 것을 모두 적어요. 본문을 연 출처만 쓰고 `history` 는 뒤에만 더해요.
+   - 연관 회사는 이어진 정도를 꼭 나눠요: `공식 확인`(공시·기관 원문) / `거래 확인`(보도) / `협의 보도` / `증권사 추정` / `같은 분야`. 받은 자료와 다르게 확인된 것은 `user_check` 에 남겨요.
+   - 맞는 테마가 없으면 `flow_ai.json` 의 `themes` 에 더해요(번호 900001 부터, 종목 4곳 이상, 종목마다 넣은 까닭). `themes.py` 가 국내 테마에 '보이토스 분류'로 함께 보여요. 맞는 산업이 없으면 `industry_ai.json` 의 `catalog` 에 더해요.
+   - 산업 진단 예약 작업이 날마다 이어서 해요: `python3 collector/themeflow.py --dump 파일` → 조사 → `--check`. 산업군은 오래 다루지 않은 곳부터 돌아요. 회귀 테스트 `tests/test_themeflow.py`·`tests/test_themeflow.mjs`(게이트 9/11).

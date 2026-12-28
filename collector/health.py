@@ -363,6 +363,13 @@ def check_analysis():
     if old_i:
         prob("ai:industry_ai", "warn", "분석", f"🩺 산업 진단이 20일 넘게 안 바뀐 산업 {len(old_i)}개", ", ".join(old_i), "매일 03:17(베트남 01:17) 예약 작업이 돌았는지 확인해야 해요")
 
+    # 🧭 전체 흐름·테마 형성 (2026-12-28): 형성 단계 계산이 멈췄는지, 소식 인사이트가 밀렸는지
+    tf, fa = factbase.load("theme_flow.json") or {}, factbase.load("flow_ai.json") or {}
+    if tf and (not ts(tf.get("updated")) or hours_since(tf["updated"]) > 24 * 5):
+        prob("src:theme_flow", "warn", "수집", "🧭 테마 형성 단계가 닷새 넘게 안 바뀌었어요", f"마지막 {kst(tf.get('updated'))}", "'테마 기간 수익률' 작업이 다시 돌면 채워져요")
+    if fa and (not ts(fa.get("updated")) or hours_since(fa["updated"]) > 24 * 5):
+        prob("ai:flow_ai", "warn", "분석", "🧭 산업 소식 인사이트가 닷새 넘게 안 바뀌었어요", f"마지막 {kst(fa.get('updated'))}", "산업 진단 예약 작업(매일 03:17)이 돌았는지 확인해야 해요")
+
     # 🗓️ 지표해석 (2026-12-23): 국면 점검판이 멈췄는지, 일정표가 곧 끝나는지, 결과 풀이가 밀렸는지
     ev, cal = factbase.load("events.json") or {}, factbase.load("data/event_calendar.json") or {}
     if not ts(ev.get("updated")) or hours_since(ev["updated"]) > 12:
