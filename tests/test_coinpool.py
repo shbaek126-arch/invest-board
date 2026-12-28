@@ -12,16 +12,16 @@ except ImportError:
     sys.modules["feedparser"] = types.ModuleType("feedparser")
 import coinpool as P  # noqa: E402
 
-BASE = [b[0] for b in P.BASE]
+BASE = [b[0] for b in P.ALWAYS]
 now = datetime.now(timezone.utc)
 day = lambda n: (now - timedelta(days=n)).date().isoformat()  # noqa: E731
 
-# 1) 목록: 기본 4종은 늘, 겹친 것과 모양이 틀린 것은 빼고, 40종까지
+# 1) 목록: 기본 4종과 XLM 은 늘, 겹친 것과 모양이 틀린 것은 빼고, 40종까지
 L = P.clean([{"id": "dogecoin", "s": "doge", "n": "도지코인"}, {"id": "bitcoin", "s": "BTC", "n": "x"}, {"id": "../x", "s": "A"}, {"id": "ok", "s": ""}, "x", {"id": "dogecoin", "s": "DOGE"}])
 assert [x["id"] for x in L] == [*BASE, "dogecoin"] and L[-1] == {"id": "dogecoin", "s": "DOGE", "n": "도지코인"}, L
 assert len(P.clean([{"id": f"c{i}", "s": f"C{i}"} for i in range(99)])) == P.MAX
 src = (ROOT / "relay" / "worker.js").read_text(encoding="utf-8")
-assert f"COIN_ALL_MAX = {P.MAX}" in src and all(f'["{i}", "{s}", "{n}"]' in src for i, s, n in P.BASE), "워커와 같은 기본 목록·한도"
+assert f"COIN_ALL_MAX = {P.MAX}" in src and all(f'["{i}", "{s}", "{n}"]' in src for i, s, n in P.ALWAYS), "워커와 같은 기본 목록·한도"
 
 # 2) 카드: 업비트의 같은 기호가 다른 코인이면 원화 값·유의 표시·기사를 빌려 쓰지 않음
 row = lambda i, s, n, p: {"id": i, "s": s, "n": n, "p": p, "h1": 0, "d1": 1, "d7": 2, "d30": 3, "mc": 1, "v": 1, "r": 9, "ath": -1, "sp": []}  # noqa: E731

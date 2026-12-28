@@ -214,7 +214,7 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
 
 30. **내가 관심있는 코인 8종 (2026-12-27 사용자 요청)**
    - 가상자산 동향 '한눈에'의 코인 카드는 아이디마다 고른 코인이에요(최대 8종, 고른 적 없으면 비트코인·이더리움·XRP·솔라나). 목록은 워커 `/api/coins`(KV `cfav:아이디`, 코인 추적 1종은 `cone:아이디`)에만 두고, 저장소에는 모두 합친 `docs/coin_list.json` 만 남겨요. **누가 골랐는지는 적지 않아요.** 화면은 `cfList()`·`cfRow()`·`coinFind()`·`saveMyc()` 를 거쳐요.
-   - 목록이 바뀌면 `coin_req.yml` 이 바로 한 번, 그 뒤로는 `crypto.yml` 이 30분마다 `collector/coinpool.py` 를 돌려요(AI·열쇠 없음): 카드 `coin_pool.json`, 일봉 `coin_px.json`, 검색 목록 `coin_index.json`(하루 한 번). 모두 data 브랜치예요. 합친 목록은 40종까지(워커 `COIN_ALL_MAX` ↔ `coinpool.py` `MAX`)이고 기본 4종은 늘 모아요.
+   - 목록이 바뀌면 `coin_req.yml` 이 바로 한 번, 그 뒤로는 `crypto.yml` 이 30분마다 `collector/coinpool.py` 를 돌려요(AI·열쇠 없음): 카드 `coin_pool.json`, 일봉 `coin_px.json`, 검색 목록 `coin_index.json`(하루 한 번). 모두 data 브랜치예요. 합친 목록은 40종까지(워커 `COIN_ALL_MAX` ↔ `coinpool.py` `MAX`)이고 기본 4종과 XLM 은 늘 모아요.
    - 코인은 기호가 아니라 CoinGecko id 로 가려요. 기호가 같은 다른 코인이 많아서 업비트·OKX 값은 시세가 맞을 때만(`same`) 붙여요. 못 받은 값은 비워 두고, 시세를 못 받으면 지난 값과 지난 시각을 그대로 보여요.
    - AI 브리핑과 `crypto.json` 의 `core` 는 시장 전체를 보는 기준이라 비트코인·이더리움·XRP·솔라나 그대로예요. 회귀 테스트 `tests/test_coinpool.py`(게이트 2/11)·`tests/test_mycoins.mjs`·`tests/test_worker_auth.mjs`(게이트 9/11).
 
@@ -223,6 +223,7 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
    - 시장온도(주간·월간·연간)·걸림돌·자동 판정은 `collector/cointrack.py`(crypto.yml, AI 없음)가 `docs/coin_track.json`(data 브랜치)에 적어요. 못 받은 값은 빼고, 1년 치 기록이 없으면 연간 온도를 비워요. 심각한 걸림돌이 하나면 `중단 검토`, 주의가 셋이면 `계속하되 점검`이에요. 기사 건수는 '확인할 것'으로만 보이고 판정에 넣지 않아요. 기준 숫자를 바꾸면 화면 설명과 `read_guide.json` 도 함께 바꿔요. 날마다 적는 `log` 의 지난 줄은 고치지 않아요.
    - 보이토스 판단은 `docs/coin_track_ai.json`(main)이고, 종합 점검 예약 작업의 `watchai.py --dump` 안 `코인 추적` 묶음에 쓰는 법과 차례(이레가 지났거나 자동 판정이 바뀐 코인, 한 번에 1종)가 들어 있어요. 계속할 까닭·걸림돌·멈출 조건을 모두 적고, 중단 판단은 직접 연 1차 자료가 있어야 해요. 자동 판정이 '중단 검토'면 글보다 먼저 보여요. '추적할지'의 판단이고 사고팔라는 말은 쓰지 않아요.
    - ETF·거래소 지갑·원장·도입 기사는 XRP 를 골랐을 때만 나와요. 다른 코인에서는 없는 자료를 없다고 적어요. 회귀 테스트 `tests/test_cointrack.py`·`tests/test_cointrack.mjs`(게이트 9/11).
+   - **견주기 표 (2026-12-28 사용자 요청)**: `다른 코인과 견주기`는 아이디마다 검색해서 넣고(12종까지), `추적 판정` 칸의 체크를 끄면 그 코인의 추적을 멈춰요(표에는 남고 모으지 않음). 목록은 워커 `/api/coins` 의 `cmp`(KV `ccmp:아이디`), 처음 목록은 4종과 XLM(`coinpool.py` `ALWAYS` ↔ 워커 `COIN_ALWAYS` ↔ 화면 `C1_CMP`)이에요. 지금 추적하는 코인은 끌 수 없어요. 걸림돌은 개수만 적지 않고 표에 이름을, 아래 `걸림돌 수 세부사항`에 까닭과 출처를 함께 적어요.
    - 코인 추적 내용은 이 화면에만 나와요(2026-12-28 사용자 요청). 종목 감시는 한 종목이 아니라 감시 종목 전체를 보는 화면이고, 맨 위 안내(`wtAbout`)도 전체 기준으로 써요. 본문 칸에 `display` 를 주면 `hidden` 이 듣지 않으니 `[hidden]{display:none}` 을 꼭 함께 적어요.
 
 32. **세계 기관 보유종목 (2026-12-27 사용자 요청)**
