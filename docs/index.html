@@ -2159,8 +2159,8 @@ $("newsgrid").addEventListener("scroll",()=>{$("ngtop").hidden=$("newsgrid").scr
 /* ---------- 읽던 자리 지키기 (2026-12-21) ----------
    뉴스 3분·가상자산 3분·종목 10분 등 자동 갱신이 화면을 통째로 다시 그리면, 읽던 줄이 밀리거나
    펼쳐 둔 '펼치기 ▾'가 접혀서 화면이 다른 곳으로 튀었어요. 사람이 누르지 않았는데 #newsgrid 안이 바뀌면
-   ① 펼쳐 두었던 칸을 다시 펼치고 ② 화면 위쪽에 보이던 줄이 같은 자리에 오도록 스크롤을 되돌려요. */
-const KV={a:null,open:new Set(),userT:0,scrT:0,busy:false};
+   ① 새로 그려진 칸만 사람이 펼치거나 접어 둔 대로 맞추고 ② 화면 위쪽에 보이던 줄이 같은 자리에 오도록 스크롤을 되돌려요. */
+const KV={a:null,open:new Set(),seen:new WeakSet(),shut:new WeakSet(),userT:0,scrT:0,busy:false};
 const kvSig=el=>(el.tagName+"|"+(el.textContent||"").replace(/\d[\d,.]*/g,"#").replace(/\s+/g," ").trim().slice(0,160));
 function kvBox(){const g=$("newsgrid");return g&&g.scrollHeight>g.clientHeight+2&&/(auto|scroll)/.test(getComputedStyle(g).overflowY)?g:null}
 function kvTop(){const g=kvBox();if(g)return g.getBoundingClientRect().top;return parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--mastH"))||0}
@@ -2169,17 +2169,27 @@ function kvPick(){const g=$("newsgrid");if(!g)return null;const r=g.getBoundingC
   for(const fx of [.25,.5,.75]){let el=document.elementsFromPoint(r.left+r.width*fx,y).find(e=>e!==g&&g.contains(e)&&!stuck(e));
     while(el&&el!==g&&g.contains(el)){const t=(el.textContent||"").trim(),w=t.replace(/[\d\s.,:;·%()+\-#년월일시분]/g,"").length;if(w>=6&&t.length<=600&&!/^(SPAN|B|I|SMALL|A|EM|STRONG|SVG|PATH|RECT|TEXT)$/i.test(el.tagName))return{sig:kvSig(el),tag:el.tagName,top:el.getBoundingClientRect().top};el=el.parentElement}}
   return null}
-function kvSave(){const g=$("newsgrid");if(!g)return;KV.a=kvPick();KV.open=new Set([...g.querySelectorAll("details[open]>summary")].map(kvSig))}
+/* 펼치는 칸의 이름표. '근거 더 보기'처럼 제목이 같은 칸이 여럿이라 적힌 값(data-*), 그 칸이 든 묶음의 제목, 몇째 칸인지까지 함께 봐요.
+   제목만 보면 하나를 눌러도 다른 칸이 저절로 펼쳐져요(2026-12-28 사용자 신고) */
+function kvDet(g){const N={},L=[];for(const d of g.querySelectorAll("details")){const m=d.querySelector(":scope>summary");if(!m)continue;let w="";
+    for(let e=d.parentElement;e&&e!==g;e=e.parentElement){const h=e.querySelector("h2,h3,h4,h5,b");if(h&&!d.contains(h)&&h.compareDocumentPosition(d)&4){w=kvSig(h);break}}
+    const k=[kvSig(m),bkEl(d),w].join("|");N[k]=(N[k]||0)+1;L.push([d,k,N[k]])}
+  return L.map(([d,k,n])=>[d,k+"|"+n+"/"+N[k]])}
+/* +는 펼쳐 둔 칸, -는 사람이 접어 둔 칸 */
+const kvState=L=>new Set(L.filter(([d])=>d.open||KV.shut.has(d)).map(([d,k])=>(d.open?"+":"-")+k));
+function kvSave(){const g=$("newsgrid");if(!g)return;const L=kvDet(g);KV.a=kvPick();KV.open=kvState(L);L.forEach(([d])=>KV.seen.add(d))}
 function kvFind(a){let best=null,bd=1e9;for(const el of $("newsgrid").getElementsByTagName(a.tag)){if(kvSig(el)!==a.sig||a.key&&bkEl(el)!==a.key)continue;const d=Math.abs(el.getBoundingClientRect().top-a.top);if(d<bd){bd=d;best=el}}return best}
-function kvRestore(){const g=$("newsgrid");if(!g)return;KV.busy=true;
-  try{if(KV.open.size)g.querySelectorAll("details:not([open])>summary").forEach(s=>{if(KV.open.has(kvSig(s)))s.parentElement.open=true});
+/* 이미 화면에 있던 칸은 사람이 누를 때만 바뀌어요. all 은 보던 자리로 돌아올 때만 써요 */
+function kvRestore(all){const g=$("newsgrid");if(!g)return;KV.busy=true;
+  try{if(KV.open.size)for(const [d,k] of kvDet(g)){if(!all&&KV.seen.has(d))continue;if(KV.open.has("+"+k))d.open=true;else if(KV.open.has("-"+k)){d.open=false;KV.shut.add(d)}}
     const a=KV.a;if(a){const best=kvFind(a);
       if(best){const dy=best.getBoundingClientRect().top-a.top;if(Math.abs(dy)>1){const b=kvBox();if(b)b.scrollTop+=dy;else window.scrollBy(0,dy)}}}}
   finally{KV.busy=false}}
 ["pointerdown","keydown","wheel","touchstart"].forEach(t=>addEventListener(t,()=>{KV.userT=Date.now()},{capture:true,passive:true}));
 addEventListener("scroll",()=>{KV.scrT=Date.now();clearTimeout(KV.st);KV.st=setTimeout(kvSave,150)},{capture:true,passive:true});
-document.addEventListener("toggle",()=>{if(!KV.busy)setTimeout(kvSave,0)},true);
-new MutationObserver(()=>{if(KV.busy)return;const now=Date.now();
+document.addEventListener("toggle",e=>{KV.shut[e.target.open?"delete":"add"](e.target);if(!KV.busy)setTimeout(kvSave,0)},true);
+/* 그래프에 마우스를 올리면 뜨는 값 상자(.wcur)는 다시 그린 것이 아니에요 */
+new MutationObserver(L=>{if(KV.busy||L.every(m=>m.target.closest(".wcur")))return;const now=Date.now();
   if(now-KV.userT>1500&&now-KV.scrT>400)kvRestore();   // 사람이 누른 직후의 다시 그리기는 그대로 둬요(탭·종목 바꾸기 등)
   kvSave()}).observe($("newsgrid"),{childList:true,subtree:true});
 setTimeout(kvSave,1500);
@@ -2221,12 +2231,12 @@ const bkBoxes=()=>[...$("newsgrid").querySelectorAll("div,table,ul,section")].fi
 /* 숫자만 다른 줄이 많아서 단추에 적힌 값(data-*)까지 같은 것을 찾아요 */
 const bkEl=e=>Object.entries(e.dataset).filter(([k])=>k!=="in"&&k!=="to"&&k!=="pw").map(x=>x.join("=")).join("&");
 /* 지금 보는 자리. el(누른 단추)이 본문 안에 있으면 그 단추를, 아니면 위쪽에 보이는 줄을 기준으로 삼아요 */
-function bkSnap(el){const g=$("newsgrid"),b=el&&g.contains(el)?el:null;return{v:bkGet(),y:scrollY,g:g.scrollTop,kp:g.style.getPropertyValue("--kp")||"0px",box:bkBoxes(),open:new Set([...g.querySelectorAll("details[open]>summary")].map(kvSig)),a:b?{sig:kvSig(b),key:bkEl(b),tag:b.tagName,top:b.getBoundingClientRect().top,hit:true}:kvPick()}}
+function bkSnap(el){const g=$("newsgrid"),b=el&&g.contains(el)?el:null;return{v:bkGet(),y:scrollY,g:g.scrollTop,kp:g.style.getPropertyValue("--kp")||"0px",box:bkBoxes(),open:kvState(kvDet(g)),a:b?{sig:kvSig(b),key:bkEl(b),tag:b.tagName,top:b.getBoundingClientRect().top,hit:true}:kvPick()}}
 /* 자료를 늦게 받는 화면도 있어서 잠깐 동안 몇 번 더 맞춰요. 그사이 사람이 움직이면 바로 멈춰요 */
 function bkTry(f){const t0=Date.now(),run=++bkRun;bkHold=1;setTimeout(()=>{if(run===bkRun)bkHold=0},250);f(true);for(const ms of [0,60,250,600,1200,2200,3500])setTimeout(()=>{if(run===bkRun&&KV.userT<=t0)f(false)},ms)}
 function bkPlace(s){if(!s)return;let lit=false;
   bkTry(first=>{const g=$("newsgrid"),el0=!first&&s.a&&kvFind(s.a);if(el0&&Math.abs(el0.getBoundingClientRect().top-s.a.top)<2&&lit)return;
-    g.style.setProperty("--kp",s.kp);g.scrollTo({top:s.g,behavior:"instant"});window.scrollTo({top:s.y,behavior:"instant"});for(const b of s.box){const e=bkSame(b)[b.n];if(e)e.scrollTo({top:b.t,left:b.l,behavior:"instant"})}KV.a=s.a;KV.open=s.open;kvRestore();
+    g.style.setProperty("--kp",s.kp);g.scrollTo({top:s.g,behavior:"instant"});window.scrollTo({top:s.y,behavior:"instant"});for(const b of s.box){const e=bkSame(b)[b.n];if(e)e.scrollTo({top:b.t,left:b.l,behavior:"instant"})}KV.a=s.a;KV.open=s.open;kvRestore(true);
     const el=s.a&&kvFind(s.a);if(el&&s.a.hit&&!lit){el.classList.add("bkhit");setTimeout(()=>el.classList.remove("bkhit"),2200)}lit=lit||!!el})}
 /* 옮겨 간 화면에서는 고른 종목의 세부사항이 바로 보이게 */
 const BK_DET={own:"#odet",profile:"#pdet",track:"#trk .wdet"};
@@ -3581,6 +3591,8 @@ const TREAD={trend:"r-sync",shake:"r-spike",trap:"r-gap",event:"r-event",thin:"r
 /* 판독·배지 이름의 뜻은 tips.js 의 T 에 있어요(마우스를 올리면 뜨는 창). 옛 이름은 아래 TTERMS 의 "판정 라벨" 에 있어요. */
 /* 라벨 뜻 접기·펼치기: 위(카드)·아래(인사이트 상자) 따로, 저장·동기화 없이 이 화면에서만 기억(다시 그려도 그대로). */
 const GLOPEN={};
+/* 누른 칸만 열리게 화면·종목마다 따로 기억해요(2026-12-28). 다른 종목이나 다른 화면의 같은 칸은 그대로 접혀 있어요 */
+const glKey=(it,where)=>[cat,it.id||it.code||it.name,where||"card"].join(":");
 document.addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.gl)GLOPEN[d.dataset.gl]=d.open},true);
 /* 용어 사전(기본 접힘): RSI란·OBV란 아래에 붙는 실전 용어. 접기·펼치기는 칸마다 따로, 저장 없이 화면에서만 기억. */
 const TTERMS=[["RSI·OBV로 본 인사이트 / 국면·위치","최근 가격 흐름(20일 수익률)과 1년 최저·최고가 사이에서 지금 가격이 몇 % 자리인지를 묶어 본 칸이에요. 0%가 1년 최저, 100%가 최고라서 10%면 <b>바닥권</b>, 90%면 고점권이에요. 그 위에 RSI(힘)·OBV(거래량 흐름)로 지금 국면을 붙여요. 국면은 동행·과열·분산·공백·흔들기·이벤트예요."],
@@ -3598,9 +3610,9 @@ const TTERMS=[["RSI·OBV로 본 인사이트 / 국면·위치","최근 가격 �
 function wtTerms(where){return TTERMS.map(([k,v],i)=>{const g=where+":t"+i;return `<details class="windd" data-gl="${esc(g)}"${GLOPEN[g]?" open":""}><summary><b class="windt">${esc(k)}</b></summary><p>${v}</p></details>`}).join("")}
 /* 요약어 뜻 창은 tips.js 가 띄워요. 글 속의 용어에는 점선 밑줄을 그어요 */
 const abT=t=>window.brdTips?brdTips.mark(esc(t)):esc(t);
-function wtTechRead(it,where){const x=(it.trend||{}).tech;if(!x||!x.read)return"";const b=x.badges||{},sm=b.sample||{},rd=x.read;
+function wtTechRead(it,where){const x=(it.trend||{}).tech;if(!x||!x.read)return"";where=glKey(it,where);const b=x.badges||{},sm=b.sample||{},rd=x.read;
   const fl=(x.flags||[]).filter(f=>f!=="LOW_SAMPLE_CAUTION").map(f=>`<span class="tfl" title="${esc((x.flag_why||{})[f]||"")}">${(TFLAG[f]||[f])[0]}</span>`).join("");
-  const BR=x.brief||[],more=(where||"card")+":more";
+  const BR=x.brief||[],more=where+":more";
   const head=`<p class="rl">${x.stage?`<small class="stg">실전 해석 · 국면 ${esc(x.stage)}</small>`:""}<b class="rk">${esc(rd.label)}</b>${rd.caveat?`<b class="cav">${esc(rd.caveat)}</b>`:""}${BR.length?"":`<span>${esc(rd.line)}</span>`}</p>`;
   const OLDS={"관망":"공시 확인 대기","조건부 재평가":"조건 점검 구간","이탈 경계":"수급 약화 경계"},stn=l=>OLDS[l]||l,SC={"공시 확인 대기":"st-w","조건 점검 구간":"st-c","수급 약화 경계":"st-x"};
   const stg=((x.stance||{}).tags||[]).map(t=>`<em class="sttg">${esc(t)}</em>`).join("");
@@ -3609,7 +3621,7 @@ function wtTechRead(it,where){const x=(it.trend||{}).tech;if(!x||!x.read)return"
   const steps=ST.length?`<div class="wtst3"><b class="h">판단 기준 3단계</b>${ST.map((t,n)=>`<p><i>(${"abc"[n]}) ${esc(t.title)}</i><span>${t.k==="c"&&x.stance?`<b class="${SC[stn(x.stance.label)]||""}">${esc(stn(x.stance.label))}</b>${stg} ${abT(t.line.replace(/^[^·]+·\s*/,""))}`:abT(t.line)}</span></p>`).join("")}</div>`
     :`${x.stance?`<p class="stn"><i>판단 스탠스</i><span><b class="${SC[stn(x.stance.label)]||""}">${esc(stn(x.stance.label))}</b>${stg} ${esc(x.stance.line.replace(/^[^:]+:\s*/,""))}</span></p>`:""}${x.invalid?`<p><i>무효화 조건</i><span>${esc(x.invalid.line)}</span></p>`:""}`;
   const three=BR.length?`<div class="wtbr">${BR.map(b=>`<p><i title="${esc(tip[b.title]||"")}">${esc(b.title)}</i><span>${abT(b.line)}</span></p>`).join("")}${x.mix?`<p class="mx"><i>충돌 사유</i><span>${abT(x.mix.line)}</span></p>`:""}</div>${steps}`:"";
-  const G=x.guides||{},gk=(where||"card")+":guide";
+  const G=x.guides||{},gk=where+":guide";
   const gcard=(g,nm)=>g?`<div class="gd"><b>${esc(nm)}</b><p><i>해석</i>${esc(g.what)}</p><p><i>볼 것</i>${esc(g.look)}</p><p><i>스탠스 방향</i>${esc(g.stance)}</p></div>`:"";
   const guide=(G.rsi||G.obv)?`<details class="wtgl" data-gl="${esc(gk)}"${GLOPEN[gk]?" open":""}><summary>RSI·OBV 칩 풀이</summary><div class="gds">${gcard(G.rsi,b.rsi||"RSI")}${gcard(G.obv,b.obv||"OBV")}</div></details>`:"";
   const ev=(rd.event||[]).filter(e=>/^https:/.test(e.u||"")).map(e=>`<a class="rev" href="${esc(e.u)}" target="_blank" rel="noopener">📄 ${esc(e.d.slice(5))} ${esc(e.t)}</a>`).join("");
@@ -3631,7 +3643,7 @@ function wtTechBox(it,title){const x=(it.trend||{}).tech;
       <div class="tblw"><table class="dt nst"><thead><tr><th>이벤트</th><th>n</th><th>20일 뒤 상승 비율</th><th>중앙값</th><th>MDD 중앙 / 최악</th><th>1년 진입·최장</th></tr></thead><tbody>${ev("hi","RSI 70 위로 진입")}${ev("lo","RSI 30 아래로 진입")}</tbody></table></div>
       <p class="fn">* n&lt;${N}: 표본이 적어 통계 유의성이 없어요(참고용). 20거래일 뒤 수익률과 그 사이 최대 낙폭(MDD)이에요.</p>
       <p class="fn"><b>다이버전스</b> ${dv}${Z.last_return?` · 마지막 복귀 ${Z.last_return.days}일 전(${Z.last_return.from==="hi"?"70 위→아래":"30 아래→위"})`:""}</p></details>
-    ${(()=>{const w="box:"+(title||"")+":dict";return `<details class="wtgl wdict" data-gl="${esc(w)}"${GLOPEN[w]?" open":""}><summary>용어 사전</summary><div class="windh"><p><b class="windt">RSI란</b><br>최근 14일 오른 폭과 내린 폭을 견줘 0~100으로 나타낸 힘의 지표예요. 70 이상 과열, 30 이하 과매도(80·25는 강한 신호)이고, 70 위에서 내려오거나 30 아래에서 올라올 때를 신호로 많이 봐요.</p><p><b class="windt">OBV란</b><br>오른 날 거래량은 더하고 내린 날 거래량은 빼서 쌓은 값이에요. 상한·하한 없이 방향을 보고, 이 보드는 OBV 20일 평균선 위·아래로 매수·매도 쪽 우세를 나눠요.</p>${wtTerms("box:"+(title||""))}</div></details>`})()}
+    ${(()=>{const w=glKey(it,"box:"+(title||"")+":dict");return `<details class="wtgl wdict" data-gl="${esc(w)}"${GLOPEN[w]?" open":""}><summary>용어 사전</summary><div class="windh"><p><b class="windt">RSI란</b><br>최근 14일 오른 폭과 내린 폭을 견줘 0~100으로 나타낸 힘의 지표예요. 70 이상 과열, 30 이하 과매도(80·25는 강한 신호)이고, 70 위에서 내려오거나 30 아래에서 올라올 때를 신호로 많이 봐요.</p><p><b class="windt">OBV란</b><br>오른 날 거래량은 더하고 내린 날 거래량은 빼서 쌓은 값이에요. 상한·하한 없이 방향을 보고, 이 보드는 OBV 20일 평균선 위·아래로 매수·매도 쪽 우세를 나눠요.</p>${wtTerms("box:"+(title||""))}</div></details>`})()}
     <small class="src">기준 ${esc(x.as_of_timestamp||"미확인")} 종가 · ${x.max_age_hours?`${esc(String(x.max_age_hours))}시간 지나면 옛 값`:"유효 시간 미확인"} · 출처 등급 ${esc(TIER_KO[x.source_tier]||x.source_tier||"미확인")} · 출처 ${/^https:/.test(x.source_url||"")?`<a href="${esc(x.source_url)}" target="_blank" rel="noopener">${it.type==="coin"?"코인베이스 일봉":"네이버 증권 일봉"}</a>`:"-"} · 일봉 ${x.rows_used||"-"}개로 규칙 계산. 매수·매도 추천이 아니라 확인할 점이에요.</small></details>`}
 function wtIndHelp(it){const B=(it.trend||{}).rsi_band||RSI_BAND;const op=k=>store.get("wind_"+k,0)?" open":"";return `<div class="windh">
   <details class="windd" data-wind="rsi"${op("rsi")}><summary><b class="windt">RSI란</b></summary><p>최근 14일 동안 오른 날의 상승 폭과 내린 날의 하락 폭을 견줘서, 사려는 힘과 팔려는 힘 중 어느 쪽이 센지를 0~100 숫자로 나타낸 지표예요. 50보다 높으면 최근 오르는 힘이, 낮으면 내리는 힘이 더 센 거예요.
@@ -3640,7 +3652,7 @@ function wtIndHelp(it){const B=(it.trend||{}).rsi_band||RSI_BAND;const op=k=>sto
   <details class="windd" data-wind="obv"${op("obv")}><summary><b class="windt">OBV란</b></summary><p>On-Balance Volume, 가격이 오른 날의 거래량은 더하고 내린 날의 거래량은 빼서 계속 쌓아 간 값이에요. 거래량이 가격보다 먼저 움직인다는 생각에서 나온 지표로, 돈이 들어오는지(매집) 빠져나가는지(분산)를 봐요.
   <br><b>이렇게 해석해요.</b> OBV는 숫자 크기 자체가 아니라 <b>방향</b>을 보는 지표라서 RSI처럼 정해진 상한·하한이 없어요. 그래서 이 보드는 <b>OBV 20일 평균선</b>을 기준선으로 써서, 위면 매수 쪽 거래량 우세, 아래면 매도 쪽 우세로 표시해요. '20일 순유입'은 최근 20일 OBV 변화를 같은 기간 거래량 합으로 나눈 비율이에요.
   가격과 OBV가 같은 방향으로 가면 그 추세를 믿을 만하고, <b>가격은 오르는데 OBV가 내리면</b> 오름세 힘이 약할 수 있고, <b>가격은 내리는데 OBV가 오르면</b> 아래에서 사 모으는 움직임일 수 있어요. 코인은 거래소마다 거래량이 달라 참고만 해 주세요.</p></details>
-  <details class="windd wdict" data-gl="card:dict"${GLOPEN["card:dict"]?" open":""}><summary><b class="windt">용어 사전</b><small>RVOL·상위일·스탠스 등 ${TTERMS.length}개</small></summary><div class="windh">${wtTerms("card")}</div></details>
+  <details class="windd wdict" data-gl="${esc(glKey(it,"dict"))}"${GLOPEN[glKey(it,"dict")]?" open":""}><summary><b class="windt">용어 사전</b><small>RVOL·상위일·스탠스 등 ${TTERMS.length}개</small></summary><div class="windh">${wtTerms(glKey(it))}</div></details>
   <small>두 지표 모두 하루 종가·거래량으로 계산한 참고용이에요. 매매 결정은 추세·뉴스·공시와 함께 봐 주세요.</small></div>`}
 function wtSig(it){const S=it.signals||[];if(!S.length)return '<p class="note">지금 특별히 걸리는 신호는 없어요.</p>';
   return `<ul class="wsig">${S.map(([lv,t])=>`<li class="${lv>0?"g":lv<0?"b":"n"}"><i>${lv>0?"좋음":lv<0?"주의":"참고"}</i><span>${esc(t)}</span></li>`).join("")}</ul>`}
@@ -6370,7 +6382,7 @@ function rfBack(){const o=RF0;RF0=null;if(!o||o.id!==rfAcct())return;
     const g=$("newsgrid");if(!ANA.includes(cat)&&newsLimit<s.v.newsLimit+30&&items.length){newsLimit=s.v.newsLimit+30;renderNews()}/* 새 기사가 위에 끼어들어도 읽던 기사가 목록에서 밀려나지 않게 넉넉히 */
     let el=s.a&&kvFind(s.a);if(el&&Math.abs(el.getBoundingClientRect().top-s.a.top)<2){if(++ok>12&&mk&&gq&&!box.length){clearInterval(id);bkHold=0}return}
     ok=0;g.style.setProperty("--kp",s.kp);g.scrollTo({top:s.g,behavior:"instant"});window.scrollTo({top:s.y,behavior:"instant"});for(const b of s.box){const e=bkSame(b)[b.n];if(e)e.scrollTo({top:b.t,left:b.l,behavior:"instant"})}
-    KV.a=s.a;KV.open=s.open;kvRestore()},120)}
+    KV.a=s.a;KV.open=s.open;kvRestore(true)},120)}
 /* 마지막으로 모두 받은 시각: 화면을 열었거나(F5 포함) 새로고침이 끝난 때 */
 function rfDone(){const d=new Date(),b=$("rf"),t=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");$("rfat").innerHTML=t+"<em> 받음</em>";b.title=`${t}에 모두 받았어요. 누르면 뉴스, 시세, 분석 자료와 바뀐 화면까지 새로 받고 보던 자리로 돌아와요`;b.classList.add("ok");setTimeout(()=>b.classList.remove("ok"),4000)}
 function tick(){const d=new Date();$("clock").innerHTML=`<small>${d.toLocaleDateString("ko-KR",{year:"numeric",month:"long",day:"numeric",weekday:"short"})}</small><b>${d.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false})}</b>`}
