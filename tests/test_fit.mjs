@@ -66,3 +66,25 @@ test("잘린 화면 없음", { skip: chromium ? false : "playwright 없음", tim
     assert.deepEqual(bad.flat(), []);
   } finally { await browser.close(); server.close(); }
 });
+
+test("긴 아이디여도 머리글이 화면 밖으로 넘치지 않음", { skip: chromium ? false : "playwright 없음", timeout: 60000 }, async () => {
+  const types = { html: "text/html", js: "text/javascript", json: "application/json" };
+  const server = createServer((req, res) => {
+    const path = req.url.split("?")[0];
+    try { const body = path === "/api/me" ? JSON.stringify({ id: "abcdefghijklmnopqrst", admin: true }) : readFileSync(new URL(`../docs${path}`, import.meta.url)); res.setHeader("content-type", `${path === "/api/me" ? types.json : types[path.split(".").pop()] || "text/plain"}; charset=utf-8`); res.end(body); }
+    catch { res.statusCode = 404; res.end(); }
+  });
+  await new Promise((ok) => server.listen(0, "localhost", ok));
+  const browser = await chromium.launch();
+  try {
+    const p = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+    await p.addInitScript(() => localStorage.setItem("abseen", "1")); await p.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
+    await p.goto(`http://localhost:${server.address().port}/index.html`); await p.waitForSelector("#acct .aid"); await p.waitForTimeout(500);
+    for (const width of [1341, 1440, 1600, 1601, 1700, 1920]) {
+      await p.setViewportSize({ width, height: 900 }); await p.waitForTimeout(120);
+      // 시각에 따라 길이가 달라지니 가장 긴 글로 맞춰요
+      const over = await p.evaluate(async () => { document.querySelector(".sess .ny2 b").textContent = "미국 개장까지 10시간 59분!"; await new Promise((ok) => setTimeout(ok, 60)); return document.documentElement.scrollWidth - innerWidth; });
+      assert.ok(over <= 1, `${width}px 에서 ${over}px 넘침`);
+    }
+  } finally { await browser.close(); server.close(); }
+});

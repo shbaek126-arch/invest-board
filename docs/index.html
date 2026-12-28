@@ -159,7 +159,7 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .card .up{color:var(--up)}.card .down{color:var(--down)}
 .insnote{grid-column:1/-1;font-size:12px;color:var(--mute);margin:0}
 .nfil{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px;margin:0 0 8px;padding:6px 10px;border:1px solid var(--teal);border-radius:5px;color:var(--ink)}.nfil[hidden]{display:none}.nfil b{color:var(--teal)}.nfil button,.empty button{border:1px solid var(--rule2);border-radius:4px;background:transparent;color:var(--ink);font:inherit;font-size:12px;padding:3px 9px;cursor:pointer}.nfil button:hover,.empty button:hover{border-color:var(--teal)}.empty button{margin:10px 4px 0}.nfil .qbk{margin-left:auto;color:var(--mute)}.qrel{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px;border-top:1px solid var(--rule2);padding-top:7px}.nfil .qrel>b{color:var(--gold)}.nfil .qrel>:is(button,a){border:1px solid var(--teal);border-radius:4px;color:var(--ink);font-size:12.5px;padding:4px 10px;text-decoration:none;cursor:pointer}.nfil .qrel>button[aria-pressed="true"]{background:var(--teal);color:#06131f;font-weight:700}.nfil .qrel>button[aria-pressed="true"] *{color:inherit}.nfil.stk,.oqk,.tqr{background:var(--sheet);position:sticky;top:var(--stk,0px);z-index:4}.nfil.stk{top:0}@media(max-width:1100px){.nfil.stk{top:var(--mastH,0px)}}.oqk,.tqr{z-index:3;padding-bottom:6px;border-bottom:1px solid var(--rule2)}.tqr .hot{max-height:26vh;overflow:auto}.tqr button[aria-pressed="true"],.oqm button[aria-pressed="true"]{background:var(--teal);color:#06131f;font-weight:700}.tqr button[aria-pressed="true"] i{color:inherit}@media(max-width:1100px){.nfil.stk>span{display:none}.nfil.stk{gap:5px 8px}.nfil.stk .qrel{flex-wrap:nowrap;overflow-x:auto;padding-bottom:3px}.nfil.stk .qrel>*{flex:none}}@media(min-width:1101px){#newsgrid>table th,#newsgrid .cry .cynav{top:var(--qh,0px)}}.qpan{padding:4px 6px 14px}.qpan[hidden]{display:none}.qpan h3{color:var(--gold);font-size:15px;margin:8px 0}.qgl{border-top:1px solid var(--rule2);padding:9px 4px;line-height:1.7}.qgl summary{cursor:pointer}.qgl p{margin:5px 0}.qrel small,.qrel span{color:var(--mute)}.oqm{font-size:13px;color:var(--ink)}.oqm:empty{display:none}.oqm button{border:1px solid var(--rule2);border-radius:4px;background:transparent;color:var(--tap);font:inherit;padding:3px 9px;margin:2px 4px;cursor:pointer}
-.cyc{font-size:12px;color:var(--mute);margin:0 0 8px;padding:4px 8px;border-left:2px solid var(--gold,#d9b25a)}.cyc b{color:var(--gold);font-weight:600;margin-right:6px}.cyc:empty{display:none}.cycx{display:block;margin-top:2px;padding-left:22px}.cycx small{display:block;font-size:inherit}
+.cyc{font-size:12px;color:var(--mute);margin:0 0 8px;padding:4px 8px;border-left:2px solid var(--gold,#d9b25a)}.cyc b{color:var(--gold);font-weight:600;margin-right:6px}.cyc:empty{display:none}.cycx{display:block;margin-top:2px}.cycx small{display:block;font-size:inherit}
 @media(max-width:1300px){.ins{grid-template-columns:minmax(0,1fr)}}
 .ind{padding:14px;display:flex;flex-direction:column;gap:16px}
 .ind[hidden]{display:none}
@@ -793,7 +793,7 @@ th.spkh,td.spkc{width:56px;text-align:center;white-space:nowrap}td.spkc .spk{mar
 .prf .pprod{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px}.prf .pprod>div{border:1px solid var(--rule2);border-left:3px solid var(--rule2);padding:7px 10px}.prf .pprod>div.good{border-left-color:var(--teal)}.prf .pprod>div.bad{border-left-color:#ff6f61}
 .prf .pph{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.prf .pph b{flex:1}.prf .pprod p{font-size:13px!important}
 .prf .pchip{display:inline-block;font-size:12.5px;padding:1px 7px;margin:1px 4px 1px 0;border:1px solid var(--rule2);border-radius:9px;white-space:nowrap}.prf .pchip b{color:var(--gold);font-weight:700}
-.prf .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:4px 18px}
+.prf .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:4px 18px}
 .prf .pdj{margin:6px 0}.prf .pdj button{border:1px solid var(--rule2);padding:3px 9px;font-size:12.5px;color:var(--ink)}
 .prf .pds{margin-top:14px;scroll-margin-top:70px}.prf .pai .pds>h4{font-size:15px;border-bottom:1px solid var(--rule2);padding-bottom:4px}
 .prf .pdc{border:1px solid var(--rule2);border-left:3px solid var(--teal);padding:10px 12px;margin:8px 0}.prf .pdc.na{border-left-color:var(--rule2);color:var(--mute)}
@@ -895,6 +895,8 @@ th.spkh,td.spkc{width:56px;text-align:center;white-space:nowrap}td.spkc .spk{mar
 .rf small em{font-style:normal}.rf.on b{color:#3cc4b4}
 /* 머리글이 꽉 차는 너비에서는 그림과 '받음'을 빼서 검색칸 자리를 지켜요 */
 @media(min-width:1341px) and (max-width:1440px),(min-width:1601px) and (max-width:1760px){.mast .rf{padding:0 8px!important}.rf>i,.rf small em{display:none}}
+/* 머리글이 한 줄에 다 안 들어가면(긴 아이디, '미국 개장까지 …') mastFit 이 덜 중요한 것부터 줄여요 */
+.mast.t1{column-gap:6px!important}.mast.t1 .rf{padding:0 8px!important}.mast.t1 .rf>i,.mast.t1 .rf small em{display:none}.mast.t2 h1 .brand small{display:none}.mast.t2 h1{padding-right:12px}.mast.t3 .sess>div.ny2{display:none}
 @media(max-width:760px){.mast .rf{padding:4px 8px}.rf b{display:none}.mast .stat{flex:1 1 140px}}
 .rfmsg{position:fixed;z-index:30;max-width:min(320px,calc(100vw - 16px));padding:11px 13px;border:1px solid var(--gold);border-radius:8px;background:var(--sheet);color:var(--ink);font-size:13.5px;line-height:1.6;box-shadow:0 8px 24px #0008}.rfmsg[hidden]{display:none}.rfmsg div{display:flex;gap:8px;margin-top:8px}.rfmsg button{border:1px solid var(--rule);border-radius:6px;background:transparent;color:var(--ink);font:inherit;font-size:13px;padding:4px 10px;cursor:pointer}
 /* 종목 시장 표시: 넓으면 '코스피', 좁은 화면(760px 이하)이나 좁은 칸(.s)은 약자 + 설명 줄 */
@@ -1088,8 +1090,8 @@ table.fcard td :is(span,small):not(.mono,.mkb,.mkb *){white-space:normal}.brbs{w
 .c1hl2{list-style:none;margin:0;padding:0;font-size:13px;display:flex;flex-wrap:wrap;gap:4px 20px}.c1v tr.on td{background:color-mix(in srgb,var(--teal) 14%,transparent)}
 @media(max-width:600px){.xsig.c1ol li{flex-direction:column;gap:2px}.xsig.c1ol li>b{flex:none}}
 /* ==== 📢 처음 오신 분께 안내 팝업 (2026-12-28 사용자 요청) ==== */
-.abm{all:unset;box-sizing:border-box;display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px;cursor:pointer;color:var(--gold);border:1px solid var(--gold);border-radius:6px;background:color-mix(in srgb,var(--gold) 10%,transparent);padding:8px 10px;font-size:14px;line-height:1.4;word-break:keep-all}
-.abm small{color:var(--mute);font-size:12px}.abm:hover,.abq:hover{background:color-mix(in srgb,var(--gold) 22%,transparent)}
+.abm{all:unset;box-sizing:border-box;display:flex;gap:7px;cursor:pointer;color:var(--gold);border:1px solid var(--gold);border-radius:6px;background:color-mix(in srgb,var(--gold) 10%,transparent);padding:8px 10px;font-size:14px;line-height:1.4;word-break:keep-all}
+.abm i{font-style:normal}.abm small{color:var(--mute);font-size:12px;display:block}.abm:hover,.abq:hover{background:color-mix(in srgb,var(--gold) 22%,transparent)}
 .side>.abm{margin:10px 10px 2px}body>.abm{display:none;margin:8px 12px 0;justify-content:center;min-height:40px}
 @media(max-width:1100px){.side>.abm{display:none}body>.abm{display:flex}}
 .abq{font:inherit;font-size:12px;order:1;color:var(--gold);background:transparent;border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);border-radius:12px;padding:3px 10px;cursor:pointer;white-space:nowrap}
@@ -1123,7 +1125,7 @@ table.fcard td :is(span,small):not(.mono,.mkb,.mkb *){white-space:normal}.brbs{w
   <span class="stat" id="stat"><b></b>불러오는 중</span><button type="button" class="rf" id="rf" aria-label="보드 전체 새로고침" title="뉴스, 시세, 분석 자료와 바뀐 화면까지 모두 새로 받고, 보던 자리로 돌아와요"><i aria-hidden="true">↻</i><span><b id="rfl">새로고침</b><small id="rfat"></small></span></button><span class="acct" id="acct" hidden></span>
 </div>
 <div class="today" id="today" aria-label="오늘 한눈에"></div>
-<button type="button" class="abm" data-ab="hello">📢 <b>처음 오신 분께</b><small>보이토스의 보드 안내</small></button>
+<button type="button" class="abm" data-ab="hello"><i>📢</i><span><b>처음 오신 분께</b> <small>보이토스의 보드 안내</small></span></button>
 <p data-nosb class="duty" id="duty" role="note" aria-label="투자 책임 안내">인베스트 보드의 모든 내용은 투자 참고용 정보이며, 투자를 권유하는 것이 아닙니다. 투자 결정과 그 결과에 대한 책임은 투자자 본인에게 있습니다.</p>
 <main>
   <button class="mkopen" id="mkopen" type="button" aria-label="시세 칸 펼치기"><b>시세 펼치기 ▶&#xFE0E;</b><span id="mkmini" aria-hidden="true"></span></button>
@@ -1135,7 +1137,7 @@ table.fcard td :is(span,small):not(.mono,.mkb,.mkb *){white-space:normal}.brbs{w
       <tbody id="mkt"></tbody>
     </table></div>
   </section>
-  <nav class="sheet side" id="side" aria-label="분석·뉴스 메뉴"><button class="mbar" id="mbar" type="button" aria-expanded="false" aria-controls="filters"></button><button type="button" class="abm" data-ab="hello">📢 <b>처음 오신 분께</b><small>보이토스의 보드 안내</small></button><button class="wreset" id="wreset" type="button" hidden>↔ 처음 폭으로 되돌리기</button><div class="snav" id="filters" data-open="0"></div></nav>
+  <nav class="sheet side" id="side" aria-label="분석·뉴스 메뉴"><button class="mbar" id="mbar" type="button" aria-expanded="false" aria-controls="filters"></button><button type="button" class="abm" data-ab="hello"><i>📢</i><span><b>처음 오신 분께</b> <small>보이토스의 보드 안내</small></span></button><button class="wreset" id="wreset" type="button" hidden>↔ 처음 폭으로 되돌리기</button><div class="snav" id="filters" data-open="0"></div></nav>
   <section class="sheet news">
     <header><h2 id="nttl">뉴스 · 분석</h2><button type="button" class="abq" data-ab="here" title="지금 보는 화면이 무엇이고 어떤 근거로 만들었는지 작은 창으로 보여 줘요">❔ 안내</button><small id="cnt"></small><span class="brf" id="brf" hidden><button id="brfgo" type="button">🔊 브리핑 듣기</button><button class="brtxt" data-brtxt type="button">📄 브리핑 내용</button><button id="brfrate" type="button" title="읽는 속도" aria-label="읽는 속도 바꾸기">속도 1.0배</button></span></header>
     <div class="tpbox" id="tpbox" hidden></div>
@@ -4876,7 +4878,7 @@ const oKey=o=>o.mk+":"+o.code;
 const oPct=(v,d)=>v==null||isNaN(v)?"-":(+v).toFixed(d??(Math.abs(v)<1&&v!==0?2:1))+"%";
 const oPP=v=>v==null||isNaN(v)?'<span class="sm">-</span>':`<b class="${v>0?"up":v<0?"down":""}">${v>0?"+":""}${(+v).toFixed(2)}%p</b>`;
 const O_WORD={"매수 쪽":"사는 쪽 많음","매도 쪽":"파는 쪽 많음","엇갈림":"방향 없음","거래 없음":"매매 없음"};
-const oLab=(l,tip)=>{const c=/꾸준히 매수|매수 쪽|가끔 매수|늘림|증가|늘리는/.test(l||"")?"good":/꾸준히 매도|매도 쪽|가끔 매도|줄임|감소|줄이는/.test(l||"")?"bad":"mid";return `<span class="gt ${c}"${tip?` title="${esc(tip)}"`:""}>${esc(O_WORD[l]||l||"-")}</span>`};
+const oLab=(l,tip)=>{if(!l)return '<span class="gt mid" title="이번에 자료를 받지 못했거나 아직 기록이 없어요. 사고판 것이 없다는 뜻이 아니에요.">자료 없음</span>';const c=/꾸준히 매수|매수 쪽|가끔 매수|늘림|증가|늘리는/.test(l||"")?"good":/꾸준히 매도|매도 쪽|가끔 매도|줄임|감소|줄이는/.test(l||"")?"bad":"mid";return `<span class="gt ${c}"${tip?` title="${esc(tip)}"`:""}>${esc(O_WORD[l]||l)}</span>`};
 /* 매매 흐름 배지에 실제로 센 달 수를 붙여요 (2026-12-27 사용자 질문: '꾸준히 매수'가 옆 칸 '1년 변화'와 같은 뜻인지) */
 const oMon=(pn,ms)=>pn?`최근 ${(ms||[]).length||12}개월 가운데 산 달 ${pn[0]} · 판 달 ${pn[1]}`:"";
 const oN=v=>v==null||isNaN(v)?"-":Math.round(v).toLocaleString();
@@ -5780,7 +5782,7 @@ function lawLines(){const L=CYL&&CYL.items;if(!L)return["법안 풀이를 아직
   return["가상자산 법안 브리핑이에요.",...(monOld(CYL.insight)?[]:[...CYL.insight.points,CYL.insight.judge]),...L.filter(x=>!monOld(x)&&(lwF==="all"||x.st===lwF)).flatMap(x=>[`${x.nat}의 ${nm(x)}. 지금은 ${lwNm(x.st).replace("·","이나 ")} 상태예요.`,x.one,...(x.st==="stuck"?[x.delay[0]]:[]),x.judge]),BRIEF_END_REF]}
 document.addEventListener("click",e=>{if(cat!=="crypto")return;const b=e.target.closest("[data-lwo],[data-lwf]");if(!b||!$("cry").contains(b))return;const d=b.dataset;
   if(d.lwf)lwF=d.lwf;else if(!lwOpen.delete(d.lwo))lwOpen.add(d.lwo);
-  const g=$("newsgrid"),y=b.getBoundingClientRect().top;renderCrypto();const c=$("cry").querySelector(d.lwo?`[data-lwo="${d.lwo}"]`:`[data-lwf="${d.lwf}"]`);if(!c)return;const m=c.getBoundingClientRect().top-y;if(m){g.scrollTop+=m;const r=c.getBoundingClientRect().top-y;if(Math.abs(r)>1)scrollBy(0,r)}c.focus({preventScroll:true})});
+  const g=$("newsgrid"),y=b.getBoundingClientRect().top;renderCrypto();if(window.proseNow)proseNow();const c=$("cry").querySelector(d.lwo?`[data-lwo="${d.lwo}"]`:`[data-lwf="${d.lwf}"]`);if(!c)return;const m=c.getBoundingClientRect().top-y;if(m){g.scrollTop+=m;const r=c.getBoundingClientRect().top-y;if(Math.abs(r)>1)scrollBy(0,r)}c.focus({preventScroll:true})});
 function cyLaw(){const N=cyNews(cyPer),P=cyPrev(cyPer);const W=N.filter(x=>x.k.includes("법안·규제")),WP=P.filter(x=>x.k.includes("법안·규제"));
   const cn=cyCnt(W,"nat"),cnp=cyCnt(WP,"nat"),cl=cyCnt(W,"law"),clp=cyCnt(WP,"law");
   const chip=(o,op,attr,sel)=>Object.keys(o).sort((a,b)=>o[b]-o[a]).map(k=>`<button class="cyop${sel===k?" on":""}" data-${attr}="${esc(k)}"><b>${esc(k)}</b><span class="mono">${o[k]}</span>${cyChg(o[k],op[k]||0)}</button>`).join("")||'<p class="note">아직 없음</p>';
@@ -6404,6 +6406,11 @@ tick();sess();setInterval(tick,1000);setInterval(sess,20000);
   setInterval(()=>{if(!document.hidden)loadNews()},180000);setInterval(()=>{if(!ANA.includes(cat))loadNB()},600000);setInterval(()=>{if(!document.hidden)loadInsights()},120000);setInterval(()=>{if(cat==="advisor")loadAdv()},600000);setInterval(()=>{if(cat==="track"||cat==="xrp"||cat==="vinv")loadWatch()},600000);setInterval(()=>{if(cat==="vinv"&&!document.hidden&&!document.activeElement?.closest?.(".vpf"))renderVinv()},60000);setInterval(()=>{if(cat==="money")loadMoney()},300000);setInterval(()=>{if(cat==="theme")loadThemes()},300000);setInterval(()=>{if(cat==="xrp"){loadXrp();c1Data()}},600000);setInterval(()=>{if(cat==="xrp"&&!document.hidden&&C1T&&!c1It())c1Data()},60000);setInterval(()=>{if(cat==="crypto"&&!document.hidden)loadCrypto()},180000);
   setInterval(()=>{if(!RELAY)loadSnapshots().then(renderMkt)},120000);
 })();
+/* 머리글 한 줄 맞춤: 넘칠 때만 새로고침 칸 → 로고 옆 작은 글 → 다음 일정 순서로 줄여요 */
+;(()=>{const m=document.querySelector(".mast"),T=["t1","t2","t3"];if(!m)return;let key="";
+  const fit=()=>{const k=innerWidth+"|"+[...m.querySelectorAll(".sess,.stat,.acct,.rf,.clock")].map(e=>e.textContent.length+"."+e.hidden).join();if(k===key)return;key=k;
+    m.classList.remove(...T);if(getComputedStyle(m).flexWrap!=="nowrap"||innerWidth<=760)return;const over=()=>m.scrollWidth>m.clientWidth+1;for(const t of T){if(!over())break;m.classList.add(t)}};
+  addEventListener("resize",fit);new MutationObserver(fit).observe(m,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["hidden"]});if(document.fonts)document.fonts.ready.then(()=>{key="";fit()});fit()})();
 /* ---------- 지금 보는 종목 띠 (2026-12-09 사용자 요청) ----------
    종목 감시·지분구조·회사 프로필·종목 발굴·투자검토·XRP에서 종목 자세히 보기를 아래로 내리면
    종목 이름(머리)이 화면 위로 사라져요. 그때 위에 이름 띠를 붙여서 어느 종목을 보고 있는지 알려 줘요. */
