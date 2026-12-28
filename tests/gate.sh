@@ -42,6 +42,7 @@ python3 tests/test_excerpt.py
 python3 tests/test_tgkeep.py
 python3 collector/permits.py --check
 python3 tests/test_permits.py
+python3 tests/test_origurl.py
 node --test tests/test_permits.mjs
 python3 tests/test_topicnews.py
 python3 tests/test_newsnoise.py
