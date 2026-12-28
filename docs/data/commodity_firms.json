@@ -1,0 +1,2627 @@
+{
+ "schema_version": "1.0",
+ "updated": "2026-12-28T13:30:00+09:00",
+ "note": "원자재마다 연결되는 상장회사예요(2026-12-28 사용자 요청). 역할·하는 일·비중·값이 오를 때 방향·매출처는 회사 보고서를 읽고 적었어요. 매출·이익·주가는 여기 적지 않고 collector/commodities.py 가 commodities.json 의 firms 에 넣어요. rise: gain 이익 쪽, loss 부담 쪽, mixed 엇갈림, small 영향 작음, unk 확인 안 됨. basis: 보고서(회사가 적은 방향)·해석(보이토스가 사업 구조로 읽은 것).",
+ "firms": {
+  "kr:006260": {
+   "name": "LS",
+   "biz": "구리를 제련하는 LS MnM, 전선을 만드는 LS전선, 전력기기를 만드는 LS ELECTRIC을 거느린 지주회사예요.",
+   "cust": "LS전선·대한전선(전기동), 삼성금거래소(금), 한국전력과 해외 전력회사(전선)",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318001427",
+     "date": "2026-03-18",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000922",
+     "date": "2026-11-16",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:103140": {
+   "name": "풍산",
+   "biz": "구리와 구리 합금으로 판·봉·동전 소재를 만들고, 탄약을 만드는 방산도 해요.",
+   "cust": "전자·자동차 부품 회사와 국내외 정부(방산). 회사별 비중은 보고서에 없어요",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260312001327",
+     "date": "2026-03-12",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116002151",
+     "date": "2026-11-16",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:025820": {
+   "name": "이구산업",
+   "biz": "구리와 황동을 얇은 판으로 눌러 전기·전자·자동차 소재로 파는 회사예요.",
+   "cust": "국내 실수요 회사 43%, 대리점 42%, 직접 수출 15%",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260316001242",
+     "date": "2026-03-16",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000544",
+     "date": "2026-11-16",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:012800": {
+   "name": "대창",
+   "biz": "황동 스크랩을 녹여 밸브와 부품에 쓰는 황동봉을 만드는 회사예요.",
+   "cust": "에쎈테크를 비롯한 국내 400여 곳, 수출 53.4%(2024년 별도)",
+   "src": [
+    {
+     "title": "사업보고서 2024.12 (2026-12-09 정정)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261209000243",
+     "date": "2026-12-09",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:001440": {
+   "name": "대한전선",
+   "biz": "전력을 보내는 초고압 케이블과 구리선을 만드는 전선 회사예요.",
+   "cust": "경신전선·한국전력·삼동·티씨머티리얼즈(합쳐서 약 21%), 싱가포르·카타르 전력청",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318001418",
+     "date": "2026-03-18",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113000584",
+     "date": "2026-11-13",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:000500": {
+   "name": "가온전선",
+   "biz": "LS전선 계열의 전력선·통신선 회사예요.",
+   "cust": "LS전선 23.1%, 한국전력·GS건설·KT·LG유플러스·경신",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260316000969",
+     "date": "2026-03-16",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000241",
+     "date": "2026-11-16",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:103590": {
+   "name": "일진전기",
+   "biz": "구리선과 전선, 변압기를 만드는 회사예요.",
+   "cust": "한국전력과 해외 전력회사",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260311004216",
+     "date": "2026-03-11",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261111000194",
+     "date": "2026-11-11",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:006340": {
+   "name": "대원전선",
+   "biz": "건물과 전력망에 쓰는 전선을 만들고, 자회사가 자동차용 알루미늄 합금 부품을 만들어요.",
+   "cust": "전선은 건설·전력 분야, 알루미늄 부품은 현대자동차·기아",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260331003244",
+     "date": "2026-03-31",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261109000022",
+     "date": "2026-11-09",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:010120": {
+   "name": "LS ELECTRIC",
+   "biz": "차단기·배전반 같은 전력기기와 공장 자동화 기기를 만들고, 자회사 LS메탈이 구리관을 만들어요.",
+   "cust": "미국 법인 41.1%, LG에너지솔루션 9.0%, 삼성SDI 5.9%",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318001243",
+     "date": "2026-03-18",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116002011",
+     "date": "2026-11-16",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:267260": {
+   "name": "HD현대일렉트릭",
+   "biz": "큰 변압기와 고압 차단기를 만들어 전력회사에 파는 회사예요.",
+   "cust": "미국 넥스트에라 14.2%를 비롯한 해외 전력회사. 수출이 75%",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260316000940",
+     "date": "2026-03-16",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001028",
+     "date": "2026-11-16",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:062040": {
+   "name": "산일전기",
+   "biz": "전력망과 신재생 발전소에 쓰는 변압기를 만드는 회사예요.",
+   "cust": "매출의 72%가 미국, 큰 고객 4곳이 82.7%(이름은 비공개)",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260403003697",
+     "date": "2026-04-03",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001322",
+     "date": "2026-11-16",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:020150": {
+   "name": "롯데에너지머티리얼즈",
+   "biz": "배터리와 전자회로에 쓰는 아주 얇은 구리막(동박)을 만드는 회사예요.",
+   "cust": "배터리와 회로기판 회사. 회사별 비중은 확인하지 못했어요",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260310002974",
+     "date": "2026-03-10",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001294",
+     "date": "2026-11-16",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:018470": {
+   "name": "조일알미늄",
+   "biz": "알루미늄 덩어리를 눌러 판과 배터리용 소재로 만드는 회사예요.",
+   "cust": "국내 실수요 회사 57.2%, 도매상 42.8%(내수 기준). 이름은 보고서에 없어요",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260312000761",
+     "date": "2026-03-12",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001274",
+     "date": "2026-11-16",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:006110": {
+   "name": "삼아알미늄",
+   "biz": "얇은 알루미늄박을 만들어 배터리와 식품 포장에 파는 회사예요.",
+   "cust": "LG에너지솔루션·SK온·율촌화학",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318000860",
+     "date": "2026-03-18",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000065",
+     "date": "2026-11-23",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:008350": {
+   "name": "남선알미늄",
+   "biz": "창호용 알루미늄 자재와 자동차 범퍼를 만드는 회사예요.",
+   "cust": "대우건설·현대엔지니어링·포스코이앤씨 같은 건설사(창호)",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260323001569",
+     "date": "2026-03-23",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001059",
+     "date": "2026-11-16",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:178320": {
+   "name": "서진시스템",
+   "biz": "알루미늄을 녹여 통신장비·에너지저장장치·반도체 장비의 몸체를 만드는 회사예요.",
+   "cust": "한 고객이 43.4%, 다른 고객이 19.7%(이름은 비공개)",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260323001543",
+     "date": "2026-03-23",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113001684",
+     "date": "2026-11-13",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:005380": {
+   "name": "현대차",
+   "biz": "승용차와 상용차를 만들고 할부금융과 철도·방산도 하는 회사예요.",
+   "cust": "미국·유럽·캐나다 판매법인을 거쳐 전 세계 소비자. 별도 매출의 58.9%가 수출",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318001394",
+     "date": "2026-03-18",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001437",
+     "date": "2026-11-16",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:005490": {
+   "name": "POSCO홀딩스",
+   "biz": "철광석으로 쇳물을 뽑아 강판을 만드는 포스코와 배터리 소재 회사를 거느린 지주회사예요.",
+   "cust": "현대중공업그룹 3%, 현대·기아차 3%, KG스틸 2%",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260311004517",
+     "date": "2026-03-11",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113001097",
+     "date": "2026-11-13",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:004020": {
+   "name": "현대제철",
+   "biz": "철광석과 고철로 자동차 강판·건설용 철근을 만드는 회사예요.",
+   "cust": "현대코퍼레이션 4.1%, 삼우 3.2%, GS글로벌 2.8%",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260319000868",
+     "date": "2026-03-19",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001807",
+     "date": "2026-11-16",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:460860": {
+   "name": "동국제강",
+   "biz": "고철을 녹여 철근과 형강을, 쇳덩이를 사서 후판을 만드는 회사예요.",
+   "cust": "동국인터내셔널 5.1%, 포스코이앤씨 4.0%, SK에코플랜트 2.6%, 대우건설 2.5%",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260313000519",
+     "date": "2026-03-13",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113000380",
+     "date": "2026-11-13",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:329180": {
+   "name": "HD현대중공업",
+   "biz": "가스 운반선·컨테이너선·군함과 선박 엔진을 만드는 조선 회사예요.",
+   "cust": "전 세계 선사와 해군. 최근 계약 상대는 대부분 이름이 비공개예요",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260320000859",
+     "date": "2026-03-20",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001044",
+     "date": "2026-11-16",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:010140": {
+   "name": "삼성중공업",
+   "biz": "가스 운반선과 바다 위 가스 생산설비를 만드는 조선 회사예요.",
+   "cust": "해외 선사와 에너지 회사. 회사별 비중은 확인하지 못했어요",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260312001037",
+     "date": "2026-03-12",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001822",
+     "date": "2026-11-16",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:028670": {
+   "name": "팬오션",
+   "biz": "철광석·석탄·곡물을 실어 나르는 해운 회사이고 곡물도 사고팔아요.",
+   "cust": "발레·포스코·현대글로비스·수자노, 한국남동발전 같은 발전사, 한국가스공사",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260319001097",
+     "date": "2026-03-19",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261111000213",
+     "date": "2026-11-11",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:010130": {
+   "name": "고려아연",
+   "biz": "아연과 납을 제련하면서 금·은·구리까지 뽑아내는 비철금속 제련 회사예요.",
+   "cust": "은은 대부분 수출, 금은 주로 국내. 고객별 비중은 확인하지 못했어요",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260813001726",
+     "date": "2026-08-13",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000994",
+     "date": "2026-11-16",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:000670": {
+   "name": "영풍",
+   "biz": "석포제련소에서 아연을 만들고, 자회사가 휴대폰용 회로기판을 만드는 회사예요.",
+   "cust": "아연은 도금 강판 회사, 회로기판은 휴대폰·카메라 모듈 회사. 이름은 보고서에 없어요",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260317000753",
+     "date": "2026-03-17",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113001247",
+     "date": "2026-11-13",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:004560": {
+   "name": "현대비앤지스틸",
+   "biz": "스테인리스 열연강판을 사서 얇게 눌러 파는 회사예요.",
+   "cust": "2025년에는 현대자동차 15.4%. 2026년 1~9월에는 10%를 넘는 곳이 없어요",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260316001374",
+     "date": "2026-03-16",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000594",
+     "date": "2026-11-16",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:247540": {
+   "name": "에코프로비엠",
+   "biz": "전기차 배터리의 양극재를 만드는 회사예요.",
+   "cust": "삼성SDI·SK온이 94.7%",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318001622",
+     "date": "2026-03-18",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001828",
+     "date": "2026-11-16",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:066970": {
+   "name": "엘앤에프",
+   "biz": "니켈 함량이 높은 양극재를 만드는 회사예요.",
+   "cust": "한 고객이 87%(이름은 비공개)",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814000818",
+     "date": "2026-08-14",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001696",
+     "date": "2026-11-16",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:003670": {
+   "name": "포스코퓨처엠",
+   "biz": "배터리의 양극재·음극재와 제철소용 내화물을 만드는 회사예요.",
+   "cust": "얼티엄셀즈·LG에너지솔루션·삼성SDI·SK온",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260312000826",
+     "date": "2026-03-12",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113000351",
+     "date": "2026-11-13",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:077360": {
+   "name": "덕산하이메탈",
+   "biz": "반도체 칩과 기판을 붙이는 작은 납땜 구슬(솔더볼)을 만드는 회사예요. 방산과 가스용기도 해요.",
+   "cust": "반도체 회사. 큰 고객 5곳이 금속재료 매출의 51.2%",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260319001314",
+     "date": "2026-03-19",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113001031",
+     "date": "2026-11-13",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:033160": {
+   "name": "엠케이전자",
+   "biz": "반도체 칩을 잇는 가는 금속선(본딩와이어)과 솔더볼을 만드는 회사예요.",
+   "cust": "140여 개 반도체 회사와 후공정 회사. 본딩와이어 매출의 71%가 수출",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260508000660",
+     "date": "2026-05-08",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113001387",
+     "date": "2026-11-13",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:036540": {
+   "name": "SFA반도체",
+   "biz": "반도체를 포장하고 검사하는 후공정 회사예요.",
+   "cust": "삼성전자를 비롯한 반도체 회사. 회사별 비중은 따로 나오지 않아요",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260323000826",
+     "date": "2026-03-23",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261112000221",
+     "date": "2026-11-12",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:078600": {
+   "name": "대주전자재료",
+   "biz": "전자부품과 태양전지의 전극에 쓰는 금속 풀(페이스트)과 배터리 음극재를 만드는 회사예요.",
+   "cust": "전자부품·태양전지 회사. 이름별 비중은 확인하지 못했어요",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260319000004",
+     "date": "2026-03-19",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000711",
+     "date": "2026-11-16",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:124500": {
+   "name": "아이티센글로벌",
+   "biz": "금을 비롯한 귀금속을 도소매로 파는 사업이 매출의 91%이고, IT 서비스도 해요.",
+   "cust": "금을 사는 개인과 도소매 거래처. 이름별 비중은 확인하지 못했어요",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260323001492",
+     "date": "2026-03-23",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113000724",
+     "date": "2026-11-13",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:222800": {
+   "name": "심텍",
+   "biz": "메모리 반도체용 회로기판을 만드는 회사예요.",
+   "cust": "고객 3곳이 32.9%·15.9%·14.3%(이름은 비공개)",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260317000641",
+     "date": "2026-03-17",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113000938",
+     "date": "2026-11-13",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:356860": {
+   "name": "티엘비",
+   "biz": "메모리 모듈과 SSD에 들어가는 회로기판을 만드는 회사예요.",
+   "cust": "메모리 반도체 회사. 회사별 비중은 확인하지 못했어요",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260320000683",
+     "date": "2026-03-20",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113000045",
+     "date": "2026-11-13",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:251370": {
+   "name": "와이엠티",
+   "biz": "회로기판 표면을 금·팔라듐·니켈로 얇게 입히는 화학약품을 만드는 회사예요.",
+   "cust": "A사 22.1%, B사 9.8%, C사 8.2%(이름은 비공개)",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260324000559",
+     "date": "2026-03-24",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113000824",
+     "date": "2026-11-13",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:336260": {
+   "name": "두산퓨얼셀",
+   "biz": "발전소에 두는 연료전지를 만들고 관리해 주는 회사예요.",
+   "cust": "삼천리ES 20.8%, 안산그린파워 17.4%",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318001264",
+     "date": "2026-03-18",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113000446",
+     "date": "2026-11-13",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "us:CDE": {
+   "name": "코어 마이닝",
+   "biz": "미국·캐나다·멕시코 광산에서 금과 은을 캐는 회사예요.",
+   "cust": "여러 제련소. 금 일부는 프랑코네바다에 미리 정한 조건으로 팔아요",
+   "src": [
+    {
+     "title": "연간 보고서 10-K 2025.12",
+     "url": "https://www.sec.gov/Archives/edgar/data/215466/000021546626000004/cde-20251231.htm",
+     "date": "2026-02-18",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "us:EXE": {
+   "name": "익스팬드 에너지",
+   "biz": "미국 셰일 지대에서 천연가스를 캐는 회사예요.",
+   "cust": "한 구매자가 11%(이름은 비공개), 나머지는 모두 10% 아래",
+   "src": [
+    {
+     "title": "연간 보고서 10-K 2025.12",
+     "url": "https://www.sec.gov/Archives/edgar/data/895126/000089512626000011/exe-20251231.htm",
+     "date": "2026-02-18",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ],
+   "nv": "EXE.O"
+  },
+  "us:VG": {
+   "name": "벤처 글로벌",
+   "biz": "미국 천연가스를 액체로 바꿔 배로 수출하는 회사예요.",
+   "cust": "한 고객이 23%(이름은 비공개). 물량의 약 96%가 20년 계약",
+   "src": [
+    {
+     "title": "연간 보고서 10-K 2025.12",
+     "url": "https://www.sec.gov/Archives/edgar/data/2007855/000200785526000013/vg-20251231.htm",
+     "date": "2026-03-02",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:096770": {
+   "name": "SK이노베이션",
+   "biz": "원유를 정제해 휘발유·경유를 만들고 가스 발전·화학·배터리도 하는 회사예요.",
+   "cust": "주유소와 항공사, 해외 석유제품 구매사. 회사별 비중은 확인하지 못했어요",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260316000827",
+     "date": "2026-03-16",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000957",
+     "date": "2026-11-16",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:010950": {
+   "name": "S-Oil",
+   "biz": "사우디 아람코가 최대주주인 정유 회사예요.",
+   "cust": "아람코 트레이딩 싱가포르(2025년 7.37조원), 농협과 항공사",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260320000559",
+     "date": "2026-03-20",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000262",
+     "date": "2026-11-16",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:078930": {
+   "name": "GS",
+   "biz": "GS칼텍스의 지분과 발전·유통 회사를 거느린 지주회사예요.",
+   "cust": "GS칼텍스 매출의 71%가 수출",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318000836",
+     "date": "2026-03-18",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001026",
+     "date": "2026-11-16",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:011170": {
+   "name": "롯데케미칼",
+   "biz": "원유에서 나온 나프타로 플라스틱 원료를 만드는 회사예요.",
+   "cust": "플라스틱 가공 회사와 해외 구매사. 회사별 비중은 확인하지 못했어요",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260312001296",
+     "date": "2026-03-12",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113001597",
+     "date": "2026-11-13",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:003490": {
+   "name": "대한항공",
+   "biz": "국제선 여객과 화물을 나르는 항공사예요.",
+   "cust": "국제선 승객 55.1%, 화물 27.9%",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318001125",
+     "date": "2026-03-18",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113001034",
+     "date": "2026-11-13",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:011200": {
+   "name": "HMM",
+   "biz": "컨테이너와 원유·철광석을 실어 나르는 해운 회사예요.",
+   "cust": "발레·현대글로비스·GS칼텍스·S-Oil과 컨테이너 화물 주인",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318001444",
+     "date": "2026-03-18",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261112000381",
+     "date": "2026-11-12",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:047050": {
+   "name": "포스코인터내셔널",
+   "biz": "철강과 곡물을 사고팔고, 미얀마·호주에서 가스를 캐며 발전소도 운영하는 종합상사예요.",
+   "cust": "아시아 51.5%, 국내 15.5%, 유럽 13.4%, 북미 11.8%(지역별 매출)",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318001494",
+     "date": "2026-03-18",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113001240",
+     "date": "2026-11-13",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:036460": {
+   "name": "한국가스공사",
+   "biz": "액화천연가스를 들여와 도시가스 회사와 발전소에 파는 공기업이에요.",
+   "cust": "도시가스 회사 34곳과 발전사 29곳",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260323001058",
+     "date": "2026-03-23",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116002070",
+     "date": "2026-11-16",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:015760": {
+   "name": "한국전력",
+   "biz": "전기를 만들고 보내서 파는 공기업이에요.",
+   "cust": "전국의 가정·상가·공장",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260317000686",
+     "date": "2026-03-17",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001501",
+     "date": "2026-11-16",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:042660": {
+   "name": "한화오션",
+   "biz": "가스 운반선과 잠수함을 만드는 조선 회사예요.",
+   "cust": "고객 2곳이 23.3%(이름은 비공개)",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260317000644",
+     "date": "2026-03-17",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261111000263",
+     "date": "2026-11-11",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:003380": {
+   "name": "하림지주",
+   "biz": "사료·닭고기·돼지고기와 해운(팬오션)을 거느린 지주회사예요.",
+   "cust": "축산 농가와 마트·식당. 이름별 비중은 확인하지 못했어요",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260323001527",
+     "date": "2026-03-23",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261112000720",
+     "date": "2026-11-12",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:027710": {
+   "name": "팜스토리",
+   "biz": "가축 사료를 만들고 돼지고기·닭고기를 파는 회사예요.",
+   "cust": "축산 농가 직거래 50%, 육가공 회사와 마트",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260323000994",
+     "date": "2026-03-23",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001771",
+     "date": "2026-11-16",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:001680": {
+   "name": "대상",
+   "biz": "청정원·종가 식품과 옥수수로 만드는 전분·물엿을 파는 회사예요.",
+   "cust": "식품은 직거래 63.2%·대리점 36.8%, 소재는 식품·제지 회사",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260327000936",
+     "date": "2026-03-27",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001173",
+     "date": "2026-11-16",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:145990": {
+   "name": "삼양사",
+   "biz": "설탕·밀가루·전분당 같은 식품 원료와 플라스틱 소재를 만드는 회사예요.",
+   "cust": "음료·제과·제빵 회사. 식품은 국내가 86%",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318001585",
+     "date": "2026-03-18",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113001131",
+     "date": "2026-11-13",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:097950": {
+   "name": "CJ제일제당",
+   "biz": "비비고·햇반 같은 식품과 사료용 아미노산을 만들고 물류(CJ대한통운)도 하는 회사예요.",
+   "cust": "할인점·온라인 39.8%, 식품 회사 18.4%, 대리점 17.6%",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260316001116",
+     "date": "2026-03-16",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000720",
+     "date": "2026-11-16",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:001130": {
+   "name": "대한제분",
+   "biz": "곰표 밀가루와 사료를 만드는 회사예요.",
+   "cust": "라면·제과·제빵 회사와 사료를 쓰는 농가. 이름별 비중은 보고서에 없어요",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260319001278",
+     "date": "2026-03-19",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001526",
+     "date": "2026-11-16",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:004370": {
+   "name": "농심",
+   "biz": "신라면과 새우깡을 만드는 회사예요.",
+   "cust": "대형마트·편의점 45.7%, 온라인 18.5%",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260311003892",
+     "date": "2026-03-11",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113000302",
+     "date": "2026-11-13",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:003230": {
+   "name": "삼양식품",
+   "biz": "불닭볶음면을 만들어 전 세계에 파는 회사예요.",
+   "cust": "매출의 83.1%가 수출",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318001082",
+     "date": "2026-03-18",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001082",
+     "date": "2026-11-16",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:007310": {
+   "name": "오뚜기",
+   "biz": "라면·소스·식용유를 만드는 식품 회사예요.",
+   "cust": "대형마트 30.8%, 특약점 29.0%, 대리점 10.0%, 편의점 6.2%",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318000621",
+     "date": "2026-03-18",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000708",
+     "date": "2026-11-16",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:005610": {
+   "name": "삼립",
+   "biz": "빵과 밀가루를 만들고 식재료를 유통하는 회사예요.",
+   "cust": "대리점·편의점·대형마트·휴게소와 SPC 계열 매장",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318001066",
+     "date": "2026-03-18",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000274",
+     "date": "2026-11-16",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  },
+  "kr:003960": {
+   "name": "사조대림",
+   "biz": "어묵·햄·식용유와 전분당을 만드는 식품 회사예요.",
+   "cust": "할인점 8.5%, 기업형 슈퍼 8.2%, 농협 6.0%, 대리점 20.4%, 특판·기타",
+   "src": [
+    {
+     "title": "사업보고서 2025.12",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318001283",
+     "date": "2026-03-18",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    },
+    {
+     "title": "분기보고서 2026.09",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000980",
+     "date": "2026-11-16",
+     "source_tier": "TIER_1_OFFICIAL",
+     "read": "본문"
+    }
+   ]
+  }
+ },
+ "items": {
+  "copper": {
+   "insight": {
+    "mean": "구리 회사는 구리를 뽑아내는 곳, 눌러서 판과 봉으로 만드는 곳, 전선과 변압기를 만드는 곳으로 나뉘어요. 앞쪽에 있을수록 구리값이 제품값에 바로 들어가고, 뒤쪽으로 갈수록 원가가 돼요.",
+    "so": "구리값이 오르면 매출은 거의 모든 회사에서 늘어요. 하지만 이익은 미리 사 둔 구리가 비싸지는 몫과 가공비에서 나와요. 매출이 늘었다고 이익도 늘었다고 읽으면 안 돼요.",
+    "flow": [
+     {
+      "when": "구리값이 오르고 전력망 투자도 늘면",
+      "then": "전선과 변압기 회사는 오른 값을 계약에 반영하기 쉬워서 매출과 이익이 함께 늘 여지가 있어요."
+     },
+     {
+      "when": "구리값이 짧은 기간에 크게 내리면",
+      "then": "판과 봉을 만드는 회사는 비싸게 사 둔 재고의 값이 떨어져 한두 분기 이익이 줄 수 있어요."
+     },
+     {
+      "when": "구리값은 오르는데 주문이 줄면",
+      "then": "오른 원가를 넘기지 못해 뒤쪽 회사부터 이익률이 낮아져요."
+     }
+    ],
+    "judge": "매출 증가율과 영업이익률을 함께 견줘요. 구리값이 오른 분기에 매출만 늘고 이익률이 그대로면 값만 옮겨 적은 것이고, 이익률까지 오르면 일감이나 가공비가 좋아진 거예요."
+   },
+   "links": [
+    {
+     "firm": "kr:006260",
+     "role": "생산·소비",
+     "does": "구리 광석을 사서 순수한 구리로 제련하고, 그 구리로 전선과 권선을 만들어요.",
+     "size": "금과 은까지 묶은 LS MnM 제련이 매출의 45.5%, LS전선이 21.7%예요. 2026년 1~9월 구리 광석을 13.4조원어치 샀어요.",
+     "rise": "mixed",
+     "basis": "해석",
+     "why": "제품값은 런던 거래소 구리값을 따라 올라 매출이 커져요. 다만 사 오는 광석값도 함께 올라서, 이익은 제련 수수료와 함께 나오는 금·은·황산 값에 더 달려 있어요.",
+     "fall": "매출이 줄고 가지고 있던 구리의 값도 떨어져요. 광석값도 내려서 이익이 같은 폭으로 줄지는 않아요.",
+     "check": "구리 제련 수수료와 LS MnM의 부문별 영업이익"
+    },
+    {
+     "firm": "kr:103140",
+     "role": "소비",
+     "does": "구리에 아연·니켈·주석을 섞어 판과 봉, 동전 소재를 만들어요.",
+     "size": "구리 덩어리 1.13조원, 구리 고철 1.00조원어치를 샀어요(2026년 1~9월).",
+     "rise": "gain",
+     "basis": "해석",
+     "why": "보고서는 금속값 변동에 따라 손익이 영향을 받는다고 적었어요. 값이 오르면 싸게 사 둔 구리로 만든 제품을 비싸게 팔아 이익이 커지기 쉬워요.",
+     "fall": "비싸게 사 둔 구리로 만든 제품을 싸게 팔아야 해서 이익이 줄기 쉬워요. 선물거래로 일부를 막아 둬요.",
+     "check": "구리 부문과 방산 부문의 영업이익을 나눠 보기"
+    },
+    {
+     "firm": "kr:025820",
+     "role": "소비",
+     "does": "구리를 얇은 판으로 눌러 전기·자동차 소재로 팔아요.",
+     "size": "구리 제품이 51.8%, 황동이 36.3%, 인청동이 7.5%예요. 거의 모든 매출이 구리에서 나와요.",
+     "rise": "gain",
+     "basis": "해석",
+     "why": "판매값이 구리값을 따라가요. 국내 구리판 값이 2025년 1kg에 16,029원에서 2026년 1~9월 22,277원으로 올랐어요. 먼저 사 둔 구리의 값이 오르는 효과가 더해져요.",
+     "fall": "판매값이 바로 낮아지고, 비싸게 사 둔 재고에서 손해가 날 수 있어요.",
+     "check": "재고 금액과 다음 분기 영업이익률"
+    },
+    {
+     "firm": "kr:012800",
+     "role": "소비",
+     "does": "황동 고철을 녹여 황동봉을 만들어요. 황동은 구리에 아연을 섞은 금속이에요.",
+     "size": "황동봉이 별도 매출의 93.1%예요(2024년).",
+     "rise": "gain",
+     "basis": "보고서",
+     "why": "판매값을 원재료 시세에 맞춰 정하기 때문에 매출과 재고 값이 함께 올라요.",
+     "fall": "보고서는 원재료값이 떨어지면 재고 값이 줄고 판매값도 낮아져 영업손실이 날 수 있다고 적었어요. 선물거래로 재고 위험을 줄여요.",
+     "check": "선물거래 손익과 재고 규모"
+    },
+    {
+     "firm": "kr:001440",
+     "role": "소비",
+     "does": "구리로 구리선과 초고압 케이블을 만들어요.",
+     "size": "구리선이 매출의 52.6%예요. 구리와 알루미늄을 2.27조원어치 샀어요(2026년 1~9월).",
+     "rise": "small",
+     "basis": "보고서",
+     "why": "원재료값에 맞춰 판매값이 바뀌는 계약이라 이익에 주는 영향은 작아요. 매출은 커져요.",
+     "fall": "매출은 줄지만 판매값도 계약에 따라 낮아져 이익은 덜 흔들려요.",
+     "check": "초고압 케이블 수주 잔고와 이익률"
+    },
+    {
+     "firm": "kr:000500",
+     "role": "소비",
+     "does": "구리로 전력선과 통신선을 만들어요.",
+     "size": "구리가 전력 사업 매입의 53.1%, 1.34조원이에요(2026년 1~9월).",
+     "rise": "mixed",
+     "basis": "해석",
+     "why": "보고서는 구리값이 제품값에 큰 영향을 준다고 적었어요. 판매값에 반영되지만 반영될 때까지 시간이 걸리면 그 사이 원가가 먼저 올라요.",
+     "fall": "원가가 가벼워지지만 새 계약의 판매값도 함께 낮아져요.",
+     "check": "전력선 이익률과 LS전선에 파는 비중"
+    },
+    {
+     "firm": "kr:103590",
+     "role": "소비",
+     "does": "구리로 전선과 구리선을 만들고, 변압기 안의 코일에도 써요.",
+     "size": "구리가 매입의 90.4%예요. LS MnM과 칠레 코델코에서 거의 절반씩 사요.",
+     "rise": "mixed",
+     "basis": "보고서",
+     "why": "보고서는 구리값 변동이 전선값과 수익성에 직결된다고 적었어요. 어느 쪽으로 움직이는지는 적지 않았어요. 재고 값은 오르고 새 원가도 올라 두 힘이 엇갈려요.",
+     "fall": "재고 값은 떨어지고 새로 사는 원가는 가벼워져요.",
+     "check": "변압기 부문이 이익에서 차지하는 비중"
+    },
+    {
+     "firm": "kr:006340",
+     "role": "소비",
+     "does": "구리로 건물 전선과 전력선을 만들어요.",
+     "size": "전선이 매출의 대부분이에요. 구리선 재료값이 2025년 1kg에 14,404원에서 2026년 1~9월 19,739원으로 올랐어요.",
+     "rise": "mixed",
+     "basis": "보고서",
+     "why": "보고서는 구리값과 환율이 영업이익에 직접 영향을 준다고 적었어요. 이익률이 낮은 회사라 오른 값을 늦게 받으면 이익이 크게 흔들려요.",
+     "fall": "매출이 줄지만 원가도 가벼워져요. 비싸게 사 둔 재고가 있으면 이익이 먼저 줄어요.",
+     "check": "원가 연동 계약의 비중과 영업이익률"
+    },
+    {
+     "firm": "kr:010120",
+     "role": "소비",
+     "does": "차단기와 배전반에 구리를 쓰고, 자회사가 냉난방기용 구리관을 만들어요.",
+     "size": "금속 부문이 구리를 3,035억원어치 샀고, 구리관이 매출의 7.9%예요(2026년 1~9월).",
+     "rise": "small",
+     "basis": "보고서",
+     "why": "구리관은 구리값이 시차를 두고 판매값에 반영돼요. 전력기기에는 원가로 들어가지만 매출에 견줘 작아요.",
+     "fall": "구리관 매출이 줄고 전력기기 원가는 조금 가벼워져요.",
+     "check": "미국 배전기기 주문과 이익률"
+    },
+    {
+     "firm": "kr:267260",
+     "role": "소비",
+     "does": "변압기 안의 코일에 구리선을 감아요.",
+     "size": "보고서에 구리만 따로 떼어 낸 금액은 없어요. 회사는 구리 선물을 사고 재료를 일찍 확보한다고 적었어요.",
+     "rise": "small",
+     "basis": "보고서",
+     "why": "선물거래와 이른 재고 확보, 주문받을 때 오른 값을 반영하는 방식으로 영향을 줄인다고 적었어요.",
+     "fall": "원가가 조금 가벼워져요. 이미 선물로 정해 둔 몫은 바로 줄지 않아요.",
+     "check": "주문 잔고와 미국 매출 비중"
+    },
+    {
+     "firm": "kr:062040",
+     "role": "소비",
+     "does": "변압기 코일에 구리와 알루미늄을 써요.",
+     "size": "전기강판·절연유·알루미늄·구리를 합쳐 2,486억원어치 샀어요. 구리만의 금액은 없어요.",
+     "rise": "loss",
+     "basis": "해석",
+     "why": "보고서는 원재료값이 제조원가와 수익성에 미치는 영향을 관리한다고 적었어요. 원가가 되는 쪽이지만 이익률이 높아 흡수할 여유가 있어요.",
+     "fall": "원가가 가벼워져 이익률에 도움이 돼요.",
+     "check": "구리값이 오른 분기의 영업이익률"
+    },
+    {
+     "firm": "kr:020150",
+     "role": "소비",
+     "does": "구리를 녹여 머리카락보다 얇은 구리막으로 만들어요. 배터리의 음극에 붙여요.",
+     "size": "구리를 비롯한 원재료를 4,753억원어치 샀어요. 매출의 절반이 넘는 큰 원가예요(2026년 1~9월).",
+     "rise": "mixed",
+     "basis": "해석",
+     "why": "판매값에 구리값이 반영돼 매출은 커지지만, 지금은 공장 가동과 주문이 이익을 더 크게 좌우해요.",
+     "fall": "매출이 줄고 재고 값이 떨어져 적자가 커질 수 있어요.",
+     "check": "공장 가동률과 적자 폭"
+    }
+   ],
+   "gaps": [
+    {
+     "text": "롯데에너지머티리얼즈의 판매값 계약에 구리값이 얼마나 빨리 반영되는지는 보고서에서 찾지 못했어요.",
+     "resolved": false
+    },
+    {
+     "text": "대창은 새 분기보고서의 사업 내용을 열지 못해 2024년 사업보고서로 비중을 적었어요.",
+     "resolved": false
+    }
+   ]
+  },
+  "alu": {
+   "insight": {
+    "mean": "한국에는 알루미늄을 광석에서 뽑는 회사가 없어서 모두 수입한 알루미늄을 눌러 쓰거나 녹여 써요. 그래서 이 표의 회사는 모두 소비하는 쪽이에요.",
+    "so": "판매값이 알루미늄 시세를 따라가는 회사와, 고객이 재료를 대 주는 회사는 값이 올라도 이익이 덜 흔들려요. 창호처럼 미리 값을 정하고 나중에 만드는 회사는 오른 만큼 부담이 돼요.",
+    "flow": [
+     {
+      "when": "알루미늄값이 오르고 배터리 주문도 늘면",
+      "then": "판과 박을 만드는 회사는 매출이 늘고 공장이 바빠져 이익이 좋아질 여지가 있어요."
+     },
+     {
+      "when": "알루미늄값이 오르는데 건설 경기가 나쁘면",
+      "then": "창호 회사는 오른 원가를 넘기기 어려워 적자가 커질 수 있어요."
+     }
+    ],
+    "judge": "계약이 시세를 따라가는지부터 확인해요. 따라가는 회사라면 알루미늄값보다 배터리와 건설 주문이 이익을 정해요."
+   },
+   "links": [
+    {
+     "firm": "kr:018470",
+     "role": "소비",
+     "does": "알루미늄 덩어리를 눌러 판과 배터리 양극용 소재로 만들어요.",
+     "size": "알루미늄 덩어리와 판 재료가 매입의 전부예요. 3,760억원어치 샀어요(2026년 1~9월).",
+     "rise": "small",
+     "basis": "보고서",
+     "why": "보고서는 알루미늄값이 오르거나 내리면 판매값에 옮겨지는 구조라고 적었어요. 매출은 커지고 이익은 가공비에서 나와요.",
+     "fall": "매출이 줄고, 비싸게 사 둔 재고가 있으면 한동안 이익이 줄어요.",
+     "check": "가공 물량과 영업이익률"
+    },
+    {
+     "firm": "kr:006110",
+     "role": "소비",
+     "does": "얇은 알루미늄박을 만들어 배터리 양극과 식품 포장지로 팔아요.",
+     "size": "알루미늄박이 매출의 66.2%예요(2026년 1~9월).",
+     "rise": "small",
+     "basis": "보고서",
+     "why": "재료값과 판매값이 모두 시세와 환율을 따라 움직인다고 적었어요.",
+     "fall": "매출이 줄지만 재료값도 함께 내려요.",
+     "check": "배터리용 알루미늄박 물량과 흑자 유지 여부"
+    },
+    {
+     "firm": "kr:008350",
+     "role": "소비",
+     "does": "알루미늄을 창틀과 건물 외벽 자재로 만들어요.",
+     "size": "알루미늄 부문이 751억원, 자동차 범퍼 부문이 1,295억원이에요(2026년 1~9월).",
+     "rise": "loss",
+     "basis": "해석",
+     "why": "재료를 모두 수입에 기대고 시세와 환율을 따라 값이 바뀌어요. 공사는 미리 값을 정하고 나중에 짓기 때문에 오른 원가를 넘기기 어려워요.",
+     "fall": "새로 사는 재료가 싸져서 진행 중인 공사의 이익이 나아질 수 있어요.",
+     "check": "창호 공사 수주와 적자 폭"
+    },
+    {
+     "firm": "kr:178320",
+     "role": "소비",
+     "does": "알루미늄을 녹여 통신장비와 에너지저장장치의 몸체를 만들어요.",
+     "size": "알루미늄을 589억원어치 샀어요. 철 재료 817억원보다 적어요(2026년 1~9월).",
+     "rise": "loss",
+     "basis": "해석",
+     "why": "재료값은 국제 시세와 환율을 따라가요. 판매값에 바로 반영된다는 내용은 보고서에서 찾지 못해 원가 부담으로 봤어요.",
+     "fall": "원가가 가벼워져요. 다만 가공된 형태로 사기 때문에 시세만큼 내리지는 않는다고 적었어요.",
+     "check": "에너지저장장치 주문과 영업이익률"
+    },
+    {
+     "firm": "kr:006340",
+     "role": "소비",
+     "does": "자회사가 알루미늄 합금을 녹여 자동차 부품을 만들어요.",
+     "size": "알루미늄 합금을 1,633억원어치 받아 썼어요(2026년 1~9월).",
+     "rise": "small",
+     "basis": "보고서",
+     "why": "현대자동차 쪽에서 재료를 대 주고 오른 값을 제품값에 반영해 줘서 영향이 크지 않다고 적었어요.",
+     "fall": "판매값도 함께 낮아져 이익은 크게 바뀌지 않아요.",
+     "check": "현대자동차와 기아의 생산량"
+    },
+    {
+     "firm": "kr:005380",
+     "role": "소비",
+     "does": "차체와 엔진, 전기차 배터리 상자에 알루미늄을 써요.",
+     "size": "보고서는 철광석·구리와 함께 알루미늄을 주요 원재료값으로 싣지만 산 금액은 적지 않았어요.",
+     "rise": "loss",
+     "basis": "해석",
+     "why": "원가가 오르지만 차 한 대 값에서 차지하는 몫이 작고, 환율과 판매 대수가 이익을 더 크게 움직여요.",
+     "fall": "원가가 조금 가벼워져요.",
+     "check": "차량 부문의 영업이익률과 환율"
+    }
+   ],
+   "gaps": [
+    {
+     "text": "조일알미늄과 삼아알미늄의 고객별 매출 비중은 보고서에 없어요.",
+     "resolved": false
+    },
+    {
+     "text": "현대차가 산 알루미늄 금액은 확인하지 못했어요.",
+     "resolved": false
+    }
+   ]
+  },
+  "iron": {
+   "insight": {
+    "mean": "철광석은 제철소가 사서 쇳물로 바꾸고, 강판과 철근이 되어 조선·자동차·건설로 가요. 한국에는 철광석을 캐서 파는 상장회사가 거의 없어요.",
+    "so": "제철소는 철광석값과 강판값의 차이로 돈을 벌어요. 그래서 철광석이 오르는 것만으로 좋고 나쁨이 정해지지 않고, 강판값이 더 빨리 오르는지가 중요해요.",
+    "flow": [
+     {
+      "when": "철광석이 내리고 강판값이 버티면",
+      "then": "제철소의 이익 폭이 넓어져요."
+     },
+     {
+      "when": "철광석이 내리는 까닭이 건설 경기 때문이면",
+      "then": "강판값도 곧 따라 내려서 제철소의 이익은 늘지 않아요."
+     },
+     {
+      "when": "후판값이 오르면",
+      "then": "제철소에는 이익이고 조선사에는 원가 부담이에요. 두 업종이 서로 반대쪽에 서요."
+     }
+    ],
+    "judge": "철광석값 하나가 아니라 강판값에서 철광석과 석탄값을 뺀 폭을 견줘요. 조선사는 후판값 협상 결과를 함께 봐요."
+   },
+   "links": [
+    {
+     "firm": "kr:005490",
+     "role": "소비",
+     "does": "철광석과 석탄으로 쇳물을 만들어 강판을 만들어요.",
+     "size": "쇳물을 만드는 철광석과 석탄이 원료 매입의 60.7%예요. 철강이 매출의 50.6%예요.",
+     "rise": "loss",
+     "basis": "해석",
+     "why": "원가가 먼저 오르고, 오른 값을 강판에 반영하기까지 시간이 걸려요.",
+     "fall": "원가가 가벼워져 강판값이 버티는 동안 이익 폭이 넓어져요.",
+     "check": "강판 판매값과 철광석·석탄값의 차이"
+    },
+    {
+     "firm": "kr:004020",
+     "role": "소비",
+     "does": "철광석과 고철로 자동차 강판과 철근을 만들어요.",
+     "size": "철광석을 2.25조원어치 샀어요. 원재료의 34.3%이고 고철이 35.5%예요(2026년 1~9월).",
+     "rise": "loss",
+     "basis": "해석",
+     "why": "원가가 오르고, 자동차 강판값은 협상으로 정해져 바로 올리기 어려워요.",
+     "fall": "원가가 가벼워지지만 건설용 철근값이 약하면 효과가 줄어요.",
+     "check": "자동차 강판값 협상과 철근 수요"
+    },
+    {
+     "firm": "kr:460860",
+     "role": "소비",
+     "does": "고철을 녹여 철근을 만들고, 쇳덩이를 사서 두꺼운 강판을 만들어요. 철광석을 직접 쓰지는 않아요.",
+     "size": "고철과 선철이 매입의 63.4%, 쇳덩이가 36.7%예요.",
+     "rise": "mixed",
+     "basis": "해석",
+     "why": "사 오는 쇳덩이값이 따라 오르지만 강판값도 함께 올라요. 철광석보다 고철값이 더 중요해요.",
+     "fall": "쇳덩이값이 내려 원가가 가벼워지지만 판매값도 낮아져요.",
+     "check": "철근 판매량과 고철값"
+    },
+    {
+     "firm": "kr:329180",
+     "role": "소비",
+     "does": "두꺼운 강판으로 배를 만들어요. 강판은 철광석으로 만들어요.",
+     "size": "강재를 비롯한 원재료를 6.27조원어치 샀어요. 포스코와 현대제철에서 사요(2026년 1~9월).",
+     "rise": "loss",
+     "basis": "보고서",
+     "why": "보고서는 강판값이 철광석과 석탄값의 영향을 받는다고 적었어요. 뱃값은 이미 정해져 있어 강판이 오르면 원가 부담이에요.",
+     "fall": "후판값이 내리면 이미 받아 둔 배의 이익이 좋아져요.",
+     "check": "후판값 협상과 새 배의 값"
+    },
+    {
+     "firm": "kr:010140",
+     "role": "소비",
+     "does": "두꺼운 강판으로 가스 운반선과 해양 설비를 만들어요.",
+     "size": "후판값이 1톤에 914천원에서 1,000천원으로 올랐다고 적었어요.",
+     "rise": "loss",
+     "basis": "해석",
+     "why": "계약할 때 정한 뱃값으로 만들기 때문에 강판값이 오르면 이익이 줄어요.",
+     "fall": "강판값이 내려오면 남은 일감의 이익이 좋아져요.",
+     "check": "후판값과 해양 설비 수주"
+    },
+    {
+     "firm": "kr:028670",
+     "role": "유통·운반",
+     "does": "브라질과 호주의 철광석을 배로 실어 날라요.",
+     "size": "철광석·석탄·곡물 같은 벌크 화물이 매출의 50.4%예요.",
+     "rise": "small",
+     "basis": "해석",
+     "why": "철광석값보다 실어 나르는 양과 운임이 이익을 정해요. 값이 올라 수입이 늘 때는 일감이 늘 수 있어요.",
+     "fall": "값이 내린 까닭이 중국 수요 때문이면 실을 물량과 운임이 줄 수 있어요.",
+     "check": "벌크선 운임지수와 발레의 수출량"
+    }
+   ],
+   "gaps": [
+    {
+     "text": "포스코와 현대제철의 강판값이 철광석값을 몇 달 뒤에 따라가는지는 보고서에 숫자로 나오지 않아요.",
+     "resolved": false
+    }
+   ]
+  },
+  "nickel": {
+   "insight": {
+    "mean": "니켈은 스테인리스강을 만드는 회사와 전기차 배터리의 양극재를 만드는 회사가 많이 써요. 두 곳 모두 니켈값을 판매값에 반영하지만 시차가 있어요.",
+    "so": "니켈값이 내릴 때가 더 중요해요. 비싸게 사 둔 재료로 만든 제품을 낮아진 값에 팔아야 해서 이익이 줄어요. 반대로 오를 때는 싸게 사 둔 재고가 이익이 돼요.",
+    "flow": [
+     {
+      "when": "니켈값이 오르고 전기차 판매도 늘면",
+      "then": "양극재 회사는 판매값과 공장 가동이 함께 좋아져요."
+     },
+     {
+      "when": "니켈값이 계속 내리면",
+      "then": "양극재 회사는 매출이 줄고 재고 손실이 생겨 이익이 두 번 깎일 수 있어요."
+     }
+    ],
+    "judge": "니켈값의 방향과 함께 재고 평가 손익이 얼마였는지 봐요. 재고 효과를 빼고도 이익이 나는지 확인되면 주문이 좋아진 것으로 볼 수 있어요."
+   },
+   "links": [
+    {
+     "firm": "kr:004560",
+     "role": "소비",
+     "does": "스테인리스 열연강판을 사서 얇게 눌러 팔아요. 스테인리스에는 니켈이 들어가요.",
+     "size": "스테인리스가 매출의 98.9%예요. 니켈을 직접 사지는 않고 니켈값이 든 강판을 사요.",
+     "rise": "gain",
+     "basis": "해석",
+     "why": "보고서는 사 오는 강판값과 시장의 판매값이 모두 니켈값의 영향을 받는다고 적었어요. 싸게 사 둔 강판을 오른 값에 팔 수 있어요.",
+     "fall": "판매값이 먼저 낮아져 비싸게 사 둔 강판에서 이익이 줄어요.",
+     "check": "스테인리스 판매값과 값싼 수입재 관세"
+    },
+    {
+     "firm": "kr:005490",
+     "role": "생산·소비",
+     "does": "스테인리스강에 니켈을 넣고, 배터리용 니켈 사업도 해요.",
+     "size": "니켈을 비롯한 스테인리스 원료가 원료 매입의 17.5%예요.",
+     "rise": "mixed",
+     "basis": "해석",
+     "why": "스테인리스 원가가 오르지만 판매값에도 반영돼요. 철강 전체로 보면 철광석이 더 중요해요.",
+     "fall": "원가가 가벼워지지만 스테인리스 판매값도 낮아져요.",
+     "check": "스테인리스 부문 이익"
+    },
+    {
+     "firm": "kr:247540",
+     "role": "소비",
+     "does": "니켈이 많이 든 양극재를 만들어 배터리 회사에 팔아요.",
+     "size": "회사 매출의 대부분이 양극재예요. 니켈만의 매입 금액은 확인하지 못했어요.",
+     "rise": "gain",
+     "basis": "보고서",
+     "why": "금속값이 판매값에 반영돼 매출이 늘고, 먼저 사 둔 재료에서 이익이 나요.",
+     "fall": "보고서는 2025년 초부터 금속값이 내려 판매값과 재료값의 차이가 나쁜 쪽으로 벌어졌고 수익성도 나빠졌다고 적었어요.",
+     "check": "양극재 판매량과 재고 평가 손익"
+    },
+    {
+     "firm": "kr:066970",
+     "role": "소비",
+     "does": "니켈 함량이 높은 양극재를 만들어요.",
+     "size": "원료가 매입의 94.5%, 2.08조원이에요(2026년 1~9월).",
+     "rise": "gain",
+     "basis": "해석",
+     "why": "재료값이 오르면 재고를 낮춰 잡았던 손실이 되돌아온다고 적었어요.",
+     "fall": "재고 손실이 다시 생기고 판매값이 낮아져요.",
+     "check": "가장 큰 고객의 주문과 적자 폭"
+    },
+    {
+     "firm": "kr:003670",
+     "role": "소비",
+     "does": "니켈이 든 양극재와 흑연으로 만든 음극재를 만들어요.",
+     "size": "양극재와 음극재가 매출의 53.7%예요.",
+     "rise": "gain",
+     "basis": "해석",
+     "why": "양극재 판매값이 함께 올라요. 제철소용 사업이 있어 영향은 다른 양극재 회사보다 작아요.",
+     "fall": "양극재 매출과 재고 값이 줄어요.",
+     "check": "미국 얼티엄셀즈의 가동과 양극재 물량"
+    }
+   ],
+   "gaps": [
+    {
+     "text": "배터리 회사마다 니켈값을 몇 달 뒤 판매값에 반영하는지는 계약 내용이라 공개되지 않아요.",
+     "resolved": false
+    }
+   ]
+  },
+  "zinc": {
+   "insight": {
+    "mean": "아연은 한국이 직접 제련해서 수출하는 몇 안 되는 금속이에요. 고려아연과 영풍이 만들고, 도금 강판과 황동을 만드는 회사가 써요.",
+    "so": "제련소는 아연값이 오르면 매출이 늘지만, 광산에 주는 광석값도 함께 올라요. 그래서 아연값과 함께 광석을 맡아 녹여 주고 받는 제련 수수료를 봐야 해요.",
+    "flow": [
+     {
+      "when": "아연값과 제련 수수료가 함께 오르면",
+      "then": "제련소의 이익이 두 쪽에서 좋아져요."
+     },
+     {
+      "when": "아연값은 오르는데 광석이 모자라면",
+      "then": "제련 수수료가 낮아져 매출은 늘어도 이익은 줄 수 있어요."
+     }
+    ],
+    "judge": "아연값이 올랐는데 제련소 이익이 늘지 않았으면 제련 수수료와 공장 가동률을 확인해요. 고려아연은 은과 금의 몫이 더 커서 아연만으로 판단하지 않아요."
+   },
+   "links": [
+    {
+     "firm": "kr:010130",
+     "role": "생산",
+     "does": "아연 광석을 녹여 순수한 아연을 만들고, 남는 물질에서 은과 금을 뽑아요.",
+     "size": "아연이 매출의 19.3%예요. 은이 48.7%로 더 커요(2026년 1~9월, 지배회사).",
+     "rise": "gain",
+     "basis": "해석",
+     "why": "아연 판매값이 런던 거래소 값을 따라가요. 광석에서 더 뽑아낸 아연은 그대로 이익이 돼요.",
+     "fall": "매출이 줄어요. 은과 금값이 함께 내리면 영향이 더 커요.",
+     "check": "제련 수수료와 은 매출"
+    },
+    {
+     "firm": "kr:000670",
+     "role": "생산",
+     "does": "석포제련소에서 아연을 만들어요.",
+     "size": "아연이 매출의 29.7%예요. 광석을 6,078억원어치 샀어요(2026년 1~9월).",
+     "rise": "gain",
+     "basis": "해석",
+     "why": "아연값에 맞춰 판매값이 달마다 정해져요. 2026년 3분기 아연 평균값이 1년 전보다 35% 올랐어요.",
+     "fall": "매출이 줄어요. 공장이 반도 돌지 않으면 고정비 부담이 더 커져요.",
+     "check": "공장 가동률. 2025년에는 40만 톤 능력에 18만 톤만 만들었어요"
+    },
+    {
+     "firm": "kr:103140",
+     "role": "소비",
+     "does": "구리에 아연을 섞어 황동을 만들어요.",
+     "size": "아연을 865억원어치 샀어요. 구리 매입보다 훨씬 작아요(2026년 1~9월).",
+     "rise": "small",
+     "basis": "해석",
+     "why": "구리의 영향이 훨씬 커서 아연만으로는 이익이 크게 바뀌지 않아요.",
+     "fall": "원가가 조금 가벼워져요.",
+     "check": "구리값과 황동 판매량"
+    },
+    {
+     "firm": "kr:025820",
+     "role": "소비",
+     "does": "구리에 아연을 섞어 황동판을 만들어요.",
+     "size": "황동 제품이 매출의 36.3%예요. 아연은 고려아연과 영풍에서 사요.",
+     "rise": "small",
+     "basis": "해석",
+     "why": "황동 판매값에 함께 반영돼요. 황동에는 구리가 더 많이 들어가 구리값이 먼저예요.",
+     "fall": "판매값과 원가가 함께 낮아져요.",
+     "check": "황동판 판매량"
+    }
+   ],
+   "gaps": [
+    {
+     "text": "도금 강판을 만드는 제철소가 산 아연 금액은 보고서에서 찾지 못해 표에 넣지 않았어요.",
+     "resolved": false
+    }
+   ]
+  },
+  "tin": {
+   "insight": {
+    "mean": "주석은 반도체 칩과 기판을 붙이는 납땜 재료로 가장 많이 써요. 한국에서는 솔더볼을 만드는 회사가 주석값에 가장 가까워요.",
+    "so": "반도체 회사가 쓰는 주석은 칩 하나로 보면 아주 적어요. 그래서 주석값은 솔더볼 회사의 원가에는 크지만 반도체 회사의 이익에는 거의 보이지 않아요.",
+    "flow": [
+     {
+      "when": "주석값이 오르고 메모리 주문도 늘면",
+      "then": "솔더볼 회사는 판매값과 물량이 함께 늘어요."
+     },
+     {
+      "when": "주석값이 갑자기 내리면",
+      "then": "비싸게 사 둔 주석 때문에 솔더볼 회사의 이익이 한동안 줄 수 있어요."
+     }
+    ],
+    "judge": "주석값보다 솔더볼 판매량이 이익을 더 크게 움직였는지 견줘요. 판매값이 주석값을 따라 올랐는데 이익률이 그대로면 오른 값을 넘겨받은 거예요."
+   },
+   "links": [
+    {
+     "firm": "kr:077360",
+     "role": "소비",
+     "does": "주석에 은과 구리를 조금 섞어 솔더볼을 만들어요. 미얀마에 주석을 확보하려는 법인도 세웠어요.",
+     "size": "솔더볼을 비롯한 금속재료가 매출의 65.4%예요(2026년 1~9월).",
+     "rise": "mixed",
+     "basis": "해석",
+     "why": "원가와 판매값이 함께 올라요. 런던 거래소 주석값을 기준으로 선물거래를 해서 흔들림을 줄인다고 적었어요.",
+     "fall": "원가와 판매값이 함께 내려요. 선물거래에서 반대쪽 손익이 나요.",
+     "check": "솔더볼 판매량과 메모리 회사 주문"
+    },
+    {
+     "firm": "kr:033160",
+     "role": "소비",
+     "does": "주석이 주성분인 솔더볼과 납땜 풀을 만들어요.",
+     "size": "솔더볼이 비금융 매출의 3.7%이고, 재료 매입의 1.05%예요. 금이 대부분이에요.",
+     "rise": "small",
+     "basis": "해석",
+     "why": "솔더볼 재료값이 2025년 1kg에 43,874원에서 2026년 1~9월 75,035원으로 올랐지만 회사 전체에서 차지하는 몫이 작아요.",
+     "fall": "원가가 조금 가벼워져요.",
+     "check": "솔더볼 매출 증가율"
+    },
+    {
+     "firm": "kr:036540",
+     "role": "소비",
+     "does": "솔더볼로 칩과 기판을 이어 붙여 반도체를 포장해요.",
+     "size": "솔더볼이 재료 매입의 0.9%, 17억원이에요(2026년 1~9월).",
+     "rise": "small",
+     "basis": "해석",
+     "why": "재료 매입의 92%가 기판이라 주석값은 거의 보이지 않아요.",
+     "fall": "마찬가지로 영향이 작아요.",
+     "check": "기판값과 삼성전자 주문"
+    },
+    {
+     "firm": "kr:103140",
+     "role": "소비",
+     "does": "구리에 주석을 섞은 인청동을 만들어요.",
+     "size": "주석을 비롯한 그 밖의 금속을 1,431억원어치 샀어요(2026년 1~9월).",
+     "rise": "small",
+     "basis": "해석",
+     "why": "구리의 영향이 훨씬 커요. 판매값에 함께 반영돼요.",
+     "fall": "원가와 판매값이 함께 내려요.",
+     "check": "구리값과 인청동 판매량"
+    }
+   ],
+   "gaps": [
+    {
+     "text": "덕산하이메탈이 산 주석 금액은 보고서 본문에서 찾지 못했어요.",
+     "resolved": false
+    },
+    {
+     "text": "삼성전자와 SK하이닉스가 쓰는 주석 금액은 공개되지 않아요.",
+     "resolved": false
+    }
+   ]
+  },
+  "silver": {
+   "insight": {
+    "mean": "한국에서는 아연과 구리를 제련하면서 은이 함께 나와요. 그래서 은을 만드는 곳이 제련소이고, 쓰는 곳은 전극 재료와 전력기기 회사예요.",
+    "so": "제련소는 은값이 오르면 이익이 커지기 쉬워요. 쓰는 회사는 국제 시세를 판매값에 반영해서 부담을 나눠요.",
+    "flow": [
+     {
+      "when": "은값이 크게 오르면",
+      "then": "제련소의 이익이 늘고, 태양전지 회사는 은을 덜 쓰는 기술을 서둘러요."
+     },
+     {
+      "when": "은값이 크게 내리면",
+      "then": "은 비중이 높은 제련소부터 이익이 줄고, 전극 재료 회사는 매출이 줄어요."
+     }
+    ],
+    "judge": "고려아연은 은 매출이 아연보다 크니 은값과 분기 영업이익을 나란히 견줘요. 함께 움직이지 않으면 환율과 제련 수수료, 재고를 확인해요."
+   },
+   "links": [
+    {
+     "firm": "kr:010130",
+     "role": "생산",
+     "does": "아연과 납을 제련하고 남은 물질에서 은을 뽑아요.",
+     "size": "은이 매출의 48.7%로 가장 커요. 대부분 수출해요(2026년 1~9월, 지배회사).",
+     "rise": "gain",
+     "basis": "보고서",
+     "why": "2025년 매출과 이익이 늘어난 까닭으로 금속값과 환율을 들었어요. 은값이 오르면 이익이 커지기 쉬워요.",
+     "fall": "은 비중이 커서 은값이 내리면 매출과 이익이 함께 줄기 쉬워요.",
+     "check": "은 판매량과 분기 영업이익"
+    },
+    {
+     "firm": "us:CDE",
+     "role": "생산",
+     "does": "미국과 멕시코 광산에서 은을 캐요.",
+     "size": "은이 매출의 30.3%, 금이 69.7%예요.",
+     "rise": "gain",
+     "basis": "해석",
+     "why": "캐는 비용은 크게 바뀌지 않아서 오른 값이 거의 그대로 이익이 돼요.",
+     "fall": "캐는 비용은 그대로라 이익이 값보다 더 크게 줄어요.",
+     "check": "은 1온스를 캐는 데 드는 비용"
+    },
+    {
+     "firm": "kr:006260",
+     "role": "생산",
+     "does": "LS MnM이 구리를 제련하면서 금과 은을 함께 뽑아요.",
+     "size": "구리·금·은을 묶은 동제련 부문이 매출의 45.5%예요(2026년 1~9월). 은만의 금액은 확인하지 못했어요.",
+     "rise": "gain",
+     "basis": "해석",
+     "why": "광석에서 함께 나온 금과 은을 비싸게 팔 수 있어 제련 수수료가 낮을 때 이익을 받쳐 줘요.",
+     "fall": "함께 나오는 금속의 이익이 줄어요.",
+     "check": "LS MnM의 영업이익"
+    },
+    {
+     "firm": "kr:078600",
+     "role": "소비",
+     "does": "은가루로 전자부품과 태양전지의 전극 재료를 만들어요.",
+     "size": "전도성 페이스트가 매출의 48.9%, 태양전지 전극재료가 17.5%예요.",
+     "rise": "small",
+     "basis": "보고서",
+     "why": "보고서는 귀금속을 국제 시세로 사고 판매값도 국제 시세를 반영해 정한다고 적었어요. 매출이 커지고 이익은 가공비에서 나와요.",
+     "fall": "매출이 줄고 재고 값이 떨어질 수 있어요.",
+     "check": "배터리 음극재 매출과 영업이익률"
+    },
+    {
+     "firm": "kr:010120",
+     "role": "소비",
+     "does": "차단기의 접점에 은을 써요. 전기가 잘 통하고 잘 닳지 않아서예요.",
+     "size": "은·구리·철을 묶은 재료가 2,593억원이에요. 은만의 금액은 없어요(2026년 1~9월).",
+     "rise": "small",
+     "basis": "해석",
+     "why": "원가가 오르지만 매출에 견줘 작아요.",
+     "fall": "원가가 조금 가벼워져요.",
+     "check": "전력기기 이익률"
+    }
+   ],
+   "gaps": [
+    {
+     "text": "태양전지를 만드는 한화솔루션은 보고서에서 은을 산 금액을 찾지 못해 표에 넣지 않았어요.",
+     "resolved": false
+    }
+   ]
+  },
+  "gold": {
+   "insight": {
+    "mean": "금은 제련소가 함께 뽑아내고, 귀금속 유통회사가 팔고, 반도체와 회로기판 회사가 얇게 입혀 써요. 같은 금값이라도 세 곳에 주는 영향이 달라요.",
+    "so": "캐거나 뽑는 회사는 금값이 이익이 되고, 입혀 쓰는 회사는 원가가 돼요. 사고파는 회사는 금값보다 거래량과 살 때와 팔 때의 차이가 이익을 정해요.",
+    "flow": [
+     {
+      "when": "금값이 오르고 메모리 주문도 늘면",
+      "then": "회로기판 회사는 오른 금값을 판매값에 넣기 쉬워져 부담이 줄어요."
+     },
+     {
+      "when": "금값이 내리면",
+      "then": "회로기판 회사의 원가는 가벼워지고, 캐는 회사와 유통회사의 매출은 줄어요."
+     }
+    ],
+    "judge": "회로기판 회사는 금값이 오른 분기에 판매값을 올렸는지 봐요. 판매값을 올리지 못했으면 이익률이 낮아지고, 올렸으면 이익률이 버텨요."
+   },
+   "links": [
+    {
+     "firm": "kr:010130",
+     "role": "생산",
+     "does": "아연과 납을 제련하면서 금을 함께 뽑아요.",
+     "size": "금이 매출의 13.6%예요. 주로 국내에 팔아요(2026년 1~9월, 지배회사).",
+     "rise": "gain",
+     "basis": "해석",
+     "why": "광석에서 더 뽑아낸 금은 값이 오른 만큼 이익이 돼요.",
+     "fall": "은과 함께 내리면 이익이 크게 줄 수 있어요.",
+     "check": "금과 은의 판매량"
+    },
+    {
+     "firm": "us:CDE",
+     "role": "생산",
+     "does": "미국과 멕시코 광산에서 금을 캐요.",
+     "size": "금이 매출의 69.7%예요.",
+     "rise": "gain",
+     "basis": "해석",
+     "why": "캐는 비용이 크게 바뀌지 않아 오른 값이 이익이 돼요. 일부 물량은 미리 정한 조건으로 팔아 덜 받아요.",
+     "fall": "이익이 금값보다 더 크게 줄어요.",
+     "check": "금 생산량과 캐는 비용"
+    },
+    {
+     "firm": "kr:124500",
+     "role": "유통·운반",
+     "does": "금 덩어리와 귀금속을 도매와 온라인으로 사고팔아요.",
+     "size": "금을 비롯한 귀금속 부문이 매출의 91.0%, 6.86조원이에요(2026년 1~9월).",
+     "rise": "mixed",
+     "basis": "해석",
+     "why": "매출이 커지고 금을 찾는 사람이 늘지만, 남기는 폭이 얇아요. 가지고 있는 금의 값은 올라요.",
+     "fall": "거래가 줄고 가지고 있는 금의 값이 떨어져요.",
+     "check": "금 거래량과 영업이익률"
+    },
+    {
+     "firm": "kr:033160",
+     "role": "소비",
+     "does": "반도체 칩을 잇는 가는 금선을 만들어요.",
+     "size": "금이 재료 매입의 98.95%, 1.05조원이에요(2026년 1~9월).",
+     "rise": "small",
+     "basis": "보고서",
+     "why": "귀금속값이 바뀌면 판매값을 맞추는 연동제를 운영한다고 적었어요. 매출은 금값만큼 커져요.",
+     "fall": "매출이 줄지만 이익은 덜 흔들려요.",
+     "check": "매출이 아니라 본딩와이어 판매량"
+    },
+    {
+     "firm": "kr:222800",
+     "role": "소비",
+     "does": "회로기판의 단자를 금으로 얇게 입혀요.",
+     "size": "금 재료가 매입의 34.2%, 2,261억원이에요. 1g 값이 2025년 70,719원에서 2026년 1~9월 108,721원으로 올랐어요.",
+     "rise": "loss",
+     "basis": "해석",
+     "why": "가장 큰 재료라 원가가 크게 올라요. 판매값을 올려야 이익을 지켜요.",
+     "fall": "원가가 바로 가벼워져요.",
+     "check": "금값이 오른 분기의 영업이익률과 판매값"
+    },
+    {
+     "firm": "kr:356860",
+     "role": "소비",
+     "does": "메모리 모듈 기판의 단자를 금으로 입혀요.",
+     "size": "금 재료가 매입의 28%, 280억원이에요(2026년 1~9월).",
+     "rise": "loss",
+     "basis": "해석",
+     "why": "원가가 오르고, 판매값을 올리는 데 시간이 걸려요.",
+     "fall": "원가가 가벼워져요.",
+     "check": "메모리 모듈 기판 판매값"
+    },
+    {
+     "firm": "kr:251370",
+     "role": "소비",
+     "does": "회로기판에 금을 입히는 화학약품을 만들어요.",
+     "size": "금을 비롯한 귀금속 화합물이 본사 재료 매입의 59.5%, 222억원이에요(2026년 1~9월).",
+     "rise": "loss",
+     "basis": "보고서",
+     "why": "보고서는 금값 때문에 금 화합물의 구매값과 원가 부담이 이어진다고 적었어요.",
+     "fall": "원가 부담이 줄어요.",
+     "check": "화학약품 부문의 이익률"
+    }
+   ],
+   "gaps": [
+    {
+     "text": "심텍과 티엘비가 금값을 판매값에 얼마나 반영했는지는 보고서에 숫자로 나오지 않아요.",
+     "resolved": false
+    }
+   ]
+  },
+  "plat": {
+   "insight": {
+    "mean": "백금은 배기가스를 거르는 촉매와 수소 연료전지에 써요. 한국에는 백금을 캐는 상장회사가 없어서 이 표는 쓰는 회사만 있어요.",
+    "so": "연료전지 회사는 백금값이 오르면 원가가 바로 늘어요. 전극 재료 회사는 국제 시세를 판매값에 넣어 부담을 넘겨요.",
+    "flow": [
+     {
+      "when": "백금값이 내리고 연료전지 주문이 이어지면",
+      "then": "연료전지 회사의 기존 제품 원가가 가벼워져요."
+     },
+     {
+      "when": "백금값이 다시 크게 오르면",
+      "then": "고정된 값에 납품하기로 한 연료전지 회사의 적자가 커질 수 있어요."
+     }
+    ],
+    "judge": "두산퓨얼셀은 백금값과 함께 새 제품의 불량률이 줄었는지 봐요. 백금값이 내렸는데도 적자가 줄지 않으면 까닭은 새 제품 쪽에 있어요."
+   },
+   "links": [
+    {
+     "firm": "kr:336260",
+     "role": "소비",
+     "does": "연료전지 안에서 수소를 전기로 바꾸는 촉매로 백금을 써요.",
+     "size": "연료전지 본체가 매출의 78.5%예요. 백금만의 매입 금액은 확인하지 못했어요.",
+     "rise": "loss",
+     "basis": "보고서",
+     "why": "보고서는 2025년에 백금 같은 원자재값이 올라 기존 제품에서도 손실이 났다고 적었어요.",
+     "fall": "기존 제품의 원가가 가벼워져요. 새 제품의 불량 문제는 따로예요.",
+     "check": "새 제품의 불량률과 적자 폭"
+    },
+    {
+     "firm": "kr:078600",
+     "role": "소비",
+     "does": "백금을 전자부품 전극 재료에 써요. 은·팔라듐과 함께 쓰는 귀금속이에요.",
+     "size": "전도성 페이스트가 매출의 48.9%예요. 백금만의 금액은 없어요.",
+     "rise": "small",
+     "basis": "보고서",
+     "why": "귀금속을 국제 시세로 사고 판매값에도 국제 시세를 반영한다고 적었어요.",
+     "fall": "판매값과 원가가 함께 낮아져요.",
+     "check": "전도성 페이스트 판매량"
+    }
+   ],
+   "gaps": [
+    {
+     "text": "백금을 가장 많이 쓰는 자동차 촉매는 희성촉매처럼 상장하지 않은 회사가 만들어서 표에 넣지 못했어요.",
+     "resolved": false
+    },
+    {
+     "text": "현대차 보고서에서는 촉매에 쓰는 백금 금액을 찾지 못했어요.",
+     "resolved": false
+    }
+   ]
+  },
+  "pall": {
+   "insight": {
+    "mean": "팔라듐은 대부분 휘발유차의 배기가스 촉매에 들어가요. 한국 상장회사 가운데는 회로기판과 전자부품에 쓰는 곳이 보고서에서 확인돼요.",
+    "so": "표의 회사는 팔라듐을 많이 쓰기보다 여러 귀금속 가운데 하나로 써요. 그래서 팔라듐값만으로 이익을 짐작하기는 어려워요.",
+    "flow": [
+     {
+      "when": "팔라듐값이 내리면",
+      "then": "회로기판 도금 약품과 시험용 부품의 원가가 가벼워져요."
+     },
+     {
+      "when": "팔라듐값이 오르고 금값도 오르면",
+      "then": "귀금속을 입혀 쓰는 회사의 원가 부담이 겹쳐요."
+     }
+    ],
+    "judge": "팔라듐값이 크게 움직인 분기에는 금값도 함께 봐요. 이 회사들의 원가는 금의 몫이 더 커서 금값이 반대로 움직이면 팔라듐의 효과가 가려져요."
+   },
+   "links": [
+    {
+     "firm": "kr:251370",
+     "role": "소비",
+     "does": "회로기판에 니켈·팔라듐·금을 차례로 입히는 화학약품을 만들어요.",
+     "size": "팔라듐을 비롯한 귀금속 화합물이 본사 재료 매입의 59.5%예요. 금이 섞인 금액이에요.",
+     "rise": "loss",
+     "basis": "해석",
+     "why": "원가가 올라요. 다만 금 쪽 부담이 더 크다고 적었어요.",
+     "fall": "원가가 조금 가벼워져요.",
+     "check": "화학약품 부문의 이익률"
+    },
+    {
+     "firm": "kr:078600",
+     "role": "소비",
+     "does": "팔라듐을 전자부품 전극 재료에 써요.",
+     "size": "전도성 페이스트가 매출의 48.9%예요. 팔라듐만의 금액은 없어요.",
+     "rise": "small",
+     "basis": "보고서",
+     "why": "귀금속을 국제 시세로 사고 판매값에도 국제 시세를 반영한다고 적었어요.",
+     "fall": "판매값과 원가가 함께 낮아져요.",
+     "check": "전도성 페이스트 판매량"
+    },
+    {
+     "firm": "kr:033160",
+     "role": "소비",
+     "does": "반도체를 시험하는 바늘용 팔라듐 합금을 만들어요.",
+     "size": "새로 키우는 사업이라 매출이 따로 나오지 않아요. 재료 매입의 거의 전부가 금이에요.",
+     "rise": "small",
+     "basis": "해석",
+     "why": "아직 작은 사업이라 회사 이익에 주는 영향이 작아요.",
+     "fall": "마찬가지로 영향이 작아요.",
+     "check": "시험용 소재 매출이 따로 나오는지"
+    },
+    {
+     "firm": "kr:010130",
+     "role": "생산",
+     "does": "미국 자회사가 버려진 전자제품을 모아요. 그 안에 구리·금·은과 가끔 팔라듐이 들어 있어요.",
+     "size": "팔라듐 매출은 따로 나오지 않아요. 은과 아연, 금이 대부분이에요.",
+     "rise": "small",
+     "basis": "해석",
+     "why": "모은 폐기물의 값이 조금 오르지만 회사 전체로는 작아요.",
+     "fall": "영향이 작아요.",
+     "check": "전자폐기물 자회사의 매출"
+    }
+   ],
+   "gaps": [
+    {
+     "text": "팔라듐을 가장 많이 쓰는 자동차 촉매는 희성촉매처럼 상장하지 않은 회사가 만들어서 표에 넣지 못했어요.",
+     "resolved": false
+    },
+    {
+     "text": "표의 회사가 산 팔라듐만의 금액은 어느 보고서에도 나오지 않았어요.",
+     "resolved": false
+    }
+   ]
+  },
+  "wti": {
+   "insight": {
+    "mean": "원유는 정유사가 사서 휘발유와 경유로 바꾸고, 화학회사는 거기서 나온 나프타로 플라스틱 원료를 만들어요. 항공사와 해운사는 연료로 태워요.",
+    "so": "정유사는 원유값보다 제품값과 원유값의 차이인 정제마진으로 돈을 벌어요. 원유가 오를 때는 미리 사 둔 원유가 비싸져 이익이 늘고, 내릴 때는 반대예요. 항공사와 해운사, 화학회사는 원가가 돼요.",
+    "flow": [
+     {
+      "when": "원유값과 정제마진이 함께 오르면",
+      "then": "정유사의 이익이 재고와 본업 두 쪽에서 늘어요."
+     },
+     {
+      "when": "원유값이 빠르게 내리면",
+      "then": "정유사는 재고 손실이 나고, 항공사와 해운사는 연료비가 줄어요. 두 업종이 서로 반대로 움직여요."
+     },
+     {
+      "when": "경기가 나빠서 원유가 내리면",
+      "then": "항공사와 해운사도 손님과 화물이 줄어 연료비가 준 효과가 작아져요."
+     }
+    ],
+    "judge": "정유사의 분기 이익이 늘었으면 재고 이익인지 정제마진인지 나눠 봐요. 정제마진까지 좋아졌으면 원유가 내려도 이익이 버틸 수 있어요."
+   },
+   "links": [
+    {
+     "firm": "kr:096770",
+     "role": "소비",
+     "does": "원유를 정제해 휘발유·경유·항공유를 만들어요.",
+     "size": "석유 사업이 매출의 64%예요. 원유를 25.8조원어치 샀고 전체 매입의 67.8%예요(2026년 1~9월).",
+     "rise": "gain",
+     "basis": "해석",
+     "why": "미리 사 둔 원유의 값이 올라 재고 이익이 나요. 1년 내내 좋으려면 정제마진이 함께 올라야 해요.",
+     "fall": "재고 손실이 나서 이익이 빠르게 줄 수 있어요.",
+     "check": "정제마진과 배터리 사업 적자"
+    },
+    {
+     "firm": "kr:010950",
+     "role": "소비",
+     "does": "아람코에서 원유를 사서 석유제품과 윤활유를 만들어요.",
+     "size": "정유가 매출의 78.1%예요.",
+     "rise": "gain",
+     "basis": "해석",
+     "why": "재고 이익이 나요. 정유 비중이 커서 다른 정유사보다 원유값에 더 민감해요.",
+     "fall": "재고 손실이 나요. 2025년에는 정제마진이 줄어 정유 부문이 1,951억원 손실을 봤어요.",
+     "check": "정제마진과 새 화학공장 가동"
+    },
+    {
+     "firm": "kr:078930",
+     "role": "소비",
+     "does": "GS칼텍스가 원유를 정제해요.",
+     "size": "GS칼텍스 지분의 이익이 회사 실적을 크게 움직여요.",
+     "rise": "gain",
+     "basis": "해석",
+     "why": "GS칼텍스의 재고 이익이 지주회사 이익에 더해져요.",
+     "fall": "GS칼텍스 이익이 줄어요. 발전과 유통이 일부를 받쳐 줘요.",
+     "check": "GS칼텍스의 정제마진"
+    },
+    {
+     "firm": "kr:011170",
+     "role": "소비",
+     "does": "원유에서 나온 나프타로 플라스틱 원료를 만들어요.",
+     "size": "폴리에틸렌이 매출의 21.1%, 폴리프로필렌이 17.5%예요.",
+     "rise": "loss",
+     "basis": "해석",
+     "why": "나프타값이 오르는데 플라스틱이 남아돌아 판매값을 올리기 어려워요. 그래서 적자가 커지기 쉬워요.",
+     "fall": "원가가 가벼워져요. 다만 제품값도 함께 내리면 효과가 작아요.",
+     "check": "제품값에서 나프타값을 뺀 차이"
+    },
+    {
+     "firm": "kr:003490",
+     "role": "소비",
+     "does": "비행기 연료로 항공유를 태워요.",
+     "size": "2025년에 항공유를 29.2억달러어치 샀어요.",
+     "rise": "loss",
+     "basis": "해석",
+     "why": "가장 큰 비용 가운데 하나라 이익이 줄어요. 유류할증료로 일부를 승객과 나눠 내요.",
+     "fall": "연료비가 줄어 이익이 늘기 쉬워요. 환율이 오르면 효과가 줄어요.",
+     "check": "항공유값과 원/달러 환율"
+    },
+    {
+     "firm": "kr:011200",
+     "role": "소비",
+     "does": "배 연료를 태우고, 원유 운반선으로 원유도 실어 날라요.",
+     "size": "연료유를 1.27조원어치 샀어요. 1톤에 591달러예요(2026년 1~9월).",
+     "rise": "loss",
+     "basis": "해석",
+     "why": "연료비가 늘어요. 유가할증료로 일부를 돌려받지만 운임이 이익을 더 크게 정해요.",
+     "fall": "연료비가 줄어요.",
+     "check": "컨테이너 운임지수와 연료유값"
+    }
+   ],
+   "gaps": [
+    {
+     "text": "정유사의 재고 이익이 얼마인지는 분기 실적 설명자료에 나오는데, 이번에는 그 자료를 열지 않았어요.",
+     "resolved": false
+    },
+    {
+     "text": "이 탭의 원유값은 미국 WTI예요. 한국 정유사는 중동 두바이유를 많이 사서 조금 다르게 움직여요.",
+     "resolved": false
+    }
+   ]
+  },
+  "gas": {
+   "insight": {
+    "mean": "이 탭의 천연가스값은 미국 헨리허브 값이에요. 미국에서 가스를 캐거나 배로 수출하는 회사에는 바로 이어지지만, 한국이 들여오는 가스값은 주로 국제유가를 따라가요.",
+    "so": "미국 가스 생산 회사는 값이 오르면 이익이에요. 수출 회사는 값이 오른 만큼 고객에게 넘기고 수수료를 받아요. 한국가스공사와 한국전력은 미국값보다 유가와 환율, 정부가 정하는 요금을 먼저 봐야 해요.",
+    "flow": [
+     {
+      "when": "미국 가스값이 오르면",
+      "then": "캐는 회사는 이익이 늘지만, 미리 값을 정해 둔 물량만큼은 덜 받아요."
+     },
+     {
+      "when": "미국 가스값이 낮게 이어지면",
+      "then": "미국 가스를 액체로 바꿔 수출하는 계약이 늘고, 가스 운반선 주문으로 이어질 여지가 있어요."
+     },
+     {
+      "when": "유가와 환율이 함께 오르면",
+      "then": "가스공사와 한전의 사 오는 값이 올라요. 요금을 못 올리면 부담이 쌓여요."
+     }
+    ],
+    "judge": "한국 회사를 볼 때는 헨리허브 값이 아니라 가스공사의 받지 못한 돈인 미수금과 요금 결정을 확인해요. 미국 회사는 값을 미리 정해 둔 물량이 얼마나 되는지 봐요."
+   },
+   "links": [
+    {
+     "firm": "us:EXE",
+     "role": "생산",
+     "does": "미국 셰일 지대에서 천연가스를 캐서 팔아요.",
+     "size": "가스 판매가 매출의 대부분이에요. 물량의 60% 넘게 값을 미리 정해 뒀어요.",
+     "rise": "gain",
+     "basis": "해석",
+     "why": "캐는 비용이 크게 바뀌지 않아 오른 값이 이익이 돼요. 미리 값을 정한 물량은 덜 받아요.",
+     "fall": "이익이 줄어요. 미리 정해 둔 값이 한동안 막아 줘요.",
+     "check": "미리 값을 정한 물량의 비중과 생산량"
+    },
+    {
+     "firm": "us:VG",
+     "role": "유통·운반",
+     "does": "미국 가스를 사서 액체로 바꿔 배로 수출해요.",
+     "size": "가스값의 115%에 고정 수수료를 더해 받는 계약이 중심이에요.",
+     "rise": "small",
+     "basis": "해석",
+     "why": "오른 가스값을 고객이 내요. 미국값과 유럽·아시아값의 차이가 벌어져야 현물 판매 이익이 커져요.",
+     "fall": "받는 값도 함께 낮아져요. 고정 수수료는 그대로예요.",
+     "check": "유럽·아시아 가스값과 미국값의 차이"
+    },
+    {
+     "firm": "kr:047050",
+     "role": "생산·소비",
+     "does": "미얀마와 호주에서 가스를 캐서 팔고, 국내 발전소에서는 가스를 태워요.",
+     "size": "에너지가 매출의 13.4%예요. 철강이 67.6%로 가장 커요.",
+     "rise": "mixed",
+     "basis": "보고서",
+     "why": "캐는 쪽은 판매값이 올라 이익이고, 발전 쪽은 원가가 늘어요. 보고서도 좋은 영향과 나쁜 영향이 함께 있다고 적었어요.",
+     "fall": "캐는 쪽 이익이 줄고 발전 원가가 가벼워져요.",
+     "check": "미얀마 가스전 판매값과 호주 증산"
+    },
+    {
+     "firm": "kr:036460",
+     "role": "유통·운반",
+     "does": "액화천연가스를 들여와 도시가스 회사와 발전소에 팔아요.",
+     "size": "액화천연가스를 23.0조원어치 샀어요. 매출의 거의 전부가 가스예요(2026년 1~9월).",
+     "rise": "mixed",
+     "basis": "보고서",
+     "why": "사 오는 값은 주로 유가와 환율을 따라가요. 오른 값은 두 달마다 요금에 반영하게 되어 있지만, 요금을 묶으면 미수금이 쌓여요.",
+     "fall": "사 오는 값이 내려가면 쌓인 미수금을 돌려받기 쉬워져요.",
+     "check": "미수금 잔액과 가정용 요금 결정"
+    },
+    {
+     "firm": "kr:015760",
+     "role": "소비",
+     "does": "발전소에서 가스와 석탄을 태워 전기를 만들어요.",
+     "size": "연료비가 2025년에 19.4조원이에요.",
+     "rise": "loss",
+     "basis": "해석",
+     "why": "전기요금에 붙는 연료비 조정액이 1kWh에 5원까지라 오른 연료비를 다 넘기지 못해요.",
+     "fall": "연료비가 줄어 이익이 늘기 쉬워요. 전기요금이 내리면 효과가 작아져요.",
+     "check": "전기요금 결정과 전력을 사 오는 값"
+    },
+    {
+     "firm": "kr:042660",
+     "role": "유통·운반",
+     "does": "천연가스를 액체로 실어 나르는 배를 만들어요.",
+     "size": "가스 운반선이 주력이에요. 가스를 직접 사고팔지는 않아요.",
+     "rise": "small",
+     "basis": "해석",
+     "why": "가스값보다 새 수출 설비가 지어지는지가 주문을 정해요.",
+     "fall": "값이 낮아 수출 계약이 늘면 배 주문에 도움이 될 수 있어요.",
+     "check": "미국 가스 수출 설비의 최종 투자 결정"
+    }
+   ],
+   "gaps": [
+    {
+     "text": "한국가스공사와 한국전력이 산 가스 가운데 미국산이 얼마나 되는지는 확인하지 못했어요.",
+     "resolved": false
+    }
+   ]
+  },
+  "corn": {
+   "insight": {
+    "mean": "한국은 옥수수를 거의 모두 수입해요. 가축 사료로 가장 많이 쓰고, 나머지는 전분과 물엿, 과당으로 만들어 음료와 과자에 넣어요. 그래서 이 표의 회사는 모두 소비하는 쪽이에요.",
+    "so": "옥수수값은 배로 실려 오는 데 몇 달이 걸려서 원가에 늦게 나타나요. 원화로 내는 값이라 환율이 오르면 옥수수가 내려도 원가가 줄지 않을 수 있어요.",
+    "flow": [
+     {
+      "when": "옥수수값이 내리고 환율도 안정되면",
+      "then": "사료와 전분당 회사의 원가가 두세 달 뒤부터 가벼워져요."
+     },
+     {
+      "when": "옥수수값이 내려 판매값 인하 요구가 커지면",
+      "then": "전분당 회사는 원가가 줄어도 이익이 늘지 않을 수 있어요."
+     }
+    ],
+    "judge": "시카고 옥수수값만 보지 말고 원/달러 환율을 곱한 원화 값을 봐요. 원화 값이 내렸는데 이익이 늘지 않으면 판매값도 내린 거예요."
+   },
+   "links": [
+    {
+     "firm": "kr:027710",
+     "role": "소비",
+     "does": "옥수수를 사료로 만들어 축산 농가에 팔아요.",
+     "size": "옥수수를 2,087억원어치 샀어요. 재료 매입의 23.6%예요(2026년 1~9월).",
+     "rise": "loss",
+     "basis": "해석",
+     "why": "사료 원가가 올라요. 사료값을 올리는 데 시간이 걸리고, 농가가 어려우면 올리기 힘들어요.",
+     "fall": "사료 원가가 가벼워져요. 사료값도 뒤따라 내려가요.",
+     "check": "사료 판매값과 돼지고기값"
+    },
+    {
+     "firm": "kr:003380",
+     "role": "소비",
+     "does": "계열사가 옥수수로 돼지와 닭의 사료를 만들어요.",
+     "size": "계열사 팜스코가 옥수수를 1,961억원어치 샀어요. 재료의 17.6%예요(2026년 1~9월).",
+     "rise": "loss",
+     "basis": "해석",
+     "why": "사료와 축산 원가가 올라요. 해운 자회사 팬오션의 이익이 더 커서 회사 전체 영향은 줄어들어요.",
+     "fall": "사료와 축산 원가가 가벼워져요.",
+     "check": "사료 부문 이익과 팬오션 실적"
+    },
+    {
+     "firm": "kr:001680",
+     "role": "소비",
+     "does": "옥수수로 전분과 물엿, 과당을 만들어요.",
+     "size": "소재 사업에서 써요. 옥수수만의 매입 금액은 확인하지 못했어요.",
+     "rise": "loss",
+     "basis": "해석",
+     "why": "전분당 원가가 올라요. 식품 사업이 커서 회사 전체 영향은 나눠져요.",
+     "fall": "보고서는 재료값이 내리자 판매값을 내리라는 압박이 있었다고 적었어요. 원가가 줄어도 이익이 그만큼 늘지 않아요.",
+     "check": "전분당 판매값과 알룰로스 매출"
+    },
+    {
+     "firm": "kr:145990",
+     "role": "소비",
+     "does": "옥수수로 전분당을 만들어 음료와 제과 회사에 팔아요.",
+     "size": "옥수수·원당·밀을 합쳐 4,650억원, 재료의 70.5%예요(2026년 1~9월).",
+     "rise": "loss",
+     "basis": "보고서",
+     "why": "재료를 거의 모두 수입해서 국제 곡물값과 운임, 환율에 큰 영향을 받는다고 적었어요.",
+     "fall": "원가가 가벼워져요. 설탕과 밀가루 판매값도 함께 봐야 해요.",
+     "check": "식품 부문 영업이익률"
+    },
+    {
+     "firm": "kr:097950",
+     "role": "소비",
+     "does": "옥수수를 발효시켜 사료용 아미노산을 만들고 전분당도 만들어요.",
+     "size": "옥수수를 3,145억원어치 샀어요. 대두 6,570억원보다 작아요(2026년 1~9월).",
+     "rise": "loss",
+     "basis": "해석",
+     "why": "아미노산과 소재의 원가가 올라요. 식품과 물류가 커서 회사 전체 영향은 작아요.",
+     "fall": "원가가 가벼워져요. 아미노산 판매값이 이익을 더 크게 정해요.",
+     "check": "사료용 아미노산 판매값"
+    },
+    {
+     "firm": "kr:001130",
+     "role": "소비",
+     "does": "자회사 대한사료가 옥수수로 사료를 만들어요.",
+     "size": "대한사료가 들여온 원료의 62.4%가 옥수수예요(물량 기준).",
+     "rise": "loss",
+     "basis": "해석",
+     "why": "사료 원가가 올라요.",
+     "fall": "사료 원가가 가벼워져요.",
+     "check": "사료 부문 영업이익"
+    }
+   ],
+   "gaps": [
+    {
+     "text": "대상과 삼양사가 산 옥수수만의 금액은 보고서에 따로 나오지 않아요.",
+     "resolved": false
+    }
+   ]
+  },
+  "wheat": {
+   "insight": {
+    "mean": "밀은 제분회사가 사서 밀가루로 만들고, 라면·빵·과자 회사가 그 밀가루를 사요. 같은 밀값이라도 제분회사에는 몇 달 뒤, 라면 회사에는 그보다 더 늦게 나타나요.",
+    "so": "제분회사는 이익률이 낮아서 밀값과 밀가루값이 조금만 어긋나도 이익이 크게 흔들려요. 라면과 과자 회사는 다른 재료와 광고비가 더 커서 덜 흔들려요.",
+    "flow": [
+     {
+      "when": "밀값이 내리는데 밀가루값은 그대로면",
+      "then": "제분회사의 이익 폭이 넓어져요."
+     },
+     {
+      "when": "밀가루값을 내리라는 압박이 커지면",
+      "then": "제분회사의 이익이 줄고 라면·빵 회사의 원가가 가벼워져요."
+     },
+     {
+      "when": "환율이 크게 오르면",
+      "then": "밀값이 내려도 원화로 낸 값은 그대로이거나 더 비싸질 수 있어요."
+     }
+    ],
+    "judge": "밀값이 내린 뒤 밀가루값이 얼마나 내렸는지 봐요. 밀가루값이 더 많이 내렸으면 이익은 제분회사가 아니라 라면과 빵 회사로 옮겨 가요."
+   },
+   "links": [
+    {
+     "firm": "kr:001130",
+     "role": "소비",
+     "does": "밀을 빻아 곰표 밀가루를 만들어요.",
+     "size": "밀을 1,807억원어치 샀어요. 제분 재료의 전부예요(2026년 1~9월).",
+     "rise": "loss",
+     "basis": "보고서",
+     "why": "재료를 모두 수입해서 국제 밀값과 환율의 영향이 크다고 적었어요. 큰 거래처의 힘이 세서 오른 원가를 넘기기 어렵다고도 적었어요.",
+     "fall": "원가가 가벼워지지만 밀가루값도 함께 내려가면 이익은 늘지 않아요.",
+     "check": "밀가루 판매값과 제분 부문 이익"
+    },
+    {
+     "firm": "kr:097950",
+     "role": "소비",
+     "does": "밀을 빻아 밀가루를 만들고 만두 같은 식품에 써요.",
+     "size": "밀을 2,570억원어치 샀어요. 밀가루값은 1톤에 795천원에서 739천원으로 내렸어요.",
+     "rise": "loss",
+     "basis": "해석",
+     "why": "소재 원가가 올라요. 식품과 물류가 커서 영향은 나눠져요.",
+     "fall": "밀가루값도 내려서 이익이 크게 늘지는 않아요.",
+     "check": "소재 부문 영업이익"
+    },
+    {
+     "firm": "kr:145990",
+     "role": "소비",
+     "does": "밀을 빻아 제과와 제빵 회사에 밀가루를 팔아요.",
+     "size": "밀·옥수수·원당을 합쳐 4,650억원, 재료의 70.5%예요(2026년 1~9월).",
+     "rise": "loss",
+     "basis": "보고서",
+     "why": "국제 곡물값과 운임, 환율에 큰 영향을 받는다고 적었어요.",
+     "fall": "원가가 가벼워져요. 밀가루값 인하가 뒤따르는지 봐야 해요.",
+     "check": "식품 부문 영업이익률"
+    },
+    {
+     "firm": "kr:004370",
+     "role": "소비",
+     "does": "밀가루로 라면과 과자를 만들어요. 밀가루는 대한제분·CJ·사조동아원에서 사요.",
+     "size": "라면이 매출의 85.7%예요. 밀가루를 비롯한 재료가 8,678억원, 매입의 57.1%예요.",
+     "rise": "loss",
+     "basis": "해석",
+     "why": "몇 달 뒤 밀가루값이 올라 원가가 늘어요. 라면값을 올려야 이익을 지켜요.",
+     "fall": "밀가루값이 내리면 원가가 가벼워져요.",
+     "check": "라면 판매값과 해외 매출"
+    },
+    {
+     "firm": "kr:003230",
+     "role": "소비",
+     "does": "밀가루로 불닭볶음면을 만들어요.",
+     "size": "라면이 매출의 90.6%예요. 밀가루값이 1kg에 742원에서 677원으로 내렸어요.",
+     "rise": "small",
+     "basis": "해석",
+     "why": "이익률이 높고 수출이 83.1%라 밀값보다 해외 판매량과 환율이 훨씬 중요해요.",
+     "fall": "원가가 조금 가벼워져요.",
+     "check": "수출 물량과 원/달러 환율"
+    },
+    {
+     "firm": "kr:005610",
+     "role": "소비",
+     "does": "밀을 직접 빻아 빵과 밀가루를 만들어요.",
+     "size": "밀을 843억원어치 샀어요. 재료의 33.3%로 가장 커요(2026년 1~9월).",
+     "rise": "loss",
+     "basis": "보고서",
+     "why": "보고서는 국제 밀값과 환율의 영향을 받는다고 적었어요. 이익률이 1% 안팎이라 작은 변화에도 흔들려요.",
+     "fall": "원가가 가벼워져요. 2025년에는 밀가루값 인하로 이익이 줄었다고 적었어요.",
+     "check": "빵 공장 가동과 영업이익률"
+    },
+    {
+     "firm": "kr:007310",
+     "role": "소비",
+     "does": "밀가루로 진라면과 국수를 만들어요.",
+     "size": "면 제품이 8,384억원으로 매출의 29.2%예요(2026년 1~9월).",
+     "rise": "loss",
+     "basis": "해석",
+     "why": "면 원가가 올라요. 소스와 식용유, 농수산 가공품이 많아 영향은 나눠져요.",
+     "fall": "면 원가가 가벼워져요.",
+     "check": "라면 판매값과 해외 매출"
+    }
+   ],
+   "gaps": [
+    {
+     "text": "농심과 오뚜기가 산 밀가루만의 금액은 보고서에 따로 나오지 않아요.",
+     "resolved": false
+    }
+   ]
+  },
+  "soy": {
+   "insight": {
+    "mean": "콩은 눌러서 식용유를 짜고, 남은 콩깻묵인 대두박은 사료로 써요. 그래서 콩값은 식용유 회사와 사료 회사에 함께 이어져요.",
+    "so": "콩을 직접 누르는 회사는 콩값과 함께 식용유값, 대두박값을 봐야 해요. 식용유와 대두박이 콩보다 더 오르면 이익이 늘고, 콩만 오르면 줄어요.",
+    "flow": [
+     {
+      "when": "식용유값이 콩값보다 더 오르면",
+      "then": "콩을 직접 누르는 회사의 이익 폭이 넓어져요."
+     },
+     {
+      "when": "콩값과 환율이 함께 오르면",
+      "then": "식용유와 사료의 원가가 겹쳐 늘어요."
+     }
+    ],
+    "judge": "콩값이 아니라 콩을 눌러 나온 두 제품의 값을 합쳐 콩값과 견줘요. 그 차이가 넓어지면 콩을 누르는 회사에 이익이에요."
+   },
+   "links": [
+    {
+     "firm": "kr:097950",
+     "role": "소비",
+     "does": "콩을 눌러 백설 식용유와 대두박을 만들어요.",
+     "size": "콩을 6,570억원어치 샀어요. 산 곡물 가운데 가장 커요(2026년 1~9월).",
+     "rise": "loss",
+     "basis": "해석",
+     "why": "원가가 올라요. 식용유 재료값이 1톤에 2,037천원에서 2,227천원으로 올랐고, 판매값에 반영되는지가 중요해요.",
+     "fall": "원가가 가벼워져요. 식용유와 대두박 판매값도 함께 내려요.",
+     "check": "식용유 판매값과 소재 부문 이익"
+    },
+    {
+     "firm": "kr:003960",
+     "role": "소비",
+     "does": "콩을 눌러 해표 식용유와 사료용 대두박을 만들어요.",
+     "size": "식용유가 매출의 8.3%예요. 대두박을 17.4만 톤 만들었어요(2026년 1~9월).",
+     "rise": "loss",
+     "basis": "보고서",
+     "why": "보고서는 국제 곡물값과 환율이 수익성에 영향을 준다고 적었어요. 이익률이 낮아 오른 원가가 바로 부담이 돼요.",
+     "fall": "원가가 가벼워져요. 식용유값도 뒤따라 내려가요.",
+     "check": "식용유와 전분당의 판매값"
+    },
+    {
+     "firm": "kr:007310",
+     "role": "소비",
+     "does": "수입한 콩기름과 팜유로 식용유와 소스, 라면을 만들어요.",
+     "size": "식용유 같은 유지류가 3,352억원이에요. 수입 기름값이 1톤에 1,120달러에서 1,309달러로 올랐어요.",
+     "rise": "loss",
+     "basis": "해석",
+     "why": "소스와 라면을 튀기는 기름값까지 함께 올라요.",
+     "fall": "기름 원가가 가벼워져요.",
+     "check": "콩기름과 팜유 수입값"
+    },
+    {
+     "firm": "kr:027710",
+     "role": "소비",
+     "does": "콩깻묵인 대두박을 사료에 섞어요.",
+     "size": "대두박을 758억원어치 샀어요. 재료의 8.6%예요(2026년 1~9월).",
+     "rise": "loss",
+     "basis": "해석",
+     "why": "사료의 단백질 원료값이 올라요. 옥수수와 밀이 더 커서 영향은 작은 편이에요.",
+     "fall": "사료 원가가 가벼워져요.",
+     "check": "옥수수와 대두박값을 합친 사료 원가"
+    }
+   ],
+   "gaps": [
+    {
+     "text": "식용유값에서 콩값을 뺀 차이는 회사가 따로 공개하지 않아요.",
+     "resolved": false
+    }
+   ]
+  }
+ }
+}

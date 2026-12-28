@@ -39,6 +39,15 @@ test("원자재·산업 화면", { skip: chromium ? false : "playwright 없음",
       assert.ok(await p.locator("#cmdd svg").count() >= 2);
       const fit = () => p.evaluate(() => { const b = document.querySelector("#newsgrid"); return document.documentElement.scrollWidth <= innerWidth + 1 && b.scrollWidth <= b.clientWidth + 1; });
       assert.ok(await fit(), `${viewport.width}px 넘침`);
+      // 연결되는 회사: 생산·소비, 매출·이익, 값이 오를 때 방향, 매출처. 누르면 그 회사의 자세한 풀이
+      assert.equal(await p.locator("#cmd [data-cmf]").count(), 12);
+      assert.match(await txt('tr[data-cmf="kr:103140"]'), /풍산.*소비.*4\.5조원.*1,200억원.*이익 쪽.*방산/s);
+      await click('tr[data-cmf="kr:103140"]'); await p.waitForTimeout(300);
+      assert.match(await txt("#cmfd"), /^풍산.*이익이 줄기 쉬운 쪽.*2026년 3분기 매출은 1\.2조원.*적자로 바뀜.*사업보고서 2025\.12/s);
+      assert.ok(await fit(), `회사 표 ${viewport.width}px 넘침`);
+      await click('[data-cmdp="corn"]'); assert.match(await txt('tr[data-cmf="kr:001680"]'), /대상.*미확인.*미확인/s); await click('tr[data-cmf="kr:001680"]'); assert.match(await txt("#cmfd"), /매출과 이익을 아직 받지 못했어요/);
+      await click('[data-cmdp="gold"]'); assert.match(await txt('tr[data-cmf="us:CDE"]'), /미국.*20\.7억달러/s);
+      for (const id of await p.$$eval("[data-cmdp]", (b) => b.map((x) => x.dataset.cmdp))) { await click(`[data-cmdp="${id}"]`); await p.waitForTimeout(250); assert.ok(await fit(), `${id} ${viewport.width}px 넘침`); assert.doesNotMatch(await txt("#cmdd"), /undefined|NaN|PENDING|null/, id); }
       // 자료 없는 원자재는 채우지 않고 적어요
       await click('[data-cmdp="gas"]'); assert.match(await txt("#cmdd"), /값 기록 부족/); assert.match(await txt("#cmd"), /비어 있는 것:.*천연가스/);
       await click('[data-cmdp="silver"]'); assert.match(await txt("#cmdd"), /추세와 고점·저점은 은 실물을 담은 상장지수펀드/);
@@ -48,7 +57,7 @@ test("원자재·산업 화면", { skip: chromium ? false : "playwright 없음",
       const a = await top(); await p.click('[data-cmdp="gold"]'); await p.waitForTimeout(300); assert.ok(Math.abs(await top() - a) < 3, "단추 자리가 튀었어요"); assert.match(await txt("#cmdd h3"), /^금/);
       // 묶음 고르기, 3개월 정렬, 거꾸로 보기
       await click('[data-cmdg="곡물"]'); assert.equal(await p.locator("#cmd [data-cmd]").count(), 3); await click('[data-cmdg=""]');
-      await click('[data-cmdgo="tin"]'); assert.match(await txt("#cmdd h3"), /^주석/); assert.ok(await fit());
+      await click('[data-cmdgo="tin"]'); assert.match(await txt("#cmdd h3"), /^주석/); await p.waitForTimeout(250); assert.ok(await fit());
       // 음성: 괄호·내부 낱말 없이 문장으로
       const L = await p.evaluate(() => { cmdSel = "copper"; return speakLines(); });
       assert.match(L.join(" "), /전기기기/); for (const s of L) { assert.doesNotMatch(s, /[()]|PENDING|undefined|null|NaN/, s); assert.match(s, /[.!?]$/, s); }

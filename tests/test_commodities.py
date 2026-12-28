@@ -61,6 +61,25 @@ SNAP = {g["code"]: {"d": "2026-12-24", "v": {"SIcv1": 42.75, "TIOc1": 88.81}.get
 SNAP["CMCU0"] = {"d": "2026-12-24", "v": 12017.57, "name": "구리(현물)", "unit": "USD/TONNE"}
 SEED = {i: [list(r) for r in days(850, lambda k: 100 * (1 + s * min(k, 100) / 20) + 3 * math.sin(k / 30))] for i, s in (("copper", .05), ("gold", 0), ("wti", 0))}
 D, H = C.build(G, SEED, {}, NOW, docs(), prices, SNAP, proxy)
+FM = C.load(C.FIRMS)
+FIN = {"financeInfo": {"trTitleList": [{"isConsensus": "N", "key": "202509"}, {"isConsensus": "N", "key": "202609"}, {"isConsensus": "Y", "key": "202612"}],
+                       "rowList": [{"title": "매출액", "columns": {"202509": {"value": "10,000"}, "202609": {"value": "12,000"}, "202612": {"value": "99,999"}}},
+                                   {"title": "영업이익", "columns": {"202509": {"value": "500"}, "202609": {"value": "-30"}, "202612": {"value": "9"}}}]}}
+YEAR = {"financeInfo": {**FIN["financeInfo"], "trTitleList": [{"isConsensus": "N", "key": "202512"}],
+                        "rowList": [{"title": "매출액", "columns": {"202512": {"value": "45,000"}}}, {"title": "영업이익", "columns": {"202512": {"value": "1,200"}}}]}}
+
+
+def fin(u):
+    if "/001680/" in u:      # 대상은 못 받은 것으로
+        raise RuntimeError("응답 없음")
+    return YEAR if u.endswith("annual") else FIN
+
+
+LINES = {i: [tuple(r) for r in H[i]] for i in H}
+PROF = {k: {"fin_y": [["2025.12", 2070.1, 707.0]], "fin_q": [["2025.09", 554.6, 177.1], ["2026.09", 983.6, 174.5]], "src": {"main": {"u": "https://www.sec.gov/x"}}} for k in FM["firms"] if k.startswith("us:")}
+D["firms"], D["firms_bad"] = C.firms_of(FM, {}, NOW, LINES, fin, lambda k, m: [tuple(r) for r in H["copper"]] + [("2026-12-25", 1.0)], PROF)
+for it in D["items"]:
+    it["qy"] = C.quarter_yoy(LINES[it["id"]])
 if "--fixture" in sys.argv:
     print(json.dumps(D, ensure_ascii=False))
     sys.exit()
@@ -117,6 +136,32 @@ if T.get("groups"):
     if bad:
         print("  (알림) 네이버 테마 이름이 바뀐 것:", bad)
 
+# 연결되는 회사: 전망 칸은 빼고, 오늘 값은 쓰지 않고, 못 받으면 지난 숫자를 날짜까지 그대로
+f1 = D["firms"]["kr:103140"]
+assert f1["q"] == [["2025.09", 10000.0, 500.0, None], ["2026.09", 12000.0, -30.0, None]] and f1["y"][0][1] == 45000.0 and f1["px_d"] == "2026-12-24"
+assert f1["co"]["copper"][0] == f1["co"]["copper"][1] >= 40 and f1["as_of_timestamp"].startswith("2026-09-30") and all(f1.get(f) for f in F)
+assert D["firms"]["us:CDE"]["cur"] == "백만달러" and D["firms"]["us:CDE"]["source_tier"] == "primary_filing"
+assert D["firms_bad"] == ["kr:001680"] and "kr:001680" not in D["firms"]
+
+
+def boom(u):
+    raise RuntimeError("막힘")
+
+
+soon, b1 = C.firms_of(FM, D["firms"], NOW + timedelta(hours=2), LINES, boom, lambda k, m: [], PROF)
+late, b2 = C.firms_of(FM, D["firms"], NOW + timedelta(hours=30), LINES, boom, lambda k, m: [], PROF)
+assert soon["kr:103140"] == f1 and b1 == ["kr:001680"] and late["kr:103140"] == f1 and "kr:103140" in b2
+assert C.quarter_yoy([(f"2025-{m:02d}-01", 10) for m in (7, 8, 9)] + [(f"2026-{m:02d}-01", 12) for m in (7, 8, 9)] + [("2026-10-01", 50)]) == {"2026.09": 20.0}
+assert C.same_weeks(H["copper"][:50], H["copper"][:50]) is None
+assert not C.check_firms(FM, G), C.check_firms(FM, G)
+z = copy.deepcopy(FM)
+z["items"]["copper"]["links"][0].update(rise="up", why="")
+z["items"]["tin"]["insight"]["judge"] = "지금 분할 매수하세요."
+z["items"].pop("soy")
+z["firms"]["kr:103140"]["src"] = []
+P = " / ".join(C.check_firms(z, G))
+assert all(w in P for w in ("copper·kr:006260", "권유로", "대두", "kr:103140: 이름")), P
+
 # 7) 글 점검: 지금 파일은 통과, 틀린 것은 잡아요
 assert not C.check_guide(G) and not C.check_ai(AI, G), C.check_guide(G) + C.check_ai(AI, G)
 b = copy.deepcopy(AI)
@@ -127,7 +172,7 @@ x["paths"][0]["then"] = "지금 분할 매수하세요."
 x["history"][0]["headline"] = "고친 글"
 P = " / ".join(C.check_ai(b, G, AI))
 assert all(w in P for w in ("근거 출처", "음성 문장", "권유로", "지난 history")), P
-assert {"docs/commodity_ai.json", "docs/data/commodity_guide.json"} <= datasync.MAIN_ONLY and "docs/commodities.json" not in datasync.MAIN_ONLY
+assert {"docs/commodity_ai.json", "docs/data/commodity_guide.json", "docs/data/commodity_firms.json"} <= datasync.MAIN_ONLY and "docs/commodities.json" not in datasync.MAIN_ONLY
 W = (ROOT / "relay/worker.js").read_text(encoding="utf-8")
-assert W.count('"/commodity_ai.json"') == 2 and '"/commodities.json"' in W and '"/data/commodity_guide.json"' in W
+assert W.count('"/commodity_ai.json"') == 2 and '"/commodities.json"' in W and '"/data/commodity_guide.json"' in W and '"/data/commodity_firms.json"' in W
 print("원자재·산업 테스트 통과")
