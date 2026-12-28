@@ -57,6 +57,17 @@ def ok(k, allow=None):
     return k in allow or (not k.startswith("tg:") and any(k.endswith("." + a) for a in allow))
 
 
+def no_kw(url):
+    """공개 저장소에 제목·앞부분·링크·출처만 남기기로 한 곳(permits.json 의 no_kw)의 기사인지. 잘린 글의 낱말(kw)도 남기지 않아요."""
+    h = (urlsplit(url or "").hostname or "").lower()
+    return any(h == s or h.endswith("." + s) for s in _no_kw_sites())
+
+
+@lru_cache(maxsize=1)
+def _no_kw_sites():
+    return frozenset(s.lower() for it in json.loads(LIST.read_text(encoding="utf-8"))["items"] if it.get("no_kw") for s in it["sites"])
+
+
 def current():
     """지금 수집 목록에 있는 출처 {이름: 적힌 파일}"""
     sys.path.insert(0, str(HERE))
