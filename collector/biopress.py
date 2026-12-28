@@ -61,7 +61,7 @@ def squash(s):
 
 def clean_summary(s):
     s = html.unescape(re.sub(r"<[^>]+>", " ", s or ""))
-    return squash(s)[:300]  # 이름을 찾을 때만 쓰고, 저장할 때는 excerpt.shorten 으로 줄여요
+    return squash(s)[:300]  # 이름을 찾을 때만 쓰고, 저장할 때는 excerpt.shorten 이 비워요
 
 
 def parse(content, feed, now_iso):
@@ -75,6 +75,7 @@ def parse(content, feed, now_iso):
         title = squash(html.unescape(e.get("title", "")))
         if g:  # 구글 뉴스 제목 끝의 ' - 매체명' 떼기
             title = re.sub(r"\s+-\s+[^-]{2,40}$", "", title)
+        title = excerpt.headline(title, feed["name"])
         url = e.get("link", "")
         if not title or not url:
             continue
@@ -143,7 +144,7 @@ def collect():
                        "okAt": now_iso if got else p.get("okAt"), "error": err if not got else None,
                        "fails": 0 if got else (p.get("fails", 0) + 1)})
         print(("OK  " if got else "FAIL"), f["name"], len(got), "" if got else err, flush=True)
-    for it in items.values():  # 제목·짧은 앞부분·원문 링크와 이름 낱말만 남겨요 (2026-12-24)
+    for it in items.values():  # 제목·출처·원문 링크와 이름 낱말만 남겨요 (2026-12-28)
         excerpt.shorten(it)
     cut = (now - timedelta(days=KEEP_DAYS)).isoformat()
     keep = sorted((i for i in items.values() if i["time"] >= cut), key=lambda i: i["time"], reverse=True)[:MAX_ITEMS]

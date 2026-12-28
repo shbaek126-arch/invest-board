@@ -211,7 +211,8 @@ def build(key, label, items, pool=None):
     for k, g in enumerate(gs):
         lead = g["items"][0]
         t = clean_title(lead["title"])
-        many = f" 매체 {len(g['srcs'])}곳이 함께 다뤘어요." if len(g["srcs"]) >= 3 else ""
+        src = re.sub(r"\s*\([^)]*\)", "", lead.get("source") or "").strip()  # 어디 기사인지 꼭 말해요 (2026-12-28)
+        many = f" {src} 등 매체 {len(g['srcs'])}곳이 함께 다뤘어요." if len(g["srcs"]) >= 3 and src else f" {src} 기사예요." if src else ""
         brk = "속보로 들어온 소식인데요, " if lead.get("breaking") and key != "breaking" and not said_brk else ""
         said_brk = said_brk or bool(brk)
         lead_in = LINK[-1] if k == len(gs) - 1 and k > 1 else LINK[min(k, 4)]
