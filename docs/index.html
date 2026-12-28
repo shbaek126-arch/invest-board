@@ -1062,6 +1062,7 @@ table.fcard td :is(span,small):not(.mono,.mkb,.mkb *){white-space:normal}.brbs{w
 .c1c .v-keep,.v-keep .c1vd{border-color:var(--teal)}.c1c .v-check,.v-check .c1vd{border-color:var(--gold,#d9b25a)}.c1c .v-stop,.v-stop .c1vd{border-color:#e2554a}
 .c1hl{font-size:15px;font-weight:600;line-height:1.6}.c1s{font-size:12px}.c1q label{display:block;font-weight:600;font-size:13px;margin:6px 0 4px}.c1q label small{font-weight:400;color:var(--mute)}
 .c1ct td small{display:block;font-size:12px}.c1ct td,.c1ct th{padding:5px 7px}.c1ct:not(.fcard) :is(.c1ck,td.nm b,td.nm small){white-space:nowrap}@media(max-width:760px){.c1cmp .otw{overflow-x:auto}}.c1cmp table.fcard tr.on>td{background:none}.c1cmp table.fcard tr.on{background:color-mix(in srgb,var(--teal) 18%,transparent)}.c1cmp table.fcard td.c1ob{grid-column:1/-1;min-width:0}.c1ck{display:inline-flex;align-items:center;gap:6px;cursor:pointer}.c1ck input{width:17px;height:17px;accent-color:var(--teal);margin:0;flex:none}.c1ck input:disabled{cursor:default}.c1m{display:inline-block;border:1px solid var(--gold,#d9b25a);color:var(--gold,#d9b25a);border-radius:10px;padding:0 8px;font-size:12.5px;font-weight:700;white-space:nowrap}.w-s .c1ct:not(.fcard) :is(td,th){padding:5px 4px}.w-s .c1ct .c1ob{min-width:124px}.c1nm{display:flex;align-items:center;gap:2px}.c1x{flex:none;background:none;border:0;color:var(--mute);cursor:pointer;font-size:14px;line-height:1;padding:3px 5px}.c1ct.fcard .c1x{padding:6px 12px;font-size:16px}.c1x:hover,.c1x:focus-visible{color:var(--ink)}.c1k{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:8px 0;font-size:13px}.c1k dt{font-weight:700;white-space:nowrap}.c1k dd{margin:0}.c1cmp .c1cf{margin:8px 0}@media(max-width:760px){.c1k{grid-template-columns:1fr}.c1k dd{margin-bottom:4px}}.c1off td{color:var(--mute)}.c1ct .c1ob{font-size:13px;line-height:1.5;min-width:150px}.c1od{border-top:1px solid var(--rule);padding:6px 0}.c1od h5{margin:4px 0;font-size:14px}.c1od h5 small{color:var(--mute);font-weight:400;margin-left:6px}
+.xeh{margin:14px 0 4px;font-size:15px}.xet td,.xet th{padding:5px 7px}.xet :is(td,th) small{display:block;font-size:12px;font-weight:400;color:var(--mute)}.xet td small.gold{color:var(--gold)}.xek{display:inline-block;border:1px solid var(--rule2);border-radius:10px;padding:0 8px;font-size:12.5px;white-space:nowrap;color:var(--teal)}.xeb{display:block;height:3px;margin-top:3px;margin-left:auto;width:var(--w);min-width:2px;background:var(--teal);opacity:.6}.xet table.fcard .xeb{margin-left:0}.w-s .xet table:not(.fcard) :is(td,th){padding:5px 4px;font-size:13px}.xec{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:8px 18px;margin-top:8px}.xec>div{border-top:1px solid var(--rule);padding:8px 0}.xec h5{margin:0;font-size:15px}.xec p{margin:4px 0;font-size:13.5px}.xec small{color:var(--mute);font-size:12.5px}
 #c1res,#c1cres{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.c1cf{border:1px solid var(--teal);border-radius:5px;padding:8px 12px;margin:8px 0}.c1cf .lnk{margin:0 6px 0 0;padding:5px 12px}
 .c1p summary{cursor:pointer;font-size:13px;color:var(--mute)}.c1p ul{margin:4px 0;padding-left:18px;font-size:13px}.c1p small,.c1hl2 small{color:var(--mute)}
 .c1ts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:8px 0}.c1t{border:1px solid var(--rule);border-radius:6px;padding:8px 12px}.c1t h4{margin:0}.c1n{font-size:18px}.c1n b{font-size:26px;margin:0 6px 0 2px}.c1n span{font-size:14px}
@@ -1542,7 +1543,7 @@ function put(it){it.key=it.t==="coin"&&it.usd?"cg:"+it.id:it.t+":"+it.id;const o
 let acct=null,syncT=null;
 /* 자료 파일을 못 받으면 한 번 더 받고, 그래도 안 되면 공개 저장소에서 바로 받아요 (2026-12-25: 배포 뒤 워커가 파일을 못 줘서 관찰 카드가 '없어요'로 보인 일).
    저장소 파일만 이렇게 받아요. 로그인이 풀렸거나(401·403) 개인 자료(api/)·바깥 주소는 그대로 실패로 둬요 */
-const GH_RAW="https://raw.githubusercontent.com/shbaek126-arch/invest-board/",GH_MAIN=/^(coins|advisor|briefing_ai|news_why|discover_ai|review_ai|profile_ai|checks_ai|watch_ai|watch_research|industry_ai|commodity_ai|tts_lexicon|coin_track_ai|profile_deep\/\w+)\.json$/;
+const GH_RAW="https://raw.githubusercontent.com/shbaek126-arch/invest-board/",GH_MAIN=/^(coins|advisor|briefing_ai|news_why|discover_ai|review_ai|profile_ai|checks_ai|watch_ai|watch_research|industry_ai|commodity_ai|tts_lexicon|coin_track_ai|data\/xrp_etf|profile_deep\/\w+)\.json$/;
 const repoFile=u=>/^[\w\-/]+\.json$/.test(u)&&!/^api\//.test(u)&&u!=="config.json";
 async function rawJSON(u){for(const b of GH_MAIN.test(u)?["main"]:["data","main"]){const r=await fetch(`${GH_RAW}${b}/docs/${u}?t=${Math.floor(Date.now()/6e4)}`,{credentials:"omit",referrerPolicy:"no-referrer"}).catch(()=>null);if(r&&r.ok)return r.json();if(!r||r.status!==404)break}throw new Error("자료를 못 받았어요: "+u)}
 async function getJSON(u){for(let i=0;;i++){let st=0;try{const r=await fetch(u,{cache:"no-cache"});st=r.status;if(st===401&&acct)location.reload();if(!r.ok)throw new Error(st);return await r.json()}
@@ -2923,7 +2924,8 @@ document.addEventListener("change",e=>{const b=e.target;if(b.dataset?.c1main===u
 /* ---------- XRP 자세히 보기 (코인 추적_1종에서 XRP 를 골랐을 때) ---------- */
 let xrp=null,xsel=null;const PERS_X=[["1주","1주"],["1개월","1개월"],["3개월","3개월"],["6개월","6개월"],["1년","1년"]],XD={"1주":7,"1개월":30,"3개월":90,"6개월":180,"1년":365};
 PER_DEF.xrp="1개월";
-async function loadXrp(){try{xrp=await getJSON("xrp.json")}catch{}if(cat==="xrp")renderXrp()}
+let xetf=null;
+async function loadXrp(){const g=xetf?null:getJSON("data/xrp_etf.json").catch(()=>null);try{xrp=await getJSON("xrp.json")}catch{}if(g)xetf=await g;if(cat==="xrp")renderXrp()}
 const xN=v=>v==null?"-":Math.abs(v)>=1e8?(v/1e8).toFixed(2)+"억":Math.abs(v)>=1e4?Math.round(v/1e4).toLocaleString()+"만":Math.round(v).toLocaleString();
 const xP=v=>v==null?"-":(v>0?"+":"")+v.toFixed(1)+"%";
 function renderXrp(){
@@ -2989,18 +2991,17 @@ function renderXrp(){
   let etfHtml="";
   if(ET.length){const cum=[];let a=0;for(const r of etC)cum.push(a+=(r[4]||0));
     const ch=etC.length>=2?lineChart([{name:"누적 순유입(달러)",c:"var(--up)",v:cum,last:"$"+xN(cum[cum.length-1])}],[etC[0][0].slice(2),etC[etC.length-1][0].slice(2)]):"";
-    const fr=Object.entries(E.funds||{}).map(([t,rs])=>{const c=rs.filter(r=>r[0]>=from),z=rs[rs.length-1];const f=c.reduce((a,r)=>a+(r[2]||0),0);return [t,z,f]}).filter(x=>x[1]).sort((a,b)=>(b[1][1]||0)-(a[1][1]||0));
-    const ftb=fr.map(([t,z,f])=>`<tr><td class="nm"><b>${esc(t)}</b><small>${esc(z[6]||"")}</small></td><td class="r mono">${xN(z[1])}</td><td class="r mono hide-s">$${mz?xN(z[1]*mz[1]):"-"}</td><td class="r mono ${f>0?"up":f<0?"down":""}">${z[5]==="excluded"?'<small>집계 안 함</small>':(f>0?"+":f<0?"−":"")+"$"+xN(Math.abs(f))}</td></tr>`).join("");
+    const X=xEtf({E,P,n,from,px:mz?mz[1]:null});
     etfHtml=`<div><h3>현물 ETF 자금 흐름 <small class="sm">미국 XRP 현물 ETF · ${esc(etZ[0])} 기준</small></h3>
       <p>ETF로 돈이 들어오면 운용사가 그만큼 XRP를 사서 보관해요. 꾸준한 순유입은 기관 매집, 순유출은 매도 쪽 신호예요.</p>
-      <div class="kpis"><div><span>ETF 보유 XRP</span><b class="mono">${xN(etZ[1])}</b><small>펀드 ${etZ[5]||"-"}개</small></div>
+      <div class="kpis"><div><span>ETF 보유 XRP</span><b class="mono">${xN(etZ[1])}</b><small>펀드 ${etZ[5]||"-"}개${X.old.length?` · ${X.old.length}개는 오래된 값`:""}</small></div>
       <div><span>ETF 보유 가치</span><b class="mono">$${mz?xN(etZ[1]*mz[1]):"-"}</b><small>보유 XRP × 현재 시세</small></div>
       <div><span>${P} 순유입 (달러)</span><b class="mono ${sgn(etUsd)}">${etUsd==null?"-":(etUsd>=0?"+":"−")+"$"+xN(Math.abs(etUsd))}</b><small>${etC.length}거래일</small></div>
       <div><span>${P} 순유입 (XRP)</span><b class="mono ${sgn(etXrp)}">${etXrp==null?"-":(etXrp>=0?"+":"")+xN(etXrp)}</b><small>XRP 개수</small></div>
       <div><span>연속 흐름</span><b class="mono ${etStreak>0?"up":etStreak<0?"down":""}">${Math.abs(etStreak)}일 ${etStreak>0?"유입":etStreak<0?"유출":"-"}</b><small>마지막 ${etZ[4]>0?"+":etZ[4]<0?"−":""}$${xN(Math.abs(etZ[4]||0))}</small></div></div>
       ${ch}
-      <table class="dt srt" style="margin-top:8px"><thead><tr><th>ETF</th><th class="r">보유 XRP</th><th class="r hide-s">보유 가치</th><th class="r">${P} 순유입</th></tr></thead><tbody>${ftb}</tbody></table>
-      <p class="note">자료: XRP Insights (xrp-insights.com) · 하루 한 번 갱신, 미국 장 마감 뒤 반영 · 그레이스케일(GXRP)은 신탁에서 전환된 펀드라 자금 흐름 집계에서 빠져 있어요</p></div>`}
+      ${X.html}
+      <p class="note">자료: XRP Insights (xrp-insights.com) · 하루 한 번 갱신, 미국 장 마감 뒤 반영</p></div>`}
   const tp=cnt(curAll,"t");const tps=Object.keys(tp).sort((a,b)=>tp[b]-tp[a]);
   const tpHtml=`<div class="xtopic"><b>주제</b>${tps.map(k=>`<button class="xchip${xsel==="t:"+k?" on":""}" data-xsel="t:${esc(k)}">${esc(k)} ${tp[k]}</button>`).join("")}
     <label><input type="checkbox" id="xnopx" ${noPx?"checked":""}> 시세·전망 기사는 동향 집계에서 빼기</label></div>`;
@@ -3024,6 +3025,35 @@ function renderXrp(){
     <div class="two"><div><h3>나라별 도입 동향 <small class="sm">줄을 누르면 기사만 보기</small></h3>${tbl("c","나라")}</div><div><h3>금융권별 도입 동향</h3>${tbl("i","금융권")}</div></div>
     <div><h3>${xsel?esc(sk)+" 관련 기사":"최근 기사"} ${xsel?'<button class="lnk" data-xsel="">전체 보기</button>':""}</h3><ul class="ihead xart">${arts||"<li>기사가 없어요</li>"}</ul></div>
     <p class="insnote">자료: 구글 뉴스·보드 코인 뉴스(기사 기반, 같은 소식을 여러 곳이 쓰면 한 건으로 세고, 기사 제목에서 회사·기관 이름 사전과 문장 방향(유입/유출)을 보고 자동 분류해요. 드물게 틀릴 수 있어요), XRP Ledger 공개 서버와 XRPSCAN 지갑 이름(온체인, ${firstChain?firstChain+"부터 기록":"기록 쌓는 중"}), 코인베이스·업비트 시세. 기사 기록은 ${firstNews||"오늘"}부터 쌓여요. ETF 자금 흐름은 XRP Insights (xrp-insights.com) 자료예요.</p>`;
+}
+
+/* 미국 XRP ETF 표 (2026-12-28 사용자 요청): 무슨 표인지 → 표 → 지금 이렇게 읽어요 → ETF마다 성격.
+   성격·수수료는 data/xrp_etf.json(운용사 원문), 보유량·자금 흐름은 xrp.json. 보유량과 금액이 XE_OLD 거래일 넘게 그대로면 받아 온 곳이 멈춘 것이라 순유입을 0 으로 적지 않아요 */
+const XE_OLD=5;
+function xEtf({E,P,n,from,px}){
+  const G=Object.fromEntries(((xetf&&xetf.items)||[]).map(x=>[x.t,x])),K=(xetf&&xetf.kinds)||{},md=d=>+d.slice(5,7)+"/"+ +d.slice(8,10),y1=new Date(Date.now()-365*864e5).toISOString().slice(0,10);
+  const F=Object.entries(E.funds||{}).filter(([,r])=>r.length).map(([t,rs])=>{const z=rs[rs.length-1];let k=rs.length-1;while(k>0&&rs[k-1][1]===z[1]&&rs[k-1][4]===z[4])k--;
+    const old=rs.length-1-k>=XE_OLD?rs[k][0]:"",no=z[5]==="excluded"||!!old,sum=a=>no?null:a.reduce((s,r)=>s+(r[2]||0),0),b=rs.filter(r=>r[0]<from).slice(-1)[0]||rs[0];
+    return {t,z,old,no,g:G[t],d1:sum(rs.slice(-1)),d5:sum(rs.slice(-5)),p:sum(rs.filter(r=>r[0]>=from)),y:sum(rs.filter(r=>r[0]>=y1)),ch:old||!b[1]?null:(z[1]/b[1]-1)*100,mv:old?null:[...rs].reverse().find(r=>r[2])}}).sort((a,b)=>(b.z[1]||0)-(a.z[1]||0));
+  if(!F.length)return {html:"",old:[]};
+  const all=F.reduce((s,x)=>s+(x.z[1]||0),0),D=F[0].z[0],long=n>=365,$$=v=>(v>0?"+":v<0?"−":"")+"$"+xN(Math.abs(v)),big=F.filter(x=>x.p!=null);
+  const fl=v=>v==null?'<td class="r" data-v=""><small>확인 안 됨</small></td>':`<td class="r mono ${sgn(v)}" data-v="${v}">${v?$$(v):"0"}</td>`;
+  const row=x=>`<tr><td class="nm"><b>${esc(x.t)}</b><small>${esc(x.z[6]||"")}</small></td><td>${x.g?`<span class="xek">${esc(x.g.kind)}</span>`:"-"}</td><td class="r mono" data-v="${x.g?x.g.fee:""}">${x.g?x.g.fee.toFixed(2)+"%":"-"}</td>
+    <td class="r mono" data-v="${x.z[1]??""}">${xN(x.z[1])}${x.old?`<small class="gold">${md(x.old)}부터 그대로</small>`:""}</td><td class="r mono" data-v="${x.z[1]??""}">$${px?xN(x.z[1]*px):"-"}</td><td class="r mono" data-v="${x.z[1]||0}">${(x.z[1]/all*100).toFixed(1)}%<i class="xeb" style="--w:${(x.z[1]/F[0].z[1]*100).toFixed(0)}%"></i></td>
+    ${fl(x.d1)}${fl(x.d5)}${fl(x.p)}<td class="r mono ${sgn(x.ch)}" data-v="${x.ch??""}">${x.ch==null?"<small>확인 안 됨</small>":Math.abs(x.ch)<.05?"0%":xP(x.ch)}</td>${long?"":fl(x.y)}<td class="r" data-v="${x.mv?x.mv[0].replace(/-/g,""):""}">${x.mv?`${md(x.mv[0])}<small>${x.mv[2]>0?"들어옴":"빠짐"}</small>`:"<small>확인 안 됨</small>"}</td></tr>`;
+  // 지금 이렇게 읽어요: 받은 숫자로만 골라요
+  const top=F.slice(0,3),tp=top.reduce((s,x)=>s+x.z[1],0)/all*100,up=big.filter(x=>x.p>0).sort((a,b)=>b.p-a.p),dn=big.filter(x=>x.p<0).sort((a,b)=>a.p-b.p),old=F.filter(x=>x.old),net=big.reduce((s,x)=>s+x.p,0);
+  const nm=L=>L.slice(0,2).map(x=>`${x.t}(${$$(x.p)})`).join(", "),off=F.find(x=>x.g&&x.g.official&&x.old);
+  const read=`<div class="xin"><h5>지금 이렇게 읽어요</h5><p><b>몰린 정도</b> ${top.map(x=>x.t).join("·")} 세 곳이 전체 보유량의 ${tp.toFixed(0)}%를 갖고 있어요. 이 세 곳의 움직임이 ETF 전체의 방향을 거의 정해요.</p>
+    <p><b>${P} 흐름</b> ${big.length}개를 합치면 ${$$(net)}이에요. ${dn.length?`가장 많이 빠진 곳은 ${nm(dn)}`:"돈이 빠진 곳은 없고"}${dn.length?(up.length?`이고, 들어온 곳은 ${nm(up)}예요.`:"이고, 돈이 들어온 곳은 없어요."):(up.length?`, 들어온 곳은 ${nm(up)}예요.`:", 들어온 곳도 없어요.")}</p>
+    ${old.length?`<p><b>조심할 점</b> ${old.map(x=>x.t).join("·")}의 보유량은 받아 오는 곳에서 값이 바뀌지 않고 있어요. 그래서 순유입을 0으로 적지 않고 '확인 안 됨'으로 두었어요.${off?` ${off.t}는 운용사 화면에서 ${md(off.g.official.at)} 기준 ${xN(off.g.official.xrp)}개로 확인돼, 표의 ${xN(off.z[1])}개와 달라요.`:""}</p>`:""}
+    ${xFlow([{when:"현물형 여러 곳에 함께 돈이 들어오면",then:"한 곳의 사정이 아니라 XRP를 담으려는 돈이 늘었다는 뜻에 가까워요."},{when:"한 곳에서 빠지고 다른 곳에 비슷하게 들어오면",then:"XRP를 판 것이 아니라 수수료가 낮은 ETF로 갈아탄 돈일 수 있어요."},{when:"여러 현물형에서 5거래일 넘게 함께 빠지면",then:"운용사가 돌려줄 돈을 마련하려고 XRP를 내놓게 되어 시장에 나오는 물량이 늘어요."}])}${xJudge("하루 숫자는 큰손 한 곳 때문에 튈 수 있어요. 5거래일과 "+P+" 값이 같은 쪽인지, 현물형 두 곳 이상이 함께 움직였는지를 견줘 봐요. 둘 다 맞으면 흐름으로 보고, 어긋나면 며칠 더 확인해요.")}</div>`;
+  const cards=F.filter(x=>x.g).map(({t,g})=>`<div><h5><b>${esc(t)}</b> <span class="xek">${esc(g.kind)}</span></h5><small>${esc(g.name)}</small><p>${esc(g.what)}</p><p><b>볼 때</b> ${esc(g.see)}</p><small>${g.since.replace(/-/g,".")} ${esc(g.ex)} 상장 · 수수료 연 ${g.fee.toFixed(2)}% · ${g.sources.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join(" · ")}</small></div>`).join("");
+  const seen=((xetf&&xetf.items)||[])[0],late=seen&&(Date.now()-Date.parse(seen.as_of_timestamp))/36e5>seen.max_age_hours;
+  return {old,html:`<h4 class="xeh">미국 XRP ETF ${F.length}개 견주기</h4>
+    <p>미국 증시에 상장된 ETF 가운데 XRP를 담은 ${F.length}개를 한 줄씩 견준 표예요. 누가 XRP를 얼마나 갖고 있는지, 요즘 돈이 들어오는지 빠지는지를 볼 수 있어요. 순유입은 들어온 돈에서 나간 돈을 뺀 값이에요. 플러스면 운용사가 XRP를 더 샀고, 마이너스면 내놓았다는 뜻이에요.</p>
+    <div class="otw xet"><table class="dt srt"><thead><tr><th>ETF</th><th>성격</th><th class="r">수수료<small>1년</small></th><th class="r">보유 XRP</th><th class="r">보유 가치</th><th class="r">보유 비중</th><th class="r">하루 순유입<small>${md(D)}</small></th><th class="r">5거래일 순유입</th><th class="r">${P} 순유입</th><th class="r">보유량 변화<small>${P}</small></th>${long?"":'<th class="r">1년 순유입</th>'}<th class="r">마지막 움직임</th></tr></thead><tbody>${F.map(row).join("")}</tbody></table></div>
+    ${read}${cards?`<h4 class="xeh">ETF ${F.length}개는 어떤 성격인가요</h4><dl class="xfl">${Object.entries(K).map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl><div class="xec">${cards}</div><p class="note">성격과 수수료는 운용사와 SEC 자료를 ${ymdhm(seen.as_of_timestamp)}에 확인했어요.${late?' <b class="gold">확인한 지 오래됨</b>':""}</p>`:'<p class="note">ETF마다의 성격 설명을 이번에 못 받았어요. 새로고침하면 다시 받아요.</p>'}`};
 }
 
 /* XRP 보완 자료 (2026-12-23, collector/xrpmore.py → xrp.json 의 more): 에스크로·유통량, RLUSD·수수료 소각, 선물·비트코인 대비, 일정

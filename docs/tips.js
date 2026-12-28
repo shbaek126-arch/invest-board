@@ -6,6 +6,11 @@
 (() => {
   const TECH = ".wtrd .rk,.wtrd .cav,.wtrd .tfl,.wtrd .stg,.wtrd .ab,.wtrd .sttg,.wtrd [class^=st-],.wtrd i,.wtrd b.chk,.wtrd .h,.wtrd .tbd,.wtrd .tsm,.wtin dt,.wtin th";
   const T = [
+    // 🧿 XRP ETF 성격 (data/xrp_etf.json 의 kinds 와 같은 글)
+    [".xek", /^현물형$/, "받은 돈으로 XRP를 직접 사서 보관하는 펀드예요. 순유입이 거의 그대로 XRP 매수로 이어져요."],
+    [".xek", /^신탁 전환형$/, "일부 투자자만 사던 신탁이 ETF로 바뀐 펀드예요. 담는 것은 XRP지만 옛 투자자가 팔고 나가는 돈이 섞여요."],
+    [".xek", /^혼합형$/, "XRP를 직접 담으면서 다른 XRP 상장상품도 함께 담는 펀드예요. 직접 산 XRP는 표의 숫자보다 적어요."],
+    [".xek", /^코인 지수형$/, "여러 코인을 한 바구니에 담는 펀드예요. XRP는 그 가운데 일부라 자금 흐름이 XRP 때문이라고 보기 어려워요."],
     // 📈 RSI·OBV 판독 (collector/techins.py)
     [TECH, /^이벤트 드리븐/, "'사건이 이끄는 구간'이라는 뜻이에요. 최근 5거래일 안에 중요한 공시가 있거나, 거래대금이 20일 평균의 3배 이상으로 늘었을 때 붙어요. 이때는 차트보다 공시·기사 원문 확인이 먼저예요."],
     [TECH, /^(실전 해석 · )?국면 /, "지금 가격과 거래 흐름이 어떤 모양인지 한마디로 줄인 이름이에요. 이벤트, 상승 함정·분산, 개미털기·흔들기, 추세 동행 순서로 따져서 먼저 맞는 것을 붙여요."],
@@ -251,7 +256,7 @@
     [".pdt", /^확인 안 됨$/, "공시와 기사에서 찾지 못한 칸이에요. 지어내지 않고 비워 두었어요."],
   ];
   // 뜻은 없어도 달린 설명(title)을 같은 창으로 보여 줄 자리
-  const MORE = ".lwst,.wrsb,.rtag,.ddb,.amdb,.rsrc,.gt,.trtag,.evst,.ochips span";
+  const MORE = ".xek,.lwst,.wrsb,.rtag,.ddb,.amdb,.rsrc,.gt,.trtag,.evst,.ochips span";
   const SEL = [...new Set((T.map((t) => t[0]).join(",") + "," + MORE).split(","))].join(",");
   // 글 속의 용어: 점선 밑줄을 긋고 뜻을 달아요(긴 것부터)
   const WORDS = ["약한 동행(확인 필요)", "유동성 공백(신뢰도 낮음)", "동행(신뢰 가능)", "수급 약세(평균선 아래)", "이벤트 드리븐", "레짐 충돌", "다이버전스", "스파이크", "순유입", "RVOL", "OBV", "RSI"];

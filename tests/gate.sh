@@ -64,6 +64,7 @@ python3 tests/test_xrp.py
 python3 collector/cointrack.py --check
 python3 tests/test_cointrack.py
 node --test tests/test_cointrack.mjs
+node --test tests/test_xrpetf.mjs
 python3 tests/test_monitor.py
 node --test tests/test_monitor.mjs
 node --test tests/test_search.mjs
