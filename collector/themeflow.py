@@ -105,6 +105,16 @@ def _carry(cur, old, day):
     return (old["st"], cur["st"]) if old else None
 
 
+def close_at(day):
+    return datetime.fromisoformat(f"{day}T15:30:00+09:00")
+
+
+def midday(perf):
+    """장이 끝나기 전에 받은 값인지. 이 값으로는 단계가 바뀐 기록을 남기지 않아요"""
+    a = perf["asof"]
+    return industry.ts(perf["updated"]) < close_at(f"{a[:4]}-{a[4:6]}-{a[6:]}")
+
+
 def build(themes, perf, old, now=None):
     now = now or datetime.now(KST)
     S = perf["stocks"]
@@ -134,7 +144,7 @@ def build(themes, perf, old, now=None):
         if ch and not same:
             log.append({"d": day, "kind": "산업", "id": k, "name": k, "from": ch[0], "to": ch[1]})
         ind[k] = x
-    return {"updated": now.isoformat(timespec="seconds"), "asof": day, "as_of_timestamp": f"{day}T15:30:00+09:00", "max_age_hours": 96,
+    return {"updated": now.isoformat(timespec="seconds"), "asof": day, "as_of_timestamp": min(now, close_at(day)).isoformat(timespec="seconds"), "max_age_hours": 96,
             "source_tier": "aggregator_api", "source_url": "https://finance.naver.com/sise/theme.naver", "base": base, "cut": CUT,
             "started": old.get("started") or day, "industries": ind, "themes": T, "log": log}
 
@@ -313,7 +323,11 @@ def digest():
 if __name__ == "__main__":
     a = sys.argv
     if "--build" in a:
-        out = build(load("themes.json"), load("theme_perf.json"), load("theme_flow.json"))
+        perf, old = load("theme_perf.json"), load("theme_flow.json")
+        if old and midday(perf):
+            print("장이 끝나기 전 값이라 지난 결과를 그대로 둬요. 기준일", old["asof"])
+            sys.exit(0)
+        out = build(load("themes.json"), perf, old)
         (D / "theme_flow.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         cnt = {s: sum(x["st"] == s for x in out["themes"].values()) for s in STAGES}
         print("테마 형성 단계", cnt, "· 기준일", out["asof"])

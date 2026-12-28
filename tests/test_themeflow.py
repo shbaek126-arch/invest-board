@@ -35,6 +35,9 @@ c = F.build(themes, perf("20261229", -1, 9), b)
 assert c["log"] == b["log"] and c["themes"]["14"]["since"] == "2026-12-28" and c["started"] == "2026-12-24"
 assert F.build(themes, perf("20261229", 1, 9), c)["log"] == c["log"], "같은 날 자료로 다시 돌면 기록하지 않아요"
 assert all(a[k] for k in ("as_of_timestamp", "max_age_hours", "source_tier", "source_url"))
+noon = F.datetime.fromisoformat("2026-12-29T13:27:00+09:00")
+assert F.build(themes, perf("20261229", 1, 9), {}, noon)["as_of_timestamp"] == "2026-12-29T13:27:00+09:00", "아직 오지 않은 마감 시각을 적지 않아요"
+assert F.midday({"asof": "20261229", "updated": "2026-12-29T04:27:00+00:00"}) and not F.midday({"asof": "20261229", "updated": "2026-12-29T07:10:00+00:00"})
 assert set(F.MAP) == {x["id"] for x in cat}, "산업 명단을 바꾸면 MAP 도 함께"
 
 # 3) 소식 인사이트 형식
