@@ -57,7 +57,7 @@ test("원자재·산업 화면", { skip: chromium ? false : "playwright 없음",
       const a = await top(); await p.click('[data-cmdp="gold"]'); await p.waitForTimeout(300); assert.ok(Math.abs(await top() - a) < 3, "단추 자리가 튀었어요"); assert.match(await txt("#cmdd h3"), /^금/);
       // 묶음 고르기, 3개월 정렬, 거꾸로 보기
       await click('[data-cmdg="곡물"]'); assert.equal(await p.locator("#cmd [data-cmd]").count(), 3); await click('[data-cmdg=""]');
-      await click('[data-cmdgo="tin"]'); assert.match(await txt("#cmdd h3"), /^주석/); assert.ok(await fit());
+      await click('[data-cmdgo="tin"]'); assert.match(await txt("#cmdd h3"), /^주석/); await p.waitForTimeout(250); assert.ok(await fit());
       // 음성: 괄호·내부 낱말 없이 문장으로
       const L = await p.evaluate(() => { cmdSel = "copper"; return speakLines(); });
       assert.match(L.join(" "), /전기기기/); for (const s of L) { assert.doesNotMatch(s, /[()]|PENDING|undefined|null|NaN/, s); assert.match(s, /[.!?]$/, s); }
