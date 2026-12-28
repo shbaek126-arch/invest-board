@@ -61,7 +61,7 @@ test("표 맞춤", { skip: chromium ? false : "playwright 없음", timeout: 1200
     }
     assert.ok(total > 60, `표가 너무 적게 보여요: ${total}`); assert.deepEqual(bad, []);
 
-    // 가상투자: 입력칸 숫자의 오른쪽 끝이 제목 끝과 같은 선, 값을 고친 뒤에도 유지
+    // 모의투자: 입력칸 숫자의 오른쪽 끝이 제목 끝과 같은 선, 값을 고친 뒤에도 유지
     await p.evaluate(() => document.querySelector('[data-c="vinv"]').click()); await p.waitForSelector(".vpt .vpin");
     const vp = () => p.evaluate(() => { const t = document.querySelector(".vpt"), th = t.tHead.rows[0].cells[1], i = t.querySelector("[data-vpq]"), g = document.createRange(); g.selectNodeContents(th);
       return { gap: Math.abs(g.getBoundingClientRect().right - (i.getBoundingClientRect().right - parseFloat(getComputedStyle(i).paddingRight) - 1)), al: [...i.closest("tr").cells].map((c) => getComputedStyle(c).textAlign[0]).join("") }; });
