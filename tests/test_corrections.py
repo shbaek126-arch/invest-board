@@ -67,7 +67,7 @@ holds = C.hold_rows("trade", NOW, {}.get)
 check("파일이 없으면 '미확인'", holds and holds[0]["status"] == "미확인" and holds[0]["resolved"] is False)
 old = dict(trade, updated=(NOW - timedelta(days=30)).isoformat())
 check("늦은 자료는 '보류'", [h["status"] for h in C.hold_rows("trade", NOW, {"trade.json": old}.get)] == ["보류"])
-check("개인 값(가상투자)은 견주지 않음", "vinv" not in C.PLAN)
+check("개인 값(모의투자)은 견주지 않음", "vinv" not in C.PLAN)
 led = {"2026-12": [{"seq": 1, **rows[0]}, {"seq": 2, **rows[1]}]}
 check("장부 점검: 순번 이상 없음", C.verify(led) == [])
 check("장부 점검: 줄이 빠지면 잡음", bool(C.verify({"2026-12": led["2026-12"][1:]})))

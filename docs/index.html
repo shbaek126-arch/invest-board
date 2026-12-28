@@ -1176,11 +1176,11 @@ const CYC={advisor:"비서 노트는 매일 20:50(베트남 18:50)에 새로 써
 function cycLine(){const c=CYC[cat],t=c==null?NEWS_CYC:typeof c==="string"?c:(c[msub]||"");return (t?`<b>🔄 업데이트 주기</b><span class="cycx">${t}${/베트남/.test(t)?" <small>시각은 한국 시간이고, 괄호 안은 베트남 시간이에요.</small>":""}</span>`:"")+MKLG}
 const CATS=[["all","전체","투자"],["breaking","⚡ 속보","투자"],["국내주식","국내주식","투자"],["미국주식","미국주식","투자"],["가상자산","가상자산","투자"],["watch","★ 관심종목","투자"],
   ["gen","일반 전체","일반"],["경제","경제","일반"],["부동산","부동산","일반"],["정치","정치","일반"],["사회","사회","일반"],["국제","국제","일반"],["IT·과학","IT·과학","일반"],["문화·생활","문화·생활","일반"],["every","투자+일반 모두","일반"],
-  ["advisor","🧑‍💼 보이토스 비서 브리핑","분석"],["insight","📊 보이토스 인사이트","분석"],["gauge","📐 투자지표","분석"],["events","🗓️ 지표해석 (이벤트 일정)","분석"],["gls","📖 경제용어","분석"],["liq","💧 신용·유동성 모니터","분석"],["policy","⚖️ 정책·규제·관세 레이더","분석"],["crypto","🪙 가상자산 동향","분석"],["industry","🏭 산업 흐름","분석"],["cmdt","🛢️ 원자재·산업","분석"],["trade","🚢 수출입 동향","분석"],["money","🏦 기관·수급","분석"],["theme","🧩 국내 테마","분석"],["vinv","💼 가상투자(모의투자)","분석"],["track","🔭 종목 감시","분석"],["own","👥 지분구조","분석"],["profile","🏢 회사 프로필","분석"],["discover","🔎 종목 발굴","분석"],["review","🌱 투자검토","분석"],["earn","🗂️ 실적·가이던스 캘린더","분석"],["xrp","🧿 코인 추적_1종","분석"],
+  ["advisor","🧑‍💼 보이토스 비서 브리핑","분석"],["insight","📊 보이토스 인사이트","분석"],["gauge","📐 투자지표","분석"],["events","🗓️ 지표해석 (이벤트 일정)","분석"],["gls","📖 경제용어","분석"],["liq","💧 신용·유동성 모니터","분석"],["policy","⚖️ 정책·규제·관세 레이더","분석"],["crypto","🪙 가상자산 동향","분석"],["industry","🏭 산업 흐름","분석"],["cmdt","🛢️ 원자재·산업","분석"],["trade","🚢 수출입 동향","분석"],["money","🏦 기관·수급","분석"],["theme","🧩 국내 테마","분석"],["vinv","💼 모의투자","분석"],["track","🔭 종목 감시","분석"],["own","👥 지분구조","분석"],["profile","🏢 회사 프로필","분석"],["discover","🔎 종목 발굴","분석"],["review","🌱 투자검토","분석"],["earn","🗂️ 실적·가이던스 캘린더","분석"],["xrp","🧿 코인 추적_1종","분석"],
   ["permit","✅ 허락받은 출처","출처"]];
 /* 분석 항목 묶음(2026-12-23 사용자 요청). 분석 항목을 새로 만들면 여기에도 꼭 넣어요. "gls"(경제용어)는 수집 자료가 아니라 사전 화면이라 corrections.py 에는 없어요 */
-const AGRP=[["거시·해석",["advisor","insight","gauge","events","gls","liq","policy"]],["산업·수급",["industry","cmdt","trade","money","theme"]],["종목·기업·검증",["track","own","profile","discover","review","earn","vinv"]],["디지털자산",["crypto","xrp"]]];
-/* 가상투자는 연습 도구예요(2026-12-23 사용자 요청). 이름·설명만 바꾸고 화면 열쇠 vinv 와 저장 열쇠(vpf 등)는 그대로 둬요 */
+const AGRP=[["거시·해석",["advisor","insight","gauge","events","gls","liq","policy"]],["산업·수급",["industry","cmdt","trade","money","theme"]],["종목·기업·검증",["track","own","profile","discover","review","earn"]],["디지털자산",["crypto","xrp"]],["모의투자 연습",["vinv"]]];
+/* 모의투자는 연습 도구예요(2026-12-23 사용자 요청). 이름·설명만 바꾸고 화면 열쇠 vinv 와 저장 열쇠(vpf 등)는 그대로 둬요 */
 const VP_WHAT="실제 코인·종목 매매가 아닌 가설 검증·모의투자 연습 도구예요.";
 /* 내 분야: 기사 제목·요약의 낱말로 분야를 나눠요. 보이는 분야는 사용자가 ✎ 분야 편집에서 최대 10개 골라요. */
 const MONC=["liq","policy","earn"];
@@ -3902,7 +3902,7 @@ const tagEmpty=t=>t==="감시"&&!trkList().loading?'<p class="empty">아직 이 
 const tagLoad=()=>Promise.all([WT||TRK?0:loadWatch(),RVW&&RAI?0:loadReview()]);
 /* 내 감시 목록 (사람마다 따로, 2026-12-14) — 워커 /api/track 이 로그인한 사람의 목록만 돌려줘요 */
 async function loadTrk(){try{const r=await fetch("api/track",{cache:"no-store"});if(r.ok&&(r.headers.get("content-type")||"").includes("json")){const j=await r.json();if(j&&Array.isArray(j.current)){TRK=j;renderToday()}}}catch{}}
-/* 💼 가상투자: 수량·평단가는 워커 KV(vpf:아이디)에만 저장. 저장소·수집 자료에는 절대 넣지 않아요 */
+/* 💼 모의투자: 수량·평단가는 워커 KV(vpf:아이디)에만 저장. 저장소·수집 자료에는 절대 넣지 않아요 */
 async function loadVpf(){if(!acct&&location.hostname!=="localhost")return;try{const r=await fetch("api/vpf",{cache:"no-store"});if(r.ok&&(r.headers.get("content-type")||"").includes("json")){const j=await r.json();if(j&&j.pos)VPF={ok:!!j.ok,pos:j.pos}}}catch{}}
 /* 내가 감시를 시작한 날부터의 등락 (같은 종목이라도 사람마다 시작일이 달라서 화면에서 계산) */
 function myHold(it,c){const C=(it&&it.chart)||[];if(!C.length||!c||!c.since)return it&&it.hold||null;const b=C.find(r=>r[0]>=c.since);const e=c.until?[...C].reverse().find(r=>r[0]<=c.until):null;const L=C[C.length-1][1];const p=(a,z)=>a!=null&&z?(a/z-1)*100:null;
@@ -3950,7 +3950,7 @@ function trkDel(id){const L=trkList();const c=L.current.find(x=>x.id===id);if(!c
   trkSave({start:L.start,current:L.current.filter(x=>x.id!==id),past:[{...c,until:todayK()},...L.past.filter(x=>x.id!==id)]},`${c.name}을(를) 삭제 종목으로 옮겼어요.`)}
 function trkRe(id){const L=trkList();const c=L.past.find(x=>x.id===id);if(!c)return;if(L.current.length>=TRK_MAX){wtMsg=TRK_MAX+"개까지 감시할 수 있어요. 먼저 하나를 빼 주세요.";renderTrack();return}
   const nc={...c,since:todayK()};delete nc.until;trkSave({start:L.start,current:[...L.current,nc],past:L.past.filter(x=>x.id!==id)},`${c.name}을(를) 다시 감시해요.`)}
-/* ---------- 💼 가상투자 (2026-12-14): 내 감시 종목마다 수량·평단가를 넣고 지금 시세로 손익 보기 ---------- */
+/* ---------- 💼 모의투자 (2026-12-14): 내 감시 종목마다 수량·평단가를 넣고 지금 시세로 손익 보기 ---------- */
 const vpWon=v=>v==null||!isFinite(v)?"-":Math.round(v).toLocaleString("ko-KR")+"원";
 const vpUsd=v=>v==null||!isFinite(v)?"-":"$"+v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:v<1?4:2});
 const vpMoney=(v,usd)=>usd?vpUsd(v):vpWon(v);
@@ -3987,8 +3987,8 @@ function vpAvgTxt(c){const r=vpCalc(c);return r.buy?`${(+r.q.toFixed(8)).toLocal
 function vpSection(L){if(!canEdit()||!L.current.length)return"";const V=VPF||{ok:false,pos:{}};const ok=V.ok;
   const rows=L.current.map(c=>vpRows(c,ok)).join("");
   return `<div class="wide vpf"><h3>💼 모의투자 연습 <small class="sm">내 감시 종목에 가정한 수량·평단가를 넣어 보기</small></h3>
-    <div class="vpnote"><b>조건</b> ${VP_WHAT} 여기에 넣는 수량·평단가는 <b>가상투자 값</b>이에요. 본인이 실제로 투자한다고 가정하고 연습해 보는 곳이며, 실제 계좌·주문과는 연결되지 않아요. 넣은 값은 내 아이디에만 저장되고 다른 사용자에게는 보이지 않아요. 손익은 지금 시세로 계산한 참고 값이에요.
-      <label class="vpok"><input type="checkbox" data-vpok ${ok?"checked":""}> 위 조건을 이해했고, 가상투자로 써 볼게요</label></div>
+    <div class="vpnote"><b>조건</b> ${VP_WHAT} 여기에 넣는 수량·평단가는 <b>모의투자 값</b>이에요. 본인이 실제로 투자한다고 가정하고 연습해 보는 곳이며, 실제 계좌·주문과는 연결되지 않아요. 넣은 값은 내 아이디에만 저장되고 다른 사용자에게는 보이지 않아요. 손익은 지금 시세로 계산한 참고 값이에요.
+      <label class="vpok"><input type="checkbox" data-vpok ${ok?"checked":""}> 위 조건을 이해했고, 모의투자로 써 볼게요</label></div>
     <div class="vpwrap"><table class="vpt srt"><thead><tr><th>종목</th><th class="r" data-ns>수량</th><th class="r" data-ns>평단가</th><th class="r vph">현재가</th><th class="r vph">매입금액</th><th class="r vph">평가금액</th><th class="r">손익</th><th class="r">수익률</th></tr></thead>
     <tbody>${rows}</tbody><tfoot id="vpfoot">${vpFoot(L)}</tfoot></table></div>
     <div class="vpbar"><button class="wadd" data-vpsave ${ok?"":"disabled"}>저장</button><small class="sm">국내주식·코인 평단가는 원, 미국주식은 달러로 넣어요. 계좌가 여러 개면 종목 옆 ＋ 계좌로 줄을 나눠 넣어요(종목마다 ${VP_LOTS}개까지). 저장하지 않으면 새로 고칠 때 사라져요.</small>${vpMsg?`<small class="wmsg">${esc(vpMsg)}</small>`:""}</div></div>`}
@@ -4010,17 +4010,17 @@ async function vpSave(){const pos={};for(const id of Object.keys((VPF&&VPF.pos)|
     const lost=Object.values(pos).some(v=>v.lots)&&j.lots===undefined;
     VPF={ok:!!VPF.ok,pos};vpMsg=lost?"⚠ 계좌별 저장은 새 워커가 필요해요. worker.js를 Cloudflare에 붙여넣어 배포해 주세요.":`저장했어요 (${j.saved}종목).`}catch(e){vpMsg="⚠ "+e.message}
   vpRender()}
-/* 💼 가상투자 탭 (2026-12-14 종목 감시에서 따로 분리). 종목은 🔭 종목 감시의 내 목록을 그대로 써요 */
+/* 💼 모의투자 탭 (2026-12-14 종목 감시에서 따로 분리). 종목은 🔭 종목 감시의 내 목록을 그대로 써요 */
 const vpRender=()=>cat==="vinv"?renderVinv():renderTrack();
 function renderVinv(){const box=$("vpv");if(!box)return;$("cnt").textContent="";
-  if(!WT){box.innerHTML='<p class="empty">가상투자 자료를 불러오는 중이에요.</p>';loadWatch();return}
+  if(!WT){box.innerHTML='<p class="empty">모의투자 자료를 불러오는 중이에요.</p>';loadWatch();return}
   const L=trkList();
-  if(!canEdit()){box.innerHTML=`<h3 style="margin:0">💼 가상투자(모의투자)</h3><p class="empty">${VP_WHAT}<br>로그인하면 나만의 모의투자를 연습해 볼 수 있어요.</p>`;return}
-  const head=`<div class="tq wide"><h3 style="margin:0">💼 가상투자(모의투자)</h3><small class="sm">${VP_WHAT}<br>${acct?`👤 ${esc(acct.id)} · `:""}🔭 종목 감시에 넣은 내 종목으로 연습해 보기 · 시세는 실시간(국내·미국 네이버, 코인 업비트)</small></div>`;
+  if(!canEdit()){box.innerHTML=`<h3 style="margin:0">💼 모의투자</h3><p class="empty">${VP_WHAT}<br>로그인하면 나만의 모의투자를 연습해 볼 수 있어요.</p>`;return}
+  const head=`<div class="tq wide"><h3 style="margin:0">💼 모의투자</h3><small class="sm">${VP_WHAT}<br>${acct?`👤 ${esc(acct.id)} · `:""}🔭 종목 감시에 넣은 내 종목으로 연습해 보기 · 시세는 실시간(국내·미국 네이버, 코인 업비트)</small></div>`;
   if(!L.current.length){box.innerHTML=head+`<p class="empty wide">${L.loading?"내 종목을 불러오는 중이에요.":"아직 감시하는 종목이 없어요. 먼저 🔭 종목 감시에서 종목을 넣어 주세요."} <button class="lnk" data-c="track">🔭 종목 감시 열기</button></p>`;return}
   box.innerHTML=head+vpSection(L)+vpTrend(L)+vpRisk(L)+vpInfo(L)+`<p class="insnote wide">종목을 더하거나 빼려면 <button class="lnk" data-c="track">🔭 종목 감시</button>에서 바꿔요. 순서도 종목 감시의 ▲▼ 순서를 따라요.</p>`}
 /* ---------- 🔗 묶어서 보는 위험 (2026-12-22): 내 종목이 얼마나 같은 방향으로 움직이나 ----------
-   감시 자료의 날마다 종가(chart)로 하루 등락의 상관계수를 화면에서 계산해요. 비중은 가상투자 값으로 이 화면 안에서만 셈하고 어디에도 보내지 않아요 */
+   감시 자료의 날마다 종가(chart)로 하루 등락의 상관계수를 화면에서 계산해요. 비중은 모의투자 값으로 이 화면 안에서만 셈하고 어디에도 보내지 않아요 */
 const CO_N=90,CO_MIN=40,CO_HI=.7,CO_MID=.4;
 function coPair(a,b){const m=new Map((b.chart||[]).map(r=>[r[0],r[1]]));const X=(a.chart||[]).filter(r=>m.has(r[0])&&r[1]>0&&m.get(r[0])>0);
   const A=[],B=[];for(let i=1;i<X.length;i++){A.push(Math.log(X[i][1]/X[i-1][1]));B.push(Math.log(m.get(X[i][0])/m.get(X[i-1][0])))}
@@ -4048,10 +4048,10 @@ function vpRisk(L){if(!VPF||!VPF.ok)return"";const fx=fxRate(),H=[],miss=[];
   const B={};C.forEach((h,i)=>(B[f(i)]=B[f(i)]||[]).push(h));const big=Object.values(B).filter(x=>x.length>1).map(x=>({n:x.map(h=>coName(h.c)).join(" · "),p:x.reduce((s,h)=>s+w(h),0)})).sort((a,b)=>b.p-a.p);
   const say=[`가장 큰 종목은 ${coName(H[0].c)}이고 전체의 ${w(H[0]).toFixed(0)}%예요.`,H.length>3?`위에서부터 세 종목이 ${H.slice(0,3).reduce((s,h)=>s+w(h),0).toFixed(0)}%를 차지해요.`:"",...big.map(x=>`${x.n}은(는) 많이 닮게 움직여서 이름은 달라도 한 묶음(합쳐서 ${x.p.toFixed(0)}%)처럼 볼 수 있어요.`),!big.length&&C.length>1?`상관계수 ${CO_HI} 이상으로 닮은 쌍은 없어요.`:""].filter(Boolean);
   const no=H.filter(h=>!C.includes(h)).map(h=>h.c.name);
-  return `<div class="wide vptr" id="vprisk"><h3>🔗 묶어서 보는 위험 <small class="sm">가상투자 전체에서 한쪽으로 몰린 정도</small></h3><ul class="cosay">${say.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+  return `<div class="wide vptr" id="vprisk"><h3>🔗 묶어서 보는 위험 <small class="sm">모의투자 전체에서 한쪽으로 몰린 정도</small></h3><ul class="cosay">${say.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
     <div class="cogrid"><div><h4 class="dsg">종목별 비중</h4>${H.map(h=>bar(coName(h.c),w(h))).join("")}<h4 class="dsg">종류별 비중</h4>${Object.entries(K).sort((a,b)=>b[1]-a[1]).map(([n,p])=>bar(n,p)).join("")}</div>
     <div><h4 class="dsg">같이 움직인 쌍</h4>${P.length?`<table class="dt srt"><thead><tr><th>두 종목</th><th class="r">상관계수</th><th class="r">합친 비중</th></tr></thead><tbody>${P.slice(0,6).map(p=>`<tr><td>${esc(coName(C[p.i].c))} · ${esc(coName(C[p.j].c))} <small class="sm">${p.r>=CO_HI?"많이 닮음":p.r>=CO_MID?"조금 닮음":"따로 움직임"}</small></td><td class="r mono">${p.r.toFixed(2)}</td><td class="r mono">${(w(C[p.i])+w(C[p.j])).toFixed(0)}%</td></tr>`).join("")}</tbody></table>`:'<p class="note">같은 날 자료가 모자라 계산하지 못했어요.</p>'}</div></div>
-    ${coHelp}${miss.length||no.length?`<p class="note">빠진 종목: ${[...miss.map(x=>x+"(시세 미확인, 비중에서 뺌)"),...no.map(x=>x+"(날짜별 시세가 모자라 쌍 계산에서 뺌)")].map(esc).join(", ")}</p>`:""}${coSrc(C.map(h=>h.it))}<p class="sm">비중은 위에 넣은 가상투자 값으로 이 화면에서만 계산해요. 비중을 어떻게 바꾸라는 뜻은 아니에요.</p></div>`}
+    ${coHelp}${miss.length||no.length?`<p class="note">빠진 종목: ${[...miss.map(x=>x+"(시세 미확인, 비중에서 뺌)"),...no.map(x=>x+"(날짜별 시세가 모자라 쌍 계산에서 뺌)")].map(esc).join(", ")}</p>`:""}${coSrc(C.map(h=>h.it))}<p class="sm">비중은 위에 넣은 모의투자 값으로 이 화면에서만 계산해요. 비중을 어떻게 바꾸라는 뜻은 아니에요.</p></div>`}
 /* ---------- 🗓️ 지표해석 (이벤트 일정) (2026-12-23 사용자 요청) ----------
    읽는 법 data/event_guide.json · 일정 data/event_calendar.json · 결과 풀이 data/event_ai.json (main), 최근 값과 지금 국면 events.json (collector/events.py) */
 let EVG=null,EVC=null,EVA=null,EVN=null,EVH=null,evBackY=null,evOpen="",evMon="",evMore=false;
@@ -4330,7 +4330,7 @@ function scBox(k){if(!SCR){SCR={wait:true};loadScore();return""}if(SCR.wait||SCR
     ${done.length?`<details><summary><small class="sm">판정 하나하나 보기</small></summary><ul class="cosay">${done.slice().reverse().slice(0,30).map(x=>`<li><b>${esc(x.name)}</b> ${esc(x.label)} <small class="sm">${esc(String(x.at).slice(0,10))}${x.backfilled?" · 카드 기록으로 되짚어 적음":""}</small> ${Object.entries(x.r).map(([n,v])=>`${n}일 ${wpc(v.ret)}`).join(" · ")}</li>`).join("")}</ul></details>`:`<p class="note">기록을 2026-12-22에 시작해서 첫 결과는 판정하고 ${ST[0]}거래일이 지난 뒤부터 나와요.</p>`}
     ${(SCR.missing||[]).length?`<p class="note">⏸ 시세를 못 받아 보류한 종목 ${SCR.missing.length}곳</p>`:""}
     <p class="sm">${SCR.min_n||10}건이 안 되면 우연일 수 있어 '참고용'이에요. 같은 종목이 여러 번 들어갈 수 있고, 지난 성적이 앞으로를 뜻하지 않아요. 기준 ${ymdhm(SCR.updated)} · 시세 <a href="${esc(SCR.source_url)}" target="_blank" rel="noopener">네이버 증권</a>·코인베이스</p></details>`}
-/* ---------- 📈 가상투자 자산 추세 (2026-12-15): 내 가상투자 평가금액이 기간 동안 늘었나 줄었나 ----------
+/* ---------- 📈 모의투자 자산 추세 (2026-12-15): 내 모의투자 평가금액이 기간 동안 늘었나 줄었나 ----------
    감시 자료의 날마다 종가(chart)에 지금 넣어 둔 수량을 곱해 원화로 더해요. 미국주식은 지금 환율, 코인은 지금 업비트 원화값/달러값 비율로 바꿔요.
    수량·평단은 이 화면 안에서만 계산하고 어디에도 보내지 않아요 */
 let vpTp=store.get("vptp","3m");const VPTR={};
@@ -4372,7 +4372,7 @@ function vpTrend(L){if(!VPF||!VPF.ok)return"";const S=vpSeries(L);if(!S.H)return
   const con=S.H.map((h,j)=>{const P=S.per[j].slice(i0);return {n:h.c.name,d:P[P.length-1]-P[0]}}).sort((x,y)=>x.d-y.d);const cm=Math.max(...con.map(x=>Math.abs(x.d)))||1;
   const bars=con.map(x=>`<div class="vpcb"><span>${esc(x.n.replace(/\s*\(.*\)/,""))}</span><i><b class="${x.d>=0?"up":"down"}" style="width:${(Math.abs(x.d)/cm*50).toFixed(1)}%;${x.d>=0?"left:50%":"right:50%"}"></b></i><em class="mono ${sgn(x.d)}">${x.d>=0?"+":""}${vpWonS(x.d)}</em></div>`).join("");
   const seg=VP_TPS.map(([k,n])=>`<button data-vptp="${k}" aria-pressed="${k===tp[0]}">${n}</button>`).join("");
-  return `<div class="wide vptr"><h3>📈 내 자산 추세 <small class="sm">가상투자 평가금액이 늘었나 줄었나</small></h3>
+  return `<div class="wide vptr"><h3>📈 내 자산 추세 <small class="sm">모의투자 평가금액이 늘었나 줄었나</small></h3>
     <div class="perbar"><div class="seg2">${seg}</div><small>${fd(D[0].replace(/-/g,""))} ~ ${fd(D[D.length-1].replace(/-/g,""))}</small></div>
     <div class="kpis vpk"><div><span>기간 증감</span><b class="mono ${sgn(ch)}">${ch>=0?"+":""}${vpWonS(ch)}</b><small class="${sgn(ch)}">${vpPct(chp)} · ${ch>0?"증가":ch<0?"감소":"그대로"}</small></div>
       <div><span>기간 시작 → 지금</span><b class="mono">${vpWonS(z)}</b><small>시작 ${vpWonS(a)}</small></div>
@@ -4459,10 +4459,10 @@ function vpInfoBody(c,it){const t=it.trend||{},ma=t.ma||{},{p:pxNow,usd}=vpPx(c)
     ${(it.moves||[]).length?`<p class="sm">최근 크게 움직인 날: ${it.moves.slice(0,2).map(m=>`${esc(m.d)} ${wpc(m.r)}${m.why&&m.why[0]?` (${esc(m.why[0].replace(/^(호재|악재) 기사: /,""))})`:""}`).join(" · ")}</p>`:""}</div>`;
   // 8) 근거 정리
   const sum=`<div class="vpsec vpsum2"><h4>🧭 근거 정리 <small class="sm">위 자료를 규칙으로 나눈 거예요. 같은 근거라도 투자 기간에 따라 무게가 달라요</small></h4><div class="vpbb"><div class="g"><b>▲ 강세 쪽 근거 ${bull.length}</b><ul>${bull.map(x=>`<li>${esc(x)}</li>`).join("")||"<li>없음</li>"}</ul></div><div class="b"><b>▼ 약세 쪽 근거 ${bear.length}</b><ul>${bear.map(x=>`<li>${esc(x)}</li>`).join("")||"<li>없음</li>"}</ul></div></div>${note.length?`<p class="sm">참고: ${note.map(esc).join(" · ")}</p>`:""}
-    <p class="note">⚠ 매수·매도·보유를 권하는 게 아니에요. 근거와 가격대를 보고 직접 판단하는 데 쓰세요. 가상투자 값은 이 화면에서만 계산해요.</p></div>`;
+    <p class="note">⚠ 매수·매도·보유를 권하는 게 아니에요. 근거와 가격대를 보고 직접 판단하는 데 쓰세요. 모의투자 값은 이 화면에서만 계산해요.</p></div>`;
   return `<div class="vpihd"><b>${esc(c.name)}</b>${mkb(c.id,c.name)} ${wtBadge(t)} <span class="mono">${F(px)}</span> <span class="mono ${sgn(it.chg["1d"])}">${wpc(it.chg["1d"])}</span> <small class="sm">${it.date?wday(it.date)+(it.type==="coin"?" 기준 (09:00부터)":it.chg_basis==="after"?" 저녁(시간외) 거래 포함":" 종가 기준"):""}</small> <button class="lnk" data-wtgo="${esc(c.id)}">🔭 종목 감시에서 자세히</button></div>${my}${sum}<div class="vpgrid">${map}${sig}${val}${flow}${rel}${th}${disc}</div>`}
-function vinvLines(){const L=trkList();const t=vpTotal(L);if(!t.n)return[VP_WHAT,"가상투자에 아직 넣은 종목이 없어요."];
-  const w=v=>Math.round(v).toLocaleString("ko-KR")+"원";const out=[VP_WHAT,`가상투자 ${t.n}종목, 매입금액 ${w(t.buy)}, 지금 평가금액 ${w(t.val)}이에요.`,`손익은 ${t.pl>=0?"플러스":"마이너스"} ${w(Math.abs(t.pl))}, 수익률 ${t.pct.toFixed(1)}퍼센트예요.`];
+function vinvLines(){const L=trkList();const t=vpTotal(L);if(!t.n)return[VP_WHAT,"모의투자에 아직 넣은 종목이 없어요."];
+  const w=v=>Math.round(v).toLocaleString("ko-KR")+"원";const out=[VP_WHAT,`모의투자 ${t.n}종목, 매입금액 ${w(t.buy)}, 지금 평가금액 ${w(t.val)}이에요.`,`손익은 ${t.pl>=0?"플러스":"마이너스"} ${w(Math.abs(t.pl))}, 수익률 ${t.pct.toFixed(1)}퍼센트예요.`];
   for(const c of L.current){const r=vpCalc(c);if(r.pct!=null)out.push(`${c.name.replace(/\s*\(.*\)/,"")} ${r.pct>=0?"플러스":"마이너스"} ${Math.abs(r.pct).toFixed(1)}퍼센트.`)}return out}
 function renderTrack(){const box=$("trk");$("cnt").textContent="";
   if(!WT){box.innerHTML='<p class="empty">감시 자료를 불러오는 중이에요.</p>';loadWatch();return}
@@ -4471,7 +4471,7 @@ function renderTrack(){const box=$("trk");$("cnt").textContent="";
   const alerts=cur.flatMap(x=>(x.signals||[]).filter(s=>s[0]).map(s=>[x,s]));
   let h=`<div class="tq wide"><h3 style="margin:0">🔭 종목 감시</h3><small class="sm">${ymdhm(WT.updated)} 갱신 · 1시간마다</small></div>
     ${wtAbout(LL,cur)}${wtBar(LL)}<div class="wide">${LL.current.length?`<div class="wgrid">${LL.current.map(c=>wtWrap(c)).join("")}</div>`:`<p class="empty">${LL.loading?"내 감시 목록을 불러오는 중이에요.":"아직 감시하는 종목이 없어요. 위의 ＋ 종목 추가로 내 종목을 넣어 보세요. 넣은 종목은 나만 보여요."}</p>`}</div>
-    ${canEdit()&&LL.current.length?`<p class="note wide">💼 수량·평단가를 넣어 손익을 보는 가상투자(모의투자 연습)는 따로 떼어 냈어요. <button class="lnk" data-c="vinv">💼 가상투자(모의투자) 바로가기</button></p>`:""}
+    ${canEdit()&&LL.current.length?`<p class="note wide">💼 수량·평단가를 넣어 손익을 보는 모의투자는 따로 떼어 냈어요. <button class="lnk" data-c="vinv">💼 모의투자 바로가기</button></p>`:""}
     ${alerts.length?`<details class="wide sigbox"${store.get("sigopen",false)?" open":""}><summary><b>지금 걸린 신호 모아 보기</b> <span class="up">좋음 ${alerts.filter(a=>a[1][0]>0).length}</span> · <span class="down">주의 ${alerts.filter(a=>a[1][0]<0).length}</span> <small class="sm">눌러서 펼치기</small></summary><ul class="wsig">${alerts.slice(0,12).map(([x,[lv,t]])=>`<li class="${lv>0?"g":"b"}"><i>${lv>0?"좋음":"주의"}</i><span><b data-wt="${esc(x.id)}" class="wlink">${esc(x.name)}</b>${x.type!=="coin"?mkb(x.id,x.name,null,true):""} ${esc(t)}</span></li>`).join("")}</ul></details>`:""}`;
   h+=agBox()+coMatrix()+scBox("techins");
   if(it){if(it.type==="coin")h+=`<p class="note wide">코인 하나를 정해 시장온도와 계속 추적할지까지 보는 곳은 따로 있어요. <button class="lnk" data-c="xrp">코인 추적_1종 열기</button></p>`;
