@@ -489,7 +489,7 @@ def news_for(it, old):
             x = json.loads((D / "xrp.json").read_text(encoding="utf-8"))
             cut = (NOW - timedelta(days=60)).isoformat()
             # 가격 전망·예측 기사는 소식이 아니라서 뺀다
-            rows += [{"title": n["title"], "url": n.get("url", ""), "source": n.get("source", ""), "time": n["time"], "sum": n.get("sum", "")}
+            rows += [{"title": n["title"], "url": n.get("url", ""), "source": n.get("source", ""), "time": n["time"], "sum": " ".join(n.get("kw") or [])}
                      for n in x.get("news", []) if n["time"] >= cut and "시세·전망" not in (n.get("t") or [])]
         except Exception as e:  # noqa: BLE001
             print("xrp.json 읽기 실패", e, file=sys.stderr)
@@ -524,7 +524,7 @@ def news_for(it, old):
         except Exception as e:  # noqa: BLE001
             print("바이오 전문지 기사 읽기 실패", it["name"], e, file=sys.stderr)
     for r in rows:
-        title = re.sub(r"\s+", " ", r["title"]).strip()
+        title = excerpt.headline(r["title"], r.get("source"))
         if not title or tgkeep.gone(r.get("source")) or re.search(r"\.(jpe?g|png|gif|pdf)$", title, re.I):
             continue
         key = re.sub(r"[^0-9a-z가-힣]", "", title.lower())[:50]
@@ -535,12 +535,13 @@ def news_for(it, old):
     items = {k: n for k, n in items.items() if not re.search(r"\.(jpe?g|png|gif|pdf)$", n["t"], re.I)}
     items = {k: n for k, n in items.items() if n.get("cut") or not namesake(it, n["t"], n.get("sum", ""))}  # 전에 모아 둔 것도 다시 걸러요
     names = subject_names(it)
-    for n in items.values():  # 규칙이 바뀌어도 같은 기준이 되도록 매번 다시. 앞부분을 줄인 기사(cut)는 글 전체로 정한 처음 판정을 지켜요
+    for n in items.values():  # 규칙이 바뀌어도 같은 기준이 되도록 매번 다시. 받은 글을 지운 기사(cut)는 글 전체로 정한 처음 판정을 지켜요
         if n.get("cut"):
+            n["sum"] = ""  # 전에 남겨 둔 앞부분도 지워요 (2026-12-28)
             continue
         n["sent"], n["g"], n["b"], n["subj"], n["mix"] = sentiment_ctx(n["t"], n.get("sum", ""), names)
-        if len(n.get("sum") or "") > excerpt.LIMIT:
-            n["sum"], n["cut"] = excerpt.clip(n["sum"], n["t"]), 1
+        if n.get("sum"):
+            n["sum"], n["cut"] = "", 1
     cut = (NOW - timedelta(days=KEEP)).isoformat()
     return sorted((n for n in items.values() if n["time"] >= cut), key=lambda n: n["time"], reverse=True)[:1500]
 

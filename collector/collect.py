@@ -1,7 +1,7 @@
 """텔레그램 공개 채널 + RSS에서 뉴스를 모아 docs/news.json 에 저장합니다.
 
 docs/index.html (투자 뉴스 보드)이 이 파일을 읽어 보여줍니다.
-남의 글이라서 제목·짧은 앞부분·원문 링크만 남깁니다 (excerpt.py, 2026-12-24 사용자 결정).
+남의 글이라서 제목·출처·원문 링크만 남깁니다 (excerpt.py, 2026-12-28 사용자 결정).
 분류는 받은 글 전체로 하고, 잘라 낸 부분에서는 종목·분야 낱말(kw)만 남깁니다.
 GitHub Actions가 10분마다 실행합니다.
 """
@@ -204,25 +204,34 @@ def classify(item, default):
 
 
 def trim(it, base):
-    """받은 글 전체로 분류한 다음 짧게 줄여요. 줄인 뒤에는 다시 분류하지 않아요(낱말이 줄어 분류가 바뀌니까)."""
+    """받은 글 전체로 분류한 다음 제목과 낱말만 남겨요. 그 뒤에는 다시 분류하지 않아요(글이 없어 분류가 바뀌니까)."""
     it["base"] = base
     it["market"] = classify(it, base)
-    if it["id"].startswith("tg:"):
-        if it.get("tg"):  # 옮겨 온 기사의 본문은 남기지 않아요
-            it["kw"] = excerpt.words(it["summary"], it["title"], excerpt.board_rx(), it["title"])
-            it["summary"] = ""
-        if len(it["title"]) > excerpt.TITLE_MAX:
-            full = it["title"] + " " + it["summary"]
-            it["title"] = excerpt.clip(it["title"], limit=excerpt.TITLE_MAX)
-            it["kw"] = list(dict.fromkeys(excerpt.words(full, it["title"], excerpt.board_rx(), it["title"]) + it.get("kw", [])))
-            it["summary"] = ""  # 제목이 이미 글 앞부분이에요
-    excerpt.shorten(it)
-    if permits.no_kw(it["url"]):
-        it["kw"] = []
-    return it
+    it["title"] = excerpt.headline(it["title"], it.get("source"))
+    if it["id"].startswith("tg:") and len(it["title"]) > excerpt.TITLE_MAX:  # 첫 줄이 제목이 아니라 본문 문장이에요
+        it["summary"] = it["title"] + " " + it["summary"]
+        it["title"] = excerpt.clip(it["title"])
+    return excerpt.shorten(it)
 
 
+EMPTY = "받은 기사의 제목이 모두 비어 있음"
 SLOW_HOSTS = ("coindesk.com",)   # 자주 부르면 막는 해외 사이트: 30분에 한 번만
+
+
+def reason_of(e):
+    """수집 실패 까닭 (src/news/newsSanitizer.ts FailureReason 과 같은 이름)"""
+    code = getattr(getattr(e, "response", None), "status_code", 0)
+    if code in (403, 429):
+        return "HTTP_403_429"
+    if code == 451:
+        return "ROBOTS_OR_POLICY"
+    if code in (404, 410):
+        return "URL_EXPIRED"
+    if code >= 500:
+        return "HTTP_5XX"
+    if isinstance(e, requests.Timeout):
+        return "NETWORK_TIMEOUT"
+    return "PARSE_EMPTY_TITLE" if str(e) == EMPTY else "UNKNOWN"
 
 
 def cool_down(fails, resp):
@@ -301,12 +310,15 @@ def main():
                     items = rss(url, name, market)
                 else:
                     raise
+            got = [trim(it, market) for it in items]
+            if got and not any(it["title"] for it in got):
+                raise ValueError(EMPTY)
             status.append({"source": name, "ok": True, "count": len(items), "okAt": now0.isoformat(timespec="seconds")})
-            for it in items:
-                old[it["id"]] = trim(it, market)
+            for it in got:
+                old[it["id"]] = it
         except Exception as e:
             fails = (p.get("fails", 0) if not p.get("ok", True) else 0) + 1
-            st = {"source": name, "ok": False, "error": str(e)[:200], "okAt": p.get("okAt"), "fails": fails}
+            st = {"source": name, "ok": False, "error": str(e)[:200], "reason": reason_of(e), "okAt": p.get("okAt"), "fails": fails}
             resp = getattr(e, "response", None)
             if resp is not None and resp.status_code == 429:
                 st["retryAt"] = (now0 + cool_down(fails, resp)).isoformat(timespec="seconds")
@@ -315,9 +327,13 @@ def main():
     for it in old.values():
         if "kw" not in it:  # 줄이기 전에 받은 기사도 같은 기준으로
             trim(it, it.get("base", it["market"]))
+        else:  # 전에 남겨 둔 앞부분과 기자 이름표도 지워요 (2026-12-28)
+            it["title"] = excerpt.headline(it["title"], it.get("source"))
+            excerpt.shorten(it)
         newsnoise.fix_market(it)
         newsnoise.fix_kw(it)
         it["breaking"] = bool((BREAKING if it["market"] in INVEST else BREAKING_GENERAL).search(it["title"]))
+    old = {k: it for k, it in old.items() if it["title"] and re.match(r"https?://", it.get("url") or "")}  # 제목이 없거나 열 수 없는 기사는 빼요
     now = datetime.now(timezone.utc)
     cutoff = (now - timedelta(hours=KEEP_HOURS)).isoformat()
     cut_g = (now - timedelta(hours=GENERAL_HOURS)).isoformat()

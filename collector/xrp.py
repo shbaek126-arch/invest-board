@@ -27,6 +27,7 @@ import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import excerpt  # noqa: E402
+import permits  # noqa: E402
 import tgkeep  # noqa: E402
 import xrpmore  # noqa: E402
 
@@ -229,7 +230,7 @@ def collect_news(old_items, missing=None):
 
 
 def add_item(items, r):
-    title = re.sub(r"\s+", " ", r["title"]).strip()
+    title = excerpt.headline(r["title"], r.get("source"))
     if not title or tgkeep.gone(r.get("source")) or not XRP_RX.search(excerpt.text(r | {"title": title})):
         return 0
     key = re.sub(r"[^0-9a-z가-힣]", "", title.lower())[:60]
@@ -243,14 +244,13 @@ def add_item(items, r):
 
 def reclassify(items):
     """규칙이 바뀌어도 예전 기사까지 같은 기준이 되도록 매번 다시 분류 (지금 규칙으로 XRP 기사가 아닌 것은 뺌)"""
-    full = lambda it: excerpt.text({"title": it["title"], "summary": it.get("sum"), "kw": it.get("kw")})  # noqa: E731
+    full = lambda it: excerpt.text({"title": it["title"], "summary": it.get("sum"), "kw": it.get("kw")})  # noqa: E731  (sum 은 저장하기 전에만 있어요)
     items = [it for it in items if XRP_RX.search(full(it))]
     for it in items:
         it["c"], it["i"], it["e"], it["t"] = classify(full(it))
-        if len(it.get("sum") or "") > excerpt.LIMIT:  # 남의 글은 짧은 앞부분과 분류 낱말만 남겨요 (2026-12-24)
-            s = excerpt.clip(it["sum"], it["title"])
-            kw = excerpt.words(it["sum"], it["title"] + " " + s, CLASS_RX)
-            it["sum"], it["kw"] = s, list(dict.fromkeys(kw + (it.get("kw") or [])))
+        s = it.pop("sum", "")  # 남의 글은 남기지 않고 분류 낱말만 남겨요 (2026-12-28)
+        if s and not permits.no_kw(it.get("url")):
+            it["kw"] = list(dict.fromkeys(excerpt.words(s, it["title"], CLASS_RX) + (it.get("kw") or [])))
     return xrpmore.group_news(items)
 
 

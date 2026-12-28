@@ -6,6 +6,8 @@
 (() => {
   const TECH = ".wtrd .rk,.wtrd .cav,.wtrd .tfl,.wtrd .stg,.wtrd .ab,.wtrd .sttg,.wtrd [class^=st-],.wtrd i,.wtrd b.chk,.wtrd .h,.wtrd .tbd,.wtrd .tsm,.wtin dt,.wtin th";
   const T = [
+    // 📰 뉴스 제목 아래 꼬리표 (src/news/newsSanitizer.ts FACT_RULES)
+    [".ftg", /./, "기사 제목에 나온 낱말을 보고 보드가 붙인 분류예요. 기사 글을 옮긴 것이 아니고, 좋고 나쁨이나 방향을 뜻하지도 않아요. 자세한 내용은 제목을 눌러 원문에서 확인해요."],
     // 🧿 XRP ETF 성격 (data/xrp_etf.json 의 kinds 와 같은 글)
     [".xek", /^현물형$/, "받은 돈으로 XRP를 직접 사서 보관하는 펀드예요. 순유입이 거의 그대로 XRP 매수로 이어져요."],
     [".xek", /^신탁 전환형$/, "일부 투자자만 사던 신탁이 ETF로 바뀐 펀드예요. 담는 것은 XRP지만 옛 투자자가 팔고 나가는 돈이 섞여요."],

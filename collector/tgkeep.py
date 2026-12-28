@@ -36,6 +36,21 @@ def gone(name):
     return name_hash(name) in GONE
 
 
+def clean_basis(o):
+    """브리핑 기록의 근거 칸(basis)에서 쓰지 않기로 한 출처('웹:이름')를 지워요. 지운 개수를 돌려줘요."""
+    if isinstance(o, list):
+        return sum(clean_basis(x) for x in o)
+    if not isinstance(o, dict):
+        return 0
+    n, b = 0, o.get("basis")
+    if isinstance(b, list):
+        left = [x for x in b if not (isinstance(x, str) and x.startswith("웹:") and gone(x[2:]))]
+        n = len(b) - len(left)
+        if n:
+            o["basis"] = left
+    return n + sum(clean_basis(v) for v in o.values())
+
+
 def ok(it, on=None):
     """남길 글인지. 주소 칸 이름은 자료마다 달라요(url·u, source·s)."""
     on = channels() if on is None else on

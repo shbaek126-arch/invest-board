@@ -11,6 +11,7 @@ _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
 from ttsnorm import TTS_NORM_VER, speak  # noqa: E402
 import cardswap  # noqa: E402
 import industry  # noqa: E402
+import tgkeep  # noqa: E402
 import themeflow  # noqa: E402
 import asyncio
 import json
@@ -951,6 +952,8 @@ def main():
     force = "--force" in sys.argv
     old = load("briefing.json", {}) or {}
     hist = load("briefing_history.json", {"days": {}}) or {"days": {}}
+    if tgkeep.clean_basis(hist):  # 쓰지 않기로 한 출처의 이름은 지난 기록에도 남기지 않아요
+        HIST.write_text(json.dumps(hist, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     if not force and old.get("updated"):
         age = NOW - datetime.fromisoformat(old["updated"])
         if age < timedelta(hours=10):

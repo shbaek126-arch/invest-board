@@ -24,6 +24,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "collector"))
+import excerpt  # noqa: E402
 import news_brief  # noqa: E402  화면과 같은 분야 낱말
 import newsnoise  # noqa: E402
 import permits  # noqa: E402
@@ -138,6 +139,7 @@ def parse(content, skipped):
         title = re.sub(r"\s+", " ", html.unescape(e.get("title", ""))).strip()
         if name and title.endswith(" - " + name):
             title = title[: -len(name) - 3].strip()
+        title = excerpt.headline(title, name)
         if not t or not title or not link.startswith("https://"):
             continue
         host = (urllib.parse.urlparse(src.get("href") or "").hostname or "").lower()
