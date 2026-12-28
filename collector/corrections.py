@@ -279,6 +279,11 @@ def _monitor(cat):
     return run
 
 
+def _laws(F, j):
+    for x in j["items"]:   # 가상자산 법안의 단계가 바뀐 이력
+        F.put(x["name"], "법안 단계", "", x["stage"], x["source_url"])
+
+
 def _horizons(F, j):
     for x in j["log"]:   # 주마다 쌓는 기간별 판독. 지난 줄은 바뀌면 안 돼요
         for h, t in x["tags"].items():
@@ -371,7 +376,7 @@ PLAN = {
                ("horizons.json", _horizons, 12, API, None, "지난 주의 기간별 판독이 바뀜(사유 미확인)")],
     "crypto": [("briefing_ai.json", _brief("crypto"), 48, AI, None, AI_WHY), ("crypto.json", _etf, 3, API, "https://farside.co.uk/", SRC_WHY),
                ("crypto_obs.json", _obs, 26, FIL, "https://xrpl.org/", "공식 공급량의 지난 값이 바뀜(사유 미확인)"),
-               ("coin_px.json", _coinpx, 24, API, "https://www.okx.com/", SRC_WHY)],
+               ("coin_px.json", _coinpx, 24, API, "https://www.okx.com/", SRC_WHY), ("data/crypto_laws.json", _laws, 24 * 7, AI, None, AI_WHY)],
     "industry": [("briefing_ai.json", _brief("industry"), 48, AI, None, AI_WHY), ("sector_history.json", _sector, 30, API, None, "보드 뉴스 집계를 다시 셈"),
                  ("industry_ai.json", _industry, 24 * 10, AI, None, AI_WHY)],
     "cmdt": [("commodities.json", _commodity, 12, API, "https://stock.naver.com/marketindex", SRC_WHY), ("commodity_ai.json", _commodity_ai, 24 * 14, AI, None, AI_WHY)],

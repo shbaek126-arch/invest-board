@@ -704,6 +704,10 @@ th.spkh,td.spkc{width:56px;text-align:center;white-space:nowrap}td.spkc .spk{mar
 .cykg{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:6px}.cykg button,.cyop{display:flex;align-items:center;gap:6px;border:1px solid var(--rule2);background:transparent;color:var(--ink);font:inherit;font-size:13px;padding:6px 9px;cursor:pointer;text-align:left}
 .cykg button b,.cyop b{flex:1;font-weight:600;white-space:nowrap}.cykg button i{font-style:normal}.cykg button small,.cyop small{font-size:11.5px}
 .cykg button.on,.cyop.on{background:color-mix(in srgb,var(--teal) 22%,transparent);border-color:var(--teal)}.cykg button:hover,.cyop:hover{border-color:var(--teal)}
+.lwg{display:grid;gap:10px;margin-top:8px}.lwc{border:1px solid var(--rule2);border-left:3px solid var(--lc);border-radius:6px;padding:10px 12px;min-width:0;--lc:var(--teal)}.lwc.stuck,.lwst.stuck{--lc:var(--up)}.lwc.soon,.lwst.soon{--lc:var(--gold)}.lwc.prep,.lwst.prep{--lc:var(--mute)}
+.lwst{--lc:var(--teal);display:inline-block;font-style:normal;font-weight:700;font-size:12.5px;padding:1px 9px;border:1px solid var(--lc);border-radius:9px;color:var(--lc);white-space:nowrap}
+.lwh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;text-align:left;font:inherit;color:inherit;background:transparent;border:0;padding:0;cursor:pointer}.lwh b{font-size:16px}.lwh small{color:var(--mute)}.lwh em{grid-column:1;font-style:normal;font-size:13.5px;color:var(--gold)}.lwm{grid-column:2;grid-row:1;font-style:normal;font-size:13px;color:var(--tap)}
+.lwone,.lwnx,.lwb p,.lwi li{font-size:14px;line-height:1.7;margin:4px 0}.lwb h4{margin:14px 0 4px}.lwi{margin:0;padding-left:18px}.lwp{list-style:none;margin:0;padding:0}.lwp li{display:grid;grid-template-columns:18px 136px minmax(0,1fr);gap:8px;font-size:14px;line-height:1.7;color:var(--mute)}.lwp li.ok{color:var(--ink)}.lwp i{font-style:normal;color:var(--mute)}.lwp .ok i{color:var(--teal)}.lwp li.no{color:var(--ink)}.lwp .no i{color:var(--up)}@media(max-width:700px){.lwp li{grid-template-columns:18px minmax(0,1fr);gap:0 8px}.lwp li>span:last-child{grid-column:2}}.lwseg{flex-wrap:wrap}
 .cyopg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.cyopg>div{display:flex;flex-direction:column;gap:4px}
 .cy3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 16px}.cy2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media (max-width:900px){.cy3{grid-template-columns:1fr 1fr}}@media (max-width:640px){.cy3,.cy2{grid-template-columns:1fr}}
@@ -1149,7 +1153,7 @@ const CYC={advisor:"비서 노트는 매일 20:50(베트남 18:50)에 새로 써
   liq:"값은 투자지표와 같은 자료라 2시간마다 다시 계산해요. 자료마다 발표 주기가 달라서 줄마다 기준일을 적어 뒀어요.",
   policy:"규제·관세 일정은 1시간마다 정리하고, 미국 관세 공식 문서는 2시간마다 확인해요. 금리 결정 풀이는 새 발표가 있을 때 보이토스가 더해요.",
   earn:"실적·보고서 일정은 1시간마다 다시 정리하고, TSMC 월 매출은 2시간마다 확인해요.",
-  crypto:"30분마다 새로 모아요. 화면은 켜 둔 동안 3분마다 새 자료가 있는지 확인해요. ETF는 미국 장이 끝난 뒤인 한국·베트남 아침에 하루 늦게 바뀌어요. 기업·국가 보유는 하루 몇 번 바뀌어요.",
+  crypto:"30분마다 새로 모아요. 화면은 켜 둔 동안 3분마다 새 자료가 있는지 확인해요. ETF는 미국 장이 끝난 뒤인 한국·베트남 아침에 하루 늦게 바뀌어요. 기업·국가 보유는 하루 몇 번 바뀌어요. 법안 풀이는 보이토스가 진행 단계를 다시 확인한 날에 바뀌고, 법안마다 확인한 날짜를 적어 뒀어요.",
   industry:"산업 진단은 매일 03:17(베트남 01:17)에 두세 산업씩 돌아가며 조사해요. 분야 통계·기관 기사는 10분마다 다시 세요. AI 흐름 브리핑과 음성은 매일 20:50(베트남 18:50) 뒤에 새로 만들어요.",
   cmdt:"원자재값은 2시간마다 받아 추세를 다시 재요. 산업 쪽 수출은 매달 1일, 테마 주가는 매일 16:00(베트남 14:00) 뒤에 바뀌어요. 보이토스 풀이는 정리한 날짜를 함께 적어요.",
   trade:"하루 한 번 확인해요. 산업통상부가 매달 1일에 발표하니, 1~2일에는 3시간마다 확인해요.",
@@ -1422,7 +1426,7 @@ function renderTopicBox(){const b=$("tpbox");
   b.innerHTML=`<div class="tph"><b>보고 싶은 분야를 고르세요 <small>(최대 ${TOPIC_MAX}개 · ${myTopics.length}개 골랐어요)</small></b><button data-tpclose type="button" aria-label="닫기">✕</button></div><div class="tpg">${TOPICS.map(([k])=>{const on=myTopics.includes(k);return `<label${!on&&myTopics.length>=TOPIC_MAX?' class="off"':""}><input type="checkbox" data-tpk="${esc(k)}"${on?" checked":""}${!on&&myTopics.length>=TOPIC_MAX?" disabled":""}>${esc(k)}</label>`}).join("")}</div><p>고른 분야는 왼쪽 메뉴의 '내 분야'에 나와요. '뉴스분야' 다섯 묶음은 늘 있어요. 기사 제목·요약에 그 분야 낱말이 있으면 골라 보여 주고, 일반뉴스에 실린 기사도 함께 나와요. 반도체·2차전지·전고체 배터리·수소는 이름으로 따로 찾고, 모든 분야는 업계 전문 매체(가스신문·디일렉 등) 기사까지 더해 최근 7일치를 보여 줘요.${acct?" 로그인 계정에 저장돼서 다른 기기에서도 똑같이 보여요.":""}</p>`}
 function setTopics(L){myTopics=TOPICS.map(t=>t[0]).filter(n=>L.includes(n));topicSet=true;store.set("mytopics",myTopics);store.set("mytopicsset",true);tsel=tsel.filter(n=>isTG(n)||myTopics.includes(n));saveSel();pushWatch();renderTopicBox();renderNews()}
 /* 검색어와 이어지는 보드 안 항목(2026-12-23 사용자 요청). 이름·별칭·분야 낱말이 맞는 것만 보이고, 까닭은 단추의 title 에 적어요. 보던 화면은 관련 항목이 아니에요 */
-const QCAT=[["cmdt",/원자재|구리|알루미늄|철광석|니켈|아연|주석|금값|은값|백금|팔라듐|유가|원유|천연가스|옥수수|소맥|대두/],["policy",/관세|규제|법안|통상|정책/],["liq",/금리|신용|유동성|스프레드|하이일드|회사채/],["gauge",/금리|환율|물가|공포|코스피|코스닥|나스닥|S&P|VIX|유가|달러|RSI|OBV/i],["events",/금리|물가|고용|실업|연준|FOMC|CPI|PCE|GDP|금통위/i],["trade",/수출|수입|무역/],["money",/국민연금|연기금|외국인|기관|수급/],["earn",/실적|가이던스|어닝/],["own",/지분|대주주/],["crypto",/비트코인|이더리움|솔라나|가상자산|암호화폐|스테이블코인|BTC|ETH/i],["xrp",/XRP|리플|엑스알피|코인\s*추적/i]];
+const QCAT=[["cmdt",/원자재|구리|알루미늄|철광석|니켈|아연|주석|금값|은값|백금|팔라듐|유가|원유|천연가스|옥수수|소맥|대두/],["policy",/관세|규제|법안|통상|정책/],["liq",/금리|신용|유동성|스프레드|하이일드|회사채/],["gauge",/금리|환율|물가|공포|코스피|코스닥|나스닥|S&P|VIX|유가|달러|RSI|OBV/i],["events",/금리|물가|고용|실업|연준|FOMC|CPI|PCE|GDP|금통위/i],["trade",/수출|수입|무역/],["money",/국민연금|연기금|외국인|기관|수급/],["earn",/실적|가이던스|어닝/],["own",/지분|대주주/],["crypto",/비트코인|이더리움|솔라나|가상자산|암호화폐|스테이블코인|디지털자산|토큰증권|클래리티|지니어스|CLARITY|GENIUS|MiCA|BTC|ETH/i],["xrp",/XRP|리플|엑스알피|코인\s*추적/i]];
 let QGL=null,qRelSt=0,qRelBad=false;
 async function qRelLoad(){if(qRelSt)return;qRelSt=1;await Promise.all([IDG||loadIDG(),themes||loadThemes(),TRK||WT||loadWatch(),getJSON("data/glossary.json").then(j=>{QGL=(j.terms||[]).map(t=>({t:t.term,x:t,n:[t.term,t.term.replace(/\s*\(.*/,""),...(t.aliases||[])]}))}).catch(()=>{})]);
   qRelBad=!QGL||!themes||!IDG||!!IDG.fail;qRelSt=2;const b=$("qrel");if(b)b.innerHTML=qRelHtml($("q").value.trim())}
@@ -2101,7 +2105,7 @@ addEventListener("click",e=>{const t=e.target;if(!t.closest||bkPend)return;
 /* ---------- 누르면 어디로 가는지 (2026-12-27 사용자 요청) ----------
    밖으로 나가는 링크에는 가는 곳(data-to), 보드 안에서 옮기는 단추에는 '세부사항'(data-in)을 달고 화면의 CSS 가 뒤에 보여 줘요.
    새 사이트를 이으면 TO_N 에 이름을 더해요. 없으면 사이트 주소를 그대로 적어요 */
-const TO_N=[["kind.krx.co.kr","KIND"],["dart.fss.or.kr","DART"],["n.news.naver.com","네이버 뉴스"],["naver.com","네이버"],["news.google.com","구글 뉴스"],["t.me","텔레그램"],["sec.gov","SEC"],["nasdaq.com","나스닥"],["krx.co.kr","한국거래소"],["wisereport.co.kr","와이즈리포트"],["fnguide.com","에프앤가이드"],["daum.net","다음"],["upbit.com","업비트"],["coingecko.com","코인게코"],["coinbase.com","코인베이스"],["okx.com","OKX"],["llama.fi","디파이라마"],["xrpscan.com","XRPSCAN"],["github.com","깃허브"],["githubusercontent.com","깃허브"],["motir.go.kr","산업통상부"],["mods.go.kr","국가데이터처"],["customs.go.kr","관세청"],["bok.or.kr","한국은행"],["fsc.go.kr","금융위"],["stlouisfed.org","FRED"],["federalreserve.gov","연준"],["bls.gov","미 노동통계국"],["bea.gov","미 경제분석국"],["census.gov","미 인구조사국"],["dol.gov","미 노동부"],["treasury.gov","미 재무부"],["federalregister.gov","미 연방관보"],["boj.or.jp","일본은행"],["ecb.europa.eu","유럽중앙은행"],["twse.com.tw","대만증권거래소"],["finviz.com","핀비즈"],["yahoo.com","야후 파이낸스"]];
+const TO_N=[["kind.krx.co.kr","KIND"],["dart.fss.or.kr","DART"],["n.news.naver.com","네이버 뉴스"],["naver.com","네이버"],["news.google.com","구글 뉴스"],["t.me","텔레그램"],["sec.gov","SEC"],["nasdaq.com","나스닥"],["krx.co.kr","한국거래소"],["wisereport.co.kr","와이즈리포트"],["fnguide.com","에프앤가이드"],["daum.net","다음"],["upbit.com","업비트"],["coingecko.com","코인게코"],["coinbase.com","코인베이스"],["okx.com","OKX"],["llama.fi","디파이라마"],["xrpscan.com","XRPSCAN"],["github.com","깃허브"],["githubusercontent.com","깃허브"],["motir.go.kr","산업통상부"],["mods.go.kr","국가데이터처"],["customs.go.kr","관세청"],["bok.or.kr","한국은행"],["fsc.go.kr","금융위"],["stlouisfed.org","FRED"],["federalreserve.gov","연준"],["bls.gov","미 노동통계국"],["bea.gov","미 경제분석국"],["census.gov","미 인구조사국"],["dol.gov","미 노동부"],["treasury.gov","미 재무부"],["federalregister.gov","미 연방관보"],["occ.gov","미 통화감독청"],["senate.gov","미 상원"],["blockmedia.co.kr","블록미디어"],["techm.kr","테크M"],["boj.or.jp","일본은행"],["ecb.europa.eu","유럽중앙은행"],["twse.com.tw","대만증권거래소"],["finviz.com","핀비즈"],["yahoo.com","야후 파이낸스"]];
 const toName=u=>{try{const h=new URL(u).hostname.replace(/^(www|m)\./,"");return [(TO_N.find(([d])=>h===d||h.endsWith("."+d))||[])[1]||"",h]}catch{return["",""]}};
 const toSq=t=>String(t||"").replace(/\s+/g,"").toLowerCase();
 function toLink(a){if(!/^https?:/.test(a.getAttribute("href")||"")){if(/glossary\.html/.test(a.getAttribute("href")||"")){a.dataset.to="새 창";a.title||="경제용어 사전이 새 창으로 열려요"}else a.removeAttribute("data-to");return}
@@ -5134,7 +5138,8 @@ function cyEdBox(){if(!cyEd)return"";const wc=cyWatchCoins().filter(c=>!cyCoins.
     <p class="cyedb">${wc.length?`<button class="lnk" data-cyimp>★ 코인 관심에서 가져오기 (${wc.length}개: ${esc(wc.slice(0,4).map(c=>c[1]).join(", "))}${wc.length>4?" 등":""})</button>`:""}<button class="lnk" data-cyreset>⭐ 내가 관심있는 코인과 똑같이</button><button class="lnk" data-cyed>닫기</button></p></div>`}
 let CRY=null,cyView=store.get("cyview","sum"),cyPer=store.get("cyper",7),cyK=null,cyOp=null,cyNat=null,cyLw=null,cyEtf=store.get("cyetf","BTC");
 let CYO=null;
-async function loadCrypto(){getJSON("crypto_obs.json").then(j=>{CYO=j;if(cat==="crypto"&&cyView==="grd")renderCrypto()}).catch(()=>{});const pl=getJSON("coin_pool.json").then(j=>{CFP=j}).catch(()=>{});if(!MYC&&acct&&MYCerr==="net")loadMyc().then(()=>{if(cat==="crypto")renderCrypto()});try{CRY=await getJSON("crypto.json")}catch{CRY=CRY||{}}await pl;cfLive();if(cat==="crypto"){renderCrypto();if(BRF)renderBrief()}}
+let CYL=null;const loadLaws=()=>getJSON("data/crypto_laws.json").then(j=>{CYL=j}).catch(()=>{CYL=CYL||{fail:true}}).then(()=>{if(cat==="crypto"&&CRY)renderCrypto()});
+async function loadCrypto(){loadLaws();getJSON("crypto_obs.json").then(j=>{CYO=j;if(cat==="crypto"&&cyView==="grd")renderCrypto()}).catch(()=>{});const pl=getJSON("coin_pool.json").then(j=>{CFP=j}).catch(()=>{});if(!MYC&&acct&&MYCerr==="net")loadMyc().then(()=>{if(cat==="crypto")renderCrypto()});try{CRY=await getJSON("crypto.json")}catch{CRY=CRY||{}}await pl;cfLive();if(cat==="crypto"){renderCrypto();if(BRF)renderBrief()}}
 const cyU=v=>{if(v==null)return"-";const a=Math.abs(v),s=v<0?"-":"";return a>=1e12?s+(a/1e12).toFixed(2)+"조 달러":a>=1e8?s+Math.round(a/1e8).toLocaleString()+"억 달러":a>=1e4?s+Math.round(a/1e4).toLocaleString()+"만 달러":s+a.toLocaleString()+"달러"};
 const cyM=v=>v==null?"-":(v>0?"+":v<0?"-":"")+(Math.abs(v)>=100?Math.round(Math.abs(v)).toLocaleString():Math.abs(v).toFixed(1))+"백만 달러";
 const cyP=v=>v==null?"-":(v>0?"+":"")+v.toFixed(Math.abs(v)<10?2:1)+"%";
@@ -5165,7 +5170,7 @@ function cyEtfStat(e){const R=(e.rows||[]).filter(r=>r[1]!=null);if(!R.length)re
   return {last:R[R.length-1],d5:s(5),d20:s(20),d60:s(60),all:s(R.length),st,R}}
 function cyEtfBars(R,n=40){const L=R.slice(-n);const mx=Math.max(1,...L.map(r=>Math.abs(r[1]||0)));
   return `<div class="bars cyeb">${L.map(r=>`<i class="${(r[1]||0)>=0?"p":"m"}" style="--h:${Math.abs(r[1]||0)/mx*50}%" title="${r[0]} ${cyM(r[1])}"></i>`).join("")}</div><div class="cydl"><span>${L[0][0].slice(2).replace(/-/g,".")}</span><span>막대 = 하루 순유입(위)·순유출(아래), 가장 큰 날 ${cyM(mx)}</span><span>${L[L.length-1][0].slice(2).replace(/-/g,".")}</span></div>`}
-function cryptoLines(){const s=CRY&&CRY.summary;if(!s)return[];return ["가상자산 동향 브리핑입니다.",...s.lines.map(x=>x.replace(/\$/g,"").replace(/BTC/g,"비트코인")),BRIEF_END_REF]}
+function cryptoLines(){if(cyView==="law")return lawLines();const s=CRY&&CRY.summary;if(!s)return[];return ["가상자산 동향 브리핑입니다.",...s.lines.map(x=>x.replace(/\$/g,"").replace(/BTC/g,"비트코인")),BRIEF_END_REF]}
 /* 🛡️ 가드레일 v2: 워커 /api/crypto-board (src/lib/cryptoBoardV2.js 규칙). 내 레짐 입력은 워커 KV 에만 저장(공개 저장소 X) */
 let CYG=null,cygBusy=false,cygEdit=false,cygErr="";
 async function cygLoad(body){if(cygBusy)return;cygBusy=true;cygErr="";
@@ -5321,6 +5326,9 @@ document.addEventListener("toggle",e=>{if(e.target.matches&&e.target.matches("[d
 document.addEventListener("submit",e=>{if(e.target.id!=="cygf")return;e.preventDefault();const f=new FormData(e.target),st={};
   for(const k of ["high_vol_weight_pct","high_vol_cap_pct","rebalance_band_pp","cash_buffer_months","min_cash_buffer_months"])st[k]=+f.get(k);
   st.rates_tightening=f.get("rates_tightening")==="on";cygLoad({state:st,save:true})});
+/* 맨 위 안내: 코인 하나가 아니라 가상자산 시장 전체를 보는 화면이라고 알려요 (2026-12-28 사용자 요청) */
+function cyAbout(){const n=cfList().length,L=(CYL&&CYL.items)||[],st=L.filter(x=>x.st==="stuck").length;
+  return `<p class="c1w wide" id="cyabout"><b>🪙 이 화면은</b> 코인 하나가 아니라 가상자산 시장 전체의 흐름을 보는 곳이에요. 시장 크기와 자금, 현물 ETF, 운영사, 법안, 이벤트, 기업 보유를 나눠서 보여 줘요. ${n?`한눈에에는 내가 고른 관심 코인 ${n}종도 함께 나와요. `:""}${L.length?`지켜보는 법안은 ${L.length}개이고, 그 가운데 ${st}개가 막혔거나 늦어지고 있어요. `:""}사고파는 신호가 아니에요.</p>`}
 function renderCrypto(){const box=$("cry");if(box.hidden)return;$("cnt").textContent="";
   if(!CRY){box.innerHTML='<p class="empty">불러오는 중이에요.</p>';return}
   if(!CRY.updated){box.innerHTML='<p class="empty">가상자산 자료를 처음 모으고 있어요. 10~20분 뒤 다시 열어 주세요.</p>';return}
@@ -5329,7 +5337,7 @@ function renderCrypto(){const box=$("cry");if(box.hidden)return;$("cnt").textCon
   const nav=`<div class="wide perbar cynav"><span class="seg2">${CY_VIEWS.map(([k,l])=>`<button data-cyv="${k}" aria-pressed="${cyView===k}">${l}</button>`).join("")}</span><small>${upd} 업데이트 (30분마다)</small></div>`;
   const body={sum:cySum,mkt:cyMkt,etf:cyEtfV,ops:cyOps,law:cyLaw,evt:cyEvt,corp:cyCorp,grd:cyGrd,news:cyAll}[cyView]();
   const err=Object.keys(CRY.errors||{});
-  box.innerHTML=nav+body+`<p class="insnote wide">자료: ${esc(Object.entries(CRY.sources||{}).map(([k,v])=>k+" "+v).join(" · "))}.${err.length?` 이번 수집에서 못 받은 자료: ${esc(err.join(", "))} (다음 수집 때 다시 시도해요).`:""} 투자 판단을 돕는 참고 정보예요.</p>`}
+  box.innerHTML=cyAbout()+nav+body+`<p class="insnote wide">자료: ${esc(Object.entries(CRY.sources||{}).map(([k,v])=>k+" "+v).join(" · "))}.${err.length?` 이번 수집에서 못 받은 자료: ${esc(err.join(", "))} (다음 수집 때 다시 시도해요).`:""} 투자 판단을 돕는 참고 정보예요.</p>`}
 const cyMs=v=>v==null?"-":(v>0?"+":v<0?"-":"")+(Math.abs(v)/100).toFixed(Math.abs(v)>=1000?0:1)+"억$";
 function cyLongRow(s){const P=CRY.long&&CRY.long.periods;if(!P)return"";const v=["3개월","6개월","1년"].map(p=>P[p]&&P[p].px?P[p].px[s]:null);
   return `<span>3개월 · 6개월 · 1년</span><b class="mono">${v.map(x=>`<i class="${sgn(x)}">${cyP(x)}</i>`).join(" · ")}</b>`}
@@ -5387,6 +5395,7 @@ function cySum(){const s=CRY.summary||{lines:[],signals:[]};const lvc={"우호�
     <p class="note">숫자 신호를 자동으로 세어 정한 참고 판단이에요. 한 신호만 보지 말고 여러 신호가 같은 쪽을 가리킬 때 믿을 만해요.</p></div>
     ${cyKpis()}
     ${et?`<div class="wide"><h3>📈 ETF 흐름 <button class="lnk" data-cyv="etf">자세히</button></h3><div class="kpis">${et}</div></div>`:""}
+    ${lwSum()}
     <div class="wide"><h3>📰 최근 24시간 소식 갈래 <small class="sm">누르면 그 기사만</small></h3><div class="cykg">${CY_KINDS.map(([k,ic])=>`<button data-cyk="${esc(k)}"><i>${ic}</i><b>${esc(k)}</b><span class="mono">${c[k]||0}</span>${cyChg(c[k]||0,cp[k]||0)}</button>`).join("")}</div>
     ${hot("law","⚖️ 법안 화제")}${hot("ops","🏢 많이 나온 운영사")}${hot("nat","🌍 규제 나라")}</div>
     ${cyKr(true)}`}
@@ -5477,22 +5486,50 @@ function cyOps(){const N=cyNews(cyPer),P=cyPrev(cyPer);const W=N.filter(x=>(x.op
     ${cyKr(false)}`}
 const CY_OPK={"국내 거래소":/업비트|빗썸|코인원|코빗|고팍스/,"발행사·재단":/테더|서클|리플|재단|WLFI|팍소스|에테나/,"보유 기업":/스트래티지|메타플래닛|비트마인|테슬라|트럼프 미디어/,"자산운용":/블랙록|피델리티|그레이스케일|비트와이즈|반에크|아크/};
 function cyOpKind(n){for(const [g,rx] of Object.entries(CY_OPK))if(rx.test(n))return g;return "해외 거래소"}
+/* ⚖️ 법안 풀이 (docs/data/crypto_laws.json, 2026-12-28 사용자 요청): 무슨 법인지·코인에 미치는 영향·지금까지 온 길·늦어지는 까닭·걸림돌·통과되면 */
+const LW_ST=[["stuck","막힘·지연"],["soon","시행 앞둠"],["live","시행 중"],["prep","발의 전"]],lwNm=k=>(LW_ST.find(x=>x[0]===k)||["",""])[1];
+let lwF="all";const lwOpen=new Set(["kr_dab"]);
+const lwTag=x=>`<i class="lwst ${x.st}">${lwNm(x.st)}</i>`;
+const lwDay=d=>/^\d{4}-\d\d-\d\d$/.test(d)?Math.round((Date.parse(d+"T00:00:00Z")-Date.parse(kstDay(0)+"T00:00:00Z"))/864e5):null;
+const lwD=n=>n===0?"오늘":n>0?`${n.toLocaleString("ko-KR")}일 남음`:`${-n}일 지남`,lwNext=x=>(x.dates||[]).filter(([d])=>lwDay(d)>=0).sort((a,b)=>a[0]<b[0]?-1:1)[0];
+const lwYmd=d=>/^\d{4}-\d\d-\d\d$/.test(d)?ymdOnly(d):d||"남은 일";
+function lwCard(x){const o=lwOpen.has(x.id),nx=lwNext(x),A=cyNews(30,true).filter(n=>(n.law||[]).some(l=>x.law.includes(l)));
+  const old=monOld(x)?' <span class="trtag">확인한 지 오래됨 · 단계가 바뀌었을 수 있어요</span>':"";
+  return `<article class="lwc ${x.st}" data-lw="${x.id}"><button class="lwh" data-lwo="${x.id}" aria-expanded="${o}"><span><small>${esc(x.nat)}</small> <b>${esc(x.name)}</b> ${lwTag(x)}</span><em>${esc(x.stage)}</em><i class="lwm">${o?"접기":"자세히"}</i></button>
+    <p class="lwone">${esc(x.one)}</p>${old}${nx?`<p class="lwnx"><b>다음 날짜</b> ${ymdOnly(nx[0])} (${lwD(lwDay(nx[0]))}) ${esc(nx[1])}</p>`:""}
+    ${o?`<div class="lwb"><h4>무슨 법인가요</h4><p>${esc(x.what)}</p>
+    <h4>가상자산에 미치는 영향</h4><ul class="lwi">${x.impact.map(i=>`<li><b>${esc(i.who)}</b> ${esc(i.t)}</li>`).join("")}</ul>
+    <h4>지금까지 온 길과 남은 일 <small class="sm">✓ 넘은 단계 · ✕ 막힌 단계 · ○ 남은 일</small></h4><ol class="lwp">${x.path.map(p=>`<li class="${p.ok?"ok":p.no?"no":""}"><i>${p.ok?"✓":p.no?"✕":"○"}</i><span class="mono">${lwYmd(p.d)}</span><span>${esc(p.t)}</span></li>`).join("")}</ol>
+    <h4>${x.st==="stuck"?"왜 막히고 늦어지나요":"늦어지는 까닭과 지금 상태"}</h4><ul class="lwi">${x.delay.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>
+    <h4>${x.st==="stuck"||x.st==="prep"?"통과까지 걸림돌":"남은 걸림돌"}</h4><ul class="lwi">${x.block.map(i=>`<li><b>${esc(i.k)}</b> ${esc(i.t)}</li>`).join("")}</ul>
+    <h4>이렇게 되면 이렇게 돼요</h4>${xFlow(x.flow)}${xJudge(x.judge)}
+    <h4>다음에 확인할 것</h4><ul class="lwi">${x.next.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>
+    ${x.law.length?`<h4>최근 30일 관련 기사 ${A.length}건</h4>${A.length?cyArts(A,3):'<p class="note">아직 이 법안을 다룬 기사가 없어요.</p>'}`:""}
+    <p class="lwsrc"><small>${esc(x.gap)} 확인 ${ymdhm(new Date(x.as_of_timestamp))} · ${MON_T[x.source_tier]||"등급 미확인"} · ${evLk(x.source_url)}${x.sources.map(([n,u])=>" · "+evLk(u,n)).join("")}</small></p></div>`:""}</article>`}
+function lwBox(){if(!CYL)return'<div class="wide"><p class="note">법안 풀이를 불러오는 중이에요.</p></div>';if(!CYL.items)return'<div class="wide"><p class="note">법안 풀이를 못 받았어요. 잠시 뒤 다시 열어 주세요. 아래 기사는 그대로 볼 수 있어요.</p></div>';
+  const L=CYL.items,I=CYL.insight,n=k=>L.filter(x=>x.st===k).length,S=lwF==="all"?L:L.filter(x=>x.st===lwF);
+  return `<div class="wide sigbox" id="lwins"><h3>⚖️ ${esc(I.title)}</h3>${monOld(I)?'<span class="trtag">확인한 지 오래됨 · 단계가 바뀌었을 수 있어요</span>':""}<ul class="cyl">${I.points.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>${xJudge(I.judge)}</div>
+    <div class="wide" id="lwlist"><h3>📜 법안마다 풀어 보기 <small class="sm">누르면 자세한 내용이 그 자리에서 펼쳐져요</small></h3>
+    <div class="seg2 lwseg">${[["all","전체"],...LW_ST].map(([k,l])=>`<button data-lwf="${k}" aria-pressed="${lwF===k}">${l} ${k==="all"?L.length:n(k)}</button>`).join("")}</div>
+    <div class="lwg">${S.map(lwCard).join("")}</div></div>`}
+/* 한눈에 화면의 짧은 요약: 막힌 법안과 가장 가까운 날짜 */
+function lwSum(){const L=CYL&&CYL.items;if(!L)return"";const st=L.filter(x=>x.st==="stuck"),D=L.flatMap(x=>(x.dates||[]).map(([d,t])=>[d,t,x.name])).filter(([d])=>lwDay(d)>=0).sort((a,b)=>a[0]<b[0]?-1:1),seen=new Set();
+  const N=D.filter(([d,t])=>!seen.has(d+t)&&seen.add(d+t)).slice(0,3);
+  return `<div class="wide" id="lwsum"><h3>⚖️ 법안 <button class="lnk" data-cyv="law">자세히</button></h3><p><b>막힘·지연 ${st.length}개</b> ${st.map(x=>esc(x.name.replace(/\s*\(.*/,""))).join(", ")}</p>${N.length?`<ul class="cyl">${N.map(([d,t])=>`<li>${ymdOnly(d)} (${lwD(lwDay(d))}) ${esc(t)}</li>`).join("")}</ul>`:""}</div>`}
+/* 음성: 전체 풀이를 먼저 말하고, 법안마다 한 줄 소개와 단계·판단만 읽어요 */
+function lawLines(){const L=CYL&&CYL.items;if(!L)return["법안 풀이를 아직 받지 못했어요.",BRIEF_END_REF];const nm=x=>x.name.replace(/\s*\(.*?\)/g,"");
+  return["가상자산 법안 브리핑이에요.",...(monOld(CYL.insight)?[]:[...CYL.insight.points,CYL.insight.judge]),...L.filter(x=>!monOld(x)&&(lwF==="all"||x.st===lwF)).flatMap(x=>[`${x.nat}의 ${nm(x)}. 지금은 ${lwNm(x.st).replace("·","이나 ")} 상태예요.`,x.one,...(x.st==="stuck"?[x.delay[0]]:[]),x.judge]),BRIEF_END_REF]}
+document.addEventListener("click",e=>{if(cat!=="crypto")return;const b=e.target.closest("[data-lwo],[data-lwf]");if(!b||!$("cry").contains(b))return;const d=b.dataset;
+  if(d.lwf)lwF=d.lwf;else if(!lwOpen.delete(d.lwo))lwOpen.add(d.lwo);
+  const g=$("newsgrid"),y=b.getBoundingClientRect().top;renderCrypto();const c=$("cry").querySelector(d.lwo?`[data-lwo="${d.lwo}"]`:`[data-lwf="${d.lwf}"]`);if(!c)return;const m=c.getBoundingClientRect().top-y;if(m){g.scrollTop+=m;const r=c.getBoundingClientRect().top-y;if(Math.abs(r)>1)scrollBy(0,r)}c.focus({preventScroll:true})});
 function cyLaw(){const N=cyNews(cyPer),P=cyPrev(cyPer);const W=N.filter(x=>x.k.includes("법안·규제")),WP=P.filter(x=>x.k.includes("법안·규제"));
   const cn=cyCnt(W,"nat"),cnp=cyCnt(WP,"nat"),cl=cyCnt(W,"law"),clp=cyCnt(WP,"law");
   const chip=(o,op,attr,sel)=>Object.keys(o).sort((a,b)=>o[b]-o[a]).map(k=>`<button class="cyop${sel===k?" on":""}" data-${attr}="${esc(k)}"><b>${esc(k)}</b><span class="mono">${o[k]}</span>${cyChg(o[k],op[k]||0)}</button>`).join("")||'<p class="note">아직 없음</p>';
   let L=W;if(cyNat)L=L.filter(x=>(x.nat||[]).includes(cyNat));if(cyLw)L=L.filter(x=>(x.law||[]).includes(cyLw));
-  return `<div class="wide perbar"><b>기간</b>${cyPerBar()}<small>법안·규제 기사 ${W.length}건 (${cyFull(2*cyPer)?`앞 기간 ${WP.length}건`:"앞 기간은 기록이 모자라 비교하지 않아요"})</small></div>
+  return `${lwBox()}<div class="wide perbar"><b>기사 기간</b>${cyPerBar()}<small>법안·규제 기사 ${W.length}건 (${cyFull(2*cyPer)?`앞 기간 ${WP.length}건`:"앞 기간은 기록이 모자라 비교하지 않아요"})</small></div>
     <div class="wide"><h3>⚖️ 법안·규제 기사 추이 (30일)</h3>${cyDayBars("법안·규제")}</div>
     <div class="wide cyopg"><div><h4>🌍 나라별</h4>${chip(cn,cnp,"cynat",cyNat)}</div><div><h4>📜 법안·제도별</h4>${chip(cl,clp,"cylaw",cyLw)}</div></div>
-    <div class="wide"><h3>${cyNat||cyLw?`${esc([cyNat,cyLw].filter(Boolean).join(" · "))} 기사 <button class="lnk" data-cynat="" data-cylaw="">전체 보기</button>`:"법안·규제 기사"}</h3>${cyArts(L,50)}</div>
-    <details class="wide sigbox"><summary><b>📚 지켜볼 법안·제도</b> <small class="sm">무엇이고 왜 중요한가</small></summary><ul class="cyl">
-      <li><b>디지털자산기본법 (한국)</b> 가상자산 발행·유통·거래소 규율을 정하는 2단계 법. 원화 스테이블코인 발행 허용 여부와 거래소 대주주 지분 제한이 쟁점이에요.</li>
-      <li><b>가상자산 과세 (한국)</b> 코인 수익 과세 시작 시점. 미뤄지거나 시작될 때 국내 거래량에 영향이 커요.</li>
-      <li><b>법인 계좌·현물 ETF (한국)</b> 법인·기관의 코인 투자 허용과 국내 비트코인 ETF 도입 여부. 허용되면 새 돈이 들어올 길이 열려요.</li>
-      <li><b>CLARITY 법 (미국)</b> 어떤 코인이 증권(SEC)이고 상품(CFTC)인지 나누는 시장 구조법. 통과되면 미국 기관 참여 불확실성이 줄어요.</li>
-      <li><b>GENIUS 법 (미국)</b> 달러 스테이블코인 발행 규칙. 시행 세부 규칙이 나오면 은행·핀테크 발행이 늘 수 있어요.</li>
-      <li><b>SEC 규칙·면제</b> 토큰 상장·ETF 승인 기준. 새 ETF 승인이 코인별 자금 흐름을 바꿔요.</li>
-      <li><b>MiCA (유럽)</b> 유럽 전체에 통하는 코인 사업자 면허. 거래소·스테이블코인 사업 범위가 정해져요.</li></ul></details>`}
+    <div class="wide"><h3>${cyNat||cyLw?`${esc([cyNat,cyLw].filter(Boolean).join(" · "))} 기사 <button class="lnk" data-cynat="" data-cylaw="">전체 보기</button>`:"법안·규제 기사"}</h3>${cyArts(L,50)}</div>`}
 function cyEvt(){const N=cyNews(cyPer),P=cyPrev(cyPer);const EK=[["상장·상장폐지","🔔"],["해킹·사고","🚨"],["업그레이드·일정","🗓️"],["고래·온체인","🐋"],["스테이블코인","💵"],["거시","🌐"]];
   if(!cyK||!EK.some(e=>e[0]===cyK))cyK=null;const c=cyCnt(N,"k"),cp=cyCnt(P,"k");
   const L=cyK?N.filter(x=>x.k.includes(cyK)):N.filter(x=>x.k.some(k=>EK.some(e=>e[0]===k)));
