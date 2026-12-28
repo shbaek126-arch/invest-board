@@ -38,6 +38,10 @@ assert all(a[k] for k in ("as_of_timestamp", "max_age_hours", "source_tier", "so
 noon = F.datetime.fromisoformat("2026-12-29T13:27:00+09:00")
 assert F.build(themes, perf("20261229", 1, 9), {}, noon)["as_of_timestamp"] == "2026-12-29T13:27:00+09:00", "아직 오지 않은 마감 시각을 적지 않아요"
 assert F.midday({"asof": "20261229", "updated": "2026-12-29T04:27:00+00:00"}) and not F.midday({"asof": "20261229", "updated": "2026-12-29T07:10:00+00:00"})
+import perf as P  # noqa: E402
+at = lambda t: F.datetime.fromisoformat(f"2026-12-28T{t}:00+09:00")  # noqa: E731
+assert not P.fresh("2026-12-28T04:48:48+00:00", at("16:03")), "낮에 받았어도 마감 뒤에는 다시 받아요"
+assert P.fresh("2026-12-28T07:05:00+00:00", at("16:13")) and P.fresh("2026-12-28T04:48:48+00:00", at("14:00")), "마감 뒤 한 번 받으면 되풀이하지 않아요"
 assert set(F.MAP) == {x["id"] for x in cat}, "산업 명단을 바꾸면 MAP 도 함께"
 
 # 3) 소식 인사이트 형식

@@ -32,6 +32,13 @@ KST = timezone(timedelta(hours=9))
 PERIODS = [("1주", 5), ("1개월", 21), ("3개월", 63), ("6개월", 126), ("1년", 248)]
 
 
+def fresh(updated, now=None):
+    """다시 받지 않아도 되는지. 15:40(KST) 뒤에는 오늘 마감 뒤에 받은 값만 새것으로 봐요(collect.yml 의 조건과 같게)"""
+    now = (now or datetime.now(KST)).astimezone(KST)
+    close = now.replace(hour=15, minute=40, second=0, microsecond=0)
+    return datetime.fromisoformat(updated) >= (close if now >= close else now - timedelta(hours=12))
+
+
 def closes(path):
     end = datetime.now(KST)
     url = (f"https://api.stock.naver.com/chart/domestic/{path}/day?startDateTime={(end - timedelta(days=760)).strftime('%Y%m%d')}0000"
@@ -93,8 +100,8 @@ def main():
     codes = sorted(th["stocks"])
     try:
         old = json.loads(OUT.read_text(encoding="utf-8"))
-        if "--force" not in sys.argv and datetime.now(timezone.utc) - datetime.fromisoformat(old["updated"]) < timedelta(hours=12):
-            print("12시간 안에 받아서 건너뜁니다")
+        if "--force" not in sys.argv and fresh(old["updated"]):
+            print("이미 받은 값이라 건너뜁니다")
             return
     except Exception:
         old = {}
