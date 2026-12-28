@@ -33,4 +33,21 @@ P.LIST = old
 # 5) 주소에서 출처 찾기
 assert P.key("https://news.google.com/rss/search?q=site:mt.co.kr+(%EC%A6%9D)+when:1d") == "mt.co.kr"
 assert P.key("https://news.google.com/rss/search?q=site:reuters.com/business/x+when:3d") == "reuters.com" and P.key("https://www.a.example/rss") == "a.example"
+# 6) 제목·앞부분·링크·출처만 남기기로 한 곳은 잘린 글의 낱말(kw)도 남기지 않는다
+import types  # noqa: E402
+try:
+    import feedparser  # noqa: F401, E402
+except ImportError:
+    sys.modules["feedparser"] = types.ModuleType("feedparser")
+import collect as C  # noqa: E402
+LONG = "오늘 시장에서 여러 소식이 나왔다. " * 8 + "반도체와 비트코인 이야기도 우려와 함께 나왔다."
+it = lambda u: C.trim({"id": "rss:1", "title": "오늘 소식", "summary": LONG, "url": u, "link": "", "source": "x"}, "가상자산")  # noqa: E731
+a, b = it("https://blockchaintoday.co.kr/news/articleView.html?idxno=1"), it("https://a.example/1")
+assert a["kw"] == [] and len(a["summary"]) <= 60 and a["market"] == "가상자산" and b["kw"], (a, b)
+assert P.no_kw("https://www.blockchaintoday.co.kr/x") and not P.no_kw("https://notblockchaintoday.co.kr/x") and not P.no_kw("")
+# 7) 시간대 없이 적은 국내 사이트의 시각은 한국 시간, 시간대가 있거나 해외 사이트면 그대로
+import time as T  # noqa: E402
+p = T.strptime("2026-12-20 09:43:00", "%Y-%m-%d %H:%M:%S")
+assert C.when_of("2026-12-20 09:43:00", p, "https://blockchaintoday.co.kr/rss").isoformat() == "2026-12-20T00:43:00+00:00"
+assert C.when_of("Sun, 20 Dec 2026 09:43:00 GMT", p, "https://a.co.kr/rss").hour == 9 and C.when_of("2026-12-20 09:43:00", p, "https://a.com/rss").hour == 9
 print("ok 허락받은 출처")
