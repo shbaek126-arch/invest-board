@@ -15,6 +15,7 @@ const px = (p) => Array.from({ length: 400 }, (_, i) => [new Date(Date.parse("20
 const FILES = {
   "/coin_track.json": { updated: at, items: { bitcoin: item("bitcoin", "BTC", "비트코인", "keep"), ripple: item("ripple", "XRP", "XRP", "keep"), solana: item("solana", "SOL", "솔라나", "stop", [{ lv: "stop", k: "warn", t: "유의 종목으로 지정했어요", why: "까닭", resolved: true, ...src }]) }, log: {} },
   "/coin_track_ai.json": { items: { ripple: { id: "ripple", s: "XRP", n: "XRP", t: "2026-12-26T12:00:00+09:00", auto: "keep", v: "check", headline: "보이토스가 쓴 결론이에요.", why: [{ t: "까닭 하나", src: ["s1"] }, { t: "까닭 둘", src: ["s1"] }], obstacles: [{ t: "조사한 걸림돌", why: "설명", src: ["s1"] }], stop_if: ["멈출 조건"], sources: [{ id: "s1", title: "가", url: "https://a.example/1" }] } } },
+  "/watch.json": { updated: at, items: [{ id: "XRP", type: "coin", name: "XRP (리플)", status: "current", since: "2026-12-04", chg: { "1d": 1 }, trend: { label: "상승 쪽 기울기" }, signals: [], disc: [], chart: [], cfg: { id: "XRP", type: "coin", name: "XRP (리플)" } }] },
   "/coin_px.json": { items: { solana: { src: "OKX", as_of_timestamp: at, rows: px(10) } } },
   "/crypto.json": { updated: at, coins: [{ id: "solana", s: "SOL", n: "Solana" }, { id: "dogecoin", s: "DOGE", n: "Dogecoin" }], kr: { names: { DOGE: "도지코인" } }, px: { rows: { BTC: px(100) } }, news: [{ id: "1", title: "솔라나 새 소식", url: "https://a.example/n", source: "시험", time: at, coin: ["SOL"], k: [] }], etf: {}, days: {} },
 };
@@ -52,6 +53,13 @@ test("코인 추적_1종", { skip: chromium ? false : "playwright 없음", timeo
       await has("#cnv", /오래 추적하며.*XRP 코인 추적 중.*추적 24일째.*보이토스가 쓴 결론.*주간.*70.*기록 부족.*조사한 걸림돌.*추적 상황.*다른 코인과 견주기/);
       assert.match(await text(".c1vd"), /계속하되 점검/);
       assert.equal(await p.evaluate(() => { const a = document.querySelector("#cyc").getBoundingClientRect(), b = document.querySelector("#cnv").getBoundingClientRect(); return a.bottom <= b.top; }), true);
+      // 다른 화면으로 옮기면 코인 추적 내용은 남지 않아요(2026-12-28 사용자 신고: 종목 감시 위에 그대로 보임)
+      for (const c of ["track", "own", "gauge", "all"]) {
+        await click(`#filters [data-c="${c}"]`); assert.equal(await p.locator("#cnv").isVisible(), false, `${c} 화면에 코인 추적이 남음`);
+        if (c === "track") { await has("#wtabout", /내 감시 종목 1개를 모두 함께 지켜보는 곳.*코인 1개예요.*상승 쪽 1개/); assert.doesNotMatch(await text("#trk"), /XRP를 고르면/); }
+        assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll("#newsgrid>[hidden]")].filter((e) => getComputedStyle(e).display !== "none").map((e) => e.id)), [], `${c}: 숨긴 칸이 보임`);
+      }
+      await click('#filters [data-c="xrp"]'); await has("#cnv", /다른 코인과 견주기/);
       // 검색: 없는 것은 없다고, 3분마다 다시 그려도 글자가 남아요
       // 빈 칸을 누른 직후 자료가 도착해 화면이 다시 그려져도 커서가 남아 첫 글자부터 들어가요
       await p.focus("#c1q"); await p.evaluate(() => renderNews()); assert.equal(await p.evaluate(() => document.activeElement.id), "c1q"); await p.keyboard.type("SOL"); await has("#c1res", /솔라나/);
