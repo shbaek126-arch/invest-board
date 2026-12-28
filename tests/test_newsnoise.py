@@ -109,6 +109,22 @@ assert Z.fix_kw({"source": "동아일보 사회", "market": "사회", "title": "
 assert Z.fix_kw({"source": "동아일보 사회", "market": "사회", "title": "거제 작업장서 추락", "kw": ["조선"]})["kw"] == ["조선"]
 assert Z.fix_kw({"source": "전자신문", "market": "경제", "kw": ["조선", "제약"]})["kw"] == ["조선", "제약"]
 
+# 3-2) 투자·경제에 섞인 경기 기사는 문화·생활로, 돈 이야기는 그대로 (2026-12-28)
+mk = lambda t, m="국내주식": Z.fix_market({"title": t, "market": m, "base": m})  # noqa: E731
+for t, m in [("한국전력, 현대캐피탈 꺾고 3연승…V리그 선두 탈환", "국내주식"), ("프로농구 정관장, DB 76-71로 꺾고 2연승…단독 1위 올라", "국내주식"),
+             ("LG, FA 박동원 보상선수로 내야수 박지훈 지명", "경제"), ("NBA Scores & Daily News | NBA Stats", "미국주식"),
+             ("세계 2위 ‘신성’ 안드레예바, 인천서도 웃었다…사발렌카 꺾고 더 식스 정상", "부동산")]:
+    assert mk(t, m)["market"] == "문화·생활" and mk(t, m)["base"] == m, t
+for t in ["UFC 승부조작 파문 와중에…화이트는 카지노 인수", "코스피, 악재 꺾고 3연승", "삼성전자, 월드컵 특수에 TV 매출 증가", "F&F, MLB 중국 매장 확대", "월드컵대교 인근 재건축 속도",
+          "금융감독원, 결승선 앞둔 합병 심사", "증시 꺾이자 자녀 주식계좌 개설도 ‘뚝’", "SOOP, 프로야구 중계권 확보", "NBA rights deal lifts Comcast stock", "외인 돌아오자 코스닥 역전승"]:
+    assert mk(t)["market"] == "국내주식", t
+assert mk("프로농구 정관장 2연승", "사회")["market"] == "사회"
+pic = lambda t, s="조선비즈 증권": Z.photo_only({"title": t, "source": s})  # noqa: E731
+assert pic("[사진]아리나 사발렌카,'강력한 서브'") and pic("[사진]유재석,'하트 받으세요'")
+assert not pic("[사진] 부동산 상위 1% 기준선 34억") and not pic("[사진]SOOP 다니엘 CEO") and not pic("[사진]안영준, 속공", "뉴시스 증권") and not pic("한국전력 3연승")
+src = (ROOT / "collector/collect.py").read_text(encoding="utf-8")
+assert "newsnoise.fix_market(it)" in src and "newsnoise.photo_only(i)" in src
+
 # 4) 화면과 같은 규칙, 같은 결과
 page = (ROOT / "docs/index.html").read_text(encoding="utf-8")
 const = lambda n: json.loads(re.search(rf"^const {n}=(.*);$", page, re.M).group(1))  # noqa: E731

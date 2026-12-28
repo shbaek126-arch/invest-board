@@ -301,12 +301,13 @@ def main():
     for it in old.values():
         if "kw" not in it:  # 줄이기 전에 받은 기사도 같은 기준으로
             trim(it, it.get("base", it["market"]))
+        newsnoise.fix_market(it)
         newsnoise.fix_kw(it)
         it["breaking"] = bool((BREAKING if it["market"] in INVEST else BREAKING_GENERAL).search(it["title"]))
     now = datetime.now(timezone.utc)
     cutoff = (now - timedelta(hours=KEEP_HOURS)).isoformat()
     cut_g = (now - timedelta(hours=GENERAL_HOURS)).isoformat()
-    newest = sorted(tgkeep.keep(old.values()), key=lambda i: i["time"], reverse=True)
+    newest = sorted((i for i in tgkeep.keep(old.values()) if not newsnoise.photo_only(i)), key=lambda i: i["time"], reverse=True)
     inv = [i for i in newest if i["market"] in INVEST and i["time"] >= cutoff][:MAX_ITEMS]
     gen = [i for i in newest if i["market"] not in INVEST and i["time"] >= cut_g][:MAX_GENERAL]
     items = sorted(inv + gen, key=lambda i: i["time"], reverse=True)

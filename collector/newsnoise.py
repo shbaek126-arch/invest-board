@@ -8,6 +8,7 @@
   회사 이름이나 '부동산' 같은 말은 그대로라서, 건설사 공사장 사고는 건설에 남아요.
 - TEAM: 경기 기사에서는 구단 이름일 뿐인 회사(신한은행, 삼성생명). 제목이 경기 소식(SPORT)이고
   후원·적금 출시 같은 회사 소식(BIZ)이 아닐 때만 지워요 (2026-12-26 사용자 요청).
+- GAME: 투자·경제·부동산 분류에 섞인 경기 기사를 문화·생활로 옮길 때(fix_market, collect.py) 써요 (2026-12-28).
 - 산업 흐름(insights.py)·뉴스 분야(news_brief.py, topicnews.py)·줄인 글의 낱말(excerpt.py)이 모두 clean 을 거쳐요.
 - 화면(docs/index.html 의 NOISE·ACCIDENT·PLACE·SPORT·BIZ·TEAM)과 똑같이 맞춰요. 회귀 테스트 tests/test_newsnoise.py
 """
@@ -45,8 +46,20 @@ BIZ = "후원|스폰서|협약|적금|예금|카드|출시|마케팅|이벤트|�
 TEAM = ("(?:신한|우리|하나|KB국민|국민|IBK기업|기업|OK저축|저축|BNK부산|부산)은행|(?:KB|DB|LIG)?손해보험|(?:KB|DB)손보|(?:삼성|흥국)생명|삼성화재"
         "|한국전력|현대모비스|현대건설|대한항공|기아|KIA|KT|SK|LG|한화")
 
+# 투자·경제·부동산 뉴스에 섞여 들어온 운동 경기 기사 (2026-12-28). 구글 뉴스가 '주가'·'경제' 검색에 경기 기사도 돌려줘요.
+# 분류(시장)를 정할 때만 써서 화면에는 같은 상수가 없어요. 넓은 말(축구·골프·감독·선수)은 혼자 쓰지 않아요.
+GAME = (SPORT + "|프로 ?(?:농구|야구|축구|배구|골프)|(?:농구|야구|축구|배구|육상|수영|골프|테니스|빙상) ?(?:선수|스타|대표팀|국가대표)|보상 ?선수|빅리그|V리그"
+        "|(?<![A-Za-z])(?:NBA|WNBA|MLB|NFL|UFC|KBO|WKBL|L?PGA|KLPGA|EPL)(?![A-Za-z])|Today in Sports|프리미어리그|챔피언스리그|분데스리가|라리가|버저비터"
+        "|월드컵(?! ?(?:경기장|대교|공원|북로|로|점))|올림픽 ?(?:[금은동]?메달|대표|예선)|세계 ?랭킹 ?\\d+위|꺾고 .{0,12}(?:우승|정상|연승|결승|[48]강)|결승(?:전|골| ?진출)"
+        "|통산 ?[\\d천백]+ ?(?:골|승|안타)|\\[사진\\].{0,20}(?:감독|스윙|우승)|마라톤(?:서| ?(?:대회|완주))|이강인|손흥민|김민재|안세영|오타니|호날두|사발렌카|안드레예바")
+MONEY = (BIZ + "|증시|코스[피닥]|나스닥|종목|관련주|테마주|수혜|특수|상장|배당|투자|인수|매각|영업이익|펀드|ETF|수출|광고|중계권|브랜드|매장|패션|F&F|효과|분양|아파트"
+         "|(?i:stocks?|shares|deal|rights|revenue|invest\\w*|billion|IPO|bets?|betting)(?![A-Za-z])")
+PHOTO_KEEP = "환율|금리|부동산|물가|경제|은행(?!장 커플)|기업|공장|반도체|로봇|회장|대표(?!팀)|사장(?!님)|장관|총재|대통령|C[EVFTO]O"
+GAME_FROM = ("국내주식", "미국주식", "경제", "부동산")
+
 _NOISE, _ACC, _PLACE = re.compile("|".join(NOISE)), re.compile(ACCIDENT), re.compile(PLACE)
 _SPORT, _BIZ, _TEAM = re.compile(SPORT), re.compile(BIZ), re.compile(TEAM)
+_GAME, _MONEY, _PHOTO_KEEP = re.compile(GAME), re.compile(MONEY), re.compile(PHOTO_KEEP)
 
 
 def clean(text, title=""):
@@ -59,6 +72,20 @@ def clean(text, title=""):
     if _SPORT.search(t) and not _BIZ.search(t):
         s = _TEAM.sub(blank, s)
     return s
+
+
+def photo_only(it):
+    """조선비즈 검색에 섞여 오는 연예·운동 사진 설명(기사 글이 없음)인지. 경제 사진은 남겨요."""
+    t = it.get("title") or ""
+    return str(it.get("source", "")).startswith("조선비즈") and t.startswith("[사진]") and not _MONEY.search(t) and not _PHOTO_KEEP.search(t)
+
+
+def fix_market(it):
+    """제목이 운동 경기 소식이고 돈 이야기가 아니면 문화·생활로 옮겨요. 처음 분류는 base 에 그대로 남아요."""
+    t = it.get("title") or ""
+    if it.get("market") in GAME_FROM and _GAME.search(t) and not _MONEY.search(t):
+        it["market"] = "문화·생활"
+    return it
 
 
 def fix_kw(it):
