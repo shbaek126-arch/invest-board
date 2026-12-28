@@ -15,7 +15,7 @@
 
 한 줄의 칸: seq, at(보드가 알아챈 일시), cat, kind(정정·추가·누락·다시 정리·공시 정정), item, field, period, reason, before, after,
            as_of_timestamp, max_age_hours, source_tier, source_url, resolved
-이유를 모르면 추측하지 않고 '사유 미확인'으로 적어요. 가상투자 수량·평단가 같은 개인 값은 읽지도 적지도 않아요.
+이유를 모르면 추측하지 않고 '사유 미확인'으로 적어요. 모의투자 수량·평단가 같은 개인 값은 읽지도 적지도 않아요.
 """
 import hashlib
 import json
@@ -37,7 +37,7 @@ SNAP = ROOT / "data" / "corrections_snap.json"
 KST = timezone(timedelta(hours=9))
 
 CATS = {"advisor": "보이토스 비서 브리핑", "insight": "보이토스 인사이트", "gauge": "투자지표", "events": "지표해석", "crypto": "가상자산 동향", "industry": "산업 흐름", "cmdt": "원자재·산업",
-        "trade": "수출입 동향", "money": "기관·수급", "theme": "국내 테마", "vinv": "가상투자(모의투자)", "track": "종목 감시", "own": "지분구조",
+        "trade": "수출입 동향", "money": "기관·수급", "theme": "국내 테마", "vinv": "모의투자", "track": "종목 감시", "own": "지분구조",
         "profile": "회사 프로필", "discover": "종목 발굴", "review": "투자검토", "xrp": "코인 추적_1종",
         "liq": "신용·유동성 모니터", "policy": "정책·규제·관세 레이더", "earn": "실적·가이던스 캘린더"}
 KEEP_VIEW = 30     # 화면 파일에 항목마다 싣는 최근 줄 수(전체는 월별 장부)
