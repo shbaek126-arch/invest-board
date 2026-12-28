@@ -35,7 +35,7 @@ test("넣기·빼기·되돌리기·8종 한도·아이디마다 따로", { skip
   await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
   const browser = await chromium.launch(), errs = [];
   const open = async (id, viewport = { width: 1600, height: 950 }) => {
-    me = id; const p = await browser.newPage({ viewport }); p.on("pageerror", (e) => errs.push(e.message)); await p.clock.setFixedTime(new Date(NOW));
+    me = id; const p = await browser.newPage({ viewport }); await p.addInitScript(() => localStorage.setItem("abseen", "1")); /* 첫 안내 팝업은 이미 본 것으로 */ p.on("pageerror", (e) => errs.push(e.message)); await p.clock.setFixedTime(new Date(NOW));
     await p.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.request().url().includes("ids=stellar") ? r.fulfill({ json: [{ id: "stellar", current_price: 0.1154, market_cap: 4e9, market_cap_rank: 21, price_change_percentage_24h_in_currency: 1.5, sparkline_in_7d: { price: [1, 2, 3, 4, 5] } }], headers: { "access-control-allow-origin": "*" } }) : r.abort());
     await p.addInitScript(() => localStorage.setItem("cyview", '"sum"'));
     await p.goto(`http://127.0.0.1:${server.address().port}/index.html`); await p.waitForFunction(() => document.querySelector("#acct")?.textContent.includes("👤") && document.querySelector('#filters [data-c="crypto"]'));

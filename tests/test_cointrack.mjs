@@ -41,7 +41,7 @@ test("코인 추적_1종", { skip: chromium ? false : "playwright 없음", timeo
   try {
     for (const viewport of [{ width: 1600, height: 950 }, { width: 390, height: 844 }]) {
       api = null; posts = []; fail = false; delete FILES["/coin_index.json"];
-      const p = await browser.newPage({ viewport }), errors = [];
+      const p = await browser.newPage({ viewport }), errors = []; await p.addInitScript(() => localStorage.setItem("abseen", "1")); /* 첫 안내 팝업은 이미 본 것으로 */
       await p.clock.install({ time: new Date(NOW) }); p.on("pageerror", (e) => errors.push(e.message));
       await p.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
       const text = (q) => p.evaluate((q) => document.querySelector(q)?.textContent || "", q), click = (q) => p.evaluate((q) => document.querySelector(q).click(), q);

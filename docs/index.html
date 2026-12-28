@@ -1161,13 +1161,14 @@ function abBody(){const T=ABT.tabs.find(t=>t.k===abTab)||ABT.tabs[0];
 function abDraw(){if(!ABT)return;$("abn").innerHTML=ABT.tabs.map(t=>`<button type="button" data-abt="${t.k}" aria-pressed="${t.k===abTab}">${esc(t.name)}</button>`).join("");const b=$("abb");b.innerHTML=abBody();b.scrollTop=0;
   const o=abTab==="items"&&abOn&&b.querySelector(`[data-abi="${abOn}"]`);if(o)b.scrollTop=o.getBoundingClientRect().top-b.getBoundingClientRect().top-10}
 async function abOpen(k){const d=$("abt");abOn=k==="here"?abHere():"";abTab=k==="here"?"items":k;store.set("abseen",1);
-  if(!ABT){$("abn").innerHTML="";$("abb").innerHTML="<p>안내를 불러오는 중이에요.</p>"}else abDraw();if(!d.open){d.showModal();$("abb").focus({preventScroll:true})}
+  if(!ABT){$("abn").innerHTML="";$("abb").innerHTML="<p>안내를 불러오는 중이에요.</p>"}else abDraw();if(!d.open){d.showModal();abLock(true);$("abb").focus({preventScroll:true})}
   if(!ABT)try{ABT=await getJSON("data/about_guide.json");abDraw()}catch{$("abb").innerHTML="<p>안내 글을 받지 못했어요. 잠시 뒤 다시 눌러 주세요.</p>"}else if(abOn)abDraw()}
 document.addEventListener("click",e=>{const o=e.target.closest("[data-ab]");if(o){abOpen(o.dataset.ab);return}
   const d=$("abt");if(!d.open)return;const t=e.target.closest("[data-abt]");if(t){abOn="";abTab=t.dataset.abt;abDraw();const n=$("abn").querySelector(`[data-abt="${abTab}"]`);if(n)n.focus({preventScroll:true});return}
   if(e.target===d||e.target.closest("[data-abx]")||e.target.closest("#abt [data-c]"))d.close()});
 /* 창 바깥을 굴려도 뒤의 화면이 움직이지 않게, Esc 는 이 창만 닫게 */
-for(const n of ["wheel","touchmove"])$("abt").addEventListener(n,e=>{if(!e.target.closest(".abb"))e.preventDefault()},{passive:false});
+const abStill=e=>{if(!e.target.closest||!e.target.closest(".abb"))e.preventDefault()},abLock=on=>["wheel","touchmove"].forEach(n=>window[on?"addEventListener":"removeEventListener"](n,abStill,{passive:false}));
+$("abt").addEventListener("close",()=>abLock(false));
 $("abt").addEventListener("keydown",e=>{if(e.key==="Escape")e.stopPropagation()});
 const abFirst=()=>{store.set("abtry",1);if(store.get("abtry",0)&&!store.get("abseen",0)&&!$("abt").open&&!($("brmodal")&&!$("brmodal").hidden))abOpen("hello")};
 /* 투자 책임 안내를 10분마다 다시 깜빡여요(2026-12-24 사용자 요청). 안 보는 탭이거나 기기에서 '동작 줄이기'를 켰으면 쉬어요 */

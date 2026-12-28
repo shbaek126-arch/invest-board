@@ -30,7 +30,7 @@ test("허락받은 출처 화면", { skip: chromium ? false : "playwright 없음
   try {
     for (const viewport of [{ width: 1600, height: 900 }, { width: 390, height: 844 }]) {
       items = []; notes = {};
-      const p = await browser.newPage({ viewport }), errors = [], wide = viewport.width > 1100;
+      const p = await browser.newPage({ viewport }), errors = [], wide = viewport.width > 1100; await p.addInitScript(() => localStorage.setItem("abseen", "1")); /* 첫 안내 팝업은 이미 본 것으로 */
       p.on("pageerror", (e) => errors.push(e.message)); await p.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
       const go = async (c) => { if (!wide) await p.click("#mbar"); await p.click(`#filters [data-c="${c}"]`); };
       const vis = (q) => p.evaluate((q) => !!document.querySelector(q).offsetParent, q);

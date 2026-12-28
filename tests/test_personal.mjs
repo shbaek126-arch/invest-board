@@ -53,7 +53,7 @@ test("아이디마다 자기 종목만", { skip: chromium ? false : "playwright 
   await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
   const browser = await chromium.launch(), url = `http://127.0.0.1:${server.address().port}/index.html`;
   const open = async (id, viewport = { width: 1600, height: 950 }) => {
-    me = id; const p = await browser.newPage({ viewport }); p.errs = []; p.on("pageerror", (e) => p.errs.push(e.message));
+    me = id; const p = await browser.newPage({ viewport }); p.errs = []; await p.addInitScript(() => localStorage.setItem("abseen", "1")); /* 첫 안내 팝업은 이미 본 것으로 */ p.on("pageerror", (e) => p.errs.push(e.message));
     await p.clock.setFixedTime(new Date(NOW)); await p.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
     await p.goto(url); await p.waitForFunction(() => document.querySelector("#acct")?.textContent.includes("👤") && document.querySelector(`#filters [data-c="own"]`));
     p.go = async (c, box, want) => { await p.evaluate((c) => document.querySelector(`#filters [data-c="${c}"]`).click(), c); await p.waitForFunction(([b, w]) => document.querySelector(b)?.textContent.includes(w), [box, want], { timeout: 15000 }); return p.textContent(box); };
