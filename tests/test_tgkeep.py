@@ -31,6 +31,15 @@ T.GONE.add(T.name_hash("시험 채널"))
 assert not T.ok({"id": "ab12", "source": "시험채널", "url": "https://a.kr/1"}), "언론사 원문으로 이은 글은 이름으로 알아봐요"
 assert T.keep([{"id": "rss:2", "url": "https://a.kr", "link": "https://t.me/gone_channel"}])[0]["link"] == ""
 
+# 쓰지 않기로 한 언론사는 검색으로 섞여 들어와도 빠져요
+import topicnews  # noqa: E402
+import xrp  # noqa: E402
+t0 = datetime.now(timezone.utc).isoformat()
+art = lambda s: {"id": "rss:" + s, "time": t0, "title": f"수전해 설비 증설 {s}", "source": s, "url": "https://a.kr"}  # noqa: E731
+assert [i["source"] for i in topicnews.merge([art("시험 채널")], [art("시험채널"), art("어느신문")], datetime.now(timezone.utc))[0]] == ["어느신문"]
+got = {}
+assert not xrp.add_item(got, {"title": "XRP ETF 승인", "source": "시험 채널", "time": t0}) and xrp.add_item(got, {"title": "XRP ETF 승인", "source": "어느신문", "time": t0})
+
 # 지난 기사 파일에서 빠진 글이 있으면 새로 써서, 옛 글이 파일에 남지 않아요
 now = datetime.now(timezone.utc)
 row = lambda i, url: {"id": i, "title": i, "url": url, "source": "x", "time": (now - timedelta(days=20)).isoformat(), "k": ["법안"]}  # noqa: E731

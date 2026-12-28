@@ -641,7 +641,7 @@ details.mustread[open]>summary{border-bottom:1px solid color-mix(in srgb,var(--g
 .snav .tpset{color:var(--gold)}.snav .cntn{margin:8px 4px 0}
 .mbar,.spl,.wreset{display:none}
 /* 본문 칸에 여는 경제용어 사전 */
-#newsgrid[hidden],.glsb[hidden],.pmtb[hidden]{display:none}.pmtb{flex:1;min-height:0;overflow:auto;padding:14px 16px}.pmtb h3{margin:0 0 6px;font-size:16px;color:var(--gold)}.pmtb p,.pmtb ol{margin:0 0 12px;line-height:1.6}.pmtw{overflow-x:auto;margin:0 0 16px}.pmtw table{min-width:680px}.glsb{flex:1;min-height:0;display:flex}.glsb iframe{flex:1;width:100%;border:0;background:var(--sheet)}
+#newsgrid[hidden],.glsb[hidden],.pmtb[hidden]{display:none}.pmtb{flex:1;min-height:0;overflow:auto;padding:14px 16px}.pmtb h3{margin:0 0 6px;font-size:16px;color:var(--gold)}.pmtb p,.pmtb ol{margin:0 0 12px;line-height:1.6}.pmtw{overflow-x:auto;margin:0 0 16px}.pmtw table{min-width:680px}.pmtx{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;margin:6px 0}#pmtt td:last-child,#pmtn td:last-child{min-width:190px}#pmtt td summary,#pmtn td summary{cursor:pointer;color:var(--teal);white-space:nowrap}.pmb{border:1px solid var(--rule2);background:transparent;border-radius:4px;padding:3px 10px;cursor:pointer}.pmb:hover{border-color:var(--teal)}.pmed textarea{width:100%;min-width:240px;box-sizing:border-box;font:inherit;color:var(--ink);background:var(--sheet);border:1px solid var(--rule2);border-radius:4px;padding:6px}.pmtab{margin:0 0 14px}.pmtab button{padding:7px 14px;font-weight:700}.pmnf{max-width:560px}.pmnf label{display:block;margin:0 0 6px}.pmnf input{border:1px solid var(--rule2);border-radius:4px;background:var(--sheet);padding:4px 6px;max-width:100%}#pmtn{min-width:0}.pmed p{margin:4px 0!important}.glsb{flex:1;min-height:0;display:flex}.glsb iframe{flex:1;width:100%;border:0;background:var(--sheet)}
 @media(max-width:1100px){.glsb{height:calc(100dvh - 250px);min-height:420px}.sheet.news:has(>.glsb:not([hidden])){min-height:0!important}}
 .mkfold,.mkopen{font:inherit;color:var(--gold);background:transparent;border:1px solid color-mix(in srgb,var(--gold) 45%,var(--rule2));border-radius:4px;cursor:pointer}.mkfold{flex:none;padding:9px 14px;border-color:var(--gold);background:var(--gold);color:var(--sheet);font-size:14px;font-weight:700;line-height:1.3;white-space:nowrap}.mkfold:hover{filter:brightness(1.1)}.mkfold:focus-visible,.mkopen:focus-visible{outline:2px solid var(--teal);outline-offset:2px}.mkopen{display:none}
 .news>header{display:flex!important;align-items:center;gap:6px 12px;padding:8px 14px}
@@ -1480,17 +1480,50 @@ function qBack(){if(!qFrom)return;const s=qFrom.snap;qCtx=null;cat=qFrom.cat;tse
 function glsShow(on){const b=$("gls");$("newsgrid").hidden=on;b.hidden=!on;
   if(on&&!b.firstChild){const f=document.createElement("iframe");f.title="경제용어 사전";f.src="./glossary.html";f.addEventListener("load",()=>{let ok=false;try{ok=!!f.contentDocument.getElementById("grid")}catch{}if(!ok)b.innerHTML='<p class="empty">사전을 열지 못했어요. 새로고침해 주세요.</p>'});b.append(f)}
   return on}
-/* ✅ 허락받은 출처(2026-12-24 사용자 요청): 글로 사용 허락을 받은 언론사·텔레그램 채널만 보여 줘요. 자료는 docs/permits.json(main), 검사는 collector/permits.py */
-let PMT=null;
-function pmtShow(on){const b=$("pmt");b.hidden=!on;if(!on)return false;$("newsgrid").hidden=true;
-  if(!PMT){PMT={wait:true};getJSON("permits.json").then(j=>{PMT=j}).catch(()=>{PMT={err:true}}).finally(()=>{if(cat==="permit")pmtShow(true);if(PMT.err)PMT=null})}
+/* ✅ 허락받은 출처(2026-12-24 사용자 요청): 글로 사용 허락을 받은 언론사·텔레그램 채널만 보여 줘요. 자료는 docs/permits.json(main), 검사는 collector/permits.py
+   관리자 계정에서만 보여요(2026-12-28 사용자 요청). 답장 원문은 공개 저장소가 아니라 워커 /api/permit-notes 에만 있어요 */
+const pmtAdm=()=>!!(acct&&acct.admin)||location.hostname==="localhost";
+let acctDone=false,PMT=null,PMN=null,pmEd="",pmMsg="",pmDraft=null;const pmOpen=new Set();let pmTab="ok";
+async function pmLoad(){PMT={wait:true};
+  const [j,n]=await Promise.all([getJSON("permits.json").catch(()=>null),getJSON("api/permit-notes").then(r=>r.notes||null).catch(()=>null)]);
+  PMT=j||{err:true};PMN=n;if(cat==="permit")pmtShow(true);if(PMT.err)PMT=null}
+async function pmSave(k,text,no){pmMsg="저장하는 중이에요.";pmtShow(true,1);
+  try{const r=await fetch("api/permit-notes",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({site:k,text,...no})}),j=await r.json().catch(()=>({}));if(!r.ok||!j.notes)throw new Error(j.error||"");PMN=j.notes;pmEd=pmMsg="";pmDraft=null;pmOpen.add(k)}
+  catch(e){pmMsg="저장하지 못했어요. "+(e.message||"잠시 뒤 다시 눌러 주세요.")}
+  if(cat==="permit")pmtShow(true,1)}
+const pmTa=(name,v)=>`<textarea data-pmt aria-label="${esc(name)} 답장 내용" rows="8" maxlength="8000" placeholder="받은 답장을 붙여 넣어요">${esc(v)}</textarea><p class="sm" role="status">${esc(pmMsg)}</p>`;
+/* 거절한 곳(2026-12-28 사용자 요청): 이름과 답장 모두 워커에만 있고 저장소에는 없어요 */
+function pmForm(k){const n=pmDraft||(k&&PMN[k])||{};return`<div class="pmed pmnf"><label>이름 <input data-pmf="name" maxlength="60" value="${esc(n.name||"")}"></label><label>사이트 주소 <input data-pmf="site" maxlength="80" placeholder="example.co.kr" value="${esc(k||n.site||"")}"${k?" readonly":""}></label><label>답장 받은 날 <input data-pmf="day" type="date" value="${esc(n.day||"")}"></label>${pmTa(n.name||"거절한 곳",n.text||"")}<button type="button" class="pmb" data-pmno="${esc(k)}">저장</button> <button type="button" class="pmb" data-pmx>취소</button></div>`}
+function pmNoHtml(){if(!PMN)return'<h3>사용 허락 안 된 곳</h3><p class="empty">목록을 불러오지 못했어요. 새로고침하면 다시 받아요.</p>';
+  const R=Object.entries(PMN).filter(x=>x[1].no).sort((a,b)=>b[1].day<a[1].day?-1:1);
+  return`<h3>사용 허락 안 된 곳 <small class="sm">${R.length}곳</small></h3><p>사용하지 말라고 답한 곳이에요. 기사를 모으지 않고, 검색으로 들어온 기사도 빼요.</p>
+   ${R.length?`<div class="pmtw"><table class="dt srt" id="pmtn"><thead><tr><th>이름</th><th>답장 받은 날</th><th data-al="l">답장 내용</th></tr></thead><tbody>${R.map(([k,n])=>`<tr><td><b>${esc(n.name)}</b> <small class="sm">${esc(k)}</small></td><td data-v="${esc(n.day)}">${ymdOnly(n.day)}</td><td data-v="1">${pmEd==="no:"+k?pmForm(k):`<details data-pmd="${esc(k)}"${pmOpen.has(k)?" open":""}><summary>답장 보기</summary><div class="pmtx" data-nosb>${esc(n.text)}</div><button type="button" class="pmb" data-pme="no:${esc(k)}">고치기</button></details>`}</td></tr>`).join("")}</tbody></table></div>`:'<p class="empty" data-pmn0>아직 적어 둔 곳이 없어요(0곳).</p>'}
+   ${pmEd==="no:"?pmForm(""):'<p><button type="button" class="pmb" data-pme="no:">허락 안 된 곳 넣기</button></p>'}`}
+function pmNote(x){const k=x.sites[0].toLowerCase(),n=PMN&&PMN[k];
+  if(!PMN)return'<span class="sm">답장을 불러오지 못했어요</span>';
+  if(pmEd===k)return`<div class="pmed">${pmTa(x.name,pmDraft??(n?n.text:""))}<button type="button" class="pmb" data-pmsv="${esc(k)}">저장</button> <button type="button" class="pmb" data-pmx>취소</button></div>`;
+  return n?`<details data-pmd="${esc(k)}"${pmOpen.has(k)?" open":""}><summary>답장 보기</summary><div class="pmtx" data-nosb>${esc(n.text)}</div><button type="button" class="pmb" data-pme="${esc(k)}">고치기</button></details>`:`<button type="button" class="pmb" data-pme="${esc(k)}">답장 넣기</button>`}
+$("pmt").addEventListener("click",e=>{const b=e.target.closest("[data-pme],[data-pmsv],[data-pmx],[data-pmno],[data-pmk]");if(!b)return;
+  if(b.dataset.pmk){pmTab=b.dataset.pmk;pmEd=pmMsg="";pmDraft=null;return void pmtShow(true,1)}
+  if("pmno" in b.dataset){const f=k=>b.closest(".pmed").querySelector(`[data-pmf=${k}]`).value.trim(),site=f("site").toLowerCase().replace(/^https?:\/\/|^www\.|\/.*$/g,""),d={name:f("name"),site,day:f("day"),text:$("pmt").querySelector("[data-pmt]").value};
+    pmDraft=d;if(!d.name||!site||!d.day||!d.text.trim()){pmMsg="이름, 주소, 날짜, 답장을 모두 적어 주세요.";return void pmtShow(true,1)}
+    if((PMT.items||[]).some(x=>x.sites.some(s=>s.toLowerCase()===site))){pmMsg="허락받은 곳에 있는 주소예요. 먼저 확인해 주세요.";return void pmtShow(true,1)}
+    return void pmSave(site,d.text,{no:1,name:d.name,day:d.day})}
+  if(b.dataset.pmsv){pmDraft=$("pmt").querySelector("[data-pmt]").value;return void pmSave(b.dataset.pmsv,pmDraft)}
+  pmEd=b.dataset.pme||"";pmDraft=null;pmMsg="";pmtShow(true,1);const t=$("pmt").querySelector("[data-pmt]");if(t)t.focus()});
+$("pmt").addEventListener("toggle",e=>{const k=e.target.dataset&&e.target.dataset.pmd;if(k)pmOpen[e.target.open?"add":"delete"](k)},true);
+function pmtShow(on,mine){const b=$("pmt");b.hidden=!on;if(!on)return false;$("newsgrid").hidden=true;
+  if(!mine&&PMT&&b.querySelector("[data-pmt]"))return true; // 답장을 적는 동안에는 새 뉴스가 와도 다시 그리지 않아요
+  if(!PMT)pmLoad();
   const L=PMT.items,day=todayK(),end=x=>x.until&&x.until<day;
-  b.innerHTML=PMT.wait?'<p class="empty">불러오는 중이에요.</p>':!L?'<p class="empty">목록을 받지 못했어요. 새로고침하면 다시 받아요.</p>':`<h3>사용해도 되는 허락받은 언론사와 텔레그램방 <small class="sm">${L.filter(x=>!end(x)).length}곳</small></h3>
-   <p>글로 사용 허락을 받은 곳만 올려요. 마지막 정리 ${ymdOnly(PMT.updated)}</p>
-   ${L.length?`<div class="pmtw"><table class="dt srt" id="pmtt"><thead><tr><th>이름</th><th>종류</th><th>허락받은 범위</th><th>조건</th><th>허락받은 날</th><th>언제까지</th></tr></thead><tbody>${L.map(x=>`<tr><td><b>${esc(x.name)}</b> <small class="sm">${esc(x.sites.join(", "))}</small></td><td>${esc(x.kind)}</td><td>${esc(x.scope)}</td><td>${esc(x.terms||"따로 없음")}</td><td data-v="${esc(x.granted)}">${ymdOnly(x.granted)}</td><td data-v="${esc(x.until||"9999-12-31")}">${x.until?ymdOnly(x.until)+(end(x)?' <span class="trtag">기한 지남</span>':""):"기한 없음"}</td></tr>`).join("")}</tbody></table></div>`:'<p class="empty" data-pmt0>아직 허락받은 곳이 없어요(0곳). 답장을 받으면 여기에 올려요.</p>'}
+  b.innerHTML=PMT.wait?'<p class="empty">불러오는 중이에요.</p>':!L?'<p class="empty">목록을 받지 못했어요. 새로고침하면 다시 받아요.</p>':`<div class="seg2 pmtab" role="group" aria-label="사용 허락 여부">${[["ok","✅ 사용 허락된 곳",L.filter(x=>!end(x)).length+"곳"],["no","⛔ 사용 허락 안 된 곳",PMN?Object.values(PMN).filter(x=>x.no).length+"곳":"못 받음"]].map(([k,l,n])=>`<button type="button" data-pmk="${k}" aria-pressed="${pmTab===k}">${l} <small>${n}</small></button>`).join("")}</div>
+   ${pmTab==="no"?pmNoHtml():`<h3>사용 허락된 곳 <small class="sm">${L.filter(x=>!end(x)).length}곳</small></h3>
+   <p>글로 사용 허락을 받은 언론사와 텔레그램방이에요. 이 화면은 관리자 계정에서만 보여요. 마지막 정리 ${ymdOnly(PMT.updated)}</p>
+   ${L.length?`<div class="pmtw"><table class="dt srt" id="pmtt"><thead><tr><th>이름</th><th>종류</th><th>허락받은 범위</th><th>조건</th><th>허락받은 날</th><th>언제까지</th><th data-al="l">답장 내용</th></tr></thead><tbody>${L.map(x=>`<tr><td><b>${esc(x.name)}</b> <small class="sm">${esc(x.sites.join(", "))}</small></td><td>${esc(x.kind)}</td><td>${esc(x.scope)}</td><td>${esc(x.terms||"따로 없음")}</td><td data-v="${esc(x.granted)}">${ymdOnly(x.granted)}</td><td data-v="${esc(x.until||"9999-12-31")}">${x.until?ymdOnly(x.until)+(end(x)?' <span class="trtag">기한 지남</span>':""):"기한 없음"}</td><td data-v="${PMN&&PMN[x.sites[0].toLowerCase()]?1:0}">${pmNote(x)}</td></tr>`).join("")}</tbody></table></div>`:'<p class="empty" data-pmt0>아직 허락받은 곳이 없어요(0곳). 답장을 받으면 여기에 올려요.</p>'}`}
    <h3>새 출처를 넣는 순서</h3><ol><li>언론사나 채널 운영자에게 글로 허락을 받아요.</li><li>허락받은 범위와 조건을 이 목록에 올려요.</li><li>그다음부터 기사를 모으고 리서치에 써요.</li></ol>`;
   return true}
 function renderNews(){
+  if(cat==="permit"&&!pmtAdm()){if(!acctDone)return;goCat("all")} // 관리자 화면: 로그인을 확인하기 전에는 기다리고, 관리자가 아니면 뉴스로
   if(qCtx&&(qCtx.cat!==cat||!$("q").value.trim()||(qCtx.sel.startsWith("news|")?tsel.length!==1||!qCtx.sel.endsWith("|"+tsel[0]):tsel.length)))qCtx=null;if(!qCtx){if(cat!=="every")qFrom=null;if(ANA.includes(cat))$("q").value=""}
   if(wrxSig!==wrxNow())buildWatchRx();if(cSel().includes("watch")&&!WT&&!wnSt){wnSt=1;loadWatch().finally(()=>{wnSt=WT?0:2;if(cSel().includes("watch"))renderNews()})}
   const q=qText();const pickW=pick&&all.get(pick)?termRx(all.get(pick).terms||[all.get(pick).name]):null;
@@ -1499,7 +1532,7 @@ function renderNews(){
   const on=k=>WHOLE.includes(k)?k===cat&&!tsel.length:isCat(k)?cSel().includes(k):k===cat;
   const cb=([k,l,g])=>`<button type="button" class="si" aria-pressed="${on(k)}" data-c="${k}"${isCat(k)?` title="${on(k)?"다시 누르면 빠져요":"누르면 더해요(여러 개 함께 고를 수 있어요)"}"`:""}>${l}${ANA.includes(k)?"":`<i>${counts[k]||0}</i>`}</button>`;
   const nRow=(g,lb)=>{const L=CATS.filter(c=>c[2]===g);return sFold(g,lb,L.length,L.some(c=>on(c[0])),L.map(cb).join(""))};
-  drawFilters(AGRP.map(([n,L])=>`<section role="group" aria-label="${n}"><h6>${n}</h6>${L.map(k=>cb(CATS.find(c=>c[0]===k))).join("")}</section>`).join("")+`<section role="group" aria-label="NEWS"><h6>NEWS</h6>${nRow("투자","투자뉴스")}${nRow("일반","일반뉴스")}${topicRow()}${cntNote()}${cb(CATS.find(c=>c[0]==="permit"))}</section>`);
+  drawFilters(AGRP.map(([n,L])=>`<section role="group" aria-label="${n}"><h6>${n}</h6>${L.map(k=>cb(CATS.find(c=>c[0]===k))).join("")}</section>`).join("")+`<section role="group" aria-label="NEWS"><h6>NEWS</h6>${nRow("투자","투자뉴스")}${nRow("일반","일반뉴스")}${topicRow()}${cntNote()}${pmtAdm()?cb(CATS.find(c=>c[0]==="permit")):""}</section>`);
   if([glsShow(cat==="gls"),pmtShow(cat==="permit")].some(Boolean)){BRFN.hidden=true;$("cnt").textContent="";const co=$("corr");if(co)co.hidden=true;return}
   if(window._cc!==cat)$("newsgrid").style.setProperty("--kp","0px");$("cyc").innerHTML=cycLine();$("nfil").hidden=true;if(ANA.includes(cat)&&window._cc!==cat)$("cnt").textContent="";window._cc=cat;const isIns=cat==="insight",isInd=cat==="industry",isM=cat==="money",isT=cat==="theme",isX=cat==="xrp",isA=cat==="advisor",isK=cat==="track",isR=cat==="trade",isD=cat==="discover",isV=cat==="review",isG=cat==="gauge",isC=cat==="crypto",isO=cat==="own",isP=cat==="profile",isVP=cat==="vinv",isE=cat==="events",isMN=MONC.includes(cat),isCM=cat==="cmdt";$("cmd").hidden=!isCM;$("evt").hidden=!isE;$("mon").hidden=!isMN;$("vpv").hidden=!isVP;$("own").hidden=!isO;$("prf").hidden=!isP;$("gau").hidden=!isG;$("cry").hidden=!isC;$("rvw").hidden=!isV;$("trk").hidden=!isK;$("trd").hidden=!isR;$("dsc").hidden=!isD;$("adv").hidden=!isA;$("xrpv").hidden=$("cnv").hidden=!isX;$("ins").hidden=!isIns;$("ind").hidden=!isInd;$("mny").hidden=!isM;$("thm").hidden=!isT;$("newsgrid").querySelector("table").hidden=isIns||isInd||isM||isT||isX||isA||isK||isR||isD||isV||isG||isC||isO||isP||isVP||isE||isMN||isCM;
   BRFN.hidden=false;if(!(isIns||isInd||isM||isT||isX||isA||isK||isR||isD||isV||isG||isO||isP||isVP||isE||isMN||isCM)&&!NB)loadNB();brHome();$("brief").hidden=!(isIns||isInd||isM||isT||isX||isR||isC)||(isInd&&indV()==="diag")||(isX&&!c1Xrp());if(!$("brief").hidden)renderBrief();brBtns();
@@ -6157,7 +6190,7 @@ tick();sess();setInterval(tick,1000);setInterval(sess,20000);
 (async()=>{
   try{RELAY=((await getJSON("config.json")).relay||"").trim().replace(/\/+$/,"")}catch{}
   RELAY=store.get("relay",RELAY)||RELAY;
-  await initAccount();
+  await initAccount();acctDone=true;
   renderSegs();renderMkt();
   await Promise.all([loadSnapshots(),loadCoins()]);
   buildWatchRx();renderMkt();loadNews();loadInsights();
