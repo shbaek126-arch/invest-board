@@ -107,6 +107,14 @@ def fx_cases(spec):
         old = {"cur": "MXN", "rate": 0.05, "date": (date.today() - timedelta(days=days)).isoformat(), "src": us.ECB_URL}
         assert bool(us.to_usd(f, {"fx": {"MXN": old}}).get("fx")) == ok
     us._FX.clear()
+    # SEC 에 다음 해 실적이 없는 회사는 어느 해 실적인지 표시. 제출 기한 전이면 표시하지 않음
+    old = us.old_fy
+    assert old({"ends": ["2023-12-31", "2024-12-31"]}, "2026-12-28") == {"end": "2024-12-31", "label": "2024년 실적 기준"}
+    assert old({"ends": ["2025-03-31"]}, "2026-12-28")["label"] == "2025년 3월 결산 실적 기준"
+    assert not old({"ends": ["2025-12-31"]}, "2026-12-28") and not old({"ends": ["2024-12-31"]}, "2026-04-30") and not old({}, "2026-12-28")
+    import review
+    got = review.fin_out(dict(u, ends=["2020-12-31"]), "us")
+    assert got["old"]["label"] == "2020년 실적 기준" and "old" not in review.fin_out(dict(u, ends=["2020-12-31"]), "kr")
     # 달러로 내는 회사는 건드리지 않음
     d = fx(24.4e9, 4.9, 120e9)
     assert d["cur"] == "USD" and us.to_usd(d, {}) is d
