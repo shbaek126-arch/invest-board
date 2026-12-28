@@ -25,13 +25,15 @@ def data(**over):
     H = {"sp500": daily(lambda t: 100 + 20 * t), "kospi": daily(lambda t: 100 + 20 * t), "vix": daily(lambda t: 16), "usdkrw": daily(lambda t: 1300), "usdjpy": daily(lambda t: 150),
          "hy": daily(lambda t: 3), "us10y": daily(lambda t: 4), "kr3y": daily(lambda t: 3),
          "claims": [[(date(2026, 12, 19) - timedelta(days=7 * i)).isoformat(), 200000] for i in range(60)][::-1], "unrate": [[Z.back("2026-11", i) + "-01", 4.0] for i in range(14)][::-1]}
-    H["cpi"] = H["unrate"]
+    H["cpi"] = H["kr_unrate"] = H["unrate"]
+    H.update(kr_aa=daily(lambda t: .6), kr_short=daily(lambda t: .1))
     H.update(over)
+    K = {k: {"ser": H.pop(k), "held": False, "as_of_timestamp": "2026-12-23T00:00:00+09:00", **SRC} for k in Z.KR_SRC if k in H}
     ind = {"cards": [dict(SRC, id=k, date="2026-12-23", as_of_timestamp="2026-12-23T00:00:00+09:00") for k in [*H, "export"]]}
     ev = {"series": [dict(SRC, id="us_jobs", name="늘어난 일자리", v=100, held=False, as_of_timestamp="2026-11-01T00:00:00+09:00", ser=[[Z.back("2026-11", i) + "-01", 100] for i in range(13)][::-1])]}
     ym = [Z.back("2026-11", i) for i in range(26)][::-1]
     trade = {"months": [{"ym": m, "exp": 100 if m < "2025-12" else 110} for m in ym], "items": [{"name": "반도체", "ser": [[m, 20, 1] for m in ym]}]}
-    return ind, H, ev, trade
+    return ind, H, ev, trade, K
 
 
 def reading(day):
@@ -39,8 +41,8 @@ def reading(day):
 
 
 def run(d, ai=None, prev=None, guide=GUIDE, now=NOW):
-    ind, H, ev, trade = d
-    r = Z.build(ind, H, ev, trade, guide, CAL, ai or reading("2025-12-01"), prev or {}, now)
+    ind, H, ev, trade, kr = d
+    r = Z.build(ind, H, ev, trade, guide, CAL, ai or reading("2025-12-01"), prev or {}, now, kr)
     assert Z.check(r, prev) == [], Z.check(r, prev)
     return r
 
@@ -51,23 +53,23 @@ assert list(full["horizons"]) == ["1W", "1M", "3M", "6M", "1Y"]
 for h, x in full["horizons"].items():
     assert {"horizon", "as_of", "included_count", "missing_or_pending_count", "direction_tag", "layer_rollup", "divergences", "next_checks"} <= set(x) and x["horizon"] == h
     assert list(x["layer_rollup"]) == ["price", "real", "credit"]
-    # 국내 신용·고용은 어느 기간이든 준비 중이고, 줄마다 표본 부족 배지
+    # 기업어음 금리와 취업자 수는 어느 기간이든 준비 중이고, 줄마다 표본 부족 배지
     P = [p for y in x["layer_rollup"].values() for p in y["planned"]]
-    assert {p["id"] for p in P} == {"kr_credit", "kr_jobs"} and all(p["label"] == "누적 표본 부족(보류 2건 포함)" for p in P)
-    assert x["missing_or_pending_count"] == 4 and all(NOW.date().isoformat() <= c["d"] for c in x["next_checks"])
-assert full["horizons"]["1Y"]["sample"] == {"ok": True, "badge": None, "why": []} and full["horizons"]["1Y"]["included_count"] == 10
+    assert {p["id"] for p in P} == {"kr_credit", "kr_jobs"} and all(p["label"] == "누적 표본 부족(보류 1건 포함)" for p in P)
+    assert x["missing_or_pending_count"] == 2 and all(NOW.date().isoformat() <= c["d"] for c in x["next_checks"])
+assert full["horizons"]["1Y"]["sample"] == {"ok": True, "badge": None, "why": []} and full["horizons"]["1Y"]["included_count"] == 13
 assert full["horizons"]["1Y"]["direction_tag"] == "나아지는 쪽"
-assert full["horizons"]["1W"]["layer_rollup"]["real"]["state"] == "short" and full["horizons"]["1W"]["sample"]["badge"] == "누적 표본 부족(보류 4건 포함)", "달마다 나오는 숫자로 한 주를 말하지 않아요"
+assert full["horizons"]["1W"]["layer_rollup"]["real"]["state"] == "short" and full["horizons"]["1W"]["sample"]["badge"] == "누적 표본 부족(보류 2건 포함)", "달마다 나오는 숫자로 한 주를 말하지 않아요"
 
 # 풀이 기록이 짧으면 긴 기간에 배지
 r = run(data(), reading("2026-11-26"))
 assert [h for h, x in r["horizons"].items() if not x["sample"]["ok"]] == ["1W", "3M", "6M", "1Y"] and "보류" in r["horizons"]["1Y"]["sample"]["badge"]
 
 # 자료가 짧으면 지난 값으로 메우지 않고 미확인으로 세고 판독을 보류
-r = run(data(hy=daily(lambda t: 3, 40)))
+r = run(data(hy=daily(lambda t: 3, 40), kr_aa=daily(lambda t: .6, 40)))
 x = r["horizons"]["1Y"]
 hy = x["layer_rollup"]["credit"]["items"][0]
-assert hy["state"] == "na" and hy["source_tier"] == "PENDING_SOURCE" and hy["resolved"] is False and x["direction_tag"] == "판독 보류" and x["missing_or_pending_count"] == 5
+assert hy["state"] == "na" and hy["source_tier"] == "PENDING_SOURCE" and hy["resolved"] is False and x["direction_tag"] == "판독 보류" and x["missing_or_pending_count"] == 4
 assert r["horizons"]["1M"]["layer_rollup"]["credit"]["state"] == "flat"
 empty = Z.build({}, {}, {}, {}, {}, {}, {}, {}, NOW)
 assert Z.check(empty) == [] and all(x["direction_tag"] == "판독 보류" and x["included_count"] == 0 and x["sample"]["badge"] for x in empty["horizons"].values())
@@ -92,6 +94,30 @@ for m in jump[3]["months"]:
 jump[3]["items"][0]["ser"] = [[m["ym"], 20 if m["ym"] < "2025-12" else 110, 1] for m in jump[3]["months"]]
 j = run(jump)["horizons"]["3M"]
 assert j["layer_rollup"]["real"]["items"][3]["flags"] == [E.ODD_TAG] and any(v["b"] == "ex_semi" for v in j["divergences"])
+
+# 세 표가 같은 칸을 쓰도록 견준 지표마다 처음·지금·흐름·읽는 법·기준이 있어요(2026-12-28 사용자 요청)
+assert set(Z.READ) == {s[0] for s in Z.ITEMS} and set(full["how"]) == set(Z.LAYER)
+for h, x in full["horizons"].items():
+    for y in x["layer_rollup"].values():
+        assert y["say"].endswith("요.")
+        for i in y["items"]:
+            assert i["what"] and (i["state"] not in Z.SEEN or all(i.get(k) for k in ("start_t", "start_at", "now_t", "now_at", "text", "read", "rule")) and len(i["ser"]) >= 2), (h, i)
+    if h == "1W":   # 달마다 나오는 숫자는 견주지 않아도 최근 값과 여섯 달 흐름은 보여요
+        assert all(i["now_t"] and len(i["ser"]) >= 6 and "read" not in i for i in x["layer_rollup"]["real"]["items"] if i["state"] == "none")
+assert Z.people(47) == "+4만 7천 명" and Z.people(-6) == "-6천 명" and Z.people(0) == "0 명".replace(" ", "") and Z.people(1234) == "+123만 4천 명"
+q = Z.pick([[str(i), 99 if i == 77 else -9 if i == 5 else i % 3] for i in range(300)])
+assert len(q) <= 34 and {q[0][0], q[-1][0], "77", "5"} <= {"0", "299"} | {r[0] for r in q}
+
+# 국내 신용: 어느 나라 신용인지 이름을 바로 적고, 못 받으면 지난 값과 지난 날짜 그대로
+assert run(data(kr_aa=daily(lambda t: .5 + .5 * t)))["horizons"]["1Y"]["direction_tag"] == "국내 신용이 약해짐"
+assert run(data(kr_aa=daily(lambda t: .5 + .5 * t), hy=daily(lambda t: 3 + 2 * t)))["horizons"]["1Y"]["direction_tag"] == "미국·국내 신용이 약해짐"
+assert Z.unrate_rows({"calendars": [{"periodDate": "20261231", "actualValue": 0.0, "isRelease": False}, {"periodDate": "20261130", "actualValue": 2.6, "isRelease": True}, {"periodDate": "20261031", "actualValue": 2.5, "isRelease": True}]}) == [["2026-10-01", 2.5], ["2026-11-01", 2.6]]
+k1 = Z.kr_pack({"kr_aa": [["2026-12-21", .6], ["2026-12-22", .7]]}, {}, NOW)
+k2 = Z.kr_pack({}, k1, NOW)
+assert list(k1) == ["kr_aa"] and k2["kr_aa"]["held"] and k2["kr_aa"]["ser"] == k1["kr_aa"]["ser"] and k2["kr_aa"]["as_of_timestamp"].startswith("2026-12-22")
+assert Z.kr_pack({"kr_aa": [["2026-12-19", .6], ["2026-12-20", .7]]}, k1, NOW)["kr_aa"]["held"], "앞선 날짜로 되돌아가지 않아요"
+kn = run((*data()[:4], {}))["horizons"]["1Y"]
+assert [i["state"] for i in kn["layer_rollup"]["credit"]["items"]] == ["flat", "na", "na"] and kn["direction_tag"] == "판독 보류"
 
 # 기록은 주마다 한 줄, 뒤에만
 again = run(data(), prev=full, now=NOW + timedelta(hours=2))
