@@ -41,7 +41,7 @@ test("관심종목 뉴스에 내 주식 기사가 함께 보여요", { skip: chr
   await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
   const browser = await chromium.launch(), url = `http://127.0.0.1:${server.address().port}/index.html`;
   const open = async (id, want) => {
-    me = id; const c = await browser.newContext({ viewport: { width: 1600, height: 950 } }), p = await c.newPage(); p.errs = []; p.on("pageerror", (e) => p.errs.push(e.message));
+    me = id; const c = await browser.newContext({ viewport: { width: 1600, height: 950 } }), p = await c.newPage(); p.errs = []; await p.addInitScript(() => localStorage.setItem("abseen", "1")); /* 첫 안내 팝업은 이미 본 것으로 */ p.on("pageerror", (e) => p.errs.push(e.message));
     await p.clock.setFixedTime(new Date(NOW)); await p.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
     await p.goto(url); await p.waitForSelector('#filters [data-c="watch"]', { state: "attached" });
     await p.evaluate(() => document.querySelector('#filters [data-c="watch"]').click());
