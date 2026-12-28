@@ -1078,6 +1078,29 @@ table.fcard td :is(span,small):not(.mono,.mkb,.mkb *){white-space:normal}.brbs{w
 .xsig.c1ol li{display:flex;gap:10px;align-items:flex-start}.xsig.c1ol li>b{flex:0 0 104px;width:auto}.xsig.c1ol li small{margin-left:0}.c1ol .l-stop>b{color:#e2554a}.c1ol .l-warn>b{color:var(--gold,#d9b25a)}
 .c1hl2{list-style:none;margin:0;padding:0;font-size:13px;display:flex;flex-wrap:wrap;gap:4px 20px}.c1v tr.on td{background:color-mix(in srgb,var(--teal) 14%,transparent)}
 @media(max-width:600px){.xsig.c1ol li{flex-direction:column;gap:2px}.xsig.c1ol li>b{flex:none}}
+/* ==== 📢 처음 오신 분께 안내 팝업 (2026-12-28 사용자 요청) ==== */
+.abm{all:unset;box-sizing:border-box;display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px;cursor:pointer;color:var(--gold);border:1px solid var(--gold);border-radius:6px;background:color-mix(in srgb,var(--gold) 10%,transparent);padding:8px 10px;font-size:14px;line-height:1.4;word-break:keep-all}
+.abm small{color:var(--mute);font-size:12px}.abm:hover,.abq:hover{background:color-mix(in srgb,var(--gold) 22%,transparent)}
+.side>.abm{margin:10px 10px 2px}body>.abm{display:none;margin:8px 12px 0;justify-content:center;min-height:40px}
+@media(max-width:1100px){.side>.abm{display:none}body>.abm{display:flex}}
+.abq{font:inherit;font-size:12px;order:1;color:var(--gold);background:transparent;border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);border-radius:12px;padding:3px 10px;cursor:pointer;white-space:nowrap}
+.abm:focus-visible,.abq:focus-visible,.abt button:focus-visible,.abt summary:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.abt{padding:0;border:1px solid var(--gold);border-radius:8px;background:var(--sheet);color:var(--ink);width:min(820px,calc(100vw - 24px));max-width:none;height:min(86vh,860px);height:min(86dvh,860px);max-height:none;overflow:hidden;box-shadow:0 18px 60px #000a}
+.abt::backdrop{background:rgba(0,0,0,.62)}
+.abx{display:flex;flex-direction:column;height:100%}
+.abh{display:flex;justify-content:space-between;gap:12px;padding:14px 18px 10px}.abh small{color:var(--mute);font-size:12.5px}.abh h3{margin:2px 0 0;font-size:19px;color:var(--gold)}.abh .brx{padding:4px 10px;font-size:20px}
+.abn{display:flex;gap:6px;padding:0 18px 12px;border-bottom:1px solid var(--rule2);flex-wrap:wrap}
+.abn button{font:inherit;font-size:14px;font-weight:700;color:var(--tap);background:transparent;border:1px solid var(--tapline);border-radius:5px;padding:7px 12px;cursor:pointer;flex:1 1 auto}
+.abn button[aria-pressed=true]{background:var(--teal);color:var(--sheet)}.abn button:not([aria-pressed=true]):hover{background:var(--tapbg)}
+.abb{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:6px 20px 22px;font-size:15px;line-height:1.75;outline:0;word-break:keep-all;overflow-wrap:anywhere}
+.abb p{margin:0 0 10px}.abb h4{margin:22px 0 8px;font-size:16px;color:var(--gold)}.abb ul,.abb ol{margin:0 0 10px;padding:0;list-style:none}.abb li{padding:7px 0;border-bottom:1px solid var(--rule)}.abb li:last-child{border-bottom:0}
+.abl{margin:12px 0 0;padding:14px 16px;border-left:3px solid var(--gold);background:color-mix(in srgb,var(--gold) 7%,transparent);font-size:16px}.abl p:last-child{margin:0}
+.abs li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 10px;align-items:start}.abs .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:var(--sheet);font-weight:700;font-size:13.5px;margin-top:2px}.abs .w{font-size:12px;color:var(--teal);border:1px solid var(--tapline);border-radius:10px;padding:0 8px;margin-left:6px;display:inline-block;line-height:1.6}.abs p{margin:0}
+.abd{border:1px solid var(--rule2);border-radius:5px;margin:0 0 7px}.abd>summary{position:relative;cursor:pointer;padding:9px 84px 9px 12px;font-weight:700;line-height:1.5}.abd>summary small{display:block;font-weight:400;font-size:13px;color:var(--mute);margin-left:17px}.abd[open]>summary{color:var(--gold);border-bottom:1px solid var(--rule)}.abd[open]>summary small{display:none}.abd>summary::after{position:absolute!important;right:10px;top:9px;margin:0!important}.abd>summary:hover{background:var(--tapbg)}
+.abd>div{padding:10px 14px 12px}.abd .cy{color:var(--mute);font-size:13.5px}
+.abgo{font:inherit;font-size:13.5px;font-weight:700;color:var(--tap);background:var(--tapbg);border:1px solid var(--tapline);border-radius:5px;padding:6px 12px;cursor:pointer}.abt .abgo[data-in]::after{content:"›"}.abon{font-size:13px;color:var(--teal)}
+.abf{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 18px;border-top:1px solid var(--rule2)}.abf small{color:var(--mute);font-size:12.5px;word-break:keep-all}.abc{font:inherit;font-size:14px;font-weight:700;color:#0b1a2e;background:#d9b25a;border:0;border-radius:5px;padding:8px 16px;cursor:pointer;flex:none}
+@media(max-width:600px){.abh{padding:12px 14px 8px}.abn{padding:0 12px 10px;display:grid;grid-template-columns:1fr 1fr}.abn button{padding:8px 6px;font-size:13.5px}.abb{padding:4px 14px 18px}.abf{padding:9px 12px}}
 </style>
 <script src="prose.js"></script>
 <script src="tips.js"></script>
@@ -1091,6 +1114,7 @@ table.fcard td :is(span,small):not(.mono,.mkb,.mkb *){white-space:normal}.brbs{w
   <span class="stat" id="stat"><b></b>불러오는 중</span><button class="rf" id="rf" title="뉴스와 시세 지금 새로 받기">↻ 새로고침</button><span class="acct" id="acct" hidden></span>
 </div>
 <div class="today" id="today" aria-label="오늘 한눈에"></div>
+<button type="button" class="abm" data-ab="hello">📢 <b>처음 오신 분께</b><small>보이토스의 보드 안내</small></button>
 <p data-nosb class="duty" id="duty" role="note" aria-label="투자 책임 안내">인베스트 보드의 모든 내용은 투자 참고용 정보이며, 투자를 권유하는 것이 아닙니다. 투자 결정과 그 결과에 대한 책임은 투자자 본인에게 있습니다.</p>
 <main>
   <button class="mkopen" id="mkopen" type="button" aria-label="시세 칸 펼치기"><b>시세 펼치기 ▶&#xFE0E;</b><span id="mkmini" aria-hidden="true"></span></button>
@@ -1102,9 +1126,9 @@ table.fcard td :is(span,small):not(.mono,.mkb,.mkb *){white-space:normal}.brbs{w
       <tbody id="mkt"></tbody>
     </table></div>
   </section>
-  <nav class="sheet side" id="side" aria-label="분석·뉴스 메뉴"><button class="mbar" id="mbar" type="button" aria-expanded="false" aria-controls="filters"></button><button class="wreset" id="wreset" type="button" hidden>↔ 처음 폭으로 되돌리기</button><div class="snav" id="filters" data-open="0"></div></nav>
+  <nav class="sheet side" id="side" aria-label="분석·뉴스 메뉴"><button class="mbar" id="mbar" type="button" aria-expanded="false" aria-controls="filters"></button><button type="button" class="abm" data-ab="hello">📢 <b>처음 오신 분께</b><small>보이토스의 보드 안내</small></button><button class="wreset" id="wreset" type="button" hidden>↔ 처음 폭으로 되돌리기</button><div class="snav" id="filters" data-open="0"></div></nav>
   <section class="sheet news">
-    <header><h2 id="nttl">뉴스 · 분석</h2><small id="cnt"></small><span class="brf" id="brf" hidden><button id="brfgo" type="button">🔊 브리핑 듣기</button><button class="brtxt" data-brtxt type="button">📄 브리핑 내용</button><button id="brfrate" type="button" title="읽는 속도" aria-label="읽는 속도 바꾸기">속도 1.0배</button></span></header>
+    <header><h2 id="nttl">뉴스 · 분석</h2><button type="button" class="abq" data-ab="here" title="지금 보는 화면이 무엇이고 어떤 근거로 만들었는지 작은 창으로 보여 줘요">❔ 안내</button><small id="cnt"></small><span class="brf" id="brf" hidden><button id="brfgo" type="button">🔊 브리핑 듣기</button><button class="brtxt" data-brtxt type="button">📄 브리핑 내용</button><button id="brfrate" type="button" title="읽는 속도" aria-label="읽는 속도 바꾸기">속도 1.0배</button></span></header>
     <div class="tpbox" id="tpbox" hidden></div>
     <div class="glsb" id="gls" hidden></div>
     <div class="pmtb" id="pmt" hidden></div>
@@ -1116,9 +1140,36 @@ table.fcard td :is(span,small):not(.mono,.mkb,.mkb *){white-space:normal}.brbs{w
   <div class="spl" data-spl="m" role="separator" aria-orientation="vertical" tabindex="0" aria-label="시세 칸 폭 조절" title="끌어서 폭을 조절해요. 두 번 누르면 처음 폭으로 돌아가요"></div>
   <div class="spl" data-spl="s" role="separator" aria-orientation="vertical" tabindex="0" aria-label="메뉴 칸 폭 조절" title="끌어서 폭을 조절해요. 두 번 누르면 처음 폭으로 돌아가요"></div>
 </main>
+<dialog class="abt" id="abt" aria-labelledby="abth"><div class="abx"><div class="abh"><div><small>인베스트 보드 안내</small><h3 id="abth">📢 처음 오신 분께</h3></div><button type="button" class="brx" data-abx aria-label="닫기">✕</button></div><div class="abn" id="abn"></div><div class="abb" id="abb" tabindex="-1"></div><div class="abf"><small>닫으면 보던 화면이 그대로 있어요</small><button type="button" class="abc" data-abx>다 읽었어요 · 닫기</button></div></div></dialog>
 <script>
 {
 const $=id=>document.getElementById(id);
+/* ---------- 📢 처음 오신 분께 (docs/data/about_guide.json, 2026-12-28 사용자 요청) ----------
+   보드와 보이토스를 소개하는 안내예요. 보던 화면은 건드리지 않고 위에 뜨는 창(<dialog>)으로만 열고, 닫으면 그대로예요.
+   항목 이름·묶음은 CATS·AGRP, 업데이트 주기는 CYC 를 그대로 써서 따로 놀지 않게 해요. 로그인한 뒤 이 기기에서 처음 한 번만 저절로 열려요 */
+let ABT=null,abTab="hello",abOn="";
+const AB_X={news:"📰 뉴스",watch:"★ 관심종목 뉴스",price:"💹 시세 칸"},AB_MSUB={who:"누가 사고 파나",pension:"연기금·국민연금",flow:"증시 자금·수급",hold:"세계 기관 보유종목"};
+const abNm=k=>AB_X[k]||(CATS.find(c=>c[0]===k)||[])[1]||k,abHere=()=>ANA.includes(cat)?cat:watchOnly()?"watch":"news";
+const abLi=L=>`<ul>${L.map(([a,b])=>`<li><b>${esc(a)}</b> ${esc(b)}</li>`).join("")}</ul>`,abP=L=>(L||[]).map(x=>`<p>${esc(x)}</p>`).join("");
+const abCy=k=>{const c=k==="news"||k==="watch"?NEWS_CYC:CYC[k];return !c?"":typeof c==="string"?`<p class="cy"><b>업데이트</b> ${esc(c)}</p>`:`<p class="cy"><b>업데이트</b> 아래 단추마다 달라요.</p><ul class="cy">${Object.entries(c).map(([s,x])=>`<li><b>${esc(AB_MSUB[s]||s)}</b> ${esc(x)}</li>`).join("")}</ul>`};
+function abItem(k){const x=ABT.items[k];if(!x)return"";const here=abHere()===k,go=k==="news"?"all":ANA.includes(k)?k:"";
+  return `<details class="abd" data-abi="${k}"${abOn===k?" open":""}><summary>${esc(abNm(k))}<small>${esc(x.what.replace(/([.?!]) .*$/,"$1"))}</small></summary><div><p><b>무엇을 보나요</b> ${esc(x.what)}</p><p><b>모으는 자료</b> ${esc(x.data)}</p><p><b>판단 근거</b> ${esc(x.basis)}</p><p><b>이렇게 보세요</b> ${esc(x.use)}</p>${x.care?`<p><b>알아둘 점</b> ${esc(x.care)}</p>`:""}${abCy(k)}${here?'<span class="abon">✓ 지금 보고 있는 화면이에요</span>':go?`<button type="button" class="abgo" data-c="${go}">${esc(abNm(k))} 화면 열기</button>`:""}</div></details>`}
+function abBody(){const T=ABT.tabs.find(t=>t.k===abTab)||ABT.tabs[0];
+  if(T.k==="items")return `<p>항목을 누르면 무엇을 보는 곳이고 어떤 자료와 근거로 만들었는지 나와요.</p>`+[...AGRP,["뉴스·시세·출처",["news","watch","price","permit"]]].map(([g,L])=>`<h4>${esc(g)}</h4>${L.map(abItem).join("")}`).join("");
+  if(T.faq)return `<p>질문을 누르면 답이 나와요.</p>`+T.faq.map(([q,a])=>`<details class="abd"><summary>${esc(q)}</summary><div><p>${esc(a)}</p></div></details>`).join("");
+  return T.blocks.map(b=>b.lead?`<div class="abl">${abP(b.p)}</div>`:`<h4>${esc(b.h)}</h4>${b.list?abLi(b.list):""}${b.steps?`<ol class="abs">${b.steps.map(([n,w,x],i)=>`<li><span class="n">${i+1}</span><p data-nolbk><b>${esc(n)}</b><span class="w">${esc(w)}</span><br>${esc(x)}</p></li>`).join("")}</ol>`:""}${abP(b.p)}`).join("")}
+function abDraw(){if(!ABT)return;$("abn").innerHTML=ABT.tabs.map(t=>`<button type="button" data-abt="${t.k}" aria-pressed="${t.k===abTab}">${esc(t.name)}</button>`).join("");const b=$("abb");b.innerHTML=abBody();b.scrollTop=0;
+  const o=abTab==="items"&&abOn&&b.querySelector(`[data-abi="${abOn}"]`);if(o)b.scrollTop=o.getBoundingClientRect().top-b.getBoundingClientRect().top-10}
+async function abOpen(k){const d=$("abt");abOn=k==="here"?abHere():"";abTab=k==="here"?"items":k;store.set("abseen",1);
+  if(!ABT){$("abn").innerHTML="";$("abb").innerHTML="<p>안내를 불러오는 중이에요.</p>"}else abDraw();if(!d.open){d.showModal();$("abb").focus({preventScroll:true})}
+  if(!ABT)try{ABT=await getJSON("data/about_guide.json");abDraw()}catch{$("abb").innerHTML="<p>안내 글을 받지 못했어요. 잠시 뒤 다시 눌러 주세요.</p>"}else if(abOn)abDraw()}
+document.addEventListener("click",e=>{const o=e.target.closest("[data-ab]");if(o){abOpen(o.dataset.ab);return}
+  const d=$("abt");if(!d.open)return;const t=e.target.closest("[data-abt]");if(t){abOn="";abTab=t.dataset.abt;abDraw();const n=$("abn").querySelector(`[data-abt="${abTab}"]`);if(n)n.focus({preventScroll:true});return}
+  if(e.target===d||e.target.closest("[data-abx]")||e.target.closest("#abt [data-c]"))d.close()});
+/* 창 바깥을 굴려도 뒤의 화면이 움직이지 않게, Esc 는 이 창만 닫게 */
+for(const n of ["wheel","touchmove"])$("abt").addEventListener(n,e=>{if(!e.target.closest(".abb"))e.preventDefault()},{passive:false});
+$("abt").addEventListener("keydown",e=>{if(e.key==="Escape")e.stopPropagation()});
+const abFirst=()=>{store.set("abtry",1);if(store.get("abtry",0)&&!store.get("abseen",0)&&!$("abt").open&&!($("brmodal")&&!$("brmodal").hidden))abOpen("hello")};
 /* 투자 책임 안내를 10분마다 다시 깜빡여요(2026-12-24 사용자 요청). 안 보는 탭이거나 기기에서 '동작 줄이기'를 켰으면 쉬어요 */
 function dutyBlink(){const d=$("duty");if(document.hidden||matchMedia("(prefers-reduced-motion:reduce)").matches)return;d.style.animation="none";void d.offsetWidth;d.style.animation="duty 1.6s ease-in-out 3"}
 setInterval(dutyBlink,6e5);
@@ -1583,7 +1634,7 @@ function put(it){it.key=it.t==="coin"&&it.usd?"cg:"+it.id:it.t+":"+it.id;const o
 let acct=null,syncT=null;
 /* 자료 파일을 못 받으면 한 번 더 받고, 그래도 안 되면 공개 저장소에서 바로 받아요 (2026-12-25: 배포 뒤 워커가 파일을 못 줘서 관찰 카드가 '없어요'로 보인 일).
    저장소 파일만 이렇게 받아요. 로그인이 풀렸거나(401·403) 개인 자료(api/)·바깥 주소는 그대로 실패로 둬요 */
-const GH_RAW="https://raw.githubusercontent.com/shbaek126-arch/invest-board/",GH_MAIN=/^(coins|advisor|briefing_ai|news_why|discover_ai|review_ai|profile_ai|checks_ai|watch_ai|watch_research|flow_ai|industry_ai|commodity_ai|tts_lexicon|coin_track_ai|data\/xrp_etf|profile_deep\/\w+)\.json$/;
+const GH_RAW="https://raw.githubusercontent.com/shbaek126-arch/invest-board/",GH_MAIN=/^(data\/about_guide|coins|advisor|briefing_ai|news_why|discover_ai|review_ai|profile_ai|checks_ai|watch_ai|watch_research|flow_ai|industry_ai|commodity_ai|tts_lexicon|coin_track_ai|data\/xrp_etf|profile_deep\/\w+)\.json$/;
 const repoFile=u=>/^[\w\-/]+\.json$/.test(u)&&!/^api\//.test(u)&&u!=="config.json";
 async function rawJSON(u){for(const b of GH_MAIN.test(u)?["main"]:["data","main"]){const r=await fetch(`${GH_RAW}${b}/docs/${u}?t=${Math.floor(Date.now()/6e4)}`,{credentials:"omit",referrerPolicy:"no-referrer"}).catch(()=>null);if(r&&r.ok)return r.json();if(!r||r.status!==404)break}throw new Error("자료를 못 받았어요: "+u)}
 async function getJSON(u){for(let i=0;;i++){let st=0;try{const r=await fetch(u,{cache:"no-cache"});st=r.status;if(st===401&&acct)location.reload();if(!r.ok)throw new Error(st);return await r.json()}
@@ -1604,7 +1655,7 @@ async function initAccount(){
   const owner=store.get("owner",null),mine=owner===acct.id||(owner==null&&acct.admin);
   if(!mine){watch=DEFAULT_WATCH.slice();store.set("watch2",watch);myTopics=["반도체","2차전지","전고체 배터리","수소"];store.set("mytopics",myTopics);store.set("mytopicsset",false);idMine=ID_DEF.slice();store.set("indmine",idMine);store.set("indmineset",false);topicSet=false;tsel=[];csel=[];saveSel();store.set("wtsel",null);wtSel=null;oSel=pSel="";store.set("osel","");store.set("psel","");store.set("rvops",[]);store.set("cone",null);
     try{buildWatchRx();renderSegs();renderMkt();renderTopicBox();renderNews()}catch{}}
-  store.set("owner",acct.id);
+  store.set("owner",acct.id);abFirst();
   try{const j=await getJSON("api/watch");
     if(Array.isArray(j.list)){const tp=j.list.filter(x=>x.startsWith("topic:")).map(x=>x.slice(6));watch=j.list.filter(x=>!/^(topic|ind):/.test(x));store.set("watch2",watch);if(j.list.includes("ind:!")){idMine=j.list.filter(x=>x.startsWith("ind:")&&x!=="ind:!").map(x=>x.slice(4));store.set("indmine",idMine);store.set("indmineset",true);if(cat==="industry")renderNews()}if(j.list.includes("topic:!")||tp.length){myTopics=tp.filter(n=>TOPICS.some(t=>t[0]===n));store.set("mytopics",myTopics);tsel=tsel.filter(n=>isTG(n)||myTopics.includes(n));saveSel();renderNews()}}
     else{pushWatch()}  // 처음 로그인: 이 기기에 있던 관심종목을 계정으로 옮김
