@@ -68,19 +68,24 @@ test("코인 추적_1종", { skip: chromium ? false : "playwright 없음", timeo
       // 견주기 표: XLM 은 처음부터 있고, 걸림돌은 표와 아래 세부사항에 내용까지, 체크로 켜고 끄고, 검색해서 넣고 빼요
       await p.fill("#c1q", ""); const row = (id) => p.evaluate((id) => document.querySelector(`[data-c1con="${id}"]`)?.closest("tr").textContent || "", id);
       assert.match(await row("stellar"), /스텔라루멘XLM.*자료 기다리는 중/); assert.match(await row("solana"), /중단 검토.*1개.*유의 종목으로 지정했어요/); assert.match(await text(".c1cmp"), /걸림돌 수 세부사항.*솔라나 심각 1.*까닭/s);
-      assert.equal(await p.evaluate(() => document.querySelector('[data-c1con="ripple"]').disabled), true, "지금 추적하는 코인은 끌 수 없어요");
+      assert.equal(await p.evaluate(() => document.querySelector('[data-c1con="ripple"]').disabled), true, "메인 코인은 끌 수 없어요");
+      // 메인 코인 1종과 견주는 코인을 나눠 보여요(2026-12-28 사용자 요청): 동그란 단추는 늘 하나만 켜져 있어요
+      assert.match(await text(".c1h"), /⭐ 메인 코인.*XRP 코인 추적 중.*지금은 XRP.*견주는 코인/s); assert.match(await row("ripple"), /⭐ 메인/); assert.match(await row("stellar"), /메인으로/);
+      const mains = () => p.evaluate(() => [...document.querySelectorAll("[data-c1main]:checked")].map((e) => JSON.parse(e.dataset.c1main).id)); assert.deepEqual(await mains(), ["ripple"]);
+      await click('[data-c1main*="stellar"]'); await has(".c1cmp .c1cf", /XRP에서 스텔라루멘으로 바꿀까요/); await click("[data-c1no]"); assert.deepEqual(await mains(), ["ripple"]); assert.equal(await p.$(".c1cf"), null);
       await click('[data-c1con="solana"]'); await has(".c1cmp", /솔라나 추적을 멈췄어요/); assert.match(await row("solana"), /추적 안 함.*표에서 빼기/); assert.doesNotMatch(await text(".c1cmp"), /솔라나 심각 1/);
       await p.evaluate(() => renderNews()); assert.match(await row("solana"), /추적 안 함/);
       await click('[data-c1cdel="solana"]'); await has(".c1cmp", /솔라나를 표에서 뺐어요/); assert.equal(await row("solana"), "");
       await p.fill("#c1cq", "솔라나"); await has("#c1cres", /솔라나.*표에 넣고 추적하기/); await click("[data-c1cadd]"); assert.match(await row("solana"), /중단 검토/);
       await p.fill("#c1cq", "XRP"); await p.fill("#c1cq", ""); assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem("c1cmp")).at(-1).id), "solana", "워커가 모르면 이 기기에만");
       // 바꾸기 전에 한 번 묻고, 그만두면 그대로
-      await p.fill("#c1q", "솔라나"); await has("#c1res", /솔라나/); await click("[data-c1pick]"); await has(".c1cf", /솔라나 추적을 오늘부터.*XRP 추적은 24일째에서 끝/);
+      await p.fill("#c1q", "솔라나"); await has("#c1res", /솔라나/); await click("[data-c1pick]"); await has(".c1cf", /메인 코인을 XRP에서 솔라나로 바꿀까요.*오늘이 1일째.*XRP 추적은 24일째에서 끝/);
       await click("[data-c1no]"); await has("#cnv", /XRP 코인 추적 중/); assert.equal(await p.$(".c1cf"), null);
       await p.fill("#c1q", "SOL"); await has("#c1res", /솔라나/); await click("[data-c1pick]"); await click("[data-c1ok]");
-      await has("#cnv", /솔라나 \(SOL\) 코인 추적 중.*추적 1일째.*이 기기에만 저장.*지난 추적 1개.*XRP.*중단 검토.*솔라나 자동 판정 문장.*나쁜 까닭/);
+      await has("#cnv", /솔라나 \(SOL\) 코인 추적 중.*추적 1일째.*메인 코인을 XRP에서 솔라나로 바꿨어요.*XRP는 견주기 표에 남아.*이 기기에만 저장.*지난 메인 코인 1개.*XRP.*중단 검토.*솔라나 자동 판정 문장.*나쁜 까닭/);
+      assert.deepEqual(await mains(), ["solana"]); assert.match(await row("solana"), /⭐ 메인/); assert.match(await row("ripple"), /메인으로/);
       await has("#xrpv", /솔라나 자세히 보기.*가격 흐름.*솔라나 새 소식.*XRP만 모으고/); assert.equal(await p.locator("#brief").isVisible(), false);
-      const say = await p.evaluate(() => speakLines().join(" ")); assert.match(say, /솔라나를 추적하고 있어요.*중단 검토.*유의 종목/); assert.doesNotMatch(say, /PENDING|XRP의/);
+      const say = await p.evaluate(() => speakLines().join(" ")); assert.match(say, /지금 추적하는 메인 코인은 솔라나예요.*중단 검토.*유의 종목/); assert.doesNotMatch(say, /PENDING|XRP의/);
       assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
       // 워커가 생기면 이 기기에 둔 코인을 옮기고, 저장이 안 되면 그대로 둬요
       api = { one: null, fav: [], past: [], cmp: null }; await open(); await has("#cnv", /솔라나 \(SOL\) 코인 추적 중/);
@@ -91,7 +96,9 @@ test("코인 추적_1종", { skip: chromium ? false : "playwright 없음", timeo
       await p.fill("#c1q", "먼코인"); await has("#c1res", /먼코인.*700위/);
       fail = true; await p.fill("#c1q", "비트"); await has("#c1res", /비트코인/); await click("[data-c1pick]"); await click("[data-c1ok]"); await has("#cnv", /솔라나 \(SOL\) 코인 추적 중.*저장하지 못했어요\. x\./);
       // 아직 자료가 없는 코인
-      fail = false; await p.fill("#c1q", "DOGE"); await has("#c1res", /도지코인/); await click("[data-c1pick]"); await click("[data-c1ok]"); await has("#cnv", /도지코인 \(DOGE\) 코인 추적 중.*첫 수집이 끝나면/);
+      fail = false; await p.fill("#c1q", "DOGE"); await has("#c1res", /도지코인/); await click("[data-c1pick]"); await click("[data-c1ok]"); await has("#cnv", /도지코인 \(DOGE\) 코인 추적 중.*첫 수집이 끝나면.*다른 코인과 견주기/); assert.deepEqual(await mains(), ["dogecoin"]); assert.match(await row("solana"), /메인으로/);
+      // 표에 없던 메인 코인도 내려오면 견주기 표에 남아요
+      await click('[data-c1main*="ripple"]'); await click("[data-c1ok]"); await has("#cnv", /XRP 코인 추적 중.*도지코인에서 XRP로 바꿨어요.*도지코인은 견주기 표에 남아/); assert.equal(posts.filter((x) => x.cmp).at(-1).cmp.at(-1).id, "dogecoin"); assert.match(await row("dogecoin"), /메인으로/);
       assert.deepEqual(errors, []); await p.close();
     }
   } finally { await browser.close(); server.close(); }

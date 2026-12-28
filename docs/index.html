@@ -1061,7 +1061,7 @@ table.fcard td :is(span,small):not(.mono,.mkb,.mkb *){white-space:normal}.brbs{w
 .c1vd{margin-left:6px;font-size:14px}.v-keep.c1j{border-left:4px solid var(--teal)}.v-check.c1j{border-left:4px solid var(--gold,#d9b25a)}.v-stop.c1j{border-left:4px solid #e2554a}.v-hold.c1j{border-left:4px solid var(--mute)}
 .c1c .v-keep,.v-keep .c1vd{border-color:var(--teal)}.c1c .v-check,.v-check .c1vd{border-color:var(--gold,#d9b25a)}.c1c .v-stop,.v-stop .c1vd{border-color:#e2554a}
 .c1hl{font-size:15px;font-weight:600;line-height:1.6}.c1s{font-size:12px}.c1q label{display:block;font-weight:600;font-size:13px;margin:6px 0 4px}.c1q label small{font-weight:400;color:var(--mute)}
-.c1ct td small{display:block;font-size:12px}.c1ct td,.c1ct th{padding:5px 7px}.c1ct:not(.fcard) :is(.c1ck,td.nm b,td.nm small){white-space:nowrap}@media(max-width:760px){.c1cmp .otw{overflow-x:auto}}.c1cmp table.fcard tr.on>td{background:none}.c1cmp table.fcard tr.on{background:color-mix(in srgb,var(--teal) 18%,transparent)}.c1cmp table.fcard td.c1ob{grid-column:1/-1;min-width:0}.c1ck{display:inline-flex;align-items:center;gap:6px;cursor:pointer}.c1ck input{width:17px;height:17px;accent-color:var(--teal);margin:0;flex:none}.c1ck input:disabled{cursor:default}.c1off td{color:var(--mute)}.c1ct .c1ob{font-size:13px;line-height:1.5;min-width:150px}.c1od{border-top:1px solid var(--rule);padding:6px 0}.c1od h5{margin:4px 0;font-size:14px}.c1od h5 small{color:var(--mute);font-weight:400;margin-left:6px}
+.c1ct td small{display:block;font-size:12px}.c1ct td,.c1ct th{padding:5px 7px}.c1ct:not(.fcard) :is(.c1ck,td.nm b,td.nm small){white-space:nowrap}@media(max-width:760px){.c1cmp .otw{overflow-x:auto}}.c1cmp table.fcard tr.on>td{background:none}.c1cmp table.fcard tr.on{background:color-mix(in srgb,var(--teal) 18%,transparent)}.c1cmp table.fcard td.c1ob{grid-column:1/-1;min-width:0}.c1ck{display:inline-flex;align-items:center;gap:6px;cursor:pointer}.c1ck input{width:17px;height:17px;accent-color:var(--teal);margin:0;flex:none}.c1ck input:disabled{cursor:default}.c1m{display:inline-block;border:1px solid var(--gold,#d9b25a);color:var(--gold,#d9b25a);border-radius:10px;padding:0 8px;font-size:12.5px;font-weight:700;white-space:nowrap}.w-s .c1ct:not(.fcard) :is(td,th){padding:5px 4px}.w-s .c1ct .c1ob{min-width:124px}.c1k{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:8px 0;font-size:13px}.c1k dt{font-weight:700;white-space:nowrap}.c1k dd{margin:0}.c1cmp .c1cf{margin:8px 0}@media(max-width:760px){.c1k{grid-template-columns:1fr}.c1k dd{margin-bottom:4px}}.c1off td{color:var(--mute)}.c1ct .c1ob{font-size:13px;line-height:1.5;min-width:150px}.c1od{border-top:1px solid var(--rule);padding:6px 0}.c1od h5{margin:4px 0;font-size:14px}.c1od h5 small{color:var(--mute);font-weight:400;margin-left:6px}
 #c1res,#c1cres{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.c1cf{border:1px solid var(--teal);border-radius:5px;padding:8px 12px;margin:8px 0}.c1cf .lnk{margin:0 6px 0 0;padding:5px 12px}
 .c1p summary{cursor:pointer;font-size:13px;color:var(--mute)}.c1p ul{margin:4px 0;padding-left:18px;font-size:13px}.c1p small,.c1hl2 small{color:var(--mute)}
 .c1ts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:8px 0}.c1t{border:1px solid var(--rule);border-radius:6px;padding:8px 12px}.c1t h4{margin:0}.c1n{font-size:18px}.c1n b{font-size:26px;margin:0 6px 0 2px}.c1n span{font-size:14px}
@@ -2779,8 +2779,8 @@ try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{};$("brfrat
    코인 하나를 정해 오래 지켜보는 화면. 화면 열쇠는 예전 이름 xrp 를 그대로 써요(저장된 값·정정 이력이 이어지게).
    고른 코인은 아이디마다 따로예요: 워커 /api/coins 의 one. 워커가 아직 모르면 이 기기(cone)에만 두고, 되면 옮겨요.
    온도·걸림돌·자동 판정은 collector/cointrack.py → coin_track.json, 보이토스 판단은 coin_track_ai.json 이에요. */
-let C1=null,C1T=null,C1A=null,C1P=null,C1B=null,c1Msg="",c1Pick=null,c1Bad=false,c1Busy=false,c1Ld=false,c1Fi=false,c1Err="";
-const C1_WHAT="코인 하나를 정해서 오래 추적하며 추세와 흐름이 어떻게 바뀌는지 보는 곳이에요. 짧은 등락보다 주간·월간·연간 온도, 추적의 걸림돌, 계속 추적할 까닭이 남아 있는지를 봐요. 사고파는 신호가 아니에요.";
+let C1=null,C1T=null,C1A=null,C1P=null,C1B=null,c1Msg="",c1Pick=null,c1PickIn=false,c1Bad=false,c1Busy=false,c1Ld=false,c1Fi=false,c1Err="";
+const C1_WHAT="메인 코인 하나를 정해서 오래 추적하며 추세와 흐름이 어떻게 바뀌는지 보는 곳이에요. 짧은 등락보다 주간·월간·연간 온도, 추적의 걸림돌, 계속 추적할 까닭이 남아 있는지를 봐요. 사고파는 신호가 아니에요.";
 const C1_V={keep:["✅","추적 계속"],check:["🔎","계속하되 점검"],stop:["⛔","중단 검토"],hold:["⏸","판단 보류"]},C1_LV={stop:["⛔","심각"],warn:["⚠️","주의"],watch:["👁","확인할 것"]};
 const c1Def=()=>{const w=trkList().current.find(c=>c.type==="coin"&&c.id==="XRP");return {id:"ripple",s:"XRP",n:"XRP",since:w&&w.since||null,def:true}};
 const c1Cur=()=>C1&&C1.one||c1Def(),c1Xrp=()=>c1Cur().id==="ripple",c1It=()=>C1T&&C1T.items?C1T.items[c1Cur().id]:null;
@@ -2792,12 +2792,18 @@ async function c1Load(){let j=null;try{const r=await fetch("api/coins",{cache:"n
   else C1={one:L&&L.one||null,past:L&&L.past||[],fav:[],srv:false,cmp:store.get("c1cmp",null)};
   c1Redo()}
 async function c1Post(o){try{const r=await fetch("api/coins",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({one:{id:o.id,s:o.s,n:o.n,since:o.since}})});const j=await r.json().catch(()=>({}));if(!r.ok){c1Err=j.error||"";return false}if(j.one)C1.one=j.one;if(j.past)C1.past=j.past;return true}catch{return false}}
-async function c1Set(o){if(c1Busy)return;c1Busy=true;const old=c1Cur(),t=todayK(),was=C1,one={id:o.id,s:o.s,n:o.n,since:o.since||t};
+async function c1Set(o){if(c1Busy)return;c1Busy=true;const old=c1Cur(),t=todayK(),was=C1,raw=c1cRaw(),one={id:o.id,s:o.s,n:o.n,since:o.since||t};
   C1={...(C1||{srv:false,fav:[]}),one,past:old.id===one.id?(C1&&C1.past)||[]:[{id:old.id,s:old.s,n:old.n,since:old.since||t,until:t},...((C1&&C1.past)||[]).filter(x=>x.id!==old.id&&x.id!==one.id)].slice(0,10)};
   c1Pick=null;const q=$("c1q");if(q)q.value="";
-  c1Err="";if(C1.srv){if(!await c1Post(one)){C1=was;c1Msg=`저장하지 못했어요.${c1Err?" "+c1Err+".":""} 추적하던 코인은 그대로예요. 잠시 뒤 다시 눌러 주세요.`}else c1Msg=`${jo(one.n,"을","를")} 추적 코인으로 저장했어요.`}
-  else{store.set("cone",{one,past:C1.past});c1Msg=`${jo(one.n,"을","를")} 추적 코인으로 정했어요.`}
+  c1Err="";if(C1.srv){if(!await c1Post(one)){C1=was;c1Msg=`저장하지 못했어요.${c1Err?" "+c1Err+".":""} 메인 코인은 그대로예요. 잠시 뒤 다시 눌러 주세요.`}else c1Msg=c1Moved(old,one)}
+  else{store.set("cone",{one,past:C1.past});c1Msg=c1Moved(old,one)}
+  /* 메인에서 내려온 코인은 견주기 표에 남겨요. 표가 가득 찼으면 지난 메인 코인에만 남아요 */
+  const L=raw.some(x=>x.id===old.id)?raw.map(x=>x.id===old.id?{...x,on:true}:x):[...raw,{id:old.id,s:old.s,n:old.n,on:true}],has=(was&&was.cmp||C1_CMP).some(x=>x.id===old.id&&x.on!==false);
+  if(C1!==was&&old.id!==one.id){if(has)c1Msg+=` ${c1Stay(old)}`;else if(L.length<=C1_CMAX){await c1cSave(L,"");if((C1.cmp||[]).some(x=>x.id===old.id&&x.on!==false))c1Msg+=` ${c1Stay(old)}`}else c1Msg+=` 견주기 표가 ${C1_CMAX}종으로 가득 차서 ${jo(old.n,"은","는")} '지난 메인 코인'에만 남았어요.`}
   c1Busy=false;brPer=null;c1Redo();c1Data();$("newsgrid").scrollTop=0}
+const c1Moved=(a,b)=>a.id===b.id?`${jo(b.n,"을","를")} 메인 코인으로 정했어요.`:`메인 코인을 ${a.n}에서 ${b.n}${josa(b.n,"으로","로")} 바꿨어요. 아래 온도·판단·걸림돌은 이제 ${b.n} 이야기예요.`,c1Stay=o=>`${jo(o.n,"은","는")} 견주기 표에 남아 있어요.`;
+/* 메인을 바꾸기 전에 한 번 물어요. 누른 자리(위 검색 또는 견주기 표)에서 보여요 */
+const c1Ask=()=>{const o=c1Cur(),d=c1Day(o);return `<div class="c1cf" role="alertdialog" aria-label="메인 코인 바꾸기"><p>⭐ 메인 코인을 <b>${esc(o.n)}</b>에서 <b>${esc(c1Pick.n)}</b>${josa(c1Pick.n,"으로","로")} 바꿀까요? ${esc(c1Pick.n)} 추적은 오늘이 1일째예요. ${d?`${esc(o.n)} 추적은 ${d}일째에서 끝나고 '지난 메인 코인'에 남아요.`:""}</p><button class="lnk" type="button" data-c1ok>바꾸기</button><button class="lnk" type="button" data-c1no>그만두기</button></div>`};
 async function c1Data(){const [a,b,c,d]=await Promise.allSettled(["coin_track.json","coin_track_ai.json","coin_px.json","coin_pool.json"].map(u=>getJSON(u)));
   if(a.value)C1T=a.value;c1Bad=!C1T;if(b.value)C1A=b.value;if(c.value)C1P=c.value;if(d.value)C1B=d.value;if(!CRY)await loadCrypto();c1Redo()}
 /* 하루 종가 [[날짜, 달러], …]: 공통 수집 → XRP 자료 → 4코인 자료 순 */
@@ -2811,7 +2817,7 @@ function c1Search(v){const q=qn(v),put=h=>{const b=$("c1res");if(b)b.innerHTML=h
   /* 전체 목록이 아직 없으면 상위 30개에서 먼저 보여 주고, 받는 대로 다시 찾아요 */
   if(!CFI&&!c1Fi){c1Fi=true;loadCfi().finally(()=>{c1Fi=false;const e=$("c1q");if(CFI&&e&&qn(e.value))c1Search(e.value);const f=$("c1cq");if(CFI&&f&&qn(f.value))c1cSearch(f.value)})}
   const L=CFI?coinFind(v):c1Cands(q);
-  const cur=c1Cur();put((L||[]).slice(0,10).map(c=>`<button class="wpick" type="button" data-c1pick="${esc(JSON.stringify({id:c.id,s:c.s,n:c.n||c.s}))}" ${c.id===cur.id?"disabled":""}><b>${esc(c.n||c.s)}</b><small>${esc(c.s)}${c.r?` · 시가총액 ${c.r}위`:""}</small><i>${c.id===cur.id?"지금 추적 중":"이 코인 추적하기"}</i></button>`).join("")||`<p class="note">'${esc(v.trim())}'에 맞는 코인을 못 찾았어요. ${CFI?"시가총액 1,000위 안의 코인과 업비트 원화 코인":CFIerr&&!c1Fi?"검색 목록을 못 받아서 시가총액 상위 30개 코인":"전체 목록을 받는 중이라 우선 시가총액 상위 30개 코인"}에서만 찾았어요. 다른 이름이나 기호로 쳐 보세요.</p>`)}
+  const cur=c1Cur();put((L||[]).slice(0,10).map(c=>`<button class="wpick" type="button" data-c1pick="${esc(JSON.stringify({id:c.id,s:c.s,n:c.n||c.s}))}" ${c.id===cur.id?"disabled":""}><b>${esc(c.n||c.s)}</b><small>${esc(c.s)}${c.r?` · 시가총액 ${c.r}위`:""}</small><i>${c.id===cur.id?"지금 메인 코인":"메인 코인으로 정하기"}</i></button>`).join("")||`<p class="note">'${esc(v.trim())}'에 맞는 코인을 못 찾았어요. ${CFI?"시가총액 1,000위 안의 코인과 업비트 원화 코인":CFIerr&&!c1Fi?"검색 목록을 못 받아서 시가총액 상위 30개 코인":"전체 목록을 받는 중이라 우선 시가총액 상위 30개 코인"}에서만 찾았어요. 다른 이름이나 기호로 쳐 보세요.</p>`)}
 const c1Src=o=>o&&o.as_of_timestamp?`${ymdhm(o.as_of_timestamp)} 기준${Date.now()-Date.parse(o.as_of_timestamp)>o.max_age_hours*36e5?' <b class="gold">⚠ 오래된 값</b>':""}${/^https?:/.test(o.source_url||"")?` · <a href="${esc(o.source_url)}" target="_blank" rel="noopener">출처</a>`:""}`:"";
 function c1Temp(t){if(t.v==null)return `<div class="c1t"><h4>🌡️ ${t.name}</h4><p class="c1n"><b>–</b> <span>기록 부족</span></p><p class="note">${esc(t.why)}</p></div>`;
   return `<div class="c1t"><h4>🌡️ ${t.name}</h4><p class="c1n">${t.icon} <b class="mono">${t.v}</b><span>${esc(t.band)}</span></p><div class="c1b" role="img" aria-label="${t.name} 온도 ${t.v}, ${esc(t.band)}"><i style="left:${t.v}%"></i></div>
@@ -2819,7 +2825,7 @@ function c1Temp(t){if(t.v==null)return `<div class="c1t"><h4>🌡️ ${t.name}</
 function c1Judge(it){const F=c1Final(),a=F.a,V=C1_V[F.v],J=it.judge,li=L=>`<ul class="brl">${L.join("")}</ul>`;
   const S=a?Object.fromEntries((a.sources||[]).map(s=>[s.id,s])):{},sr=x=>(x.src||[]).map(i=>S[i]).filter(Boolean).map(s=>` <a class="c1s" href="${esc(/^https?:/.test(s.url)?s.url:"#")}" target="_blank" rel="noopener" title="${esc(s.title)}">출처</a>`).join("");
   const who=F.v==="keep"||F.v==="check"?"추적을 계속하는 까닭":F.v==="stop"?"추적 중단을 검토하는 까닭":"판단을 미룬 까닭";
-  return `<div class="c1j v-${F.v}"><h3>🧭 보이토스 판단 <span class="c1vd">${V[0]} ${V[1]}</span></h3>
+  return `<div class="c1j v-${F.v}"><h3>🧭 보이토스 판단 <span class="c1vd">${V[0]} ${V[1]}</span> <small class="sm">⭐ 메인 코인 ${esc(it.n)}</small></h3>
     <p class="c1hl">${esc(F.ok&&F.v!=="stop"?a.headline:J.line)}</p>
     <div class="brgrid"><div><h4>${who}</h4>${F.ok&&F.v!=="stop"?li(a.why.map(w=>`<li>${esc(w.t)}${sr(w)}</li>`)):li((F.v==="stop"?J.bad:J.good).map(x=>`<li>${esc(x)}</li>`))||""}
       ${F.ok&&F.v!=="stop"?"":F.v==="stop"?"":J.bad.length?`<h4>주의할 까닭</h4>${li(J.bad.map(x=>`<li>${esc(x)}</li>`))}`:""}</div>
@@ -2828,7 +2834,7 @@ function c1Judge(it){const F=c1Final(),a=F.a,V=C1_V[F.v],J=it.judge,li=L=>`<ul c
     ${F.ok&&(a.gaps||[]).length?`<p class="note">확인하지 못한 것: ${a.gaps.map(esc).join(" ")}</p>`:""}
     <p class="note">자동 판정은 '${C1_V[J.v][1]}'이에요. ${F.ok?`보이토스 글은 ${ymdhm(a.t)}에 썼어요.`:a?`${ymdhm(a.t)}에 쓴 보이토스 글은 그 뒤로 상황이 바뀌었거나 오래돼서 내려 두었어요. 다음 정리 때 새로 써요.`:"보이토스가 자료를 직접 조사해 쓴 글은 다음 정리 때 더해져요."} 이 코인을 계속 지켜볼지에 대한 판단이고, 사고팔라는 뜻이 아니에요.</p></div>`}
 function c1Obs(it){const O=it.obs,a=c1Final().ok?C1A.items[it.id].obstacles||[]:[];
-  return `<div class="c1o"><h3>🚧 추적의 걸림돌 <small class="sm">심각 ${O.filter(o=>o.lv==="stop").length} · 주의 ${O.filter(o=>o.lv==="warn").length} · 확인할 것 ${O.filter(o=>o.lv==="watch").length}</small></h3>
+  return `<div class="c1o"><h3>🚧 추적의 걸림돌 <small class="sm">⭐ 메인 코인 ${esc(it.n)} · 심각 ${O.filter(o=>o.lv==="stop").length} · 주의 ${O.filter(o=>o.lv==="warn").length} · 확인할 것 ${O.filter(o=>o.lv==="watch").length}</small></h3>
     ${O.length?c1ObsL(O):'<p>지금은 자동 점검에 걸린 것이 없어요.</p>'}
     ${a.length?`<h4>보이토스가 조사한 걸림돌</h4><ul class="brl">${a.map(x=>`<li><b>${esc(x.t)}</b> ${esc(x.why)}</li>`).join("")}</ul>`:""}</div>`}
 /* ⚖️ 견주기 표(2026-12-28 사용자 요청): 검색해서 넣고, '추적 판정' 칸의 체크로 추적을 켜고 꺼요. 아이디마다 워커 /api/coins 의 cmp 에 저장해요 */
@@ -2849,43 +2855,44 @@ function c1cSearch(v){const b=$("c1cres"),q=qn(v);if(!b)return;if(!q){b.innerHTM
   b.innerHTML=((CFI?coinFind(v):c1Cands(q))||[]).slice(0,10).map(c=>{const h=have.get(c.id),off=h&&!h.on;return `<button class="wpick" type="button" data-c1cadd="${esc(JSON.stringify({id:c.id,s:c.s,n:c.n||c.s}))}" ${h&&!off||full&&!h?"disabled":""}><b>${esc(c.n||c.s)}</b><small>${esc(c.s)}${c.r?` · 시가총액 ${c.r}위`:""}</small><i>${h?off?"다시 추적하기":"이미 표에 있어요":full?`${C1_CMAX}종이 모두 찼어요`:"표에 넣고 추적하기"}</i></button>`}).join("")||`<p class="note">'${esc(v.trim())}'에 맞는 코인을 못 찾았어요. ${CFI?"시가총액 1,000위 안의 코인과 업비트 원화 코인":CFIerr&&!c1Fi?"검색 목록을 못 받아서 시가총액 상위 30개 코인":"전체 목록을 받는 중이라 우선 시가총액 상위 30개 코인"}에서만 찾았어요.</p>`}
 function c1Cmp(){const I=C1T.items,L=c1cList(),R={stop:0,hold:1,check:2,keep:3},on=L.filter(x=>x.on),P=(v,u="%")=>v==null?"":`<small class="${sgn(v)}">${v>0?"+":""}${v}${u}</small>`,no='<td class="r mono" data-v="">–</td>';
   const c=t=>`<td class="r mono" data-v="${t.v==null?"":t.v}">${t.v==null?"–":t.v}${P(t.ret)}</td>`,n=(v,u)=>v==null?no:`<td class="r mono ${sgn(v)}" data-v="${v}">${v>0?"+":""}${v}${u}</td>`;
-  const row=o=>{const x=o.on?I[o.id]:null,nm=esc(o.n),ck=`<label class="c1ck"><input type="checkbox" data-c1con="${esc(o.id)}" ${o.on?"checked":""} ${o.cur||c1cBusy||!C1?"disabled":""} aria-label="${nm} 추적하기"${o.cur?' title="지금 추적하는 코인이라 늘 켜져 있어요"':""}><span>${!o.on?"추적 안 함":x?`${C1_V[x.judge.v][0]} ${C1_V[x.judge.v][1]}`:"⏳ 자료 기다리는 중"}</span></label>${o.on?"":`<button class="lnk" type="button" data-c1cdel="${esc(o.id)}">표에서 빼기</button>`}`;
+  const row=o=>{const x=o.on?I[o.id]:null,nm=esc(o.n),ck=`<label class="c1ck"><input type="checkbox" data-c1con="${esc(o.id)}" ${o.on?"checked":""} ${o.cur||c1cBusy||!C1?"disabled":""} aria-label="${nm} 추적하기"${o.cur?' title="메인 코인이라 늘 켜져 있어요"':""}><span>${!o.on?"추적 안 함":x?`${C1_V[x.judge.v][0]} ${C1_V[x.judge.v][1]}`:"⏳ 자료 기다리는 중"}</span></label>${o.on?"":`<button class="lnk" type="button" data-c1cdel="${esc(o.id)}">표에서 빼기</button>`}`;
     const O=x?x.obs.filter(z=>z.lv!=="watch"):[];
-    return `<tr class="${o.cur?"on":o.on?"":"c1off"}"><td class="nm"><b>${nm}</b><small>${esc(o.s)}${o.cur?" · 추적 중":""}</small></td><td data-v="${x?R[x.judge.v]:-1}">${ck}</td>${x?`<td class="r mono" data-v="${x.p??""}">${x.p==null?"–":cyPx(x.p)}${x.r?`<small>시총 ${x.r}위</small>`:""}</td>${c(x.temp.w)}${c(x.temp.m)}${c(x.temp.y)}${n(x.temp.m.rel,"%p")}${n(x.temp.m.vol,"%")}<td class="c1ob" data-v="${O.length}">${O.length?`<b>${O.length}개</b> ${O.map(z=>esc(z.t)).join(", ")}`:"없음"}</td>`:no.repeat(6)+'<td class="c1ob" data-v="">–</td>'}</tr>`};
+    return `<tr class="${o.cur?"on":o.on?"":"c1off"}"><td class="nm"><b>${nm}</b><small>${esc(o.s)}</small></td><td data-v="${o.cur?1:0}"><label class="c1ck"><input type="radio" name="c1main" data-c1main="${esc(JSON.stringify({id:o.id,s:o.s,n:o.n}))}" ${o.cur?"checked":""} ${!C1?"disabled":""} aria-label="${nm}, 메인 코인으로 정하기">${o.cur?'<span class="c1m">⭐ 메인</span>':"<span>메인으로</span>"}</label></td><td data-v="${x?R[x.judge.v]:-1}">${ck}</td>${x?`<td class="r mono" data-v="${x.p??""}">${x.p==null?"–":cyPx(x.p)}${x.r?`<small>시총 ${x.r}위</small>`:""}</td>${c(x.temp.w)}${c(x.temp.m)}${c(x.temp.y)}${n(x.temp.m.rel,"%p")}${n(x.temp.m.vol,"%")}<td class="c1ob" data-v="${O.length}">${O.length?`<b>${O.length}개</b> ${O.map(z=>esc(z.t)).join(", ")}`:"없음"}</td>`:no.repeat(6)+'<td class="c1ob" data-v="">–</td>'}</tr>`};
   const wait=on.filter(x=>!I[x.id]),D=on.filter(x=>I[x.id]);
-  return `<div class="c1cmp"><h3>⚖️ 다른 코인과 견주기 <small class="sm">추적할 코인을 바꿀지 살펴볼 때 봐요. 추천이 아니에요</small></h3>
+  return `<div class="c1cmp"><h3>⚖️ 다른 코인과 견주기 <small class="sm">지금 메인 코인은 ⭐ ${esc(c1Cur().n)}. 메인을 바꿀지 살펴볼 때 봐요. 추천이 아니에요</small></h3>
     <div class="wsrch c1q"><label for="c1cq">🔍 견줄 코인 찾기 <small>${c1cRaw().length}/${C1_CMAX}종 · '추적 판정'의 체크를 끄면 추적을 멈춰요</small></label><input id="c1cq" placeholder="코인 이름이나 기호 (예: 스텔라루멘, XLM)" autocomplete="off"><div id="c1cres"></div></div>
     ${c1cMsg?`<p class="note" role="status">${esc(c1cMsg)}</p>`:""}${C1&&!C1.cmpSrv?'<p class="note">견주는 목록은 지금 이 기기에만 저장돼요.</p>':""}
     ${wait.length?`<p class="note">${esc(wait.map(x=>x.n).join(", "))}: ${C1&&!C1.cmpSrv&&wait.some(x=>x.id!=="stellar")?"아직 모으지 않는 코인이에요. 중계 서버(워커)를 업데이트한 뒤에 자료를 모으기 시작해요.":"첫 자료를 모으고 있어요. 길면 30분쯤 걸려요."}</p>`:""}
-    <div class="otw"><table class="dt srt c1ct"><thead><tr><th>코인</th><th data-al="l">추적 판정</th><th class="r">지금 값</th><th class="r">주간 온도</th><th class="r">월간 온도</th><th class="r">연간 온도</th><th class="r">한 달 비트코인 대비</th><th class="r">한 달 거래 변화</th><th data-al="l">걸림돌</th></tr></thead><tbody>${L.map(row).join("")}</tbody></table></div>
+    ${c1Pick&&c1PickIn?c1Ask():""}<div class="otw"><table class="dt srt c1ct"><thead><tr><th>코인</th><th data-al="l">메인 코인</th><th data-al="l">추적 판정</th><th class="r">지금 값</th><th class="r">주간 온도</th><th class="r">월간 온도</th><th class="r">연간 온도</th><th class="r">한 달 비트코인 대비</th><th class="r">한 달 거래 변화</th><th data-al="l">걸림돌</th></tr></thead><tbody>${L.map(row).join("")}</tbody></table></div>
     <p class="note">온도 아래 작은 숫자는 그 기간의 등락률이에요. 비트코인은 스스로와 견줄 수 없어 비워 둬요.</p>
     <h4>🚧 걸림돌 수 세부사항 <small class="sm">표의 개수는 심각과 주의만 세요. '확인할 것'은 기사나 일정이라 세지 않아요</small></h4>
-    ${D.map(o=>{const O=I[o.id].obs;return `<div class="c1od"><h5>${esc(o.n)} <small>${O.length?c1ObsN(O):"없음"}</small></h5>${O.length?c1ObsL(O):'<p class="note">지금은 자동 점검에 걸린 것이 없어요.</p>'}</div>`}).join("")}</div>`}
+    ${D.map(o=>{const O=I[o.id].obs;return `<div class="c1od"><h5>${o.cur?"⭐ ":""}${esc(o.n)} <small>${o.cur?"메인 코인 · ":""}${O.length?c1ObsN(O):"없음"}</small></h5>${O.length?c1ObsL(O):'<p class="note">지금은 자동 점검에 걸린 것이 없어요.</p>'}</div>`}).join("")}</div>`}
 document.addEventListener("change",e=>{const b=e.target;if(b.dataset?.c1con===undefined||!$("cnv").contains(b))return;const id=b.dataset.c1con,L=c1cRaw().map(x=>x.id===id?{...x,on:b.checked}:x),x=L.find(z=>z.id===id);if(x)c1cSave(L,b.checked?`${x.n} 추적을 다시 시작했어요.`:`${x.n} 추적을 멈췄어요. 체크를 켜면 다시 추적해요.`,`[data-c1con="${CSS.escape(id)}"]`)});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-c1cadd],[data-c1cdel]");if(!b||!$("cnv").contains(b))return;
   if(b.dataset.c1cdel){const id=b.dataset.c1cdel,x=c1cRaw().find(z=>z.id===id);c1cSave(c1cRaw().filter(z=>z.id!==id),`${jo(x?x.n:"코인","을","를")} 표에서 뺐어요.`);return}
-  const o=JSON.parse(b.dataset.c1cadd),L=c1cRaw(),q=$("c1cq");if(q)q.value="";c1cSave(L.some(x=>x.id===o.id)?L.map(x=>x.id===o.id?{...x,on:true}:x):[...L,{...o,on:true}],`${jo(o.n,"을","를")} 추적하기 시작했어요.`,"#c1cq")});
+  const o=JSON.parse(b.dataset.c1cadd),L=c1cRaw(),q=$("c1cq");if(q)q.value="";c1cSave(L.some(x=>x.id===o.id)?L.map(x=>x.id===o.id?{...x,on:true}:x):[...L,{...o,on:true}],`${jo(o.n,"을","를")} 견주는 코인에 넣고 추적하기 시작했어요. 메인 코인은 그대로 ${c1Cur().n}예요.`,"#c1cq")});
 function c1Chg(o){const R=c1Rows(o),z=R[R.length-1];if(!o.since||!z)return null;const b=R.filter(r=>r[0]<=o.since).slice(-1)[0];return b&&b[1]&&b[0]!==z[0]?(z[1]/b[1]-1)*100:null}
 function c1Top(){const box=$("cnv");if(!box||box.hidden)return;if(!C1T&&!c1Bad){if(!c1Ld){c1Ld=true;c1Data().finally(()=>{c1Ld=false})}}
   const o=c1Cur(),it=c1It(),d=c1Day(o),F=it?c1Final():{},ch=c1Chg(o),H=it&&it.health,nm=o.n===o.s?o.n:`${o.n} (${o.s})`;
   const hs=!H?["⏳",C1T||!c1Bad?"첫 자료를 기다리는 중":"자료를 못 받았어요"]:H.st==="ok"?["🟢","자료가 잘 들어오고 있어요"]:H.st==="late"?["🟡",`자료 ${H.bad}가지가 늦거나 비었어요`]:["⏳","첫 자료를 기다리는 중"];
   const past=(C1&&C1.past)||[],Lg=it&&C1T.log&&C1T.log[o.id]||[],lg=Lg.slice(-90);
   box.innerHTML=`<p class="c1w"><b>🧿 이 화면은</b> ${esc(C1_WHAT)}</p>
-    <div class="c1h"><div class="c1hd"><h3>🧿 ${esc(nm)} 코인 추적 중</h3><p class="c1d">${d?`<b>추적 ${d.toLocaleString()}일째</b> <small>${o.since.replace(/-/g,".")} 시작</small>`:"<b>아직 고르기 전이에요</b> <small>처음에는 XRP를 보여 드려요</small>"}</p></div>
+    <div class="c1h"><div class="c1hd"><span class="c1m">⭐ 메인 코인</span><h3>🧿 ${esc(nm)} 코인 추적 중</h3><p class="c1d">${d?`<b>추적 ${d.toLocaleString()}일째</b> <small>${o.since.replace(/-/g,".")} 시작</small>`:"<b>아직 고르기 전이에요</b> <small>처음에는 XRP를 보여 드려요</small>"}</p></div>
       <div class="c1c"><span>${hs[0]} ${hs[1]}</span>${F.v?`<span class="v-${F.v}">${C1_V[F.v][0]} ${C1_V[F.v][1]}</span>`:""}${it&&it.p!=null?`<span>지금 ${cyPx(it.p)}</span>`:""}${ch!=null?`<span>추적을 시작한 뒤 <b class="${sgn(ch)}">${xP(ch)}</b></span>`:""}</div>
-      <div class="wsrch c1q"><label for="c1q">🔍 추적할 코인 찾기 <small>한 번에 하나만 추적해요</small></label><input id="c1q" placeholder="코인 이름이나 기호 (예: 솔라나, ETH, 스텔라루멘)" autocomplete="off"><div id="c1res"></div></div>
-      ${c1Pick?`<div class="c1cf" role="alertdialog" aria-label="추적 코인 바꾸기"><p><b>${esc(c1Pick.n)}</b> 추적을 오늘부터 시작할까요? ${d?`${esc(o.n)} 추적은 ${d}일째에서 끝나고 지난 추적에 남아요.`:""}</p><button class="lnk" type="button" data-c1ok>바꾸기</button><button class="lnk" type="button" data-c1no>그만두기</button></div>`:""}
-      ${o.def?`<p class="note"><button class="lnk" type="button" data-c1keep>XRP로 계속 추적하기</button></p>`:""}
+      <div class="wsrch c1q"><label for="c1q">🔍 메인 코인 바꾸기 <small>메인은 한 번에 1종만이에요</small></label><input id="c1q" placeholder="코인 이름이나 기호 (예: 솔라나, ETH, 스텔라루멘)" autocomplete="off"><div id="c1res"></div></div>
+      ${c1Pick&&!c1PickIn?c1Ask():""}
+      ${o.def?`<p class="note"><button class="lnk" type="button" data-c1keep>XRP를 메인 코인으로 정하기</button></p>`:""}
       ${c1Msg?`<p class="note" role="status">${esc(c1Msg)}</p>`:""}
+      <dl class="c1k"><dt>⭐ 메인 코인 1종</dt><dd>지금은 <b>${esc(o.n)}</b>${jo(o.n,"이에요","예요").slice(o.n.length)}. 온도, 보이토스 판단, 걸림돌, 자세히 보기, 브리핑이 모두 이 코인 이야기예요.</dd><dt>⚖️ 견주는 코인</dt><dd>${C1_CMAX}종까지 넣고, 아래 '다른 코인과 견주기' 표에서 숫자와 걸림돌만 나란히 봐요. 표에서 '메인으로'를 누르면 메인 코인이 바뀌어요.</dd></dl>
       <p class="note">고른 코인은 아이디마다 따로예요. ${C1&&!C1.srv?"지금은 이 기기에만 저장돼요.":""}</p>
-      ${past.length?`<details class="c1p"><summary>지난 추적 ${past.length}개</summary><ul>${past.map(x=>`<li>${esc(x.n)} <small>${esc((x.since||"").replace(/-/g,"."))} ~ ${esc((x.until||"").replace(/-/g,"."))}</small> <button class="lnk" type="button" data-c1pick="${esc(JSON.stringify({id:x.id,s:x.s,n:x.n}))}">다시 추적</button></li>`).join("")}</ul></details>`:""}</div>
+      ${past.length?`<details class="c1p"><summary>지난 메인 코인 ${past.length}개</summary><ul>${past.map(x=>`<li>${esc(x.n)} <small>${esc((x.since||"").replace(/-/g,"."))} ~ ${esc((x.until||"").replace(/-/g,"."))}</small> <button class="lnk" type="button" data-c1pick="${esc(JSON.stringify({id:x.id,s:x.s,n:x.n}))}">다시 메인으로</button></li>`).join("")}</ul></details>`:""}</div>
     ${it?`${c1Judge(it)}
     <div class="c1g"><h3>🌡️ ${esc(o.n)} 시장온도 <small class="sm">0은 얼어붙음, 100은 뜨거움</small></h3><p>${esc(it.flow)}</p><div class="c1ts">${["w","m","y"].map(k=>c1Temp(it.temp[k])).join("")}</div>
       <p class="note">기간 안 가격 자리, 오르내린 폭, 비트코인 대비, 거래대금 변화를 0~100으로 바꿔 평균한 보드의 자예요. 뜨겁다고 좋다는 뜻이 아니고, 80이 넘으면 과열도 함께 봐요. ${it.src?`가격은 ${esc(it.src)} 하루 종가예요.`:""} ${c1Src(it)}</p>
       ${lg.length>4?`<h4>온도가 바뀐 기록</h4>${lineChart([["주간","#7aa7ff",2],["월간","var(--gold,#d9b25a)",3],["연간","var(--teal)",4]].map(([n,c,i])=>({name:n,c,v:lg.map(r=>r[i]),last:lg[lg.length-1][i]??"–"})),[lg[0][0].slice(2),lg[lg.length-1][0].slice(2)])}`:`<p class="note">온도는 날마다 한 줄씩 적어요. 닷새가 쌓이면 바뀐 흐름을 그래프로 보여요.</p>`}</div>
     ${c1Obs(it)}
     <div class="c1s2"><h3>📡 추적 상황 <small class="sm">${hs[0]} ${hs[1]}</small></h3><ul class="c1hl2">${H.rows.map(h=>`<li>${h.ok?"🟢":"🟡"} <b>${esc(h.name)}</b> <small>${h.at?ymdhm(h.at)+" 기준":""}${h.note?` · ${esc(h.note)}`:""}</small></li>`).join("")}</ul>${Lg.length?`<p class="note">날마다 적은 판정 ${Lg.length}일 치: ${["keep","check","stop","hold"].map(v=>[v,Lg.filter(r=>r[1]===v).length]).filter(x=>x[1]).map(([v,n])=>`${C1_V[v][1]} ${n}일`).join(", ")}</p>`:""}</div>
-    ${c1Cmp()}`:`<p class="empty">${C1T?`${esc(o.n)}의 온도와 판정은 첫 수집이 끝나면 나와요. 보통 몇 분 걸리고, 이 화면을 켜 두면 저절로 바뀌어요.`:c1Bad?"온도와 판정 자료를 못 받았어요. 잠시 뒤 다시 받아요.":"온도와 판정을 불러오는 중이에요."}</p>`}`}
+    `:`<p class="empty">${C1T?`${esc(o.n)}의 온도와 판정은 첫 수집이 끝나면 나와요. 보통 몇 분 걸리고, 이 화면을 켜 두면 저절로 바뀌어요.`:c1Bad?"온도와 판정 자료를 못 받았어요. 잠시 뒤 다시 받아요.":"온도와 판정을 불러오는 중이에요."}</p>`}${C1T&&C1T.items?c1Cmp():""}`}
 /* XRP 가 아닌 코인의 자세히 보기: 어느 코인이나 받을 수 있는 자료만. 못 받은 것은 없다고 적어요 */
 function c1Other(){const o=c1Cur(),it=c1It(),R=c1Rows(o),B=(C1B&&C1B.items||{})[o.id]||{};if(!R.length)return"";
   const P=XD[perGet("xrp")]?perGet("xrp"):"1개월",n=XD[P],from=kstDay(n),w=R.filter(r=>r[0]>=from),b=((CRY&&CRY.px||{}).rows||{}).BTC||[],bm=new Map(b.map(r=>[r[0],r[1]]));
@@ -2898,7 +2905,7 @@ function c1Other(){const o=c1Cur(),it=c1It(),R=c1Rows(o),B=(C1B&&C1B.items||{})[
     <div><h3>가격 흐름 <small class="sm">기간 처음을 0으로 둔 등락률</small></h3>${w.length>1?lineChart(S,[w[0][0].slice(2),w[w.length-1][0].slice(2)]):'<p class="note">이 기간의 기록이 아직 모자라요.</p>'}</div>
     <div><h3>최근 기사 <small class="sm">제목에 이 코인이 나온 기사, 최근 7일</small></h3><ul class="ihead xart">${N.map(x=>`<li><a href="${esc(/^https?:/.test(x.url||"")?x.url:"#")}" target="_blank" rel="noopener">${esc(x.title)}</a><small>${esc(x.source||"")} · ${ymdhm(x.time)}</small></li>`).join("")||"<li>모은 기사 가운데 이 코인 기사가 없어요.</li>"}</ul></div>
     <p class="insnote">거래소 지갑 물량, 원장 기록, 도입 소식 분류는 지금 XRP만 모으고 있어요. ${E?"":"이 코인의 현물 ETF 자료도 아직 없어요."}</p>`}
-function c1Lines(){const o=c1Cur(),it=c1It(),d=c1Day(o),F=c1Final(),L=[`코인 추적 브리핑이에요. 지금 ${jo(o.n,"을","를")} 추적하고 있어요.${d?` 오늘로 ${d}일째예요.`:""}`];
+function c1Lines(){const o=c1Cur(),it=c1It(),d=c1Day(o),F=c1Final(),L=[`코인 추적 브리핑이에요. 지금 추적하는 메인 코인은 ${jo(o.n,"이에요","예요")}.${d?` 오늘로 ${d}일째예요.`:""}`];
   if(!it)L.push("온도와 판정 자료는 아직 받지 못했어요.");else{const T=it.temp;
     L.push(`시장온도는 ${["w","m","y"].filter(k=>T[k].v!=null).map(k=>`${T[k].name} ${T[k].v}점`).join(", ")}이에요. ${it.flow}`);
     L.push(`추적 판단은 ${C1_V[F.v][1]}예요.`,F.ok&&F.v!=="stop"?F.a.headline:it.judge.line);
@@ -2907,10 +2914,11 @@ function c1Lines(){const o=c1Cur(),it=c1It(),d=c1Day(o),F=c1Final(),L=[`코인 �
     if(it.health.st!=="ok")L.push("일부 자료가 늦거나 비어 있어서 판단이 바뀔 수 있어요.")}
   if(c1Xrp())L.push(...(XBR||[]));return L}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-c1pick],[data-c1ok],[data-c1no],[data-c1keep]");if(!b||!$("cnv").contains(b))return;c1Msg="";
-  if(b.dataset.c1pick){c1Pick=JSON.parse(b.dataset.c1pick);const q=$("c1q");if(q)q.value="";c1Top();$("cnv").querySelector("[data-c1ok]")?.focus();return}
+  if(b.dataset.c1pick){c1Pick=JSON.parse(b.dataset.c1pick);c1PickIn=false;const q=$("c1q");if(q)q.value="";c1Top();$("cnv").querySelector("[data-c1ok]")?.focus();return}
   if(b.dataset.c1no!==undefined){c1Pick=null;c1Top();return}
   if(b.dataset.c1keep!==undefined){c1Set(c1Def());return}
   if(c1Pick)c1Set(c1Pick)});
+document.addEventListener("change",e=>{const b=e.target;if(b.dataset?.c1main===undefined||!$("cnv").contains(b))return;const o=JSON.parse(b.dataset.c1main);c1Msg="";c1Pick=o.id===c1Cur().id?null:o;c1PickIn=!!c1Pick;c1Top();$("cnv").querySelector("[data-c1ok]")?.focus()});
 /* ---------- XRP 자세히 보기 (코인 추적_1종에서 XRP 를 골랐을 때) ---------- */
 let xrp=null,xsel=null;const PERS_X=[["1주","1주"],["1개월","1개월"],["3개월","3개월"],["6개월","6개월"],["1년","1년"]],XD={"1주":7,"1개월":30,"3개월":90,"6개월":180,"1년":365};
 PER_DEF.xrp="1개월";
