@@ -182,11 +182,16 @@ def ret_1y(rows):
     return r1((last / past - 1) * 100) if past else None
 
 
-def first_day(rows):
+def first_day(rows, days=None):
+    """시세가 시작된 날 = 상장한 날. 받아 온 기간(days)의 맨 앞에서 시작하면 그 전부터 상장한 회사라 날짜를 적지 않아요
+    (2026-12-29: 오래된 회사가 모두 '2023-06 상장'으로 보이던 것)"""
     if not rows:
         return None
     d = str(rows[0][0])
-    return f"{d[:4]}-{d[4:6]}-{d[6:8]}" if d[:8].isdigit() else d[:10]
+    d = f"{d[:4]}-{d[4:6]}-{d[6:8]}" if d[:8].isdigit() else d[:10]
+    if days and d <= (datetime.now(KST) - timedelta(days=days - 20)).strftime("%Y-%m-%d"):
+        return None
+    return d
 
 
 # ======================= 한국 =======================
@@ -253,7 +258,7 @@ def run_kr(rv, spec, cache, watch, near_ids, offline, limit):
         def chart(c):
             rows = safe(lambda: kr.chart(c["code"], 365 * rv["recent_ipo_years"] + 200), c["name"], "시세") or []
             c["rows"] = rows
-            c["listed"] = first_day(rows)
+            c["listed"] = first_day(rows, 365 * rv["recent_ipo_years"] + 200)
             cut = (datetime.now(KST) - timedelta(days=365 * rv["recent_ipo_years"])).strftime("%Y-%m-%d")
             c["recent"] = bool(c["listed"]) and c["listed"] > cut
             c["ret1y"] = ret_1y(rows)

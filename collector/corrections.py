@@ -382,6 +382,15 @@ def _fin(F, j):
                 F.put(x.get("name_kr") or x["name"], f"{lb}({fin.get('unit') or '원'})", y, v[i] if i < len(v) else None)
 
 
+def _sprout(F, j):
+    """새싹 후보 보조 점검: 같은 기간의 값을 다시 읽어 달라진 것만 남겨요 (2026-12-29)"""
+    for x in j["items"].values():
+        for k, lb, v in (("gpm", "매출총이익률(%)", "now"), ("listing", "상장 형태", "kind"), ("dilution", "잠재 희석률(%)", "pct")):
+            f = x.get(k) or {}
+            if f.get("resolved") and f.get("as_of_timestamp"):
+                F.put(x["name"], lb, f"{f.get('per') or ''} {f['as_of_timestamp'][:10]}".strip(), f.get(v), f.get("source_url"))
+
+
 def _xrp(F, j):
     for r in (j.get("etf") or {}).get("totals") or []:
         F.day("XRP 현물 ETF", "보유 XRP 개수", r[0], r[1])
@@ -444,6 +453,7 @@ PLAN = {
     "discover": [("discover.json", _fin, 24 * 9, API, None, "재무 자료의 지난 값이 바뀜(사유 미확인)"),
                  ("discover_ai.json", _ai_lines([("total", "정성 평가 점수"), ("one_line", "한 줄 정리")]), 24 * 9, AI, None, AI_WHY)],
     "review": [("review.json", _fin, 24 * 9, API, None, "재무 자료의 지난 값이 바뀜(사유 미확인)"),
+               ("sprout.json", _sprout, 48, FIL, "https://dart.fss.or.kr/", "보고서를 다시 읽어 값이 바뀜(사유 미확인)"),
                ("review_ai.json", _ai_lines([("status", "단계"), ("why", "보는 이유"), ("now", "지금 상황")]), 24 * 9, AI, None, AI_WHY)],
     "xrp": [("briefing_ai.json", _brief("xrp"), 48, AI, None, AI_WHY), ("xrp.json", _xrp, 3, API, "https://xrp-insights.com/", SRC_WHY),
             ("coin_track.json", _cointrack, 3, API, "https://www.okx.com/api/v5/market/candles", "지난 날의 추적 판정이 바뀜(사유 미확인)"), ("coin_track_ai.json", _cointrack_ai, 24 * 10, AI, None, AI_WHY),
