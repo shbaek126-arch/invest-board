@@ -46,6 +46,8 @@ test("검색창마다 결과나 까닭이 보여요", { skip: chromium ? false :
     const p = await browser.newPage({ viewport: { width: 1920, height: 950 } }), errors = [];
     p.on("pageerror", (e) => errors.push(e.message));
     await p.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
+    // 실제 감시 목록이 한도(12개)까지 차면 '종목 추가' 단추가 꺼져서 시험이 멈춰요. 시험용 목록을 써요
+    await p.route("**/api/track", (r) => r.fulfill({ json: { start: "2026-12-23", current: [{ id: "PLUG", type: "us", name: "플러그 파워" }], past: [] } }));
     await p.goto(base + "/index.html");
     const click = (q) => p.evaluate((q) => document.querySelector(q).click(), q), text = (q) => p.evaluate((q) => document.querySelector(q)?.textContent || "", q);
     const type = async (q, v) => { await p.waitForSelector(q, { state: "attached" }); await p.fill(q, v); };

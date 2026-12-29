@@ -16,13 +16,15 @@
   - 판정 줄은 한 번 적으면 고치거나 지우지 않아요. 결과 칸만 때가 되면 한 번 채워요.
   - 판정한 때보다 앞선 시세로 셈해요(판정 시각 전에 끝난 마지막 거래일의 종가). 나중 값으로 유리하게 고르지 않아요.
   - 기준 종가와 결과 종가는 결과를 채우는 날 받은 같은 수정주가 자료에서 함께 읽어요(무상증자·분할로 어긋나지 않게).
+  - 아직 때가 안 된 결과가 나올 날(due)은 휴장일 표로 센 예상일이에요. 판정 줄이 아니라 따로 적어요.
+  - 2026-12-29 뒤에 적는 줄에는 그때 그 판정을 한 까닭(note)을 함께 남겨요. 옛 줄에는 뒤늦게 채우지 않아요.
   - 표본 10건 미만은 '참고용'. 성적이 좋다고 앞으로도 그렇다는 뜻이 아니에요.
 """
 import json
 import statistics
 import sys
 from bisect import bisect_right
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -32,7 +34,7 @@ OUT = D / "score.json"
 KST = timezone(timedelta(hours=9))
 STEPS = (5, 20, 60)
 MIN_N = 10
-FIXED = ("id", "cat", "key", "name", "mk", "label", "at", "backfilled")
+FIXED = ("id", "cat", "key", "name", "mk", "label", "at", "backfilled", "note")
 BENCH = {"KOSPI": "코스피", "KOSDAQ": "코스닥", ".IXIC": "나스닥", "BTC": "비트코인"}
 
 
@@ -65,8 +67,13 @@ def new_calls(old, disc, rev, watch):
         last[(e["cat"], e["key"])] = e
     out = []
 
-    def add(cat, key, name, mk, label, at, back=False):
-        out.append({"id": f"{cat}:{key}:{str(at)[:16]}", "cat": cat, "key": key, "name": name, "mk": mk, "label": label, "at": at, "backfilled": back, "r": {}})
+    def add(cat, key, name, mk, label, at, back=False, note=None):
+        e = {"id": f"{cat}:{key}:{str(at)[:16]}", "cat": cat, "key": key, "name": name, "mk": mk, "label": label, "at": at, "backfilled": back, "r": {}}
+        if note:
+            e["note"] = note
+        out.append(e)
+
+    said = lambda c: ((c.get("log") or [{}])[0]).get("note")  # noqa: E731  카드 기록의 가장 최근 줄
 
     # 발굴: 처음 통과한 때 한 번만 적음
     for c in disc.get("passed") or []:
@@ -78,17 +85,19 @@ def new_calls(old, disc, rev, watch):
         if not e:
             first = min([x["d"] for x in c.get("log") or [] if x.get("d")] or [str(c["t"])[:10]])
             back = first < str(c["t"])[:10]
-            add("review", cid, c["name"], c["mk"], c["status"], (first + "T23:00:00+09:00") if back else c["t"], back)
+            add("review", cid, c["name"], c["mk"], c["status"], (first + "T23:00:00+09:00") if back else c["t"], back, None if back else said(c))
         elif e["label"] != c["status"]:
-            add("review", cid, c["name"], c["mk"], c["status"], c["t"])
+            add("review", cid, c["name"], c["mk"], c["status"], c["t"], note=said(c))
     for it in watch.get("items") or []:
-        st = ((((it.get("trend") or {}).get("tech") or {}).get("stance")) or {}).get("label")
+        tech = (it.get("trend") or {}).get("tech") or {}
+        st = (tech.get("stance") or {}).get("label")
         if it.get("status") != "current" or not st:
             continue
         key = {"kr": "kr:", "us": "us:", "coin": "coin:"}[it["type"]] + it["id"]
         e = last.get(("techins", key))
         if not e or e["label"] != st:
-            add("techins", key, it["name"].split(" (")[0], it["type"], st, watch["updated"])
+            add("techins", key, it["name"].split(" (")[0], it["type"], st, watch["updated"],
+                note=" / ".join(x for x in (tech["stance"].get("line"), (tech.get("invalid") or {}).get("line")) if x) or None)
     return out
 
 
@@ -116,6 +125,24 @@ def fill(e, rows, bench, bname):
         e["bench_name"] = bname
         ch = True
     return ch
+
+
+def due(e):
+    """아직 비어 있는 결과가 나올 예상일 {"5": "2027-01-06"}. 휴장일 표(events.py)로 세고, 표에 없는 임시 휴장은 모르니 예상이에요"""
+    import events as V  # noqa: PLC0415
+    off = {"kr": V.KR_OFF | {date(2026, 12, 25), date(2026, 12, 31)}, "us": V.US_MKT}.get(e["mk"])
+    shut = lambda d: off is not None and (d.weekday() > 4 or d in off)  # noqa: E731  코인은 쉬는 날이 없음
+    d = date.fromisoformat(next(iter(e["r"].values()))["from"] if e["r"] else base_day(e["at"], e["mk"]))
+    while shut(d):
+        d -= timedelta(days=1)
+    out = {}
+    for n in range(1, max(STEPS) + 1):
+        d += timedelta(days=1)
+        while shut(d):
+            d += timedelta(days=1)
+        if n in STEPS and str(n) not in e["r"]:
+            out[str(n)] = d.isoformat()
+    return out
 
 
 def summary(rows):
@@ -190,7 +217,8 @@ def main():
         return 1
     now = datetime.now(KST).isoformat(timespec="seconds")
     OUT.write_text(json.dumps({"updated": now, "as_of_timestamp": now, "max_age_hours": 96, "source_tier": "aggregator_api",
-                               "source_url": "https://m.stock.naver.com/", "steps": STEPS, "min_n": MIN_N, "summary": summary(rows), "missing": errs, "calls": rows},
+                               "source_url": "https://m.stock.naver.com/", "steps": STEPS, "min_n": MIN_N, "summary": summary(rows), "missing": errs,
+                               "due": {e["id"]: x for e in rows if (x := due(e))}, "calls": rows},
                               ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("저장 docs/score.json 판정", len(rows), "건, 결과가 나온 판정", sum(bool(e["r"]) for e in rows), "건, 못 받은 곳", len(errs))
     return 0

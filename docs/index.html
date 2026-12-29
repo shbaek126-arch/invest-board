@@ -279,6 +279,7 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .vptr{border-top:2px solid var(--rule2);margin-top:10px;padding-top:6px}.vptr h3{margin:4px 0 6px}.vptr .perbar{margin-bottom:6px}.vptc .lyax em.vpcl{color:var(--gold);font-weight:700;left:auto;right:0;transform:translateY(-50%)}
 .cosay{margin:4px 0 8px;padding-left:18px;font-size:14px;line-height:1.7}.cogrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px}.corow{display:grid;grid-template-columns:120px 1fr 56px;gap:8px;align-items:center;font-size:13px;margin:3px 0}.corow>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.corow i{height:12px;background:color-mix(in srgb,var(--rule2) 45%,transparent)}.corow i b{display:block;height:100%;background:var(--teal)}.corow em{font-style:normal;text-align:right}
 .cowrap{overflow-x:auto;margin:8px 0}.cot{border-collapse:collapse;font-size:12px}.cot th,.cot td{border:1px solid var(--rule);padding:5px 7px;text-align:center;white-space:nowrap}.cot tbody th{text-align:left;position:sticky;left:0;background:var(--sheet)}.coself{color:var(--mute)}
+.scbox .dt td{padding:5px 8px}.scbox .dt td.r small{display:block}.scbox .scw{min-width:120px}.scbox small.nowr{white-space:nowrap}.scst{border-top:1px solid var(--rule2);margin-top:14px;padding-top:10px}.scst>h4{margin:0 0 6px}.scr{cursor:pointer}.scr .lnk{font-weight:700;text-align:left}.scr.on>td{background:var(--hi)}tr.scd[hidden]{display:none!important}.scd>td{padding:4px 12px 12px!important;text-align:left!important}.scd p,.scab>p{font-size:13.5px;line-height:1.7;margin:4px 0}.scd p>b:first-child,.scd p>.psn:first-child>b:first-child{color:var(--teal);margin-right:4px}.scd h5{margin:6px 0 2px;font-size:13px}
 .agt td{vertical-align:top}.agt td:last-child{white-space:nowrap}.agd{white-space:nowrap;width:92px}.agd small{display:block}.agd .gold{color:var(--gold)}@media(max-width:760px){.cogrid{grid-template-columns:1fr}.corow{grid-template-columns:92px 1fr 52px}}
 .vpch{margin:12px 0 4px}.vpcon{display:grid;gap:3px;max-width:640px}.vpcb{display:grid;grid-template-columns:130px 1fr 110px;align-items:center;gap:8px;font-size:13px}.vpcb>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vpcb i{position:relative;height:12px;border-left:0;background:linear-gradient(var(--rule2),var(--rule2)) center/1px 100% no-repeat}.vpcb i b{position:absolute;top:1px;bottom:1px}.vpcb i b.up{background:var(--up)}.vpcb i b.down{background:var(--down)}.vpcb em{font-style:normal;text-align:right}
 @media(max-width:760px){.vpcb{grid-template-columns:84px 1fr 86px;font-size:12px}}
@@ -2570,9 +2571,9 @@ const BK_MENU="#filters [data-c],#filters [data-topic],#mnav",BK_SKIP="#bkbar,#n
 /* 같은 화면 안에서 아래 세부사항으로 내려가는 단추 */
 const BK_IN="[data-dsi],[data-rvi],[data-spcorr],[data-tri],[data-wsec],[data-wt],[data-osel],[data-psel],[data-pdj],[data-gjump],[data-evg],[data-evo],[data-mongo],[data-vpi],tr[data-cmd],[data-cmdgo],tr[data-cmf],[data-stpk],tr[data-stpr]";
 const bkName=c=>((CATS.find(x=>x[0]===c)||[])[1]||"").replace(/^[^\w가-힣]+\s*/,"").replace(/\s*\(.*\)$/,"")+(ANA.includes(c)?"":" 뉴스");
-const bkGet=()=>({cat,tsel:tsel.slice(),csel:csel.slice(),wmk,pick,q:$("q").value,qCtx,qFrom,newsLimit,dup:[...openDup],wtSel,wtTab,oSel,oTag,pSel,pTag,dsSel,dsView,dsMk,rvSel,rvView,rvMk,trSel,trView,gMkt,gOpen:[...gOpen],msub,irk,mfiler,per:JSON.stringify(per),tgrp,tth,wsec,xsel,openSec,pickInst,vpSel,evOpen,evBackY,cmdSel,cmdGrp,cmdFm,stpSec,stpMk,stpEv,stpSel,stpFt,st:["indv","indk","indg","tfg","tfk","tfs","evs","evp","evv"].map(k=>[k,store.get(k,null)])});
+const bkGet=()=>({cat,tsel:tsel.slice(),csel:csel.slice(),wmk,pick,q:$("q").value,qCtx,qFrom,newsLimit,dup:[...openDup],wtSel,wtTab,oSel,oTag,pSel,pTag,dsSel,dsView,dsMk,rvSel,rvView,rvMk,trSel,trView,gMkt,gOpen:[...gOpen],scx:[...scOpen],sca:[...scAll],msub,irk,mfiler,per:JSON.stringify(per),tgrp,tth,wsec,xsel,openSec,pickInst,vpSel,evOpen,evBackY,cmdSel,cmdGrp,cmdFm,stpSec,stpMk,stpEv,stpSel,stpFt,st:["indv","indk","indg","tfg","tfk","tfs","evs","evp","evv"].map(k=>[k,store.get(k,null)])});
 function bkSet(v){({cat,wmk,pick,qCtx,qFrom,wtSel,wtTab,oSel,oTag,pSel,pTag,dsSel,dsView,dsMk,rvSel,rvView,rvMk,trSel,trView,gMkt,msub,irk,mfiler,tgrp,tth,wsec,xsel,openSec,pickInst,vpSel,evOpen,evBackY,cmdSel=cmdSel,cmdGrp=cmdGrp,cmdFm=cmdFm,stpFt="",stpSec=stpSec,stpMk=stpMk,stpEv=stpEv,stpSel=stpSel}=v);
-  per=JSON.parse(v.per);gOpen.clear();v.gOpen.forEach(k=>gOpen.add(k));openDup.clear();v.dup.forEach(k=>openDup.add(k));window._xlast=xsel;$("q").value=v.q;tsel=v.tsel.slice();csel=v.csel.slice();saveSel();
+  per=JSON.parse(v.per);gOpen.clear();v.gOpen.forEach(k=>gOpen.add(k));for(const [S,a] of [[scOpen,v.scx],[scAll,v.sca]]){S.clear();(a||[]).forEach(k=>S.add(k))}openDup.clear();v.dup.forEach(k=>openDup.add(k));window._xlast=xsel;$("q").value=v.q;tsel=v.tsel.slice();csel=v.csel.slice();saveSel();
   for(const [k,x] of [["cat",cat],["wtsel",wtSel],["wttab",wtTab],["osel",oSel],["otag",oTag],["psel",pSel],["ptag",pTag],["dsview",dsView],["dsmk",dsMk],["rvview",rvView],["rvmk",rvMk],["trview",trView],["gmkt",gMkt],["gopen",v.gOpen],["msub",msub],["per",per],["tgrp",tgrp],["vpsel",vpSel],["cmdsel",cmdSel],["stpsec",stpSec],["stpmk",stpMk],["stpev",stpEv],...v.st])if(x!=null)store.set(k,x);else localStorage.removeItem(k)}
 /* 표처럼 본문 안에서 따로 넘기는 칸의 자리도 함께 적어요 */
 const bkSame=e=>[...$("newsgrid").getElementsByTagName(e.tagName)].filter(x=>x.className===e.className&&x.offsetParent);
@@ -4960,16 +4961,95 @@ function agBox(){if(!AGD){AGD={items:[],wait:true};loadAgenda();return""}if(AGD.
     <p class="sm">한국 시간 날짜 기준이에요. '예상'은 공식 날짜가 나오기 전이라 법정 기한이나 지난 발표로 짐작한 날이에요. 금리·물가 같은 발표를 읽는 법은 <button class="lnk" data-evgo>🗓️ 지표해석</button>에 있어요.${late?" ⚠ 일정 정리가 늦어지고 있어요.":""}</p></div>`}
 /* ---------- 🎯 판정 성적 (2026-12-22, collector/scoreboard.py → score.json) ---------- */
 let SCR=null;const SCN={discover:["조건을 통과한 회사","🔎 종목 발굴"],review:["관찰 카드 단계","🌱 투자검토"],techins:["RSI·OBV 판단 스탠스","🔭 종목 감시"]};
-async function loadScore(){try{SCR=await getJSON("score.json")}catch{SCR={fail:true}}if(cat==="track")renderTrack();if(cat==="discover")renderDiscover();if(cat==="review")renderReview()}
+async function loadScore(){try{SCR=await getJSON("score.json")}catch{SCR={fail:true}}scDraw()}
+/* 판정마다의 뜻과 읽는 법 (2026-12-29 사용자 요청): head 한 줄, mean 무슨 뜻, rule 어떻게 정하나, flow 이렇게 되면, judge 판단에 쓰는 법.
+   side 는 견주는 쪽이에요. -1 은 '조심' 쪽 판정이라 시장보다 낮은 결과가 판정과 같은 방향이에요. 정하는 규칙(review.py·cardswap.py·techins.py·screener)이 바뀌면 함께 고쳐요 */
+const SC_G={
+ "검토":{side:1,head:"숫자로 가능성이 보이기 시작한 회사",mean:"매출 증가나 이익률처럼 카드에 적어 둔 조건 가운데 일부가 실제 실적으로 확인된 단계예요. 관찰보다 한 걸음 앞이지만, 조건이 모두 확인된 '투자 가능' 단계는 아니에요.",
+  rule:"정해진 숫자 선을 넘으면 저절로 붙는 이름이 아니에요. 보이토스가 매주 분기 실적과 공시를 읽고 카드의 확인 조건과 위험 신호를 하나씩 맞춰 본 뒤 정해요. 검토 단계는 후보 조건에 잠시 안 맞아도 자동 교체로 빠지지 않지만, 위험 공시나 위험 신호가 확인되면 빠질 수 있어요.",
+  flow:[{when:"남은 조건까지 실적으로 확인되면",then:"투자 가능 단계로 올라가고, 그날부터 새 판정으로 따로 셈해요."},{when:"매출이나 이익률이 꺾이면",then:"관찰로 내려가거나 보류가 돼요. 이미 적은 검토 판정의 성적은 지워지지 않아요."},{when:"조건은 그대로인데 주가만 내리면",then:"회사가 나빠진 것인지 시장이 함께 내린 것인지 '시장 대비'로 나눠 봐요."}],
+  judge:"주가 결과보다 카드의 조건이 지켜지는지를 먼저 견줘요. 검토는 다음 분기 실적까지 보는 판정이라 5거래일 결과로는 맞고 틀림을 가리기 어렵고, 60거래일 뒤 결과와 다음 분기 실적이 같은 쪽을 가리키는지가 더 중요해요."},
+ "관찰":{side:1,head:"가능성은 있지만 아직 증명이 필요한 회사",mean:"분야나 제품은 기대되지만 실적으로 확인된 것이 적은 단계예요. 좋게 봐서 고른 회사라는 뜻이 아니라, 무엇이 확인돼야 하는지 적어 두고 지켜보기 시작했다는 뜻이에요.",
+  rule:"카드를 처음 만들 때 대부분 여기에서 시작해요. 보이토스가 매주 실적과 공시로 조건을 다시 확인해요. 위험 신호가 확인되거나, 두 주 연속 새싹 후보 조건에 안 맞거나, 8주 동안 확인된 조건이 하나도 없으면 다른 회사로 바뀔 수 있어요.",
+  flow:[{when:"흑자 전환이나 매출 증가 같은 조건이 확인되면",then:"검토로 올라가고, 그날부터 새 판정으로 따로 셈해요."},{when:"위험 신호가 확인되면",then:"보류가 되거나 관찰 카드에서 빠져요. 빠진 회사의 성적도 여기에는 그대로 남아요."},{when:"확인된 조건 없이 주가만 크게 오르면",then:"기대가 실적보다 먼저 움직인 것이에요. 다음 분기 숫자가 따라오는지가 갈림길이에요."}],
+  judge:"관찰은 오를 것이라는 판정이 아니에요. 그래서 등락보다 회사마다 '확인된 조건'이 몇 개로 늘었는지를 견줘요. 적자이거나 갓 상장한 회사가 많아 오르내림이 크니, 가운데 값과 함께 가장 좋은 곳과 나쁜 곳의 차이도 봐요."},
+ "투자 가능":{side:1,head:"미리 정한 검토 조건이 확인된 회사",mean:"카드에 적어 둔 확인 조건이 실적과 공시로 확인됐다는 뜻이에요. 매매하라는 뜻이 아니라 직접 판단할 차례가 됐다는 표시예요.",rule:"보이토스가 확인 조건과 위험 신호를 모두 맞춰 본 뒤 정해요.",
+  flow:[{when:"결과가 시장보다 꾸준히 나으면",then:"카드의 조건이 쓸모 있었다는 근거가 쌓여요."},{when:"조건은 맞았는데 시장보다 못하면",then:"좋은 실적이 이미 주가에 들어 있었는지 PER과 지난 1년 주가를 확인해요."}],judge:"조건이 확인된 날의 주가가 이미 많이 오른 자리였는지 함께 견줘요."},
+ "보류":{side:-1,head:"포기 조건에 걸렸거나 잠시 멈춘 회사",mean:"위험 신호가 나왔거나 확인할 자료가 없어 판단을 멈춘 단계예요.",rule:"보이토스가 카드의 위험 신호를 확인했을 때 붙여요.",
+  flow:[{when:"보류 뒤에 시장보다 더 내리면",then:"미리 정한 위험 신호가 제 몫을 한 것이에요."},{when:"보류 뒤에 시장보다 더 오르면",then:"위험 신호의 기준이 너무 빡빡했는지 다시 봐요."}],judge:"시장보다 낮은 결과가 판정과 같은 방향이에요. 다른 단계와 반대로 읽어요."},
+ "조건 모두 통과":{side:1,head:"종목 발굴의 숫자 조건을 모두 넘은 회사",mean:"매출과 이익의 성장, 이익률, 빚, 현금흐름, 주가 부담 같은 조건을 하나도 빠짐없이 넘었다는 뜻이에요.",
+  rule:"정해진 숫자 선으로만 정해요. 처음 통과한 날 한 번만 적고, 나중에 조건에서 벗어나도 이 기록은 지우지 않아요.",
+  flow:[{when:"5·20·60거래일 결과가 모두 시장보다 나으면",then:"발굴 조건이 쓸모 있었다는 근거가 쌓여요."},{when:"시장보다 못한 결과가 이어지면",then:"좋은 회사인 것이 이미 주가에 들어 있었는지, 조건이 지난 실적에만 기대는지 다시 봐요."}],
+  judge:"발굴 조건은 여러 해 실적을 보는 기준이라 며칠 사이의 등락과는 거리가 멀어요. 20·60거래일 결과가 찬 뒤에 다른 판정과 견줘요."},
+ "공시 확인 대기":{side:0,head:"공시나 기사 원문을 먼저 확인할 상태",mean:"중요한 공시가 나왔거나 거래가 갑자기 늘어, 까닭을 원문으로 확인하기 전까지 차트 판정을 미뤄 둔 상태예요. 오른다거나 내린다는 판정이 아니에요.",
+  rule:"최근 5거래일 안에 중요한 공시가 있거나 거래대금이 평소의 3배 이상이면 규칙으로 붙어요.",
+  flow:[{when:"원문 내용이 실적에 도움이 되면",then:"다음 판독에서 조건 점검 구간으로 바뀌는지 봐요."},{when:"원문이 증자나 계약 해지처럼 부담이 되는 내용이면",then:"차트가 좋아 보여도 그 내용을 앞에 둬요."}],judge:"방향이 없는 판정이라 등락의 부호보다 폭을 봐요. 위아래로 크게 벌어질수록 원문 확인이 중요했다는 뜻이에요."},
+ "조건 점검 구간":{side:0,head:"조건이 맞는지 살피는 상태",mean:"흐름이 나쁘지 않지만 거래 회복이나 평균선 유지 같은 조건이 더 확인돼야 하는 상태예요.",
+  rule:"RSI, OBV, 거래대금을 정해진 규칙으로 읽어 큰 사건도 없고 뚜렷한 엇갈림도 없을 때 붙어요.",
+  flow:[{when:"거래가 붙고 OBV가 평균선 위를 지키면",then:"흐름을 믿을 근거가 늘어요."},{when:"OBV가 평균선 아래로 내려가면",then:"수급 약화 경계로 바뀌는지 봐요."}],judge:"시장 대비 값이 0 근처면 판정대로 방향이 정해지지 않은 상태였던 것이에요. 한쪽으로 크게 기울면 어떤 조건이 먼저 바뀌었는지 종목별로 확인해요."},
+ "수급 약화 경계":{side:-1,head:"거래 흐름이 받쳐 주지 못해 조심할 상태",mean:"상승 근거가 거래 많은 하루이틀에 기대거나, 가격과 거래 흐름이 엇갈렸거나, 내림세가 이어지는 상태예요.",
+  rule:"RSI와 가격의 엇갈림, 거래가 몰린 날을 뺀 순유입, 추세를 정해진 규칙으로 읽어서 붙어요.",
+  flow:[{when:"그 뒤 시장보다 낮은 결과가 이어지면",then:"경계 표시가 제 몫을 했다는 근거가 쌓여요."},{when:"그 뒤 시장보다 더 오르면",then:"경계가 너무 일렀던 것이에요. 거래가 다시 붙었는지 확인해요."}],judge:"조심하자는 판정이라 시장보다 낮은 결과가 판정과 같은 방향이에요. 등락이 플러스여도 시장보다 못 올랐으면 경계가 맞은 쪽으로 읽어요."}};
+const scOpen=new Set(),scAll=new Set(),SC_N=()=>innerWidth<=760?5:12,SC_ORD=["투자 가능","검토","관찰","보류","조건 모두 통과","공시 확인 대기","조건 점검 구간","수급 약화 경계"];
+const scMd=d=>{const [,m,x]=String(d).slice(0,10).split("-");return `${+m}월 ${+x}일`},scPp=v=>v==null?"-":(v>0?"+":"")+v.toFixed(1)+"%p",scAb=v=>Math.abs(v).toFixed(1);
+const scAt=x=>kstYmd(x.at),scMv=v=>+scAb(v)===0?"거의 그대로였어요":`${scAb(v)}% ${v>0?"올랐어요":"내렸어요"}`,scVs=v=>+scAb(v)===0?"시장과 거의 같았어요":`시장보다 ${scAb(v)}%포인트 ${v>0?"높았어요":"낮았어요"}`;
+const kstYmd=t=>new Date(new Date(t).getTime()+324e5).toISOString().slice(0,10);
+const scDue=(x,n)=>((SCR.due||{})[x.id]||{})[n];
+const scNext=(L,n)=>L.map(x=>scDue(x,n)).filter(Boolean).sort()[0];
+/* 종목 이야기는 아이디마다 자기 것만. 합계에는 보드 전체 판정이 들어가요 */
+const scMine=(k,x)=>k==="review"?!RAI||!!(rvCards()[x.key]||rvPast()[x.key]):k==="techins"?trkList().current.some(c=>c.type+":"+c.id===x.key):true;
+/* 받은 숫자로 고르는 '지금은 이렇게 읽어요' */
+function scRead(l,s,L,ST){const g=SC_G[l]||{},done=ST.filter(n=>s[n]&&s[n].n);
+  if(!done.length){const d=scNext(L,ST[0]);return `아직 ${ST[0]}거래일이 지난 기록이 없어서 읽을 결과가 없어요.${d?` 첫 결과는 ${scMd(d)} 종가로 나올 예상이에요.`:""}`}
+  const out=done.map(n=>{const v=s[n];return `${n}거래일이 지난 ${v.n}건의 가운데 값은 ${scMv(v.med)}.${v.ex_med==null?"":` 같은 기간 ${scVs(v.ex_med)}. 시장보다 나은 것은 ${v.n_ex}건 가운데 ${v.beat}건이에요.`}`});
+  const n=done[done.length-1],v=s[n];
+  if(v.small)out.push(`${v.n}건뿐이라 한두 종목의 움직임에 좌우돼요. 아직 이 판정이 잘 맞는다거나 틀린다고 말할 수 없어요.`);
+  else{if(v.ex_med!=null)out.push(g.side<0?(v.ex_med<0?"조심하자는 판정과 같은 방향이에요.":"조심하자는 판정과 다른 방향이에요."):g.side>0?(v.ex_med<0?"지금까지는 이 이름이 붙은 회사가 시장보다 나았다고 볼 근거가 없어요.":"지금까지는 시장보다 나은 쪽이에요."):"방향을 정한 판정이 아니라서 맞고 틀림으로 세지 않아요.");
+    out.push(`건수는 ${SCR.min_n||10}건을 넘었지만 ${n<60?"아직 짧은 기간의 결과예요.":"지난 결과일 뿐이에요."}`)}
+  const D=[...new Set(L.filter(x=>x.r[n]).map(x=>x.r[n].from))].sort();
+  if(v.n>D.length&&D.length<=4)out.push(`셈을 시작한 날이 ${D.map(scMd).join(", ")}${D.length>1?`의 ${D.length}일`:" 하루"}에 몰려 있어서, 그때의 시장 분위기가 함께 섞여 있어요.`);
+  return out.join(" ")}
+/* 종목 한 줄을 눌렀을 때: 결과 읽기 + 그때 적은 말 + 지금 상태 */
+function scMore(k,x,ST){const p=(h,t)=>t?`<p><b>${h}</b> ${t}</p>`:"",R=ST.filter(n=>x.r[n]).map(n=>{const v=x.r[n];return `${scMd(v.from)} 종가에서 ${n}거래일 뒤인 ${scMd(v.to)} 종가까지 ${scMv(v.ret)}.${v.ex==null?" 시장 등락은 받지 못했어요.":` 같은 기간 ${esc(x.bench_name||"시장")} 등락은 ${wpc(v.bench)}라서 ${scVs(v.ex)}.`}`}).join(" ");
+  const nx=ST.filter(n=>!x.r[n]&&scDue(x,n)).map(n=>`${n}거래일 결과는 ${scMd(scDue(x,n))}`);
+  let h=p("결과 읽기",R||"아직 첫 결과가 나올 때가 안 됐어요.")+p("다음 결과",nx.length?nx.join(", ")+" 종가로 나올 예상이에요. 임시 휴장이 끼면 늦어져요.":"");
+  if(k==="review"){const c=rvCards()[x.key]||rvPast()[x.key];if(!c)return h;const at=scAt(x),G=(c.log||[]).slice().sort((a,b)=>String(a.d).localeCompare(String(b.d))),was=x.note||(G.filter(g=>g.d<=at).pop()||{}).note,aft=G.filter(g=>g.d>at);
+    h+=p("판정할 때 적은 말",was?esc(was):"")+p("왜 가능성이 있나",esc(c.why||""))+(aft.length?`<p><b>그 뒤 확인한 것</b></p><ul class="rvlog">${aft.map(g=>`<li><span class="mono sm">${esc(g.d)}</span> ${esc(g.note)}</li>`).join("")}</ul>`:"")+p("지금",c.now?`${esc(c.now)} <small class="sm">${esc(kstYmd(c.t))}에 쓴 글</small>`:"")
+      +`<div class="rvcc"><div><h5>확인 필요 체크리스트</h5>${rvCond(c.buy_if,false)}</div><div><h5>위험 신호 점검 항목</h5>${rvCond(c.quit_if,true)}</div></div>`+(rvCards()[x.key]?`<p><button class="lnk" data-rvi="${esc(x.key)}">관찰 카드 보기</button></p>`:`<p class="note">${c.until?esc(c.until)+"에 ":""}관찰 카드에서 빠진 회사예요. 성적 기록은 그대로 남겨요.</p>`)}
+  else if(k==="techins"){const it=((WT&&WT.items)||[]).find(i=>i.type+":"+i.id===x.key),t=it&&it.trend&&it.trend.tech;
+    h+=p("그때 까닭",x.note?esc(x.note):"까닭을 함께 적기 전의 기록이라 남아 있지 않아요.")+(t&&t.stance?p("지금 판정",esc(t.stance.line))+p("이 판정이 바뀌는 기준",esc((t.invalid||{}).line||"")):"")}
+  else{const c=((DSC&&DSC.passed)||[]).find(c=>c.id===x.key);h+=p("지금",c?`지금도 조건을 모두 넘고 있어요. ${esc((c.insight||{}).line||"")}`:DSC&&DSC.passed?"가장 최근 발굴에서는 통과 명단에 없어요. 조건에서 벗어났거나 자료를 못 받아 보류된 경우예요.":"")}
+  return h}
+function scTbl(k,l,L,ST){const key=k+"|"+l,M=L.filter(x=>scMine(k,x)).slice().sort((a,b)=>String(b.at).localeCompare(String(a.at))),V=scAll.has(key)?M:M.slice(0,SC_N()),rv=k==="review",hid=L.length-M.length,met=(c,q)=>{const A=(c&&c[q])||[];return A.length?[A.filter(x=>x.met===true).length,A.length]:null};
+  if(!M.length)return hid?`<p class="note">내 목록에 있는 종목은 없어요. 위 숫자는 보드 전체의 ${L.length}건으로 셈한 값이에요.</p>`:"";
+  const r=x=>{const f=ST.find(n=>x.r[n]),v=f&&x.r[f],on=scOpen.has(x.id),c=rv?rvCards()[x.key]||rvPast()[x.key]:null,b=met(c,"buy_if"),q=met(c,"quit_if");
+    const cell=n=>{const v=x.r[n],d=scDue(x,n);return v?`<td class="r mono ${sgn(v.ret)}" data-v="${v.ret}">${wpc(v.ret)}</td>`:`<td class="r"><small class="sm nowr">아직${d?`(${+d.slice(5,7)}/${+d.slice(8,10)})`:""}</small></td>`};
+    return `<tr class="scr${on?" on":""}" data-scx="${esc(x.id)}"><td class="nm"><button type="button" class="lnk" aria-expanded="${on}">${esc(x.name)}</button></td><td data-v="${esc(scAt(x))}">${scMd(scAt(x))}</td>${ST.map(cell).join("")}<td class="r mono">${v&&v.bench!=null?wpc(v.bench):"-"}</td><td class="r mono ${v?sgn(v.ex):""}">${v?scPp(v.ex):"-"}</td>${rv?`<td class="r mono"${b?` data-v="${b[0]/b[1]}"`:""}>${b?`${b[0]}/${b[1]}`:"-"}</td><td class="r mono ${q&&q[0]?"down":""}"${q?` data-v="${q[0]/q[1]}"`:""}>${q?`${q[0]}/${q[1]}`:"-"}</td>`:""}</tr><tr class="det scd"${on?"":" hidden"}><td colspan="${ST.length+(rv?6:4)}">${scMore(k,x,ST)}</td></tr>`};
+  return `<div class="otw"><table class="dt srt sct" data-sk="sc_${k}"><thead><tr><th data-al="l">종목</th><th>판정한 날</th>${ST.map(n=>`<th class="r">${n}거래일 뒤</th>`).join("")}<th class="r">같은 기간 시장</th><th class="r">시장 대비</th>${rv?'<th class="r">확인된 조건</th><th class="r">위험 신호</th>':""}</tr></thead><tbody>${V.map(r).join("")}</tbody></table></div>
+    <p class="sm">종목 이름을 누르면 자세한 설명이 바로 아래에 펼쳐져요. 시장 등락과 시장 대비는 가장 먼저 나온 결과(${ST[0]}거래일) 기준이고, '아직' 옆 괄호는 결과가 나올 예상일이에요.${hid?` 내 목록에 없는 ${hid}건은 합계에만 들어 있어요.`:""}</p>${M.length>V.length?`<button class="lnk" data-scall="${esc(key)}">나머지 ${M.length-V.length}건 더 보기</button>`:""}`}
+function scAbout(k,L,ST){const x=L.filter(x=>x.r[ST[0]]&&x.r[ST[0]].ex!=null&&scMine(k,x)).slice(-1)[0],v=x&&x.r[ST[0]],n=ST.length;
+  return `<div class="xin scab"><h4>이 성적표는 무엇인가요</h4>${xBox({mean:`보이토스가 종목에 붙인 판정이 그 뒤 주가와 얼마나 맞았는지 되돌아보는 기록이에요. 판정한 때보다 앞서 끝난 마지막 종가를 출발점으로 삼고, 장이 열린 날로 ${ST.join("일, ")}일이 지난 뒤의 종가와 견줘요. 달력으로는 대략 1주, 1개월, 3개월 뒤예요.`,
+    so:v?`${x.name}${josa(x.name,"을","를")} 예로 들면, ${scMd(v.from)} 종가부터 ${scMd(v.to)} 종가까지 ${scMv(v.ret)}. 같은 기간 ${x.bench_name||"시장"} 등락이 ${wpc(v.bench)}였으니 ${scVs(v.ex)}. 이 차이가 '시장 대비'이고, 시장 전체의 오르내림을 뺀 그 종목만의 움직임이에요.`:"아직 결과가 나온 판정이 없어요.",
+    flow:[{when:"등락은 플러스인데 시장 대비가 마이너스면",then:"올랐어도 시장만큼은 못 오른 것이에요. 판정이 좋아서가 아니라 시장이 좋아서 오른 몫이 커요."},{when:"가운데 값은 낮은데 '가장 좋은 곳'만 크게 높으면",then:"한두 곳만 잘된 것이라 판정 전체가 맞았다고 보기 어려워요."},{when:`${ST[0]}거래일 결과와 ${ST[n-1]}거래일 결과가 반대면`,then:"짧은 흔들림과 긴 흐름이 달랐던 것이에요. 실적을 보는 판정은 긴 쪽을 더 무겁게 봐요."}],
+    judge:`건수, 시장 대비, 시장보다 나은 비율을 차례로 봐요. ${SCR.min_n||10}건이 안 되면 '참고용'이고, 세 기간이 같은 쪽을 가리킬 때 비로소 그 판정을 얼마나 믿을지 생각해 볼 수 있어요. 지난 성적이 앞으로를 뜻하지는 않아요.`})}
+    <p><b>가운데 값</b> 결과를 크기순으로 세웠을 때 한가운데 있는 값이에요. 한 종목이 크게 올라도 평균처럼 끌려 올라가지 않아요.</p><p><b>기록하는 방법</b> 한 번 적은 판정과 결과는 고치거나 지우지 않아요. 판정이 바뀌면 새 줄로 적어서 같은 종목이 여러 번 들어갈 수 있어요.</p></div>`}
 function scBox(k){if(!SCR){SCR={wait:true};loadScore();return""}if(SCR.wait||SCR.fail)return"";const S=(SCR.summary||{})[k];if(!S)return"";const ST=SCR.steps||[5,20,60];
-  const L=(SCR.calls||[]).filter(x=>x.cat===k),done=L.filter(x=>Object.keys(x.r||{}).length);
-  const cell=v=>!v||!v.n?'<td class="r"><small class="sm">아직</small></td>':`<td class="r mono"><span class="${sgn(v.med)}">${wpc(v.med)}</span><br><small class="sm">시장 대비 ${v.ex_med==null?"-":(v.ex_med>0?"+":"")+v.ex_med.toFixed(1)+"%p"}<br>${v.n}건${v.small?" · 참고용":""}</small></td>`;
+  const L=(SCR.calls||[]).filter(x=>x.cat===k),done=L.filter(x=>Object.keys(x.r||{}).length),LB=Object.keys(S).sort((a,b)=>SC_ORD.indexOf(a)-SC_ORD.indexOf(b)),of=l=>L.filter(x=>x.label===l);
+  /* 결과가 나온 기간만 한 줄씩. 아직 안 나온 기간은 빈칸 대신 '다음 결과' 칸에 */
+  const rows=l=>{const s=S[l],A=of(l),N=ST.filter(n=>s[n]&&s[n].n),wait=ST.filter(n=>!N.includes(n)).map(n=>{const d=scNext(A,n);return `${n}일 ${d?`${+d.slice(5,7)}/${+d.slice(8,10)} 예상`:"아직"}`}).join(" · ")||"모두 나옴",keys=new Set(A.map(x=>x.key)).size,m=Math.max(1,N.length);
+    const head=`<td class="nm"><b>${esc(l)}</b></td><td class="r mono">${s.n_all}건<small class="sm">${keys}곳</small></td>`;
+    if(!N.length)return `<tr>${head}<td class="r"><small class="sm">아직</small></td><td class="r">-</td><td class="r">-</td><td class="r">-</td><td class="r">-</td><td class="r">-</td><td class="scw"><small class="sm">${wait}</small></td></tr>`;
+    return N.map((n,i)=>{const v=s[n],R=A.filter(x=>x.r[n]).sort((a,b)=>b.r[n].ret-a.r[n].ret),e=x=>`<span class="${sgn(x.r[n].ret)}">${wpc(x.r[n].ret)}</span>${scMine(k,x)?`<small class="sm">${esc(x.name)}</small>`:""}`;
+      return `<tr>${head}<td class="r mono">${n}일 · ${v.n}건${v.small?'<small class="sm">참고용</small>':""}</td><td class="r mono"><span class="${sgn(v.med)}">${wpc(v.med)}</span></td><td class="r mono"><span class="${sgn(v.ex_med)}">${scPp(v.ex_med)}</span></td><td class="r mono">${v.beat==null?"-":`${v.beat}/${v.n_ex}건<small class="sm">${Math.round(v.beat/v.n_ex*100)}%</small>`}</td><td class="r mono">${e(R[0])}</td><td class="r mono">${e(R[R.length-1])}</td><td class="scw"><small class="sm">${wait}</small></td></tr>`}).join("")};
+  const one=l=>{const g=SC_G[l]||{},rv=k==="review";return `<section class="scst"><h4>${rv?`<span class="trtag ${RSTC[l]||""}">${esc(l)}</span>`:esc(l)} <small class="sm">${esc(g.head||"")}</small></h4><div class="xin">${xBox({mean:g.mean,so:scRead(l,S[l],of(l),ST),flow:g.flow,judge:g.judge})}${g.rule?`<p><b>어떻게 정하나</b> ${esc(g.rule)}</p>`:""}</div>${scTbl(k,l,of(l),ST)}</section>`};
   return `<details class="wide sigbox scbox" data-keep="sc_${k}"${store.get("sc_"+k,false)?" open":""}><summary><b>🎯 판정 성적</b> <small class="sm">${SCN[k][0]} · 기록 ${L.length}건, 결과 나온 것 ${done.length}건 · 눌러서 펼치기</small></summary>
-    <p class="note">보이토스가 내놓은 판정이 그 뒤 실제로 어떻게 됐는지 그대로 적어요. 판정한 날 종가부터 ${ST.join("·")}거래일 뒤 등락의 가운데 값이고, 한 번 적은 판정은 고치거나 지우지 않아요.</p>
-    <table class="dt nst"><thead><tr><th>판정</th>${ST.map(n=>`<th class="r">${n}거래일 뒤</th>`).join("")}</tr></thead><tbody>${Object.entries(S).map(([l,s])=>`<tr><td><b>${esc(l)}</b><br><small class="sm">기록 ${s.n_all}건</small></td>${ST.map(n=>cell(s[n])).join("")}</tr>`).join("")}</tbody></table>
-    ${done.length?`<details><summary><small class="sm">판정 하나하나 보기</small></summary><ul class="cosay">${done.slice().reverse().slice(0,30).map(x=>`<li><b>${esc(x.name)}</b> ${esc(x.label)} <small class="sm">${esc(String(x.at).slice(0,10))}${x.backfilled?" · 카드 기록으로 되짚어 적음":""}</small> ${Object.entries(x.r).map(([n,v])=>`${n}일 ${wpc(v.ret)}`).join(" · ")}</li>`).join("")}</ul></details>`:`<p class="note">기록을 2026-12-22에 시작해서 첫 결과는 판정하고 ${ST[0]}거래일이 지난 뒤부터 나와요.</p>`}
+    <div class="otw"><table class="dt srt scsum" data-sk="scsum_${k}"><thead><tr><th>판정</th><th class="r">기록</th><th class="r">결과 나온 것</th><th class="r">등락 가운데 값</th><th class="r">시장 대비</th><th class="r">시장보다 나은 것</th><th class="r">가장 좋은 곳</th><th class="r">가장 나쁜 곳</th><th data-al="l">다음 결과</th></tr></thead><tbody>${LB.map(rows).join("")}</tbody></table></div>
+    ${scAbout(k,L,ST)}${LB.map(one).join("")}
     ${(SCR.missing||[]).length?`<p class="note">⏸ 시세를 못 받아 보류한 종목 ${SCR.missing.length}곳</p>`:""}
-    <p class="sm">${SCR.min_n||10}건이 안 되면 우연일 수 있어 '참고용'이에요. 같은 종목이 여러 번 들어갈 수 있고, 지난 성적이 앞으로를 뜻하지 않아요. 기준 ${ymdhm(SCR.updated)} · 시세 <a href="${esc(SCR.source_url)}" target="_blank" rel="noopener">네이버 증권</a>·코인베이스</p></details>`}
+    <p class="sm">${k==="review"?"2026-12-22 전의 판정은 관찰 카드의 기록 날짜로 되짚어 적었어요. ":""}기준 ${ymdhm(SCR.updated)} · 시세 <a href="${esc(SCR.source_url)}" target="_blank" rel="noopener">네이버 증권</a>·코인베이스</p></details>`}
+document.addEventListener("click",e=>{const m=e.target.closest("[data-scall]");if(m){scAll.add(m.dataset.scall);scDraw();return}
+  const t=e.target.closest("tr[data-scx]");if(!t||e.target.closest("a"))return;const id=t.dataset.scx,on=!scOpen.has(id);on?scOpen.add(id):scOpen.delete(id);t.classList.toggle("on",on);t.querySelector("[aria-expanded]").setAttribute("aria-expanded",on);const d=t.nextElementSibling;if(d&&d.classList.contains("scd"))d.hidden=!on});
+function scDraw(){if(cat==="track")renderTrack();if(cat==="discover")renderDiscover();if(cat==="review")renderReview()}
 /* ---------- 📈 모의투자 자산 추세 (2026-12-15): 내 모의투자 평가금액이 기간 동안 늘었나 줄었나 ----------
    감시 자료의 날마다 종가(chart)에 지금 넣어 둔 수량을 곱해 원화로 더해요. 미국주식은 지금 환율, 코인은 지금 업비트 원화값/달러값 비율로 바꿔요.
    수량·평단은 이 화면 안에서만 계산하고 어디에도 보내지 않아요 */

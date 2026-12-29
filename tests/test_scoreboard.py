@@ -48,6 +48,12 @@ s = S.summary([before])["techins"]["ㄱ"]
 check("10건 미만은 참고용", s["5"]["n"] == 1 and s["5"]["small"])
 w = {"updated": "2026-12-22T10:00:00+09:00", "items": [{"id": "000001", "type": "kr", "name": "가", "status": "current", "trend": {"tech": {"stance": {"label": "ㄱ"}}}}]}
 check("스탠스가 그대로면 다시 적지 않음", S.new_calls([before], {}, {}, w) == [])
+check("새 판정에는 그때 까닭도 적음", S.new_calls([], {}, {}, {**w, "items": [{**w["items"][0], "trend": {"tech": {"stance": {"label": "ㄱ", "line": "까닭"}, "invalid": {"line": "기준"}}}}]})[0]["note"] == "까닭 / 기준")
+check("적은 까닭은 고치지 못함", not S.kept([dict(before, note="a")], [dict(before, note="b")]) and not S.kept([before], [dict(before, note="b")]))
+u = lambda mk, at: S.due({"mk": mk, "at": at, "r": {}})  # noqa: E731
+check("결과 예상일: 국내 휴장일(성탄절·연말·새해)을 건너뜀", u("kr", "2026-12-22T16:00:00+09:00")["5"] == "2026-12-30" and u("kr", "2026-12-28T16:00:00+09:00")["5"] == "2027-01-06", u("kr", "2026-12-28T16:00:00+09:00"))
+check("결과 예상일: 코인은 쉬는 날이 없음", u("coin", "2026-12-22T10:00:00+09:00")["5"] == "2026-12-26", u("coin", "2026-12-22T10:00:00+09:00"))
+check("결과 예상일: 이미 나온 칸은 빼고 실제 출발일부터", "5" not in S.due(e) and set(S.due(e)) == {"20", "60"})
 
 # ---- 🔔 알림
 NOW = datetime(2026, 12, 22, 10, 0, tzinfo=timezone.utc)  # 한국 19시
