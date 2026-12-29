@@ -1249,6 +1249,9 @@ def universe():
     for k, f in ((load("docs/data/commodity_firms.json", {}) or {}).get("firms") or {}).items():   # 🛢️ 원자재에 연결되는 회사
         mk, code = k.split(":", 1)
         (kr if mk == "kr" else us).setdefault(code, f["name"]); tags[code].add("원자재")
+    for k, f in ((load("docs/data/staples_firms.json", {}) or {}).get("firms") or {}).items():   # 🛒 필수소비재(티커가 확인된 곳만)
+        mk, code = k.split(":", 1)
+        (kr if mk == "kr" else us).setdefault(code, f["name"]); tags[code].add("필수소비재")
     wb = load("docs/whobuys.json", {}) or {}
     for s in sorted(wb.get("stocks", []), key=lambda s: -(s.get("cap") or 0)):
         kr.setdefault(s["c"], s["n"]); tags[s["c"]].add("수급")

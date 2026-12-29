@@ -7,7 +7,7 @@
   `python3 collector/datasync.py pull` 을 실행해서 최신 자료를 받아 오세요.
   (`briefing.py --dump`, `hangyeol.py` 는 Actions 밖에서 돌리면 알아서 한 번 받아 와요.)
 - main 에서 사람이·예약 작업이 직접 쓰는 파일만 main 에 커밋해요:
-  `docs/index.html`, `docs/advisor.json`, `docs/briefing_ai.json`, `docs/news_why.json`, `docs/coins.json`, `docs/discover_ai.json`, `docs/review_ai.json`, `docs/profile_ai.json`, `docs/profile_deep/`(🏢 회사 프로필 항목별 인사이트, 회사마다 파일 하나), `docs/checks_ai.json`(보이토스 확인 보고), `docs/watch_ai.json`(🧭 종목별 종합 점검), `docs/watch_research.json`(🔬 종목 딥리서치·교차검증), `docs/industry_ai.json`(🩺 산업 진단), `docs/flow_ai.json`(🧭 산업군별 소식 인사이트와 보드가 더한 테마), `docs/coin_track_ai.json`(🧿 코인 추적 판단), `docs/commodity_ai.json`·`docs/data/commodity_guide.json`·`docs/data/commodity_firms.json`(🛢️ 원자재 풀이, 읽는 법, 연결되는 회사), `docs/data/event_guide.json`·`event_calendar.json`·`event_ai.json`·`event_backlog.json`(🗓️ 지표해석), `docs/data/monitor_guide.json`(신용·정책·실적 세 항목의 읽는 법), `docs/data/crypto_laws.json`(⚖️ 가상자산 법안 풀이), `docs/data/xrp_etf.json`(XRP ETF 성격·수수료), `docs/data/inst_profile.json`(세계 기관 소개·자산 순위), `docs/data/about_guide.json`(📢 처음 오신 분께 안내), `docs/permits.json`(✅ 허락받은 출처), `docs/tts_lexicon.json`(음성 발음 사전), 코드(collector/, relay/, .github/).
+  `docs/index.html`, `docs/advisor.json`, `docs/briefing_ai.json`, `docs/news_why.json`, `docs/coins.json`, `docs/discover_ai.json`, `docs/review_ai.json`, `docs/profile_ai.json`, `docs/profile_deep/`(🏢 회사 프로필 항목별 인사이트, 회사마다 파일 하나), `docs/checks_ai.json`(보이토스 확인 보고), `docs/watch_ai.json`(🧭 종목별 종합 점검), `docs/watch_research.json`(🔬 종목 딥리서치·교차검증), `docs/industry_ai.json`(🩺 산업 진단), `docs/flow_ai.json`(🧭 산업군별 소식 인사이트와 보드가 더한 테마), `docs/coin_track_ai.json`(🧿 코인 추적 판단), `docs/commodity_ai.json`·`docs/data/commodity_guide.json`·`docs/data/commodity_firms.json`(🛢️ 원자재 풀이, 읽는 법, 연결되는 회사), `docs/data/staples_firms.json`·`docs/data/staples_reports.json`(🛒 필수소비재 업체·회사 발표 풀이와 기관 리포트 이력), `docs/data/event_guide.json`·`event_calendar.json`·`event_ai.json`·`event_backlog.json`(🗓️ 지표해석), `docs/data/monitor_guide.json`(신용·정책·실적 세 항목의 읽는 법), `docs/data/crypto_laws.json`(⚖️ 가상자산 법안 풀이), `docs/data/xrp_etf.json`(XRP ETF 성격·수수료), `docs/data/inst_profile.json`(세계 기관 소개·자산 순위), `docs/data/about_guide.json`(📢 처음 오신 분께 안내), `docs/permits.json`(✅ 허락받은 출처), `docs/tts_lexicon.json`(음성 발음 사전), 코드(collector/, relay/, .github/).
   그 밖의 수집 자료 파일은 main 에 커밋하지 마세요.
 - 수집 workflow 는 `python collector/datasync.py pull` → 수집 → `python collector/datasync.py push "메시지" 파일...` 순서로 돌아요.
 - 화면은 Cloudflare 워커(relay/worker.js)가 raw.githubusercontent.com 의 data 브랜치 → main 순서로 찾아서 보여 줘요.
@@ -60,14 +60,14 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
    - 각주 본문·핵심투자위험 알림문을 못 읽었으면 `am.unread` 로 남기고 화면·음성 모두 '원문 미확인(알림문/각주 별도 확인)'을 꼭 보여요. 음성은 `watch.json` 의 `briefing_lines`(정정된 핵심 항목 요약). 화면 목록(최근 40건)보다 앞선 정정은 `amend_out` → '조회 기간 외 정정 N건 존재(별도 확인 필요)'.
 
 7. **정정 이력(append-only)·보류 표기 (2026-12-22 사용자 요청)**
-   - 20개 분석 항목의 지난 값이 바뀌면 `collector/corrections.py`(health.yml, 1시간마다, AI 없음)가 `docs/corrections/YYYY-MM.json`(data 브랜치)에 일시·항목·사유·전/후와 출처 4칸을 한 줄씩 더해요. **앞 줄은 고치거나 지우지 않아요**(`datasync.py push` 가 거절). 새 분석 항목·자료 파일을 만들면 `PLAN` 에도 넣어요.
+   - 21개 분석 항목의 지난 값이 바뀌면 `collector/corrections.py`(health.yml, 1시간마다, AI 없음)가 `docs/corrections/YYYY-MM.json`(data 브랜치)에 일시·항목·사유·전/후와 출처 4칸을 한 줄씩 더해요. **앞 줄은 고치거나 지우지 않아요**(`datasync.py push` 가 거절). 새 분석 항목·자료 파일을 만들면 `PLAN` 에도 넣어요.
    - 사유를 모르면 '사유 미확인'. 2026-12-22 뒤 줄(`v: 2`)에는 `round`·`by`·`parsed`·`prev_ref`(바로 앞 서류 주소 또는 이전 값의 sha256 앞자리)가 꼭 있어요. 옛 줄에는 뒤늦게 채우지 않아요. 모의투자 수량·평단가 등 개인 값은 넣지 않아요.
    - 수집 실패를 조용히 지난 값으로 메우지 않아요: `watch.json` 의 `missing`(보류·미확인), 화면 '⏸ 이번에 못 받은 자료'. 회귀 테스트 `tests/test_corrections.py`(게이트 6/7).
    - DART 접수번호 날짜와 접수일이 다음 영업일로 어긋난 출처는 `date_check`(사유·`status: 보류`·`resolved: false`)를 적어야 `--check` 경고가 사라져요.
 
 8. **외부 검토에 로그인 정보를 주지 않기 (2026-12-22 사용자 요청)**
    - 외부 AI(Gemini 등)나 외부 사람에게 아이디·비밀번호를 주지 않아요. 한시적 계정·비밀번호, 로그인 쿠키, 토큰, 로그인된 브라우저를 넘기는 방식도 쓰지 않아요.
-   - 대신 `python3 collector/boardcheck.py --out 폴더` 로 만든 점검 묶음(전체 종목·20개 항목 상태·검사·토큰/캐시·로그인 없는 화면·음성 글·`7_검수로그`(등급 사유, 권유성 표현))을 줘요. 먼저 `datasync.py pull`, 결과는 저장소에 커밋하지 않아요.
+   - 대신 `python3 collector/boardcheck.py --out 폴더` 로 만든 점검 묶음(전체 종목·21개 항목 상태·검사·토큰/캐시·로그인 없는 화면·음성 글·`7_검수로그`(등급 사유, 권유성 표현))을 줘요. 먼저 `datasync.py pull`, 결과는 저장소에 커밋하지 않아요.
    - 묶음의 글은 `boardcheck.mask` 가 이메일·인증 머리글·서비스 열쇠·비밀값 칸·전화번호·모의투자 값·환경 비밀값을 가리고, 남은 것이 있으면 zip 을 만들지 않아요. 그림은 로그인하지 않은 로컬 화면만 찍어요. 누가 무엇을 갖고 있는지 드러나는 말('보유' 이름표·종목 메모)은 `boardshots.js` 가 빼고, 남아 있으면 그 탭은 찍지 않아요. 규칙을 느슨하게 바꾸지 말고, 새 개인 값이 생기면 `RULES` 에 더해요.
    - 로그인해야 보이는 곳은 `ROUTES` 체크리스트로 빠진 채 적어요. 워커에 경로를 더하면 `ROUTES` 에도 넣어요(회귀 테스트 `tests/test_boardcheck.py`, 게이트 7/7). 꼭 화면이 필요하면 로컬에서 지어낸 값으로, 이름·숫자를 가려 찍어요.
 
@@ -138,7 +138,7 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
    - 분석 항목은 화면 `AGRP` 의 다섯 묶음(거시·해석 / 산업·수급 / 종목·기업·검증 / 디지털자산 / 모의투자 연습)로 묶어요. 새 분석 항목은 `CATS`·`AGRP`·`ANA`·`corrections.py` `CATS`(와 `PLAN`)에 함께 넣어요. `gls`(경제용어)는 사전 화면이라 `corrections.py` 에는 넣지 않아요. 화면은 [시세 | 왼쪽 세로 메뉴(`#side`) | 본문] 세 칸이에요(2026-12-23 사용자 선택 B안). 본문 위쪽에 버튼 줄을 다시 쌓지 않아요. 시세 칸은 접고 펼 수 있고(`mkoff` 로 기억, 창이 1500px 아래면 처음에 접힘, 접어도 132px 은 남겨 펼치기 단추와 종목 등락률을 보임), 칸 사이 경계(`.spl`)를 끌어 폭을 바꿔요(`colw` 로 기억, 본문은 480px 아래로 안 줄고 두 번 누르거나 `#wreset` 으로 처음 폭). 시세 표의 거래대금은 칸이 530px 아래면 등락률 아래 줄(`.volin`)에, 넓으면 따로 한 칸으로 늘 보여요. 1100px 아래와 휴대폰은 메뉴를 한 줄(`#mbar`)로 접어 둬요.
    - `모의투자`(옛 이름은 2026-12-28 사용자 요청으로 모두 지웠으니 다시 쓰지 않아요)는 다른 분석 항목과 섞지 않고 `모의투자 연습` 묶음에 따로 둬요(2026-12-28 사용자 요청, 주식과 코인을 함께 담아서 두 묶음 뒤에 있음). "실제 코인·종목 매매가 아닌 가설 검증·모의투자 연습 도구"라는 설명(`VP_WHAT`)을 빼지 않고, 화면 열쇠 `vinv` 와 저장 열쇠 `vpf` 는 바꾸지 않아요.
    - 신용·유동성 모니터(`liq`), 정책·규제·관세 레이더(`policy`), 실적·가이던스 캘린더(`earn`)는 모두 [사실 요약 / 전이·리스크 조건 / 다음 확인 포인트]예요. 글과 자료 연결 상태는 `docs/data/monitor_guide.json`(main 에 직접 커밋)에 두고 숫자는 적지 않아요. 아직 잇지 않은 자료는 `state: planned`·`PENDING_SOURCE`(화면 '준비 중', 최종 갱신 시각 미확인)로 두고, 이으면 `linked` 로 바꿔요. 준비 중인 자료에는 지금 상황(`now`)과 없어서 못 보는 것(`lack`)을, 자주 늦는 자료에는 이유(`late`)를 꼭 적고, 접어 둔 줄은 '나머지 N건' 옆에 이름을 보여요(2026-12-24 사용자 요청). 화면 칸 자체에는 `data-c`(메뉴 단추 표시)를 달지 않아요. 달면 안쪽을 누를 때마다 맨 위로 튀어요. 관세율은 공식 고시를 잇기 전에는 숫자를 적지 않아요.
-   - 뉴스분야 묶음은 화면 `TGROUPS` 다섯 개(분석 화면에서도 왼쪽 메뉴에 있음)이고, 사용자가 고른 분야는 `내 분야` 줄에 따로 있어요(계정 저장은 내 분야만). 작은 분야가 없는 두 묶음의 낱말은 `news_brief.py` `GROUPS` 와 똑같이 맞춰요. 숫자를 세는 기준 안내(`cntNote`)와 0건 표시를 없애지 않아요. 회귀 테스트 `tests/test_monitor.py`·`tests/test_monitor.mjs`(게이트 9/11).
+   - 뉴스분야 묶음은 화면 `TGROUPS` 여섯 개(분석 화면에서도 왼쪽 메뉴에 있음)이고, 사용자가 고른 분야는 `내 분야` 줄에 따로 있어요(계정 저장은 내 분야만). 작은 분야가 없는 두 묶음의 낱말은 `news_brief.py` `GROUPS` 와 똑같이 맞춰요. 숫자를 세는 기준 안내(`cntNote`)와 0건 표시를 없애지 않아요. 회귀 테스트 `tests/test_monitor.py`·`tests/test_monitor.mjs`(게이트 9/11).
 
 17. **검색창 (2026-12-23 사용자 요청)**
    - 검색은 조용히 아무 일도 없는 것처럼 보이면 안 돼요. 결과를 보이거나, 없으면 어디에서 찾았고 왜 없는지 적어요. 머리글 검색은 뉴스에서 찾고, 분석 화면에서 치면 뉴스 목록(투자+일반 모두)으로 옮긴 뒤 '← 검색 전 화면' 단추를 남겨요.
@@ -294,3 +294,9 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
 40. **펼치기·접기는 누를 때만 (2026-12-28 사용자 신고)**
    - 펼치는 칸(`<details>`)은 사람이 누른 그 칸만 열리고 닫혀요. 마우스를 올리거나 자료가 새로 왔다고 열지 않아요. 마우스를 올려서 뜨는 것은 뜻 창(`tips.js`)과 그래프 값 상자(`.wcur`)뿐이에요.
    - 자동 갱신으로 화면을 다시 그리면 `kvRestore` 가 새로 그려진 칸만 전에 펼치거나 접어 둔 대로 맞춰요. 칸은 제목만으로 찾지 않고 `kvDet` 의 이름표(제목·`data-*`·묶음 제목·몇째 칸)로 찾아요. '근거 더 보기'처럼 제목이 같은 칸이 많아서예요. 종목마다 있는 칸의 기억은 `glKey` 를 거쳐요. 회귀 테스트 `tests/test_fold_click.mjs`(게이트 11/11).
+
+41. **필수소비재 모니터 (2026-12-29 사용자 요청)**
+   - 분석 탭·뉴스분야·종목분류가 한 열쇠를 써요: 화면 `staples`, 뉴스분야 `필수소비재·유통`, 종목 묶음 `필수소비재`. 짝은 `docs/data/staples_firms.json` 의 `category` 에 적고 `tests/test_staples.py` 가 어긋남을 막아요. 업체는 상장 종목 목록에 티커가 있는 곳만 `firms` 에 넣고, 확인하지 못한 곳은 `hold`(분류 보류)에 둬요.
+   - 회사마다 사실·해석·점검을 나눠요. 유기적 성장·출하량·가격·매출총이익률·조정 주당순이익은 회사 발표 원문을 연 것만 `off` 에 적고, 없는 칸은 까닭(`pend`)을 적어요. 새 분기가 나오면 `off` 를 새 분기로 바꾸고 `--check`. 시세·매출·이익·PER 은 `collector/staples.py`(indicators.yml, 하루 한 번, AI 없음)가 `docs/staples.json`(data 브랜치)에 받아요. 국내 PER 은 증권사 추정(`ESTIMATE`), 미국은 지난 네 분기라 서로 견주지 않아요. 기준(`MARGIN`·`NEAR`)과 상태 이름을 바꾸면 `tips.js`·`read_guide.json` 도 함께 바꿔요.
+   - 기관 리포트는 `python3 collector/staples.py --add-report 파일` 로만 더해요. 앞 줄은 고치지 않고 `diff_from_prev`(새로 들어온 회사·이번에 없는 회사·달라진 내용)를 코드가 계산해요. 원문을 열지 못하면 `original_read: false`·`resolved: false`, 목표가·투자의견 숫자는 적지 않고 `external_refs_only` 의 외부 인용 메모와 링크로만 남겨 판정과 나눠요.
+   - 업체 카드의 `+ 관심종목`은 시세 칸 ★(`watch`), `+ 추적관찰`은 종목 감시 목록(`trkAdd`·`trkRe`·`trkDel`)을 그대로 써요. 목록을 따로 저장하지 않아요. 다음 실적·발표일은 `agenda.py` 가 이 업체들까지 모으고, 화면에서 추적관찰·관심종목·전체로 걸러요. 회귀 테스트 `tests/test_staples.py`·`tests/test_staples.mjs`(게이트 9/11).

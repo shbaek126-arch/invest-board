@@ -1,7 +1,7 @@
 """정정 이력 장부 (2026-12-22 사용자 요청) — 무료, AI 없음
 
 왜: 보드 자료는 새 값으로 덮어쓰기 때문에, 출처가 지난 값을 고치거나 보이토스가 글을 다시 써도 예전 내용이 사라졌어요.
-이 모듈은 20개 분석 항목에서 '이미 정해진 값'(지난 날짜의 숫자, 같은 날 브리핑, 종목별 한 줄 정리 …)을 지난번과 견줘
+이 모듈은 21개 분석 항목에서 '이미 정해진 값'(지난 날짜의 숫자, 같은 날 브리핑, 종목별 한 줄 정리 …)을 지난번과 견줘
 바뀐 것만 장부에 한 줄씩 더해요. 한 번 적은 줄은 고치거나 지우지 않아요(append-only).
 
   python collector/corrections.py            견주고 장부·화면 파일 저장 (health.yml 이 1시간마다)
@@ -37,7 +37,7 @@ SNAP = ROOT / "data" / "corrections_snap.json"
 KST = timezone(timedelta(hours=9))
 
 CATS = {"advisor": "보이토스 비서 브리핑", "insight": "보이토스 인사이트", "gauge": "투자지표", "events": "지표해석", "crypto": "가상자산 동향", "industry": "산업 흐름", "cmdt": "원자재·산업",
-        "trade": "수출입 동향", "money": "기관·수급", "theme": "국내 테마", "vinv": "모의투자", "track": "종목 감시", "own": "지분구조",
+        "trade": "수출입 동향", "money": "기관·수급", "theme": "국내 테마", "staples": "필수소비재 모니터", "vinv": "모의투자", "track": "종목 감시", "own": "지분구조",
         "profile": "회사 프로필", "discover": "종목 발굴", "review": "투자검토", "xrp": "코인 추적_1종",
         "liq": "신용·유동성 모니터", "policy": "정책·규제·관세 레이더", "earn": "실적·가이던스 캘린더"}
 KEEP_VIEW = 30     # 화면 파일에 항목마다 싣는 최근 줄 수(전체는 월별 장부)
@@ -269,6 +269,27 @@ def _commodity_firms(F, j):
             F.put(f["name"], f"원자재 {i} 값이 오를 때", "", f"{lab[ln['rise']]}({ln['basis']}): {ln['why']}", f["src"][-1]["url"])
 
 
+def _staples_firms(F, j):
+    lab = {"org": "유기적 매출 성장", "vol": "출하량", "price": "가격", "gpm": "매출총이익률", "eps": "조정 주당순이익"}
+    for f in j["firms"].values():
+        o = f["off"]
+        F.put(f["name"], "필수소비재 섹터", "", f["sector"], "https://stock.naver.com/")
+        for k, lb in lab.items() if o else ():
+            if o["m"][k]["v"] is not None:   # 분기마다 따로 적으니 새 분기는 바뀐 값이 아니에요
+                F.put(f["name"], lb, o["end"], o["m"][k]["t"], o["source_url"])
+
+
+def _staples(F, j):
+    for k, x in j["firms"].items():
+        for r in x["y"]:
+            F.put(k, "연간 매출", r[0], r[1], x["source_url"])
+
+
+def _staples_reports(F, j):
+    for r in j["reports"]:
+        F.put(r["revision_id"], "기관 리포트에 나온 회사", r["published_at"], "·".join(r["firms"]), r["source_url"])
+
+
 def _event_dates(F, j):
     for x in j["items"]:
         if x.get("p"):   # 몇 월치 발표인지 적힌 것만 날짜가 옮겨졌는지 견줄 수 있어요
@@ -408,6 +429,8 @@ PLAN = {
               ("holdings.json", _f13, 48, FIL, "https://www.sec.gov/", "13F 정정 보고 또는 다시 읽음(사유 미확인)"),
               ("data/inst_profile.json", _inst, 9600, API, None, "순위 자료의 지난 값을 고침(사유 미확인)")],
     "theme": [("briefing_ai.json", _brief("theme"), 48, AI, None, AI_WHY), ("themes.json", _themes, 80, API, "https://finance.naver.com/sise/theme.naver", "네이버 증권이 테마에 든 회사를 바꿈(사유 미확인)")],
+    "staples": [("staples.json", _staples, 30, API, "https://stock.naver.com/", SRC_WHY), ("data/staples_firms.json", _staples_firms, 24 * 120, FIL, None, "회사 발표를 다시 읽고 고침(사유 미확인)"),
+                ("data/staples_reports.json", _staples_reports, 24 * 120, AI, None, "리포트 이력을 고침(사유 미확인)")],
     "track": [("watch.json", _watch, 3, API, "https://m.stock.naver.com/", SRC_WHY), ("watch_ai.json", _watch_ai, 48, AI, None, AI_WHY),
               ("watch_research.json", _research, 24 * 7, AI, None, AI_WHY), ("agenda.json", _agenda, 6, FIL, None, "일정이 바뀜(사유 미확인, 출처 원문 확인 필요)")],
     "own": [("ownership.json", _own, 48, FIL, "https://dart.fss.or.kr/", "새 보고서에서 지난 값이 바뀜(사유 미확인)")],

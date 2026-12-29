@@ -1,0 +1,130 @@
+{
+ "about": "기관 참고 리포트 이력이에요(2026-12-29 사용자 요청). 새 발행은 python3 collector/staples.py --add-report 파일 로 맨 뒤에만 더하고, 앞 줄은 고치거나 지우지 않아요. 리포트 원문을 열지 못하면 original_read·resolved 를 false 로 둬요. 목표가 숫자는 적지 않아요.",
+ "tag": "외부 리서치 관심 리스트(2027년 필수소비재)",
+ "reports": [
+  {
+   "source_org": "BofA",
+   "series": "2027년 필수소비재",
+   "report_title": "2027년 필수소비재 관심 종목(보도로 확인)",
+   "published_at": "2026-11-23",
+   "published_basis": "보도일",
+   "revision_id": "bofa-staples-2026-11-23-r1",
+   "summary_facts": [
+    "보도에 이름이 나온 회사는 9곳이에요."
+   ],
+   "firms": [
+    "CL",
+    "STZ",
+    "KDP",
+    "MDLZ",
+    "MNST",
+    "PRMB",
+    "PG",
+    "COCO",
+    "KO"
+   ],
+   "external_refs_only": {
+    "memo": "기사에 기관의 투자의견과 목표가가 함께 실려 있어요. 외부 의견이라 숫자를 옮기지 않았고 보드 판정에도 쓰지 않아요.",
+    "refs": [
+     {
+      "title": "BofA names top consumer staples stocks for 2027",
+      "url": "https://www.investing.com/news/stock-market-news/bofa-names-top-consumer-staples-stocks-for-2027-5046218",
+      "outlet": "Investing.com",
+      "date": "2026-11-23",
+      "source_tier": "media_summary",
+      "read": "본문"
+     }
+    ]
+   },
+   "names": {
+    "CL": "콜게이트",
+    "STZ": "콘스텔레이션 브랜즈"
+   },
+   "original_read": false,
+   "added_at": "2026-12-29T12:00:00+09:00",
+   "as_of_timestamp": "2026-11-23T00:00:00+09:00",
+   "max_age_hours": 2880,
+   "source_tier": "media_summary",
+   "source_url": "https://www.investing.com/news/stock-market-news/bofa-names-top-consumer-staples-stocks-for-2027-5046218",
+   "resolved": false,
+   "diff_from_prev": null
+  },
+  {
+   "source_org": "BofA",
+   "series": "2027년 필수소비재",
+   "report_title": "2027년 미국 필수소비재 관심 종목(보도로 확인)",
+   "published_at": "2026-12-27",
+   "published_basis": "보도일",
+   "revision_id": "bofa-staples-2026-12-27-r2",
+   "summary_facts": [
+    "보도에 이름이 나온 회사는 11곳이에요.",
+    "필수소비재 업종의 PER이 S&P 500의 약 1.5배라고 적었어요.",
+    "2027년에는 회사 실적이 이미 오른 주가를 따라잡는지가 물음이라고 적었어요."
+   ],
+   "firms": [
+    "PG",
+    "KO",
+    "MDLZ",
+    "KDP",
+    "CHD",
+    "ELF",
+    "MNST",
+    "PRMB",
+    "COCO",
+    "SJM",
+    "CASY"
+   ],
+   "external_refs_only": {
+    "memo": "기사에 기관의 투자의견과 목표가가 함께 실려 있어요. 외부 의견이라 숫자를 옮기지 않았고 보드 판정에도 쓰지 않아요.",
+    "refs": [
+     {
+      "title": "Bank of America picks top US consumer staples stocks for 2027",
+      "url": "https://www.investing.com/news/stock-market-news/bank-of-america-picks-top-us-consumer-staples-stocks-for-2027-5104203",
+      "outlet": "Investing.com",
+      "date": "2026-12-27",
+      "source_tier": "media_summary",
+      "read": "본문"
+     },
+     {
+      "title": "2027년 필수소비재 관심 종목 보도",
+      "url": "https://edaily.co.kr/News/Read?mediaCodeNo=257&newsId=04719926645683112",
+      "outlet": "이데일리",
+      "date": "2026-12-28",
+      "source_tier": "media_summary",
+      "read": "본문"
+     }
+    ]
+   },
+   "names": {},
+   "original_read": false,
+   "added_at": "2026-12-29T12:00:00+09:00",
+   "as_of_timestamp": "2026-12-27T00:00:00+09:00",
+   "max_age_hours": 2880,
+   "source_tier": "media_summary",
+   "source_url": "https://www.investing.com/news/stock-market-news/bank-of-america-picks-top-us-consumer-staples-stocks-for-2027-5104203",
+   "resolved": false,
+   "diff_from_prev": {
+    "prev": "bofa-staples-2026-11-23-r1",
+    "added": [
+     "CHD",
+     "ELF",
+     "SJM",
+     "CASY"
+    ],
+    "removed": [
+     "CL",
+     "STZ"
+    ],
+    "same": 7,
+    "facts_added": [
+     "보도에 이름이 나온 회사는 11곳이에요.",
+     "필수소비재 업종의 PER이 S&P 500의 약 1.5배라고 적었어요.",
+     "2027년에는 회사 실적이 이미 오른 주가를 따라잡는지가 물음이라고 적었어요."
+    ],
+    "facts_removed": [
+     "보도에 이름이 나온 회사는 9곳이에요."
+    ]
+   }
+  }
+ ]
+}

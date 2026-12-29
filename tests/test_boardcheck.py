@@ -64,7 +64,7 @@ from datetime import datetime  # noqa: E402
 
 now = datetime(2026, 12, 22, 9, 0, tzinfo=B.KST)
 cats, holds = B.cat_rows(now, lambda f: None)
-check("20개 항목 모두 나옴, 자료가 없으면 누락", len(cats) == 20 and all(r[6] == "일부 누락" for r in cats if r[1]) and all(h[2] == "미확인" for h in holds))
+check("21개 항목 모두 나옴, 자료가 없으면 누락", len(cats) == 21 and all(r[6] == "일부 누락" for r in cats if r[1]) and all(h[2] == "미확인" for h in holds))
 check("모의투자는 묶음에서 뺌", next(r for r in cats if r[0].startswith("모의투자"))[6].startswith("대상 아님"))
 json.dumps(holds)
 print(f"\n{len(fails)}개 실패" if fails else "\n모두 통과")
