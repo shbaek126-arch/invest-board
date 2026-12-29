@@ -1,4 +1,4 @@
-"""🛒 필수소비재 모니터 (2026-12-29 사용자 요청) — AI·열쇠 없음
+"""🛒 필수 소비재 (2026-12-29 사용자 요청) — AI·열쇠 없음
 
 업체 명단·회사 발표 풀이는 docs/data/staples_firms.json, 기관 리포트 이력은 docs/data/staples_reports.json(둘 다 main 에 직접 커밋)이고,
 여기서는 시세·매출·영업이익·PER 만 받아 docs/staples.json(data 브랜치)에 적어요(indicators.yml).
@@ -239,6 +239,37 @@ def words(x, who):
     return out
 
 
+WORLD_BASIS = ("vol_pure", "vol_mix", "unknown")
+
+
+def check_world(W):
+    """🌐 세계 흐름(2026-12-29 사용자 요청): 숫자마다 출처, 판매량과 가격을 더하면 성장률, 네 가지 풀이가 있어야 해요"""
+    if not W:
+        return ["세계 흐름(world)이 없어요"]
+    out, x = [], W.get("insight") or {}
+    if not all(W.get(k) for k in ("checked", "max_age_hours", "period", "take", "regions", "firms", "costs", "more", "next", "gap")):
+        out.append("세계 흐름: 빈 칸이 있어요")
+    if not all(x.get(k) for k in ("mean", "so", "judge")) or len(x.get("flow") or []) < 2:
+        out.append("세계 흐름: 뜻·읽기·흐름·판단 가운데 빈 칸이 있어요")
+    for r in (*W["firms"], W["costs"], *W["more"]):
+        if any(not r.get(k) for k in FOUR) or not r.get("source_name"):
+            out.append(f"세계 흐름 {r.get('name') or r.get('t', '원료값')[:20]}: 출처 네 칸이나 이름이 비었어요")
+    for f in W["firms"]:
+        v, p = f["vol"], f["price"]
+        if f["vol_basis"] not in WORLD_BASIS or (v is None) != bool(f.get("pend")) or (f["vol_basis"] == "unknown") != (v is None):
+            out.append(f"세계 흐름 {f['name']}: 판매량과 재는 법이 어긋나요")
+        if v is not None and p is not None and abs(v + p - f["org"]) > 0.25:
+            out.append(f"세계 흐름 {f['name']}: 판매량과 가격을 더한 값이 성장률과 달라요")
+    for r in W["regions"]:
+        if not r.get("read") or not r.get("firms"):
+            out.append(f"세계 흐름 {r['name']}: 회사나 읽는 법이 없어요")
+        if any(q["vol"] is None and not q["note"] for q in r["firms"]):
+            out.append(f"세계 흐름 {r['name']}: 숫자가 없는 까닭이 없어요")
+    if any(m["kind"] not in ("사실", "전망") or (m["kind"] == "전망") != (m.get("status") == "ESTIMATE" and m.get("resolved") is False) for m in W["more"]):
+        out.append("세계 흐름: 사실과 전망을 나눠 적어요")
+    return out
+
+
 def check_firms(F, listed=None):
     out, sec = [], [s["id"] for s in F["sectors"]]
     c = F["category"]
@@ -291,7 +322,7 @@ def check_firms(F, listed=None):
     for h in F["hold"]:
         if h["name"] in names or h.get("resolved") or h.get("tag") != "분류 보류" or not h.get("why") or h.get("ticker"):
             out.append(f"{h['name']}: 분류 보류의 모양이 어긋나요")
-    return out + words(F, "staples_firms")
+    return out + check_world(F.get("world")) + words(F, "staples_firms")
 
 
 def check_reports(R, prev=None):

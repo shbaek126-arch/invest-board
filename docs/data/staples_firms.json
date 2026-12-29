@@ -1,14 +1,285 @@
 {
- "about": "🛒 필수소비재 모니터의 업체 명단과 회사 발표를 읽고 적은 글이에요(2026-12-29 사용자 요청). 시세·매출·이익·PER 은 collector/staples.py 가 docs/staples.json 에 따로 받아요. 목표가·투자의견은 적지 않아요. off 는 회사 발표 원문을 연 것만, pend 는 확인하지 못한 칸이에요. 고친 뒤 python3 collector/staples.py --check.",
+ "about": "🛒 필수 소비재 화면의 업체 명단과 회사 발표를 읽고 적은 글이에요(2026-12-29 사용자 요청). 시세·매출·이익·PER 은 collector/staples.py 가 docs/staples.json 에 따로 받아요. 목표가·투자의견은 적지 않아요. off 는 회사 발표 원문을 연 것만, pend 는 확인하지 못한 칸이에요. 고친 뒤 python3 collector/staples.py --check.",
  "updated": "2026-12-29T12:30:00+09:00",
  "category": {
   "key": "staples",
   "name": "필수소비재",
-  "screen": "필수소비재 모니터",
+  "screen": "필수 소비재",
   "news": "필수소비재·유통",
   "tag": "필수소비재"
  },
- "desc": "생활용품·음료·가공식품·편의점·뷰티 등 회전이 빠른 필수소비재의 출하량(Volume), 가격 전가력, 원가·마진 회복, 밸류에이션 부담을 미국·국내 함께 점검하는 모니터링 화면입니다.",
+ "desc": "생활용품·음료·가공식품·편의점·뷰티 등 회전이 빠른 필수소비재의 출하량(Volume), 가격 전가력, 원가·마진 회복, 밸류에이션 부담을 미국·국내 함께 점검하고, 세계 업체의 판매량과 가격, 지역별 수요, 원료값 같은 세계 흐름까지 이어서 보는 화면입니다.",
+ "world": {
+  "checked": "2026-12-29T13:00:00+09:00",
+  "max_age_hours": 2400,
+  "period": "2026년 3분기",
+  "take": [
+   "세계 필수소비재는 인도와 동남아, 중남미 같은 신흥국에서 판매량이 늘고, 북미와 유럽은 회사마다 판매량이 엇갈려요.",
+   "네슬레와 유니레버는 값보다 판매량이 성장을 더 이끌었고, 다논은 성장의 대부분이 값에서 나왔어요.",
+   "11월 세계 식품 원료값은 한 달 전보다 내렸지만 1년 전보다는 높아요. 설탕과 식물성 기름이 특히 높아요."
+  ],
+  "regions": [
+   {
+    "name": "신흥국",
+    "sub": "인도, 동남아, 중남미 등",
+    "firms": [
+     {
+      "name": "유니레버 신흥국",
+      "vol": 6.0,
+      "price": 3.3,
+      "note": "인도는 판매량이 7% 늘었어요"
+     },
+     {
+      "name": "네슬레 아시아·오세아니아·아프리카",
+      "vol": 5.0,
+      "price": 1.3,
+      "note": "중국도 들어 있어요"
+     }
+    ],
+    "read": "값을 올리면서도 더 많이 팔았어요. 다만 로레알의 중남미 매출은 1.0% 줄어서 나라와 품목에 따라 차이가 있어요."
+   },
+   {
+    "name": "중국·동북아",
+    "sub": "중국, 일본 등",
+    "firms": [
+     {
+      "name": "네슬레 중화권",
+      "vol": 3.7,
+      "price": 0.5,
+      "note": "지난해 유통 재고를 줄여 견주는 숫자가 낮았어요"
+     },
+     {
+      "name": "다논 중국·북아시아·오세아니아",
+      "vol": -1.6,
+      "price": 1.7,
+      "note": ""
+     },
+     {
+      "name": "유니레버 중국",
+      "vol": null,
+      "price": null,
+      "note": "판매량은 한 자릿수 중반으로 늘고 매출은 한 자릿수 초반으로 늘었다고만 밝혔어요"
+     }
+    ],
+    "read": "판매량이 돌아오는 회사도 있지만 네슬레는 시장이 여전히 어렵다고 했어요. 지난해가 낮았던 덕도 섞여 있어요."
+   },
+   {
+    "name": "북미",
+    "sub": "미국, 캐나다",
+    "firms": [
+     {
+      "name": "네슬레 북미",
+      "vol": 1.8,
+      "price": null,
+      "note": "가격은 이번에 따로 확인하지 못했어요"
+     },
+     {
+      "name": "유니레버 북미",
+      "vol": -2.5,
+      "price": 1.8,
+      "note": ""
+     },
+     {
+      "name": "다논 북미",
+      "vol": -0.6,
+      "price": 3.0,
+      "note": ""
+     }
+    ],
+    "read": "값을 올린 회사 가운데 판매량이 줄어든 곳이 있어요. 값을 더 올릴 여유가 줄었는지 볼 자리예요."
+   },
+   {
+    "name": "유럽",
+    "sub": "",
+    "firms": [
+     {
+      "name": "네슬레 유럽",
+      "vol": 1.0,
+      "price": 0.2,
+      "note": ""
+     },
+     {
+      "name": "유니레버 유럽",
+      "vol": -0.4,
+      "price": -1.3,
+      "note": ""
+     },
+     {
+      "name": "다논 유럽",
+      "vol": -1.3,
+      "price": 3.2,
+      "note": ""
+     }
+    ],
+    "read": "값을 거의 올리지 못했거나, 값을 올린 대신 판매량이 줄었어요. 로레알은 유럽에서 9.9% 늘어 화장품은 달랐어요."
+   }
+  ],
+  "firms": [
+   {
+    "name": "네슬레",
+    "home": "스위스",
+    "what": "커피, 과자, 반려동물 먹이",
+    "org": 4.0,
+    "vol": 2.8,
+    "price": 1.1,
+    "vol_basis": "vol_mix",
+    "note": "올해 성장 전망 3~4%를 그대로 뒀어요.",
+    "as_of_timestamp": "2026-10-22T00:00:00+09:00",
+    "max_age_hours": 2400,
+    "source_tier": "official",
+    "source_url": "https://www.nestle.com/sites/default/files/2026-10/nine-month-sales-press-release-2026-en.pdf",
+    "source_name": "네슬레 발표"
+   },
+   {
+    "name": "유니레버",
+    "home": "영국",
+    "what": "세제, 샴푸, 식품",
+    "org": 5.2,
+    "vol": 2.9,
+    "price": 2.3,
+    "vol_basis": "vol_mix",
+    "note": "올해 판매량이 3% 이상 늘 것으로 전망을 높였어요.",
+    "as_of_timestamp": "2026-10-28T00:00:00+09:00",
+    "max_age_hours": 2400,
+    "source_tier": "official",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/217410/000021741026000061/a2026-10x28xunileverq320.htm",
+    "source_name": "유니레버 발표"
+   },
+   {
+    "name": "다논",
+    "home": "프랑스",
+    "what": "요거트, 생수, 분유",
+    "org": 4.0,
+    "vol": 0.4,
+    "price": 3.6,
+    "vol_basis": "vol_mix",
+    "note": "올해 성장 전망 3~5%를 그대로 뒀어요.",
+    "as_of_timestamp": "2026-10-28T00:00:00+09:00",
+    "max_age_hours": 2400,
+    "source_tier": "official",
+    "source_url": "https://www.danone.com/content/dam/corp/global/danonecom/investors/en-all-publications/2026/pressreleases/prdanone281026.pdf",
+    "source_name": "다논 발표"
+   },
+   {
+    "name": "로레알",
+    "home": "프랑스",
+    "what": "화장품",
+    "org": 7.2,
+    "vol": null,
+    "price": null,
+    "vol_basis": "unknown",
+    "pend": "판매량과 제품 구성이 성장을 이끌었다고만 밝히고 숫자는 나누지 않았어요.",
+    "note": "중국 화장품 시장은 한 자릿수 초반으로 크고 있다고 했어요.",
+    "as_of_timestamp": "2026-10-22T00:00:00+09:00",
+    "max_age_hours": 2400,
+    "source_tier": "official",
+    "source_url": "https://www.loreal-finance.com/eng/press-release/sales-30-september-2026",
+    "source_name": "로레알 발표"
+   }
+  ],
+  "costs": {
+   "at": "2026-11",
+   "rows": [
+    {
+     "name": "식품 원료 전체",
+     "idx": 132.0,
+     "mom": -1.3,
+     "yoy": 5.4,
+     "how": "식품과 음료 회사의 원가가 어느 쪽으로 움직이는지 보는 큰 그림이에요."
+    },
+    {
+     "name": "식물성 기름",
+     "idx": 198.3,
+     "mom": -0.5,
+     "yoy": 20.2,
+     "how": "라면과 과자, 비누와 세제의 원료예요."
+    },
+    {
+     "name": "설탕",
+     "idx": 109.5,
+     "mom": -9.7,
+     "yoy": 23.6,
+     "how": "음료와 과자의 원료예요. 넉 달 이어서 오르다가 11월에 내렸어요."
+    },
+    {
+     "name": "곡물",
+     "idx": 113.6,
+     "mom": -2.8,
+     "yoy": 7.6,
+     "how": "라면과 빵, 과자의 원료예요."
+    },
+    {
+     "name": "유제품",
+     "idx": 119.7,
+     "mom": 1.4,
+     "yoy": -12.1,
+     "how": "요거트와 초콜릿의 원료예요."
+    }
+   ],
+   "as_of_timestamp": "2026-12-04T00:00:00+09:00",
+   "max_age_hours": 1080,
+   "source_tier": "official",
+   "source_url": "https://www.fao.org/worldfoodsituation/foodpricesindex/en/",
+   "source_name": "유엔 식량농업기구"
+  },
+  "more": [
+   {
+    "t": "코코아값은 3분기에 앞 분기보다 46% 올랐어요. 엘니뇨로 서아프리카 생산이 줄 수 있다는 걱정 때문이었어요. 커피 가운데 아라비카는 10월 평균이 1년 전보다 17% 낮아요.",
+    "kind": "사실",
+    "as_of_timestamp": "2026-11-19T00:00:00+09:00",
+    "max_age_hours": 1680,
+    "source_tier": "official",
+    "source_url": "https://blogs.worldbank.org/en/opendata/beverage-prices-ease-as-supply-prospects-improve",
+    "source_name": "세계은행"
+   },
+   {
+    "t": "세계은행은 2027년에 코코아값이 10% 오를 것으로 봤어요.",
+    "kind": "전망",
+    "as_of_timestamp": "2026-11-19T00:00:00+09:00",
+    "max_age_hours": 1680,
+    "source_tier": "official",
+    "source_url": "https://blogs.worldbank.org/en/opendata/beverage-prices-ease-as-supply-prospects-improve",
+    "source_name": "세계은행",
+    "status": "ESTIMATE",
+    "resolved": false
+   },
+   {
+    "t": "시장조사 회사 서카나는 2027년 미국 식품·음료 매출이 1.5~3.5% 늘지만 판매량은 그대로이거나 조금 줄 것으로 봤어요. 유럽은 값 오름세가 느려지면서 판매 개수가 조금 늘 것으로 봤어요.",
+    "kind": "전망",
+    "as_of_timestamp": "2026-12-08T00:00:00+09:00",
+    "max_age_hours": 2400,
+    "source_tier": "official",
+    "source_url": "https://www.circana.com/post/circana-compass-2027-brands-can-t-rely-on-pricing-alone-as-growth-gets-harder-to-earn",
+    "source_name": "서카나",
+    "status": "ESTIMATE",
+    "resolved": false
+   }
+  ],
+  "insight": {
+   "mean": "필수소비재는 어느 나라에서나 꾸준히 팔리지만, 성장이 판매량에서 나오는지 값에서 나오는지는 지역마다 달라요.",
+   "so": "지금은 신흥국이 판매량을 끌어올리고 선진국은 값을 올리면 판매량이 줄기 쉬운 모습이에요. 같은 회사라도 신흥국 매출이 큰지, 북미와 유럽에 몰려 있는지에 따라 실적이 갈릴 수 있어요.",
+   "flow": [
+    {
+     "when": "북미와 유럽에서 값을 올린 뒤 판매량이 계속 줄면",
+     "then": "가격 전가력이 약해진 신호라서 할인이 늘고 이익률이 눌릴 수 있어요."
+    },
+    {
+     "when": "식물성 기름과 설탕값이 다시 오르면",
+     "then": "몇 달 뒤 라면, 과자, 음료 회사의 원가가 늘어요. 값을 올리지 못하는 회사부터 이익률이 내려갈 수 있어요."
+    },
+    {
+     "when": "중국의 판매량이 두 분기 이어서 늘면",
+     "then": "지난해가 낮았던 덕이 아니라 수요가 돌아온 것일 가능성이 커져요. 중국 매출이 큰 화장품과 과자 회사에 이어질 수 있어요."
+    }
+   ],
+   "judge": "관심 있는 회사의 지역별 매출 비중을 먼저 확인하고, 그 지역의 판매량이 늘고 있는지 이 표와 견줘요. 다음 연간 실적에서 북미 판매량이 늘어난 회사가 많아지면 선진국이 약하다는 지금의 생각을 바꿀 까닭이 돼요."
+  },
+  "next": "유엔 식량농업기구의 12월 식품 원료값은 2027년 1월 8일에 나와요. 네 회사의 다음 실적 날짜는 아직 확인하지 않았어요.",
+  "gap": [
+   "판매량에는 제품 구성이 바뀐 효과가 섞여 있어요. 회사마다 빼는 항목도 달라요.",
+   "네 회사만으로 세계 시장 전체를 말할 수는 없어요. 유니레버의 신흥국에는 인도와 중남미가, 네슬레의 아시아 묶음에는 중국이 함께 들어 있어요."
+  ]
+ },
  "sectors": [
   {
    "id": "home",
