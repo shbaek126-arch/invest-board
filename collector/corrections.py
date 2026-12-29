@@ -37,7 +37,7 @@ SNAP = ROOT / "data" / "corrections_snap.json"
 KST = timezone(timedelta(hours=9))
 
 CATS = {"advisor": "보이토스 비서 브리핑", "insight": "보이토스 인사이트", "gauge": "투자지표", "events": "지표해석", "crypto": "가상자산 동향", "industry": "산업 흐름", "cmdt": "원자재·산업",
-        "trade": "수출입 동향", "money": "기관·수급", "theme": "국내 테마", "staples": "필수소비재 모니터", "vinv": "모의투자", "track": "종목 감시", "own": "지분구조",
+        "trade": "수출입 동향", "money": "기관·수급", "theme": "국내 테마", "staples": "필수 소비재", "vinv": "모의투자", "track": "종목 감시", "own": "지분구조",
         "profile": "회사 프로필", "discover": "종목 발굴", "review": "투자검토", "xrp": "코인 추적_1종",
         "liq": "신용·유동성 모니터", "policy": "정책·규제·관세 레이더", "earn": "실적·가이던스 캘린더"}
 KEEP_VIEW = 30     # 화면 파일에 항목마다 싣는 최근 줄 수(전체는 월별 장부)
@@ -277,6 +277,10 @@ def _staples_firms(F, j):
         for k, lb in lab.items() if o else ():
             if o["m"][k]["v"] is not None:   # 분기마다 따로 적으니 새 분기는 바뀐 값이 아니에요
                 F.put(f["name"], lb, o["end"], o["m"][k]["t"], o["source_url"])
+    for f in (j.get("world") or {}).get("firms", ()):   # 🌐 세계 흐름의 업체
+        for k in ("org", "vol", "price"):
+            if f[k] is not None:
+                F.put(f["name"], lab[k], j["world"]["period"], f"{f[k]:+.1f}%", f["source_url"])
 
 
 def _staples(F, j):
