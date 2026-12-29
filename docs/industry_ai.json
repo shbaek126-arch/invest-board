@@ -1,6 +1,6 @@
 {
  "schema_version": "1.0",
- "updated": "2026-12-29T03:31:30+09:00",
+ "updated": "2026-12-30T03:50:00+09:00",
  "note": "보이토스 산업 진단. 상태와 까닭만 적고 매매 의견은 담지 않아요.",
  "catalog": [
   {
@@ -2256,53 +2256,58 @@
    "topics": [
     "전고체 배터리"
    ],
-   "updated_at": "2026-12-23T20:06:00+09:00",
-   "data_cutoff": "2026-12-23",
+   "updated_at": "2026-12-30T03:50:00+09:00",
+   "data_cutoff": "2026-12-29",
    "by": "보이토스",
    "verdict": {
     "state": "상용화 전",
-    "text": "아직 팔리는 산업이 아니라 시험 생산 단계예요. 소재 공장과 시험 라인은 늘고 있지만, 큰 규모 생산은 대부분 2027년 하반기부터 2030년 사이로 잡혀 있고 토요타는 2026년에서 2028년으로 미뤘어요.",
+    "text": "아직 팔리는 산업이 아니라 시험 생산 단계예요. 다만 한 걸음 나아갔어요. 삼성SDI가 9월부터 로봇용 샘플을 고객에게 보내 시험받고 있고, 토요타는 생산 준비에 들어갔어요. 처음에는 적은 양만 만들고, 많이 만드는 때는 2030년쯤으로 보는 곳이 많아요.",
     "src": [
-     "s1",
-     "s4",
-     "s6"
+     "s9",
+     "s10",
+     "s11",
+     "s16"
     ],
     "confidence": "보통",
-    "why": "여러 매체의 일정이 비슷하지만 모두 회사가 밝힌 목표이고, 수율이나 원가를 공개한 곳이 드물어요."
+    "why": "삼성SDI 설명회 전문과 여러 매체가 같은 방향이에요. 모두 회사가 밝힌 목표이고, 수율과 원가를 공개한 곳은 여전히 없어요."
    },
-   "answer": "늦어지는 주된 까닭은 기술과 비용이에요. 똑같은 품질로 크게 만들기가 어렵고 소재가 훨씬 비싸요. 법이 막는 것은 아니지만 안전 기준이 액체 배터리에 맞춰져 있어 새 시험법이 필요해요.",
+   "answer": "늦어지는 주된 까닭은 지난번과 같은 기술과 비용이에요. 크고 고르게 만들기가 어렵고 소재가 훨씬 비싸요. 토요타도 적은 양으로 시작하니 비용이 숙제라고 직접 말했어요.",
    "segments": [
     {
      "name": "삼성SDI 양산",
      "state": "상용화 전",
-     "text": "2027년 하반기 양산 목표를 그대로 두고, 첫 제품은 전기차가 아니라 사람 모양 로봇이 될 가능성이 높다고 했어요.",
+     "text": "9월부터 로봇용 셀과 묶음 샘플을 고객에게 보내 시험받고 있어요. 2027년 하반기 상용화 목표는 그대로예요.",
      "src": [
-      "s5",
-      "s1"
+      "s9",
+      "s10"
      ]
     },
     {
      "name": "일본(토요타·닛산)",
      "state": "상용화 전",
-     "text": "토요타는 목표를 2028년으로 늦췄고, 닛산은 2028 회계연도를 목표로 해요.",
+     "text": "토요타는 2027~2028년에 내놓겠다는 계획이 그대로이고 생산 준비에 들어갔다고 했어요. 닛산은 2028 회계연도가 목표예요.",
      "src": [
-      "s1"
+      "s11",
+      "s12"
      ]
     },
     {
      "name": "중국(CATL·BYD)",
      "state": "상용화 전",
-     "text": "2027년에 작은 규모로 시험 생산하고, CATL은 2030년에 대량 생산할 계획이에요.",
+     "text": "내년에 적은 양을 만들고 2030년쯤 대량 생산할 계획이에요. 중국 정부도 2030년을 목표로 한 계획을 내놨어요.",
      "src": [
-      "s6"
+      "s10",
+      "s16"
      ]
     },
     {
      "name": "황화물 소재",
      "state": "확대",
-     "text": "황화리튬 생산능력이 2026년 상반기 600톤을 넘었어요. 다만 값이 내린 데는 수요보다 원가를 낮추라는 압박이 컸어요.",
+     "text": "이수스페셜티케미컬은 10월부터 연 150톤 공장을 돌린다고 했어요. 정석케미칼은 2028년 500톤을 목표로 해요. 큰 공급계약은 아직 확인되지 않아요.",
      "src": [
-      "s3"
+      "s13",
+      "s14",
+      "s15"
      ]
     }
    ],
@@ -2343,33 +2348,35 @@
     {
      "name": "삼성SDI 양산 목표",
      "value": "2027년 하반기 (유지)",
-     "note": "회사 목표",
+     "note": "회사 목표. 9월부터 샘플을 고객이 시험 중",
      "dir": "flat",
      "tone": "mid",
-     "as_of_timestamp": "2026-07-30T00:00:00+09:00",
-     "max_age_hours": 4800,
+     "as_of_timestamp": "2026-10-29T00:00:00+09:00",
+     "max_age_hours": 2880,
      "source_tier": "TIER_2_PRESS",
-     "source_url": "https://edaily.co.kr/News/Read?mediaCodeNo=257&newsId=05172566645519768",
+     "source_url": "https://www.thelec.kr/news/articleView.html?idxno=64513",
      "status": "ESTIMATE",
      "read": "본문",
      "src": [
-      "s5"
+      "s9",
+      "s10"
      ]
     },
     {
-     "name": "토요타 양산 목표",
-     "value": "2026년 → 2028년",
-     "note": "실험실과 양산 사이의 차이가 이유",
-     "dir": "down",
-     "tone": "bad",
-     "as_of_timestamp": "2026-12-21T00:00:00+09:00",
+     "name": "토요타 출시 목표",
+     "value": "2027~2028년 (유지)",
+     "note": "12월 22일 회사 글. 처음에는 적은 양이라고 밝혔어요",
+     "dir": "flat",
+     "tone": "mid",
+     "as_of_timestamp": "2026-12-22T00:00:00+09:00",
      "max_age_hours": 4800,
-     "source_tier": "TIER_2_RESEARCH",
-     "source_url": "https://news.metal.com/newscontent/DFPB2TZL2PEFVMRCXVEFQ462A5KIUJ6HFPB3N5Y-2026-solid-state-battery-review-ex-china-capacity-shifting-quietly",
-     "status": "SINGLE_SOURCE",
+     "source_tier": "TIER_2_PRESS",
+     "source_url": "https://evxl.co/2026/12/23/toyota-all-solid-state-battery-2027-2028-production-preparation/",
+     "status": "ESTIMATE",
      "read": "본문",
      "src": [
-      "s1"
+      "s11",
+      "s12"
      ]
     },
     {
@@ -2381,11 +2388,28 @@
      "as_of_timestamp": "2026-12-09T00:00:00+09:00",
      "max_age_hours": 9600,
      "source_tier": "TIER_2_PRESS",
-     "source_url": "https://en.edaily.co.kr/news/eda202609225630/",
+     "source_url": "https://marketin.edaily.co.kr/News/ReadE?newsId=01220166645676880",
      "status": "ESTIMATE",
      "read": "본문",
      "src": [
-      "s2"
+      "s12",
+      "s10"
+     ]
+    },
+    {
+     "name": "경제성이 생기는 황화리튬 값",
+     "value": "1kg 50~100달러",
+     "note": "지금 샘플은 300달러 안팎이라는 보도. 업계 분석",
+     "dir": "flat",
+     "tone": "bad",
+     "as_of_timestamp": "2026-09-30T00:00:00+09:00",
+     "max_age_hours": 4800,
+     "source_tier": "TIER_2_PRESS",
+     "source_url": "https://www.leadeconomy.co.kr/news/articleView.html?idxno=10017",
+     "status": "ESTIMATE",
+     "read": "본문",
+     "src": [
+      "s13"
      ]
     }
    ],
@@ -2404,13 +2428,20 @@
       {
        "t": "큰 셀에서 불량을 줄이는 수율이 가장 큰 숙제예요.",
        "src": [
-        "s4"
+        "s4",
+        "s12"
        ]
       },
       {
        "t": "출고 때 괜찮던 샘플이 자동차 회사 시험에서 다르게 나오는 일이 적지 않다는 장비업계 이야기가 있어요.",
        "src": [
         "s7"
+       ]
+      },
+      {
+       "t": "CATL 회장은 기술이 양산 준비가 끝난 9단계 가운데 4단계라고 봤어요.",
+       "src": [
+        "s16"
        ]
       }
      ]
@@ -2420,6 +2451,12 @@
      "weight": "주된 까닭",
      "text": "소재값이 액체 배터리보다 훨씬 비싸고, 건조실과 누르는 장비 값도 커요.",
      "points": [
+      {
+       "t": "토요타 기술 책임자는 적은 양으로 시작하니 비용이 숙제라고 했어요.",
+       "src": [
+        "s11"
+       ]
+      },
       {
        "t": "양산이 자리 잡아도 고체 전해질은 액체보다 10~20배 비쌀 전망이에요.",
        "src": [
@@ -2452,9 +2489,9 @@
        ]
       },
       {
-       "t": "삼성SDI는 2026년 하반기에 로봇용 샘플을 공급할 계획이라고 했어요.",
+       "t": "삼성SDI는 여러 고객과 로봇 사업을 함께 하고 있다고 했어요. 고객 이름과 주문량은 밝히지 않았어요.",
        "src": [
-        "s5"
+        "s9"
        ]
       }
      ]
@@ -2475,6 +2512,12 @@
        "src": [
         "s8"
        ]
+      },
+      {
+       "t": "중국은 9월 28일 2030년까지 전고체 배터리를 널리 쓰겠다는 산업 계획을 내놨어요.",
+       "src": [
+        "s16"
+       ]
       }
      ]
     },
@@ -2494,6 +2537,18 @@
        "src": [
         "s1"
        ]
+      },
+      {
+       "t": "솔리드파워는 한국에 연 500톤 공장을 지어 2028년에 돌리는 안을 내놨어요. 함께할 회사는 아직 찾는 중이에요.",
+       "src": [
+        "s15"
+       ]
+      },
+      {
+       "t": "삼성SDI는 지난해 새 주식을 팔아 모은 돈 가운데 약 3,500억 원을 생산라인에 쓰고 있어요.",
+       "src": [
+        "s10"
+       ]
       }
      ]
     },
@@ -2506,7 +2561,7 @@
        "t": "LG에너지솔루션과 SK온은 상용화를 2029년으로 잡았어요.",
        "src": [
         "s4",
-        "s2"
+        "s12"
        ]
       },
       {
@@ -2522,48 +2577,66 @@
     {
      "name": "삼성SDI",
      "code": "006400",
-     "text": "2027년 하반기 양산 목표. 첫 고객은 로봇 쪽이 될 가능성이 높다고 밝혔어요.",
+     "text": "9월부터 로봇용 샘플을 고객이 시험하고 있어요. 내년 양산할 제품의 사양을 정하는 단계예요.",
      "src": [
-      "s5"
+      "s9"
      ]
     },
     {
      "name": "이수스페셜티케미컬",
      "code": "457190",
-     "text": "황화리튬 연 150톤 공장을 6월에 다 지었어요. 고객사와 공급 물량은 이번에 확인하지 못했어요.",
+     "text": "10월부터 황화리튬을 연 150톤 규모로 만든다고 했어요. 고객 승인은 이르면 2027년이라는 증권사 의견이고, 새 공급계약은 확인되지 않았어요.",
      "src": [
-      "s2"
+      "s13",
+      "s15"
      ]
     },
     {
      "name": "에코프로비엠",
      "code": "247540",
-     "text": "고체 전해질 연 40톤 시험 라인을 돌리고, 2027년 양산을 준비하고 있어요.",
+     "text": "고체 전해질 연 40톤 시험 라인을 돌리고, 이르면 2027년 양산을 준비하고 있어요.",
      "src": [
-      "s8",
-      "s2"
+      "s12",
+      "s8"
      ]
     }
    ],
    "triggers": {
     "better": [
-     "삼성SDI의 로봇용 샘플이 고객 시험을 통과했다는 발표",
+     "삼성SDI의 로봇용 샘플이 고객 시험을 통과했다는 발표나 첫 주문",
      "양산 수율이나 1kWh 원가를 숫자로 밝히는 회사가 나오는지",
-     "황화리튬 값이 219달러에서 더 내려가는지"
+     "황화리튬 값이 1kg 100달러 가까이 내려가는지"
     ],
     "worse": [
      "삼성SDI의 2027년 하반기 일정이 늦춰지는 경우",
-     "토요타가 2028년 목표를 또 미루는 경우",
+     "토요타가 2028년을 넘겨 다시 미루는 경우",
      "소재 공장은 늘었는데 공급계약이 따라오지 않는 경우"
     ]
    },
    "conflicts": [
     {
      "topic": "토요타 시점",
-     "text": "SMM은 2028년으로 미뤘다고 하고, 이데일리는 2027~2028년 출시 계획이라고 적었어요.",
+     "text": "SMM은 2026년이던 계획이 2028년으로 밀렸다고 했고, 토요타는 12월 22일 2027~2028년 계획이 그대로라고 했어요. 처음 목표와 견주느냐 최근 목표와 견주느냐의 차이로 보여요.",
      "src": [
       "s1",
-      "s2"
+      "s11"
+     ]
+    },
+    {
+     "topic": "황화리튬 값",
+     "text": "솔루션뉴스는 6월 말 1kg 219달러라고 했고, 리드경제는 9월 말 샘플 값이 300달러 안팎이라고 했어요. 중국 시장 값과 국내 샘플 값의 차이일 수 있지만 확인하지 못했어요.",
+     "src": [
+      "s3",
+      "s13"
+     ]
+    },
+    {
+     "topic": "LG에너지솔루션 시점",
+     "text": "이코노미사이언스와 이데일리는 2029년, 리드경제는 2030년이라고 적었어요.",
+     "src": [
+      "s4",
+      "s12",
+      "s13"
      ]
     }
    ],
@@ -2573,11 +2646,19 @@
      "resolved": false
     },
     {
-     "text": "삼성SDI의 3분기 실적 발표(10월) 뒤에 일정이 바뀌었는지 원문으로 확인하지 못했어요.",
+     "text": "삼성SDI의 고객 이름과 시험 결과, 주문량은 공개되지 않았어요.",
+     "resolved": false
+    },
+    {
+     "text": "2030년 점유율이 0.2%에 그친다는 새 증권사 전망이 보도됐지만 본문을 열지 못해 숫자로 쓰지 않았어요.",
      "resolved": false
     },
     {
      "text": "트렌드포스 원문은 열지 못해 이를 옮긴 기사로 확인했어요.",
+     "resolved": false
+    },
+    {
+     "text": "12월의 황화리튬 값은 확인하지 못했어요.",
      "resolved": false
     }
    ],
@@ -2590,16 +2671,6 @@
      "source_tier": "TIER_2_RESEARCH",
      "status": "SINGLE_SOURCE",
      "read": "본문"
-    },
-    "s2": {
-     "outlet": "이데일리",
-     "title": "2027 Will Be the True Test for All-Solid-State Batteries",
-     "date": "2026-12-09",
-     "url": "https://en.edaily.co.kr/news/eda202609225630/",
-     "source_tier": "TIER_2_PRESS",
-     "status": "SINGLE_SOURCE",
-     "read": "본문",
-     "note": "화면의 날짜와 주소의 날짜가 달라 9월에 처음 나온 글일 수 있음"
     },
     "s3": {
      "outlet": "솔루션뉴스",
@@ -2615,15 +2686,6 @@
      "title": "전고체 배터리 공개한 K배터리 3사... 양산 경쟁 변수는 수율과 원가",
      "date": "2026-05-27",
      "url": "https://www.e-science.co.kr/news/articleView.html?idxno=130051",
-     "source_tier": "TIER_2_PRESS",
-     "status": "SINGLE_SOURCE",
-     "read": "본문"
-    },
-    "s5": {
-     "outlet": "이데일리",
-     "title": "전고체 첫 상용화는 휴머노이드 유력…2027년 하반기 양산 (삼성SDI 컨콜)",
-     "date": "2026-07-30",
-     "url": "https://edaily.co.kr/News/Read?mediaCodeNo=257&newsId=05172566645519768",
      "source_tier": "TIER_2_PRESS",
      "status": "SINGLE_SOURCE",
      "read": "본문"
@@ -2654,6 +2716,81 @@
      "source_tier": "TIER_2_PRESS",
      "status": "SINGLE_SOURCE",
      "read": "본문"
+    },
+    "s9": {
+     "outlet": "디일렉",
+     "title": "삼성SDI, 2026년 3분기 실적발표 컨퍼런스콜 전문",
+     "date": "2026-10-29",
+     "url": "https://www.thelec.kr/news/articleView.html?idxno=64513",
+     "source_tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "read": "본문"
+    },
+    "s10": {
+     "outlet": "서울신문",
+     "title": "'전고체 배터리' 한중일 경쟁 격화",
+     "date": "2026-12-24",
+     "url": "https://www.seoul.co.kr/news/economy/industry/2026/12/24/20261224030003",
+     "source_tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "read": "본문"
+    },
+    "s11": {
+     "outlet": "EVXL",
+     "title": "Toyota's Solid-State Battery Enters Production Prep, Starts Small",
+     "date": "2026-12-23",
+     "url": "https://evxl.co/2026/12/23/toyota-all-solid-state-battery-2027-2028-production-preparation/",
+     "source_tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "read": "본문",
+     "note": "12월 22일 토요타 타임스 글을 옮긴 기사"
+    },
+    "s12": {
+     "outlet": "이데일리",
+     "title": "연구실 떠나는 꿈의 배터리…2027년 전고체의 진짜 시험대 열린다",
+     "date": "2026-12-09",
+     "url": "https://marketin.edaily.co.kr/News/ReadE?newsId=01220166645676880",
+     "source_tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "read": "본문"
+    },
+    "s13": {
+     "outlet": "리드경제",
+     "title": "이수스페셜티케미컬, 10월 황화리튬 상업생산 돌입",
+     "date": "2026-09-30",
+     "url": "https://www.leadeconomy.co.kr/news/articleView.html?idxno=10017",
+     "source_tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "read": "본문"
+    },
+    "s14": {
+     "outlet": "머니투데이",
+     "title": "정석케미칼, 전고체전지용 황화리튬 2028년 연산 500톤 추진",
+     "date": "2026-12-23",
+     "url": "https://supple.kr/news/cmxzxm7a0bih414fx4u4yl7mw",
+     "source_tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "read": "본문",
+     "note": "다른 사이트에 옮겨 실린 글로 확인"
+    },
+    "s15": {
+     "outlet": "톱스타뉴스",
+     "title": "솔리드파워 한국 양산·로봇용 전고체 배터리 기대",
+     "date": "2026-12-21",
+     "url": "https://www.topstarnews.net/news/articleView.html?idxno=16305899",
+     "source_tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "read": "본문"
+    },
+    "s16": {
+     "outlet": "인사이드EVs",
+     "title": "China Wants Mass-Produced Solid-State Batteries By 2030. CATL Knows That's Hard",
+     "date": "2026-10-03",
+     "url": "https://insideevs.com/news/810656/china-solid-state-batteries-2030/",
+     "source_tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "read": "본문",
+     "note": "페이지에 연도가 없어 기사에 나온 9월 28일 발표로 연도를 맞춤"
     }
    },
    "history": [
@@ -2661,16 +2798,21 @@
      "t": "2026-12-23T20:06:00+09:00",
      "state": "상용화 전",
      "note": "첫 진단. 기술과 비용 때문에 아직 시험 생산"
+    },
+    {
+     "t": "2026-12-30T03:50:00+09:00",
+     "state": "상용화 전",
+     "note": "판정 유지. 삼성SDI 샘플이 고객 시험에 들어갔고 토요타는 2027~2028년 목표를 다시 확인. 황화리튬 공장도 갖춰졌지만 수율·원가·공급계약은 여전히 공개되지 않음"
     }
    ],
    "say": [
     "전고체 배터리 산업 진단이에요.",
-    "아직 팔리는 산업이 아니라 시험 생산 단계예요.",
-    "삼성에스디아이는 2027년 하반기 양산 목표를 그대로 두고 있어요.",
-    "토요타는 2026년에서 2028년으로 늦췄어요.",
-    "늦어지는 까닭은 기술과 비용이에요.",
-    "크고 고르게 만들기가 어렵고, 소재 값이 액체 배터리보다 훨씬 비싸요.",
-    "그래서 첫 시장은 자동차보다 로봇이 될 가능성이 높아요."
+    "판정은 지난번과 같은 상용화 전이에요.",
+    "다만 한 걸음 나아간 점이 있어요.",
+    "삼성에스디아이가 9월부터 로봇용 샘플을 고객에게 보내고 있어요.",
+    "토요타는 2027년에서 2028년 사이에 내놓겠다는 목표를 다시 확인했어요.",
+    "처음에는 적은 양만 만들어서 비용이 숙제라고 했어요.",
+    "만드는 비용과 불량 비율을 공개한 회사는 아직 없어요."
    ]
   },
   "자동차·전기차": {
@@ -4561,6 +4703,1092 @@
     "다만 11월 한 달 수출은 9.2퍼센트 줄었어요.",
     "국내 복제약은 내년 4월부터 값이 단계적으로 내려가요.",
     "작은 제약사는 합쳐서 적자로 돌아서 회사마다 형편이 갈려요."
+   ]
+  },
+  "방산": {
+   "name": "방산",
+   "topics": [],
+   "updated_at": "2026-12-30T03:50:00+09:00",
+   "data_cutoff": "2026-12-29",
+   "by": "보이토스",
+   "verdict": {
+    "state": "확대 둔화",
+    "text": "이미 받아 둔 일감 덕분에 올해 이익은 늘어날 전망이지만, 새 주문이 크게 줄었어요. 방산 4사의 남은 일감은 지난해 말 101조 원대에서 9월 말 95조 원대로 줄었고, 올해 수출 계약은 지난해의 절반을 조금 넘는 수준이에요.",
+    "src": [
+     "s1",
+     "s2",
+     "s4",
+     "s5"
+    ],
+    "confidence": "보통",
+    "why": "남은 일감과 새 주문이 줄었다는 숫자는 여러 매체가 같아요. 다만 올해 수출액은 정부의 공식 집계가 아직 나오지 않았어요."
+   },
+   "answer": "세계가 무기를 덜 사는 것이 아니에요. 사는 나라가 자기 땅에서 만들고 돈도 빌려 달라고 요구하고, 정치 사정으로 계약이 밀리면서 새 주문이 끊긴 것이 주된 까닭이에요.",
+   "segments": [
+    {
+     "name": "이미 받은 일감의 납품",
+     "state": "확대",
+     "text": "증권사 예상을 모으면 4사의 올해 영업이익은 5조 5,793억 원으로 19.1% 늘어요. 다만 3분기만 보면 8,461억 원으로 33.4% 줄었고, 4분기에 납품이 몰려 있어요.",
+     "src": [
+      "s2",
+      "s6"
+     ]
+    },
+    {
+     "name": "새 수출 주문",
+     "state": "위축",
+     "text": "12월 7일까지 85억 달러로, 지난해 154억 4천만 달러의 55%예요. 현대로템과 KAI는 올해 1천억 원이 넘는 무기 수출 계약이 없었어요.",
+     "src": [
+      "s4",
+      "s2"
+     ]
+    },
+    {
+     "name": "방공 미사일",
+     "state": "확대",
+     "text": "LIG D&A의 1~3분기 수출 매출은 9,045억 원으로 68.5% 늘었어요. 중동에서 요격률 96%가 보도된 뒤 찾는 나라가 늘고 있어요.",
+     "src": [
+      "s7",
+      "s10"
+     ]
+    },
+    {
+     "name": "국내 군 전력 예산",
+     "state": "확대",
+     "text": "2027년 무기를 사고 개발하는 예산은 22조 2,864억 원으로 11.7% 늘어요. 인공지능과 무인 장비 쪽은 45.2% 늘어요.",
+     "src": [
+      "s3"
+     ]
+    }
+   ],
+   "metrics": [
+    {
+     "name": "방산 4사 남은 일감",
+     "value": "약 95조 3천억 원, 9개월 새 5.9% 감소",
+     "note": "한화에어로스페이스·현대로템의 방산 부문과 LIG D&A, KAI 합계. 환율이 내려 원화로 바꾼 금액이 준 몫도 있어요",
+     "dir": "down",
+     "tone": "bad",
+     "as_of_timestamp": "2026-09-30T00:00:00+09:00",
+     "max_age_hours": 3600,
+     "source_tier": "TIER_2_PRESS",
+     "source_url": "https://www.sentv.co.kr/article/view/sentv202612010245",
+     "status": "SINGLE_SOURCE",
+     "read": "본문",
+     "src": [
+      "s1",
+      "s2"
+     ]
+    },
+    {
+     "name": "올해 방산 수출 계약",
+     "value": "85억 달러, 지난해의 55%",
+     "note": "12월 7일까지. 정부 관계자가 전한 비공식 집계예요",
+     "dir": "down",
+     "tone": "bad",
+     "as_of_timestamp": "2026-12-07T00:00:00+09:00",
+     "max_age_hours": 1200,
+     "source_tier": "TIER_2_PRESS",
+     "source_url": "https://www.g-enews.com/article/Politics/2026/12/202612180837119388fbbec65dfb_1",
+     "status": "PENDING_SOURCE",
+     "read": "본문",
+     "src": [
+      "s4",
+      "s5"
+     ]
+    },
+    {
+     "name": "방산 5사 새 주문 (1~3분기)",
+     "value": "약 12조 원, 64% 감소",
+     "note": "한화시스템까지 더한 값",
+     "dir": "down",
+     "tone": "bad",
+     "as_of_timestamp": "2026-09-30T00:00:00+09:00",
+     "max_age_hours": 3600,
+     "source_tier": "TIER_2_PRESS",
+     "source_url": "https://biz.newdaily.co.kr/site/data/html/2026/12/23/2026122350148.html",
+     "status": "SINGLE_SOURCE",
+     "read": "본문",
+     "src": [
+      "s3"
+     ]
+    },
+    {
+     "name": "4사 영업이익 (3분기)",
+     "value": "8,461억 원, 33.4% 감소",
+     "note": "폴란드로 가는 납품이 4분기에 몰렸고 한화 공장 사고 비용도 들어갔어요",
+     "dir": "down",
+     "tone": "bad",
+     "as_of_timestamp": "2026-09-30T00:00:00+09:00",
+     "max_age_hours": 3600,
+     "source_tier": "TIER_2_PRESS",
+     "source_url": "https://www.ddaily.co.kr/page/view/2026110711405301779",
+     "status": "SINGLE_SOURCE",
+     "read": "본문",
+     "src": [
+      "s6",
+      "s2"
+     ]
+    },
+    {
+     "name": "4사 영업이익 (올해 예상)",
+     "value": "5조 5,793억 원, 19.1% 증가",
+     "note": "증권사 예상 평균. 4분기 예상 1조 8,571억 원이 맞아야 나오는 값",
+     "dir": "up",
+     "tone": "good",
+     "as_of_timestamp": "2026-12-23T00:00:00+09:00",
+     "max_age_hours": 1800,
+     "source_tier": "TIER_2_PRESS",
+     "source_url": "https://mbiz.heraldcorp.com/article/10978116",
+     "status": "ESTIMATE",
+     "read": "본문",
+     "src": [
+      "s2"
+     ]
+    },
+    {
+     "name": "내년 4사 새 주문 전망",
+     "value": "37조 원 (올해 추정 15조 원)",
+     "note": "미래에셋증권 전망. 현대차증권은 후보 사업을 약 26조 원으로 봐요",
+     "dir": "up",
+     "tone": "mid",
+     "as_of_timestamp": "2026-12-28T00:00:00+09:00",
+     "max_age_hours": 4380,
+     "source_tier": "TIER_2_PRESS",
+     "source_url": "https://biz.newdaily.co.kr/site/data/html/2026/12/23/2026122350148.html",
+     "status": "ESTIMATE",
+     "read": "본문",
+     "src": [
+      "s3",
+      "s2"
+     ]
+    }
+   ],
+   "causes": {
+    "demand": {
+     "effect": "키움",
+     "weight": "주된 까닭",
+     "text": "세계 국방비는 계속 늘고 있어요. 사려는 수요가 준 것이 아니에요.",
+     "points": [
+      {
+       "t": "유럽연합의 국방비는 올해 4,540억 유로로 지난해보다 8.6% 늘 전망이에요.",
+       "src": [
+        "s9",
+        "s3"
+       ]
+      },
+      {
+       "t": "지난해 세계 100대 방산회사 매출은 7,660억 달러로 7.7% 늘어 가장 많았어요.",
+       "src": [
+        "s3"
+       ]
+      },
+      {
+       "t": "중동 전쟁으로 미국 요격 미사일 재고가 크게 줄어, 한국산을 찾는 나라가 늘었어요.",
+       "src": [
+        "s10"
+       ]
+      },
+      {
+       "t": "28일 미국의 쿠바 공습은 국내 회사 실적에 주는 영향이 작다는 것이 증권사 의견이에요.",
+       "src": [
+        "s11"
+       ]
+      }
+     ]
+    },
+    "policy": {
+     "effect": "막음",
+     "weight": "주된 까닭",
+     "text": "사는 나라의 조건과 정치가 계약을 늦추고 있어요.",
+     "points": [
+      {
+       "t": "유럽연합의 1,500억 유로 무기 구매 기금은 부품의 65% 이상을 유럽 안에서 구해야 쓸 수 있어요.",
+       "src": [
+        "s1",
+        "s4"
+       ]
+      },
+      {
+       "t": "페루는 대통령이 잇따라 탄핵되고 루마니아는 새 내각이 늦어지면서 전차 계약이 밀렸어요.",
+       "src": [
+        "s2"
+       ]
+      },
+      {
+       "t": "폴란드는 남은 자주포 계약에 현지 생산과 구매 자금까지 넣으라고 요구해요.",
+       "src": [
+        "s4"
+       ]
+      }
+     ]
+    },
+    "company": {
+     "effect": "막음",
+     "weight": "보태는 까닭",
+     "text": "유럽 회사가 앞마당에서 이기고, 국내 회사는 제재 위험을 안고 있어요.",
+     "points": [
+      {
+       "t": "루마니아 보병전투차와 캐나다 잠수함은 독일 회사가 앞섰어요.",
+       "src": [
+        "s4",
+        "s9"
+       ]
+      },
+      {
+       "t": "LIG D&A는 24개월 입찰 제한 처분을 받았지만 11월 17일 법원이 효력을 멈췄어요.",
+       "src": [
+        "s1"
+       ]
+      },
+      {
+       "t": "한화에어로스페이스는 6월 대전 공장 폭발 사고 뒤 제재 여부가 남아 있어요.",
+       "src": [
+        "s1",
+        "s6"
+       ]
+      }
+     ]
+    },
+    "cost": {
+     "effect": "양쪽",
+     "weight": "보태는 까닭",
+     "text": "환율이 내리면 받을 돈이 줄고, 현지 공장을 지으면 돈이 먼저 들어요.",
+     "points": [
+      {
+       "t": "7월 초 1달러 1,550원대이던 환율이 9월 말 1,350원대로 내려 남은 일감의 원화 금액이 줄었어요.",
+       "src": [
+        "s1"
+       ]
+      },
+      {
+       "t": "한화에어로스페이스는 폴란드 유도탄 공장에 2029년 9월까지 약 6,043억 원을 넣어요.",
+       "src": [
+        "s1"
+       ]
+      },
+      {
+       "t": "내년 1월부터 무기를 처음 수출할 때 나라에 내는 기술료를 절반으로 깎아 줘요.",
+       "src": [
+        "s4"
+       ]
+      }
+     ]
+    },
+    "infra": {
+     "effect": "막음",
+     "weight": "보태는 까닭",
+     "text": "방공 미사일은 주문보다 만드는 속도가 걸림돌이에요.",
+     "points": [
+      {
+       "t": "사우디아라비아가 받는 날짜를 당길 수 있는지 물었다는 보도가 4월에 있었어요.",
+       "src": [
+        "s10"
+       ]
+      },
+      {
+       "t": "LIG D&A는 2029년까지 3,700억 원을 들여 구미 공장을 늘려요.",
+       "src": [
+        "s10"
+       ]
+      }
+     ]
+    },
+    "tech": {
+     "effect": "양쪽",
+     "weight": "보태는 까닭",
+     "text": "실전 성능은 인정받았지만, 대신할 곳이 없는 외국산 부품과 무인 무기가 약점이에요.",
+     "points": [
+      {
+       "t": "완성 장비의 국산 비율은 2024년 88.0%예요. 항공은 62.5%로 낮아요.",
+       "src": [
+        "s8"
+       ]
+      },
+      {
+       "t": "국방 반도체는 99%를 외국에 기대요.",
+       "src": [
+        "s9"
+       ]
+      },
+      {
+       "t": "유럽은 비싼 전차보다 드론과 무인 장비에 돈을 더 쓰는 쪽으로 움직여요.",
+       "src": [
+        "s3"
+       ]
+      }
+     ]
+    }
+   },
+   "companies": [
+    {
+     "name": "한화에어로스페이스",
+     "code": "012450",
+     "text": "방산 남은 일감은 34조 9천억 원대로 석 달 새 8.9% 줄었어요. 노르웨이·핀란드·크로아티아 등과 올해 5건을 계약했어요.",
+     "src": [
+      "s1"
+     ]
+    },
+    {
+     "name": "현대로템",
+     "code": "064350",
+     "text": "방산 남은 일감이 9조 5,228억 원으로 10조 원 아래로 내려왔어요. 폴란드 3차, 페루, 루마니아 계약이 내년에 될지가 관건이에요.",
+     "src": [
+      "s1",
+      "s2"
+     ]
+    },
+    {
+     "name": "LIG D&A",
+     "code": "079550",
+     "text": "남은 일감 24조 5,400억 원 가운데 수출이 59%예요. 입찰 제한 처분을 두고 재판 중이에요.",
+     "src": [
+      "s7",
+      "s1"
+     ]
+    },
+    {
+     "name": "한국항공우주(KAI)",
+     "code": "047810",
+     "text": "3분기 영업이익은 794억 원으로 31.9% 늘어 넷 중 혼자 늘었어요. KF-21의 첫 수출 계약은 아직이에요.",
+     "src": [
+      "s6",
+      "s4"
+     ]
+    }
+   ],
+   "triggers": {
+    "better": [
+     "폴란드 K2 전차와 K9 자주포 3차 계약이 실제로 맺어지는지",
+     "4사의 남은 일감이 12월 말 숫자에서 95조 원 위로 다시 늘어나는지",
+     "인도네시아 KF-21처럼 전투기 첫 수출 계약이 나오는지"
+    ],
+    "worse": [
+     "4분기에 몰린 폴란드 납품이 또 미뤄지는 경우",
+     "LIG D&A의 입찰 제한이 재판에서 다시 살아나는 경우",
+     "남은 일감이 두 분기 더 이어서 줄어드는 경우"
+    ]
+   },
+   "conflicts": [
+    {
+     "topic": "올해 새 주문 금액",
+     "text": "업계 집계로는 5사의 1~3분기 새 주문이 약 12조 원이고, KB증권 집계는 4사의 1~10월이 6조 5천억 원이에요. 센 회사와 국내 주문을 넣는 방식이 달라 보여요. 둘 다 크게 줄었다는 방향은 같아요.",
+     "src": [
+      "s3",
+      "s4",
+      "s5"
+     ]
+    }
+   ],
+   "gaps": [
+    {
+     "text": "올해 방산 수출액의 정부 공식 집계는 내년 초에 나와요.",
+     "resolved": false
+    },
+    {
+     "text": "회사들의 분기보고서 원문은 직접 열지 못하고 보도로 확인했어요.",
+     "resolved": false
+    },
+    {
+     "text": "폴란드 3차 계약의 현지 생산 물량과 금융 조건은 공개되지 않았어요.",
+     "resolved": false
+    },
+    {
+     "text": "28일 미국의 쿠바 공습이 새 주문으로 이어진 사례는 확인하지 못했어요. 증권사도 실적 영향은 작다고 봐요.",
+     "resolved": false
+    }
+   ],
+   "sources": {
+    "s1": {
+     "outlet": "서울경제TV",
+     "title": "100조원 선 내준 K-방산 수주 잔고…내년 반등 열쇠 쥔 수출 카드는",
+     "date": "2026-12-02",
+     "url": "https://www.sentv.co.kr/article/view/sentv202612010245",
+     "source_tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "read": "본문"
+    },
+    "s2": {
+     "outlet": "헤럴드경제",
+     "title": "방산 빅4, 올해 영업익 첫 5조 돌파 전망…신규 수주 내년엔 회복하나",
+     "date": "2026-12-23",
+     "url": "https://mbiz.heraldcorp.com/article/10978116",
+     "source_tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "read": "본문"
+    },
+    "s3": {
+     "outlet": "뉴데일리",
+     "title": "'전차·자주포' 성공 공식 흔들려 … K-방산, 새 돌파구 찾는다",
+     "date": "2026-12-28",
+     "url": "https://biz.newdaily.co.kr/site/data/html/2026/12/23/2026122350148.html",
+     "source_tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "read": "본문"
+    },
+    "s4": {
+     "outlet": "글로벌이코노믹",
+     "title": "한국 방산 수주 85억 달러로 지난해의 55%",
+     "date": "2026-12-18",
+     "url": "https://www.g-enews.com/article/Politics/2026/12/202612180837119388fbbec65dfb_1",
+     "source_tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "read": "본문",
+     "note": "정부 관계자가 전한 비공식 집계. 공식 숫자는 내년 초 발표 예정"
+    },
+    "s5": {
+     "outlet": "아시아경제",
+     "title": "'위기의 K방산'… 수출액 줄고, 수주액 줄고",
+     "date": "2026-12-07",
+     "url": "https://view.asiae.co.kr/article/2026120708372731012",
+     "source_tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "read": "본문"
+    },
+    "s6": {
+     "outlet": "디지털데일리",
+     "title": "K-방산, 실적·주가 동반 부진…신규 수주·제재까지 첩첩산중",
+     "date": "2026-11-07",
+     "url": "https://www.ddaily.co.kr/page/view/2026110711405301779",
+     "source_tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "read": "본문"
+    },
+    "s7": {
+     "outlet": "CEO스코어데일리",
+     "title": "해외로 당긴 활시위…LIG D&A, '궁' 수출로 실적 체질 바꾼다",
+     "date": "2026-11-12",
+     "url": "https://ceoscoredaily.com/page/view/2026111114112293108",
+     "source_tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "read": "본문"
+    },
+    "s8": {
+     "outlet": "뉴스웨이",
+     "title": "천궁·K2 국산화율 90% 시대···수출·생산 흔드는 '숨은 5%'",
+     "date": "2026-10-22",
+     "url": "https://www.newsway.co.kr/news/view?ud=2026102213561796950",
+     "source_tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "read": "본문",
+     "note": "국회예산정책처 자료를 옮긴 기사"
+    },
+    "s9": {
+     "outlet": "직썰",
+     "title": "[2026 결산] 매출은 날고 수주는 주춤…K방산",
+     "date": "2026-12-24",
+     "url": "https://www.ziksir.com/news/articleView.html?idxno=158181",
+     "source_tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "read": "본문"
+    },
+    "s10": {
+     "outlet": "글로벌이코노믹",
+     "title": "천궁-II, 중동서 96% 요격…다음 승부처는 '생산 속도'",
+     "date": "2026-12-22",
+     "url": "https://www.g-enews.com/article/Politics/2026/12/202612211850188774fbbec65dfb_1",
+     "source_tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "read": "본문"
+    },
+    "s11": {
+     "outlet": "이투데이",
+     "title": "한화證 “美 쿠바 공습, 방산 실적 영향 제한적”",
+     "date": "2026-12-29",
+     "url": "https://www.etoday.co.kr/news/view/2666114",
+     "source_tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "read": "본문"
+    }
+   },
+   "history": [
+    {
+     "t": "2026-12-30T03:50:00+09:00",
+     "state": "확대 둔화",
+     "note": "첫 진단. 납품과 이익은 늘지만 새 수출 주문과 남은 일감이 줄어듦"
+    }
+   ],
+   "say": [
+    "방산 산업 진단이에요.",
+    "커지던 속도가 느려진 확대 둔화 상태예요.",
+    "예전에 받은 일감 덕분에 올해 이익은 늘어날 전망이에요.",
+    "하지만 새 수출 계약은 지난해의 절반을 조금 넘는 수준이에요.",
+    "무기를 사는 나라가 현지 생산과 구매 자금까지 요구하고 있어요.",
+    "페루와 루마니아는 정치 사정으로 계약이 밀렸어요.",
+    "폴란드와의 다음 계약이 맺어지는지가 가장 먼저 볼 일이에요."
+   ]
+  },
+  "AI·데이터센터": {
+   "name": "AI·데이터센터",
+   "topics": [
+    "AI"
+   ],
+   "updated_at": "2026-12-30T03:50:00+09:00",
+   "data_cutoff": "2026-12-29",
+   "by": "보이토스",
+   "verdict": {
+    "state": "확대",
+    "text": "투자와 매출이 함께 크게 늘고 있어요. 아마존·알파벳·마이크로소프트가 3분기 석 달 동안 설비에 쓴 돈은 약 1,680억 달러로 1년 전의 두 배가 넘어요. 다만 전기가 모자라고, 번 돈보다 많이 쓰는 회사가 생겨 속도를 지킬 수 있는지는 확인이 필요해요.",
+    "src": [
+     "s1",
+     "s2",
+     "s3",
+     "s5"
+    ],
+    "confidence": "높음",
+    "why": "세 회사가 미국 증권거래위원회에 낸 발표문을 직접 읽었어요. 전력과 자금 쪽 부담은 언론과 조사기관 자료예요."
+   },
+   "answer": "빌려 쓰려는 회사가 많아서 커지고 있어요. 지금 속도를 막는 가장 큰 것은 전기예요. 그다음은 빌린 돈의 이자와 메모리 값이에요.",
+   "segments": [
+    {
+     "name": "미국 큰 회사의 클라우드",
+     "state": "확대",
+     "text": "3분기 매출은 구글 클라우드가 103%, 아마존이 39% 늘었고, 마이크로소프트의 애저는 48% 늘었어요.",
+     "src": [
+      "s2",
+      "s1",
+      "s3"
+     ]
+    },
+    {
+     "name": "국내 구축·운영 회사",
+     "state": "확대",
+     "text": "3분기 삼성SDS의 클라우드 매출은 18%, LG CNS의 AI·클라우드 매출은 9.3% 늘었어요. 미국보다 훨씬 느려요.",
+     "src": [
+      "s9",
+      "s10"
+     ]
+    },
+    {
+     "name": "국내 데이터센터 짓기",
+     "state": "엇갈림",
+     "text": "SK와 아마존의 울산 센터는 내년 말 일부 가동이 목표예요. 반면 마이크로소프트의 부산 사업은 전력 평가를 넘지 못했다는 보도예요.",
+     "src": [
+      "s15",
+      "s7"
+     ]
+    },
+    {
+     "name": "AI 서비스 회사",
+     "state": "엇갈림",
+     "text": "오픈AI의 매출은 두 달쯤 제자리라는 보도가 있고, 앤트로픽은 3분기 매출이 170억 달러로 더 컸다는 보도예요.",
+     "src": [
+      "s11"
+     ]
+    }
+   ],
+   "metrics": [
+    {
+     "name": "세 회사의 분기 설비 투자",
+     "value": "약 1,680억 달러, 1년 전의 2.1배",
+     "note": "아마존 773억, 알파벳 514억, 마이크로소프트 394억 달러를 보이토스가 더했어요. 빌려 쓰는 설비는 빠진 값",
+     "dir": "up",
+     "tone": "good",
+     "as_of_timestamp": "2026-09-30T00:00:00+09:00",
+     "max_age_hours": 3600,
+     "source_tier": "TIER_1_OFFICIAL",
+     "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000038/amzn-20260930xex991.htm",
+     "status": "VERIFIED",
+     "read": "본문",
+     "src": [
+      "s1",
+      "s2",
+      "s3"
+     ]
+    },
+    {
+     "name": "구글 클라우드 매출",
+     "value": "307억 달러, 103% 증가",
+     "note": "2026년 3분기. 영업이익은 111억 달러",
+     "dir": "up",
+     "tone": "good",
+     "as_of_timestamp": "2026-09-30T00:00:00+09:00",
+     "max_age_hours": 3600,
+     "source_tier": "TIER_1_OFFICIAL",
+     "source_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000080/googexhibit991q32026.htm",
+     "status": "VERIFIED",
+     "read": "본문",
+     "src": [
+      "s2"
+     ]
+    },
+    {
+     "name": "아마존의 쓰고 남은 돈 (1년)",
+     "value": "424억 달러 부족",
+     "note": "1년 전에는 148억 달러가 남았어요. 번 돈보다 투자에 더 썼다는 뜻",
+     "dir": "down",
+     "tone": "bad",
+     "as_of_timestamp": "2026-09-30T00:00:00+09:00",
+     "max_age_hours": 3600,
+     "source_tier": "TIER_1_OFFICIAL",
+     "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000038/amzn-20260930xex991.htm",
+     "status": "VERIFIED",
+     "read": "본문",
+     "src": [
+      "s1"
+     ]
+    },
+    {
+     "name": "미국 최대 전력망의 부족분",
+     "value": "16.3GW",
+     "note": "2029년 6월부터 1년 동안 쓸 전기를 미리 사는 경매에서 모자란 양. 앞선 두 번의 두 배가 넘어요",
+     "dir": "up",
+     "tone": "bad",
+     "as_of_timestamp": "2026-12-22T00:00:00+09:00",
+     "max_age_hours": 4380,
+     "source_tier": "TIER_2_PRESS",
+     "source_url": "https://zdnet.co.kr/view/?no=20261224091535",
+     "status": "SINGLE_SOURCE",
+     "read": "본문",
+     "src": [
+      "s6"
+     ]
+    },
+    {
+     "name": "세계 데이터센터 전력 사용",
+     "value": "2030년 1,000TWh, 두 배로",
+     "note": "국제에너지기구 전망. 2025년에는 17% 늘었어요",
+     "dir": "up",
+     "tone": "mid",
+     "as_of_timestamp": "2026-11-19T00:00:00+09:00",
+     "max_age_hours": 8760,
+     "source_tier": "TIER_2_RESEARCH",
+     "source_url": "https://www.spglobal.com/energy/en/news-research/latest-news/electric-power/111926-ai-boom-set-to-double-data-center-power-demand-by-2030-iea",
+     "status": "ESTIMATE",
+     "read": "본문",
+     "src": [
+      "s5"
+     ]
+    },
+    {
+     "name": "수도권 데이터센터 전력 심사",
+     "value": "522건 중 10건 승인",
+     "note": "2024년 8월부터 2026년 3월까지. 약 1.9%",
+     "dir": "flat",
+     "tone": "bad",
+     "as_of_timestamp": "2026-03-31T00:00:00+09:00",
+     "max_age_hours": 8760,
+     "source_tier": "TIER_2_PRESS",
+     "source_url": "https://www.metroseoul.co.kr/article/20261222500930",
+     "status": "SINGLE_SOURCE",
+     "read": "본문",
+     "src": [
+      "s7"
+     ]
+    },
+    {
+     "name": "한국 컴퓨터 수출 (11월)",
+     "value": "71억 3천만 달러, 410% 증가",
+     "note": "열네 달 이어서 늘었어요. 저장장치 값이 오른 몫도 섞여 있을 수 있어요",
+     "dir": "up",
+     "tone": "good",
+     "as_of_timestamp": "2026-11-30T00:00:00+09:00",
+     "max_age_hours": 1200,
+     "source_tier": "TIER_1_OFFICIAL",
+     "source_url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/172476/view",
+     "status": "VERIFIED",
+     "read": "보드 자료",
+     "src": [
+      "s17"
+     ]
+    }
+   ],
+   "causes": {
+    "demand": {
+     "effect": "키움",
+     "weight": "주된 까닭",
+     "text": "AI를 돌릴 컴퓨터를 빌리려는 주문이 공급보다 많아요.",
+     "points": [
+      {
+       "t": "마이크로소프트가 이미 계약하고 아직 매출로 잡지 않은 금액은 6,770억 달러로 73% 늘었어요.",
+       "src": [
+        "s3"
+       ]
+      },
+      {
+       "t": "아마존과 알파벳은 내년에 투자를 더 크게 늘리겠다고 했어요.",
+       "src": [
+        "s4"
+       ]
+      },
+      {
+       "t": "다만 기업의 AI 사용량은 여름보다 89% 늘었는데 쓴 돈은 제자리라는 보도도 있어요.",
+       "src": [
+        "s13"
+       ]
+      }
+     ]
+    },
+    "infra": {
+     "effect": "막음",
+     "weight": "주된 까닭",
+     "text": "전기와 전력망이 데이터센터를 짓는 속도를 따라가지 못해요.",
+     "points": [
+      {
+       "t": "미국 최대 전력망의 감시기관은 전기가 부족하니 새 데이터센터를 잇지 말라고 요구했어요.",
+       "src": [
+        "s6"
+       ]
+      },
+      {
+       "t": "한국전력의 송전선·변전소 공사 가운데 약 65%가 기한을 넘겼어요.",
+       "src": [
+        "s7"
+       ]
+      },
+      {
+       "t": "미국에서 데이터센터용으로 계획한 가스 발전 대부분은 2030년대에나 돌아가요.",
+       "src": [
+        "s5"
+       ]
+      }
+     ]
+    },
+    "cost": {
+     "effect": "막음",
+     "weight": "보태는 까닭",
+     "text": "투자가 번 돈을 넘어서면서 빌리는 비용이 중요해졌어요.",
+     "points": [
+      {
+       "t": "알파벳도 3분기에 투자하고 남은 돈이 91억 달러 부족으로 돌아섰어요.",
+       "src": [
+        "s2"
+       ]
+      },
+      {
+       "t": "11월 중순 뒤로 큰 회사들의 회사채 발행이 뜸해졌고, 미국 기준금리는 9월부터 다시 오르고 있다는 보도예요.",
+       "src": [
+        "s12"
+       ]
+      }
+     ]
+    },
+    "policy": {
+     "effect": "양쪽",
+     "weight": "보태는 까닭",
+     "text": "한국은 짓기 쉽게 풀고, 미국은 지역마다 막는 곳이 늘고 있어요.",
+     "points": [
+      {
+       "t": "한국의 AI 데이터센터 특별법은 2027년 3월 10일 시행돼요. 수도권 밖에서 50MW 이하는 전력 평가를 받지 않아요.",
+       "src": [
+        "s8"
+       ]
+      },
+      {
+       "t": "이 법이 전기 공급까지 보장하는 것은 아니에요. 수도권은 특례에서 빠져요.",
+       "src": [
+        "s7"
+       ]
+      },
+      {
+       "t": "올해 1~7월 미국 여러 주가 정한 데이터센터 중단 조치는 지난해 전체의 다섯 배 가까이예요.",
+       "src": [
+        "s5"
+       ]
+      }
+     ]
+    },
+    "company": {
+     "effect": "양쪽",
+     "weight": "보태는 까닭",
+     "text": "큰 회사는 버틸 힘이 있지만, 빚으로 지은 회사와 AI 서비스 회사는 형편이 갈려요.",
+     "points": [
+      {
+       "t": "오픈AI의 연간 환산 매출은 약 500억 달러에서 멈춰 목표보다 20%쯤 낮다는 보도예요. 회사가 확인한 숫자는 아니에요.",
+       "src": [
+        "s11"
+       ]
+      },
+      {
+       "t": "국내 세 회사는 매출이 늘었지만 환율 때문에 순이익은 모두 줄었어요.",
+       "src": [
+        "s9"
+       ]
+      }
+     ]
+    },
+    "tech": {
+     "effect": "양쪽",
+     "weight": "보태는 까닭",
+     "text": "AI를 쓰는 값은 내려가는데 칩과 메모리는 모자라요.",
+     "points": [
+      {
+       "t": "메모리 부족은 2027년 상당 기간 이어질 것이라고 삼성전자가 여름에 내다봤어요.",
+       "src": [
+        "s14"
+       ]
+      },
+      {
+       "t": "국제에너지기구는 칩 포장과 메모리, 전력 장비 부족이 당분간 성장을 늦출 것으로 봐요.",
+       "src": [
+        "s5"
+       ]
+      }
+     ]
+    }
+   },
+   "companies": [
+    {
+     "name": "삼성SDS",
+     "code": "018260",
+     "text": "2031년까지 AI 설비에 5조 원을 쓸 계획이에요. 구미에 60MW 데이터센터를 2028년 말까지 지어요.",
+     "src": [
+      "s9",
+      "s10"
+     ]
+    },
+    {
+     "name": "LG CNS",
+     "code": "064400",
+     "text": "데이터센터 구축과 운영을 맡아요. 인도네시아에 30MW 센터를 지었다고 발표했어요.",
+     "src": [
+      "s10"
+     ]
+    },
+    {
+     "name": "네이버",
+     "code": "035420",
+     "text": "브룩필드와 90억 달러 규모의 컴퓨터 설비 계약을 맺었어요. 내년 상반기 세종에서 55MW를 돌리는 것이 목표예요.",
+     "src": [
+      "s15"
+     ]
+    },
+    {
+     "name": "현대오토에버",
+     "code": "307950",
+     "text": "현대차·기아와 약 3,650억 원의 서버 공급 계약을 맺었어요. 3분기 영업이익은 2.6% 줄었어요.",
+     "src": [
+      "s9"
+     ]
+    }
+   ],
+   "triggers": {
+    "better": [
+     "1월 말 실적 발표에서 네 회사의 2027년 투자 금액이 올해보다 늘어나는지",
+     "2027년 3월 미국 전력망의 추가 경매에서 부족분 16.3GW가 줄어드는지",
+     "국내 특별법이 3월 10일 시행된 뒤 전력 심사를 넘는 사업이 나오는지"
+    ],
+    "worse": [
+     "아마존과 알파벳의 부족한 돈이 더 커지는데 클라우드 성장률은 낮아지는 경우",
+     "큰 회사가 2027년 투자 계획을 줄이는 경우",
+     "미국에서 새 데이터센터의 전력망 연결을 실제로 막는 경우"
+    ]
+   },
+   "conflicts": [
+    {
+     "topic": "2030년 데이터센터 전력 사용량",
+     "text": "S&P 글로벌은 11월 보고서를 옮겨 1,000TWh라고 했고, 아주경제는 올해 보고서라며 950TWh라고 적었어요. 같은 기관이 전망을 올렸을 수 있지만 원문으로 확인하지 못했어요.",
+     "src": [
+      "s5",
+      "s16"
+     ]
+    },
+    {
+     "topic": "마이크로소프트 투자 금액",
+     "text": "발표문의 설비 구입액은 394억 달러이고, 빌려 쓰는 설비까지 더하면 452억 달러예요. 여기서는 세 회사를 같은 기준으로 맞추려고 앞의 값을 썼어요.",
+     "src": [
+      "s3",
+      "s4"
+     ]
+    }
+   ],
+   "gaps": [
+    {
+     "text": "국제에너지기구 보고서 원문은 열지 않고 기사로 확인했어요.",
+     "resolved": false
+    },
+    {
+     "text": "오픈AI와 앤트로픽의 매출은 언론 보도이고 회사 발표문은 열지 못했어요.",
+     "resolved": false
+    },
+    {
+     "text": "국내 전체 데이터센터의 가동률과 새로 지은 용량은 찾지 못했어요.",
+     "resolved": false
+    },
+    {
+     "text": "수도권 전력 심사 숫자는 2026년 3월까지라 그 뒤 승인은 확인하지 못했어요.",
+     "resolved": false
+    },
+    {
+     "text": "마이크로소프트 부산 사업의 평가 결과는 회사나 한국전력의 발표로 확인하지 못했어요.",
+     "resolved": false
+    }
+   ],
+   "sources": {
+    "s1": {
+     "outlet": "아마존",
+     "title": "Amazon.com Announces Third Quarter Results",
+     "date": "2026-10-29",
+     "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000038/amzn-20260930xex991.htm",
+     "source_tier": "TIER_1_OFFICIAL",
+     "status": "VERIFIED",
+     "read": "본문"
+    },
+    "s2": {
+     "outlet": "알파벳",
+     "title": "Alphabet Announces Third Quarter 2026 Results",
+     "date": "2026-10-28",
+     "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000080/googexhibit991q32026.htm",
+     "source_tier": "TIER_1_OFFICIAL",
+     "status": "VERIFIED",
+     "read": "본문"
+    },
+    "s3": {
+     "outlet": "마이크로소프트",
+     "title": "FY27 Q1 Earnings Release",
+     "date": "2026-10-28",
+     "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436122/msft-ex99_1.htm",
+     "source_tier": "TIER_1_OFFICIAL",
+     "status": "VERIFIED",
+     "read": "본문"
+    },
+    "s4": {
+     "outlet": "더딥피드",
+     "title": "Q3 2026 hyperscaler capex, and supply set the limit",
+     "date": "2026-10-29",
+     "url": "https://www.thedeepfeed.ai/posts/2026-10-29-hyperscaler-capex-hits-supply/",
+     "source_tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "read": "본문",
+     "note": "네 회사의 발표와 설명회를 모은 글"
+    },
+    "s5": {
+     "outlet": "S&P 글로벌",
+     "title": "AI boom set to double data center power demand by 2030: IEA",
+     "date": "2026-11-19",
+     "url": "https://www.spglobal.com/energy/en/news-research/latest-news/electric-power/111926-ai-boom-set-to-double-data-center-power-demand-by-2030-iea",
+     "source_tier": "TIER_2_RESEARCH",
+     "status": "SINGLE_SOURCE",
+     "read": "본문",
+     "note": "IEA 세계 에너지 전망 2026을 옮긴 기사"
+    },
+    "s6": {
+     "outlet": "지디넷코리아",
+     "title": "美 최대 전력망 감시기관 \"신규 데이터센터 연결 중단해야\"",
+     "date": "2026-12-24",
+     "url": "https://zdnet.co.kr/view/?no=20261224091535",
+     "source_tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "read": "본문"
+    },
+    "s7": {
+     "outlet": "메트로신문",
+     "title": "AI 데이터센터 늘어나는데…전력 공급 차질 우려",
+     "date": "2026-12-22",
+     "url": "https://www.metroseoul.co.kr/article/20261222500930",
+     "source_tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "read": "본문"
+    },
+    "s8": {
+     "outlet": "한국경제",
+     "title": "AI 데이터센터 구축 속도낸다…전력 심사·인허가 간소화",
+     "date": "2026-11-20",
+     "url": "https://www.hankyung.com/article/2026112006381",
+     "source_tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "read": "본문"
+    },
+    "s9": {
+     "outlet": "지디넷코리아",
+     "title": "삼성SDS·LG CNS·현대오토에버, 3Q 실적 희비",
+     "date": "2026-10-30",
+     "url": "https://zdnet.co.kr/view/?no=20261030170347",
+     "source_tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "read": "본문"
+    },
+    "s10": {
+     "outlet": "글로벌이코노믹",
+     "title": "삼성SDS·LG CNS, 3분기 나란히 호실적",
+     "date": "2026-11-02",
+     "url": "https://www.g-enews.com/article/ICT/2026/11/2026110214302369773d7a510102_1",
+     "source_tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "read": "본문"
+    },
+    "s11": {
+     "outlet": "벤징가",
+     "title": "OpenAI Trails Revenue Target by Nearly 20%: Report",
+     "date": "2026-12-04",
+     "url": "https://www.benzinga.com/markets/prediction-markets/26/12/63866505/openai-revenue-target-anthropic-growth",
+     "source_tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "read": "본문",
+     "note": "월스트리트저널 보도를 옮긴 기사. 오픈AI가 확인한 숫자가 아님"
+    },
+    "s12": {
+     "outlet": "토큰포스트",
+     "title": "Higher Rates Slow Hyperscaler Debt Issuance as AI Spending Faces Pressure",
+     "date": "2026-12-12",
+     "url": "https://www.tokenpost.com/news/business/73903",
+     "source_tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "read": "본문"
+    },
+    "s13": {
+     "outlet": "테크크런치",
+     "title": "AI will get cheaper to use, and pricier to build, in 2027",
+     "date": "2026-12-29",
+     "url": "https://techcrunch.com/2026/12/29/ai-will-get-cheaper-to-use-and-pricier-to-build-in-2027",
+     "source_tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "read": "본문"
+    },
+    "s14": {
+     "outlet": "ITWorld",
+     "title": "AI 데이터센터가 촉발한 메모리 대란",
+     "date": "2026-08-04",
+     "url": "https://www.itworld.co.kr/article/4204693/",
+     "source_tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "read": "본문"
+    },
+    "s15": {
+     "outlet": "미주한국일보",
+     "title": "미국발 AI 투자 우려에… 빅테크 한국 데이터센터 사업 주목",
+     "date": "2026-11-09",
+     "url": "https://www.koreatimes.com/article/11630915",
+     "source_tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "read": "본문",
+     "note": "연합뉴스 기사를 옮겨 실은 것"
+    },
+    "s16": {
+     "outlet": "아주경제",
+     "title": "AI 전력 특수에 앞다퉈 공장 짓는 K-전력기기",
+     "date": "2026-12-16",
+     "url": "https://www.ajunews.com/view/20261216151834591",
+     "source_tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "read": "본문"
+    },
+    "s17": {
+     "outlet": "산업통상부(보드 수출입 자료)",
+     "title": "2026년 11월 수출입 동향",
+     "date": "2026-12-01",
+     "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/172476/view",
+     "source_tier": "TIER_1_OFFICIAL",
+     "status": "VERIFIED",
+     "read": "보드 자료",
+     "note": "보드가 보도자료 표에서 읽은 값(trade.json)"
+    }
+   },
+   "history": [
+    {
+     "t": "2026-12-30T03:50:00+09:00",
+     "state": "확대",
+     "note": "첫 진단. 투자와 클라우드 매출은 두 자릿수로 늘고, 전기와 자금이 걸림돌"
+    }
+   ],
+   "say": [
+    "에이아이와 데이터센터 산업 진단이에요.",
+    "투자와 매출이 함께 크게 늘고 있는 확대 상태예요.",
+    "미국 큰 회사 세 곳의 분기 설비 투자가 1년 전의 두 배를 넘었어요.",
+    "빌려 쓰려는 주문이 공급보다 많기 때문이에요.",
+    "가장 큰 걸림돌은 전기예요.",
+    "미국 최대 전력망은 앞으로 쓸 전기를 다 채우지 못했어요.",
+    "아마존과 알파벳은 번 돈보다 투자에 더 많이 쓰고 있어요.",
+    "내년 투자 계획이 나오는 1월 말 실적 발표를 확인할게요."
    ]
   }
  }
