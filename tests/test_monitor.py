@@ -70,7 +70,7 @@ for x in j["items"]:
 
 # 3) 뉴스분야 묶음: 음성 쪽 낱말과 같고, 있는 분야만 묶는다
 T = json.loads(cut("const TGROUPS=", "\n  ].map(([n,k,x])") + "]")
-assert [t[0] for t in T] == ["반도체·AI", "배터리·에너지", "수소·모빌리티", "금리·정책·규제", "원자재·환율"]
+assert [t[0] for t in T] == ["반도체·AI", "배터리·에너지", "수소·모빌리티", "금리·정책·규제", "원자재·환율", "필수소비재·유통"]
 assert [[n, x] for n, k, x in T if not k] == [[n, r] for n, _, r in N.GROUPS]
 assert {c for _, k, _ in T for c in k} <= {n for n, _, _ in N.TOPICS} and "전고체 배터리" in T[1][1]
 assert len({s for _, s, _ in N.TOPICS + N.GROUPS}) == len(N.TOPICS + N.GROUPS)

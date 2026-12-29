@@ -97,7 +97,12 @@ def build(now=None):
     for cid, c in (load("review_ai.json").get("cards") or {}).items():
         if cid not in have:
             names[c["code"]] = (c["name"], cid)
-    out = market()
+    have, out = {v[1] for v in names.values()}, market()
+    for k, f in (load("data/staples_firms.json").get("firms") or {}).items():   # 🛒 필수소비재 업체(2026-12-29). 이미 있는 종목은 그 이름표를 그대로 써요
+        sid = next((i for i, v in names.items() if v[1] == k), f["nv"])
+        if k not in have:
+            names[sid] = (f["name"], k)
+        out += [dict(id=sid, name=f["name"], d=x["d"], prec="day", kind="실적", t=x["t"], note=f"한국 시간 {x['tm']}", guess=False, tier=x["source_tier"], url=x["source_url"], t_src=x["as_of_timestamp"]) for x in f.get("dates") or []]
     for sid, r in (load("watch_research.json").get("items") or {}).items():
         src = {s["id"]: s for s in r.get("sources") or []}
         nm = r.get("name") or (names.get(sid) or [sid])[0]
