@@ -1,6 +1,6 @@
 {
  "schema_version": "2.0",
- "updated": "2026-12-29T06:02:08+09:00",
+ "updated": "2026-12-30T05:58:53+09:00",
  "note": "🔬 종목 딥리서치·교차검증 (2026-12-18, 스키마 2.0 = 20단계 엔진 2026-12-19). 일곱 칸 + deep_dive 18블록. 사람·보이토스·다른 모델(Gemini 등)이 종목별로 채우는 파일이에요. main 에 커밋해요. 점검: python collector/watchresearch.py --check (경고·resolved:false 보호 포함), Pass 2·3: --passes <id> --write",
  "schema": {
   "t": "정리한 시각 (ISO, 한국 시간)",
@@ -23,17 +23,9 @@
  },
  "settings": {
   "auto_new": false,
-  "queue": [
-   "440110"
-  ],
+  "queue": [],
   "note": "auto_new=false: 예약 정리는 딥리서치가 이미 있는 종목만 갱신하고, 새 종목 초안은 사람이 지정할 때만 만들어요(보드 '📝 초안 요청' 또는 --new 코드 → queue). 보드 ＋/✕ 는 감시 목록만 바꿔요.",
-  "requested": {
-   "440110": {
-    "name": "파두",
-    "d": "2026-12-29",
-    "by": "보드 초안 요청"
-   }
-  }
+  "requested": {}
  },
  "items": {
   "457190": {
@@ -9711,16 +9703,17 @@
    "ticker": "XRP",
    "name": "XRP (리플)",
    "sector": "코인",
-   "t": "2026-12-22T19:02:03+09:00",
-   "updated_at": "2026-12-22T19:02:03+09:00",
-   "data_cutoff": "2026-12-22",
-   "by": "Claude (사용자 요청)",
+   "t": "2026-12-30T05:58:00+09:00",
+   "updated_at": "2026-12-30T05:58:00+09:00",
+   "data_cutoff": "2026-12-29",
+   "by": "Claude 예약 작업",
    "core_moat": {
-    "text": "2012년부터 돌아온 송금·거래용 장부(XRP 레저)와, 이를 쓰는 회사 리플의 은행·결제 영업망이 강점이에요. 다만 리플의 사업이 커지는 것과 XRP가 더 쓰이는 것은 같은 일이 아니에요. 스테이블코인 RLUSD의 이자 수익은 리플 몫이고(한 곳 보도), XRP가 직접 얻는 것은 아주 적은 거래 수수료 소각이에요.",
+    "text": "2012년부터 돌아온 송금·거래용 장부(XRP 레저)와, 이를 쓰는 회사 리플의 은행·결제 영업망이 강점이에요. 리플은 10월 26일 미국 신탁은행 인가까지 받았어요. 다만 이 은행이 맡는 일은 스테이블코인 RLUSD의 준비금 관리와 보관이라서, 리플의 사업이 커지는 것과 XRP가 더 쓰이는 것은 같은 일이 아니에요. RLUSD의 이자 수익은 리플 몫이고(한 곳 보도), XRP가 직접 얻는 것은 아주 적은 거래 수수료 소각이에요.",
     "src": [
      "s4",
      "s5",
-     "s6"
+     "s6",
+     "s21"
     ],
     "points": [
      {
@@ -9748,6 +9741,13 @@
        "s1",
        "s2"
       ]
+     },
+     {
+      "t": "리플 신탁은행 인가가 10월 26일 발효됐고 미국 은행감독청(OCC) 명단에 올랐어요",
+      "src": [
+       "s21",
+       "s22"
+      ]
      }
     ]
    },
@@ -9772,21 +9772,20 @@
     },
     {
      "stage": "투자 통로",
-     "who": "미국 현물 ETF(Bitwise·Canary·21Shares 등), Evernorth(약 4억 7,300만 XRP)",
-     "note": "ETF 순자산 8억 2,737만 달러(12-18)",
+     "who": "미국 현물 ETF(Bitwise·Canary·21Shares 등), Evernorth(5억 XRP 넘게 보유, 한 곳 보도)",
+     "note": "ETF 순자산 8억 5,967만 달러(12-24, SoSoValue)",
      "src": [
-      "s4",
-      "s7",
-      "s12"
+      "s22",
+      "s27"
      ]
     },
     {
      "stage": "실제 사용처",
      "who": "RLUSD 결제, 토큰화 자산, 레저 안 거래소",
-     "note": "RLUSD는 이더리움에 더 많이 있어요",
+     "note": "RLUSD의 77.4%는 이더리움에 있고 XRP 레저 몫은 22%예요(12-27)",
      "src": [
-      "s13",
-      "s14"
+      "s19",
+      "s20"
      ]
     }
    ],
@@ -9803,12 +9802,12 @@
     },
     {
      "when": "날짜 미정(원래 2026-12-11)",
-     "what": "레저 대출 기능(XLS-65·66) 켜기",
+     "what": "레저 대출 기능(XLS-65·66) 켜기. 문제를 고치고 다시 검증한 뒤 재투표",
      "amount": "미확인",
      "status": "지연",
      "src": [
       "s10",
-      "s11"
+      "s25"
      ]
     },
     {
@@ -9822,12 +9821,13 @@
      ]
     },
     {
-     "when": "날짜 미정",
-     "what": "미국 시장구조 법안(CLARITY) 재추진",
+     "when": "2027-01-03",
+     "what": "미국 시장구조 법안(CLARITY) 폐기 예정. 새 의회에서 다시 발의해야 해요",
      "amount": "해당 없음",
      "status": "지연",
      "src": [
-      "s3"
+      "s3",
+      "s28"
      ]
     }
    ],
@@ -9848,28 +9848,29 @@
      "confidence": "낮음",
      "src": [
       "s10",
-      "s11"
+      "s25"
      ]
     },
     {
      "what": "RLUSD가 XRP 레저에서 늘기",
      "when": "미확인",
-     "size": "7억 3,100만 달러(2026-12-21, 전체의 23.83%, 한 곳 보도)",
+     "size": "6억 9,281만 개(12-27, 전체의 22%). 30일 동안 5,540만 개 줄었어요",
      "confidence": "낮음",
      "src": [
-      "s13"
+      "s19",
+      "s20"
      ]
     }
    ],
    "kill_switches": [
     {
      "if": "RLUSD 전체는 느는데 XRP 레저 몫이 계속 줄면",
-     "why": "리플의 성장이 XRP 레저 사용으로 이어진다는 가설이 약해져요. 12월에 25.35%에서 23.83%로 내려갔어요(한 곳 보도)",
+     "why": "리플의 성장이 XRP 레저 사용으로 이어진다는 가설이 약해져요. 한 달 새 26.7%에서 22%로 내려가 이 신호가 이미 켜지고 있어요",
      "check": "DefiLlama 체인별 스테이블코인, 리플 준비금 보고서",
      "severity": "HIGH",
      "src": [
-      "s13",
-      "s14"
+      "s19",
+      "s20"
      ]
     },
     {
@@ -9879,7 +9880,7 @@
      "severity": "HIGH",
      "src": [
       "s10",
-      "s11"
+      "s25"
      ]
     },
     {
@@ -9894,12 +9895,13 @@
     },
     {
      "if": "ETF 순유출이 몇 달 이어지면",
-     "why": "11월부터 끊긴 새 자금이 돌아오지 않는다는 뜻이에요",
+     "why": "11월에 2,153만 달러, 12월 18일까지 3,612만 달러가 빠졌어요. 24일 444만 달러가 들어왔지만 하루뿐이에요",
      "check": "XRP ETF 월간 순유입",
      "severity": "MEDIUM",
      "src": [
       "s12",
-      "s16"
+      "s16",
+      "s27"
      ]
     }
    ],
@@ -10065,31 +10067,144 @@
      "tier": "TIER_1_FILING_TRADE",
      "status": "VERIFIED",
      "note": "항소 공동 취하. 목록(제목)과 언론 보도로 확인, 원문 본문은 미열람"
+    },
+    {
+     "id": "s19",
+     "title": "RLUSD on Ethereum added 405.5M (The Cryptonomist)",
+     "url": "https://en.cryptonomist.ch/2026/12/28/rlusd-ethereum/",
+     "date": "2026-12-28",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "12-27 XRP 레저 6억 9,281만 개(22%), 30일 동안 5,540만 개 감소. s20과 같은 숫자(둘 다 DefiLlama)"
+    },
+    {
+     "id": "s20",
+     "title": "Ethereum Holds 77.4% of Ripple USD (TokenPost)",
+     "url": "https://www.tokenpost.com/news/investing/82918",
+     "date": "2026-12-28",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "전체 약 31억 5,400만 개, 이더리움 77.4%, XRP 레저 26.7% → 22%"
+    },
+    {
+     "id": "s21",
+     "title": "Ripple National Trust Bank listed by OCC (crypto.news)",
+     "url": "https://crypto.news/ripple-national-trust-bank-goldman-sachs-occ/",
+     "date": "2026-12-29",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "10-26 인가 발효, RLUSD 준비금 관리와 수탁. BNY 와 XRP·RLUSD 보관 확대(10-27). OCC 원문은 미열람"
+    },
+    {
+     "id": "s22",
+     "title": "The Year in XRP 2026 (Decrypt)",
+     "url": "https://decrypt.co/385553/year-xrp-2026-ripple-becomes-bank-xrp-breaks-below",
+     "date": "2026-12-26",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "10월 은행 인가, Evernorth 5억 XRP 넘게 보유(11-30). 인가는 s21과 일치"
+    },
+    {
+     "id": "s23",
+     "title": "XRP Ledger RWA Value Nears $7 Billion (BSC News)",
+     "url": "https://bsc.news/news/xrp-ledger-rwa-value-7-billion",
+     "date": "2026-12-13",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "rwa.xyz 기준. 지갑으로 옮길 수 있는 자산 32억 1천만 달러, 소유 기록만 있는 자산 37억 8천만 달러"
+    },
+    {
+     "id": "s24",
+     "title": "Could Ripple Challenge SWIFT (24/7 Wall St.)",
+     "url": "https://247wallst.com/investing/cryptocurrency/2026/12/07/could-ripple-challenge-swift-without-banks-needing-to-hold-xrp/",
+     "date": "2026-12-07",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "리플은 결제액 가운데 XRP를 쓴 비중을 공개하지 않음. 누적 결제 1,000억 달러는 회사 발표"
+    },
+    {
+     "id": "s25",
+     "title": "XRPL lending votes withdrawn (Cryptonews)",
+     "url": "https://cryptonews.com/news/xrpl-lending-votes-withdrawn-formal-verification/",
+     "date": "2026-12-01",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "찬성 29 → 19표. 고친 뒤 다시 검증하고 보고서를 내야 투표 재개. s10과 일치"
+    },
+    {
+     "id": "s26",
+     "title": "EscrowBurn proposal (Cryptonews)",
+     "url": "https://cryptonews.com/news/xrp-ledger-escrowburn-proposal/",
+     "date": "2026-12-26",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "익명 개발자의 제안. 투표 시작 전, 리플 답변 없음, 전문 개발자의 코드 검토 없음"
+    },
+    {
+     "id": "s27",
+     "title": "XRP price and ETF outflows (The Crypto Times)",
+     "url": "https://www.cryptotimes.io/2026/12/28/xrp-price-falls-below-0-77-amid-record-etf-outflows-bitcoin-slide/",
+     "date": "2026-12-28",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "SoSoValue 기준 12-24 순자산 8억 5,967만 달러, 누적 순유입 17억 6천만 달러. 누적은 s16과 일치"
+    },
+    {
+     "id": "s28",
+     "title": "CLARITY Act clock runs out Jan 3 (Quorum)",
+     "url": "https://www.quorum.us/policy-pulse/the-clarity-acts-clock-runs-out-jan-3-what-to-track-next/",
+     "date": "2026-11-23",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "1월 3일 의회 임기가 끝나면 폐기, 다시 발의해야 함. 표결 결과는 s3과 일치"
+    },
+    {
+     "id": "s29",
+     "title": "XRP 현물 ETF 하루 흐름 (XRP Insights)",
+     "url": "https://xrp-insights.com/",
+     "date": "2026-12-28",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "보드 수집. 12-28 순자산 6억 1,095만 달러, 최근 20거래일 순유출. SoSoValue 와 집계가 다름"
     }
    ],
    "model_disagreements": [
     {
      "topic": "토큰화 자산(RWA) 규모가 출처마다 다름",
-     "claude": "정의가 달라 어느 쪽도 확정하지 않아요.",
+     "claude": "집계 정의가 다르다는 점은 확인했어요. rwa.xyz는 지갑으로 옮길 수 있는 자산 32억 1천만 달러와 소유 기록만 있는 자산 37억 8천만 달러를 나눠 세요(한 곳 보도). 앞의 두 숫자가 어느 쪽인지는 원문을 못 봐서 정하지 않아요.",
      "gemini": "",
      "other": "4억 9,870만 달러(KuCoin) 대 약 50억 달러(The Block·Evernorth)",
      "resolved": false,
-     "pending": "두 집계가 무엇을 세는지(레저에 적힌 전체 대 실제로 옮길 수 있는 것) 원문 정의",
+     "pending": "KuCoin 4억 9,870만 달러와 The Block 약 50억 달러가 각각 어느 정의인지 원문 확인",
      "src": [
       "s5",
-      "s7"
+      "s7",
+      "s23"
      ]
     },
     {
      "topic": "리플의 사업 성장이 XRP 값에 이어지나",
-     "claude": "확인된 직접 연결은 수수료 소각뿐이고 양이 작아요. 그 밖의 연결은 확인하지 못했어요.",
+     "claude": "확인된 직접 연결은 수수료 소각뿐이고 양이 작아요. 리플도 결제에서 XRP를 쓴 비중을 공개하지 않아요(한 곳 보도).",
      "gemini": "",
      "other": "RLUSD 이자는 리플 몫(Bullrunners)",
      "resolved": false,
      "pending": "리플이 결제에 XRP를 실제로 쓴 금액 공개",
      "src": [
       "s4",
-      "s6"
+      "s6",
+      "s24"
+     ]
+    },
+    {
+     "topic": "XRP 현물 ETF 순자산이 집계마다 다름",
+     "claude": "날짜와 세는 펀드가 달라 한쪽으로 정하지 않아요. 두 집계 모두 12월에 돈이 빠졌다는 방향은 같아요.",
+     "gemini": "",
+     "other": "SoSoValue 8억 5,967만 달러(12-24) 대 XRP Insights 6억 1,915만 달러(12-24)",
+     "resolved": false,
+     "pending": "펀드마다 운용사가 공개한 순자산과 대조",
+     "src": [
+      "s27",
+      "s29"
      ]
     }
    ],
@@ -10097,10 +10212,10 @@
     "competition": [
      {
       "who": "이더리움",
-      "position": "RLUSD의 약 72.5%가 이더리움에 있음(2026-12-11)",
+      "position": "RLUSD의 77.4%가 이더리움에 있음(12-27)",
       "src": [
-       "s13",
-       "s14"
+       "s19",
+       "s20"
       ]
      },
      {
@@ -10115,7 +10230,7 @@
      {
       "item": "에스크로에 묶인 양",
       "value": "308억 XRP",
-      "asof": "2026-12-17",
+      "asof": "2026-12-29",
       "note": "2026년 순 36억 개가 풀림",
       "src": [
        "s8",
@@ -10141,7 +10256,7 @@
       "note": "80% 찬성이 2주 이어져야 켜져요",
       "src": [
        "s10",
-       "s11"
+       "s25"
       ]
      },
      {
@@ -10152,6 +10267,15 @@
       "src": [
        "s4",
        "s15"
+      ]
+     },
+     {
+      "when": "날짜 미정",
+      "what": "리플 에스크로 308억 XRP를 없애자는 제안",
+      "kind": "둘 다",
+      "note": "익명 개발자의 제안이고 투표 전이에요. 검증자 80% 넘는 찬성이 2주 이어져야 해요 (한 곳 보도)",
+      "src": [
+       "s26"
       ]
      }
     ]
@@ -10180,11 +10304,12 @@
      "partners": [
       {
        "name": "BNY",
-       "item": "XRP·RLUSD 보관 발표(2026-10-27)",
-       "stage": "발표(한 곳 보도)",
+       "item": "XRP·RLUSD 보관 확대(2026-10-27)",
+       "stage": "발표",
        "expiry": "미확인",
        "src": [
-        "s4"
+        "s4",
+        "s21"
        ]
       }
      ],
@@ -10200,8 +10325,8 @@
       "stage": "상용화",
       "edge_vs_gap": "RLUSD가 더 많이 있는 곳. XRP 레저는 수수료가 낮지만 대출 같은 기능이 아직 없어요",
       "src": [
-       "s13",
-       "s14"
+       "s19",
+       "s20"
       ]
      },
      {
@@ -10230,10 +10355,11 @@
      "src": []
     },
     "7_deal_quality": {
-     "headline_vs_cash": "제휴 발표에서 XRP가 실제로 쓰인 금액은 대부분 미확인(한 곳 보도)",
+     "headline_vs_cash": "리플은 누적 결제 1,000억 달러를 넘겼다고 하지만 XRP를 쓴 비중은 공개하지 않아요 (한 곳 보도)",
      "option_and_termination": "미확인",
      "src": [
-      "s4"
+      "s4",
+      "s24"
      ]
     },
     "8_patent_cliff_and_loe": {
@@ -10276,7 +10402,7 @@
      ]
     },
     "13_implied_expectations": {
-     "market_cap_note": "보드 관측 약 478억 달러(2026-12-22, CoinGecko)",
+     "market_cap_note": "보드 관측 약 477억 달러(2026-12-29, CoinGecko)",
      "required_assumptions": "분기 소각이 수만 XRP라 수수료만으로는 설명되지 않아요. 결제·담보로 XRP를 오래 들고 있을 이유가 커진다는 가정이 필요해요",
      "src": [
       "s6"
@@ -10291,10 +10417,11 @@
      ]
     },
     "15_macro_sensitivity": {
-     "fx_rate_policy": "CLARITY 법안은 날짜가 정해지지 않은 재추진 단계이고, 3월 분류는 해석이라 법원을 구속하지 않아요. 금리와 비트코인 움직임도 크게 타요",
+     "fx_rate_policy": "CLARITY 법안은 1월 3일 폐기될 예정이라 새 의회에서 처음부터 다시 시작해야 해요. 3월 분류는 해석이라 법원을 구속하지 않아요. 금리와 비트코인 움직임도 크게 타요",
      "src": [
       "s1",
-      "s3"
+      "s3",
+      "s28"
      ]
     },
     "16_scenario_matrix": {
@@ -10323,10 +10450,10 @@
      },
      {
       "category": "단일품목 집중도",
-      "finding": "레저 스테이블코인의 98%가 RLUSD 하나예요(한 곳 보도)",
+      "finding": "XRP 레저 스테이블코인의 약 89%가 RLUSD 하나예요(12-28, 한 곳 보도)",
       "check_next": "USDC 등 다른 스테이블코인의 XRP 레저 발행량",
       "src": [
-       "s5"
+       "s19"
       ]
      },
      {
@@ -10334,7 +10461,8 @@
       "finding": "계약의 질·옵션 함정: 근거가 단일 출처(한 곳 보도·확인 전)뿐이에요",
       "check_next": "공시·IR 원문 또는 다른 매체로 교차 확인",
       "src": [
-       "s4"
+       "s4",
+       "s24"
       ],
       "by": "pass2"
      },
@@ -10357,10 +10485,10 @@
      "[자동] 시장 규모·채택률: tam.global, sam_and_penetration 칸이 비었거나 미확인이에요",
      "[자동] 수익화·단위 경제학: partners[0].expiry 칸이 비었거나 미확인이에요",
      "[자동] 계약의 질·옵션 함정: option_and_termination 칸이 비었거나 미확인이에요",
-     "[자동] 계약의 질·옵션 함정: headline_vs_cash 칸에 미확인 부분이 있어요",
      "[자동] Bull/Base/Bear 시나리오: bull.financial_effect, bear.financial_effect 칸에 미확인 부분이 있어요",
-     "[자동] 아직 안 정한 이견: 토큰화 자산(RWA) 규모가 출처마다 다름 — 두 집계가 무엇을 세는지(레저에 적힌 전체 대 실제로 옮길 수 있는 것) 원문 정의",
-     "[자동] 아직 안 정한 이견: 리플의 사업 성장이 XRP 값에 이어지나 — 리플이 결제에 XRP를 실제로 쓴 금액 공개"
+     "[자동] 아직 안 정한 이견: 토큰화 자산(RWA) 규모가 출처마다 다름 — KuCoin 4억 9,870만 달러와 The Block 약 50억 달러가 각각 어느 정의인지 원문 확인",
+     "[자동] 아직 안 정한 이견: 리플의 사업 성장이 XRP 값에 이어지나 — 리플이 결제에 XRP를 실제로 쓴 금액 공개",
+     "[자동] 아직 안 정한 이견: XRP 현물 ETF 순자산이 집계마다 다름 — 펀드마다 운용사가 공개한 순자산과 대조"
     ]
    }
   },
@@ -12611,6 +12739,1105 @@
      "[자동] 아직 안 정한 이견: 2027년 매출 크기 — 2027년 1~2분기에 나올 베트남용 CLT·Gen6 SSD 테스터 공급계약 공시의 금액",
      "[자동] 아직 안 정한 이견: 베트남 공장용 CLT 가 매출이 되는 때 — 베트남 공장용이라고 적힌 공급계약 공시, 베트남 법인 설립과 가동 확인",
      "[자동] 아직 안 정한 이견: Gen6 SSD 테스터를 혼자 공급하는지 — Gen6 SSD 테스터 공급계약 공시, 평가 결과 보도"
+    ]
+   }
+  },
+  "440110": {
+   "schema_version": "2.0",
+   "ticker": "440110",
+   "name": "파두",
+   "sector": "반도체",
+   "t": "2026-12-30T05:58:00+09:00",
+   "updated_at": "2026-12-30T05:58:00+09:00",
+   "data_cutoff": "2026-12-29",
+   "by": "Claude 예약 작업",
+   "core_moat": {
+    "text": "데이터센터용 SSD의 두뇌인 컨트롤러를 설계하는 회사예요. 세계 큰 데이터센터에 들어가는 5세대(Gen5) 제품을 이미 팔고 있고, 두 배 빠른 6세대(Gen6)도 개발을 마쳤어요. 고객의 품질 검증을 통과해야 들어갈 수 있는 시장이라 새 회사가 끼어들기 어려운 점이 강점이에요. 다만 매출의 절반 이상이 고객 한 곳에서 나오고, 계약 상대인 낸드 회사의 납기 조정에 실적 시점이 흔들려요.",
+    "src": [
+     "s2",
+     "s28",
+     "s29"
+    ],
+    "points": [
+     {
+      "t": "2026년 3분기 매출 1,436억 원, 영업이익 361억 원. 1년 전에는 매출 256억 원에 영업손실 114억 원이었어요",
+      "src": [
+       "s2"
+      ]
+     },
+     {
+      "t": "3분기 매출총이익률은 51.8%로 1년 전 47.0%보다 높아졌어요",
+      "src": [
+       "s2"
+      ]
+     },
+     {
+      "t": "Gen6 컨트롤러의 읽기 속도는 초당 28.5GB로 Gen5(14.0GB)의 약 두 배예요",
+      "src": [
+       "s2"
+      ]
+     },
+     {
+      "t": "데이터센터용 Gen6 컨트롤러를 외부에 파는 회사는 파두, 파이슨, 실리콘모션, 마벨로 꼽혀요 (한 곳 보도)",
+      "src": [
+       "s36"
+      ]
+     },
+     {
+      "t": "매출이 435억 원이던 2024년에도 연구개발에 661억 원을 썼어요. 2026년 3분기 누적은 479억 원이에요",
+      "src": [
+       "s1",
+       "s2"
+      ]
+     }
+    ]
+   },
+   "value_chain": [
+    {
+     "stage": "원료·부품",
+     "who": "E사(컨트롤러 칩), B사(낸드), 이름 비공개",
+     "note": "2025년 매입액은 E사 271.4억 원, B사 153.1억 원. 둘 다 수입이에요",
+     "src": [
+      "s1"
+     ]
+    },
+    {
+     "stage": "이 회사",
+     "who": "SSD 컨트롤러와 기업용 SSD 완제품 설계",
+     "note": "공장이 없어 생산은 밖에 맡겨요. 2분기 매출은 컨트롤러 81.6%, SSD 13.3% (한 곳 보도)",
+     "src": [
+      "s2",
+      "s34"
+     ]
+    },
+    {
+     "stage": "고객",
+     "who": "Customer1(이름 비공개)",
+     "note": "2026년 3분기 누적 매출의 55.08%인 1,521.6억 원. 2025년에는 60.54%였어요",
+     "src": [
+      "s2"
+     ]
+    },
+    {
+     "stage": "고객",
+     "who": "샌디스크, SK하이닉스",
+     "note": "언론이 전한 주요 고객이에요. Customer1이 누구인지는 공시로 확인 안 됨",
+     "src": [
+      "s32",
+      "s33"
+     ]
+    },
+    {
+     "stage": "고객",
+     "who": "맥니카 갤럭시(대만)",
+     "note": "SSD 완제품 495.5억 원 계약. 종료일은 2027-01-30으로 늦춰졌어요",
+     "src": [
+      "s9",
+      "s27"
+     ]
+    },
+    {
+     "stage": "최종 시장",
+     "who": "메타, 구글의 데이터센터",
+     "note": "낸드 회사가 만든 SSD에 실려 들어간다는 보도예요 (한 곳 보도)",
+     "src": [
+      "s32"
+     ]
+    }
+   ],
+   "capex_timeline": [
+    {
+     "when": "2024년 ~ 2026-10",
+     "what": "Gen6 컨트롤러 개발",
+     "amount": "Gen6만의 개발비는 미확인. 2024~2025년 전체 연구개발비는 1,348억 원",
+     "status": "개발은 끝났고(회사 발표), 개발비 규모는 미확인",
+     "src": [
+      "s1",
+      "s28",
+      "s29"
+     ]
+    },
+    {
+     "when": "2026년 말 ~ 2027년",
+     "what": "Gen6 양산과 판매 시작",
+     "amount": "미확인",
+     "status": "계획. 첫 납품 공시나 매출은 아직 확인 안 됨",
+     "src": [
+      "s28",
+      "s29"
+     ]
+    },
+    {
+     "when": "2028년",
+     "what": "Gen7 컨트롤러 고객 샘플",
+     "amount": "미확인. 고객과 개발비를 나누는 방식을 검토 중 (한 곳 보도)",
+     "status": "계획",
+     "src": [
+      "s28",
+      "s29",
+      "s32"
+     ]
+    },
+    {
+     "when": "해당 없음",
+     "what": "자체 생산공장",
+     "amount": "해당 없음 (공장이 없는 설계 회사)",
+     "status": "없음",
+     "src": [
+      "s2"
+     ]
+    }
+   ],
+   "revenue_eta": [
+    {
+     "what": "9월 말 수주잔고",
+     "when": "2026년 4분기 ~ 2027년 1분기가 대부분, 일부 완제품은 2028-02-01까지",
+     "size": "2억 1,517만 달러",
+     "confidence": "보통",
+     "src": [
+      "s2",
+      "s25",
+      "s26",
+      "s27"
+     ]
+    },
+    {
+     "what": "10월 이후 새 컨트롤러 계약 네 건",
+     "when": "2026-10-14 ~ 2027-09-30",
+     "size": "합계 약 8,266만 달러(1,694만 + 1,520만 + 1,520만 + 3,532만 달러, 계산)",
+     "confidence": "보통",
+     "src": [
+      "s6",
+      "s47",
+      "s4",
+      "s3"
+     ]
+    },
+    {
+     "what": "Gen6 컨트롤러",
+     "when": "회사 계획은 2026년 말부터. 본격 매출 시점은 의견이 갈려요",
+     "size": "미확인",
+     "confidence": "낮음",
+     "src": [
+      "s28",
+      "s29",
+      "s37"
+     ]
+    },
+    {
+     "what": "2027년 전체 실적(증권사 추정)",
+     "when": "2027년",
+     "size": "매출 6,132억~7,306억 원, 영업이익 1,824억~2,374억 원 (신한·유진 추정)",
+     "confidence": "낮음",
+     "src": [
+      "s34",
+      "s35"
+     ]
+    }
+   ],
+   "kill_switches": [
+    {
+     "if": "2027년 1월로 밀린 납기가 다시 정정 공시로 늦춰지면",
+     "why": "세 계약 1,247.4억 원의 종료일이 1월 8일·28일·30일에 몰려 있어요. 또 미뤄지면 수주가 매출로 바뀐다는 가정이 약해져요",
+     "check": "DART 단일판매·공급계약체결 [기재정정]의 계약기간 종료일",
+     "severity": "HIGH",
+     "src": [
+      "s25",
+      "s26",
+      "s27"
+     ]
+    },
+    {
+     "if": "Customer1 매출이 줄거나 비중이 다시 60%를 넘으면",
+     "why": "매출의 55%가 한 곳에서 나와서, 그 회사가 재고를 줄이면 2023년처럼 매출이 급감할 수 있어요",
+     "check": "2027년 3월 사업보고서의 주요 매출처 표",
+     "severity": "HIGH",
+     "src": [
+      "s2"
+     ]
+    },
+    {
+     "if": "2027년 상반기에도 Gen6 공급계약이나 매출이 확인되지 않으면",
+     "why": "다음 세대에서도 앞선다는 가설이 깨져요. 그사이 파이슨과 실리콘모션도 Gen6 제품을 내놓을 예정이에요",
+     "check": "분기보고서 수주현황, 회사 실적 발표의 Gen6 매출 설명",
+     "severity": "HIGH",
+     "src": [
+      "s28",
+      "s29",
+      "s36"
+     ]
+    },
+    {
+     "if": "상장 과정 재판에서 회사나 현 대표의 유죄가 나오면",
+     "why": "회사 법인도 피고인이라 벌금과 손해배상, 경영 공백 위험이 생겨요",
+     "check": "서울남부지법 형사합의13부 선고, DART 횡령·배임·소송 공시",
+     "severity": "HIGH",
+     "src": [
+      "s38",
+      "s39",
+      "s40"
+     ]
+    },
+    {
+     "if": "낸드 값이 떨어져 고객이 새 주문을 줄이면",
+     "why": "계약 상대가 대부분 낸드 회사라 업황이 나빠지면 컨트롤러 주문도 함께 줄 수 있어요",
+     "check": "새 공급계약 공시 금액, 샌디스크 실적 발표, 9월 말 수주잔고 2억 1,517만 달러와의 차이",
+     "severity": "MEDIUM",
+     "src": [
+      "s2",
+      "s43"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "id": "s1",
+     "title": "사업보고서 (2025.12)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318001002",
+     "date": "2026-03-18",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "사업·분기보고서 표(제품별 매출·재무·계약)를 수집기가 읽은 값"
+    },
+    {
+     "id": "s2",
+     "title": "분기보고서 (2026.09)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261109000334",
+     "date": "2026-11-09",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "사업·분기보고서 표(제품별 매출·재무·계약)를 수집기가 읽은 값"
+    },
+    {
+     "id": "s3",
+     "title": "단일판매ㆍ공급계약체결",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261224900125",
+     "date": "2026-12-24",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "본문 요약 읽음(수집기): 해외 낸드 제조사, 기업용 SSD 컨트롤러 472억 원(3,531만 6,400달러), 2026-12-23~2027-09-30"
+    },
+    {
+     "id": "s4",
+     "title": "단일판매ㆍ공급계약체결",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261126900276",
+     "date": "2026-11-26",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "본문 요약 읽음(수집기): 해외 낸드 제조사, 204억 원(1,520만 달러), 2026-11-25~2027-05-25"
+    },
+    {
+     "id": "s5",
+     "title": "주식매수선택권부여에관한신고",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261109000326",
+     "date": "2026-11-09",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s6",
+     "title": "단일판매ㆍ공급계약체결",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261015900127",
+     "date": "2026-10-15",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "본문 요약 읽음(수집기): 해외 낸드 제조사, 227억 원(1,694만 달러), 2026-10-14~2027-05-31"
+    },
+    {
+     "id": "s7",
+     "title": "[기재정정]단일판매ㆍ공급계약체결",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260911900389",
+     "date": "2026-09-11",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "원문 미열람. 목록(제목·날짜)만 확인, 정정 내용 미확인"
+    },
+    {
+     "id": "s8",
+     "title": "단일판매ㆍ공급계약체결",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260812900394",
+     "date": "2026-08-12",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "본문 요약 읽음(수집기): 해외 낸드 제조사, 396억 원(2,796만 8,000달러), 2026-08-11~2027-02-01"
+    },
+    {
+     "id": "s9",
+     "title": "단일판매ㆍ공급계약체결",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260730900136",
+     "date": "2026-07-30",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "본문 요약 읽음(수집기): 맥니카 갤럭시(대만), SSD 496억 원. 종료일은 s27 에서 2027-01-30 으로 정정"
+    },
+    {
+     "id": "s10",
+     "title": "[기재정정]주요사항보고서(전환사채권발행결정)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260630000628",
+     "date": "2026-06-30",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "본문에서 조기상환 청구 안내 기간(2027-03-24~2027-05-03)을 수집기가 읽음. 나머지 조건은 원문 미열람"
+    },
+    {
+     "id": "s11",
+     "title": "[기재정정]단일판매ㆍ공급계약체결",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260626901396",
+     "date": "2026-06-26",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "원문 미열람. 목록(제목·날짜)만 확인, 정정 내용 미확인"
+    },
+    {
+     "id": "s12",
+     "title": "주식매수선택권부여에관한신고",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260611000606",
+     "date": "2026-06-11",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s13",
+     "title": "[기재정정]단일판매ㆍ공급계약체결",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260529901593",
+     "date": "2026-05-29",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "원문 미열람. 목록(제목·날짜)만 확인, 정정 내용 미확인"
+    },
+    {
+     "id": "s14",
+     "title": "[기재정정]단일판매ㆍ공급계약체결",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260430900594",
+     "date": "2026-04-30",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "원문 미열람. 목록(제목·날짜)만 확인, 정정 내용 미확인"
+    },
+    {
+     "id": "s15",
+     "title": "[기재정정]단일판매ㆍ공급계약체결",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260317900445",
+     "date": "2026-03-17",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "원문 미열람. 목록(제목·날짜)만 확인, 정정 내용 미확인"
+    },
+    {
+     "id": "s16",
+     "title": "[기재정정]단일판매ㆍ공급계약체결",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260223900755",
+     "date": "2026-02-23",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "원문 미열람. 목록(제목·날짜)만 확인, 정정 내용 미확인"
+    },
+    {
+     "id": "s17",
+     "title": "주식매수선택권행사",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260206902136",
+     "date": "2026-02-06",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록(제목·날짜)으로 확인"
+    },
+    {
+     "id": "s18",
+     "title": "[기재정정]단일판매ㆍ공급계약체결",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260129901065",
+     "date": "2026-01-29",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "원문 미열람. 목록(제목·날짜)만 확인, 정정 내용 미확인"
+    },
+    {
+     "id": "s19",
+     "title": "주요사항보고서(전환사채권발행결정)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250521000382",
+     "date": "2025-05-21",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "지분 공시 목록으로 확인"
+    },
+    {
+     "id": "s20",
+     "title": "주식소각결정",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261109900367",
+     "date": "2026-11-09",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "지분 공시 목록으로 확인"
+    },
+    {
+     "id": "s21",
+     "title": "주식매수선택권부여에관한신고",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250812000675",
+     "date": "2025-08-12",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "지분 공시 목록으로 확인"
+    },
+    {
+     "id": "s22",
+     "title": "주식매수선택권부여에관한신고",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250326000880",
+     "date": "2025-03-26",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "지분 공시 목록으로 확인"
+    },
+    {
+     "id": "s23",
+     "title": "임원ㆍ주요주주특정증권등거래계획보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20251118000254",
+     "date": "2025-11-18",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "지분 공시 목록으로 확인"
+    },
+    {
+     "id": "s24",
+     "title": "산업통상부 2026-11 수출입 동향",
+     "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/172476/view",
+     "date": "2026-11-01",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "관세청 통관 잠정치 보도자료"
+    },
+    {
+     "id": "s25",
+     "title": "[기재정정]단일판매ㆍ공급계약체결 (5월 21일 계약)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201900680",
+     "date": "2026-12-01",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "정정 내용 읽음(수집기): 286.8억 원, 종료일 2026-12-11 → 2027-01-08"
+    },
+    {
+     "id": "s26",
+     "title": "[기재정정]단일판매ㆍ공급계약체결 (5월 28일 계약)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201900692",
+     "date": "2026-12-01",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "정정 내용 읽음(수집기): 465억 원, 종료일 2027-01-01 → 2027-01-28"
+    },
+    {
+     "id": "s27",
+     "title": "[기재정정]단일판매ㆍ공급계약체결 (맥니카 갤럭시)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261103900506",
+     "date": "2026-11-03",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "정정 내용 읽음(수집기): 495.5억 원, 종료일 2026-12-30 → 2027-01-30"
+    },
+    {
+     "id": "s28",
+     "title": "파두 3분기 영업이익 363억 원 (지디넷코리아)",
+     "url": "https://zdnet.co.kr/view/?no=20261019113151",
+     "date": "2026-10-19",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "누적 신규 수주 4,563억 원, Gen6 개발 완료·연말 양산 예정, Gen7 샘플 2028년. s29 와 같은 내용(회사 발표 기준)"
+    },
+    {
+     "id": "s29",
+     "title": "파두, 분기 실적 또 최대 (한국경제)",
+     "url": "https://www.hankyung.com/article/202610190796i",
+     "date": "2026-10-19",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "s28 과 같은 수주·제품 일정"
+    },
+    {
+     "id": "s30",
+     "title": "고객사 의존 55%, 재무 점검 (업코리아)",
+     "url": "https://www.upkoreanews.kr/news/articleView.html?idxno=101484",
+     "date": "2026-12-01",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "현금 600억·자본총계 997억 원은 s31 과 일치. 순손실·파생상품평가손실·CB 만기 연장·계약 취소 배상률은 이 한 곳"
+    },
+    {
+     "id": "s31",
+     "title": "파두 재무상태표 (밸류라인)",
+     "url": "https://valueline.co.kr/finance/balancesheet/440110",
+     "date": "2026-12-28",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "2026년 9월 말 현금 600억, 단기차입금 195억, 재고 807.2억 원. 현금은 s30 과 일치, 재고와 차입금은 이 한 곳"
+    },
+    {
+     "id": "s32",
+     "title": "7세대부터 개발비 고객사 분담 검토 (디일렉)",
+     "url": "https://www.thelec.kr/news/articleView.html?idxno=53904",
+     "date": "2026-03-23",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "고객 SK하이닉스·샌디스크, 최종 사용처 메타·구글, Gen6 고객 품질 검증 통과"
+    },
+    {
+     "id": "s33",
+     "title": "샌디스크 호실적과 파두 (EBN)",
+     "url": "https://www.ebn.co.kr/news/articleView.html?idxno=1730234",
+     "date": "2026-11-03",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "샌디스크에 컨트롤러와 전력관리반도체 공급. s32 의 고객 이름과 일치"
+    },
+    {
+     "id": "s34",
+     "title": "증권사 추정 정리 (데일리인베스트)",
+     "url": "http://www.dailyinvest.kr/news/articleView.html?idxno=72285",
+     "date": "2026-10-19",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "신한·유진 추정, 2분기 제품 비중과 순손실, 최종 고객 비중 추정"
+    },
+    {
+     "id": "s35",
+     "title": "유진투자증권 2027년 전망 (이코노믹리뷰)",
+     "url": "https://www.econovill.com/news/articleView.html?idxno=752622",
+     "date": "2026-10-02",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "2026·2027년 추정치가 s34 와 일치. 같은 증권사 보고서 기준"
+    },
+    {
+     "id": "s36",
+     "title": "기업용 SSD 로드맵 점검 (톰스하드웨어)",
+     "url": "https://www.tomshardware.com/pc-components/ssds/enterprise-ssd-roadmaps-examined-245tb-drives-shipping-now-512tb-dated-for-2027-and-the-race-to-100-million-iops-rests-on-pcie-7-0",
+     "date": "2026-12-04",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "Gen6 외부 판매 컨트롤러는 파두·파이슨·실리콘모션·마벨. 삼성·마이크론은 Gen6 SSD 양산"
+    },
+    {
+     "id": "s37",
+     "title": "FADU Gen6 SSD 첫 공개 예고 (테크타임스)",
+     "url": "https://www.techtimes.com/articles/322162/20260730/fadu-show-first-physical-gen6-ssd-fms-hyperscaler-deals-top-209m.htm",
+     "date": "2026-07-30",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "제조사 품질 검증에 보통 12~18개월이 걸린다며 2027~2028년 생산 가능성을 적음"
+    },
+    {
+     "id": "s38",
+     "title": "파두 상장폐지 면함, 남이현 대표 1인 체제 (블로터)",
+     "url": "https://www.bloter.net/news/articleView.html?idxno=653417",
+     "date": "2026-02-02",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "실질심사 대상 제외, 거래정지 45일. 제외 결정은 거래소 공시 제목으로도 확인"
+    },
+    {
+     "id": "s39",
+     "title": "파두 경영진 첫 공판 (뉴스워커)",
+     "url": "http://www.newsworker.co.kr/news/articleView.html?idxno=432228",
+     "date": "2026-06-19",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "혐의 부인, 청약대금 약 1,937억 원 부당이득 주장. 금액은 s40 과 일치"
+    },
+    {
+     "id": "s40",
+     "title": "파두 3차 공판 (시사저널e)",
+     "url": "https://www.sisajournal-e.com/news/articleView.html?idxno=423630",
+     "date": "2026-09-11",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "2025-12-18 기소, 재판부와 쟁점"
+    },
+    {
+     "id": "s41",
+     "title": "재판 중 창업한 파두 전 대표 (디일렉)",
+     "url": "https://www.thelec.kr/news/articleView.html?idxno=66668",
+     "date": "2026-12-11",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "이지효 전 대표 8.9% 보유, 12월 10일 공판에서 매각 계획에 답하지 않음"
+    },
+    {
+     "id": "s43",
+     "title": "낸드 업황 우려에 주가 하락 (한국경제)",
+     "url": "https://www.hankyung.com/article/202611262697i",
+     "date": "2026-11-27",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "낸드 값 하락 우려로 한 달 새 약 50% 하락. s34 도 메모리 공급 확대 우려를 적음"
+    },
+    {
+     "id": "s44",
+     "title": "파두 자기주식 8만 주 소각 (비건뉴스)",
+     "url": "https://www.vegannews.co.kr/news/article.html?no=402715",
+     "date": "2026-11-10",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "8만 주, 발행주식 5,011만 7,227주. 소각 결정은 DART 공시(s20)로 확인"
+    },
+    {
+     "id": "s45",
+     "title": "파두 납기 연장 배경 (코리아헤드라인)",
+     "url": "https://koreaheadline.com/fadu-essd-controller-delay-sandisk",
+     "date": "2026-06-12",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "회사 설명: 고객 요청으로 일부 물량 납기 조정. 상대가 샌디스크라는 것은 업계 추정"
+    },
+    {
+     "id": "s46",
+     "title": "파두 시세 (네이버 증권)",
+     "url": "https://stock.naver.com/domestic/stock/440110/price",
+     "date": "2026-12-29",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "보드가 받은 12월 29일 종가 34,050원"
+    },
+    {
+     "id": "s47",
+     "title": "단일판매ㆍ공급계약체결 (11월 5일 계약)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261106900228",
+     "date": "2026-11-06",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "공시 목록으로 확인. 금액 1,520만 달러·납기 2027-04-24 는 공시를 옮긴 기사(뉴에라코리아·한국경제)로 확인, 원문 미열람"
+    }
+   ],
+   "model_disagreements": [
+    {
+     "topic": "Gen6 매출이 언제부터 나오나",
+     "claude": "회사 계획과 외부 분석이 달라 시점을 정하지 않아요. 첫 납품이 확인될 때까지 확신도를 낮게 둬요.",
+     "gemini": "",
+     "other": "회사는 2026년 말부터 판매, 디일렉은 고객 검증 통과, 테크타임스는 검증에 12~18개월이 걸려 2027~2028년 생산 가능성",
+     "resolved": false,
+     "pending": "2026년 사업보고서 또는 공급계약 공시에 Gen6 납품이 적히는지",
+     "src": [
+      "s28",
+      "s29",
+      "s32",
+      "s37"
+     ]
+    },
+    {
+     "topic": "Customer1은 누구인가",
+     "claude": "공시에 이름이 없어 확정하지 않아요.",
+     "gemini": "",
+     "other": "언론은 주요 고객으로 샌디스크와 SK하이닉스를 적어요. 증권사의 최종 고객 비중(2025년 70% → 2026년 30% 추정)은 데이터센터 기준이라 Customer1 비중과 다른 숫자예요",
+     "resolved": false,
+     "pending": "사업보고서 주요 매출처의 이름 공개 또는 고객사 발표",
+     "src": [
+      "s2",
+      "s32",
+      "s33",
+      "s34"
+     ]
+    },
+    {
+     "topic": "2025년 영업손실과 2026년 3분기 영업이익이 기사마다 다름",
+     "claude": "먼저 나온 잠정 숫자와 보고서 숫자의 차이로 보고, 보고서 값을 써요.",
+     "gemini": "",
+     "other": "기사에는 2025년 손실 617억 원, 3분기 이익 363억 원",
+     "resolved": "보고서 기준은 2025년 영업손실 655억 원, 3분기 영업이익 361억 원이에요.",
+     "src": [
+      "s1",
+      "s2",
+      "s28",
+      "s32"
+     ]
+    },
+    {
+     "topic": "상장 때 매출 전망은 숨긴 것인가, 틀린 것인가",
+     "claude": "1심 판결 전이라 어느 쪽도 사실로 적지 않아요.",
+     "gemini": "",
+     "other": "검찰은 발주 감소를 알고도 알리지 않았다고 주장하고, 회사와 경영진은 예측이 빗나간 것이라며 부인해요",
+     "resolved": false,
+     "pending": "서울남부지법 1심 판결문",
+     "src": [
+      "s39",
+      "s40"
+     ]
+    }
+   ],
+   "aux": {
+    "competition": [
+     {
+      "who": "파이슨(X3), 실리콘모션(SM8466), 마벨(Bravera SC6)",
+      "position": "외부 판매용 Gen6 컨트롤러 경쟁사. 파이슨은 2027년 대량 생산, 실리콘모션은 2027년 말~2028년 초 제품 예정 (한 곳 보도)",
+      "src": [
+       "s36"
+      ]
+     },
+     {
+      "who": "삼성전자, 마이크론",
+      "position": "자기 상표의 Gen6 SSD를 이미 양산 중. 어떤 컨트롤러를 쓰는지는 기사에 없음 (한 곳 보도)",
+      "src": [
+       "s36"
+      ]
+     }
+    ],
+    "financial_buffer": [
+     {
+      "item": "현금 및 현금성자산",
+      "value": "600억 원",
+      "asof": "2026-09-30",
+      "note": "2025년 말 408억 원",
+      "src": [
+       "s30",
+       "s31"
+      ]
+     },
+     {
+      "item": "단기차입금",
+      "value": "195억 원 (한 곳 자료)",
+      "asof": "2026-09-30",
+      "note": "2025년 말 115억 원. 전환사채는 따로예요",
+      "src": [
+       "s31"
+      ]
+     },
+     {
+      "item": "재고자산",
+      "value": "807.2억 원 (한 곳 자료)",
+      "asof": "2026-09-30",
+      "note": "2025년 말 411.6억 원의 약 두 배. 1월 납기 물량인지는 미확인",
+      "src": [
+       "s31"
+      ]
+     },
+     {
+      "item": "영업현금흐름",
+      "value": "1~9월 120억 원 유입",
+      "asof": "2026-09-30",
+      "note": "1년 전 같은 기간은 217억 원 유출",
+      "src": [
+       "s2",
+       "s30"
+      ]
+     },
+     {
+      "item": "제7회 전환사채",
+      "value": "119.9억 원, 전환하면 111만 6,907주(발행주식의 2.2%)",
+      "asof": "2026-09-30",
+      "note": "전환가는 약 10,735원(금액 ÷ 주식 수, 계산). 2027년 봄에 조기상환 청구 안내 기간이 있어요",
+      "src": [
+       "s2",
+       "s30",
+       "s10"
+      ]
+     }
+    ],
+    "catalysts": [
+     {
+      "when": "2027-01-08 · 01-28 · 01-30",
+      "what": "늦춰진 공급계약 세 건의 종료일",
+      "kind": "둘 다",
+      "note": "제때 끝나면 매출, 다시 밀리면 정정 공시가 나와요",
+      "src": [
+       "s25",
+       "s26",
+       "s27"
+      ]
+     },
+     {
+      "when": "2027년 2월쯤 (예상)",
+      "what": "2026년 4분기 실적",
+      "kind": "둘 다",
+      "note": "12월에서 1월로 넘어간 물량이 4분기 매출에 얼마나 영향을 줬는지 보여요. 지난해에는 2월 11일에 손익 변동 공시가 나왔어요",
+      "src": [
+       "s2",
+       "s25",
+       "s27"
+      ]
+     },
+     {
+      "when": "2027-03-24 ~ 2027-05-03",
+      "what": "전환사채 조기상환 청구 안내 기간",
+      "kind": "위험",
+      "note": "주가가 전환가보다 많이 높으면 상환보다 주식 전환이 나올 수 있어요",
+      "src": [
+       "s10",
+       "s30"
+      ]
+     },
+     {
+      "when": "날짜 미확인",
+      "what": "상장 과정 재판 1심 선고",
+      "kind": "위험",
+      "note": "12월 10일 공판까지 확인. 다음 기일은 미확인 (한 곳 보도)",
+      "src": [
+       "s41"
+      ]
+     }
+    ]
+   },
+   "deep_dive": {
+    "1_customer_utility": {
+     "problem_solved": "데이터센터 SSD가 더 빨리 읽고 쓰면서 전기를 덜 쓰게 해요",
+     "quantified_benefit": "Gen6는 읽기 초당 28.5GB로 Gen5의 약 두 배. 고객이 아낀 비용은 미확인",
+     "real_world_efficacy": "낸드 회사와 맺은 컨트롤러 계약이 2026년 내내 되풀이됐어요. 최종 사용처의 성능 검증 자료는 미확인",
+     "src": [
+      "s2",
+      "s3",
+      "s4",
+      "s6"
+     ]
+    },
+    "2_market_sizing": {
+     "tam": {
+      "kr": "미확인",
+      "global": "미확인",
+      "status": "ESTIMATE"
+     },
+     "sam_and_penetration": "큰 데이터센터 회사 두 곳 중심이고, 네 곳까지 늘 수 있다는 증권사 전망이 있어요 (추정)",
+     "src": [
+      "s34",
+      "s35"
+     ]
+    },
+    "3_monetization_unit_econ": {
+     "model": "컨트롤러 칩과 SSD 완제품 판매. 컨트롤러의 이익률이 더 높다고 회사가 설명",
+     "upfront_milestone_royalty": "로열티 없음. 맥니카 계약은 선급금 70%를 받았다는 보도가 있고(한 곳 보도), 컨트롤러 계약은 납품 뒤 대금을 받는 건이 있어요",
+     "partners": [
+      {
+       "name": "해외 낸드 제조사(비공개)",
+       "item": "기업용 SSD 컨트롤러 472억 원",
+       "stage": "계약",
+       "expiry": "2027-09-30",
+       "src": [
+        "s3"
+       ]
+      },
+      {
+       "name": "맥니카 갤럭시",
+       "item": "SSD 완제품 495.5억 원",
+       "stage": "납품 중 여부 미확인",
+       "expiry": "2027-01-30",
+       "src": [
+        "s27"
+       ]
+      }
+     ],
+     "src": [
+      "s1",
+      "s30"
+     ]
+    },
+    "4_competitive_landscape": [
+     {
+      "competitor": "파이슨 X3",
+      "region": "해외",
+      "stage": "샘플 2026년 4분기, 대량 생산 2027년",
+      "edge_vs_gap": "파두가 먼저 개발을 마쳤지만 파이슨도 1년 안에 따라올 일정이에요 (한 곳 보도)",
+      "src": [
+       "s36"
+      ]
+     },
+     {
+      "competitor": "실리콘모션 SM8466",
+      "region": "해외",
+      "stage": "시제품, SSD 출시는 2027년 말~2028년 초",
+      "edge_vs_gap": "일정은 파두보다 늦어요 (한 곳 보도)",
+      "src": [
+       "s36"
+      ]
+     },
+     {
+      "competitor": "마벨 Bravera SC6",
+      "region": "해외",
+      "stage": "샘플 2026년 4분기",
+      "edge_vs_gap": "성능 숫자가 공개되지 않아 견줄 수 없어요 (한 곳 보도)",
+      "src": [
+       "s36"
+      ]
+     }
+    ],
+    "5_ip_and_disputes": {
+     "exclusivity": "자체 설계와 고객 품질 검증이 장벽이에요. 독점 계약인지는 미확인",
+     "patent_expiry": "미확인",
+     "active_disputes": "특허 분쟁은 확인된 것이 없어요. 상장 과정의 자본시장법 재판이 진행 중이에요",
+     "src": [
+      "s39",
+      "s40"
+     ]
+    },
+    "6_production_margin_bridge": {
+     "current_mode": "전량 외부 생산(설계 전문 회사)",
+     "plant_plan": "해당 없음",
+     "margin_impact": "매출총이익률 47.0% → 51.8%. 제품별 이익률은 공개되지 않아요",
+     "src": [
+      "s2"
+     ]
+    },
+    "7_deal_quality": {
+     "headline_vs_cash": "9월 말 수주 2억 5,204만 달러 가운데 납품이 끝난 것은 3,687만 달러, 남은 것은 2억 1,517만 달러예요. 계약액은 납품해야 매출이 돼요",
+     "option_and_termination": "11월 계약은 고객이 취소하면 취소 금액의 0.5%를 배상하는 조건이라 보호가 약해요 (한 곳 보도). 다른 계약의 조건은 미확인",
+     "src": [
+      "s2",
+      "s30"
+     ]
+    },
+    "8_patent_cliff_and_loe": {
+     "loe_timeline": "해당 없음",
+     "royalty_stepdown": "해당 없음",
+     "src": []
+    },
+    "9_litigation_map": [
+     {
+      "jurisdiction": "KR",
+      "issue": "2023년 상장 때 발주 감소를 알리지 않았다는 혐의(자본시장법 위반 등)",
+      "status": "1심 진행 중, 피고인은 혐의 부인. 12월 10일 공판까지 확인",
+      "cmo_exposed": false,
+      "src": [
+       "s39",
+       "s40",
+       "s41"
+      ]
+     }
+    ],
+    "10_reimbursement_and_workflow": {
+     "payer_and_pricing": "보험급여는 해당 없음. 단가는 낸드 회사와의 협상으로 정해지고 공개되지 않아요",
+     "adoption_friction": "새 고객은 품질 검증을 거쳐야 해요. 보통 12~18개월이라는 설명이 있어요 (한 곳 보도)",
+     "src": [
+      "s37"
+     ]
+    },
+    "11_supply_chain_redundancy": {
+     "spof": "컨트롤러 칩을 E사 한 곳에서 271.4억 원어치 사 왔어요(2025년). 다른 생산처가 있는지는 미확인",
+     "backup_option": "미확인",
+     "src": [
+      "s1"
+     ]
+    },
+    "12_capital_allocation_dilution": {
+     "cash_runway": "현금 600억 원, 1~9월 영업현금 120억 원 유입, 같은 기간 연구개발비 479억 원. 지금은 영업에서 현금이 들어와요",
+     "dilution_overhang": "전환사채 111만 6,907주(2.2%)와 주식매수선택권. 선택권 남은 수량은 미확인. 11월에 자기주식 8만 주 소각을 결정했어요",
+     "src": [
+      "s2",
+      "s30",
+      "s31",
+      "s5",
+      "s44",
+      "s20"
+     ]
+    },
+    "13_implied_expectations": {
+     "market_cap_note": "약 1조 7,060억 원(12월 29일 종가 34,050원 × 약 5,010만 주, 계산)",
+     "required_assumptions": "증권사의 2027년 영업이익 추정 1,824억~2,374억 원이 맞으려면 Gen6 판매와 세 번째 데이터센터 고객이 필요해요. 지난 네 분기 영업이익 합계는 305억 원이에요",
+     "status": "ESTIMATE",
+     "src": [
+      "s2",
+      "s34",
+      "s35",
+      "s46",
+      "s44"
+     ]
+    },
+    "14_disclosure_and_alignment": {
+     "undisclosed_contract_ratio": "10월 이후 새 계약 네 건 모두 상대 이름이 비공개예요",
+     "restatement_and_insider": "공급계약 정정이 잦고 확인된 것은 주로 납기 연장이에요. 남이현 대표 17.73%, 이지효 전 대표 8.9%. 전 대표는 매각 계획에 답하지 않았어요 (한 곳 보도)",
+     "src": [
+      "s2",
+      "s25",
+      "s26",
+      "s27",
+      "s3",
+      "s4",
+      "s6",
+      "s47",
+      "s41"
+     ]
+    },
+    "15_macro_sensitivity": {
+     "fx_rate_policy": "계약이 달러라 원화가 강해지면 원화 매출이 줄어요. 낸드 값과 데이터센터 투자에도 크게 흔들려요",
+     "src": [
+      "s2",
+      "s3",
+      "s43"
+     ]
+    },
+    "16_scenario_matrix": {
+     "bull": {
+      "trigger": "1월 납기 세 건이 제때 끝나고 Gen6 계약이 공시됨",
+      "financial_effect": "추정: 유진투자증권의 2027년 매출 7,306억 원 쪽에 가까워짐"
+     },
+     "base": {
+      "trigger": "Gen5 주문이 이어지고 Gen6는 2027년 하반기에 늘어남",
+      "financial_effect": "추정: 신한투자증권의 2027년 매출 6,132억 원 안팎"
+     },
+     "bear": {
+      "trigger": "낸드 회사가 재고를 줄이고 납기가 거듭 밀림",
+      "financial_effect": "추정: Customer1 주문이 절반으로 줄면 3분기 누적 기준 매출의 약 28%가 빠짐(55.08% ÷ 2)"
+     },
+     "status": "ESTIMATE"
+    },
+    "17_ai_blind_spots": [
+     {
+      "category": "회계 처리",
+      "finding": "1~9월 영업이익은 600억 원인데 순손익은 약 158억 원 적자였어요. 전환사채 평가손실 736.9억 원이 컸고 현금이 나간 것은 아니에요 (한 곳 보도)",
+      "check_next": "사업보고서 주석의 파생상품평가손실과 전환사채 조건 변경",
+      "src": [
+       "s30"
+      ]
+     },
+     {
+      "category": "단일품목 집중도",
+      "finding": "재고가 9개월 만에 약 두 배인 807.2억 원이 됐어요. 납기를 기다리는 물량인지 팔리지 않은 물량인지 구분할 자료가 없어요 (한 곳 자료)",
+      "check_next": "사업보고서 재고자산 주석의 평가손실",
+      "src": [
+       "s31"
+      ]
+     },
+     {
+      "category": "데이터 부재",
+      "finding": "경쟁사·개발 단계: 근거가 단일 출처(한 곳 보도·확인 전)뿐이에요",
+      "check_next": "공시·IR 원문 또는 다른 매체로 교차 확인",
+      "src": [
+       "s36"
+      ],
+      "by": "pass2"
+     },
+     {
+      "category": "데이터 부재",
+      "finding": "보험·도입 마찰: 근거가 단일 출처(한 곳 보도·확인 전)뿐이에요",
+      "check_next": "공시·IR 원문 또는 다른 매체로 교차 확인",
+      "src": [
+       "s37"
+      ],
+      "by": "pass2"
+     },
+     {
+      "category": "분쟁",
+      "finding": "진행 중인 분쟁 1건(KR) — 결과에 따라 매출 가정이 바뀌어요",
+      "check_next": "다음 판결·항소 일정과 회사·파트너 공시",
+      "src": [
+       "s39",
+       "s40",
+       "s41"
+      ],
+      "by": "pass2"
+     }
+    ],
+    "18_open_questions": [
+     "Gen6 첫 납품 고객과 시점",
+     "Customer1의 이름과 2027년 주문 계획",
+     "수주잔고 가운데 납기가 늦춰진 금액의 전체 합계",
+     "재판 다음 기일과 1심 선고 시점",
+     "재고 807.2억 원의 구성",
+     "[자동] 고객 효용: quantified_benefit, real_world_efficacy 칸에 미확인 부분이 있어요",
+     "[자동] 시장 규모·채택률: tam.kr, tam.global 칸이 비었거나 미확인이에요",
+     "[자동] 수익화·단위 경제학: partners[1].stage 칸에 미확인 부분이 있어요",
+     "[자동] 기술 해자·분쟁: patent_expiry 칸이 비었거나 미확인이에요",
+     "[자동] 기술 해자·분쟁: exclusivity 칸에 미확인 부분이 있어요",
+     "[자동] 계약의 질·옵션 함정: option_and_termination 칸에 미확인 부분이 있어요",
+     "[자동] 공급망 단일 장애점: backup_option 칸이 비었거나 미확인이에요",
+     "[자동] 공급망 단일 장애점: spof 칸에 미확인 부분이 있어요",
+     "[자동] 현금 소진·희석 물량: dilution_overhang 칸에 미확인 부분이 있어요",
+     "[자동] 현금 부담·희석: 잔여 전환 가능 물량·신주 상장일·자금 사용처를 원문(증권신고서·주요사항보고서)으로 확인",
+     "[자동] 아직 안 정한 이견: Gen6 매출이 언제부터 나오나 — 2026년 사업보고서 또는 공급계약 공시에 Gen6 납품이 적히는지",
+     "[자동] 아직 안 정한 이견: Customer1은 누구인가 — 사업보고서 주요 매출처의 이름 공개 또는 고객사 발표",
+     "[자동] 아직 안 정한 이견: 상장 때 매출 전망은 숨긴 것인가, 틀린 것인가 — 서울남부지법 1심 판결문"
     ]
    }
   }
