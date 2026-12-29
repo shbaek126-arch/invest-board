@@ -50,6 +50,8 @@ jobs:
           python collector/datasync.py push "종목 발굴 업데이트" docs/discover.json $R data/discover_texts.json data/discover_cache.json
           # 새 후보로 보조 점검도 바로 (스냅샷 기준일을 맞춤). 못 읽은 회사는 amend.yml 이 날마다 이어서 읽어요
           python -u collector/sprout.py --build --budget 15 && python collector/sprout.py --check && python collector/datasync.py push "새싹 후보 보조 점검" docs/sprout.json data/sprout_cache.json || echo "새싹 보조 점검 실패"
+          # 🚦 새 목록으로 매수 검토 트리거도 바로 (2026-12-29)
+          python collector/trigger.py --build && python collector/trigger.py --check && python collector/datasync.py push "매수 검토 트리거" docs/trigger.json || echo "매수 검토 트리거 실패"
           # API 키로 4단계 채점을 새로 했으면 main 에도 (사람·예약 작업이 쓰는 파일)
           if ! git diff --quiet -- docs/discover_ai.json 2>/dev/null || [ -n "$(git status --porcelain docs/discover_ai.json)" ]; then
             git add docs/discover_ai.json && git commit -q -m "종목 발굴 4단계 정성 평가" && (git pull -q --rebase origin main && git push -q origin HEAD:main) || echo "정성 평가 저장 실패"

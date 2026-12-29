@@ -54,6 +54,9 @@ test("판정 성적 화면", { skip: chromium ? false : "playwright 없음", tim
       // 요약 표: 단계 순서, 새 칸, 안 나온 기간은 다음 결과 칸에
       assert.deepEqual(await p.$$eval(".scsum tbody tr td:first-child", (T) => T.map((t) => t.textContent)), ["검토", "관찰"]);
       assert.match(await p.innerText(".scsum tbody tr:nth-child(2)"), /3건.*5일 · 2건.*\+6\.6%.*\+1\.1%p.*1\/2건.*50%.*\+23\.2%.*새싹바이오.*-10\.0%.*20일 1\/26 예상 · 60일 아직/s);
+      // 종목마다 검토·관찰 표시 (2026-12-29 사용자 요청): 표의 이름 옆과 가장 좋은 곳·나쁜 곳
+      assert.deepEqual(await p.$$eval("#rvw .sct tr.scr td.nm .sttag", (T) => T.map((t) => t.textContent)), ["검토", "관찰", "관찰"]);
+      assert.ok(await p.locator(".scsum td .sttag").count() >= 2);
       // 설명: 성적표 자체와 단계마다
       assert.match(txt, /이 성적표는 무엇인가요.*시장 전체의 오르내림을 뺀.*가운데 값.*기록하는 방법/s);
       assert.match(txt, /어떻게 정하나.*분기 실적과 공시를 읽고/s); assert.match(txt, /2건뿐이라 한두 종목의 움직임에 좌우돼요/);

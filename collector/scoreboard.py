@@ -9,6 +9,7 @@
 적는 것(갈래)
   discover  🔎 종목 발굴 '모든 조건 통과'에 처음 들어온 날
   review    🌱 투자검토 카드의 단계가 정해진 날(관찰·검토·투자 가능·보류)
+  trigger   🚦 매수 검토 트리거가 새로 켜진 날
   techins   🔭 종목 감시의 RSI·OBV 판단 스탠스가 바뀐 날
 결과: 판정한 날 종가부터 5·20·60거래일 뒤 등락, 같은 기간 시장(코스피·코스닥·나스닥·비트코인) 등락과의 차이.
 
@@ -60,7 +61,7 @@ def base_day(at, mk):
     return (t.astimezone(timezone.utc) - timedelta(days=1)).date().isoformat()
 
 
-def new_calls(old, disc, rev, watch):
+def new_calls(old, disc, rev, watch, trig=None):
     """지금 자료에서 아직 적지 않은 판정"""
     last = {}
     for e in old:
@@ -88,6 +89,11 @@ def new_calls(old, disc, rev, watch):
             add("review", cid, c["name"], c["mk"], c["status"], (first + "T23:00:00+09:00") if back else c["t"], back, None if back else said(c))
         elif e["label"] != c["status"]:
             add("review", cid, c["name"], c["mk"], c["status"], c["t"], note=said(c))
+    # 매수 검토 트리거: 새로 켜진 날마다 한 줄. 꺼졌다가 다시 켜지면 새 줄이에요 (2026-12-29)
+    for tid, r in ((trig or {}).get("items") or {}).items():
+        e = last.get(("trigger", tid))
+        if r.get("state") == "on" and r.get("since") and (not e or ts(e["at"]) < ts(r["since"])):
+            add("trigger", tid, r["name"], r["mk"], r["label"], r["since"], note=r.get("say"))
     for it in watch.get("items") or []:
         tech = (it.get("trend") or {}).get("tech") or {}
         st = (tech.get("stance") or {}).get("label")
@@ -178,15 +184,15 @@ def main():
         return 1
     rows = old.get("calls") or []
     before = json.loads(json.dumps(rows))
-    rows = rows + new_calls(rows, load(D / "discover.json"), load(D / "review_ai.json"), load(D / "watch.json"))
+    rows = rows + new_calls(rows, load(D / "discover.json"), load(D / "review_ai.json"), load(D / "watch.json"), load(D / "trigger.json"))
     errs = []
     if "--offline" not in sys.argv:
         import watch as W  # noqa: PLC0415
         bench, got = {}, {}
         for e in rows:
-            due = [n for n in STEPS if str(n) not in e["r"]]
+            left = [n for n in STEPS if str(n) not in e["r"]]
             age = (datetime.now(KST) - ts(e["at"]).astimezone(KST)).days
-            if not due or age < due[0]:   # 거래일 n일은 달력으로 적어도 n일
+            if not left or age < left[0]:   # 거래일 n일은 달력으로 적어도 n일
                 continue
             if e["key"] not in got:
                 code = e["key"].split(":", 1)[1]
