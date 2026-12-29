@@ -19,8 +19,11 @@ const art = (n, title, market = "경제") => ({ id: "rss:" + n, time: "2026-12-2
 const KR = [["000660", "SK하이닉스", "P", 100, 1, 5], ["005930", "삼성전자", "P", 100, 1, 9], ["910001", "시험 수소", "P", 100, 1, 9], ["910002", "시험필수소비재", "P", 100, 1, 9], ["910003", "시험금리플러스", "P", 100, 1, 9], ...Array.from({ length: 260 }, (_, i) => [String(900000 + i), "FT시험" + i, "P", 100, 0, 1])];
 const org = (code, name) => ({ mk: "us", code, name, tags: ["감시"], notes: [] });
 const OWN = { updated: "2026-12-23T10:00:00+09:00", items: [org("AAA", "가나전자"), org("BBB", "가나화학"), org("CCC", "다라바이오")] };
+const W = (id, name, o = {}) => ({ id, type: "kr", name, last: 100, date: "2026-12-23", chg: { "1d": 1, "5d": 2, "20d": 3, "60d": -4, "250d": 5 }, trend: { label: "상승 추세", from_hi: -3, from_lo: 9 }, signals: [], moves: [], chart: [], news: [], disc: [], reports: [], ...o });
 const DATA = {
   "/news.json": { updated: "2026-12-23T12:30:00Z", sources: [], items: [art(1, "수소 트램 사업 확정"), art(2, "수소차 판매 늘어"), art(3, "한은, 기준금리 동결")] },
+  // 실제 감시 목록(12곳까지)을 읽으면 목록이 꽉 찼을 때 추가 단추가 꺼져서 시험이 실패해요. 그래서 시험용 목록을 써요
+  "/watch.json": { updated: "2026-12-23T12:30:00Z", start: "2026-12-04", items: [W("PLUG.O", "플러그 파워", { type: "us", status: "current" })] },
   "/topic_news.json": { items: [] }, "/config.json": { relay: "" },
   "/market/kr.json": { updated: "2026-12-23T12:30:00Z", rows: KR },
   "/market/us.json": { updated: "2026-12-23T12:30:00Z", rows: [["F.N", "F", "포드 모터", "Ford Motor", "NYSE", 10, 1, "1억원"]] },
@@ -105,7 +108,6 @@ test("검색창마다 결과나 까닭이 보여요", { skip: chromium ? false :
 });
 
 // 2026-12-29 사용자 요청: 검색하면 회사 분석·흐름·관련 뉴스와 그 밖의 관련 내용이 한 화면에 아래로 이어져요
-const W = (id, name, o = {}) => ({ id, type: "kr", name, last: 100, date: "2026-12-23", chg: { "1d": 1, "5d": 2, "20d": 3, "60d": -4, "250d": 5 }, trend: { label: "상승 추세", from_hi: -3, from_lo: 9 }, signals: [], moves: [], chart: [], news: [], disc: [], reports: [], ...o });
 const ALL = {
   ...DATA,
   "/news.json": { updated: "2026-12-23T12:30:00Z", sources: [], items: [art(1, "시험바이오 새 공장 착공", "국내주식"), ...Array.from({ length: 14 }, (_, i) => art(100 + i, `시험바이오 소식 ${"가나다라마바사아자차카타파하"[i].repeat(6)}`, "국내주식")), art(3, "한은, 기준금리 동결")] },
