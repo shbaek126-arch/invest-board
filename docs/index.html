@@ -1844,6 +1844,8 @@ let saS=null,saQ="";
 function saPrime(){const q=$("q").value.trim();if(q!==saQ||!saS){saQ=q;saS=saStock(qStocks(q),q)}return saS}
 const saNewsHit=(it,q,s)=>qHit(nText(it)+" "+it.source,q)||!!s&&(it.sa?saIt(s)&&it.sa===saIt(s).id:s.t!=="coin"?qHit(nText(it),s.name.toLowerCase()):saNames(s).some(n=>qn(n).length>2&&qHas(n)(nText(it))));
 function saBuild(nNews){const q=$("q").value.trim(),s=saPrime(),M=saMatch(q,s),L=qStocks(q),A=[],B=[];qRelLoad();
+  /* 로그인하면 감시 목록(TRK)만 먼저 와 있어요. 종목별 기사·신호·종합 점검이 든 watch.json 은 여기서 꼭 받아요 (2026-12-29 알테오젠 뉴스가 7건만 보인 일) */
+  const wt=saL("wt",()=>!!WT,loadWatch);
   if(s){const c=saCode(s),any=saIt(s),it=any;
     A.push({id:"top",html:`<div class="sah"><h3>${esc(s.name)}${s.t==="kr"||s.t==="us"?mkb(s.id,s.name):""} <small>${esc(KLABEL[s.t])} · ${esc(s.code||s.id)}</small></h3><p><b class="mono">${fmtPrice(s)}</b> <b class="mono ${sgn(s.ratio)}">${s.ratio==null?"":saPc(+s.ratio.toFixed(2))}</b> <a href="${esc(link(s))}" target="_blank" rel="noopener">${linkLabel(s)}</a></p></div>`});
     if(s.t==="coin")A.push(saCoin(s));else A.push(saFirm(s,c));
@@ -1856,7 +1858,7 @@ function saBuild(nNews){const q=$("q").value.trim(),s=saPrime(),M=saMatch(q,s),L
     A.push(...G.filter(x=>x.top),saTheme(M,null),gl,mk);B.push(...G.filter(x=>!x.top),saAgenda(M,null),saRep(M,null))}
   const done=new Set(A.concat(B).filter(Boolean).map(x=>x.id));for(const g of SA_G)if(!done.has(g[0]))B.push(saGroup(g,M));
   if(s){const o=L.filter(x=>x!==s);B.push(saTerm(q));if(o.length)B.push(saSec("mkt","💹 이름이 비슷한 다른 종목",o.length+"개",saList(o)))}
-  const bad=SA_G.filter(g=>SA_F[g[2][0]]&&SA_F[g[2][0]].v===false).map(g=>g[1].replace(/^\S+\s/,"")),wait=SA_G.some(g=>!SA_F[g[2][0]]||SA_F[g[2][0]].v===undefined)||qRelSt<2;
+  const bad=SA_G.filter(g=>SA_F[g[2][0]]&&SA_F[g[2][0]].v===false).map(g=>g[1].replace(/^\S+\s/,"")).concat(wt===false?["종목 감시(종목별 기사·신호·종합 점검)"]:[]),wait=wt===undefined||SA_G.some(g=>!SA_F[g[2][0]]||SA_F[g[2][0]].v===undefined)||qRelSt<2;
   const f=X=>X.filter(x=>x&&x.html),a=f(A),b=f(B),T=[...a,{id:"news",t:"📰 관련 뉴스",n:nNews},...b].filter(x=>x.t);
   const none=!a.length&&!b.length&&!nNews;
   const nav=T.length>1||nNews?`<nav class="sanav" aria-label="검색 결과 바로 가기"><b>아래로 이어지는 내용 ${T.length}가지</b>${T.map(x=>`<button type="button" data-saj="${x.id}">${x.t}${x.n!=null?` ${x.n.toLocaleString()}건`:""}</button>`).join("")}</nav>`:"";
