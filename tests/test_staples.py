@@ -1,4 +1,4 @@
-"""필수소비재 모니터(collector/staples.py) 회귀 테스트 (2026-12-29 사용자 요청).   python3 tests/test_staples.py
+"""필수 소비재(collector/staples.py) 회귀 테스트 (2026-12-29 사용자 요청).   python3 tests/test_staples.py
 --fixture 를 붙이면 화면 테스트(test_staples.mjs)가 쓰는 견본을 글로 내보내요."""
 import copy
 import json
@@ -162,6 +162,13 @@ x["reports"][0]["firms"] = ["CL"]
 x["reports"][1]["diff_from_prev"] = S.diff_report(x["reports"][0], x["reports"][1])
 assert any("지난 리포트 줄" in p for p in S.check_reports(x, R))
 
+# 4-2) 세계 흐름: 출처·합계·풀이가 어긋나면 막는다
+bad(lambda x: x["world"]["firms"][0].update(vol=9.0), F, S.check_firms)
+bad(lambda x: x["world"]["firms"][3].pop("pend"), F, S.check_firms)
+bad(lambda x: x["world"]["costs"].update(source_url=""), F, S.check_firms)
+bad(lambda x: x["world"]["insight"].update(flow=[]), F, S.check_firms)
+bad(lambda x: x.pop("world"), F, S.check_firms)
+
 # 5) 카테고리 열쇠: 화면·뉴스분야·종목분류·정정 이력·안내가 같은 이름을 쓴다
 import corrections  # noqa: E402
 import datasync  # noqa: E402
@@ -189,4 +196,4 @@ for t in ("생활용품 가격 인상", "코카콜라 음료 판매", "농심 �
     assert hit(t), t
 for t in ("금리가 오른다면 어떻게", "지금이라면 가능하다", "대학생수 감소", "출생수 반등", "경제과 신설", "스낵컬처 유행", "사과자조금 운영", "고양시 원당역 개통", "원두막 체험"):
     assert not hit(t), t
-print("필수소비재 모니터 테스트 통과")
+print("필수 소비재 테스트 통과")

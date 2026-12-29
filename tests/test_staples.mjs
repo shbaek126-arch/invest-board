@@ -1,4 +1,4 @@
-// 필수소비재 모니터 화면 회귀 테스트 (2026-12-29 사용자 요청).   node --test tests/test_staples.mjs
+// 필수 소비재 화면 회귀 테스트 (2026-12-29 사용자 요청).   node --test tests/test_staples.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -11,7 +11,7 @@ let chromium = null;
 try { ({ chromium } = createRequire(import.meta.url)("playwright")); } catch { /* 브라우저가 없는 곳에서는 건너뛰어요 */ }
 const NOW = "2026-12-29T03:00:00Z", ag = (id, name, d, t, guess) => ({ id, name, d, prec: "day", guess, kind: "실적", t, note: "", source_url: guess ? null : "https://a.example/" });
 
-test("필수소비재 모니터 화면", { skip: chromium ? false : "playwright 없음", timeout: 90000 }, async () => {
+test("필수 소비재 화면", { skip: chromium ? false : "playwright 없음", timeout: 90000 }, async () => {
   const fix = execFileSync("python3", [fileURLToPath(new URL("./test_staples.py", import.meta.url)), "--fixture"], { maxBuffer: 5e7 }).toString();
   const DATA = { "/staples.json": fix, "/agenda.json": JSON.stringify({ updated: NOW, items: [ag("COCO", "비타코코", "2027-02-18", "실적 발표(예상)", true), ag("004370", "농심", "2027-02-10", "실적 발표(예상)", true), ag("999999", "남의종목", "2027-01-05", "실적 발표", false)] }) };
   const types = { html: "text/html", js: "text/javascript", json: "application/json" }, posts = [], puts = [];
@@ -40,17 +40,19 @@ test("필수소비재 모니터 화면", { skip: chromium ? false : "playwright 
       await p.goto(url); await p.waitForFunction(() => document.querySelector("#acct")?.textContent.includes("👤") && document.querySelector('#filters [data-c="staples"]') && !trkList().loading);
       const click = (q) => p.evaluate((q) => document.querySelector(q).click(), q), txt = (q) => p.textContent(q), here = p.url();
       await click('#filters [data-c="staples"]'); await p.waitForSelector("#stp .stgrid");
-      assert.match(await txt("#stp .stlead"), /^생활용품·음료·가공식품·편의점·뷰티 등 회전이 빠른 필수소비재의 출하량\(Volume\), 가격 전가력, 원가·마진 회복, 밸류에이션 부담을 미국·국내 함께 점검하는 모니터링 화면입니다\.$/);
-      assert.equal(await p.locator("#stp .stc").count(), 24); assert.equal(await p.locator("#stp [data-stps]").count(), 6);
+      assert.match(await txt("#stp .stlead"), /^생활용품·음료·가공식품·편의점·뷰티 등 회전이 빠른 필수소비재의 출하량\(Volume\), 가격 전가력, 원가·마진 회복, 밸류에이션 부담을 미국·국내 함께 점검하고, .*세계 흐름까지 이어서 보는 화면입니다\.$/);
+      const W = await txt("#stp"); assert.match(W, /🌐 세계 흐름.*신흥국.*판매량 늘어남.*북미.*회사마다 엇갈림.*한국 수출.*화장품.*무슨 뜻.*판단에 쓰는 법.*세계 식품 원료값.*설탕.*전망.*세부 섹터/s); assert.equal(await p.locator("#stp .stwg .stc").count(), 4); assert.match(await txt("#nttl"), /필수 소비재/);
+      await p.evaluate(() => document.querySelectorAll("#stp details").forEach((d) => { d.open = true; }));
+      assert.equal(await p.locator("#stp .stc:not(.stwg .stc)").count(), 24); assert.equal(await p.locator("#stp [data-stps]").count(), 6);
       const fit = async () => { await p.waitForTimeout(250); return p.evaluate(() => { const b = document.querySelector("#newsgrid"); return document.documentElement.scrollWidth <= innerWidth + 1 && b.scrollWidth <= b.clientWidth + 1; }); };
       assert.ok(await fit(), `${viewport.width}px 넘침`);
       // 섹터·시장 거르기: 화면 자리는 그대로
-      for (const [s, n] of [["home", 5], ["drink", 6], ["food", 6], ["store", 3], ["beauty", 4]]) { await click(`[data-stps="${s}"]`); assert.equal(await p.locator("#stp .stc").count(), n, s); assert.match(await txt("#stp .cmdd"), /무슨 뜻.*이렇게 읽어요.*이렇게 되면.*판단에 쓰는 법.*환율/s); assert.ok(await fit(), s); }
-      await click('[data-stps="drink"]'); await click('[data-stpm="kr:"]'); assert.equal(await p.locator("#stp .stc").count(), 1); await click('[data-stpm=""]');
+      for (const [s, n] of [["home", 5], ["drink", 6], ["food", 6], ["store", 3], ["beauty", 4]]) { await click(`[data-stps="${s}"]`); assert.equal(await p.locator("#stp .stc:not(.stwg .stc)").count(), n, s); assert.match(await txt("#stp .cmdd"), /무슨 뜻.*이렇게 읽어요.*이렇게 되면.*판단에 쓰는 법.*환율/s); assert.ok(await fit(), s); }
+      await click('[data-stps="drink"]'); await click('[data-stpm="kr:"]'); assert.equal(await p.locator("#stp .stc:not(.stwg .stc)").count(), 1); await click('[data-stpm=""]');
       // 산출 방식·구조변화 꼬리표와 거르기
       const card = (k) => txt(`.stc:has([data-stpk="${k}"])`); await click('[data-stps=""]');
       assert.match(await card("us:KDP"), /물량이 이끔.*제품 구성 섞임.*구조변화 포함/s); assert.doesNotMatch(await card("us:KDP"), /이익률 눌림/); assert.match(await card("us:PG"), /물량이 이끔.*출하량만.*이익률 눌림/s); assert.match(await card("us:MNST"), /상자 수로 계산/); assert.match(await card("us:SJM"), /둘 다 약함.*제품 구성 섞임/s);
-      for (const [f, n] of [["vol_pure", 4], ["vol_mix", 3], ["cases_proxy", 1], ["unknown", 16], ["shift", 4], ["", 24]]) { await click(`[data-stpf="${f}"]`); assert.equal(await p.locator("#stp .stc").count(), n, f); assert.equal(await p.getAttribute(`[data-stpf="${f}"]`, "aria-pressed"), "true"); assert.ok(await fit(), f); }
+      for (const [f, n] of [["vol_pure", 4], ["vol_mix", 3], ["cases_proxy", 1], ["unknown", 16], ["shift", 4], ["", 24]]) { await click(`[data-stpf="${f}"]`); assert.equal(await p.locator("#stp .stc:not(.stwg .stc)").count(), n, f); assert.equal(await p.getAttribute(`[data-stpf="${f}"]`, "aria-pressed"), "true"); assert.ok(await fit(), f); }
       await click('[data-stpf="vol_mix"]'); await click('.stpkt [data-stpk="kr:004370"]'); assert.equal(await p.getAttribute('[data-stpf=""]', "aria-pressed"), "true", "거르기 밖의 회사를 고르면 거르기가 풀려요");
       assert.match(await txt("#stpd"), /공시 대조.*미확인\(공시 대조 필요\).*물량.*미확인/s); assert.equal(await p.locator("#stp .stpkt tbody tr").count(), 13); assert.match(await txt("#stp .stpkt tbody"), /농심.*0\/6.*미확인\(공시 대조 필요\)/s);
       await click('[data-stpk="us:KDP"]'); assert.match(await txt("#stpd"), /-6\.3%p.*'구조변화 포함'으로 따로.*JDE 피츠/s); assert.equal(await p.locator("#stp .stnp").count(), 2);
@@ -92,7 +94,7 @@ test("필수소비재 모니터 화면", { skip: chromium ? false : "playwright 
       // 뉴스분야로 이어진다. 주소는 바뀌지 않는다
       await click('#stp [data-topic="필수소비재·유통"]'); await p.waitForFunction(() => /필수소비재·유통/.test(document.querySelector("#nttl").textContent)); assert.match(await txt(".cntn"), /필수소비재·유통은.*따로 세는/); assert.equal(p.url(), here);
       // 자료를 못 받으면 빈 화면 대신 알려 준다
-      on = false; await click('#filters [data-c="staples"]'); await p.evaluate(() => { STP = null; stpSec = ""; renderStp(); }); await p.waitForFunction(() => document.querySelectorAll("#stp .stc").length === 24); assert.match(await txt("#stp"), /시세와 실적: 데이터 연동 예정 \/ 기준일 미확정/); assert.doesNotMatch(await txt("#stp"), /undefined|NaN|null/);
+      on = false; await click('#filters [data-c="staples"]'); await p.evaluate(() => { STP = null; stpSec = ""; renderStp(); }); await p.waitForFunction(() => document.querySelectorAll("#stp .stc:not(.stwg .stc)").length === 24); assert.match(await txt("#stp"), /시세와 실적: 데이터 연동 예정 \/ 기준일 미확정/); assert.doesNotMatch(await txt("#stp"), /undefined|NaN|null/);
       base = false; await p.evaluate(() => { STP = null; renderStp(); }); await p.waitForFunction(() => /자료를 못 받았어요/.test(document.querySelector("#stp").textContent)); assert.match(await txt("#stp"), /데이터 연동 예정/);
       assert.deepEqual(errors, []); await p.close();
     }
