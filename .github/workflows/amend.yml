@@ -14,7 +14,7 @@ concurrency:
 jobs:
   amend:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 65
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -31,3 +31,6 @@ jobs:
           python collector/datasync.py pull
           python -u collector/amend_all.py --budget 30
           python collector/datasync.py push "전체 종목 정정 현황" docs/amend.json data/amend_cache.json
+          # 🌱 새싹 후보 보조 점검: 방금 받은 정정 현황까지 반영해 하루 한 번 (2026-12-29)
+          python collector/datasync.py pull
+          python -u collector/sprout.py --build --budget 15 && python collector/sprout.py --check && python collector/datasync.py push "새싹 후보 보조 점검" docs/sprout.json data/sprout_cache.json || echo "새싹 보조 점검 실패"

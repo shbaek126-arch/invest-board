@@ -425,6 +425,14 @@ def check_analysis():
         if h is None or h > days * 24:
             prob(f"weekly:{f}", "warn", "분석", f"{name}이(가) {days}일 넘게 안 바뀌었어요", f"마지막 {kst(d.get('updated'))} · 매주 일요일 아침에 바뀌어요", "")
 
+    # 새싹 후보 보조 점검: 하루 한 번. 지금 후보 목록과 다른 때의 것이면 알려요 (2026-12-29)
+    sp, rv = factbase.load("sprout.json") or {}, factbase.load("review.json") or {}
+    h = hours_since(sp.get("updated"))
+    off = [MK[k] for k, m in (rv.get("markets") or {}).items() if (sp.get("snapshot") or {}).get(k) != m.get("as_of_timestamp")]
+    if h is None or h > 72 or off and h > 26:
+        prob("weekly:sprout", "warn", "분석", "새싹 후보 보조 점검이 늦어지고 있어요",
+             f"마지막 {kst(sp.get('updated'))}" + (f" · {'·'.join(off)} 스냅샷 기준일이 후보 목록과 달라요" if off else ""), "amend.yml 이 하루 한 번 다시 확인해요")
+
 
 # ───────────────────────── 4) 조치 ─────────────────────────
 
