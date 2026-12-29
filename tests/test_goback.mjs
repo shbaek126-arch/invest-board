@@ -61,6 +61,9 @@ test("보던 자리로 돌아오고, 가는 곳이 보여요", { skip: chromium 
       assert.match(await bar(), /← 회사 프로필 보던 자리로/);
       const look = await p.evaluate(() => { const d = document.querySelector("#bkbar>div"), s = getComputedStyle(d); return [s.animationName, getComputedStyle(d.querySelector("[data-bk]")).color, s.borderColor]; });
       assert.deepEqual(look, ["bkglow", "rgb(201, 182, 255)", "rgb(201, 182, 255)"], "연보라로 은은하게 깜빡임");
+      // 단추가 글을 가리지 않아요: PC 는 본문 칸 아래에 자기 줄, 휴대폰은 끝까지 내려도 마지막 글이 단추 줄 위에(2026-12-29 사용자 신고)
+      const lap = await p.evaluate(async () => { const y0 = scrollY; if (innerWidth <= 1100) { scrollTo({ top: 1e7, behavior: "instant" }); await new Promise((ok) => setTimeout(ok, 100)); } const r = Math.round(document.querySelector("#newsgrid").getBoundingClientRect().bottom - document.querySelector("#bkbar").getBoundingClientRect().top); scrollTo({ top: y0, behavior: "instant" }); return r; });
+      assert.ok(lap <= 1, `단추 줄이 본문을 ${lap}px 가려요`);
       await click("[data-bk]"); await title("회사 프로필"); await near(go, y1, "단추로 돌아오기"); await p.waitForTimeout(300);
       await click(go); await title("지분구조"); await p.waitForTimeout(300); await p.evaluate(() => history.back()); await title("회사 프로필"); await near(go, y1, "뒤로 가기");
 
