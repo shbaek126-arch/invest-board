@@ -110,6 +110,7 @@ node --test tests/test_hang.mjs
 node --test tests/test_fit.mjs
 node --test tests/test_tips.mjs
 node --test tests/test_goback.mjs
+node --test tests/test_naverpc.mjs
 node --test tests/test_refresh.mjs
 node --test tests/test_about.mjs
 node --test tests/test_fold_click.mjs
