@@ -49,10 +49,10 @@ test("검색창마다 결과나 까닭이 보여요", { skip: chromium ? false :
     const has = (q, rx) => p.waitForFunction(([q, s]) => new RegExp(s, "s").test(document.querySelector(q)?.textContent || ""), [q, rx.source], { timeout: 5000 }).catch(async () => assert.fail(`${q}: ${rx} 없음 · ${(await text(q)).slice(0, 200)}`));
     const go = (c) => click(`#filters [data-c="${c}"]`);
     // 뉴스: 낱말을 띄어 써도 찾고, 모두 들어간 기사만
-    await p.waitForSelector("#filters [data-c]", { state: "attached" }); await go("every"); await has("#news", /기준금리/); await type("#q", "트램 수소"); await has("#news", /수소 트램 사업/); assert.doesNotMatch(await text("#news"), /수소차/);
+    await p.waitForSelector("#filters [data-c]", { state: "attached" }); await go("every"); await has("#news", /기준금리/); await type("#q", "트램 수소"); await has("#nttl", /트램 수소/); await has("#news", /수소 트램 사업/); assert.doesNotMatch(await text("#news"), /수소차/);
     assert.deepEqual(await p.$$eval("#news mark", (L) => L.map((x) => x.textContent)), ["수소", "트램"]);
     // 검색어와 이어지는 항목: 이름·분야가 맞는 것만, 보던 화면 이름은 넣지 않아요
-    await go("policy"); await p.fill("#q", "수소"); await has("#qrel", /산업 진단: 수소.*수소 분야 기사.*테마: 수소에너지.*종목 감시: 플러그 파워.*시세: 시험 수소/); await p.waitForFunction(() => !/찾는 중/.test(document.querySelector("#qrel").textContent)); const rel = await text("#qrel");
+    await go("policy"); await p.fill("#q", "수소"); await has("[data-qback]", /검색 전 화면/); await has("#qrel", /산업 진단: 수소.*수소 분야 기사.*테마: 수소에너지.*종목 감시: 플러그 파워.*시세: 시험 수소/); await p.waitForFunction(() => !/찾는 중/.test(document.querySelector("#qrel").textContent)); const rel = await text("#qrel");
     assert.doesNotMatch(rel, /정책·규제·관세|필수소비재|찾는 중/); assert.match(await text("[data-qback]"), /검색 전 화면/);
     // 관련 항목을 눌러도 검색어와 줄은 남고, 내용만 아래에서 바뀌어요
     const keep = async (sel) => { assert.equal(await p.inputValue("#q"), "수소"); assert.match(await text("#qrel"), /산업 진단: 수소.*시세: 시험 수소/s); assert.equal(await p.getAttribute(`[data-qr^="${sel}"]`, "aria-pressed"), "true"); assert.equal(await p.locator("#nfil").isVisible(), true); };
@@ -62,10 +62,10 @@ test("검색창마다 결과나 까닭이 보여요", { skip: chromium ? false :
     await click('[data-qr^="trk|"]'); await has("#trk", /플러그 파워/); await keep("trk|");
     await click('[data-qr^="mkt|"]'); await has("#qpan", /시험 수소/); assert.doesNotMatch(await text("#qpan"), /필수소비재/); await keep("mkt|"); assert.equal(await p.locator("#news").isVisible(), false);
     await click('[data-qr^="news|"]'); await has("#news", /수소차/); await keep("news|"); assert.equal(await p.locator("#qpan").isVisible(), false);
-    await click("[data-qr0]"); assert.equal(await p.getAttribute("[data-qr0]", "aria-pressed"), "true"); assert.match(await text("#nttl"), /투자\+일반 모두$/);
-    await click('[data-qr^="theme|"]'); await p.fill("#q", "수소차"); await has("#news", /수소차/); assert.equal(await p.locator("#thm").isVisible(), false);
-    await p.fill("#q", "수소"); await click('[data-qr^="theme|"]'); await click("[data-qback]"); await has("#nttl", /정책·규제·관세/); assert.equal(await p.inputValue("#q"), "");
-    await p.fill("#q", "관세"); await click('[data-qr="gl|"]'); await has("#qpan", /경제용어.*관세.*읽는 법/); assert.equal(browser.contexts()[0].pages().length, pages);
+    await click("[data-qr0]"); assert.equal(await p.getAttribute("[data-qr0]", "aria-pressed"), "true"); assert.match(await text("#nttl"), /'수소' 검색 결과$/);
+    await click('[data-qr^="theme|"]'); await p.fill("#q", "수소차"); await has("#nttl", /'수소차' 검색 결과/); await has("#news", /수소차/); assert.equal(await p.locator("#thm").isVisible(), false);
+    await p.fill("#q", "수소"); await has("#qrel", /테마: 수소에너지/); await click('[data-qr^="theme|"]'); await click("[data-qback]"); await has("#nttl", /정책·규제·관세/); assert.equal(await p.inputValue("#q"), "");
+    await p.fill("#q", "관세"); await has("#qrel", /용어: 관세/); await click('[data-qr="gl|"]'); await has("#qpan", /경제용어.*관세.*읽는 법/); assert.equal(browser.contexts()[0].pages().length, pages);
     await go("gauge"); assert.equal(await p.inputValue("#q"), ""); assert.equal(await p.locator("#nfil").isVisible(), false); // 왼쪽 메뉴로 옮기면 검색이 끝나요
     await p.fill("#q", "관세"); await has("#qrel", /정책·규제·관세 레이더.*용어: 관세/); await p.fill("#q", "리플"); await has("#qrel", /코인 추적_1종/); assert.doesNotMatch(await text("#qrel"), /금리플러스/); await p.fill("#q", "PER"); await has("#qrel", /용어: PER/); await p.fill("#q", "ㅋㅋㅋ"); await has("#qrel", /항목이 없어요/);
     // 시세: 띄어쓰기를 가리지 않고, 다른 시장에만 있으면 알려 주고 옮겨요
@@ -101,5 +101,54 @@ test("검색창마다 결과나 까닭이 보여요", { skip: chromium ? false :
     assert.deepEqual(errors, []);
     // 용어사전
     await p.goto(base + "/glossary.html"); await p.waitForFunction(() => /PER/.test(document.body.innerText)); await p.fill("#q", "ㄱㅈㄱㄹ"); await p.waitForFunction(() => /기준금리/.test(document.body.innerText));
+  } finally { await browser.close(); server.close(); }
+});
+
+// 2026-12-29 사용자 요청: 검색하면 회사 분석·흐름·관련 뉴스와 그 밖의 관련 내용이 한 화면에 아래로 이어져요
+const W = (id, name, o = {}) => ({ id, type: "kr", name, last: 100, date: "2026-12-23", chg: { "1d": 1, "5d": 2, "20d": 3, "60d": -4, "250d": 5 }, trend: { label: "상승 추세", from_hi: -3, from_lo: 9 }, signals: [], moves: [], chart: [], news: [], disc: [], reports: [], ...o });
+const ALL = {
+  ...DATA,
+  "/news.json": { updated: "2026-12-23T12:30:00Z", sources: [], items: [art(1, "시험바이오 새 공장 착공", "국내주식"), ...Array.from({ length: 14 }, (_, i) => art(100 + i, `시험바이오 소식 ${"가나다라마바사아자차카타파하"[i].repeat(6)}`, "국내주식")), art(3, "한은, 기준금리 동결")] },
+  "/market/kr.json": { updated: "2026-12-23T12:30:00Z", rows: [["930001", "시험바이오", "Q", 1234, 2.5, 5], ["930002", "남의종목", "Q", 100, 1, 5], ["930003", "나란히전자", "P", 100, 1, 5], ["930004", "나란히화학", "P", 100, 1, 5]] },
+  "/watch.json": { updated: "2026-12-23T12:30:00Z", items: [W("930001", "시험바이오", { news: [{ t: "시험바이오 특허 등록", u: "https://a.example/w1", s: "시험일보", time: "2026-12-22T01:00:00Z", subj: 1 }], disc: [{ d: "2026-12-20", t: "단일판매ㆍ공급계약체결", u: "https://dart.fss.or.kr/x" }] }), W("930002", "남의종목", { news: [{ t: "남의종목 비밀 소식", u: "https://a.example/w2", s: "시험일보", time: "2026-12-22T01:00:00Z", subj: 1 }] })] },
+  "/profile.json": { updated: "2026-12-23T10:00:00+09:00", items: [{ mk: "kr", code: "930001", name: "시험바이오", fin_y: [], fin_q: [], events: [], sum: { rev: 1e11, rev_g: 10, opm: 20, staff: 50 } }] },
+  "/profile_ai.json": { items: { "kr:930001": { t: "2026-12-22T10:00:00+09:00", one_line: "주사약을 만드는 시험 회사예요.", products: [{ name: "주사약", share: 90, verdict: "잘 팔림" }], good: ["수출이 늘어요"], watch: ["한 제품에 기대요"] } } },
+  "/bio_news.json": { items: [{ id: "b1", title: "시험바이오 임상 결과 발표", source: "시험바이오신문", time: "2026-12-21T01:00:00Z", source_url: "https://a.example/b1" }] },
+  "/industry_ai.json": { items: { "바이오·제약": { name: "바이오·제약", topics: [], updated_at: "2026-12-22T10:00:00+09:00", verdict: { state: "확대", text: "커지고 있어요." }, answer: "시험바이오가 새 공장을 지어 생산을 늘리고 있어요.", drivers: [], sources: {}, history: [], gaps: [] } }, catalog: [] },
+  "/coin_pool.json": { items: {} }, "/coin_track.json": { items: {} },
+};
+test("검색하면 관련된 내용이 모두 한 화면에 이어져요", { skip: chromium ? false : "playwright 없음", timeout: 90000 }, async () => {
+  const server = createServer((req, res) => {
+    const path = req.url.split("?")[0];
+    try {
+      const body = ALL[path] ? JSON.stringify(ALL[path]) : readFileSync(new URL(`../docs${path}`, import.meta.url));
+      res.setHeader("content-type", `${{ html: "text/html", js: "text/javascript", json: "application/json" }[path.split(".").pop()] || "text/plain"}; charset=utf-8`); res.end(body);
+    } catch { res.statusCode = 404; res.end(); }
+  });
+  await new Promise((ok) => server.listen(0, "localhost", ok));
+  const browser = await chromium.launch(), base = `http://localhost:${server.address().port}`;
+  try {
+    for (const width of [1920, 390]) {
+      const ctx = await browser.newContext({ viewport: { width, height: 900 } }), p = await ctx.newPage(), errors = [];
+      await ctx.addInitScript(() => localStorage.setItem("abseen", "1"));
+      p.on("pageerror", (e) => errors.push(e.message)); await p.route(/^https?:\/\/(?!localhost)/, (r) => r.abort()); await p.goto(base + "/index.html");
+      await p.waitForSelector("#news tr.w, #news td.h", { state: "attached" });
+      const click = (q) => p.evaluate((q) => document.querySelector(q).click(), q), text = (q) => p.evaluate((q) => [...document.querySelectorAll(q)].map((x) => x.textContent).join(" "), q);
+      const has = (q, rx) => p.waitForFunction(([q, s]) => new RegExp(s, "s").test([...document.querySelectorAll(q)].map((x) => x.textContent).join(" ")), [q, rx.source], { timeout: 6000 }).catch(async () => assert.fail(`${width} ${q}: ${rx} 없음 · ${(await text(q)).slice(0, 300)}`));
+      if (width < 1100) await click("#qbtn");
+      await click('#filters [data-c="국내주식"]'); await p.fill("#q", "시험바이오");
+      await has("#sa-firm", /주사약을 만드는 시험 회사/); await has("#sa-trend", /상승 추세/); await has("#sa-disc", /공급계약/); await has("#sa-ind", /새 공장을 지어/); await has("#newstb", /관련 뉴스.*17건/);
+      // 차례: 회사 분석 → 흐름 → 관련 뉴스 → 나머지
+      const order = await p.evaluate(() => ["#sa-firm", "#sa-trend", "#newstb", "#newst", "#sa-disc", "#sa-ind"].map((q) => document.querySelector(q).getBoundingClientRect().top)); assert.deepEqual(order, [...order].sort((a, b) => a - b));
+      assert.equal(await p.locator("#news tr:not(.nmore):not(.dup)").count(), 10); await click("[data-nmore]"); assert.match(await text("#news"), /특허 등록.*임상 결과/s); assert.doesNotMatch(await text("#newsgrid"), /남의종목|undefined|NaN/);
+      assert.equal(await p.evaluate(() => { const g = document.querySelector("#newsgrid"); return g.scrollWidth <= g.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1; }), true, `${width}: 옆으로 넘침`);
+      // 전체 보기를 눌러도 검색어가 남고, 돌아오면 다시 모아 보여요
+      await click('.saa [data-qr^="prf|"]'); await has("#nttl", /회사 프로필/); assert.equal(await p.inputValue("#q"), "시험바이오"); assert.equal(await p.locator("#qpan2").isVisible(), false); await click("[data-qr0]"); await has("#sa-firm", /시험 회사/);
+      // 이름이 비슷한 종목이 여럿이면 목록에서 고르고, 없으면 어디에서 찾았는지 적어요
+      await p.fill("#q", "나란히"); await has("#sa-mkt", /나란히전자.*나란히화학/); await click('[data-saq="나란히화학"]'); assert.equal(await p.inputValue("#q"), "나란히화학"); await has(".sah", /나란히화학/); await has("#sa-firm", /아직 없어요/);
+      await p.fill("#q", "쀍쀍"); await has("#qpan", /찾았지만.*든 내용이 없어요/); assert.equal(await p.locator(".sas").count(), 0);
+      await p.fill("#q", ""); await has("#nttl", /국내주식/); assert.equal(await p.locator("#qpan").isVisible() || await p.locator("#qpan2").isVisible() || await p.locator("#newstb").isVisible(), false);
+      assert.deepEqual(errors, []); await ctx.close();
+    }
   } finally { await browser.close(); server.close(); }
 });

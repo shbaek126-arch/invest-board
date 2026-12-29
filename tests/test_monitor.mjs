@@ -133,9 +133,11 @@ test("분석 묶음·뉴스분야·세 항목", { skip: chromium ? false : "play
       assert.match(await p.textContent("#news"), /전고체 배터리 양산/); assert.doesNotMatch(await p.textContent("#news"), /기준금리/);
       assert.match(await p.textContent("#nfil"), /검색어 전고체.*검색 전 화면.*전고체 관련 항목/s);
       await click("[data-qback]"); assert.equal(await p.evaluate(() => document.getElementById("mon").hidden), false); assert.equal(await p.inputValue("#q"), "");
-      // 뉴스 한 분류에서 찾은 게 없으면 모든 뉴스로 넓혀요. 분석 화면으로 가면 검색어는 비워요
-      await click('#filters [data-c="국내주식"]'); await p.fill("#q", "축제"); assert.match(await p.textContent("#news"), /기사가 없어요/);
-      await click("[data-qall]"); assert.match(await p.textContent("#news"), /축제 소식/); assert.equal(await p.$("[data-qback]"), null);
+      // 뉴스 한 분류를 보다가 찾아도 보드 전체에서 찾고, 지우면 보던 분류로 돌아가요. 검색하다 분류를 누르면 그 안에서만 찾고, 다시 넓힐 수 있어요
+      await click('#filters [data-c="국내주식"]'); await p.fill("#q", "축제"); await p.waitForFunction(() => /축제 소식/.test(document.querySelector("#news").textContent));
+      await p.fill("#q", ""); await p.waitForFunction(() => /국내주식/.test(document.querySelector("#nttl").textContent)); assert.equal(await p.$("[data-qback]"), null);
+      await p.fill("#q", "축제"); await p.waitForFunction(() => /축제 소식/.test(document.querySelector("#news").textContent)); await click('#filters [data-c="국내주식"]'); assert.match(await p.textContent("#news"), /기사가 없어요/);
+      await click("[data-qall]"); assert.match(await p.textContent("#news"), /축제 소식/);
       await click('#filters [data-c="policy"]'); assert.equal(await p.inputValue("#q"), "");
       // 자료를 하나도 못 받으면 준비 중
       feeds = false; await p.reload(); await p.waitForSelector('#filters [data-c="earn"]', { state: "attached" }); await click('#filters [data-c="earn"]'); await p.waitForSelector("#mon [data-mons]");
