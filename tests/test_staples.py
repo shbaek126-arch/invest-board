@@ -72,6 +72,33 @@ assert [g(2, .4), g(.5, 3), g(0, -2), g(None, 1), S.growth_of(None)] == [*S.GROW
 fin = {"cur": "억원", "q": [["2025.09", 100, 10], ["2026.09", 100, 12]]}
 assert S.profit_of(None, fin) == ("이익률 회복", "영업이익률", 2.0) and S.profit_of({"m": {"gpm": {"chg": -1}}}, fin)[:2] == ("이익률 눌림", "매출총이익률")
 assert S.profit_of(None, {"cur": "억원", "q": fin["q"][1:]})[0] == "이익률 확인 전"
+pf = lambda c, sh=False: S.profit_of({"m": {"gpm": {"chg": c}}, "mna_or_mix_shift": sh}, None)[0]  # noqa: E731
+assert [pf(c) for c in (0.2, -0.2, 0.3, -0.4, 0.5, -0.5, 4)] == ["이익률 비슷"] * 2 + ["이익률 소폭 관찰"] * 2 + ["이익률 회복", "이익률 눌림", "이익률 회복"]
+assert pf(-6.3, True) == pf(1.7, True) == "구조변화 포함" and pf(0.1, True) == "이익률 비슷" and pf(-6.3, None) == "이익률 눌림"
+assert S.profit_of({"m": {}, "mna_or_mix_shift": True}, fin)[0] == "이익률 회복", "구조변화 표시는 매출총이익률에만 쓴다"
+vb = {b: {k[3:] for k, f in F["firms"].items() if S.vol_basis_of(f["off"]) == b} for b in S.VOL_BASIS}
+assert vb["vol_mix"] == {"KDP", "MDLZ", "SJM"} and vb["cases_proxy"] == {"MNST"} and vb["vol_pure"] == {"PG", "CHD", "KO", "COCO"} and len(vb["unknown"]) == 16
+assert {k[3:] for k, f in F["firms"].items() if (f["off"] or {}).get("mna_or_mix_shift")} == {"KDP", "CHD", "COCO", "PRMB"}
+t = D["firms"]["us:KDP"]["tag"]
+assert (t["growth"], t["vol_basis"], t["profit"], t["profit_chg"], t["mna_or_mix_shift"]) == ("물량이 이끔", "vol_mix", "구조변화 포함", -6.3, True)
+bad(lambda x: x["firms"]["us:PG"]["off"]["m"]["vol"].update(basis="unknown"))
+bad(lambda x: x["firms"]["us:MNST"]["off"]["m"]["vol"].update(basis="vol_pure"))      # 계산한 값을 판매량으로
+bad(lambda x: x["firms"]["us:KDP"]["off"].update(shift_why=""))
+bad(lambda x: x["firms"]["us:KDP"]["off"].pop("mna_or_mix_shift"))
+
+# 2-1) 국내 13곳 공시 대조 목록: 견주기 전에는 미확인, 근거 없이 채우면 걸린다
+dc = {k: f["disclosure_check"] for k, f in F["firms"].items() if k.startswith("kr:")}
+assert len(dc) == 13 and all(c["status"] == S.KR_TODO and not c["resolved"] and not any(c["items"].values()) for c in dc.values())
+kc = lambda x: x["firms"]["kr:004370"]["disclosure_check"]  # noqa: E731
+bad(lambda x: kc(x).update(status=S.KR_DONE, resolved=True))
+bad(lambda x: (kc(x)["items"].update(price={"v": "값"}), kc(x).update(status=S.KR_PART)))
+bad(lambda x: kc(x)["items"].pop("volume"))
+bad(lambda x: kc(x).update(order=2))
+bad(lambda x: x["firms"]["kr:004370"].update(off=x["firms"]["us:PG"]["off"]))
+x = copy.deepcopy(F)
+kc(x)["items"]["price"] = {"v": "평균 단가 3% 상승", "ref": "https://dart.fss.or.kr/x", "at": "2026-12-29"}
+kc(x)["status"] = S.KR_PART
+assert S.check_firms(x) == []
 assert S.yoy([["2025.09", 1, 1], ["2026.10", 2, 1]])[1][0] == "2025.09"      # 분기 끝이 하루이틀 밀리는 회사
 assert [S.value_of(x, 20) for x in (30, 21, 10, None)] == list(S.VALUE)
 
@@ -91,6 +118,15 @@ assert sum(D["link"].values()) == 24 and D["link"]["none"] == 13
 # 4) 기관 리포트: 뒤에만 더하고, 달라진 점을 계산하고, 앞 줄을 바꾸면 걸린다
 a, b = R["reports"][:2]
 assert a["diff_from_prev"] is None and set(b["diff_from_prev"]["added"]) == {"CHD", "ELF", "SJM", "CASY"} and set(b["diff_from_prev"]["removed"]) == {"CL", "STZ"} and b["diff_from_prev"]["same"] == 7
+assert b["diff_from_prev"]["reason"] == {"added": "사유 미확인", "removed": "사유 미확인"} and [r["published_at"] for r in (a, b)] == ["2026-11-23", "2026-12-27"] and not (a["resolved"] or b["resolved"] or a["original_read"] or b["original_read"])
+was_old = copy.deepcopy(R)
+was_old["reports"][1]["diff_from_prev"].pop("reason")
+assert S.check_reports(R, was_old) == [], "사유 칸이 없던 옛 줄에 더한 것은 괜찮다"
+bad(lambda x: x["reports"][1]["diff_from_prev"]["reason"].update(removed="매력이 줄어서"), R, S.check_reports)
+bad(lambda x: x["reports"][1]["diff_from_prev"].pop("reason"), R, S.check_reports)
+x = copy.deepcopy(was_old)
+x["reports"][1]["report_title"] = "다른 제목"
+assert any("지난 리포트 줄" in p for p in S.check_reports(R, x))
 for r in R["reports"]:
     assert {"source_org", "report_title", "published_at", "revision_id", "summary_facts", "external_refs_only", "diff_from_prev"} <= set(r)
     assert r["original_read"] or (not r["resolved"] and r["source_tier"] == "media_summary")
@@ -111,6 +147,7 @@ def refuse(x, base=N):
     raise AssertionError("거절해야 해요")
 
 
+assert last["diff_from_prev"]["reason"]["added"] == "사유 미확인" and S.add_report(R, {**new, "reasons": {"added": "짐작"}}, NOW)["reports"][-1]["diff_from_prev"]["reason"]["added"] == "사유 미확인"
 refuse(new)                                                       # 같은 내용을 두 번
 refuse({**new, "published_at": "2026-01-01", "firms": ["PG"]})    # 앞선 날짜
 refuse({**new, "firms": ["PG", "PG"]}, R)

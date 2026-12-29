@@ -27,9 +27,13 @@ SECTORS = ("home", "drink", "food", "store", "beauty")
 METRICS = ("sales", "org", "vol", "price", "gpm", "eps")
 CORE = METRICS[1:]                  # 회사 발표에서 읽어야 하는 다섯 칸. 모두 있으면 '연동 완료'
 FIRM_HOURS = 20
-MARGIN, NEAR = 0.3, 0.10            # 이익률이 0.3%포인트 넘게 바뀌어야 방향으로 봐요 / PER 가운데값의 ±10% 안은 비슷함
+SMALL, MARGIN, NEAR = 0.3, 0.5, 0.10   # 이익률 변화 0.3%포인트부터 소폭 관찰, 0.5%포인트부터 회복·눌림 / PER 가운데값의 ±10% 안은 비슷함
 GROWTH = ("물량이 이끔", "값이 이끔", "둘 다 약함", "나눠 보기 전")
-PROFIT = ("이익률 회복", "이익률 비슷", "이익률 눌림", "이익률 확인 전")
+PROFIT = ("이익률 회복", "이익률 비슷", "이익률 눌림", "이익률 확인 전", "이익률 소폭 관찰", "구조변화 포함")
+# 출하량을 어떻게 잰 숫자인지. 판매량만 / 제품 구성 효과가 섞임 / 회사가 낸 상자 수로 보이토스가 계산 / 확인 전
+VOL_BASIS = ("vol_pure", "vol_mix", "cases_proxy", "unknown")
+KR_TODO, KR_PART, KR_DONE = "미확인(공시 대조 필요)", "일부 확인", "대조 끝"
+NO_REASON = "사유 미확인"
 VALUE = ("가운데보다 높음", "가운데와 비슷", "가운데보다 낮음", "PER 확인 전")
 REPORT_NEED = ("source_org", "series", "report_title", "published_at", "summary_facts", "external_refs_only", "firms")
 ADVICE_NO = re.compile(r"목표\s*(?:주)?가[^가-힣]{0,8}\d|\d[\d,.]*\s*(?:달러|원)[^.]{0,10}목표|price target|(?:매수|매도|비중\s*(?:확대|축소))(?!\s*의견과)", re.I)
@@ -44,6 +48,11 @@ def growth_of(off):
     return GROWTH[2] if v <= 0 and p <= 0 else GROWTH[0] if v >= p else GROWTH[1]
 
 
+def vol_basis_of(off):
+    v = ((off or {}).get("m") or {}).get("vol") or {}
+    return v.get("basis", "unknown") if v.get("v") is not None else "unknown"
+
+
 def yoy(rows):
     """마지막 분기와 1년 전 같은 분기. 결산 달이 하루이틀 밀리는 회사가 있어 한 달까지 봐줘요."""
     if not rows:
@@ -54,7 +63,8 @@ def yoy(rows):
 
 
 def profit_of(off, fin):
-    """회사 발표의 매출총이익률 변화가 먼저, 없으면 영업이익률 변화. (이름, 무엇으로 쟀는지, 변화 %포인트)"""
+    """회사 발표의 매출총이익률 변화가 먼저, 없으면 영업이익률 변화. (이름, 무엇으로 쟀는지, 변화 %포인트)
+    인수·매각·사업 정리가 매출총이익률에 닿았다고 확인된 분기는 오르든 내리든 회복·눌림으로 부르지 않아요."""
     c = (((off or {}).get("m") or {}).get("gpm") or {}).get("chg")
     by = "매출총이익률"
     if c is None:
@@ -62,7 +72,11 @@ def profit_of(off, fin):
         if not (q and p and q[1] and p[1] and q[2] is not None and p[2] is not None):
             return PROFIT[3], None, None
         c, by = round((q[2] / q[1] - p[2] / p[1]) * 100, 1), "영업이익률" if fin.get("cur") == "억원" else "EBIT 이익률"
-    return PROFIT[0 if c > MARGIN else 2 if c < -MARGIN else 1], by, c
+    if abs(c) < SMALL:
+        return PROFIT[1], by, c
+    if by == "매출총이익률" and off.get("mna_or_mix_shift") is True:
+        return PROFIT[5], by, c
+    return PROFIT[4 if abs(c) < MARGIN else 0 if c > 0 else 2], by, c
 
 
 def value_of(per, mid):
@@ -151,7 +165,7 @@ def build(F, old, now, get_json, chart):
     for k, meta in F["firms"].items():
         x = firms.get(k)
         p, by, c = profit_of(meta["off"], x)
-        t = {"growth": growth_of(meta["off"]), "profit": p, "profit_by": by, "profit_chg": c, "value": value_of(x and x["per"]["v"], mid[k[:2]]["v"])}
+        t = {"growth": growth_of(meta["off"]), "vol_basis": vol_basis_of(meta["off"]), "mna_or_mix_shift": (meta["off"] or {}).get("mna_or_mix_shift"), "profit": p, "profit_by": by, "profit_chg": c, "value": value_of(x and x["per"]["v"], mid[k[:2]]["v"])}
         if x:
             x["tag"] = t
     n = {s: sum(link_of(m["off"]) == s for m in F["firms"].values()) for s in ("full", "part", "none")}
@@ -166,7 +180,9 @@ def diff_report(prev, new):
         return None
     a, b = prev["firms"], new["firms"]
     fa, fb = prev["summary_facts"], new["summary_facts"]
+    why = (new.get("reasons") or {}) if new.get("original_read") is True else {}     # 까닭은 원문을 연 때만 적을 수 있어요
     return {"prev": prev["revision_id"], "added": [x for x in b if x not in a], "removed": [x for x in a if x not in b], "same": sum(x in a for x in b),
+            "reason": {k: why.get(k) or NO_REASON for k in ("added", "removed")},
             "facts_added": [x for x in fb if x not in fa], "facts_removed": [x for x in fa if x not in fb]}
 
 
@@ -234,7 +250,7 @@ def check_firms(F, listed=None):
         x = s["insight"]
         if not all(x.get(k) for k in ("mean", "so", "judge")) or len(x.get("flow") or []) < 2:
             out.append(f"{s['name']}: 뜻·읽기·흐름·판단 가운데 빈 칸이 있어요")
-    names = {f["name"] for f in F["firms"].values()}
+    names, need = {f["name"] for f in F["firms"].values()}, [x["id"] for x in F["kr_check"]["items"]]
     for k, f in F["firms"].items():
         if f["sector"] not in sec or not f.get("biz") or not f.get("ticker") or not f.get("ex"):
             out.append(f"{k}: 빈 칸이 있어요")
@@ -245,7 +261,16 @@ def check_firms(F, listed=None):
         for d in f.get("dates") or []:
             if not re.fullmatch(r"\d{4}-\d\d-\d\d", d.get("d", "")) or any(not d.get(q) for q in FOUR):
                 out.append(f"{k}: 일정의 날짜나 출처가 비었어요")
-        o = f["off"]
+        o, c = f["off"], f.get("disclosure_check")
+        if k.startswith("kr:"):
+            it = (c or {}).get("items") or {}
+            n = sum(bool(x) for x in it.values())
+            if list(it) != need or not c.get("first") or c.get("status") != (KR_TODO if not n else KR_DONE if n == len(need) else KR_PART) or c.get("resolved") != (n == len(need)):
+                out.append(f"{k}: 공시 대조 목록의 칸이나 상태가 어긋나요")
+            if any(x and not all(x.get(q) for q in ("v", "ref", "at")) for x in it.values()):
+                out.append(f"{k}: 대조한 칸에는 값과 원문 주소, 확인한 날이 있어야 해요")
+            if o and not it.get("volume"):
+                out.append(f"{k}: 공시를 견주기 전에는 회사 발표 칸을 채우지 않아요")
         if not o:
             if not f.get("watch"):
                 out.append(f"{k}: 발표도 확인할 것도 없어요")
@@ -254,8 +279,15 @@ def check_firms(F, listed=None):
             out.append(f"{k}: 회사 발표의 출처나 사실·해석·점검이 비었어요")
         for q in METRICS:
             m = o["m"].get(q) or {}
+            if q == "vol" and (m.get("basis") not in VOL_BASIS or (m["basis"] == "unknown") != (m.get("v") is None) or (m["basis"] == "cases_proxy") != bool(m.get("est"))):
+                out.append(f"{k}: 출하량의 산출 방식(basis)이 어긋나요")
             if (m.get("v") is None) != bool(m.get("pend")):
                 out.append(f"{k}: {q} 는 값이나 못 적은 까닭 가운데 하나만 있어야 해요")
+        if o.get("mna_or_mix_shift", "없음") not in (True, False, None) or not o.get("shift_why"):
+            out.append(f"{k}: 이익률의 구조변화 표시나 까닭이 비었어요")
+    seq = sorted((f.get("disclosure_check") or {}).get("order", 0) for k, f in F["firms"].items() if k.startswith("kr:"))
+    if seq != list(range(1, len(seq) + 1)):
+        out.append("공시 대조 차례가 겹치거나 비었어요")
     for h in F["hold"]:
         if h["name"] in names or h.get("resolved") or h.get("tag") != "분류 보류" or not h.get("why") or h.get("ticker"):
             out.append(f"{h['name']}: 분류 보류의 모양이 어긋나요")
@@ -282,9 +314,15 @@ def check_reports(R, prev=None):
         out += words({k: v for k, v in r.items() if k != "external_refs_only"}, i)
         out += [f"{i}: 외부 인용 메모에 목표가 숫자가 있어요" for t in _strs(r["external_refs_only"]) if ADVICE_NO.search(t)]
     old = (prev or {}).get("reports") or []
-    if R["reports"][:len(old)] != old:
+    if len(R["reports"]) < len(old) or any(as_was(n, o) != o for n, o in zip(R["reports"], old)):
         out.append("지난 리포트 줄이 바뀌었어요. 앞 줄은 고치지 않고 뒤에만 더해요")
     return out
+
+
+def as_was(new, old):
+    """2026-12-29 에 사유 칸(diff_from_prev.reason)을 새로 만들었어요. 그 칸이 없던 옛 줄에 더한 것만 고친 것으로 보지 않아요."""
+    d, o = new.get("diff_from_prev"), old.get("diff_from_prev")
+    return {**new, "diff_from_prev": {k: v for k, v in d.items() if k != "reason"}} if d and o and "reason" not in o else new
 
 
 def listed_now():
