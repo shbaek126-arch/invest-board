@@ -101,6 +101,20 @@ L.main()
 check("한 번 보낸 것은 다시 안 보냄", len(box) == 3)
 check("기록에 열쇠가 남지 않음", "TG" not in L.OUT.read_text() and '"x"' not in L.OUT.read_text())
 
+# ---- 저장까지 한 번 돌려 봄(2026-12-29: 안쪽 변수가 due 함수를 가려 저장에서 멈추던 일), 트리거가 켜진 날 적기
+out0, d0 = S.OUT, S.D
+S.D, S.OUT = tmp, tmp / "score.json"
+on = {"items": {"kr:1": {"state": "on", "since": "2026-12-29T18:00:00+09:00", "name": "견본", "mk": "kr", "label": "매수 검토해 볼 만함", "say": "까닭"}, "kr:2": {"state": "two", "name": "둘", "mk": "kr", "label": "한 묶음 더 필요"}}}
+(tmp / "trigger.json").write_text(json.dumps(on))
+sys.argv = ["scoreboard.py", "--offline"]
+check("score.json 저장", S.main() == 0 and S.main() == 0)
+sj = json.loads(S.OUT.read_text())
+tc = [c for c in sj["calls"] if c["cat"] == "trigger"]
+check("켜진 종목만 한 번 적고 예상일을 붙임", len(tc) == 1 and tc[0]["note"] == "까닭" and "5" in sj["due"][tc[0]["id"]], tc)
+on["items"]["kr:1"]["since"] = "2027-01-20T18:00:00+09:00"
+check("다시 켜지면 새 줄", len(S.new_calls(sj["calls"], {}, {}, {}, on)) == 1)
+S.OUT, S.D = out0, d0
+
 # ---- 이름이 겹치는 회사
 it = {"id": "340570", "name": "티앤엘"}
 check("금호티앤엘 사고 기사 거름", W.namesake(it, "여수 금호티앤엘에서 1명 사망·1명 부상 중대재해 발생"))

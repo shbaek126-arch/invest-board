@@ -419,6 +419,12 @@ def _cointrack_ai(F, j):
         F.put(x["n"], "보이토스 추적 판단", x["t"][:10], f"{x['v']} {x['headline']}")
 
 
+def _trigger(F, j):
+    """매수 검토 트리거가 켜지고 꺼진 기록(log)은 뒤에만 더해요. 지난 줄이 달라지면 남겨요 (2026-12-29)"""
+    for e in j.get("log") or []:
+        F.day(e["name"], "매수 검토 트리거", e["d"], "켜짐" if e["on"] else "꺼짐")
+
+
 AI, API, FIL = "board_summary", "aggregator_api", "primary_filing"
 AI_WHY = "보이토스 정리를 새 자료로 다시 씀"
 SRC_WHY = "출처가 지난 값을 고침(사유 미확인)"
@@ -454,6 +460,7 @@ PLAN = {
                  ("discover_ai.json", _ai_lines([("total", "정성 평가 점수"), ("one_line", "한 줄 정리")]), 24 * 9, AI, None, AI_WHY)],
     "review": [("review.json", _fin, 24 * 9, API, None, "재무 자료의 지난 값이 바뀜(사유 미확인)"),
                ("sprout.json", _sprout, 48, FIL, "https://dart.fss.or.kr/", "보고서를 다시 읽어 값이 바뀜(사유 미확인)"),
+               ("trigger.json", _trigger, 96, API, "https://m.stock.naver.com/", "지난 기록이 바뀜(사유 미확인)"),
                ("review_ai.json", _ai_lines([("status", "단계"), ("why", "보는 이유"), ("now", "지금 상황")]), 24 * 9, AI, None, AI_WHY)],
     "xrp": [("briefing_ai.json", _brief("xrp"), 48, AI, None, AI_WHY), ("xrp.json", _xrp, 3, API, "https://xrp-insights.com/", SRC_WHY),
             ("coin_track.json", _cointrack, 3, API, "https://www.okx.com/api/v5/market/candles", "지난 날의 추적 판정이 바뀜(사유 미확인)"), ("coin_track_ai.json", _cointrack_ai, 24 * 10, AI, None, AI_WHY),
