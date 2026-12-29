@@ -118,8 +118,11 @@ const ALL = {
   "/coin_pool.json": { items: {} }, "/coin_track.json": { items: {} },
 };
 test("검색하면 관련된 내용이 모두 한 화면에 이어져요", { skip: chromium ? false : "playwright 없음", timeout: 90000 }, async () => {
+  let login = false;
   const server = createServer((req, res) => {
     const path = req.url.split("?")[0];
+    // 로그인한 화면: 감시 목록(api/track)이 watch.json 보다 먼저 와 있어요. 그때도 종목별 기사와 신호를 받아야 해요 (2026-12-29 알테오젠 뉴스가 7건만 보인 일)
+    if (login && (path === "/api/me" || path === "/api/track")) { res.setHeader("content-type", "application/json"); res.end(JSON.stringify(path === "/api/me" ? { id: "boss", admin: true } : { start: "2026-12-01", current: [{ id: "930001", type: "kr", name: "시험바이오" }], past: [] })); return; }
     try {
       const body = ALL[path] ? JSON.stringify(ALL[path]) : readFileSync(new URL(`../docs${path}`, import.meta.url));
       res.setHeader("content-type", `${{ html: "text/html", js: "text/javascript", json: "application/json" }[path.split(".").pop()] || "text/plain"}; charset=utf-8`); res.end(body);
@@ -128,7 +131,8 @@ test("검색하면 관련된 내용이 모두 한 화면에 이어져요", { ski
   await new Promise((ok) => server.listen(0, "localhost", ok));
   const browser = await chromium.launch(), base = `http://localhost:${server.address().port}`;
   try {
-    for (const width of [1920, 390]) {
+    for (const [width, on] of [[1920, true], [1920, false], [390, false]]) {
+      login = on;
       const ctx = await browser.newContext({ viewport: { width, height: 900 } }), p = await ctx.newPage(), errors = [];
       await ctx.addInitScript(() => localStorage.setItem("abseen", "1"));
       p.on("pageerror", (e) => errors.push(e.message)); await p.route(/^https?:\/\/(?!localhost)/, (r) => r.abort()); await p.goto(base + "/index.html");
@@ -137,7 +141,7 @@ test("검색하면 관련된 내용이 모두 한 화면에 이어져요", { ski
       const has = (q, rx) => p.waitForFunction(([q, s]) => new RegExp(s, "s").test([...document.querySelectorAll(q)].map((x) => x.textContent).join(" ")), [q, rx.source], { timeout: 6000 }).catch(async () => assert.fail(`${width} ${q}: ${rx} 없음 · ${(await text(q)).slice(0, 300)}`));
       if (width < 1100) await click("#qbtn");
       await click('#filters [data-c="국내주식"]'); await p.fill("#q", "시험바이오");
-      await has("#sa-firm", /주사약을 만드는 시험 회사/); await has("#sa-trend", /상승 추세/); await has("#sa-disc", /공급계약/); await has("#sa-ind", /새 공장을 지어/); await has("#newstb", /관련 뉴스.*17건/);
+      if (login) await p.waitForTimeout(300); await has("#sa-firm", /주사약을 만드는 시험 회사/); await has("#sa-trend", /상승 추세/); await has("#sa-disc", /공급계약/); await has("#sa-ind", /새 공장을 지어/); await has("#newstb", /관련 뉴스.*17건/);
       // 차례: 회사 분석 → 흐름 → 관련 뉴스 → 나머지
       const order = await p.evaluate(() => ["#sa-firm", "#sa-trend", "#newstb", "#newst", "#sa-disc", "#sa-ind"].map((q) => document.querySelector(q).getBoundingClientRect().top)); assert.deepEqual(order, [...order].sort((a, b) => a - b));
       assert.equal(await p.locator("#news tr:not(.nmore):not(.dup)").count(), 10); await click("[data-nmore]"); assert.match(await text("#news"), /특허 등록.*임상 결과/s); assert.doesNotMatch(await text("#newsgrid"), /남의종목|undefined|NaN/);
