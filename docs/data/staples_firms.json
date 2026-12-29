@@ -1,6 +1,6 @@
 {
  "about": "🛒 필수소비재 모니터의 업체 명단과 회사 발표를 읽고 적은 글이에요(2026-12-29 사용자 요청). 시세·매출·이익·PER 은 collector/staples.py 가 docs/staples.json 에 따로 받아요. 목표가·투자의견은 적지 않아요. off 는 회사 발표 원문을 연 것만, pend 는 확인하지 못한 칸이에요. 고친 뒤 python3 collector/staples.py --check.",
- "updated": "2026-12-29T12:00:00+09:00",
+ "updated": "2026-12-29T12:30:00+09:00",
  "category": {
   "key": "staples",
   "name": "필수소비재",
@@ -241,7 +241,8 @@
      },
      "vol": {
       "v": 2.4,
-      "t": "+2.4%"
+      "t": "+2.4%",
+      "basis": "vol_pure"
      },
      "price": {
       "v": 0.4,
@@ -274,7 +275,9 @@
     "max_age_hours": 4200,
     "source_tier": "primary_filing",
     "source_url": "https://us.pg.com/newsroom/news-releases/PG-Announces-Fiscal-Year-2027-First-Quarter-Results/",
-    "resolved": true
+    "resolved": true,
+    "mna_or_mix_shift": false,
+    "shift_why": "회사가 적은 까닭에 인수나 사업 정리는 없어요."
    },
    "dates": [
     {
@@ -313,7 +316,8 @@
      },
      "vol": {
       "v": 4.6,
-      "t": "+4.6%"
+      "t": "+4.6%",
+      "basis": "vol_pure"
      },
      "price": {
       "v": 0.5,
@@ -346,7 +350,9 @@
     "max_age_hours": 4200,
     "source_tier": "primary_filing",
     "source_url": "https://www.sec.gov/Archives/edgar/data/0000313927/000119312526439864/chd-ex99_1.htm",
-    "resolved": true
+    "resolved": true,
+    "mna_or_mix_shift": true,
+    "shift_why": "회사가 이익률이 오른 까닭 가운데 하나로 인수와 사업 정리에 따른 구성 변화를 적었어요. 그 몫이 얼마인지는 적지 않았어요."
    },
    "dates": []
   },
@@ -360,7 +366,21 @@
    "note": "화장품과 음료 사업도 커서 생활용품만의 숫자가 아니에요.",
    "off": null,
    "watch": "생활용품, 화장품, 음료 가운데 어느 사업이 이익을 움직였는지 분기보고서의 사업별 이익을 확인해요.",
-   "dates": []
+   "dates": [],
+   "disclosure_check": {
+    "order": 7,
+    "first": "생활용품, 화장품, 음료를 나눈 매출에서 생활용품만 떼어 볼 수 있는지 확인해요.",
+    "status": "미확인(공시 대조 필요)",
+    "items": {
+     "sales": null,
+     "price": null,
+     "volume": null,
+     "gpm": null,
+     "shift": null,
+     "ir": null
+    },
+    "resolved": false
+   }
   },
   "kr:090430": {
    "name": "아모레퍼시픽",
@@ -372,7 +392,21 @@
    "note": "일부만 해당해요. 2026년 9월까지 매출에서 생활용품은 10.8%이고 나머지는 화장품이에요.",
    "off": null,
    "watch": "생활용품보다 화장품과 해외 매출의 영향이 커요. 두 사업의 이익을 따로 확인해요.",
-   "dates": []
+   "dates": [],
+   "disclosure_check": {
+    "order": 8,
+    "first": "생활용품과 화장품을 나눈 매출을 먼저 봐요.",
+    "status": "미확인(공시 대조 필요)",
+    "items": {
+     "sales": null,
+     "price": null,
+     "volume": null,
+     "gpm": null,
+     "shift": null,
+     "ir": null
+    },
+    "resolved": false
+   }
   },
   "kr:004540": {
    "name": "깨끗한나라",
@@ -384,7 +418,21 @@
    "note": "종이 사업도 함께 하는 회사예요.",
    "off": null,
    "watch": "펄프값과 환율이 바뀐 뒤 영업이익이 돌아오는지 확인해요.",
-   "dates": []
+   "dates": [],
+   "disclosure_check": {
+    "order": 5,
+    "first": "제품별 매출과 펄프 같은 원재료의 가격 변동표를 먼저 봐요.",
+    "status": "미확인(공시 대조 필요)",
+    "items": {
+     "sales": null,
+     "price": null,
+     "volume": null,
+     "gpm": null,
+     "shift": null,
+     "ir": null
+    },
+    "resolved": false
+   }
   },
   "us:KO": {
    "name": "코카콜라",
@@ -411,7 +459,8 @@
      "vol": {
       "v": 5.0,
       "t": "+5%",
-      "note": "소비자에게 팔린 양(단위 상자) 기준이에요. 원액 판매는 7% 늘었어요"
+      "note": "소비자에게 팔린 양(단위 상자) 기준이에요. 원액 판매는 7% 늘었어요",
+      "basis": "vol_pure"
      },
      "price": {
       "v": 1.0,
@@ -444,7 +493,9 @@
     "max_age_hours": 4200,
     "source_tier": "primary_filing",
     "source_url": "https://investors.coca-colacompany.com/news-events/press-releases/detail/1176/coca-cola-reports-third-quarter-2026-results-and-raises-full-year-guidance",
-    "resolved": true
+    "resolved": true,
+    "mna_or_mix_shift": null,
+    "shift_why": "발표 요약에 매출총이익률이 없어서 확인하지 못했어요."
    },
    "dates": []
   },
@@ -474,7 +525,8 @@
      "vol": {
       "v": 6.5,
       "t": "+6.5%",
-      "note": "판매량과 제품 구성을 합친 숫자예요"
+      "note": "판매량과 제품 구성을 합친 숫자예요",
+      "basis": "vol_mix"
      },
      "price": {
       "v": 2.1,
@@ -508,7 +560,9 @@
     "max_age_hours": 4200,
     "source_tier": "primary_filing",
     "source_url": "https://www.sec.gov/Archives/edgar/data/0001418135/000141813526000064/ex991-keurigdrpepperreport.htm",
-    "resolved": true
+    "resolved": true,
+    "mna_or_mix_shift": true,
+    "shift_why": "인수한 커피 사업(JDE 피츠)이 섞여 1년 전과 사업 구성이 달라요. 인수 때 재고 값을 다시 매긴 몫도 원가에 들어 있어요. 회사는 낮아진 까닭을 글로 따로 적지 않았어요."
    },
    "dates": []
   },
@@ -539,7 +593,8 @@
       "v": 18.0,
       "t": "+18.0%",
       "est": true,
-      "note": "회사가 낸 상자 수 2억 5,839만과 3억 490만으로 보이토스가 계산했어요"
+      "note": "회사가 낸 상자 수 2억 5,839만과 3억 490만으로 보이토스가 계산했어요",
+      "basis": "cases_proxy"
      },
      "price": {
       "v": -0.6,
@@ -572,7 +627,9 @@
     "max_age_hours": 4200,
     "source_tier": "primary_filing",
     "source_url": "https://www.sec.gov/Archives/edgar/data/0000865752/000110465926123387/tm2629095d1_ex99-1.htm",
-    "resolved": true
+    "resolved": true,
+    "mna_or_mix_shift": false,
+    "shift_why": "회사가 적은 까닭은 캔값, 나라별 판매 구성, 운송비예요. 인수나 매각은 없어요."
    },
    "dates": []
   },
@@ -602,7 +659,8 @@
      "vol": {
       "v": null,
       "t": "",
-      "pend": "회사가 판매량을 숫자로 나눠 적지 않았어요."
+      "pend": "회사가 판매량을 숫자로 나눠 적지 않았어요.",
+      "basis": "unknown"
      },
      "price": {
       "v": null,
@@ -634,7 +692,9 @@
     "max_age_hours": 4200,
     "source_tier": "primary_filing",
     "source_url": "https://www.sec.gov/Archives/edgar/data/0002042694/000127956926001044/ex991.htm",
-    "resolved": true
+    "resolved": true,
+    "mna_or_mix_shift": true,
+    "shift_why": "회사가 이익률이 오른 까닭 가운데 하나로 합병 뒤 통합 비용이 줄어든 것을 적었어요."
    },
    "dates": []
   },
@@ -664,7 +724,8 @@
      "vol": {
       "v": 26.5,
       "t": "+26.5%",
-      "note": "전체 상자 수예요. 자기 상표는 15.8%, 다른 회사 상표는 76.7% 늘었어요"
+      "note": "전체 상자 수예요. 자기 상표는 15.8%, 다른 회사 상표는 76.7% 늘었어요",
+      "basis": "vol_pure"
      },
      "price": {
       "v": null,
@@ -697,7 +758,9 @@
     "max_age_hours": 4200,
     "source_tier": "primary_filing",
     "source_url": "https://www.sec.gov/Archives/edgar/data/0001482981/000148298126000183/coco-20260930xexx991pressr.htm",
-    "resolved": true
+    "resolved": true,
+    "mna_or_mix_shift": true,
+    "shift_why": "회사가 인수한 코프라가 이익률을 낮추는 쪽으로 작용했다고 적었어요. 그 몫이 얼마인지는 적지 않았어요."
    },
    "dates": []
   },
@@ -711,7 +774,21 @@
    "note": "주류 사업이 함께 들어 있어요.",
    "off": null,
    "watch": "음료와 주류의 이익을 나눠 보고, 설탕과 캔값이 원가에 어떻게 나타나는지 확인해요.",
-   "dates": []
+   "dates": [],
+   "disclosure_check": {
+    "order": 4,
+    "first": "음료와 주류를 나눈 매출과 가격 변동표를 먼저 봐요.",
+    "status": "미확인(공시 대조 필요)",
+    "items": {
+     "sales": null,
+     "price": null,
+     "volume": null,
+     "gpm": null,
+     "shift": null,
+     "ir": null
+    },
+    "resolved": false
+   }
   },
   "us:MDLZ": {
    "name": "몬덜리즈",
@@ -738,7 +815,8 @@
      "vol": {
       "v": 1.8,
       "t": "+1.8%",
-      "note": "판매량과 제품 구성을 합친 숫자예요"
+      "note": "판매량과 제품 구성을 합친 숫자예요",
+      "basis": "vol_mix"
      },
      "price": {
       "v": 0.3,
@@ -771,7 +849,9 @@
     "max_age_hours": 4200,
     "source_tier": "primary_filing",
     "source_url": "https://www.sec.gov/Archives/edgar/data/0001103982/000162828026068233/mdlzearningsreleasecontent.htm",
-    "resolved": true
+    "resolved": true,
+    "mna_or_mix_shift": false,
+    "shift_why": "회사가 적은 까닭에 인수나 매각은 없어요."
    },
    "dates": []
   },
@@ -801,7 +881,8 @@
      "vol": {
       "v": 0.0,
       "t": "0%",
-      "note": "판매량과 제품 구성을 합친 숫자예요"
+      "note": "판매량과 제품 구성을 합친 숫자예요",
+      "basis": "vol_mix"
      },
      "price": {
       "v": -2.0,
@@ -833,7 +914,9 @@
     "max_age_hours": 4200,
     "source_tier": "official_reprint",
     "source_url": "https://finviz.com/news/426631/the-jm-smucker-co-announces-fiscal-year-2027-second-quarter-results-and-updates-full-year-fiscal-2027-outlook",
-    "resolved": true
+    "resolved": true,
+    "mna_or_mix_shift": false,
+    "shift_why": "회사가 적은 까닭에 인수나 매각은 없어요."
    },
    "dates": []
   },
@@ -847,7 +930,21 @@
    "note": "연결 매출의 43%가 물류라서 식품만의 숫자가 아니에요.",
    "off": null,
    "watch": "식품 사업의 판매량과 해외 매출을 따로 확인하고, 곡물값이 소재 사업에 주는 영향을 함께 봐요.",
-   "dates": []
+   "dates": [],
+   "disclosure_check": {
+    "order": 6,
+    "first": "식품과 소재, 바이오를 나눈 매출에서 식품만 떼어 볼 수 있는지 확인해요.",
+    "status": "미확인(공시 대조 필요)",
+    "items": {
+     "sales": null,
+     "price": null,
+     "volume": null,
+     "gpm": null,
+     "shift": null,
+     "ir": null
+    },
+    "resolved": false
+   }
   },
   "kr:004370": {
    "name": "농심",
@@ -859,7 +956,21 @@
    "note": "",
    "off": null,
    "watch": "밀가루와 팜유값, 미국 공장의 판매량, 라면값 변화를 함께 확인해요.",
-   "dates": []
+   "dates": [],
+   "disclosure_check": {
+    "order": 1,
+    "first": "라면과 스낵의 품목별 매출, 가격 변동표를 먼저 봐요.",
+    "status": "미확인(공시 대조 필요)",
+    "items": {
+     "sales": null,
+     "price": null,
+     "volume": null,
+     "gpm": null,
+     "shift": null,
+     "ir": null
+    },
+    "resolved": false
+   }
   },
   "kr:271560": {
    "name": "오리온",
@@ -871,7 +982,21 @@
    "note": "",
    "off": null,
    "watch": "나라별 매출이 다르게 움직여요. 회사가 달마다 내는 잠정실적에서 나라별 흐름을 확인해요.",
-   "dates": []
+   "dates": [],
+   "disclosure_check": {
+    "order": 2,
+    "first": "나라별 매출과 달마다 내는 잠정실적의 설명을 함께 봐요.",
+    "status": "미확인(공시 대조 필요)",
+    "items": {
+     "sales": null,
+     "price": null,
+     "volume": null,
+     "gpm": null,
+     "shift": null,
+     "ir": null
+    },
+    "resolved": false
+   }
   },
   "kr:003230": {
    "name": "삼양식품",
@@ -883,7 +1008,21 @@
    "note": "2026년 9월까지 매출의 90.6%가 면과 스낵이에요.",
    "off": null,
    "watch": "새 공장의 가동과 나라별 수출, 관세가 이익률에 주는 영향을 확인해요.",
-   "dates": []
+   "dates": [],
+   "disclosure_check": {
+    "order": 3,
+    "first": "수출과 국내 매출, 공장의 생산실적과 가동률을 먼저 봐요.",
+    "status": "미확인(공시 대조 필요)",
+    "items": {
+     "sales": null,
+     "price": null,
+     "volume": null,
+     "gpm": null,
+     "shift": null,
+     "ir": null
+    },
+    "resolved": false
+   }
   },
   "us:CASY": {
    "name": "케이시스",
@@ -911,7 +1050,8 @@
      "vol": {
       "v": null,
       "t": "",
-      "pend": "가게 안에서 팔린 양은 숫자로 나눠 적지 않았어요. 주유량은 1.4% 줄었어요."
+      "pend": "가게 안에서 팔린 양은 숫자로 나눠 적지 않았어요. 주유량은 1.4% 줄었어요.",
+      "basis": "unknown"
      },
      "price": {
       "v": null,
@@ -945,7 +1085,9 @@
     "max_age_hours": 4200,
     "source_tier": "primary_filing",
     "source_url": "https://www.sec.gov/Archives/edgar/data/0000726958/000072695826000093/q2fy2027earningspressrelea.htm",
-    "resolved": true
+    "resolved": true,
+    "mna_or_mix_shift": null,
+    "shift_why": "1년 전과 견준 매출총이익률 변화를 아직 적지 못했어요."
    },
    "dates": []
   },
@@ -959,7 +1101,21 @@
    "note": "",
    "off": null,
    "watch": "1년 넘은 점포의 매출과 새로 연 점포 수를 나눠 확인해요.",
-   "dates": []
+   "dates": [],
+   "disclosure_check": {
+    "order": 12,
+    "first": "물건의 개수 대신 점포 수와 기존점 매출이 적혀 있는지 확인해요.",
+    "status": "미확인(공시 대조 필요)",
+    "items": {
+     "sales": null,
+     "price": null,
+     "volume": null,
+     "gpm": null,
+     "shift": null,
+     "ir": null
+    },
+    "resolved": false
+   }
   },
   "kr:007070": {
    "name": "GS리테일",
@@ -971,7 +1127,21 @@
    "note": "홈쇼핑과 슈퍼 사업이 함께 들어 있어요.",
    "off": null,
    "watch": "편의점의 기존점 매출과 홈쇼핑 이익을 나눠 확인해요.",
-   "dates": []
+   "dates": [],
+   "disclosure_check": {
+    "order": 13,
+    "first": "물건의 개수 대신 점포 수와 기존점 매출이 적혀 있는지 확인해요.",
+    "status": "미확인(공시 대조 필요)",
+    "items": {
+     "sales": null,
+     "price": null,
+     "volume": null,
+     "gpm": null,
+     "shift": null,
+     "ir": null
+    },
+    "resolved": false
+   }
   },
   "us:ELF": {
    "name": "e.l.f. 뷰티",
@@ -999,7 +1169,8 @@
      "vol": {
       "v": null,
       "t": "",
-      "pend": "회사가 판매량을 숫자로 적지 않았어요."
+      "pend": "회사가 판매량을 숫자로 적지 않았어요.",
+      "basis": "unknown"
      },
      "price": {
       "v": null,
@@ -1031,7 +1202,9 @@
     "max_age_hours": 4200,
     "source_tier": "primary_filing",
     "source_url": "https://www.sec.gov/Archives/edgar/data/0001600033/000160003326000048/q22027er-991.htm",
-    "resolved": true
+    "resolved": true,
+    "mna_or_mix_shift": null,
+    "shift_why": "인수한 로드가 매출에는 들어 있지만 이익률에 준 영향은 발표문에 없어요."
    },
    "dates": []
   },
@@ -1045,7 +1218,21 @@
    "note": "",
    "off": null,
    "watch": "국내, 중국, 미국 법인의 매출과 이익을 따로 확인해요.",
-   "dates": []
+   "dates": [],
+   "disclosure_check": {
+    "order": 10,
+    "first": "법인별 매출과 생산실적을 먼저 봐요.",
+    "status": "미확인(공시 대조 필요)",
+    "items": {
+     "sales": null,
+     "price": null,
+     "volume": null,
+     "gpm": null,
+     "shift": null,
+     "ir": null
+    },
+    "resolved": false
+   }
   },
   "kr:161890": {
    "name": "한국콜마",
@@ -1057,7 +1244,21 @@
    "note": "2026년 9월까지 매출의 30%가 의약품이에요.",
    "off": null,
    "watch": "화장품과 의약품의 이익을 나눠 보고 미국 공장의 가동을 확인해요.",
-   "dates": []
+   "dates": [],
+   "disclosure_check": {
+    "order": 11,
+    "first": "화장품과 의약품을 나눈 매출과 생산실적을 먼저 봐요.",
+    "status": "미확인(공시 대조 필요)",
+    "items": {
+     "sales": null,
+     "price": null,
+     "volume": null,
+     "gpm": null,
+     "shift": null,
+     "ir": null
+    },
+    "resolved": false
+   }
   },
   "kr:278470": {
    "name": "에이피알",
@@ -1069,7 +1270,21 @@
    "note": "2026년 9월까지 매출의 83.6%가 화장품이에요.",
    "off": null,
    "watch": "광고비가 매출보다 빨리 늘지 않는지, 한 나라에 매출이 몰리지 않는지 확인해요.",
-   "dates": []
+   "dates": [],
+   "disclosure_check": {
+    "order": 9,
+    "first": "화장품과 기기를 나눈 매출과 판매 대수가 적혀 있는지 확인해요.",
+    "status": "미확인(공시 대조 필요)",
+    "items": {
+     "sales": null,
+     "price": null,
+     "volume": null,
+     "gpm": null,
+     "shift": null,
+     "ir": null
+    },
+    "resolved": false
+   }
   }
  },
  "hold": [
@@ -1122,6 +1337,59 @@
    "resolved": false
   }
  ],
+ "kr_check": {
+  "note": "국내 회사의 출하량과 단가를 공시 원문과 견주려고 만든 확인 목록이에요. 원문을 연 칸만 값과 주소를 적고, 나머지는 미확인으로 둬요.",
+  "order_basis": "사업이 단순해서 품목 표를 바로 견줄 수 있는 곳부터 보이토스가 정한 차례예요.",
+  "items": [
+   {
+    "id": "sales",
+    "name": "품목별 매출",
+    "doc": "DART 사업보고서",
+    "where": "사업의 내용 > 매출 및 수주상황",
+    "look": "품목마다 매출이 얼마인지, 1년 전과 견줄 수 있는지"
+   },
+   {
+    "id": "price",
+    "name": "단가",
+    "doc": "DART 사업보고서",
+    "where": "사업의 내용 > 주요 제품 및 서비스",
+    "look": "가격 변동표가 있는지, 평균값인지 대표 품목 값인지"
+   },
+   {
+    "id": "volume",
+    "name": "물량",
+    "doc": "DART 사업보고서",
+    "where": "사업의 내용 > 원재료 및 생산설비, 매출 및 수주상황",
+    "look": "판매 물량이 있는지. 생산실적만 있으면 판매량으로 쓰지 않아요"
+   },
+   {
+    "id": "gpm",
+    "name": "매출총이익률",
+    "doc": "DART 사업보고서",
+    "where": "재무에 관한 사항 > 연결 손익계산서",
+    "look": "매출과 매출원가로 셈한 값과 1년 전 차이"
+   },
+   {
+    "id": "shift",
+    "name": "인수·구조변화",
+    "doc": "DART 사업보고서",
+    "where": "사업의 내용, 연결 재무제표 주석",
+    "look": "인수, 매각, 사업 정리가 이익률에 닿았는지"
+   },
+   {
+    "id": "ir",
+    "name": "회사 설명 자료",
+    "doc": "회사 IR 자료",
+    "where": "분기 실적 발표 자료",
+    "look": "판매량과 값의 몫을 회사가 나눠 적었는지, 보고서 숫자와 같은지"
+   }
+  ],
+  "as_of_timestamp": "2026-12-29T12:30:00+09:00",
+  "max_age_hours": 2880,
+  "source_tier": "PENDING_SOURCE",
+  "source_url": "https://dart.fss.or.kr/",
+  "resolved": false
+ },
  "planned": [
   {
    "name": "국내 회사의 출하량과 값의 몫",

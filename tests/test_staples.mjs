@@ -47,6 +47,13 @@ test("필수소비재 모니터 화면", { skip: chromium ? false : "playwright 
       // 섹터·시장 거르기: 화면 자리는 그대로
       for (const [s, n] of [["home", 5], ["drink", 6], ["food", 6], ["store", 3], ["beauty", 4]]) { await click(`[data-stps="${s}"]`); assert.equal(await p.locator("#stp .stc").count(), n, s); assert.match(await txt("#stp .cmdd"), /무슨 뜻.*이렇게 읽어요.*이렇게 되면.*판단에 쓰는 법.*환율/s); assert.ok(await fit(), s); }
       await click('[data-stps="drink"]'); await click('[data-stpm="kr:"]'); assert.equal(await p.locator("#stp .stc").count(), 1); await click('[data-stpm=""]');
+      // 산출 방식·구조변화 꼬리표와 거르기
+      const card = (k) => txt(`.stc:has([data-stpk="${k}"])`); await click('[data-stps=""]');
+      assert.match(await card("us:KDP"), /물량이 이끔.*제품 구성 섞임.*구조변화 포함/s); assert.doesNotMatch(await card("us:KDP"), /이익률 눌림/); assert.match(await card("us:PG"), /물량이 이끔.*출하량만.*이익률 눌림/s); assert.match(await card("us:MNST"), /상자 수로 계산/); assert.match(await card("us:SJM"), /둘 다 약함.*제품 구성 섞임/s);
+      for (const [f, n] of [["vol_pure", 4], ["vol_mix", 3], ["cases_proxy", 1], ["unknown", 16], ["shift", 4], ["", 24]]) { await click(`[data-stpf="${f}"]`); assert.equal(await p.locator("#stp .stc").count(), n, f); assert.equal(await p.getAttribute(`[data-stpf="${f}"]`, "aria-pressed"), "true"); assert.ok(await fit(), f); }
+      await click('[data-stpf="vol_mix"]'); await click('.stpkt [data-stpk="kr:004370"]'); assert.equal(await p.getAttribute('[data-stpf=""]', "aria-pressed"), "true", "거르기 밖의 회사를 고르면 거르기가 풀려요");
+      assert.match(await txt("#stpd"), /공시 대조.*미확인\(공시 대조 필요\).*물량.*미확인/s); assert.equal(await p.locator("#stp .stpkt tbody tr").count(), 13); assert.match(await txt("#stp .stpkt tbody"), /농심.*0\/6.*미확인\(공시 대조 필요\)/s);
+      await click('[data-stpk="us:KDP"]'); assert.match(await txt("#stpd"), /-6\.3%p.*'구조변화 포함'으로 따로.*JDE 피츠/s); assert.equal(await p.locator("#stp .stnp").count(), 2);
       // 사실·해석·점검, 외부 리서치 꼬리표
       await click('[data-stpk="us:KO"]'); assert.match(await txt("#stpd"), /코카콜라.*사실.*출하량.*\+5%.*매출총이익률.*확인 필요.*해석.*점검/s);
       assert.match(await txt('.stc:has([data-stpk="us:KO"])'), /외부 리서치 관심 리스트/); assert.doesNotMatch(await txt('.stc:has([data-stpk="kr:005300"])'), /외부 리서치/);
@@ -67,7 +74,7 @@ test("필수소비재 모니터 화면", { skip: chromium ? false : "playwright 
       await click(t); await p.waitForFunction(() => trkList().current.length === 1 && !trkList().past.length);   // 다시 넣으면 지난 목록에서 돌아온다
       await p.waitForFunction(() => !/저장하는 중/.test(document.querySelector("#stp .wmsg").textContent));
       await click('[data-stpt="us:COCO"]'); await p.waitForFunction(() => trkList().current.length === 2 && !/저장하는 중/.test(document.querySelector("#stp .wmsg").textContent));
-      const evs = () => p.$$eval("#stp table:not(.srt) tbody tr", (r) => r.map((x) => x.textContent));
+      const evs = () => p.$$eval("#stp .stpwt tbody tr", (r) => r.map((x) => x.textContent));
       let E = await evs(); assert.equal(E.length, 1); assert.match(E[0], /비타코코.*예상/s); assert.match(await txt("#stp"), /아직 확인되지 않은 곳: 큐리그 닥터페퍼/);
       await click('[data-stpev="star"]'); assert.equal((await evs()).length, 0);
       await click('[data-stpev="all"]'); E = await evs(); assert.equal(E.length, 3); assert.match(E[0], /P&G.*22:30/s); assert.doesNotMatch(E.join(), /남의종목/); assert.ok(await fit());
@@ -77,7 +84,7 @@ test("필수소비재 모니터 화면", { skip: chromium ? false : "playwright 
       await click('#filters [data-c="events"]'); await p.waitForSelector('[data-evf="stp"]'); await click('[data-evf="stp"]'); await p.waitForFunction(() => /P&G/.test(document.querySelector("#evt").textContent)); assert.equal(await prs('[data-evf="stp"]'), "true"); assert.ok(await fit());
       await click('#filters [data-c="staples"]'); await p.waitForSelector("#stp .strp");
       // 기관 리포트: 배지, 달라진 점, 지난 발행 보존, 외부 인용 메모
-      const rep = await txt("#stp .strp"); assert.match(rep, /기준 발행일 2026.*가장 최근 발행.*원문 미확인.*새로 이름이 나온 곳: 처치앤드드와이트, e\.l\.f\. 뷰티, J\.M\. 스머커, 케이시스.*이번에 이름이 없는 곳: 콜게이트, 콘스텔레이션 브랜즈.*7곳.*외부 인용 메모/s);
+      const rep = await txt("#stp .strp"); assert.match(rep, /기준 발행일 2026년 12월 27일.*가장 최근 발행.*원문 미확인.*새로 이름이 나온 곳: 처치앤드드와이트, e\.l\.f\. 뷰티, J\.M\. 스머커, 케이시스.*이번에 이름이 없는 곳: 콜게이트, 콘스텔레이션 브랜즈.*7곳.*외부 인용 메모/s); assert.equal(await p.locator("#stp .strp .strs").count(), 2);
       assert.equal(await p.locator("#stp details .strp").count(), 1); assert.match(await txt("#stp details .strp"), /이전 발행.*콜게이트/s);
       const all = await txt("#stp"); assert.match(all, /유한킴벌리.*분류 보류/s); assert.doesNotMatch(all, /undefined|NaN|PENDING|null|\[object/); assert.doesNotMatch(all, /(?:목표가|목표주가)\s*\d|매수하세요/);
       // 음성: 괄호·내부 낱말 없이 문장으로
