@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T04:43:39+09:00",
+ "updated": "2026-12-31T04:45:11+09:00",
  "note": "코인 추적_1종 화면의 보이토스 판단(collector/cointrack.py HOW). main 에 직접 커밋해요. 바꾸기 전 글은 history 뒤에 더하고 지난 줄은 고치지 않아요. 누가 어떤 코인을 고르는지는 적지 않아요.",
  "items": {
   "ripple": {
@@ -461,6 +461,140 @@
     "마운트곡스 물량이 상환용인지, 팔려는 것인지, 보관 장소만 바꾼 것인지 알 수 없어요.",
     "스트래티지의 SEC 공시 원문은 직접 열지 못하고 공시를 옮긴 기사로 읽었어요.",
     "자동 판정이 센 '해킹·사고' 기사 51건 가운데 제목을 본 것은 다른 거래소 사고나 스트래티지 소식이었고, 모든 기사를 열어 보지는 못했어요."
+   ],
+   "history": []
+  },
+  "dogecoin": {
+   "id": "dogecoin",
+   "s": "DOGE",
+   "n": "도지코인",
+   "t": "2026-12-31T04:45:11+09:00",
+   "by": "scheduled",
+   "auto": "keep",
+   "v": "keep",
+   "headline": "도지코인 추적은 이어 갈 수 있어요. 시가총액 15위이고 자료가 끊기지 않으며 거래 제한도 없어요. 다만 미국 현물 ETF 하나가 문을 닫기로 했고 가격이 기록 안 최저가에 가까워, 관심이 더 식는지를 가장 먼저 봐야 해요.",
+   "why": [
+    {
+     "t": "거래와 자료는 충분해요. 업비트에서 유의 지정 없이 거래되고 시가총액은 약 71억 9천만 달러로 15위예요. 하루 가격 기록도 400일 치가 빠짐없이 있어요.",
+     "src": [
+      "s1",
+      "s2"
+     ]
+    },
+    {
+     "t": "규제 쪽 불확실함은 줄었어요. 2026년 3월 미국 증권거래위원회와 상품선물거래위원회가 함께 낸 해석에서 디지털 상품 16종 가운데 하나로 꼽혔다는 한 곳 보도가 있어요.",
+     "src": [
+      "s4"
+     ]
+    },
+    {
+     "t": "한 달로 보면 비트코인보다 3.9%포인트 뒤진 정도라 혼자 무너진 모습은 아니에요. 다만 최근 한 주는 10.8%포인트 뒤져 약해졌어요.",
+     "src": [
+      "s2"
+     ]
+    }
+   ],
+   "obstacles": [
+    {
+     "t": "미국 현물 ETF 하나가 문을 닫아요.",
+     "why": "21셰어즈의 도지코인 ETF(TDOG)가 2027년 1월 28일 마지막으로 거래되고 2월 4일 현금으로 정산돼요. 펀드 규모는 12월 24일 약 119만 달러로 아주 작아 팔 물량 부담은 크지 않아요. 문제는 기관의 관심이 붙지 않았다는 점이에요.",
+     "src": [
+      "s3",
+      "s5"
+     ]
+    },
+    {
+     "t": "ETF 로 들어온 돈이 거의 없어요.",
+     "why": "12월 24일 미국 도지코인 펀드를 모두 합쳐도 약 770만 달러라는 보도예요. 시가총액에 견주면 0.1% 남짓이라 가격을 받쳐 줄 힘이 되지 못해요.",
+     "src": [
+      "s4"
+     ]
+    },
+    {
+     "t": "가격이 기록 안 최저가 바로 위예요.",
+     "why": "최저가와 5.0% 차이예요. 1년 동안 62.5% 내렸고 비트코인보다 17.7%포인트 더 뒤졌어요. 주간·월간·연간 온도가 모두 차가워요.",
+     "src": [
+      "s2"
+     ]
+    },
+    {
+     "t": "새 물량이 해마다 나와요.",
+     "why": "발행 한도가 없어 해마다 약 52억 개가 새로 생겨요. 새로 사는 사람이 줄면 이 물량이 가격을 누르는 짐이 돼요.",
+     "src": [
+      "s6"
+     ]
+    }
+   ],
+   "stop_if": [
+    "업비트가 유의 종목으로 지정하거나 도지코인 망에서 큰 사고가 공식 확인되면, 그날 바로 중단을 검토해요.",
+    "한 달 평균 거래대금이 그 앞 석 달보다 70% 넘게 줄면(지금은 44% 감소), 흐름을 읽기 어려워 다른 코인을 살펴봐요.",
+    "2027년 3월 말까지 남은 미국 도지코인 ETF 도 문을 닫고, 1년 수익률이 비트코인보다 50%포인트 넘게 뒤지면 계속 볼 까닭이 약해져요."
+   ],
+   "next": [
+    "1월 28일 TDOG 거래 종료 뒤 남은 도지코인 ETF 에도 종료 소식이 나오는지",
+    "기록 안 최저가를 지키는지, 내주면 비트코인보다 더 크게 내리는지",
+    "줄어든 거래대금이 새해에 되살아나는지"
+   ],
+   "sources": [
+    {
+     "id": "s1",
+     "title": "도지코인 시세·시가총액·업비트 거래 상태(보드 자동 판정)",
+     "url": "https://www.coingecko.com/en/coins/dogecoin",
+     "opened": true,
+     "as_of_timestamp": "2026-12-30T19:15:28+00:00",
+     "max_age_hours": 26,
+     "source_tier": "aggregator_api"
+    },
+    {
+     "id": "s2",
+     "title": "도지코인 하루 종가(OKX, 보드 수집)",
+     "url": "https://www.okx.com/api/v5/market/candles?instId=DOGE-USDT&bar=1Dutc",
+     "opened": true,
+     "as_of_timestamp": "2026-12-30T16:15:16+00:00",
+     "max_age_hours": 30,
+     "source_tier": "aggregator_api"
+    },
+    {
+     "id": "s3",
+     "title": "21Shares Is Closing Its Dogecoin, Ethereum and Solana ETFs (Decrypt)",
+     "url": "https://decrypt.co/385812/21shares-closing-dogecoin-ethereum-solana-etfs",
+     "opened": true,
+     "as_of_timestamp": "2026-12-30T00:00:00+00:00",
+     "max_age_hours": 168,
+     "source_tier": "media_summary"
+    },
+    {
+     "id": "s4",
+     "title": "Dogecoin landed an ETF and a commodity label in 2026, but investor demand never showed (Crypto Briefing)",
+     "url": "https://cryptobriefing.com/dogecoin-etf-commodity-label-weak-demand-2026/",
+     "opened": true,
+     "as_of_timestamp": "2026-12-25T14:12:00+00:00",
+     "max_age_hours": 168,
+     "source_tier": "media_summary"
+    },
+    {
+     "id": "s5",
+     "title": "21Shares pulls the plug on leveraged Dogecoin, Sui and Hyperliquid ETFs (CryptoSlate)",
+     "url": "https://cryptoslate.com/21shares-pulls-the-plug-on-leveraged-dogecoin-sui-and-hyperliquid-etfs/",
+     "opened": true,
+     "as_of_timestamp": "2026-12-28T00:00:00+00:00",
+     "max_age_hours": 168,
+     "source_tier": "media_summary"
+    },
+    {
+     "id": "s6",
+     "title": "Dogecoin Upgrade 2026 (Plisio, 2026년 5월 기준 정리)",
+     "url": "https://plisio.net/crypto/dogecoin-upgrade",
+     "opened": true,
+     "as_of_timestamp": "2026-05-01T00:00:00+00:00",
+     "max_age_hours": 8760,
+     "source_tier": "media_summary"
+    }
+   ],
+   "gaps": [
+    "28일 기사는 TDOG 를 닫지 않는다고 했지만 30일 기사에서 종료가 확인돼 최신 내용을 썼어요. 운용사 공지 원문은 열지 못했어요.",
+    "TDOG 말고 남은 미국 도지코인 ETF 의 최신 규모는 상품별로 확인하지 못했어요.",
+    "해마다 새로 생기는 물량은 결제 회사가 정리한 글로 봤고 원장 자료로 직접 세지는 않았어요."
    ],
    "history": []
   }
