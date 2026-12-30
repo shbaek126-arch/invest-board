@@ -1107,7 +1107,7 @@ table.fcard td :is(span,small):not(.mono,.mkb,.mkb *){white-space:normal}.brbs{w
 .xsig.c1ol li{display:flex;gap:10px;align-items:flex-start}.xsig.c1ol li>b{flex:0 0 104px;width:auto}.xsig.c1ol li small{margin-left:0}.c1ol .l-stop>b{color:#e2554a}.c1ol .l-warn>b{color:var(--gold,#d9b25a)}
 .c1hl2{list-style:none;margin:0;padding:0;font-size:13px;display:flex;flex-wrap:wrap;gap:4px 20px}.c1v tr.on td{background:color-mix(in srgb,var(--teal) 14%,transparent)}
 @media(max-width:600px){.xsig.c1ol li{flex-direction:column;gap:2px}.xsig.c1ol li>b{flex:none}.xsig.c1ol li>div{margin-left:1.45em}}
-/* ==== 📢 처음 오신 분께 안내 팝업 (2026-12-28 사용자 요청) ==== */
+/* ==== 📢 인베스트 보드 설명 팝업 (2026-12-28 사용자 요청) ==== */
 .abm{all:unset;box-sizing:border-box;display:flex;gap:7px;cursor:pointer;color:var(--gold);border:1px solid var(--gold);border-radius:6px;background:color-mix(in srgb,var(--gold) 10%,transparent);padding:8px 10px;font-size:14px;line-height:1.4;word-break:keep-all}
 .abm i{font-style:normal}.abm small{color:var(--mute);font-size:12px;display:block}.abm:hover,.abq:hover{background:color-mix(in srgb,var(--gold) 22%,transparent)}
 .side>.abm{margin:10px 10px 2px}body>.abm{display:none;margin:8px 12px 0;justify-content:center;min-height:40px}
@@ -1148,7 +1148,7 @@ table.fcard td :is(span,small):not(.mono,.mkb,.mkb *){white-space:normal}.brbs{w
   <span class="stat" id="stat"><b></b>불러오는 중</span><button type="button" class="rf" id="rf" aria-label="보드 전체 새로고침" title="뉴스, 시세, 분석 자료와 바뀐 화면까지 모두 새로 받고, 보던 자리로 돌아와요"><i aria-hidden="true">↻</i><span><b id="rfl">새로고침</b><small id="rfat"></small></span></button><span class="acct" id="acct" hidden></span>
 </div>
 <div class="today" id="today" aria-label="오늘 한눈에"></div>
-<button type="button" class="abm" data-ab="hello"><i>📢</i><span><b>처음 오신 분께</b> <small>보이토스의 보드 안내</small></span></button>
+<button type="button" class="abm" data-ab="hello"><i>📢</i><span><b>인베스트 보드 설명</b> <small>보이토스의 보드 안내</small></span></button>
 <p data-nosb class="duty" id="duty" role="note" aria-label="투자 책임 안내">인베스트 보드의 모든 내용은 투자 참고용 정보이며, 투자를 권유하는 것이 아닙니다. 투자 결정과 그 결과에 대한 책임은 투자자 본인에게 있습니다.</p>
 <main>
   <button class="mkopen" id="mkopen" type="button" aria-label="시세 칸 펼치기"><b>시세 펼치기 ▶&#xFE0E;</b><span id="mkmini" aria-hidden="true"></span></button>
@@ -1160,7 +1160,7 @@ table.fcard td :is(span,small):not(.mono,.mkb,.mkb *){white-space:normal}.brbs{w
       <tbody id="mkt"></tbody>
     </table></div>
   </section>
-  <nav class="sheet side" id="side" aria-label="분석·뉴스 메뉴"><button class="mbar" id="mbar" type="button" aria-expanded="false" aria-controls="filters"></button><button type="button" class="abm" data-ab="hello"><i>📢</i><span><b>처음 오신 분께</b> <small>보이토스의 보드 안내</small></span></button><button class="wreset" id="wreset" type="button" hidden>↔ 처음 폭으로 되돌리기</button><div class="snav" id="filters" data-open="0"></div></nav>
+  <nav class="sheet side" id="side" aria-label="분석·뉴스 메뉴"><button class="mbar" id="mbar" type="button" aria-expanded="false" aria-controls="filters"></button><button type="button" class="abm" data-ab="hello"><i>📢</i><span><b>인베스트 보드 설명</b> <small>보이토스의 보드 안내</small></span></button><button class="wreset" id="wreset" type="button" hidden>↔ 처음 폭으로 되돌리기</button><div class="snav" id="filters" data-open="0"></div></nav>
   <section class="sheet news">
     <header><h2 id="nttl">뉴스 · 분석</h2><button type="button" class="abq" data-ab="here" title="지금 보는 화면이 무엇이고 어떤 근거로 만들었는지 작은 창으로 보여 줘요">❔ 안내</button><small id="cnt"></small><span class="brf" id="brf" hidden><button id="brfgo" type="button">🔊 브리핑 듣기</button><button class="brtxt" data-brtxt type="button">📄 브리핑 내용</button><button id="brfrate" type="button" title="읽는 속도" aria-label="읽는 속도 바꾸기">속도 1.0배</button></span></header>
     <div class="tpbox" id="tpbox" hidden></div>
@@ -1174,11 +1174,11 @@ table.fcard td :is(span,small):not(.mono,.mkb,.mkb *){white-space:normal}.brbs{w
   <div class="spl" data-spl="m" role="separator" aria-orientation="vertical" tabindex="0" aria-label="시세 칸 폭 조절" title="끌어서 폭을 조절해요. 두 번 누르면 처음 폭으로 돌아가요"></div>
   <div class="spl" data-spl="s" role="separator" aria-orientation="vertical" tabindex="0" aria-label="메뉴 칸 폭 조절" title="끌어서 폭을 조절해요. 두 번 누르면 처음 폭으로 돌아가요"></div>
 </main>
-<dialog class="abt" id="abt" aria-labelledby="abth"><div class="abx"><div class="abh"><div><small>인베스트 보드 안내</small><h3 id="abth">📢 처음 오신 분께</h3></div><button type="button" class="brx" data-abx aria-label="닫기">✕</button></div><div class="abn" id="abn"></div><div class="abb" id="abb" tabindex="-1"></div><div class="abf"><small>닫으면 보던 화면이 그대로 있어요</small><button type="button" class="abc" data-abx>다 읽었어요 · 닫기</button></div></div></dialog>
+<dialog class="abt" id="abt" aria-labelledby="abth"><div class="abx"><div class="abh"><div><small>보이토스의 보드 안내</small><h3 id="abth">📢 인베스트 보드 설명</h3></div><button type="button" class="brx" data-abx aria-label="닫기">✕</button></div><div class="abn" id="abn"></div><div class="abb" id="abb" tabindex="-1"></div><div class="abf"><small>닫으면 보던 화면이 그대로 있어요</small><button type="button" class="abc" data-abx>다 읽었어요 · 닫기</button></div></div></dialog>
 <script>
 {
 const $=id=>document.getElementById(id);
-/* ---------- 📢 처음 오신 분께 (docs/data/about_guide.json, 2026-12-28 사용자 요청) ----------
+/* ---------- 📢 인베스트 보드 설명 (docs/data/about_guide.json, 2026-12-28 사용자 요청) ----------
    보드와 보이토스를 소개하는 안내예요. 보던 화면은 건드리지 않고 위에 뜨는 창(<dialog>)으로만 열고, 닫으면 그대로예요.
    항목 이름·묶음은 CATS·AGRP, 업데이트 주기는 CYC 를 그대로 써서 따로 놀지 않게 해요. 로그인한 뒤 이 기기에서 처음 한 번만 저절로 열려요 */
 let ABT=null,abTab="hello",abOn="";

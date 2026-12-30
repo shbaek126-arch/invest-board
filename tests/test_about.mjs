@@ -1,4 +1,4 @@
-// 📢 처음 오신 분께 안내 팝업 회귀 테스트(2026-12-28 사용자 요청).   node --test tests/test_about.mjs
+// 📢 인베스트 보드 설명 팝업 회귀 테스트(2026-12-28 사용자 요청).   node --test tests/test_about.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -17,6 +17,10 @@ test("분석 항목마다 설명이 있고 네 칸을 모두 적었어요", () =
   for (const k of [...ANA, "news", "watch", "price"]) for (const f of ["what", "data", "basis", "use"]) assert.ok(G.items[k]?.[f]?.length > 14, `${k}.${f}`);
   for (const k of Object.keys(G.items)) assert.ok([...ANA, "news", "watch", "price"].includes(k), `화면에 없는 항목: ${k}`);
   assert.deepEqual(G.tabs.map((t) => t.k), ["hello", "data", "items", "faq"]);
+});
+test("단추·팝업 제목·안내 글이 모두 같은 이름이에요", () => { // 2026-12-30 사용자 요청
+  assert.equal(HTML.split("<b>인베스트 보드 설명</b>").length, 3); assert.match(HTML, /id="abth">📢 인베스트 보드 설명</);
+  assert.match(all(G.tabs).join(" "), /'📢 인베스트 보드 설명'을 누르세요/); assert.doesNotMatch(HTML + JSON.stringify(G), /처음 ?오신 ?분께/);
 });
 test("인사말·책임 안내가 있고 권유 말투가 없어요", () => {
   const s = [...all(G.tabs), ...all(G.items)];
