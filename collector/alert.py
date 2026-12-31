@@ -6,6 +6,7 @@ watch.yml 이 1시간마다 감시 종목을 모은 바로 뒤에 돌아요. 그
 
 보내는 것(관리자 감시 종목만): 중요 공시(watch.py 의 key), 고위험 정정, 하루 급등락, 내일 일정(한국 저녁 6시 뒤 한 번).
 내패턴_챠트(mypattern.py): 관리자 감시 종목의 1차·2차·해제. 같은 신호는 한 번만 보내요.
+보드 종목 늘리기(grow.py): 기준을 넘어 멈춘 주에 한 번.
 시장 지표: 보이토스가 추적하는 선을 넘거나 되돌아온 것(gaugewatch.py 의 log).
 비밀값: 저장소 Secrets 의 TG_TOKEN(봇 열쇠)·TG_CHAT(받는 사람 번호). 없으면 조용히 끝나요. 로그·파일에 적지 않아요.
 글에는 공개 자료만 넣어요. 보유 수량·평단·보유 여부는 읽지도 적지도 않고, 사라·팔아라도 쓰지 않아요.
@@ -66,6 +67,12 @@ def pattern(j, watch, now, was=()):
     return out
 
 
+def grow(j):
+    """🌱 보드 종목 늘리기가 기준을 넘어 멈춘 주에 한 번 (2026-12-31)"""
+    x = (j.get("log") or [{}])[-1]
+    return [(f"grow:{x['week']}", "<b>🌱 보드 종목 늘리기를 멈췄어요</b>\n" + "\n".join(f"· {e(w)}" for w in x["stop"]) + "\n이미 있는 종목은 그대로예요. 다음 일요일에 다시 재서 풀렸으면 이어 가요.")] if x.get("stop") else []
+
+
 def events(watch, agenda, now, gauge=None):
     """[(열쇠, 글)] — 열쇠가 같으면 한 번만 보냄"""
     out = []
@@ -117,6 +124,7 @@ def main():
     now = datetime.now(timezone.utc)
     ev = events(load(D / "watch.json"), load(D / "agenda.json"), now, load(D / "indicators.json").get("watch"))
     ev += pattern(load(D / "my_pattern.json"), load(D / "watch.json"), now, {x["k"] for x in load(OUT).get("sent") or []})
+    ev += grow(load(D / "grow.json"))
     if "--dry" in sys.argv:
         for k, t in ev:
             print(k, "\n" + t + "\n")

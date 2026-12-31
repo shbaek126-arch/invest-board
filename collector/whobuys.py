@@ -2,7 +2,7 @@
 
 - 종목별 투자자 매매: 네이버 증권 종목 '투자자별 매매동향' (최근 60거래일, 순매수 주식 수 x 그날 종가 = 추정 금액)
   60일보다 앞은 다음 금융 종목 투자자 기록(외국인·기관, 약 300거래일)으로 한 번 채우고 캐시에 쌓는다. 그 기간 개인은 -(외국인+기관) 추정
-  대상: 코스피 시총 상위 200 + 코스닥 시총 상위 100 + 국민연금 보유 상위 종목
+  대상: 코스피 시총 상위 200 + 코스닥 시총 상위 100 + 국민연금 보유 상위 종목 + 보드가 매주 늘리거나 남겨 둔 국내 종목(grow.json, 표시 g)
 - 분야: 네이버 증권 업종(종목별, 캐시) -> 보기 쉬운 분야로 묶음
 - 국민연금 전체 보유종목: 공공데이터포털 '국민연금공단_국내주식 투자정보'(연말 기준, 평가액·비중·지분율)
 - 국민연금 지분 변화: DART 전자공시 '주식등의대량보유상황보고서'(제출인 국민연금공단, 5% 이상 보유 종목의 1%p 이상 변동)
@@ -291,6 +291,16 @@ def write_inv(uni, hist):
     print("종목별 하루 기록", n, flush=True)
 
 
+def grown(uni, allst):
+    """🌱 grow.py 가 매주 늘리거나 남겨 둔 국내 종목 가운데 위 대상에 없는 것"""
+    try:
+        G = json.loads((ROOT / "docs" / "grow.json").read_text(encoding="utf-8"))["items"]
+    except (OSError, ValueError, KeyError):
+        return {}
+    at = {s["code"]: s for s in allst}
+    return {c: dict(at.get(c) or {"code": c, "name": x["n"], "mk": "", "cap": None}, g=1) for c, x in ((k[3:], x) for k, x in G.items() if k.startswith("kr:")) if c not in uni}
+
+
 def save_cache(cache):
     CACHE.write_text(json.dumps(cache, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
@@ -322,7 +332,7 @@ def main():
     by_norm = {norm(k): v for k, v in codes.items()}
 
     # 2) 대상 종목
-    uni = {}
+    uni, allst = {}, []
     try:
         allst = market_list()
         for s in allst:
@@ -340,6 +350,7 @@ def main():
         nps_codes.append(c)
         if c and c not in uni and len([x for x in nps_codes if x]) <= 150:
             uni[c] = {"code": c, "name": nm, "mk": "", "cap": None}
+    uni.update(grown(uni, allst))
 
     # 3) 업종
     try:
@@ -392,7 +403,7 @@ def main():
         ch20 = round((px / rows[max(0, len(rows) - 21)][5] - 1) * 100, 1) if rows[max(0, len(rows) - 21)][5] else None
         stocks.append({"c": c, "n": s["name"], "mk": s["mk"], "cap": s["cap"], "sec": sec(c), "ind": ind_names.get(cache["ind"].get(c, ""), ""),
                        "f": sums[0], "o": sums[1], "i": sums[2], "st": stk, "fr": fr, "px": px, "ch20": ch20,
-                       "d": rows[-1][0], "days": len(rows), "est": next((i for i, r in enumerate(reversed(rows)) if len(r) > 6), None), "spark": [[r[1], r[2], r[3]] for r in rows[-20:]]})
+                       "d": rows[-1][0], "days": len(rows), "est": next((i for i, r in enumerate(reversed(rows)) if len(r) > 6), None), "spark": [[r[1], r[2], r[3]] for r in rows[-20:]], **({"g": 1} if s.get("g") else {})})
     print("종목", len(stocks), round(time.time() - T0), "초", flush=True)
 
     # 5) 분야별 합계

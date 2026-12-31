@@ -1776,6 +1776,7 @@ const SA_G=[
   ["cmd","🛢️ 원자재",["commodities.json","commodity_ai.json","data/commodity_firms.json"],([j,a,f])=>(j.items||[]).map(x=>{const p=x.price||{},c=p.chg||{},ai=a&&(a.items||{})[x.id],F=f&&(f.items||{})[x.id],L=((F&&F.links)||[]).map(l=>{const n=(f.firms[l.firm]||{}).name||"";return `${n}: ${l.does} ${l.size||""} ${l.why||""}`});
     return{nm:[x.name],t:x.name,tag:p.trend,d:p.date,go:"cmd|"+x.id,sum:[p.v==null?"":`지금 ${p.v.toLocaleString()} ${x.unit}이고, 1개월 ${saPc(c["1m"])||"기록 부족"}, 3개월 ${saPc(c["3m"])||"기록 부족"}예요.`,ai&&ai.headline,x.read&&x.read.text],S:[...L,...saStr(ai||{}),...saStr(x.read||{}),...saStr((F&&F.insight)||{}),...(x.uses||[]).map(u=>`${u.name}에 쓰여요.`)]}})],
   ["mpc","📈 내패턴_챠트",["my_pattern.json"],([j])=>Object.values(j.items||{}).filter(r=>r.alert_stage!=="none"&&mpShow(r)).map(r=>({nm:[r.name,r.code],t:`${r.name} · ${MP_L[r.alert_stage]}`,d:r.ended_at||r.stage2_triggered_at||r.stage1_triggered_at,go:"mpc|"+r.id,sum:[r.need||mpWhy(r)].filter(Boolean),S:[]}))],
+  ["grw","➕ 보드에 더한 종목",["grow.json"],([j])=>Object.entries(j.items||{}).filter(([,x])=>x.why==="grow").map(([k,x])=>({nm:[x.n,k.slice(3)],t:x.n,d:x.since,go:"own|"+k,sum:[`보드 종목 늘리기로 들어왔어요. ${x.note}`],S:[]}))],
   ["stp","🛒 필수 소비재",["data/staples_firms.json"],([j])=>Object.entries(j.firms||{}).map(([k,x])=>({nm:[x.name,x.ticker],t:x.name,d:x.off&&x.off.released,go:"stp|"+k,sum:[x.biz,...((x.off&&x.off.fact)||[]),...((x.off&&x.off.read)||[])],S:saStr(x)})).concat(j.world?[{nm:["필수 소비재","필수소비재"],t:"세계 필수 소비재 흐름",d:j.world.checked,go:"cat|staples",sum:j.world.take||[],S:[...(j.world.take||[]),...(j.world.regions||[]).flatMap(g=>[`${g.name}: ${g.read}`,...(g.firms||[]).filter(f=>f.note).map(f=>`${f.name}: ${f.note}`)]),...(j.world.firms||[]).map(f=>`${f.name}(${f.home}): ${f.what}. ${f.note||""}`),...saStr({...j.world,take:0,regions:0,firms:0})]}]:[])],
   ["ev","🗓️ 지표해석",["data/event_guide.json","data/event_ai.json"],([j,a])=>[...(j.items||[]).map(x=>{const r=((a&&a.readings)||[]).filter(r=>r.id===x.id).slice(-1)[0];return{nm:[x.name,x.term,x.nick],t:x.name,d:r&&r.released,go:"ev|"+x.id,sum:[x.what,x.why,r&&`가장 최근 발표(${r.period})는 ${r.actual}예요. ${r.read}`],S:[...saStr(x),...saStr(r||{})]}}),...(j.shocks||[]).map(x=>({nm:[x.name],t:x.name,go:"cat|events",sum:[x.ex,x.short,x.long],S:saStr(x)})),...(j.history||[]).map(x=>({nm:[x.name],t:x.name,go:"cat|events",sum:[x.drop,x.lesson],S:saStr(x)}))]],
   ["gau","📐 투자지표",["indicators.json"],([j])=>(j.cards||[]).map(x=>({nm:[x.name],t:x.name,tag:x.vtxt||"확인 안 됨",d:x.date,go:"gau|"+x.id,sum:[x.now,(x.guide||{}).what,(x.guide||{}).why],S:[x.name,...saStr(x.guide||{})]}))],
@@ -4421,7 +4422,7 @@ function mineRe(){if(cSel().includes("watch"))return renderNews();({advisor:rend
 const myCode=c=>c.type==="us"?c.ticker||c.id.replace(/\.[A-Z]$/,""):c.id;
 function myTags(){const W=new Set(trkList().current.filter(c=>c.type!=="coin").map(c=>(c.type==="us"?"us:":"kr:")+myCode(c))),C=rvCards(),S=new Set([...((RVW&&RVW.items)||[]),...((RVW&&RVW.hold)||[])].map(x=>x.id));
   return o=>{const k=o.mk+":"+o.code,t=(o.tags||[]).filter(x=>x!=="감시"&&x!=="검토");if(W.has(k))t.unshift("감시");if(C[k]||S.has(k))t.push("검토");return t}}
-const tagEmpty=t=>t==="감시"&&!trkList().loading?'<p class="empty">아직 이 묶음에 보일 내 감시 종목이 없어요. 🔭 종목 감시에서 넣은 국내·미국 종목이 여기에 나와요. 새로 넣은 종목은 하루 안에 채워져요.</p>':"";
+const tagEmpty=t=>t==="감시"&&!trkList().loading?'<p class="empty">아직 이 묶음에 보일 내 감시 종목이 없어요. 🔭 종목 감시에서 넣은 국내·미국 종목이 여기에 나와요. 새로 넣은 종목은 하루 안에 채워져요.</p>':t==="늘림"?'<p class="empty">일요일마다 보드에 더한 종목이 여기에 나와요. 새로 더한 종목은 자료를 모으는 데 하루이틀 걸려요. 어떤 종목이 들어왔는지는 🔎 종목 발굴의 \'보드 종목 늘리기\'에서 바로 볼 수 있어요.</p>':"";
 const tagLoad=()=>Promise.all([WT||TRK?0:loadWatch(),RVW&&RAI?0:loadReview()]);
 /* 내 감시 목록 (사람마다 따로, 2026-12-14) — 워커 /api/track 이 로그인한 사람의 목록만 돌려줘요 */
 /* 저장하는 사이에 받은 옛 목록이 방금 바꾼 목록을 덮지 않게(2026-12-29) */
@@ -5374,7 +5375,22 @@ function tgDet(id){const t=tgOf(id);if(!t)return"";const S=t.state,ar=z=>z.sign>
     ${t.care.filter(c=>!t.sig.some(z=>c.startsWith(z.t))).length?`<p><b>함께 알아둘 점</b> ${esc(t.care.filter(c=>!t.sig.some(z=>c.startsWith(z.t))).join(" "))}</p>`:""}<p class="note">▲ 좋은 쪽, ▼ 부담이 되는 쪽, · 참고만 하는 것이에요. 사거나 팔라는 말이 아니고, 정한 규칙으로만 표시해요.</p></div>`}
 /* ---------- 🔎 종목 발굴 (SPEC.md 종목 발굴 마스터 스펙 v2.0) ---------- */
 let DSC=null,DAI=null,dsView=store.get("dsview","pass"),dsMk=store.get("dsmk","all"),dsSel=null;
-async function loadDiscover(){try{DSC=await getJSON("discover.json")}catch{DSC=DSC||{}}try{DAI=await getJSON("discover_ai.json")}catch{DAI=DAI||{items:{}}}if(cat==="discover")renderDiscover()}
+/* 🌱 보드 종목 늘리기 (2026-12-31 사용자 요청): collector/grow.py 가 한 주에 한 번 grow.json 에 적은 것을 보여요. 기준 숫자는 파일의 cap·step·limit 을 그대로 써요 */
+let GRW=null;
+function growBox(){const g=GRW;if(!g)return"";if(!g.log)return '<p class="note">보드 종목 늘리기 기록을 못 받았어요. 새로고침을 누르면 다시 받아요.</p>';
+  const I=g.items||{},n=Object.keys(I).length,x=g.log[g.log.length-1],stop=g.state==="paused",old=(Date.now()-Date.parse(x?x.at:g.updated))/36e5>g.max_age_hours+48;
+  const day=d=>d.slice(5).replace("-","/");
+  const tb=L=>`<table class="dt nst"><thead><tr><th>들어온 날</th><th>종목</th><th>시장</th><th>고른 까닭</th></tr></thead><tbody>${L.map(([i,v])=>`<tr><td class="mono">${day(v.since)}</td><td><b>${esc(v.n)}</b></td><td>${tkMk(i.slice(0,2))}</td><td>${esc(v.note)}</td></tr>`).join("")}</tbody></table>`;
+  const A=Object.entries(I).filter(([,v])=>v.why==="grow").sort((a,b)=>a[1].since<b[1].since?1:-1),L=g.limit;
+  return `<details class="sigbox gwb"${stop?" open":""}><summary><b>➕ 보드 종목 늘리기</b> <span class="sm">지금 ${n}곳 · 목표 ${g.cap}곳${stop?" · 잠시 멈춤":g.state==="full"?" · 목표를 채움":""}</span></summary>
+    <p>지분구조, 회사 프로필, 정정 공시, 내패턴_챠트에서 볼 수 있는 종목을 한 주에 ${g.step}곳씩 천천히 늘려요. 국내는 시가총액이 큰 순서로, 미국은 발굴 조건에 가까운 순서로 넣어요. 추천 종목이라는 뜻은 아니에요. 한 번 들어온 종목은 순위가 밀려도 남고, 거래정지나 상장폐지가 두 주 이어서 확인될 때만 빠져요.</p>
+    ${stop?x.stop.map(w=>`<p class="wsay"><b class="warn">⏸</b> 이번 주에는 종목을 더하지 않았어요. ${esc(w)} 다음 일요일에 다시 재서 풀렸으면 이어 가요.</p>`).join(""):""}
+    ${old?'<p class="wsay"><b class="warn">⏸</b> 이번 주 기록이 아직 없어요. 종목이 늘지 않고 있을 수 있어요.</p>':""}
+    ${x&&x.us&&!stop?`<p class="wsay"><b class="warn">⏸</b> 미국 종목은 잠시 더하지 않고 국내 종목으로 채웠어요. 나스닥의 기관·내부자 자료를 ${x.us==="기록 없음"?"받은 기록이 없어서":`${esc(x.us)} 뒤로 받지 못해서`} 지분구조가 빈칸이 되기 때문이에요. 다시 받아지면 저절로 이어 가요.</p>`:""}
+    ${x?`<p class="note">가장 최근은 ${ymdhm(x.at)}이고 ${x.add.length}곳을 더했어요.${x.auto?` 발굴·투자검토·시가총액 순위로 저절로 들어온 ${x.auto}곳도 ${g.step}곳 안에 세었어요.`:""} 공시를 모으는 시간이 하루 ${L.dart_min}분을 넘거나, 자료를 못 받은 종목의 비율이 처음보다 ${L.miss_pp}%포인트 넘게 늘면 저절로 멈춰요. 지금은 하루 ${x.min.dart_min}분이에요.</p>`:'<p class="note">첫 종목은 이번 주 종목 발굴이 끝나면 들어와요.</p>'}
+    ${A.length?tb(A.slice(0,g.step)):""}${A.length>g.step?`<details><summary class="sm">그 앞에 더한 종목 ${A.length-g.step}곳</summary>${tb(A.slice(g.step))}</details>`:""}
+    ${(g.out||[]).length?`<details><summary class="sm">보드에서 뺀 종목 ${g.out.length}곳</summary><ul>${g.out.slice().reverse().map(o=>`<li>${day(o.d)} ${esc(o.n)}: ${esc(o.why)}</li>`).join("")}</ul></details>`:""}</details>`}
+async function loadDiscover(){getJSON("grow.json").then(j=>{GRW=j},()=>{GRW=GRW||{}}).then(()=>{const b=$("dsc").querySelector("[data-grw]");if(b)b.innerHTML=growBox()});try{DSC=await getJSON("discover.json")}catch{DSC=DSC||{}}try{DAI=await getJSON("discover_ai.json")}catch{DAI=DAI||{items:{}}}if(cat==="discover")renderDiscover()}
 const dMoney=(v,mk)=>{if(v==null)return"-";const a=Math.abs(v);if(mk==="kr")return a>=1e12?(v/1e12).toFixed(1)+"조원":Math.round(v/1e8).toLocaleString()+"억원";return a>=1e9?"$"+(v/1e9).toFixed(1)+"B":"$"+Math.round(v/1e6).toLocaleString()+"M"};
 const fxNote=c=>c&&c.fx&&c.fx.date?`<p class="note">💱 이 회사의 실적 통화는 ${esc(c.fx.cur)}이에요. ${esc(c.fx.date)} 환율로 바꾼 달러 값이에요. <a href="${esc(/^https:/.test(c.fx.src)?c.fx.src:"#")}" target="_blank" rel="noopener">환율 출처</a></p>`:c&&c.fx_unk?`<p class="note">💱 이 회사의 실적 통화는 ${esc(c.fx_unk)}이에요. 환율을 못 받아서 금액과 PER은 비워 뒀어요.</p>`:"";
 /* SEC 자료에 다음 해 실적이 아직 없는 회사(us.old_fy): 목록의 표시와 상세의 설명 */
@@ -5495,7 +5511,7 @@ function renderDiscover(){const box=$("dsc");if(box.hidden)return;if(dsView==="h
       ${L.length?`<div class="wctl">${srtBtns("ds",[["score",-1,"정량 점수 순"],["ai",-1,"정성 점수 순"],["cap",-1,"시가총액 큰 순"],["rev",-1,"매출 성장 순"],["opm",-1,"영업이익률 순"],["roe",-1,"ROE 순"],["per",1,"PER 낮은 순"]])}<small class="sm">표의 칸 이름을 눌러도 정렬돼요. 한 번 더 누르면 반대로, 세 번째는 처음 순서로 돌아가요.</small></div>`:""}
       ${L.length?`<table class="dt wst srt" data-sk="ds"><thead><tr><th>회사</th><th class="r" data-k="cap">시가총액</th><th class="r" data-k="rev">매출 성장</th><th class="r hide-s" data-k="opm">영업이익률</th><th class="r hide-s" data-k="roe">ROE</th><th class="r hide-s" data-k="per">PER</th><th class="r" data-k="score">정량 점수</th><th class="r" data-k="ai">정성 점수</th><th class="hide-s">${dsView==="near"?"못 넘은 조건":"우대"}</th></tr></thead><tbody>${rows}</tbody></table>`:`<p class="empty">${dsView==="near"?"아깝게 빠진 회사가 없어요.":"이번 주에는 모든 조건을 통과한 회사가 없어요. '아깝게 빠진 곳'을 눌러 보세요."}</p>`}
       <p class="note">정량 점수: 매출·영업이익 성장, 영업이익률, ROE, ROIC, FCF 마진, PEG가 기준을 얼마나 넉넉히 넘는지(100점 만점). 정성 점수: 4단계 기술력·해자·공급망·지배구조 채점(100점 만점).</p></div>`}
-  box.innerHTML=top+tgBox(P.filter(c=>dsMk==="all"||c.mk===dsMk).map(c=>c.id),"data-dsi","조건을 통과한")+tkBox(DSC,dsMk)+body+scBox("discover")+scBox("trigger")+`<p class="insnote wide">자료: 네이버 증권(종목·시세), FnGuide(국내 재무제표·재무비율), DART 전자공시(국내 공시·사업보고서), 나스닥(미국 종목·시가총액), SEC EDGAR(미국 재무제표·공시·10-K). 조건은 저장소의 collector/screen_spec.yaml 숫자로 바꿀 수 있어요.${DSC.n_errors?` · 이번에 자료를 못 받은 곳 ${DSC.n_errors}건`:""}</p>`}
+  box.innerHTML=top+tgBox(P.filter(c=>dsMk==="all"||c.mk===dsMk).map(c=>c.id),"data-dsi","조건을 통과한")+tkBox(DSC,dsMk)+`<div class="wide" data-grw>${growBox()}</div>`+body+scBox("discover")+scBox("trigger")+`<p class="insnote wide">자료: 네이버 증권(종목·시세), FnGuide(국내 재무제표·재무비율), DART 전자공시(국내 공시·사업보고서), 나스닥(미국 종목·시가총액), SEC EDGAR(미국 재무제표·공시·10-K). 조건은 저장소의 collector/screen_spec.yaml 숫자로 바꿀 수 있어요.${DSC.n_errors?` · 이번에 자료를 못 받은 곳 ${DSC.n_errors}건`:""}</p>`}
 /* ---------- 🌱 투자검토: 유망 분야 지도·관찰 카드·새싹 후보 ---------- */
 let RVW=null,RAI=null,RCF={},rvView=(v=>["cards","map","sprout"].includes(v)?v:"cards")(store.get("rvview","cards")),rvMk=store.get("rvmk","all"),rvSel=null;
 let rvBad={},rvAgain=0; // 못 받은 파일. 받은 적이 있으면 지난 값을 그대로 두고, 없으면 '없어요'가 아니라 '못 받았어요'로 보여요
@@ -5665,7 +5681,7 @@ let GAU=null,gMkt=store.get("gmkt","kr");const gOpen=new Set(store.get("gopen",[
    미국 종목은 나스닥의 기관 보유·내부자 거래. 위에 한눈에 표, 종목을 누르면 아래에 자세히. */
 let OWN=null,oSel=store.get("osel",""),oTag=store.get("otag","감시");
 async function loadOwn(){try{OWN=await getJSON("ownership.json")}catch{OWN=OWN||{}}await tagLoad();if(cat==="own")renderOwn()}
-const O_TAGS=[["감시","🔭 감시 종목"],["발굴","🔎 종목 발굴"],["검토","🌱 투자검토"],["수급","🏦 시총 상위"],["전체","전체"]];
+const O_TAGS=[["감시","🔭 감시 종목"],["발굴","🔎 종목 발굴"],["검토","🌱 투자검토"],["수급","🏦 시총 상위"],["늘림","➕ 매주 더한 종목"],["전체","전체"]];
 const oKey=o=>o.mk+":"+o.code;
 const oPct=(v,d)=>v==null||isNaN(v)?"-":(+v).toFixed(d??(Math.abs(v)<1&&v!==0?2:1))+"%";
 const oPP=v=>v==null||isNaN(v)?'<span class="sm">-</span>':`<b class="${v>0?"up":v<0?"down":""}">${v>0?"+":""}${(+v).toFixed(2)}%p</b>`;
@@ -6797,7 +6813,7 @@ function whoView(){
   h+=`<div class="wide"><h3>분야별 방향 · ${P}${wbLag}</h3>
     <p class="wsay">${fo.length?`외국인과 기관이 <b class="up lbkc">함께 사는 분야</b>: ${fo.slice(0,4).map(esc).join(", ")}`:"외국인과 기관이 함께 사는 분야가 없어요"}.<br>${fx.length?`<b class="down lbkc">함께 파는 분야</b>: ${fx.slice(0,4).map(esc).join(", ")}`:"함께 파는 분야는 없어요"}.</p>
     <table class="dt wsec srt"><thead><tr><th>분야 <small class="sm">눌러서 종목 보기</small></th>${WHO.map(([,l])=>`<th class="r">${l}</th>`).join("")}<th class="r hide-s">외국인+기관<small class="sm"> 시총 대비</small></th><th class="r hide-s">1개월 주가</th><th class="r hide-s">외국인 보유율<small class="sm"> 3개월 변화</small></th><th class="hide-s">외국인+기관이<br>가장 많이 산 종목</th><th class="hide-s">외국인+기관<small class="sm"> 최근 20일</small></th></tr></thead><tbody>${sorted.map(srow).join("")}</tbody></table>
-    <p class="note">색이 진할수록 금액이 커요. 빨강 = 산 쪽, 파랑 = 판 쪽. 시총 대비 = (외국인+기관 순매수) ÷ 분야 시가총액이라, 분야 크기와 상관없이 얼마나 세게 샀는지 비교할 수 있어요. 1개월 주가·보유율 변화는 회사 크기(시총)만큼 무게를 둔 평균이에요. 코스피 시총 상위 200 · 코스닥 상위 100 · 국민연금 주요 보유 종목 기준이에요.</p></div>`;
+    <p class="note">색이 진할수록 금액이 커요. 빨강 = 산 쪽, 파랑 = 판 쪽. 시총 대비 = (외국인+기관 순매수) ÷ 분야 시가총액이라, 분야 크기와 상관없이 얼마나 세게 샀는지 비교할 수 있어요. 1개월 주가·보유율 변화는 회사 크기(시총)만큼 무게를 둔 평균이에요. 코스피 시총 상위 200 · 코스닥 상위 100 · 국민연금 주요 보유 종목에, 보드가 매주 더하거나 남겨 둔 국내 종목까지 합친 기준이에요.</p></div>`;
   const wk=new Set(watch.filter(k=>k.startsWith("kr:")).map(k=>k.slice(3)));
   let st=wb.stocks.filter(s=>(!wsec||s.sec===wsec)&&(!wstar||wk.has(s.c)));
   st=st.slice().sort((a,b)=>wside==="buy"?b[wwho][pi]-a[wwho][pi]:a[wwho][pi]-b[wwho][pi]).slice(0,wstar||wsec?80:30);
@@ -6893,7 +6909,7 @@ function flowView(){
   const top=`<div><h3>${tInv==="FOREIGNER"?"외국인":"기관"}이 많이 산 종목 · 판 종목 (${mmkt==="KOSPI"?"코스피":"코스닥"})</h3>${sel}${topNote}
     <div class="two"><table class="dt srt" data-part><thead><tr><th>#</th><th>많이 산 종목</th><th class="r">순매수(추정)</th><th class="r">등락</th></tr></thead><tbody>${lst(t.buy,"buy")}</tbody></table>
     <table class="dt srt" data-part><thead><tr><th>#</th><th>많이 판 종목</th><th class="r">순매도(추정)</th><th class="r">등락</th></tr></thead><tbody>${lst(t.sell,"sell")}</tbody></table></div>
-    <p class="note">${longP?`6개월·1년은 네이버가 순위를 주지 않아서, 시총 상위 종목(코스피 200 · 코스닥 100)의 날마다 순매수 금액(주식 수 × 그날 종가)을 ${longP[1]} 동안 더해 순위를 매겼어요.`:"금액은 순매수 주식 수 × 현재가로 계산한 추정치예요."}</p></div>`;
+    <p class="note">${longP?`6개월·1년은 네이버가 순위를 주지 않아서, 시총 상위 종목(코스피 200 · 코스닥 100)과 보드에 있는 국내 종목의 날마다 순매수 금액(주식 수 × 그날 종가)을 ${longP[1]} 동안 더해 순위를 매겼어요.`:"금액은 순매수 주식 수 × 현재가로 계산한 추정치예요."}</p></div>`;
   return flowCum()+inv+top+`<p class="insnote">자료: 네이버 증권(증시 자금, 순매수 상위), 다음 금융(투자자별 매매) · 10분마다 갱신 · 1년치까지 보관</p>`;
 }
 async function loadInsights(){try{const j=await getNew("insights.json");if(!j)return;insights=j}catch{}if(cat==="insight"||cat==="industry")renderNews()}
