@@ -88,3 +88,37 @@ test("긴 아이디여도 머리글이 화면 밖으로 넘치지 않음", { ski
     }
   } finally { await browser.close(); server.close(); }
 });
+
+test("위쪽 시세 띠: 긴 종목 이름이 두 줄로 나뉘거나 잘리지 않음", { skip: chromium ? false : "playwright 없음", timeout: 90000 }, async () => {
+  const types = { html: "text/html", js: "text/javascript", json: "application/json" };
+  const file = (p) => readFileSync(new URL(`../docs${p}`, import.meta.url));
+  const server = createServer((req, res) => {
+    const path = decodeURIComponent(req.url.split("?")[0]);
+    try { const body = path === "/api/me" ? '{"id":"t","admin":true}' : path === "/api/track" ? file("/watch_list.json") : file(path); res.setHeader("content-type", `${path.startsWith("/api/") ? types.json : types[path.split(".").pop()] || "text/plain"}; charset=utf-8`); res.end(body); }
+    catch { res.statusCode = 404; res.end(); }
+  });
+  await new Promise((ok) => server.listen(0, "localhost", ok));
+  const browser = await chromium.launch();
+  try {
+    const p = await browser.newPage({ viewport: { width: 1920, height: 800 } });
+    const errors = []; p.on("pageerror", (e) => errors.push(e.message));
+    await p.addInitScript(() => localStorage.setItem("abseen", "1")); await p.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
+    // 비트코인 원화는 자릿수가 가장 길어서 실제처럼 넣고 재요
+    await p.route(/api\.upbit\.com\/v1\/ticker/, (r) => r.fulfill({ headers: { "access-control-allow-origin": "*" }, json: new URL(r.request().url()).searchParams.get("markets").split(",").map((m) => ({ market: m, trade_price: m === "KRW-BTC" ? 131250000 : 1020, signed_change_rate: -0.0131, acc_trade_price_24h: 1e11, prev_closing_price: 1000 })) }));
+    await p.goto(`http://localhost:${server.address().port}/index.html`);
+    await p.waitForSelector("#today .tkr.wt b:not(:empty)", { state: "attached" }); await p.waitForSelector("#today .tt"); await p.waitForTimeout(800);
+    const bad = [];
+    for (const width of [2560, 1920, 1800, 1700, 1600, 1536, 1501, 1440, 1366, 1300, 1251, 1150, 1000, 820]) {
+      await p.setViewportSize({ width, height: 800 }); await p.waitForTimeout(350);
+      bad.push(...await p.evaluate((w) => {
+        const o = [], t = document.querySelector("#today"), shown = (e) => e.offsetParent !== null;
+        if (!t.querySelector(".tkr.wt")) o.push("종목 줄이 없음");
+        for (const e of t.querySelectorAll(".tkr.ln")) o.push(`두 줄 ${e.textContent}`);
+        for (const e of t.querySelectorAll(".tkr .n,.tkr,.tks span")) if (shown(e) && e.scrollWidth > e.clientWidth + 1) o.push(`잘림 ${e.textContent}`);
+        for (const [box, kids] of [[".tkc", ".tkr>*,.tks"], [".tt", "*"], ["#today", ".tkbox,.tt"]]) for (const b of box === "#today" ? [t] : t.querySelectorAll(box)) { if (!shown(b)) continue; const R = b.getBoundingClientRect(); for (const k of b.querySelectorAll(kids)) if (shown(k) && k.getBoundingClientRect().right > R.right + 1) o.push(`칸 밖 ${k.textContent.slice(0, 20)}`); }
+        return o.map((x) => `${w}: ${x}`);
+      }, width));
+    }
+    assert.deepEqual(bad, []); assert.deepEqual(errors, []);
+  } finally { await browser.close(); server.close(); }
+});
