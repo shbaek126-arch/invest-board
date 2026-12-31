@@ -1,0 +1,41 @@
+name: 임시 확인(공공데이터포털)
+on:
+  push:
+    branches: [claude/project-thread-3sz1g6]
+    paths: [".github/workflows/probe_datago.yml"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - env:
+          K: ${{ secrets.DATA_GO_KR_KEY }}
+        run: |
+          cat > /tmp/p.py <<'P'
+          import os, urllib.error, urllib.parse, urllib.request
+          K = os.environ.get("K", "").strip()
+          print("key set", bool(K))   # 열쇠·길이·요청 주소는 찍지 않아요
+          k = urllib.parse.quote(urllib.parse.unquote(K), safe="")
+          B = "https://apis.data.go.kr/1160100/"
+          def hide(t):
+              for z in (K, k, urllib.parse.unquote(K)):
+                  if z: t = t.replace(z, "***")
+              return t
+          def go(p):
+              try:
+                  t = urllib.request.urlopen(f"{B}{p}?serviceKey={k}&resultType=json&numOfRows=2&pageNo=1", timeout=25).read().decode("utf-8", "replace")
+              except urllib.error.HTTPError as e:
+                  t = f"HTTP {e.code} " + e.read().decode("utf-8", "replace")[:200]
+              except Exception as e:
+                  t = "ERR " + type(e).__name__
+              print("==", p); print(hide(t)[:1400], flush=True)
+          for s, o in (("GetStockSecuritiesInfoService", "getStockPriceInfo"), ("GetMarketIndexInfoService", "getStockMarketIndex"), ("GetSecuritiesProductInfoService", "getETFPriceInfo"),
+                       ("GetDerivativeProductInfoService", "getStockFuturesPriceInfo"), ("GetDerivativeProductInfoService", "getOptionsPriceInfo"), ("GetGeneralProductInfoService", "getGoldPriceInfo"),
+                       ("GetGeneralProductInfoService", "getOilPriceInfo"), ("GetKrxListedInfoService", "getItemInfo")):
+              go(f"{s}_V3/{o}_V3")
+          P
+          python3 /tmp/p.py
