@@ -293,6 +293,11 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .vpok{display:flex;align-items:center;gap:6px;margin-top:6px;font-weight:700;cursor:pointer}.vpok input{width:16px;height:16px}
 .vpwrap{overflow-x:auto}.vpt{width:100%;border-collapse:collapse;font-size:13px}.vpt th,.vpt td{border-bottom:1px solid var(--rule2);padding:5px 6px;text-align:left;white-space:nowrap}.vpt th.r,.vpt td.r{text-align:right}
 .vpt td.nm b{display:block}.vpt td.nm small{color:var(--mute);font-size:11px}
+/* 종목 이름 왼쪽의 ▲▼ 순서 단추(2026-12-31). 이름·계좌·합계 줄이 모두 같은 만큼 안으로 들어가요 */
+.vpt.vpod :is(thead th:first-child,td.nm,td.vpst){padding-left:36px}.vpt.vpod .vplot td.nm{padding-left:44px}.vpt.vpod td.nm{position:relative}
+.vpmv{position:absolute;left:2px;top:50%;transform:translateY(-50%);display:grid;gap:3px}.vpmv button{width:26px;height:20px;padding:0;border:1px solid var(--rule2);border-radius:3px;background:transparent;color:var(--teal);font:inherit;font-size:10px;line-height:1;cursor:pointer}.vpmv button:not(:disabled):hover,.vpmv button:focus-visible{border-color:var(--teal);outline:none}.vpmv button:disabled{opacity:.3;cursor:default}
+/* 휴대폰은 폭이 좁아 이름 아래에 나란히 둬요 */
+@media(max-width:760px){.vpt.vpod :is(thead th:first-child,td.nm,td.vpst){padding-left:2px}.vpt.vpod .vplot td.nm{padding-left:2px}.vpmv{position:static;transform:none;display:flex;width:max-content;gap:6px;margin-top:4px}.vpmv button{width:34px;height:26px;font-size:12px}}
 .vpin{width:110px;background:transparent;color:var(--ink);border:1px solid var(--rule2);border-radius:3px;padding:4px 6px;font:inherit;text-align:right}.vpin:focus{outline:none;border-color:var(--teal)}.vpin:disabled{opacity:.5}
 .vpsum td{border-top:2px solid var(--rule2);font-size:14px}.vpadd{display:inline-block;margin-top:3px;border:1px solid var(--rule2);background:transparent;color:var(--teal);font:inherit;font-size:11px;padding:1px 7px;border-radius:3px;cursor:pointer}
 .vphead td{border-bottom:0;padding-bottom:0}.vphead td.nm small{display:inline;margin-left:6px}.vphead .vpadd{margin:0 0 0 8px}
@@ -4446,12 +4451,15 @@ async function trkSave(L,msg){trkN++;trkBusy++;TRK={...L,updated:new Date().toIS
     setTimeout(loadWatch,100000);setTimeout(loadWatch,200000)}catch(e){wtMsg="⚠ "+e.message}
   trkN++;trkBusy--;renderTrack();if(cat==="staples")renderStp()}
 /* ▲▼ 순서 바꾸기: 화면은 바로 바꾸고, 저장은 마지막으로 누른 뒤 1.2초 있다가 한 번만 (순서만 바뀌면 다시 모으지 않아요) */
-let trkMvT=null;
+let trkMvT=null,vpOrd="";const ordMsg=m=>{wtMsg=vpOrd=m;const e=$("vpomsg");if(e)e.textContent=m};
 function trkMove(id,d){const L=trkList();const cur=L.current.slice(),i=cur.findIndex(x=>x.id===id),j=i+d;if(i<0||j<0||j>=cur.length)return;[cur[i],cur[j]]=[cur[j],cur[i]];
-  trkN++;TRK={...(TRK||{}),start:L.start,current:cur,past:L.past};wtMsg="";renderTrack();renderToday();
-  requestAnimationFrame(()=>document.querySelector(`[data-wmv="${CSS.escape(id)}"][data-d="${d}"]:not([disabled])`)?.focus());
+  trkN++;TRK={...(TRK||{}),start:L.start,current:cur,past:L.past};ordMsg("");
+  /* 모의투자 표를 칸 제목으로 정렬해 둔 채 옮기면 옮긴 자리가 안 보이니 정렬을 풀고 내가 정한 순서로 보여요 */
+  if(cat==="vinv"){const t=document.querySelector(".vpt");if(t&&t.__k&&srtSt(t.__k)){srtSet(t.__k,null);vpOrd="칸 제목 정렬을 풀고 내가 정한 순서로 보여요."}}
+  vpRender();renderToday();
+  requestAnimationFrame(()=>{const b=[d,-d].map(x=>document.querySelector(`${cat==="vinv"?"#vpv ":""}[data-wmv="${CSS.escape(id)}"][data-d="${x}"]:not([disabled])`)).find(Boolean);b?.focus()});
   clearTimeout(trkMvT);trkMvT=setTimeout(async()=>{try{const r=await fetch("api/track",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({start:TRK.start,current:TRK.current,past:TRK.past})});const j=await r.json().catch(()=>({}));
-    if(!r.ok||!j.ok)throw new Error(j.error||"저장 실패 "+r.status);wtMsg="순서를 저장했어요."}catch(e){wtMsg="⚠ 순서 저장 실패: "+e.message}const m=document.querySelector(".wtbar .wmsg");if(m)m.textContent=wtMsg;else document.querySelector(".wtbar")?.insertAdjacentHTML("beforeend",`<small class="wmsg">${esc(wtMsg)}</small>`)},1200)}
+    if(!r.ok||!j.ok)throw new Error(j.error||"저장 실패 "+r.status);ordMsg("순서를 저장했어요.")}catch(e){ordMsg("⚠ 순서 저장 실패: "+e.message)}const m=document.querySelector(".wtbar .wmsg");if(m)m.textContent=wtMsg;else document.querySelector(".wtbar")?.insertAdjacentHTML("beforeend",`<small class="wmsg">${esc(wtMsg)}</small>`)},1200)}
 function trkAdd(k,alt){const it=all.get(k)||alt;if(!it)return;const L=trkList();if(L.current.some(x=>x.id===cfgOf(it).id))return;if(L.current.length>=TRK_MAX){wtMsg=TRK_MAX+"개까지 감시할 수 있어요. 먼저 하나를 빼 주세요.";renderTrack();return}
   const c=cfgOf(it);const old=L.past.find(x=>x.id===c.id);const nc={...(old||{}),...c,since:todayK()};delete nc.until;
   wtAdd=false;trkSave({start:L.start,current:[...L.current,nc],past:L.past.filter(x=>x.id!==c.id)},`${it.name}을(를) 추가했어요.`)}
@@ -4484,21 +4492,24 @@ function vpOut(r){const cl=sgn(r.pl);
 function vpFoot(L){const t=vpTotal(L);if(!t.n)return `<tr><td colspan="8" class="note">수량과 평단가를 넣으면 합계가 나와요.</td></tr>`;const cl=sgn(t.pl);
   return `<tr class="vpsum"><td colspan="3" class="vpst"><b>합계</b> <small class="sm">${t.n}종목 · 원화 기준${L.current.some(c=>c.type==="us")&&t.fx?` · 미국주식은 원/달러 ${t.fx.toLocaleString("ko-KR")}원으로 바꿔 더함`:""}${t.miss?` · 시세를 못 받은 ${t.miss}종목은 빠짐`:""}</small></td><td class="vph"></td><td class="r mono vph">${vpWon(t.buy)}</td><td class="r mono vph">${vpWon(t.val)}</td><td class="r mono ${cl}">${(t.pl>0?"+":t.pl<0?"−":"")+vpWon(Math.abs(t.pl))}</td><td class="r mono ${cl}"><b>${vpPct(t.pct)}</b></td></tr>`}
 const vpKind=c=>c.type==="kr"?"국내주식":c.type==="us"?"미국주식":"코인",vpUnit=c=>c.type==="us"?"달러($)":"원";
-function vpRows(c,ok){const L=vpLots(c.id),multi=L.length>1,dis=ok?"":"disabled",k=esc(c.id);
+function vpRows(c,ok,ix,n){const L=vpLots(c.id),multi=L.length>1,dis=ok?"":"disabled",k=esc(c.id);
+  const mb=(d,a,t,off)=>`<button type="button" data-wmv="${k}" data-d="${d}" ${off?"disabled":""} title="${t}로 옮기기" aria-label="${esc(c.name)} ${t}로 옮기기">${a}</button>`;
+  const mv=n>1?`<span class="vpmv">${mb(-1,"▲","위",ix<=0)}${mb(1,"▼","아래",ix>=n-1)}</span>`:"";
   const add=ok&&L.length<VP_LOTS?`<button class="vpadd" data-vpaddlot="${k}" title="같은 종목을 다른 계좌로 따로 넣기">＋ 계좌</button>`:"";
   const inQ=(i,l)=>`<td class="r"><input class="vpin mono" inputmode="decimal" data-vpq="${k}|${i}" value="${esc(String(l.q??""))}" placeholder="수량" aria-label="${esc(c.name)} 수량" ${dis}></td>`;
   const inA=(i,l)=>`<td class="r"><input class="vpin mono" inputmode="decimal" data-vpa="${k}|${i}" value="${esc(String(l.a??""))}" placeholder="${vpUnit(c)}" aria-label="${esc(c.name)} 평단가(${vpUnit(c)})" ${dis}></td>`;
-  if(!multi)return `<tr data-vprow="${k}|0"><td class="nm"><b>${esc(c.name)}</b>${mkb(c.id,c.name)}<small>${vpKind(c)}</small>${add}</td>${inQ(0,L[0])}${inA(0,L[0])}${vpOut(vpLotCalc(c,L[0]))}</tr>`;
-  return `<tr class="vphead"><td class="nm" colspan="8"><b>${esc(c.name)}</b>${mkb(c.id,c.name)}<small>${vpKind(c)} · 계좌 ${L.length}개</small>${add}</td></tr>`+
+  if(!multi)return `<tr data-vprow="${k}|0"><td class="nm"><b>${esc(c.name)}</b>${mkb(c.id,c.name)}<small>${vpKind(c)}</small>${add}${mv}</td>${inQ(0,L[0])}${inA(0,L[0])}${vpOut(vpLotCalc(c,L[0]))}</tr>`;
+  return `<tr class="vphead"><td class="nm" colspan="8"><b>${esc(c.name)}</b>${mkb(c.id,c.name)}<small>${vpKind(c)} · 계좌 ${L.length}개</small>${add}${mv}</td></tr>`+
     L.map((l,i)=>`<tr class="vplot" data-vprow="${k}|${i}"><td class="nm"><span class="vpln"><input class="vpname" maxlength="12" data-vpn="${k}|${i}" value="${esc(l.n||"")}" placeholder="계좌 ${i+1}" aria-label="${esc(c.name)} 계좌 이름" ${dis}>${ok?`<button class="vpdel" data-vpdellot="${k}|${i}" title="이 계좌 줄 빼기">✕</button>`:""}</span></td>${inQ(i,l)}${inA(i,l)}${vpOut(vpLotCalc(c,l))}</tr>`).join("")+
     `<tr class="vpsub" data-vpsub="${k}"><td colspan="3" class="vpst"><b>${esc(c.name)} 합계</b> <small class="sm" data-vpavg="${k}">${vpAvgTxt(c)}</small></td>${vpOut(vpCalc(c))}</tr>`}
 function vpAvgTxt(c){const r=vpCalc(c);return r.buy?`${(+r.q.toFixed(8)).toLocaleString("ko-KR")}${c.type==="kr"||c.type==="us"?"주":"개"} · 평균 ${vpMoney(r.a,r.usd)}`:""}
 function vpSection(L){if(!canEdit()||!L.current.length)return"";const V=VPF||{ok:false,pos:{}};const ok=V.ok;
-  const rows=L.current.map(c=>vpRows(c,ok)).join("");
+  const rows=L.current.map((c,i)=>vpRows(c,ok,i,L.current.length)).join("");
   return `<div class="wide vpf"><h3>💼 모의투자 연습 <small class="sm">내 감시 종목에 가정한 수량·평단가를 넣어 보기</small></h3>
     <div class="vpnote"><b>조건</b> ${VP_WHAT} 여기에 넣는 수량·평단가는 <b>모의투자 값</b>이에요. 본인이 실제로 투자한다고 가정하고 연습해 보는 곳이며, 실제 계좌·주문과는 연결되지 않아요. 넣은 값은 내 아이디에만 저장되고 다른 사용자에게는 보이지 않아요. 손익은 지금 시세로 계산한 참고 값이에요.
       <label class="vpok"><input type="checkbox" data-vpok ${ok?"checked":""}> 위 조건을 이해했고, 모의투자로 써 볼게요</label></div>
-    <div class="vpwrap"><table class="vpt srt"><thead><tr><th>종목</th><th class="r" data-ns>수량</th><th class="r" data-ns>평단가</th><th class="r vph">현재가</th><th class="r vph">매입금액</th><th class="r vph">평가금액</th><th class="r">손익</th><th class="r">수익률</th></tr></thead>
+    ${L.current.length>1?`<p class="tapnote" data-nohg>종목마다 있는 ▲▼를 누르면 순서가 바뀌고 저절로 저장돼요. 🔭 종목 감시도 같은 순서로 보여요. <b id="vpomsg" class="wmsg" role="status">${esc(vpOrd)}</b></p>`:""}
+    <div class="vpwrap"><table class="vpt srt${L.current.length>1?" vpod":""}"><thead><tr><th>종목</th><th class="r" data-ns>수량</th><th class="r" data-ns>평단가</th><th class="r vph">현재가</th><th class="r vph">매입금액</th><th class="r vph">평가금액</th><th class="r">손익</th><th class="r">수익률</th></tr></thead>
     <tbody>${rows}</tbody><tfoot id="vpfoot">${vpFoot(L)}</tfoot></table></div>
     <div class="vpbar"><button class="wadd" data-vpsave ${ok?"":"disabled"}>저장</button><small class="sm">국내주식·코인 평단가는 원, 미국주식은 달러로 넣어요. 계좌가 여러 개면 종목 옆 ＋ 계좌로 줄을 나눠 넣어요(종목마다 ${VP_LOTS}개까지). 저장하지 않으면 새로 고칠 때 사라져요.</small>${vpMsg?`<small class="wmsg">${esc(vpMsg)}</small>`:""}</div></div>`}
 function vpDirty(){vpMsg="저장하지 않은 값이 있어요.";const m=document.querySelector(".vpbar .wmsg");if(m)m.textContent=vpMsg;else document.querySelector(".vpbar")?.insertAdjacentHTML("beforeend",`<small class="wmsg">${vpMsg}</small>`)}
@@ -4527,7 +4538,7 @@ function renderVinv(){const box=$("vpv");if(!box)return;$("cnt").textContent="";
   if(!canEdit()){box.innerHTML=`<h3 style="margin:0">💼 모의투자</h3><p class="empty">${VP_WHAT}<br>로그인하면 나만의 모의투자를 연습해 볼 수 있어요.</p>`;return}
   const head=`<div class="tq wide"><h3 style="margin:0">💼 모의투자</h3><small class="sm">${VP_WHAT}<br>${acct?`👤 ${esc(acct.id)} · `:""}🔭 종목 감시에 넣은 내 종목으로 연습해 보기 · 시세는 실시간(국내·미국 네이버, 코인 업비트)</small></div>`;
   if(!L.current.length){box.innerHTML=head+`<p class="empty wide">${L.loading?"내 종목을 불러오는 중이에요.":"아직 감시하는 종목이 없어요. 먼저 🔭 종목 감시에서 종목을 넣어 주세요."} <button class="lnk" data-c="track">🔭 종목 감시 열기</button></p>`;return}
-  box.innerHTML=head+vpSection(L)+vpTrend(L)+vpRisk(L)+vpInfo(L)+`<p class="insnote wide">종목을 더하거나 빼려면 <button class="lnk" data-c="track">🔭 종목 감시</button>에서 바꿔요. 순서도 종목 감시의 ▲▼ 순서를 따라요.</p>`}
+  box.innerHTML=head+vpSection(L)+vpTrend(L)+vpRisk(L)+vpInfo(L)+`<p class="insnote wide">종목을 더하거나 빼려면 <button class="lnk" data-c="track">🔭 종목 감시</button>에서 바꿔요. 순서는 표의 ▲▼로 바꾸고, 두 화면이 같은 순서를 써요.</p>`}
 /* ---------- 🔗 묶어서 보는 위험 (2026-12-22): 내 종목이 얼마나 같은 방향으로 움직이나 ----------
    감시 자료의 날마다 종가(chart)로 하루 등락의 상관계수를 화면에서 계산해요. 비중은 모의투자 값으로 이 화면 안에서만 셈하고 어디에도 보내지 않아요 */
 const CO_N=90,CO_MIN=40,CO_HI=.7,CO_MID=.4;
