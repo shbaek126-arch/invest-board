@@ -331,8 +331,9 @@ def main():
             for x in D:      # 하루 치가 커서 새 날부터 하루씩. 시간이 모자라면 다음 번에 이어 받아요
                 if x not in H:
                     v = view(rows(k, 10000, basDt=x, **extra))
-                    if v:
-                        H[x] = v
+                    if not v:            # 줄은 왔는데 코스피200 이 없으면 이름이 바뀐 것. 날마다 헛되이 다시 받지 않아요
+                        raise Fail("코스피200 줄을 찾지 못했어요")
+                    H[x] = v
         finally:
             for x in sorted(H)[:-KEEP[k]]:
                 del H[x]
