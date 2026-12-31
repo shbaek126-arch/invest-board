@@ -1,0 +1,29 @@
+name: 임시 수집 시험
+on:
+  push:
+    branches: [claude/project-thread-3sz1g6]
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - run: pip install -q requests
+      - env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: time python -u collector/krxpx.py --budget 8
+      - if: always()
+        run: ls -la docs/krx_px.json docs/krx_close.json data/krx_px_cache.json
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: px
+          path: |
+            docs/krx_px.json
+            docs/krx_close.json
+            data/krx_px_cache.json
+          retention-days: 1
