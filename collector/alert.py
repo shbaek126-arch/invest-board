@@ -5,6 +5,7 @@ watch.yml 이 1시간마다 감시 종목을 모은 바로 뒤에 돌아요. 그
   python collector/alert.py --dry    보내지 않고 글만 출력
 
 보내는 것(관리자 감시 종목만): 중요 공시(watch.py 의 key), 고위험 정정, 하루 급등락, 내일 일정(한국 저녁 6시 뒤 한 번).
+내패턴_챠트(mypattern.py): 관리자 감시 종목의 1차·2차·해제. 같은 신호는 한 번만 보내요.
 시장 지표: 보이토스가 추적하는 선을 넘거나 되돌아온 것(gaugewatch.py 의 log).
 비밀값: 저장소 Secrets 의 TG_TOKEN(봇 열쇠)·TG_CHAT(받는 사람 번호). 없으면 조용히 끝나요. 로그·파일에 적지 않아요.
 글에는 공개 자료만 넣어요. 보유 수량·평단·보유 여부는 읽지도 적지도 않고, 사라·팔아라도 쓰지 않아요.
@@ -18,6 +19,7 @@ from pathlib import Path
 
 import requests
 
+import mypattern
 from fredcache import relay_base
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -40,6 +42,28 @@ def load(p):
 
 def e(t):
     return html.escape(str(t or ""), quote=True)
+
+
+def pattern(j, watch, now, was=()):
+    """📈 내패턴_챠트 알림. 1차에는 '매수 검토해 볼 만함'을 적지 않고, 해제는 앞서 1차나 2차를 보낸 신호만 알려요"""
+    if not j or not j.get("updated") or (now - datetime.fromisoformat(j["updated"])).total_seconds() / 3600 > j.get("max_age_hours", 96):
+        return []
+    R, out = load(D / "data" / "chart_pattern_rules.json"), []
+    mine = {f"{it['type']}:{it['id'].split('.')[0]}" for it in watch.get("items") or [] if it.get("status") == "current" and (it.get("cfg") or {}).get("adm")}
+    for k, r, s in mypattern.alerts(j, now.astimezone(KST), FRESH_DAYS, mine):
+        nm, L = e(r["name"]), R["stages"][s]
+        if s == "invalidated":
+            if not any(k.replace(":invalidated:", f":{q}:") in was for q in mypattern.LIVE):
+                continue
+            t = f"<b>📈 내패턴 해제 · {nm}</b>\n{e(R['invalidation_reasons'][r['invalidation_reason']])} {e(r.get('invalidation_note'))}\n{e(r['ended_at'])} 종가 기준"
+        elif s == mypattern.LIVE[0]:
+            t = f"<b>📈 내패턴 1차 알람 · {nm}</b>\n{e(L['label'])}\n{e(L['what'])}\n{e(r['stage1_triggered_at'])} 종가 기준"
+        else:
+            if r.get("hold"):
+                continue
+            t = f"<b>📈 내패턴 2차 알람 · {nm}</b>\n{e(L['label'])}\n{e(R['review_label'])}: {e(R['review_note'])}\n1차 {e(r['stage1_triggered_at'])}, 2차 {e(r['stage2_triggered_at'])} 종가 기준"
+        out.append((k, t))
+    return out
 
 
 def events(watch, agenda, now, gauge=None):
@@ -92,6 +116,7 @@ def send(tok, chat, text, quiet):
 def main():
     now = datetime.now(timezone.utc)
     ev = events(load(D / "watch.json"), load(D / "agenda.json"), now, load(D / "indicators.json").get("watch"))
+    ev += pattern(load(D / "my_pattern.json"), load(D / "watch.json"), now, {x["k"] for x in load(OUT).get("sent") or []})
     if "--dry" in sys.argv:
         for k, t in ev:
             print(k, "\n" + t + "\n")
