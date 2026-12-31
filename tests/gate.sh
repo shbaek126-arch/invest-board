@@ -22,6 +22,7 @@ echo "== 5/11 공시 다중 정정 경고(정정 차수·정정요구·굵은 �
 python3 tests/test_amend.py
 echo "== 6/11 정정 이력 장부(append-only)·보류 표기·조회 기간 외 정정"
 python3 tests/test_corrections.py
+node --test tests/test_corr_view.mjs
 echo "== 7/11 로그인 없는 점검 묶음(인증 정보 가림·경로 분류)"
 python3 tests/test_boardcheck.py
 echo "== 8/11 투자검토 카드 ↔ 최근 분기 실적"
