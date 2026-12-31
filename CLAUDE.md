@@ -329,3 +329,9 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
    - 기준 숫자와 이름은 `docs/data/chart_pattern_rules.json` 의 `rules`·`stages` 한 곳에만 있어요. 보드가 정한 기준이고 과거 성과로 시험하지 않았어요. 바꾸면 화면 `mpRules`·`tips.js`·`about_guide.json` 도 함께 봐요.
    - `reference_examples` 의 참고 차트는 상세 창의 `참고 흐름(과거 전개 비교)`에만 보여요. 판정·카드·알림·음성에 쓰지 않고, 그림은 `docs/ref/` 에만 둬요. 그림에서 확인하지 못한 종목·날짜는 `unverified` 에 적어요.
    - 알림은 단계마다 한 번이고, 해제는 앞서 알린 신호만 보내요(`alert.py` `pattern`). 상세 창(`#mpdw`)은 `pushState` 로 열고 닫기·뒤로·Esc 는 창만 닫아요. 다른 아이디의 감시 종목(`watch_only`)은 보이지 않아요. 회귀 테스트 `tests/test_mypattern.py`·`tests/test_mypattern.mjs`(게이트 9/11).
+
+45. **종목별 매수·매도 추세 (2026-12-31 사용자 요청)**
+   - 투자자마다 기간별 숫자·추세 이름·쌓아 본 그래프·날마다 숫자를 함께 보여요(`ivTable`·`ivChart`·`ivDays`). 기관·수급의 '누가 사고 파나'(`#ivp`)와 종목 감시 '수급'이 같은 표예요. 처음에는 내 감시 종목이 나오고, 다른 아이디의 종목은 넣지 않아요.
+   - 자료는 `whobuys.py` 의 `write_inv` 가 `docs/inv/<코드>.json`(data 브랜치, 260거래일)에 적어요. `그 밖`은 0에서 외국인·기관·개인을 뺀 값이고, 개인이 추정인 날(최근 60거래일보다 앞)은 비워요.
+   - 추세 이름의 기준(`IV_DIR`)이나 이름(`ivDir`)을 바꾸면 `tips.js` 의 `.ivd` 와 '이렇게 읽어요' 문장도 함께 바꿔요.
+   - 연기금·보험·투신·은행·사모·금융투자는 지금 받는 자료가 종목별로 나눠 주지 않아서 기관 한 줄로 두고 그 까닭을 적어요. 시장 전체 비율로 나눠 추정하지 않아요. 회귀 테스트 `tests/test_invfile.py`·`tests/test_invtrend.mjs`(게이트 9/11).

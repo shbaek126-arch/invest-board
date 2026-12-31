@@ -43,6 +43,8 @@ node --test tests/test_score_view.mjs
 python3 tests/test_trigger.py
 node --test tests/test_trigger.mjs
 python3 tests/test_flows.py
+python3 tests/test_invfile.py
+node --test tests/test_invtrend.mjs
 python3 tests/test_krclose.py
 python3 tests/test_feeds.py
 python3 tests/test_excerpt.py
