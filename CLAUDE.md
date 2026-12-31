@@ -7,7 +7,7 @@
   `python3 collector/datasync.py pull` 을 실행해서 최신 자료를 받아 오세요.
   (`briefing.py --dump`, `hangyeol.py` 는 Actions 밖에서 돌리면 알아서 한 번 받아 와요.)
 - main 에서 사람이·예약 작업이 직접 쓰는 파일만 main 에 커밋해요:
-  `docs/index.html`, `docs/advisor.json`, `docs/briefing_ai.json`, `docs/news_why.json`, `docs/coins.json`, `docs/discover_ai.json`, `docs/review_ai.json`, `docs/profile_ai.json`, `docs/profile_deep/`(🏢 회사 프로필 항목별 인사이트, 회사마다 파일 하나), `docs/checks_ai.json`(보이토스 확인 보고), `docs/watch_ai.json`(🧭 종목별 종합 점검), `docs/watch_research.json`(🔬 종목 딥리서치·교차검증), `docs/industry_ai.json`(🩺 산업 진단), `docs/flow_ai.json`(🧭 산업군별 소식 인사이트와 보드가 더한 테마), `docs/coin_track_ai.json`(🧿 코인 추적 판단), `docs/commodity_ai.json`·`docs/data/commodity_guide.json`·`docs/data/commodity_firms.json`(🛢️ 원자재 풀이, 읽는 법, 연결되는 회사), `docs/data/staples_firms.json`·`docs/data/staples_reports.json`(🛒 필수소비재 업체·회사 발표 풀이와 기관 리포트 이력), `docs/data/event_guide.json`·`event_calendar.json`·`event_ai.json`·`event_backlog.json`(🗓️ 지표해석), `docs/data/monitor_guide.json`(신용·정책·실적 세 항목의 읽는 법), `docs/data/crypto_laws.json`(⚖️ 가상자산 법안 풀이), `docs/data/xrp_etf.json`(XRP ETF 성격·수수료), `docs/data/inst_profile.json`(세계 기관 소개·자산 순위), `docs/data/about_guide.json`(📢 인베스트 보드 설명), `docs/data/chart_pattern_rules.json`·`docs/data/chart_pattern_example.json`·`docs/ref/`(📈 내패턴_챠트 기준, 설명 그림의 예시 흐름, 참고 차트 그림), `docs/permits.json`(✅ 허락받은 출처), `docs/tts_lexicon.json`(음성 발음 사전), 코드(collector/, relay/, .github/).
+  `docs/index.html`, `docs/advisor.json`, `docs/briefing_ai.json`, `docs/news_why.json`, `docs/coins.json`, `docs/discover_ai.json`, `docs/review_ai.json`, `docs/profile_ai.json`, `docs/profile_deep/`(🏢 회사 프로필 항목별 인사이트, 회사마다 파일 하나), `docs/checks_ai.json`(보이토스 확인 보고), `docs/watch_ai.json`(🧭 종목별 종합 점검), `docs/watch_research.json`(🔬 종목 딥리서치·교차검증), `docs/industry_ai.json`(🩺 산업 진단), `docs/flow_ai.json`(🧭 산업군별 소식 인사이트와 보드가 더한 테마), `docs/coin_track_ai.json`(🧿 코인 추적 판단), `docs/commodity_ai.json`·`docs/data/commodity_guide.json`·`docs/data/commodity_firms.json`(🛢️ 원자재 풀이, 읽는 법, 연결되는 회사), `docs/data/staples_firms.json`·`docs/data/staples_reports.json`(🛒 필수소비재 업체·회사 발표 풀이와 기관 리포트 이력), `docs/data/event_guide.json`·`event_calendar.json`·`event_ai.json`·`event_backlog.json`(🗓️ 지표해석), `docs/data/monitor_guide.json`(신용·정책·실적 세 항목의 읽는 법), `docs/data/crypto_laws.json`(⚖️ 가상자산 법안 풀이), `docs/data/xrp_etf.json`(XRP ETF 성격·수수료), `docs/data/krx_guide.json`(🏛️ 거래소 시장조치의 뜻과 읽는 법), `docs/data/inst_profile.json`(세계 기관 소개·자산 순위), `docs/data/about_guide.json`(📢 인베스트 보드 설명), `docs/data/chart_pattern_rules.json`·`docs/data/chart_pattern_example.json`·`docs/ref/`(📈 내패턴_챠트 기준, 설명 그림의 예시 흐름, 참고 차트 그림), `docs/permits.json`(✅ 허락받은 출처), `docs/tts_lexicon.json`(음성 발음 사전), 코드(collector/, relay/, .github/).
   그 밖의 수집 자료 파일은 main 에 커밋하지 마세요.
 - 수집 workflow 는 `python collector/datasync.py pull` → 수집 → `python collector/datasync.py push "메시지" 파일...` 순서로 돌아요.
 - 화면은 Cloudflare 워커(relay/worker.js)가 raw.githubusercontent.com 의 data 브랜치 → main 순서로 찾아서 보여 줘요.
@@ -60,7 +60,7 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
    - 각주 본문·핵심투자위험 알림문을 못 읽었으면 `am.unread` 로 남기고 화면·음성 모두 '원문 미확인(알림문/각주 별도 확인)'을 꼭 보여요. 음성은 `watch.json` 의 `briefing_lines`(정정된 핵심 항목 요약). 화면 목록(최근 40건)보다 앞선 정정은 `amend_out` → '조회 기간 외 정정 N건 존재(별도 확인 필요)'.
 
 7. **정정 이력(append-only)·보류 표기 (2026-12-22 사용자 요청)**
-   - 22개 분석 항목의 지난 값이 바뀌면 `collector/corrections.py`(health.yml, 1시간마다, AI 없음)가 `docs/corrections/YYYY-MM.json`(data 브랜치)에 일시·항목·사유·전/후와 출처 4칸을 한 줄씩 더해요. **앞 줄은 고치거나 지우지 않아요**(`datasync.py push` 가 거절). 새 분석 항목·자료 파일을 만들면 `PLAN` 에도 넣어요.
+   - 23개 분석 항목의 지난 값이 바뀌면 `collector/corrections.py`(health.yml, 1시간마다, AI 없음)가 `docs/corrections/YYYY-MM.json`(data 브랜치)에 일시·항목·사유·전/후와 출처 4칸을 한 줄씩 더해요. **앞 줄은 고치거나 지우지 않아요**(`datasync.py push` 가 거절). 새 분석 항목·자료 파일을 만들면 `PLAN` 에도 넣어요.
    - 화면의 `정정 이력` 상자(`renderCorr`)는 그 항목의 보류·이력이 먼저예요. 국내·미국 주식 전체를 모은 `전체 종목 정정 현황`은 맨 아래 접힌 칸(`amdAll`)에 따로 두고, 디지털자산 묶음(`COIN_CATS`)에서는 빼고 코인 관측 상태(`amdCoin`)만 보여요(2026-12-31 사용자 요청). 회귀 테스트 `tests/test_corr_view.mjs`(게이트 6/11).
    - 사유를 모르면 '사유 미확인'. 2026-12-22 뒤 줄(`v: 2`)에는 `round`·`by`·`parsed`·`prev_ref`(바로 앞 서류 주소 또는 이전 값의 sha256 앞자리)가 꼭 있어요. 옛 줄에는 뒤늦게 채우지 않아요. 모의투자 수량·평단가 등 개인 값은 넣지 않아요.
    - 수집 실패를 조용히 지난 값으로 메우지 않아요: `watch.json` 의 `missing`(보류·미확인), 화면 '⏸ 이번에 못 받은 자료'. 회귀 테스트 `tests/test_corrections.py`(게이트 6/7).
@@ -68,7 +68,7 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
 
 8. **외부 검토에 로그인 정보를 주지 않기 (2026-12-22 사용자 요청)**
    - 외부 AI(Gemini 등)나 외부 사람에게 아이디·비밀번호를 주지 않아요. 한시적 계정·비밀번호, 로그인 쿠키, 토큰, 로그인된 브라우저를 넘기는 방식도 쓰지 않아요.
-   - 대신 `python3 collector/boardcheck.py --out 폴더` 로 만든 점검 묶음(전체 종목·22개 항목 상태·검사·토큰/캐시·로그인 없는 화면·음성 글·`7_검수로그`(등급 사유, 권유성 표현))을 줘요. 먼저 `datasync.py pull`, 결과는 저장소에 커밋하지 않아요.
+   - 대신 `python3 collector/boardcheck.py --out 폴더` 로 만든 점검 묶음(전체 종목·23개 항목 상태·검사·토큰/캐시·로그인 없는 화면·음성 글·`7_검수로그`(등급 사유, 권유성 표현))을 줘요. 먼저 `datasync.py pull`, 결과는 저장소에 커밋하지 않아요.
    - 묶음의 글은 `boardcheck.mask` 가 이메일·인증 머리글·서비스 열쇠·비밀값 칸·전화번호·모의투자 값·환경 비밀값을 가리고, 남은 것이 있으면 zip 을 만들지 않아요. 그림은 로그인하지 않은 로컬 화면만 찍어요. 누가 무엇을 갖고 있는지 드러나는 말('보유' 이름표·종목 메모)은 `boardshots.js` 가 빼고, 남아 있으면 그 탭은 찍지 않아요. 규칙을 느슨하게 바꾸지 말고, 새 개인 값이 생기면 `RULES` 에 더해요.
    - 로그인해야 보이는 곳은 `ROUTES` 체크리스트로 빠진 채 적어요. 워커에 경로를 더하면 `ROUTES` 에도 넣어요(회귀 테스트 `tests/test_boardcheck.py`, 게이트 7/7). 꼭 화면이 필요하면 로컬에서 지어낸 값으로, 이름·숫자를 가려 찍어요.
 
@@ -346,3 +346,10 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
    - 국내는 시가총액 순, 미국은 발굴 조건에 가까운 순(`discover.json` 의 `next`)이에요. 저절로 들어온 종목도 10곳 안에 세요. 미국 지분 자료(나스닥)를 이레 넘게 못 받으면 미국은 더하지 않고 국내로 채워요.
    - 한 번 들어온 종목은 거래정지·상장폐지가 두 주 연속 확인될 때만 빼요(`out`). 덜 받은 목록으로는 빼지 않고, `log`·`out` 의 지난 줄은 고치지 않아요. 감시 목록에만 있는 종목은 이 파일에 적지 않아요.
    - 기준을 넘으면 그 주에는 더하지 않고 화면(종목 발굴의 `보드 종목 늘리기`)·보이토스 점검·텔레그램으로 알려요. 다음 주에 다시 재서 풀렸으면 이어 가요. 회귀 테스트 `tests/test_grow.py`·`tests/test_grow.mjs`(게이트 9/11).
+
+47. **거래소 시장조치 (2026-12-31 사용자 요청 '한국거래소 내용을 보드 전체에 연결')**
+   - 한국거래소 통계 누리집(data.krx.co.kr)은 약관이 자동 수집과 무단 복제·배포를 금지해서 수집기로 받지 않아요. 거래소가 금융감독원 DART 에 낸 공시만 `collector/krx.py`(watch.yml, 1시간마다, AI·열쇠 없음)가 `docs/krx.json`·`data/krx_cache.json`(data 브랜치)에 모아요.
+   - 거래정지는 본문의 정지·만료 일시를 읽은 것만 `거래정지 중`이고, 못 읽었으면 `확인 필요`예요. 30분·장 마감까지인 짧은 정지와 우선주만의 조치는 넣지 않아요. 반년 넘게 새 안내가 없는 심사는 `이력`으로 두고 배지에서 빼요. 사흘 넘게 못 받으면 배지를 모두 꺼요.
+   - 관리종목 지정(두 시장 모두)과 코스피의 거래정지, 투자경고·단기과열은 이 목록에 거의 없어요. `관리종목 지정사유 추가` 안내가 나온 종목만 관리종목으로 표시해요. 그래서 '조치 없음'이라고 적지 않고 빠진 것(`GAP`)을 늘 함께 보여요.
+   - 배지(`kxB`)는 시장 표시(`mkb`)에 저절로 붙어 종목 이름이 나오는 모든 화면에 보여요. 종목 상세를 새로 만들면 `kxPanel` 을 넣어요. 무거운 조치(`SEVERE`)가 걸린 종목에는 매수 검토 트리거(`trigger.py` `krx_of`)와 내패턴_챠트의 검토 표시·2차 알림을 켜지 않아요.
+   - 조치 이름(`LABEL`)이나 날수(`WARN_D` 등)를 바꾸면 `docs/data/krx_guide.json`(main 에 직접 커밋)·`tips.js` `.kxt`·`about_guide.json`·`read_guide.json` 도 함께 바꿔요. 회귀 테스트 `tests/test_krx.py`·`tests/test_krx.mjs`(게이트 9/11).

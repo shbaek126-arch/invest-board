@@ -26,6 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "collector"))
+from trigger import krx_of  # noqa: E402
 D = ROOT / "docs"
 OUT = D / "my_pattern.json"
 RULES = D / "data" / "chart_pattern_rules.json"
@@ -345,10 +346,10 @@ def credit(ev, now):
     return "ok", None
 
 
-def risks(code, trg, am):
-    """지금 붙어 있는 위험 공시·고위험 정정. 지난번에 없던 것이 생기면 이벤트로 봐요"""
+def risks(code, trg, am, krx=()):
+    """지금 붙어 있는 위험 공시·고위험 정정·최근 거래소 시장조치. 지난번에 없던 것이 생기면 이벤트로 봐요"""
     L = [b for b in (trg or {}).get("block") or [] if b.startswith("위험 공시")]
-    return L + [f"고위험 정정: {x['d']} {x['t']}" for x in (am.get(code) or {}).get("alerts") or [] if x.get("grade") == "high"]
+    return L + list(krx) + [f"고위험 정정: {x['d']} {x['t']}" for x in (am.get(code) or {}).get("alerts") or [] if x.get("grade") == "high"]
 
 
 def event_ok(code, trg, am, now):
@@ -411,6 +412,7 @@ def build(got=None, now=None, U=None, old=None, ev=None, trg=None, am=None):
     files = trg is None and am is None      # 시험에서 건네준 값은 확인한 것으로 봐요
     TJ, AJ = (load(D / "trigger.json"), load(D / "amend.json")) if files else ({"items": trg or {}}, {"items": am or {}})
     trg, am = TJ.get("items") or {}, AJ.get("items") or {}
+    KX = load(D / "krx.json") if files else {}     # 거래소가 보름 안에 새로 낸 무거운 조치(거래정지·상장폐지 심사 등)도 위험 공시로 봐요 (2026-12-31)
     cr, cwhy = credit(load(D / "events.json") if ev is None else ev, now)
     t = now.isoformat(timespec="seconds")
     stops, seen, items, miss = list(old.get("stops") or []), dict(old.get("seen") or {}), {}, []
@@ -427,7 +429,7 @@ def build(got=None, now=None, U=None, old=None, ev=None, trg=None, am=None):
             else:
                 items[i] = {**x, **run([], R), "need": "일봉을 받지 못해 판단을 미뤘어요."}
             continue
-        d, now_r = rows[-1][0], risks(x["code"], trg.get(i), am)
+        d, now_r = rows[-1][0], risks(x["code"], trg.get(i), am, krx_of(KX, x["code"], now, 15) if x["mk"] == "kr" else ())
         sure = not files or event_ok(x["code"], TJ, AJ, now)
         new = [z for z in now_r if z not in seen[i]] if i in seen else []
         if sure or i in seen:      # 자료를 못 받은 날 비워 두면 다음 날 옛 공시가 새 이벤트로 보여요

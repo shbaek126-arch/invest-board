@@ -9,7 +9,7 @@ on:
         default: ""
   push:
     branches: [main]
-    paths: ["collector/watch.py", "collector/biopress.py", "collector/bio_feeds.txt", "collector/origurl.py"]
+    paths: ["collector/watch.py", "collector/biopress.py", "collector/bio_feeds.txt", "collector/origurl.py", "collector/krx.py", "docs/data/krx_guide.json"]
 
 permissions:
   contents: write
@@ -49,5 +49,6 @@ jobs:
           fi
           python collector/datasync.py push "보유 종목 감시 업데이트" docs/watch.json docs/watch_list.json data/watch_cache.json docs/filings.json docs/bio_news.json
           # 📅 일정 모으기 · 🔔 급한 공시 알림(AI 없음). 실패해도 감시 자료는 이미 올라갔어요
+          python -u collector/krx.py --budget 5 && python collector/datasync.py push "거래소 시장조치" docs/krx.json data/krx_cache.json || echo "거래소 시장조치 수집 실패(다음 실행 때 다시)"
           python collector/agenda.py && python collector/datasync.py push "일정 모으기" docs/agenda.json || echo "일정 모으기 실패(다음 실행 때 다시)"
           python collector/alert.py && python collector/datasync.py push "알림 기록" docs/alerts.json || echo "알림 실패(다음 실행 때 다시)"

@@ -1,7 +1,7 @@
 """정정 이력 장부 (2026-12-22 사용자 요청) — 무료, AI 없음
 
 왜: 보드 자료는 새 값으로 덮어쓰기 때문에, 출처가 지난 값을 고치거나 보이토스가 글을 다시 써도 예전 내용이 사라졌어요.
-이 모듈은 22개 분석 항목에서 '이미 정해진 값'(지난 날짜의 숫자, 같은 날 브리핑, 종목별 한 줄 정리 …)을 지난번과 견줘
+이 모듈은 23개 분석 항목에서 '이미 정해진 값'(지난 날짜의 숫자, 같은 날 브리핑, 종목별 한 줄 정리 …)을 지난번과 견줘
 바뀐 것만 장부에 한 줄씩 더해요. 한 번 적은 줄은 고치거나 지우지 않아요(append-only).
 
   python collector/corrections.py            견주고 장부·화면 파일 저장 (health.yml 이 1시간마다)
@@ -37,7 +37,7 @@ SNAP = ROOT / "data" / "corrections_snap.json"
 KST = timezone(timedelta(hours=9))
 
 CATS = {"advisor": "보이토스 비서 브리핑", "insight": "보이토스 인사이트", "gauge": "투자지표", "events": "지표해석", "crypto": "가상자산 동향", "industry": "산업 흐름", "cmdt": "원자재·산업",
-        "trade": "수출입 동향", "money": "기관·수급", "theme": "국내 테마", "staples": "필수 소비재", "vinv": "모의투자", "track": "종목 감시", "own": "지분구조",
+        "trade": "수출입 동향", "money": "기관·수급", "theme": "국내 테마", "staples": "필수 소비재", "vinv": "모의투자", "track": "종목 감시", "krx": "거래소 시장조치", "own": "지분구조",
         "profile": "회사 프로필", "discover": "종목 발굴", "review": "투자검토", "my_pattern_chart": "내패턴_챠트", "xrp": "코인 추적_1종",
         "liq": "신용·유동성 모니터", "policy": "정책·규제·관세 레이더", "earn": "실적·가이던스 캘린더"}
 KEEP_VIEW = 30     # 화면 파일에 항목마다 싣는 최근 줄 수(전체는 월별 장부)
@@ -431,6 +431,13 @@ def _mypattern(F, j):
         F.put(e["name"], "차트 패턴 단계", e["at"], f"{e['stage']} {e['d']}")
 
 
+def _krx(F, j):
+    """거래소 공시의 제목은 바뀌지 않아요. 같은 접수번호의 제목이 달라졌을 때만 남겨요 (2026-12-31)"""
+    for x in (j.get("items") or {}).values():
+        for d, _, t, r in x.get("ev") or []:
+            F.day(x["n"], f"거래소 공시 {r}", d, t)
+
+
 def _grow(F, j):
     """보드 종목 늘리기(grow.json)의 주별 기록과 뺀 기록은 뒤에만 더해요 (2026-12-31)"""
     for e in j.get("log") or []:
@@ -466,6 +473,7 @@ PLAN = {
                 ("data/staples_reports.json", _staples_reports, 24 * 120, AI, None, "리포트 이력을 고침(사유 미확인)")],
     "track": [("watch.json", _watch, 3, API, "https://m.stock.naver.com/", SRC_WHY), ("watch_ai.json", _watch_ai, 48, AI, None, AI_WHY),
               ("watch_research.json", _research, 24 * 7, AI, None, AI_WHY), ("agenda.json", _agenda, 6, FIL, None, "일정이 바뀜(사유 미확인, 출처 원문 확인 필요)")],
+    "krx": [("krx.json", _krx, 6, FIL, "https://dart.fss.or.kr/dsab007/main.do", "거래소가 공시 제목을 고침(사유 미확인)")],
     "own": [("ownership.json", _own, 48, FIL, "https://dart.fss.or.kr/", "새 보고서에서 지난 값이 바뀜(사유 미확인)")],
     "profile": [("profile.json", _profile, 48, FIL, "https://dart.fss.or.kr/", "재무 자료의 지난 값이 바뀜(사유 미확인)"),
                 ("profile_ai.json", _ai_lines([("one_line", "한 줄 정리"), ("what", "무슨 회사")]), 48, AI, None, AI_WHY),

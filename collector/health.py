@@ -302,7 +302,7 @@ def check_analysis():
              "'뉴스 음성 브리핑·종합 분석' 작업을 다시 돌려요", auto=True)
 
     # 📅 일정(agenda.json, watch.yml 1시간마다) · 🎯 판정 성적(score.json, perf.yml 하루 1번) — 2026-12-22. 첫 수집 전에는 세지 않아요
-    for f, lim, nm, wf in (("agenda.json", 6, "일정 모으기", "보유 종목 감시"), ("staples.json", 48, "필수소비재 시세·실적 받기", "투자지표"), ("score.json", 96, "판정 성적 기록", "테마 기간 수익률"), ("trigger.json", 96, "매수 검토 트리거", "테마 기간 수익률"), ("my_pattern.json", 96, "내패턴_챠트", "테마 기간 수익률"), ("feeds.json", 12, "국채 입찰·관세 문서·TSMC 매출", "투자지표"), ("commodities.json", 12, "원자재·산업", "투자지표")):
+    for f, lim, nm, wf in (("agenda.json", 6, "일정 모으기", "보유 종목 감시"), ("krx.json", 12, "거래소 시장조치", "보유 종목 감시"), ("staples.json", 48, "필수소비재 시세·실적 받기", "투자지표"), ("score.json", 96, "판정 성적 기록", "테마 기간 수익률"), ("trigger.json", 96, "매수 검토 트리거", "테마 기간 수익률"), ("my_pattern.json", 96, "내패턴_챠트", "테마 기간 수익률"), ("feeds.json", 12, "국채 입찰·관세 문서·TSMC 매출", "투자지표"), ("commodities.json", 12, "원자재·산업", "투자지표")):
         j = factbase.load(f) or {}
         if j and (hours_since(j.get("updated")) or 999) > lim:
             prob(f"ai:{f[:-5]}", "warn", "분석", f"{nm}({f})이 {lim}시간 넘게 안 바뀌었어요", f"마지막 {kst(j.get('updated'))}", f"'{wf}' 작업이 도는지 확인해야 해요")
