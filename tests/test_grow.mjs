@@ -18,7 +18,7 @@ const DATA = { "/grow.json": GROW, "/discover.json": DISC, "/ownership.json": { 
 test("보드 종목 늘리기 상자와 종목 묶음", { skip: chromium ? false : "playwright 없음", timeout: 90000 }, async () => {
   const types = { html: "text/html", js: "text/javascript", json: "application/json" };
   const server = createServer((q, res) => { const path = decodeURIComponent(q.url.split("?")[0]);
-    try { const b = DATA[path] ? JSON.stringify(DATA[path]) : readFileSync(new URL(`../docs${path}`, import.meta.url)); res.setHeader("content-type", `${types[path.split(".").pop()] || "text/plain"}; charset=utf-8`); res.end(b); } catch { res.statusCode = 404; res.end(); } });
+    try { if (DATA[path] === null) throw 0; /* 못 받은 때: 폴더에 받아 둔 진짜 자료도 쓰지 않아요 */ const b = DATA[path] ? JSON.stringify(DATA[path]) : readFileSync(new URL(`../docs${path}`, import.meta.url)); res.setHeader("content-type", `${types[path.split(".").pop()] || "text/plain"}; charset=utf-8`); res.end(b); } catch { res.statusCode = 404; res.end(); } });
   await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
   const browser = await chromium.launch(), errors = [];
   const open = async (width, c) => { const p = await browser.newPage({ viewport: { width, height: 900 } }); p.setDefaultTimeout(10000); p.on("pageerror", (e) => errors.push(e.message));
@@ -40,7 +40,7 @@ test("보드 종목 늘리기 상자와 종목 묶음", { skip: chromium ? false
     Object.assign(GROW, { state: "paused" }); Object.assign(GROW.log[0], { add: [], stop: ["공시 자료를 모으는 데 하루 310분이 걸려요(기준 300분)."] });
     const p = await open(1500, "discover"); await p.waitForSelector("#dsc .gwb[open]"); const t = await p.innerText("#dsc .gwb");
     assert.match(t, /잠시 멈춤/); assert.match(t, /이번 주에는 종목을 더하지 않았어요.*310분.*다음 일요일/s); await p.close();
-    delete DATA["/grow.json"]; const q = await open(1500, "discover"); await q.waitForFunction(() => /기록을 못 받았어요/.test(document.querySelector("#dsc").innerText)); await q.close();
+    DATA["/grow.json"] = null; const q = await open(1500, "discover"); await q.waitForFunction(() => /기록을 못 받았어요/.test(document.querySelector("#dsc").innerText)); await q.close();
     assert.deepEqual(errors, []);
   } finally { await browser.close(); server.close(); }
 });
