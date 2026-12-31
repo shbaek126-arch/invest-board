@@ -7,7 +7,7 @@
   `python3 collector/datasync.py pull` 을 실행해서 최신 자료를 받아 오세요.
   (`briefing.py --dump`, `hangyeol.py` 는 Actions 밖에서 돌리면 알아서 한 번 받아 와요.)
 - main 에서 사람이·예약 작업이 직접 쓰는 파일만 main 에 커밋해요:
-  `docs/index.html`, `docs/advisor.json`, `docs/briefing_ai.json`, `docs/news_why.json`, `docs/coins.json`, `docs/discover_ai.json`, `docs/review_ai.json`, `docs/profile_ai.json`, `docs/profile_deep/`(🏢 회사 프로필 항목별 인사이트, 회사마다 파일 하나), `docs/checks_ai.json`(보이토스 확인 보고), `docs/watch_ai.json`(🧭 종목별 종합 점검), `docs/watch_research.json`(🔬 종목 딥리서치·교차검증), `docs/industry_ai.json`(🩺 산업 진단), `docs/flow_ai.json`(🧭 산업군별 소식 인사이트와 보드가 더한 테마), `docs/coin_track_ai.json`(🧿 코인 추적 판단), `docs/commodity_ai.json`·`docs/data/commodity_guide.json`·`docs/data/commodity_firms.json`(🛢️ 원자재 풀이, 읽는 법, 연결되는 회사), `docs/data/staples_firms.json`·`docs/data/staples_reports.json`(🛒 필수소비재 업체·회사 발표 풀이와 기관 리포트 이력), `docs/data/event_guide.json`·`event_calendar.json`·`event_ai.json`·`event_backlog.json`(🗓️ 지표해석), `docs/data/monitor_guide.json`(신용·정책·실적 세 항목의 읽는 법), `docs/data/crypto_laws.json`(⚖️ 가상자산 법안 풀이), `docs/data/xrp_etf.json`(XRP ETF 성격·수수료), `docs/data/inst_profile.json`(세계 기관 소개·자산 순위), `docs/data/about_guide.json`(📢 인베스트 보드 설명), `docs/permits.json`(✅ 허락받은 출처), `docs/tts_lexicon.json`(음성 발음 사전), 코드(collector/, relay/, .github/).
+  `docs/index.html`, `docs/advisor.json`, `docs/briefing_ai.json`, `docs/news_why.json`, `docs/coins.json`, `docs/discover_ai.json`, `docs/review_ai.json`, `docs/profile_ai.json`, `docs/profile_deep/`(🏢 회사 프로필 항목별 인사이트, 회사마다 파일 하나), `docs/checks_ai.json`(보이토스 확인 보고), `docs/watch_ai.json`(🧭 종목별 종합 점검), `docs/watch_research.json`(🔬 종목 딥리서치·교차검증), `docs/industry_ai.json`(🩺 산업 진단), `docs/flow_ai.json`(🧭 산업군별 소식 인사이트와 보드가 더한 테마), `docs/coin_track_ai.json`(🧿 코인 추적 판단), `docs/commodity_ai.json`·`docs/data/commodity_guide.json`·`docs/data/commodity_firms.json`(🛢️ 원자재 풀이, 읽는 법, 연결되는 회사), `docs/data/staples_firms.json`·`docs/data/staples_reports.json`(🛒 필수소비재 업체·회사 발표 풀이와 기관 리포트 이력), `docs/data/event_guide.json`·`event_calendar.json`·`event_ai.json`·`event_backlog.json`(🗓️ 지표해석), `docs/data/monitor_guide.json`(신용·정책·실적 세 항목의 읽는 법), `docs/data/crypto_laws.json`(⚖️ 가상자산 법안 풀이), `docs/data/xrp_etf.json`(XRP ETF 성격·수수료), `docs/data/inst_profile.json`(세계 기관 소개·자산 순위), `docs/data/about_guide.json`(📢 인베스트 보드 설명), `docs/data/chart_pattern_rules.json`·`docs/ref/`(📈 내패턴_챠트 기준과 참고 차트 그림), `docs/permits.json`(✅ 허락받은 출처), `docs/tts_lexicon.json`(음성 발음 사전), 코드(collector/, relay/, .github/).
   그 밖의 수집 자료 파일은 main 에 커밋하지 마세요.
 - 수집 workflow 는 `python collector/datasync.py pull` → 수집 → `python collector/datasync.py push "메시지" 파일...` 순서로 돌아요.
 - 화면은 Cloudflare 워커(relay/worker.js)가 raw.githubusercontent.com 의 data 브랜치 → main 순서로 찾아서 보여 줘요.
@@ -60,7 +60,7 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
    - 각주 본문·핵심투자위험 알림문을 못 읽었으면 `am.unread` 로 남기고 화면·음성 모두 '원문 미확인(알림문/각주 별도 확인)'을 꼭 보여요. 음성은 `watch.json` 의 `briefing_lines`(정정된 핵심 항목 요약). 화면 목록(최근 40건)보다 앞선 정정은 `amend_out` → '조회 기간 외 정정 N건 존재(별도 확인 필요)'.
 
 7. **정정 이력(append-only)·보류 표기 (2026-12-22 사용자 요청)**
-   - 21개 분석 항목의 지난 값이 바뀌면 `collector/corrections.py`(health.yml, 1시간마다, AI 없음)가 `docs/corrections/YYYY-MM.json`(data 브랜치)에 일시·항목·사유·전/후와 출처 4칸을 한 줄씩 더해요. **앞 줄은 고치거나 지우지 않아요**(`datasync.py push` 가 거절). 새 분석 항목·자료 파일을 만들면 `PLAN` 에도 넣어요.
+   - 22개 분석 항목의 지난 값이 바뀌면 `collector/corrections.py`(health.yml, 1시간마다, AI 없음)가 `docs/corrections/YYYY-MM.json`(data 브랜치)에 일시·항목·사유·전/후와 출처 4칸을 한 줄씩 더해요. **앞 줄은 고치거나 지우지 않아요**(`datasync.py push` 가 거절). 새 분석 항목·자료 파일을 만들면 `PLAN` 에도 넣어요.
    - 화면의 `정정 이력` 상자(`renderCorr`)는 그 항목의 보류·이력이 먼저예요. 국내·미국 주식 전체를 모은 `전체 종목 정정 현황`은 맨 아래 접힌 칸(`amdAll`)에 따로 두고, 디지털자산 묶음(`COIN_CATS`)에서는 빼고 코인 관측 상태(`amdCoin`)만 보여요(2026-12-31 사용자 요청). 회귀 테스트 `tests/test_corr_view.mjs`(게이트 6/11).
    - 사유를 모르면 '사유 미확인'. 2026-12-22 뒤 줄(`v: 2`)에는 `round`·`by`·`parsed`·`prev_ref`(바로 앞 서류 주소 또는 이전 값의 sha256 앞자리)가 꼭 있어요. 옛 줄에는 뒤늦게 채우지 않아요. 모의투자 수량·평단가 등 개인 값은 넣지 않아요.
    - 수집 실패를 조용히 지난 값으로 메우지 않아요: `watch.json` 의 `missing`(보류·미확인), 화면 '⏸ 이번에 못 받은 자료'. 회귀 테스트 `tests/test_corrections.py`(게이트 6/7).
@@ -68,7 +68,7 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
 
 8. **외부 검토에 로그인 정보를 주지 않기 (2026-12-22 사용자 요청)**
    - 외부 AI(Gemini 등)나 외부 사람에게 아이디·비밀번호를 주지 않아요. 한시적 계정·비밀번호, 로그인 쿠키, 토큰, 로그인된 브라우저를 넘기는 방식도 쓰지 않아요.
-   - 대신 `python3 collector/boardcheck.py --out 폴더` 로 만든 점검 묶음(전체 종목·21개 항목 상태·검사·토큰/캐시·로그인 없는 화면·음성 글·`7_검수로그`(등급 사유, 권유성 표현))을 줘요. 먼저 `datasync.py pull`, 결과는 저장소에 커밋하지 않아요.
+   - 대신 `python3 collector/boardcheck.py --out 폴더` 로 만든 점검 묶음(전체 종목·22개 항목 상태·검사·토큰/캐시·로그인 없는 화면·음성 글·`7_검수로그`(등급 사유, 권유성 표현))을 줘요. 먼저 `datasync.py pull`, 결과는 저장소에 커밋하지 않아요.
    - 묶음의 글은 `boardcheck.mask` 가 이메일·인증 머리글·서비스 열쇠·비밀값 칸·전화번호·모의투자 값·환경 비밀값을 가리고, 남은 것이 있으면 zip 을 만들지 않아요. 그림은 로그인하지 않은 로컬 화면만 찍어요. 누가 무엇을 갖고 있는지 드러나는 말('보유' 이름표·종목 메모)은 `boardshots.js` 가 빼고, 남아 있으면 그 탭은 찍지 않아요. 규칙을 느슨하게 바꾸지 말고, 새 개인 값이 생기면 `RULES` 에 더해요.
    - 로그인해야 보이는 곳은 `ROUTES` 체크리스트로 빠진 채 적어요. 워커에 경로를 더하면 `ROUTES` 에도 넣어요(회귀 테스트 `tests/test_boardcheck.py`, 게이트 7/7). 꼭 화면이 필요하면 로컬에서 지어낸 값으로, 이름·숫자를 가려 찍어요.
 
@@ -323,7 +323,14 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
    - 켜진 날은 판정 성적(`score.json` 의 `trigger`)에 따로 적어 결과를 쌓아요. 과거 자료로 시험한 기준이 아니라는 말을 빼지 않아요.
    - 판정 성적과 발굴·새싹 표의 종목 이름 옆에는 관찰 카드의 단계(`stTag`·`stOf`)를 붙여요. 카드 단계는 아이디마다 자기 카드에 있는 회사만 보여요. 회귀 테스트 `tests/test_trigger.py`·`tests/test_trigger.mjs`(게이트 9/11).
 
-44. **종목별 매수·매도 추세 (2026-12-31 사용자 요청)**
+44. **내패턴_챠트 (2026-12-31 사용자 요청)**
+   - 메뉴 열쇠 `my_pattern_chart`, 이름 `내패턴_챠트`는 사용자가 정한 글자 그대로예요. 1차 `rounding_watch`(라운딩 안착형태)는 미리 지켜보는 단계라 `매수 검토해 볼 만함`을 붙이지 않고, 1차가 유효한 동안 120일선 터치·60일선 지지·일·주·월봉 정배열이 모두 확인된 2차 `ma120_touch_ma60_hold` 에만 붙여요. 붙일 때는 '사라는 말이 아니라 직접 살펴볼 까닭이 모였다는 표시'라는 설명을 함께 둬요.
+   - `collector/mypattern.py`(perf.yml, 하루 한 번, AI 없음)가 일봉을 하루씩 되짚어 `docs/my_pattern.json`(data 브랜치)에 적어요. 60일선 종가 이탈·하루 급락·새 위험 공시나 고위험 정정·신용 경고선은 바로 `invalidated`(사유 `invalidation_reason`), 기간이 지나면 `expired` 예요. 일봉·주봉·월봉이 모자라거나 못 받으면 올리지 않고 `데이터 부족/보류`로 둬요. `log`·`stops` 의 지난 줄은 고치지 않아요.
+   - 기준 숫자와 이름은 `docs/data/chart_pattern_rules.json` 의 `rules`·`stages` 한 곳에만 있어요. 보드가 정한 기준이고 과거 성과로 시험하지 않았어요. 바꾸면 화면 `mpRules`·`tips.js`·`about_guide.json` 도 함께 봐요.
+   - `reference_examples` 의 참고 차트는 상세 창의 `참고 흐름(과거 전개 비교)`에만 보여요. 판정·카드·알림·음성에 쓰지 않고, 그림은 `docs/ref/` 에만 둬요. 그림에서 확인하지 못한 종목·날짜는 `unverified` 에 적어요.
+   - 알림은 단계마다 한 번이고, 해제는 앞서 알린 신호만 보내요(`alert.py` `pattern`). 상세 창(`#mpdw`)은 `pushState` 로 열고 닫기·뒤로·Esc 는 창만 닫아요. 다른 아이디의 감시 종목(`watch_only`)은 보이지 않아요. 회귀 테스트 `tests/test_mypattern.py`·`tests/test_mypattern.mjs`(게이트 9/11).
+
+45. **종목별 매수·매도 추세 (2026-12-31 사용자 요청)**
    - 투자자마다 기간별 숫자·추세 이름·쌓아 본 그래프·날마다 숫자를 함께 보여요(`ivTable`·`ivChart`·`ivDays`). 기관·수급의 '누가 사고 파나'(`#ivp`)와 종목 감시 '수급'이 같은 표예요. 처음에는 내 감시 종목이 나오고, 다른 아이디의 종목은 넣지 않아요.
    - 자료는 `whobuys.py` 의 `write_inv` 가 `docs/inv/<코드>.json`(data 브랜치, 260거래일)에 적어요. `그 밖`은 0에서 외국인·기관·개인을 뺀 값이고, 개인이 추정인 날(최근 60거래일보다 앞)은 비워요.
    - 추세 이름의 기준(`IV_DIR`)이나 이름(`ivDir`)을 바꾸면 `tips.js` 의 `.ivd` 와 '이렇게 읽어요' 문장도 함께 바꿔요.

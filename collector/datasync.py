@@ -30,8 +30,8 @@ MAIN_ONLY = {"docs/index.html", "docs/coins.json", "docs/config.json", "docs/adv
              "docs/review_ai.json", "docs/profile_ai.json", "docs/checks_ai.json", "docs/watch_ai.json",
              "docs/watch_research.json", "docs/industry_ai.json", "docs/flow_ai.json", "docs/coin_track_ai.json", "docs/commodity_ai.json", "docs/data/commodity_guide.json", "docs/data/commodity_firms.json", "docs/data/staples_firms.json", "docs/data/staples_reports.json", "docs/tts_lexicon.json",
              "docs/data/event_guide.json", "docs/data/event_calendar.json", "docs/data/event_ai.json",
-             "docs/data/event_backlog.json", "docs/data/monitor_guide.json", "docs/data/crypto_laws.json", "docs/data/xrp_etf.json", "docs/data/inst_profile.json", "docs/data/about_guide.json", "docs/permits.json"}
-MAIN_DIRS = ("docs/profile_deep/",)  # 폴더째 main 에만 두는 것(회사 프로필 항목별 인사이트, 2026-12-27)
+             "docs/data/event_backlog.json", "docs/data/monitor_guide.json", "docs/data/crypto_laws.json", "docs/data/xrp_etf.json", "docs/data/inst_profile.json", "docs/data/about_guide.json", "docs/data/chart_pattern_rules.json", "docs/permits.json"}
+MAIN_DIRS = ("docs/profile_deep/", "docs/ref/")  # 폴더째 main 에만 두는 것(회사 프로필 항목별 인사이트, 2026-12-27)
 
 
 def main_only(f):

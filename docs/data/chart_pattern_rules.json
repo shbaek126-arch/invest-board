@@ -1,0 +1,51 @@
+{
+ "menu_key": "my_pattern_chart",
+ "menu_label": "내패턴_챠트",
+ "menu_desc": "나만의 차트 패턴 · 1차 라운딩 / 2차 지지",
+ "updated": "2026-12-31",
+ "basis": "사용자가 그린 차트 패턴을 보드가 숫자로 옮긴 선이에요. 과거 자료로 성과를 시험한 기준이 아니에요.",
+ "rules": {
+  "look": 120, "low_min": 15, "low_max": 80, "drop": 15, "fit": 0.55, "vertex": [0.25, 0.8], "settle": 3, "far120": 10,
+  "touch": 1, "hold": 3, "window1": 60, "window2": 40, "cooldown": 20, "show": 60, "shock": 15,
+  "ma": [5, 20, 60, 120], "week": [5, 10, 20], "month": [3, 6, 12]
+ },
+ "stages": {
+  "none": {"label": "해당 없음", "what": "지금은 1차 모양이 보이지 않아요."},
+  "rounding_watch": {"label": "라운딩 안착형태", "what": "내려오던 주가가 바닥을 둥글게 다지고 60일선 위에 올라선 모양이에요. 미리 알아두고 지켜보는 단계예요."},
+  "ma120_touch_ma60_hold": {"label": "120일선 터치 및 60일선 지지", "what": "1차 뒤에 120일선에 닿고도 종가가 60일선을 지켰고, 일봉과 주봉과 월봉이 모두 정배열이에요."},
+  "invalidated": {"label": "해제", "what": "60일선 아래에서 마감했거나 이벤트·신용이 급하게 바뀌어 모양이 깨졌어요."},
+  "expired": {"label": "기간 만료", "what": "정한 기간 안에 다음 단계로 이어지지 않아 끝냈어요."}
+ },
+ "review_label": "매수 검토해 볼 만함",
+ "review_note": "사라는 말이 아니라 직접 살펴볼 까닭이 모였다는 표시예요.",
+ "invalidation_reasons": {
+  "ma60_close_break": "종가가 60일선 아래로 내려갔어요.",
+  "price_shock": "하루에 15% 넘게 떨어졌어요. 이벤트가 있었는지 공시와 기사 원문을 먼저 확인해야 해요.",
+  "event_risk": "위험 공시나 고위험 정정이 새로 나왔어요.",
+  "credit_shock": "신용 지표가 경고선을 넘었어요."
+ },
+ "reference_examples": {
+  "high_retest_after_uptrend": {
+   "title": "오름세 뒤 고점에 다시 다가간 구간",
+   "span": "단기",
+   "memo": "8월 저점(10,110) 이후 정배열 전환 및 12월 고점(74,700) 재접근 구간을 담은 참고용 차트. 1차/2차 판정 조건을 대체하지 않고 '검토 이후 전개 비교' 설명에만 사용",
+   "image": "ref/high_retest_after_uptrend.png",
+   "size": [1037, 402],
+   "alt": "4월부터 12월까지의 일봉 참고 차트. 최저 10,110과 최고 74,700이 표시돼 있어요.",
+   "unverified": ["종목 이름과 연도는 그림에 없어서 확인하지 못했어요.", "최저 표시는 8월 눈금 바로 앞에 있어요. 저점의 정확한 날짜는 확인하지 못했어요.", "이동평균 값은 그림에 숫자가 없어서 적지 않아요."],
+   "source_url": "https://github.com/shbaek126-arch/invest-board/blob/main/docs/ref/high_retest_after_uptrend.png",
+   "source_tier": "user_reference", "as_of_timestamp": "2026-12-31", "max_age_hours": 87600, "resolved": false
+  },
+  "long_horizon_context": {
+   "title": "긴 수평 구간부터 정배열까지",
+   "span": "장기",
+   "memo": "2025년 수평·저변동 구간과 2026년 정배열(MA5 67,220 / MA20 62,245 / MA60 56,675.83 / MA120 40,593.50, 현재가 71,700, 최고 74,700) 전개를 함께 보는 장기 참고 차트. 자동 판정과 무관한 수동 비교용(전고점 재시험·이탈 여부는 수동 점검)",
+   "image": "ref/long_horizon_context.png",
+   "size": [1117, 482],
+   "alt": "2025년부터 2026년 12월까지의 장기 참고 차트. 5일, 20일, 60일, 120일 이동평균 값과 최고 74,700이 표시돼 있어요.",
+   "unverified": ["종목 이름은 그림에 없어서 확인하지 못했어요.", "현재가와 이동평균은 그림을 찍은 때의 값이에요. 찍은 날짜는 확인하지 못했고 지금 값이 아니에요."],
+   "source_url": "https://github.com/shbaek126-arch/invest-board/blob/main/docs/ref/long_horizon_context.png",
+   "source_tier": "user_reference", "as_of_timestamp": "2026-12-31", "max_age_hours": 87600, "resolved": false
+  }
+ }
+}
