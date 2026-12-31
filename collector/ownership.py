@@ -1131,14 +1131,19 @@ def notes_kr(o):
 
 
 # ---------------------------------------------------------------- 미국 (나스닥)
+NQ_DEAD = [0]   # 나스닥이 연달아 응답하지 않은 요청 수. 6번이면 그날은 그만둠(한 종목에 2분 40초씩 기다려 30분 넘게 쓰던 일, 2026-12-31)
+
+
 def nq(url):
     for i in range(3):
         try:
             r = requests.get(url, headers=NQ, timeout=25)
             r.raise_for_status()
+            NQ_DEAD[0] = 0
             return r.json().get("data") or {}
         except Exception as e:  # noqa: BLE001
             if i == 2:
+                NQ_DEAD[0] += 1
                 print("  나스닥 실패", url[-60:], str(e)[:80], flush=True)
                 return {}
             time.sleep(2)
@@ -1254,7 +1259,15 @@ def universe():
         (kr if mk == "kr" else us).setdefault(code, f["name"]); tags[code].add("필수소비재")
     wb = load("docs/whobuys.json", {}) or {}
     for s in sorted(wb.get("stocks", []), key=lambda s: -(s.get("cap") or 0)):
-        kr.setdefault(s["c"], s["n"]); tags[s["c"]].add("수급")
+        if not s.get("g"):   # g: 시총 상위가 아니라 아래 grow.json 때문에 수급을 모으는 종목
+            kr.setdefault(s["c"], s["n"]); tags[s["c"]].add("수급")
+    for k, x in ((load("docs/grow.json", {}) or {}).get("items") or {}).items():   # 🌱 매주 늘린 종목과, 한 번 들어와서 남겨 둔 종목(grow.py)
+        mk, code = k.split(":", 1)
+        (kr if mk == "kr" else us).setdefault(code, x["n"])
+        if x["why"] == "grow":
+            tags[code].add("늘림")
+        elif not tags[code] - {"감시"}:
+            tags[code].add("유지")
     return kr, us, tags
 
 
@@ -1343,11 +1356,12 @@ def main():
                     hist[code] = [rows[k] for k in sorted(rows)]
     except Exception as e:  # noqa: BLE001
         print("수급 기록 받기 실패", str(e)[:100], flush=True)
-    for tk in us:
+    for tk in sorted(us, key=lambda t: (cache["us"].get(t) or {}).get("d") or ""):
         c = cache["us"].get(tk) or {}
         if c.get("d") == TODAY.strftime("%Y-%m-%d") and c.get("o"):
             continue
-        if time.time() - T0 > BUDGET + 4 * 60:
+        if NQ_DEAD[0] >= 6 or time.time() - T0 > BUDGET + 4 * 60:
+            print("미국 지분 여기까지:", "나스닥 응답 없음" if NQ_DEAD[0] >= 6 else "시간 제한", flush=True)
             break
         o = build_us(tk, us[tk])
         if o:

@@ -360,8 +360,20 @@ def finish(mk, spec, U, pre, F, gone):
     near = [c for c in deep if id(c) not in pid and sum(len(fails(c, k)) for _, k in STEPS) == 1]
     F.append(("최종 통과", len(passed)))
     ev = {c["id"]: c for c in U}
-    return {"funnel": F, "passed": passed, "near": near, "hold": hold,
+    seen = {id(c) for c in passed + hold + near}
+    return {"funnel": F, "passed": passed, "near": near, "hold": hold, "next": closest([c for c in U if id(c) not in seen], mk, spec),
             "why_out": lambda i: gone.get(i) or (why_out(ev[i]) if i in ev else ("재무 자료를 못 받음", False))}
+
+
+def closest(L, mk, spec, n=120):
+    """통과·아깝게 빠진 곳 다음으로 조건에 가까운 회사 (보드 종목 늘리기 grow.py 가 미국 종목을 고르는 순서, 2026-12-31)"""
+    out = []
+    for c in L:
+        if c.get("blank") or c.get("cap_unk") or c.get("fx_unk"):   # 업종·시가총액·환율을 확인하지 못한 곳은 빼요
+            continue
+        f = [ch["t"] for _, k in STEPS for ch in fails(c, k)]
+        out.append({"id": c["id"], "code": c["code"], "name": c["name"], "name_kr": c.get("name_kr", ""), "n": len(f), "fails": f, "score": score(c["metrics"], mk, spec)})
+    return sorted(out, key=lambda x: (x["n"], -x["score"]))[:n]
 
 
 def company_out(c, spec, status):
@@ -562,6 +574,7 @@ def main():
         "passed": passed + [c for c in old.get("passed", []) if c["mk"] not in res],
         "near": near + [c for c in old.get("near", []) if c["mk"] not in res],
         "hold": hold + [c for c in old.get("hold", []) if c["mk"] not in res],
+        "next": res["us"]["next"] if "us" in res else old.get("next") or [],
         "markets": markets, "base": base, "changes": (changes + (old.get("changes") or []))[:track.KEEP],
         "retry": track.retry(old, track.incomplete(markets), now),
         "items": [k for k, *_ in insight.QUAL_ITEMS],

@@ -431,6 +431,14 @@ def _mypattern(F, j):
         F.put(e["name"], "차트 패턴 단계", e["at"], f"{e['stage']} {e['d']}")
 
 
+def _grow(F, j):
+    """보드 종목 늘리기(grow.json)의 주별 기록과 뺀 기록은 뒤에만 더해요 (2026-12-31)"""
+    for e in j.get("log") or []:
+        F.put("보드 종목 늘리기", "그 주에 더한 종목", e["week"], ", ".join(e["add"]) or "없음")
+    for e in j.get("out") or []:
+        F.put(e["n"], "보드에서 뺀 까닭", e["d"], e["why"])
+
+
 AI, API, FIL = "board_summary", "aggregator_api", "primary_filing"
 AI_WHY = "보이토스 정리를 새 자료로 다시 씀"
 SRC_WHY = "출처가 지난 값을 고침(사유 미확인)"
@@ -463,6 +471,7 @@ PLAN = {
                 ("profile_ai.json", _ai_lines([("one_line", "한 줄 정리"), ("what", "무슨 회사")]), 48, AI, None, AI_WHY),
                 ("profile_deep/index.json", _deep, 24 * 30, AI, None, AI_WHY)],
     "discover": [("discover.json", _fin, 24 * 9, API, None, "재무 자료의 지난 값이 바뀜(사유 미확인)"),
+                 ("grow.json", _grow, 24 * 9, API, "https://m.stock.naver.com/", "지난 기록이 바뀜(사유 미확인)"),
                  ("discover_ai.json", _ai_lines([("total", "정성 평가 점수"), ("one_line", "한 줄 정리")]), 24 * 9, AI, None, AI_WHY)],
     "review": [("review.json", _fin, 24 * 9, API, None, "재무 자료의 지난 값이 바뀜(사유 미확인)"),
                ("sprout.json", _sprout, 48, FIL, "https://dart.fss.or.kr/", "보고서를 다시 읽어 값이 바뀜(사유 미확인)"),

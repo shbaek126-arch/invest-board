@@ -44,7 +44,8 @@ def universe():
                             "cap": (num(s.get("marketValue")) or 0) * EOK,            # 네이버 값은 억원
                             "price": num(s.get("closePrice")),
                             "tv1": (num(s.get("accumulatedTradingValue")) or 0) * 1e6,  # 백만원
-                            "end_type": s.get("stockEndType") or ""})
+                            "end_type": s.get("stockEndType") or "",
+                            "halt": (s.get("tradeStopType") or {}).get("name") == "HALTED"})
             page += 1
     return out
 

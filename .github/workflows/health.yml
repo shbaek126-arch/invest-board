@@ -34,6 +34,8 @@ jobs:
           git config user.name "news-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python collector/datasync.py pull
+          # 🌱 보드 종목 늘리기(AI 없음): 한 주에 한 번 10곳씩, 600곳까지. 점검보다 먼저 돌아야 멈춘 것을 바로 알려요
+          python collector/grow.py && { [ ! -f docs/grow.json ] || python collector/datasync.py push "보드 종목 늘리기" docs/grow.json; } || echo "보드 종목 늘리기 실패"
           python collector/health.py
           python collector/datasync.py push "보이토스 점검" docs/health.json
       # 정정 이력 장부(2026-12-22): 16개 항목의 지난 값이 바뀌었는지 견줘 뒤에만 더해요. AI 를 쓰지 않아요.

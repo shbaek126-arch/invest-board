@@ -434,6 +434,18 @@ def check_analysis():
              f"마지막 {kst(sp.get('updated'))}" + (f" · {'·'.join(off)} 스냅샷 기준일이 후보 목록과 달라요" if off else ""), "amend.yml 이 하루 한 번 다시 확인해요")
 
 
+def check_grow():
+    """🌱 보드 종목 늘리기(grow.py, 한 주에 한 번): 기준을 넘어 멈췄거나 열흘 넘게 돌지 못했으면 알려요 (2026-12-31)"""
+    g = factbase.load("grow.json") or {}
+    if not g.get("log"):
+        return
+    x = g["log"][-1]
+    if g["state"] == "paused":
+        prob("grow:paused", "bad", "수집", f"보드 종목 늘리기를 멈췄어요(지금 {len(g['items'])}곳)", " ".join(x["stop"]), "이미 있는 종목은 그대로예요. 다음 일요일에 다시 재서 풀렸으면 저절로 이어 가요")
+    elif g["state"] == "on" and (hours_since(x["at"]) or 0) > 24 * 10:
+        prob("grow:late", "warn", "수집", "보드 종목 늘리기가 열흘 넘게 돌지 않았어요", f"마지막 {kst(x['at'])}", "보이토스 점검 작업의 '보드 종목 늘리기' 기록을 확인해야 해요")
+
+
 # ───────────────────────── 4) 조치 ─────────────────────────
 
 def recent_dispatches(prev, wf):
@@ -520,6 +532,7 @@ def main():
     check_indicator_cards()
     check_workflows(runs)
     check_analysis()
+    check_grow()
     log = act(stale, runs, prev)
 
     # 연속 횟수: 같은 문제가 몇 번 연속 점검에서 나왔는지
