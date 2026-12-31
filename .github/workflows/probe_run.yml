@@ -20,7 +20,23 @@ jobs:
           restore-keys: px-
       - env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
-        run: time python -u collector/krxpx.py --budget 8
+        run: |
+          python -u - <<'E'
+          import sys, time, collections; sys.path.insert(0, "collector")
+          import krxpx as K
+          K.DEAD[0] = time.time() + 120
+          try:
+              R = K.rows("fut", basDt="20261229")
+              C = collections.Counter(x.get("prdCtg") for x in R)
+              for n, c in C.items():
+                  if "코스피" in n or "코스닥" in n or "KRX" in n or "선물 " not in n:
+                      e = [x for x in R if x["prdCtg"] == n]
+                      print("##F", n, c, [(x["itmsNm"], x["clpr"], x["sptPrc"], x["opnint"], x["trqu"]) for x in e[:3]])
+              print("##F", len(R), len(C))
+          except Exception as x:
+              print("##F", type(x).__name__)
+          E
+          time python -u collector/krxpx.py --budget 5
       - if: always()
         run: ls -la docs/krx_px.json docs/krx_close.json data/krx_px_cache.json
       - if: always()
