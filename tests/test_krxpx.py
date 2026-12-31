@@ -59,8 +59,9 @@ check("새로 상장한 돈은 유입이 아님", T["N"]["f"]["1m"] == 0, T["N"]
 check("벌어진 ETF", V["gaps"] == ["B"] and T["B"]["gap"] == 3.0, V["gaps"])
 
 # 3) 선물·옵션
-F = K.fut_view([{"prdCtg": "파생 선물 코스피200", "itmsNm": "코스피200 F 202703", "clpr": "701.5", "sptPrc": "700", "opnint": "100", "trqu": "50"},
-                {"prdCtg": "파생 선물 코스피200", "itmsNm": "코스피200 F 202706", "clpr": "705", "sptPrc": "700", "opnint": "10", "trqu": "5"},
+F = K.fut_view([{"prdCtg": "파생 선물 코스피200 (주간)", "itmsNm": "코스피200 F 202703", "clpr": "701.5", "sptPrc": "700", "opnint": "100", "trqu": "50"},
+                {"prdCtg": "파생 선물 코스피200 (주간)", "itmsNm": "코스피200 F 202706", "clpr": "705", "sptPrc": "700", "opnint": "10", "trqu": "5"},
+                {"prdCtg": "파생 선물 코스피200 (야간)", "itmsNm": "코스피200 F 202703", "clpr": "650", "sptPrc": "700", "opnint": "999", "trqu": "9999"},
                 {"prdCtg": "파생 선물 금양", "itmsNm": "금양       F 202504 (  10)", "clpr": "0", "sptPrc": "9900", "opnint": "79482", "trqu": "0"}])
 check("베이시스", F["basis"] == 1.5 and F["oi"] == 110 and F["n"].endswith("202703"), F)
 

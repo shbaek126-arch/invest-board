@@ -185,7 +185,7 @@ def etf_view(H, last):
 
 def fut_view(R):
     """코스피200 선물에서 가장 많이 거래된 달: 선물값과 현물 지수의 차이(베이시스)·미결제약정"""
-    L = [r for r in R if re.sub(r"\s", "", r["prdCtg"]) == "파생선물코스피200" and re.match(r"코스피200\s+F\s*\d{6}", r["itmsNm"]) and num(r["clpr"])]
+    L = [r for r in R if re.sub(r"\s", "", r["prdCtg"]) in ("파생선물코스피200(주간)", "파생선물코스피200") and re.match(r"코스피200\s+F\s*\d{6}", r["itmsNm"]) and num(r["clpr"])]
     if not L:
         return None
     r = max(L, key=lambda r: num(r["trqu"]) or 0)
