@@ -55,7 +55,7 @@ def pattern(j, watch, now, was=()):
         if s == "invalidated":
             if not any(k.replace(":invalidated:", f":{q}:") in was for q in mypattern.LIVE):
                 continue
-            t = f"<b>📈 내패턴 해제 · {nm}</b>\n{e(R['invalidation_reasons'][r['invalidation_reason']])} {e(r.get('invalidation_note'))}\n{e(r['ended_at'])} 종가 기준"
+            t = f"<b>📈 내패턴 해제 · {nm}</b>\n{e(R['invalidation_reasons'][r['invalidation_reason']])} {e(r.get('invalidation_note'))}{''.join(' ' + e(R['invalidation_reasons'][q]) for q in r.get('secondary_reasons') or [])}\n{e(r['ended_at'])} 종가 기준"
         elif s == mypattern.LIVE[0]:
             t = f"<b>📈 내패턴 1차 알람 · {nm}</b>\n{e(L['label'])}\n{e(L['what'])}\n{e(r['stage1_triggered_at'])} 종가 기준"
         else:
