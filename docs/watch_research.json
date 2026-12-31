@@ -1,6 +1,6 @@
 {
  "schema_version": "2.0",
- "updated": "2026-12-30T05:58:53+09:00",
+ "updated": "2026-12-31T10:18:30+09:00",
  "note": "🔬 종목 딥리서치·교차검증 (2026-12-18, 스키마 2.0 = 20단계 엔진 2026-12-19). 일곱 칸 + deep_dive 18블록. 사람·보이토스·다른 모델(Gemini 등)이 종목별로 채우는 파일이에요. main 에 커밋해요. 점검: python collector/watchresearch.py --check (경고·resolved:false 보호 포함), Pass 2·3: --passes <id> --write",
  "schema": {
   "t": "정리한 시각 (ISO, 한국 시간)",
@@ -23,23 +23,9 @@
  },
  "settings": {
   "auto_new": false,
-  "queue": [
-   "171090",
-   "011500"
-  ],
+  "queue": [],
   "note": "auto_new=false: 예약 정리는 딥리서치가 이미 있는 종목만 갱신하고, 새 종목 초안은 사람이 지정할 때만 만들어요(보드 '📝 초안 요청' 또는 --new 코드 → queue). 보드 ＋/✕ 는 감시 목록만 바꿔요.",
-  "requested": {
-   "171090": {
-    "name": "선익시스템",
-    "d": "2026-12-30",
-    "by": "보드 초안 요청"
-   },
-   "011500": {
-    "name": "한농화성",
-    "d": "2026-12-30",
-    "by": "보드 초안 요청"
-   }
-  }
+  "requested": {}
  },
  "items": {
   "457190": {
@@ -13852,6 +13838,1846 @@
      "[자동] 아직 안 정한 이견: Gen6 매출이 언제부터 나오나 — 2026년 사업보고서 또는 공급계약 공시에 Gen6 납품이 적히는지",
      "[자동] 아직 안 정한 이견: Customer1은 누구인가 — 사업보고서 주요 매출처의 이름 공개 또는 고객사 발표",
      "[자동] 아직 안 정한 이견: 상장 때 매출 전망은 숨긴 것인가, 틀린 것인가 — 서울남부지법 1심 판결문"
+    ]
+   }
+  },
+  "171090": {
+   "schema_version": "2.0",
+   "ticker": "171090",
+   "name": "선익시스템",
+   "sector": "디스플레이 장비",
+   "t": "2026-12-31T10:18:30+09:00",
+   "updated_at": "2026-12-31T10:18:30+09:00",
+   "data_cutoff": "2026-12-30",
+   "by": "Claude 예약 작업",
+   "sources": [
+    {
+     "id": "s1",
+     "title": "[기재정정] 사업보고서 (2025.12)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260320001146",
+     "date": "2026-03-20",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "사업·분기보고서 표(제품별 매출·재무·계약)를 수집기가 읽은 값"
+    },
+    {
+     "id": "s2",
+     "title": "분기보고서 (2026.09)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001969",
+     "date": "2026-11-16",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "사업·분기보고서 표(제품별 매출·재무·계약)를 수집기가 읽은 값"
+    },
+    {
+     "id": "s3",
+     "title": "[기재정정]단일판매ㆍ공급계약체결",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261120900192",
+     "date": "2026-11-20",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "정정 내용 읽음(수집기): SeeYA 마이크로 OLED 양산 장비 확정 금액 450.9억 원 공개, 2026-03-26~2026-11-20"
+    },
+    {
+     "id": "s4",
+     "title": "[기재정정]단일판매ㆍ공급계약체결",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261026900168",
+     "date": "2026-10-26",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "정정 내용 읽음(수집기): 산시 라이트(Lighte) 연구용 장비 72.0억 → 80.0억 원"
+    },
+    {
+     "id": "s5",
+     "title": "[기재정정]신규시설투자등",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261015900571",
+     "date": "2026-10-15",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "정정 내용 읽음(수집기): 투자 종료일 77일 늦춤, 2차 정정. 나머지 본문은 원문 미열람"
+    },
+    {
+     "id": "s6",
+     "title": "[기재정정]단일판매ㆍ공급계약체결",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260930900851",
+     "date": "2026-09-30",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "원문 미열람. 목록(제목·날짜)만 확인"
+    },
+    {
+     "id": "s7",
+     "title": "[기재정정]신규시설투자등",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260624900371",
+     "date": "2026-06-24",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "원문 미열람. 목록(제목·날짜)만 확인"
+    },
+    {
+     "id": "s8",
+     "title": "[기재정정]단일판매ㆍ공급계약체결(자율공시)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260623900180",
+     "date": "2026-06-23",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "원문 미열람. 목록(제목·날짜)만 확인"
+    },
+    {
+     "id": "s9",
+     "title": "전환사채(해외전환사채포함)발행후만기전사채취득",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260622900633",
+     "date": "2026-06-22",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "원문 미열람. 목록(제목·날짜)만 확인"
+    },
+    {
+     "id": "s10",
+     "title": "[기재정정]단일판매ㆍ공급계약체결",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260615900232",
+     "date": "2026-06-15",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "원문 미열람. 목록(제목·날짜)만 확인"
+    },
+    {
+     "id": "s11",
+     "title": "단일판매ㆍ공급계약체결",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260526900130",
+     "date": "2026-05-26",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "본문 요약 읽음(수집기): LG디스플레이 대면적 증착장비, 2026-05-22~2027-05-21, 금액 공개 보류"
+    },
+    {
+     "id": "s12",
+     "title": "[기재정정]단일판매ㆍ공급계약체결(자율공시)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260506900284",
+     "date": "2026-05-06",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "원문 미열람. 목록(제목·날짜)만 확인"
+    },
+    {
+     "id": "s13",
+     "title": "[기재정정]단일판매ㆍ공급계약체결",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260414900187",
+     "date": "2026-04-14",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "원문 미열람. 목록(제목·날짜)만 확인"
+    },
+    {
+     "id": "s14",
+     "title": "단일판매ㆍ공급계약체결",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260327900456",
+     "date": "2026-03-27",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "본문 요약 읽음(수집기): SeeYA 마이크로 OLED 양산 장비. 금액은 s3 에서 공개"
+    },
+    {
+     "id": "s15",
+     "title": "전환사채(해외전환사채포함)발행후만기전사채취득",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260323901895",
+     "date": "2026-03-23",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "원문 미열람. 목록(제목·날짜)만 확인"
+    },
+    {
+     "id": "s16",
+     "title": "전환가액의조정",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260323900416",
+     "date": "2026-03-23",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "원문 미열람. 목록(제목·날짜)만 확인"
+    },
+    {
+     "id": "s17",
+     "title": "신규시설투자등",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260319900187",
+     "date": "2026-03-19",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "본문 요약 읽음(수집기): 평택 브레인시티 B동 증축 152억 원"
+    },
+    {
+     "id": "s18",
+     "title": "[기재정정]단일판매ㆍ공급계약체결",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260225900897",
+     "date": "2026-02-25",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "원문 미열람. 목록(제목·날짜)만 확인"
+    },
+    {
+     "id": "s19",
+     "title": "[기재정정]전환청구권행사",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260224900911",
+     "date": "2026-02-24",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "원문 미열람. 목록(제목·날짜)만 확인"
+    },
+    {
+     "id": "s20",
+     "title": "[기재정정]단일판매ㆍ공급계약체결",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260130901425",
+     "date": "2026-01-30",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "원문 미열람. 목록(제목·날짜)만 확인"
+    },
+    {
+     "id": "s21",
+     "title": "[기재정정]단일판매ㆍ공급계약체결(자율공시)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260130901251",
+     "date": "2026-01-30",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "원문 미열람. 목록(제목·날짜)만 확인"
+    },
+    {
+     "id": "s22",
+     "title": "교환사채(해외교환사채포함)발행후만기전사채취득",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260622900626",
+     "date": "2026-06-22",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "원문 미열람. 목록(제목·날짜)만 확인"
+    },
+    {
+     "id": "s23",
+     "title": "전환청구권행사",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260219900657",
+     "date": "2026-02-19",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "원문 미열람. 목록(제목·날짜)만 확인"
+    },
+    {
+     "id": "s24",
+     "title": "전환청구권행사",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260206901731",
+     "date": "2026-02-06",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "원문 미열람. 목록(제목·날짜)만 확인"
+    },
+    {
+     "id": "s25",
+     "title": "전환가액의조정",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250121900144",
+     "date": "2025-01-21",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "원문 미열람. 목록(제목·날짜)만 확인"
+    },
+    {
+     "id": "s26",
+     "title": "[기재정정]단일판매ㆍ공급계약체결 (BOE)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261103900393",
+     "date": "2026-11-03",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "정정 내용 읽음(수집기): 청두 BOE 양산용 증착장비, 2026-02-24~2027-12-21, 금액 비공개"
+    },
+    {
+     "id": "s27",
+     "title": "[기재정정]단일판매ㆍ공급계약체결 (머크)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261109900200",
+     "date": "2026-11-09",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "정정 내용 읽음(수집기): 연구용 장비 97.5억 원, 10월에 87.8억으로 줄였다가 11월에 되돌림"
+    },
+    {
+     "id": "s28",
+     "title": "선익시스템, BOE 8.6세대 2단계 증착장비 계약 (전자신문)",
+     "url": "https://www.etnews.com/20260225000335",
+     "date": "2026-02-25",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "2단계 월 1만 6,000장 규모, 계약 종료 2027-12-21, 금액 비공개. 종료일은 공시(s26)와 일치"
+    },
+    {
+     "id": "s29",
+     "title": "선익시스템, 내년 세계 디스플레이 장비 매출 1위 전망 (디일렉)",
+     "url": "https://www.thelec.kr/news/articleView.html?idxno=64899",
+     "date": "2026-11-04",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "카운터포인트 자료. BOE B16 증착장비 전량 수주, 11월부터 2단계 공급 예정. 2027년 세계 장비 투자 49% 감소 전망은 이 한 곳"
+    },
+    {
+     "id": "s30",
+     "title": "올해 매출 90% 하반기 집중 (마켓잉크)",
+     "url": "https://www.market-ink.co.kr/news/articleView.html?idxno=13773",
+     "date": "2026-10-21",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "한국IR협의회 보고서. 1단계·2단계 두 개 라인씩, 8.6세대 6개 라인 중 4개, 2분기 충당금 약 70억 원. 라인 수는 s31 과 일치"
+    },
+    {
+     "id": "s31",
+     "title": "캐논토키 독점 깨고 8.6세대 4개 라인 확보 (리드경제)",
+     "url": "https://www.leadeconomy.co.kr/news/articleView.html?idxno=9716",
+     "date": "2026-09-14",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "회사 설명회 내용. 상반기 말 수주잔고 6,420억 원, 하자보수비·대손충당금"
+    },
+    {
+     "id": "s32",
+     "title": "캐논토키 vs 선익시스템, LGD 6세대 공급 경쟁 (전자신문)",
+     "url": "https://www.etnews.com/20260424000146",
+     "date": "2026-04-26",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "양산용 FMM 증착기 기술은 두 회사뿐. 캐논토키가 6세대 90% 넘게 공급. 경쟁 구도는 s30 과 일치"
+    },
+    {
+     "id": "s33",
+     "title": "선익시스템, LGD OLED 증착장비 계약 (전자신문)",
+     "url": "https://www.etnews.com/20260526000393",
+     "date": "2026-05-26",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "LG디스플레이 1조 1,060억 원 투자와 이어진 6세대 장비로 본다는 업계 해석. 계약 자체는 공시 s11"
+    },
+    {
+     "id": "s34",
+     "title": "IBK투자증권, 내년 역대 최대 실적 전망 (ㅍㅍㅅㅅ)",
+     "url": "https://www.ppss.kr/news/articleView.html?idxno=326474",
+     "date": "2026-12-14",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "4분기·2027년 추정과 고객 투자 축소 가능성. 증권사 한 곳의 추정"
+    },
+    {
+     "id": "s35",
+     "title": "4분기 이익 전망 (프라임경제)",
+     "url": "https://www.newsprime.co.kr/news/article/?no=755194",
+     "date": "2026-11-17",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "신한투자증권 추정. 8.6세대 증착기 한 대 약 2,000억 원, 3분기 이익률이 전망보다 낮았던 까닭"
+    },
+    {
+     "id": "s36",
+     "title": "디스플레이 장비사 3분기 실적 (디일렉)",
+     "url": "https://www.thelec.kr/news/articleView.html?idxno=66007",
+     "date": "2026-11-27",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "3분기 매출·영업이익·수주잔고가 분기보고서와 일치"
+    },
+    {
+     "id": "s37",
+     "title": "전환사채·교환사채 600억 원 모두 소멸 (딜사이트)",
+     "url": "https://dealsite.co.kr/articles/164609",
+     "date": "2026-07-02",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "전환 446,035주, 교환 206,779주, 3월·6월 되사기. 3월 168억 원은 s38 과 일치"
+    },
+    {
+     "id": "s38",
+     "title": "168억 원 전환사채 취득 뒤 소각 (디지털데일리)",
+     "url": "https://www.ddaily.co.kr/page/view/2026032317341941601",
+     "date": "2026-03-23",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "회사 콜옵션 행사, 약 27만 주 규모"
+    },
+    {
+     "id": "s39",
+     "title": "평택 브레인시티 신공장 준공 (디일렉)",
+     "url": "https://www.thelec.kr/news/articleView.html?idxno=64093",
+     "date": "2026-10-22",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "A동 7월 사용 승인, B동 완공. 준공 사실은 s40 과 일치. 수원 본사의 4배라는 표현"
+    },
+    {
+     "id": "s40",
+     "title": "UNIST 연구용 페로브스카이트 장비 수주 (뉴스핌)",
+     "url": "https://www.newspim.com/news/view/20261230000771",
+     "date": "2026-12-30",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "12월 30일 회사 발표, 금액 없음. 생산 면적 1만 6,000 → 2만 7,000㎡"
+    },
+    {
+     "id": "s41",
+     "title": "평택 공장 152억 증축 (디일렉)",
+     "url": "https://www.thelec.kr/news/articleView.html?idxno=53790",
+     "date": "2026-03-19",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "A동 약 190억 원, B동 152억 원(공시와 일치), 투자 기간 처음에는 10월 15일까지"
+    },
+    {
+     "id": "s42",
+     "title": "선익시스템 보고서 (유진투자증권)",
+     "url": "https://www.eugenefn.com/common/files/amail//20260219_171090_js_heo_62.pdf",
+     "date": "2026-02-19",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "비전옥스 수주 논의가 길어지는 까닭. 표지 연도는 2025로 잘못 적혀 있고 본문은 2026년 2월. 현금 숫자는 자릿수가 의심돼 쓰지 않음"
+    },
+    {
+     "id": "s43",
+     "title": "디스플레이 주간 정리 (디스플레이나우)",
+     "url": "https://display-now.nextio.ai.kr/article/2026-12-29-desk-weekly-roundup",
+     "date": "2026-12-29",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "BOE B16 수율과 애플 관련 보도, 비전옥스 V5 일정을 모은 글. 원 보도는 따로 열지 않음"
+    },
+    {
+     "id": "s44",
+     "title": "국내 종가 (네이버 증권)",
+     "url": "https://m.stock.naver.com/domestic/stock/171090/total",
+     "date": "2026-12-30",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "12월 30일 정규장 종가 72,700원"
+    }
+   ],
+   "core_moat": {
+    "text": "OLED 화면의 빛나는 재료를 진공에서 유리판에 입히는 증착기를 만드는 회사예요. 노트북·태블릿용 큰 유리판(8.6세대) 양산 장비를 실제로 납품한 곳은 일본 캐논토키와 이 회사뿐이라, 새 회사가 끼어들기 어려워요. 다만 큰 장비 몇 대가 한 해 실적을 정하고, 중국 BOE 한 곳에 크게 기대고 있어요.",
+    "src": [
+     "s2",
+     "s30",
+     "s32"
+    ],
+    "points": [
+     {
+      "t": "세계 8.6세대 OLED 6개 라인 가운데 4개에 장비를 대기로 했어요. 네 개 모두 중국 BOE의 청두 공장이에요",
+      "src": [
+       "s29",
+       "s30",
+       "s31"
+      ]
+     },
+     {
+      "t": "2026년 9월 말 수주잔고는 5,374억 원으로 2025년 한 해 매출(5,158억 원)보다 많아요",
+      "src": [
+       "s1",
+       "s2"
+      ]
+     },
+     {
+      "t": "안경형 기기용 작은 화면(올레도스) 장비도 팔아요. 2026년 SeeYA 계약 금액이 450.9억 원으로 공개됐어요",
+      "src": [
+       "s3"
+      ]
+     },
+     {
+      "t": "2026년 1~9월 연구개발에 72억 원을 썼고, 직원은 2023년 말 184명에서 291명으로 늘었어요",
+      "src": [
+       "s1",
+       "s2"
+      ]
+     }
+    ]
+   },
+   "value_chain": [
+    {
+     "stage": "부품·가공",
+     "who": "외주 가공 업체(이름 확인 안 됨)",
+     "note": "2025년 원가의 53.2%가 외주가공비였어요",
+     "src": [
+      "s1"
+     ]
+    },
+    {
+     "stage": "이 회사",
+     "who": "OLED 증착장비 주문 생산",
+     "note": "2026년 1~9월 매출의 81.30%가 해외 증착장비예요",
+     "src": [
+      "s2"
+     ]
+    },
+    {
+     "stage": "고객",
+     "who": "청두 BOE(중국)",
+     "note": "8.6세대 양산 장비. 2단계 계약은 2027-12-21까지, 금액 비공개",
+     "src": [
+      "s26",
+      "s28"
+     ]
+    },
+    {
+     "stage": "고객",
+     "who": "LG디스플레이",
+     "note": "대면적 증착장비, 2027-05-21까지. 금액 공개 보류",
+     "src": [
+      "s11"
+     ]
+    },
+    {
+     "stage": "고객",
+     "who": "SeeYA(중국)",
+     "note": "마이크로 OLED 양산 장비 450.9억 원",
+     "src": [
+      "s3"
+     ]
+    },
+    {
+     "stage": "고객",
+     "who": "머크, 산시 라이트",
+     "note": "연구용 장비. 각각 97.5억 원, 80.0억 원",
+     "src": [
+      "s27",
+      "s4"
+     ]
+    },
+    {
+     "stage": "최종 시장",
+     "who": "노트북·태블릿, 확장현실 기기와 스마트안경, 차세대 태양전지",
+     "note": "태양전지 장비는 아직 시험 단계예요",
+     "src": [
+      "s30",
+      "s40"
+     ]
+    }
+   ],
+   "capex_timeline": [
+    {
+     "when": "2025-09-24 ~ 2026-07",
+     "what": "평택 브레인시티 A동 신축",
+     "amount": "190억 원",
+     "status": "완료(7월 사용 승인)",
+     "src": [
+      "s2",
+      "s39",
+      "s41"
+     ]
+    },
+    {
+     "when": "2026-03-19 ~ 2026-10",
+     "what": "평택 브레인시티 B동 증축",
+     "amount": "152억 원",
+     "status": "준공 발표됨. 공시의 투자 종료일은 77일 늦춰져 마무리 여부는 확인 필요",
+     "src": [
+      "s17",
+      "s5",
+      "s39"
+     ]
+    },
+    {
+     "when": "2026-11 ~ 2027-12-21",
+     "what": "BOE 2단계 라인 장비 공급",
+     "amount": "미확인(금액 비공개)",
+     "status": "진행",
+     "src": [
+      "s26",
+      "s29"
+     ]
+    },
+    {
+     "when": "2026-05-22 ~ 2027-05-21",
+     "what": "LG디스플레이 장비 제작·납품",
+     "amount": "미확인(금액 공개 보류)",
+     "status": "진행",
+     "src": [
+      "s11"
+     ]
+    },
+    {
+     "when": "2025-09-30 ~ 2027-07-31",
+     "what": "해외 에너지 회사용 증착장비",
+     "amount": "116.4억 원",
+     "status": "진행. 8월에 현지 설치 시작(한 곳 보도)",
+     "src": [
+      "s2",
+      "s31"
+     ]
+    }
+   ],
+   "revenue_eta": [
+    {
+     "what": "BOE 2단계 장비",
+     "when": "2026년 4분기 ~ 2027년",
+     "size": "미확인. 한 대에 약 2,000억 원이라는 증권사 추정이 있어요 (한 곳 보도)",
+     "confidence": "보통",
+     "src": [
+      "s26",
+      "s29",
+      "s35"
+     ]
+    },
+    {
+     "what": "9월 말 수주잔고 전체",
+     "when": "2027년까지 나눠 반영",
+     "size": "5,374억 원",
+     "confidence": "보통",
+     "src": [
+      "s2",
+      "s36"
+     ]
+    },
+    {
+     "what": "LG디스플레이 장비",
+     "when": "2027년 상반기쯤(계약 종료일 기준)",
+     "size": "미확인",
+     "confidence": "보통",
+     "src": [
+      "s11"
+     ]
+    },
+    {
+     "what": "페로브스카이트 태양전지 양산 장비",
+     "when": "2027년 이후 가능성",
+     "size": "미확인. 지금은 시험용과 연구용뿐이에요",
+     "confidence": "낮음",
+     "src": [
+      "s30",
+      "s40"
+     ]
+    },
+    {
+     "what": "2027년 전체 실적(증권사 추정)",
+     "when": "2027년",
+     "size": "매출 6,216억 원, 영업이익 1,282억 원 (한 곳 보도)",
+     "confidence": "낮음",
+     "src": [
+      "s34"
+     ]
+    }
+   ],
+   "kill_switches": [
+    {
+     "if": "2026년 4분기 매출이 2,500억 원대에 크게 못 미치면",
+     "why": "1~9월 영업이익이 6억 원뿐이라 올해 이익 거의 전부가 4분기 납품에 달려 있어요",
+     "check": "2027년 2월쯤 매출액·손익구조 변동 공시(2026년에는 2월 2일)",
+     "severity": "HIGH",
+     "src": [
+      "s2",
+      "s34",
+      "s35"
+     ]
+    },
+    {
+     "if": "BOE 계약의 종료일(2027-12-21)이 늦춰지거나 계약이 줄면",
+     "why": "8.6세대 장비를 산 곳이 BOE 하나예요. 수율이 낮아 애플 납품이 늦어진다는 보도도 있어 투자 속도가 늦어질 수 있어요 (한 곳 보도)",
+     "check": "DART 단일판매·공급계약체결 [기재정정]의 계약기간",
+     "severity": "HIGH",
+     "src": [
+      "s26",
+      "s43"
+     ]
+    },
+    {
+     "if": "2027년 상반기에도 새 8.6세대 고객이나 큰 계약이 없으면",
+     "why": "지금 일감이 끝난 뒤를 채울 물량이 사라져요. 세계 장비 투자는 2027년에 49% 줄어든다는 전망이 있어요",
+     "check": "새 공급계약 공시, 분기보고서 수주잔고 5,374억 원과의 차이",
+     "severity": "HIGH",
+     "src": [
+      "s2",
+      "s29"
+     ]
+    },
+    {
+     "if": "매출총이익률이 17.1%에서 더 떨어지면",
+     "why": "1년 전 25.5%에서 이미 내렸어요. 장비를 팔아도 남는 돈이 줄면 증설 효과가 약해져요",
+     "check": "사업보고서(2027년 3월)의 매출원가",
+     "severity": "MEDIUM",
+     "src": [
+      "s2"
+     ]
+    },
+    {
+     "if": "하자보수비나 대손충당금이 다시 크게 나오면",
+     "why": "2분기에 약 70억 원이 반영됐어요. 새 장비의 품질이나 고객의 대금 지급에 문제가 있다는 신호일 수 있어요",
+     "check": "사업보고서 주석의 하자보수충당부채·대손충당금",
+     "severity": "MEDIUM",
+     "src": [
+      "s30",
+      "s31"
+     ]
+    }
+   ],
+   "model_disagreements": [
+    {
+     "topic": "2026년 4분기와 한 해 실적",
+     "claude": "증권사마다 BOE 장비를 올해 얼마나 반영하는지가 달라 어느 쪽도 고르지 않아요.",
+     "gemini": "",
+     "other": "4분기 영업이익은 IBK 672억 원, 신한 686억 원. 한 해 매출은 한국IR협의회 4,082억 원, IBK 3,649억 원",
+     "resolved": false,
+     "src": [
+      "s30",
+      "s34",
+      "s35"
+     ],
+     "pending": "2027년 2월쯤 나오는 연간 손익 변동 공시"
+    },
+    {
+     "topic": "평택 공장으로 생산 능력이 몇 배가 되나",
+     "claude": "면적 비교 기준이 달라 생긴 차이로 보고, 한 숫자로 정하지 않아요.",
+     "gemini": "",
+     "other": "디일렉은 수원 본사의 약 4배, 뉴스핌은 전체 1만 6,000 → 2만 7,000㎡(1.7배), 리드경제는 1만 5,850 → 2만 8,850㎡(1.8배)",
+     "resolved": false,
+     "src": [
+      "s31",
+      "s39",
+      "s40"
+     ],
+     "pending": "사업보고서의 생산설비 표나 회사 설명자료"
+    },
+    {
+     "topic": "B동 공사가 끝났나",
+     "claude": "회사는 준공을 발표했지만 공시의 투자 종료일은 늦춰졌어요. 건물 완공과 투자 마무리는 다를 수 있어요.",
+     "gemini": "",
+     "other": "10월 15일 정정공시는 종료일을 77일 늦췄고, 10월 22일 기사는 B동까지 완공됐다고 해요",
+     "resolved": false,
+     "src": [
+      "s5",
+      "s39"
+     ],
+     "pending": "신규시설투자 정정공시 원문의 늦춘 까닭, 사업보고서 유형자산"
+    },
+    {
+     "topic": "SeeYA 계약 금액",
+     "claude": "공시에 적힌 450.9억 원을 써요.",
+     "gemini": "",
+     "other": "IBK 보고서를 전한 기사는 처음 금액이 약 509억 원이고 받지 못한 잔금을 빼면 약 451억 원이라고 해요",
+     "resolved": false,
+     "src": [
+      "s3",
+      "s34"
+     ],
+     "pending": "정정공시 원문에서 잔금을 뺀 까닭과 받을 가능성"
+    }
+   ],
+   "aux": {
+    "competition": [
+     {
+      "who": "캐논토키(일본)",
+      "position": "6세대 양산 증착기의 90% 넘게 공급해 온 강자예요. 8.6세대에서는 삼성디스플레이에 장비를 댔어요",
+      "src": [
+       "s30",
+       "s32"
+      ]
+     },
+     {
+      "who": "마스크 없이 화소를 만드는 방식(비전옥스 1호 라인 등)",
+      "position": "이 방식이 넓게 쓰이면 이 회사가 강한 방식의 장비 수요가 줄 수 있어요",
+      "src": [
+       "s30",
+       "s42"
+      ]
+     }
+    ],
+    "financial_buffer": [
+     {
+      "item": "영업현금흐름",
+      "value": "1~9월 4억 원 유입",
+      "asof": "2026-09-30",
+      "note": "1년 전 같은 기간은 576억 원 유입",
+      "src": [
+       "s2"
+      ]
+     },
+     {
+      "item": "전환사채·교환사채",
+      "value": "남은 것 없음(2024년 발행 600억 원 모두 소멸)",
+      "asof": "2026-09-30",
+      "note": "일부는 주식으로 바뀌었고 나머지는 회사가 되사서 없앴어요",
+      "src": [
+       "s2",
+       "s37"
+      ]
+     },
+     {
+      "item": "부채비율",
+      "value": "154.2%",
+      "asof": "2025-12-31",
+      "note": "장비 선수금이 섞였는지는 미확인",
+      "src": [
+       "s1"
+      ]
+     },
+     {
+      "item": "현금성 자산·차입금",
+      "value": "미확인",
+      "asof": "2026-09-30",
+      "note": "믿을 만한 숫자를 확인하지 못했어요",
+      "src": [
+       "s2"
+      ]
+     }
+    ],
+    "catalysts": [
+     {
+      "when": "2027년 2월쯤 (예상)",
+      "what": "2026년 연간 실적 변동 공시",
+      "kind": "둘 다",
+      "note": "4분기에 BOE 장비가 얼마나 매출이 됐는지 보여요. 4분기 비중이 크다는 것은 증권사 추정이에요 (한 곳 보도)",
+      "src": [
+       "s2",
+       "s34",
+       "s35"
+      ]
+     },
+     {
+      "when": "2027-05-21",
+      "what": "LG디스플레이 계약 종료일",
+      "kind": "둘 다",
+      "note": "이때까지 금액 공개도 미뤄져 있어요",
+      "src": [
+       "s11"
+      ]
+     },
+     {
+      "when": "2027-07-31",
+      "what": "에너지 회사용 증착장비 계약 종료일",
+      "kind": "둘 다",
+      "note": "시험 결과가 좋아야 양산 장비 이야기가 이어져요",
+      "src": [
+       "s2"
+      ]
+     },
+     {
+      "when": "2027-12-21",
+      "what": "BOE 2단계 계약 종료일",
+      "kind": "둘 다",
+      "note": "늦춰지면 정정공시가 나와요",
+      "src": [
+       "s26"
+      ]
+     }
+    ]
+   },
+   "deep_dive": {
+    "1_customer_utility": {
+     "problem_solved": "큰 유리판에 OLED 재료를 고르게 입혀 노트북·태블릿 화면을 한 번에 더 많이 만들게 해요",
+     "quantified_benefit": "미확인",
+     "real_world_efficacy": "BOE 청두 공장이 6월에 양산을 시작했어요. 실제 수율은 미확인",
+     "src": [
+      "s28",
+      "s31",
+      "s32"
+     ]
+    },
+    "2_market_sizing": {
+     "tam": {
+      "kr": "미확인",
+      "global": "2026년 세계 디스플레이 장비 투자 108억 달러 전망(이 회사가 파는 증착장비만의 크기는 아님)",
+      "status": "ESTIMATE"
+     },
+     "sam_and_penetration": "8.6세대 6개 라인 중 4개. 올레도스 증착장비는 세계 점유율 약 85%라는 보고서 추정이 있어요 (한 곳 보도)",
+     "src": [
+      "s29",
+      "s30"
+     ]
+    },
+    "3_monetization_unit_econ": {
+     "model": "장비 판매와 소모품·수리. 2026년 1~9월 매출의 4.85%가 소모품과 수리예요",
+     "upfront_milestone_royalty": "로열티 없음. 선급금 비율은 미확인",
+     "partners": [
+      {
+       "name": "청두 BOE",
+       "item": "8.6세대 OLED 양산 증착장비",
+       "stage": "2단계 공급 중",
+       "expiry": "2027-12-21",
+       "src": [
+        "s26",
+        "s29"
+       ]
+      },
+      {
+       "name": "LG디스플레이",
+       "item": "대면적 증착장비",
+       "stage": "제작 중(계약 기간 기준)",
+       "expiry": "2027-05-21",
+       "src": [
+        "s11"
+       ]
+      },
+      {
+       "name": "SeeYA",
+       "item": "마이크로 OLED 양산 장비 450.9억 원",
+       "stage": "계약 기간 끝남. 납품 완료 여부는 미확인",
+       "expiry": "2026-11-20",
+       "src": [
+        "s3"
+       ]
+      }
+     ],
+     "src": [
+      "s2",
+      "s26"
+     ]
+    },
+    "4_competitive_landscape": [
+     {
+      "competitor": "캐논토키",
+      "region": "해외(일본)",
+      "stage": "상용화",
+      "edge_vs_gap": "6세대는 크게 앞서 있고 8.6세대는 선익시스템이 라인 수에서 많아요",
+      "src": [
+       "s30",
+       "s32"
+      ]
+     },
+     {
+      "competitor": "마스크 없는 화소 방식 장비",
+      "region": "해외",
+      "stage": "비전옥스 1호 라인에 도입 계획",
+      "edge_vs_gap": "방식이 바뀌면 지금의 강점이 줄어요 (한 곳 보도)",
+      "src": [
+       "s30"
+      ]
+     }
+    ],
+    "5_ip_and_disputes": {
+     "exclusivity": "양산 납품 이력이 가장 큰 장벽이에요. 독점 계약인지는 미확인",
+     "patent_expiry": "미확인",
+     "active_disputes": "확인된 특허 분쟁은 없어요. 공시 원문을 모두 열어 본 것은 아니에요",
+     "src": [
+      "s32"
+     ]
+    },
+    "6_production_margin_bridge": {
+     "current_mode": "혼합(자체 조립과 외주 가공)",
+     "plant_plan": "평택 A동 190억 원, B동 152억 원. 10월에 준공을 발표했어요",
+     "margin_impact": "1~9월 매출총이익률은 25.5%에서 17.1%로 내렸어요. 새 공장의 원가 효과는 미확인",
+     "src": [
+      "s2",
+      "s17",
+      "s39",
+      "s41"
+     ]
+    },
+    "7_deal_quality": {
+     "headline_vs_cash": "수주총액 6,383억 원 가운데 1,009억 원을 납품했고 5,374억 원이 남았어요. 가장 큰 BOE 계약은 금액이 비공개예요",
+     "option_and_termination": "중도 해지 조건은 미확인. 계약 금액이 정정으로 바뀐 사례가 있어요(머크 97.5억 → 87.8억 → 97.5억 원)",
+     "src": [
+      "s2",
+      "s3",
+      "s26",
+      "s27"
+     ]
+    },
+    "8_patent_cliff_and_loe": {
+     "loe_timeline": "해당 없음",
+     "royalty_stepdown": "해당 없음",
+     "src": []
+    },
+    "9_litigation_map": [],
+    "10_reimbursement_and_workflow": {
+     "payer_and_pricing": "보험급여는 해당 없음. 장비 값은 고객과 협상해 정하고 대부분 공개되지 않아요",
+     "adoption_friction": "고객의 라인 투자 결정과 중국 정부 보조금 시점에 수주가 밀릴 수 있어요 (한 곳 보도)",
+     "src": [
+      "s30",
+      "s42"
+     ]
+    },
+    "11_supply_chain_redundancy": {
+     "spof": "원가의 절반이 외주가공비인데 업체 이름과 한 곳 의존 여부는 미확인",
+     "backup_option": "미확인",
+     "src": [
+      "s1"
+     ]
+    },
+    "12_capital_allocation_dilution": {
+     "cash_runway": "1~9월 영업현금 4억 원, 연구개발비 72억 원. 현금 잔액은 미확인",
+     "dilution_overhang": "전환사채와 교환사채는 남아 있지 않아요. 7월에 대표가 주식매수선택권으로 2만 5,000주를 받았고, 남은 선택권 수량은 미확인. 자기주식은 47만 5,030주(4.7%)예요",
+     "src": [
+      "s2",
+      "s17",
+      "s37",
+      "s38"
+     ]
+    },
+    "13_implied_expectations": {
+     "market_cap_note": "약 7,345억 원(12월 30일 종가 72,700원 × 10,102,626주, 계산)",
+     "required_assumptions": "2025년 수준의 영업이익(1,115억 원)이 한 해 반짝이 아니라 되풀이되어야 해요. 그러려면 BOE 다음의 큰 고객이 2027년 안에 나와야 해요",
+     "status": "ESTIMATE",
+     "src": [
+      "s2",
+      "s34",
+      "s44"
+     ]
+    },
+    "14_disclosure_and_alignment": {
+     "undisclosed_contract_ratio": "가장 큰 BOE와 LG디스플레이 계약 금액이 비공개예요. 전체 비중은 미확인",
+     "restatement_and_insider": "정정공시가 잦아요. 시설투자 공시는 두 번 고쳤어요. 최대주주 동아엘텍 44.49%, 국민연금 5.35%. 2월에 임원 세 명이 모두 2,769주를 팔았어요",
+     "src": [
+      "s2",
+      "s3",
+      "s5",
+      "s26",
+      "s11"
+     ]
+    },
+    "15_macro_sensitivity": {
+     "fx_rate_policy": "매출의 82.5%가 수출이라 환율과 중국의 디스플레이 투자 정책에 민감해요. 메모리 값 상승이 기기 수요를 줄일 수 있다는 지적도 있어요",
+     "src": [
+      "s2",
+      "s29"
+     ]
+    },
+    "16_scenario_matrix": {
+     "bull": {
+      "trigger": "BOE 장비가 제때 납품되고 새 8.6세대 고객 계약이 공시됨",
+      "financial_effect": "추정: IBK의 2027년 매출 6,216억 원 쪽에 가까워짐"
+     },
+     "base": {
+      "trigger": "BOE 매출이 2026년과 2027년에 나뉘고 올레도스 주문이 이어짐",
+      "financial_effect": "추정: 수주잔고 5,374억 원이 5분기쯤에 걸쳐 매출이 됨"
+     },
+     "bear": {
+      "trigger": "BOE가 납기를 늦추고 새 큰 고객이 없음",
+      "financial_effect": "추정: 2026년 상반기(매출 363억 원, 영업손실 86억 원)처럼 적자 분기가 다시 나올 수 있음"
+     },
+     "status": "ESTIMATE"
+    },
+    "17_ai_blind_spots": [
+     {
+      "category": "단일품목 집중도",
+      "finding": "BOE 계약 금액이 비공개라 수주잔고에서 BOE가 차지하는 몫을 알 수 없어요",
+      "check_next": "사업보고서 주석의 주요 고객 매출",
+      "src": [
+       "s2",
+       "s26"
+      ]
+     },
+     {
+      "category": "회계 처리",
+      "finding": "분기보고서 수주표의 납기는 2027-07-31까지인데 BOE 계약 종료일은 2027-12-21이에요. 표가 BOE 계약을 어떻게 담았는지 확인하지 못했어요",
+      "check_next": "다음 보고서 수주상황 표의 납기와 잔고",
+      "src": [
+       "s2",
+       "s26"
+      ]
+     }
+    ],
+    "18_open_questions": [
+     "BOE 2단계 장비가 2026년 4분기에 몇 대 매출이 됐나",
+     "비전옥스·CSOT·티엔마의 증착기 발주 시점과 방식",
+     "2026년 9월 말 현금과 차입금",
+     "2분기 하자보수비와 대손충당금이 어느 고객 것인가",
+     "[자동] 고객 효용: quantified_benefit 칸이 비었거나 미확인이에요",
+     "[자동] 고객 효용: real_world_efficacy 칸에 미확인 부분이 있어요",
+     "[자동] 시장 규모·채택률: tam.kr 칸이 비었거나 미확인이에요",
+     "[자동] 수익화·단위 경제학: upfront_milestone_royalty, partners[2].stage 칸에 미확인 부분이 있어요",
+     "[자동] 기술 해자·분쟁: patent_expiry 칸이 비었거나 미확인이에요",
+     "[자동] 기술 해자·분쟁: exclusivity 칸에 미확인 부분이 있어요",
+     "[자동] 자체 생산·마진 브릿지: margin_impact 칸에 미확인 부분이 있어요",
+     "[자동] 계약의 질·옵션 함정: option_and_termination 칸에 미확인 부분이 있어요",
+     "[자동] 국가별 소송 지도: 블록이 비었어요 — 공시·IR 원문으로 채우거나 '해당 없음'",
+     "[자동] 공급망 단일 장애점: backup_option 칸이 비었거나 미확인이에요",
+     "[자동] 공급망 단일 장애점: spof 칸에 미확인 부분이 있어요",
+     "[자동] 현금 소진·희석 물량: cash_runway, dilution_overhang 칸에 미확인 부분이 있어요",
+     "[자동] 공시 품질·이해상충: undisclosed_contract_ratio 칸에 미확인 부분이 있어요",
+     "[자동] 현금 부담·희석: 잔여 전환 가능 물량·신주 상장일·자금 사용처를 원문(증권신고서·주요사항보고서)으로 확인",
+     "[자동] 현금 소진: 현금성 자산과 연간 설비투자·연구개발비를 같은 기준일로 맞춰 확인",
+     "[자동] 아직 안 정한 이견: 2026년 4분기와 한 해 실적 — 2027년 2월쯤 나오는 연간 손익 변동 공시",
+     "[자동] 아직 안 정한 이견: 평택 공장으로 생산 능력이 몇 배가 되나 — 사업보고서의 생산설비 표나 회사 설명자료",
+     "[자동] 아직 안 정한 이견: B동 공사가 끝났나 — 신규시설투자 정정공시 원문의 늦춘 까닭, 사업보고서 유형자산",
+     "[자동] 아직 안 정한 이견: SeeYA 계약 금액 — 정정공시 원문에서 잔금을 뺀 까닭과 받을 가능성"
+    ]
+   }
+  },
+  "011500": {
+   "schema_version": "2.0",
+   "ticker": "011500",
+   "name": "한농화성",
+   "sector": "정밀화학",
+   "t": "2026-12-31T10:18:30+09:00",
+   "updated_at": "2026-12-31T10:18:30+09:00",
+   "data_cutoff": "2026-12-30",
+   "by": "Claude 예약 작업",
+   "sources": [
+    {
+     "id": "s1",
+     "title": "사업보고서 (2025.12)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260319000612",
+     "date": "2026-03-19",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "사업·분기보고서 표(제품별 매출·재무·계약)를 수집기가 읽은 값"
+    },
+    {
+     "id": "s2",
+     "title": "분기보고서 (2026.09)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261112000518",
+     "date": "2026-11-12",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "사업·분기보고서 표(제품별 매출·재무·계약)를 수집기가 읽은 값"
+    },
+    {
+     "id": "s3",
+     "title": "[기재정정] 신규시설투자등 (2026-05-29)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260529802065",
+     "date": "2026-05-29",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "본문에서 투자금액 읽음(수집기): 정정 뒤 224.4억 원(처음 265억 원), 2024-12-11~2026-05-31. 줄어든 까닭은 원문 미열람"
+    },
+    {
+     "id": "s4",
+     "title": "주식등의대량보유상황보고서(일반)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260317000682",
+     "date": "2026-03-17",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "보고 사유 읽음(수집기): 최대주주 매도와 특별관계자 취득. 합계 48.21%"
+    },
+    {
+     "id": "s5",
+     "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260317000679",
+     "date": "2026-03-17",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "본문 요약 읽음(수집기): 3월 13일 김응상 회장 10만 주 시간외 매도, 한 주 22,250원"
+    },
+    {
+     "id": "s6",
+     "title": "현금ㆍ현물배당결정",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260304801119",
+     "date": "2026-03-04",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "원문 미열람. 목록(제목·날짜)만 확인"
+    },
+    {
+     "id": "s7",
+     "title": "주요사항보고서(자기주식처분결정)",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20251215000272",
+     "date": "2025-12-15",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "원문 미열람. 목록(제목·날짜)만 확인"
+    },
+    {
+     "id": "s8",
+     "title": "최대주주등소유주식변동신고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260317800798",
+     "date": "2026-03-17",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "원문 미열람. 목록(제목·날짜)만 확인"
+    },
+    {
+     "id": "s9",
+     "title": "최대주주등소유주식변동신고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20251218800134",
+     "date": "2025-12-18",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "원문 미열람. 목록(제목·날짜)만 확인"
+    },
+    {
+     "id": "s10",
+     "title": "자기주식처분결과보고서",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20251218000084",
+     "date": "2025-12-18",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "원문 미열람. 목록(제목·날짜)만 확인"
+    },
+    {
+     "id": "s11",
+     "title": "산업통상부 2026-11 수출입 동향",
+     "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/172476/view",
+     "date": "2026-11-01",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "관세청 통관 잠정치 보도자료"
+    },
+    {
+     "id": "s12",
+     "title": "신규시설투자등",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20241210800537",
+     "date": "2024-12-10",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "본문 요약 읽음(수집기): 군산 카보머 설비 265억 원, 자기자본의 16.30%"
+    },
+    {
+     "id": "s13",
+     "title": "금전대여결정",
+     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260728800659",
+     "date": "2026-07-28",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "원문 미열람. 제목과 날짜만 확인, 상대와 금액 미확인"
+    },
+    {
+     "id": "s14",
+     "title": "무역구제 월간 통계(2025년 11월 말)",
+     "url": "https://www.motir.go.kr/attach/down/aa4abe331409819421ff269b271f06a6/ad1df5234eb5652e204497143f4c0b4e",
+     "date": "2025-11-30",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "부틸글리콜에테르 관세: 미국·프랑스 20.10~25.00%, 2027-07-25까지. 날짜는 통계 기준일"
+    },
+    {
+     "id": "s15",
+     "title": "무역위원회 보도자료(부틸 글리콜 에테르 조사 개시)",
+     "url": "https://www.motir.go.kr/attach/down/095a2dda9c864e1d90d751f7668a1117/46194265bebe603b6f51274c3d368b41",
+     "date": "2015-12-22",
+     "tier": "TIER_1_FILING_TRADE",
+     "status": "VERIFIED",
+     "note": "국내 생산자는 롯데케미칼과 한농화성. 2014년 시장 약 375억 원, 2만 4천 톤으로 오래된 숫자"
+    },
+    {
+     "id": "s16",
+     "title": "무역위, 사우디산 등 덤핑방지관세 건의 (머니투데이)",
+     "url": "https://www.mt.co.kr/economy/2026/02/12/2026021213484092006",
+     "date": "2026-02-12",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "사우디산 부틸글리콜에테르 43.58%, 5년 유지 건의. s17 과 일치"
+    },
+    {
+     "id": "s17",
+     "title": "사우디산 부틸글리콜에테르 덤핑관세 (메트로신문)",
+     "url": "https://www.metroseoul.co.kr/article/20260212500617",
+     "date": "2026-02-12",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "s16 과 같은 관세율·기간"
+    },
+    {
+     "id": "s18",
+     "title": "서산에 비이온 계면활성제 공장 준공 (바스프)",
+     "url": "https://www.basf.com/kr/ko/media/news-releases/kr/2026/03/P-26-04",
+     "date": "2026-03-18",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "회사 발표. 바스프 51%, 한농화성 49%, 1월 시험 가동, 3월 17일 준공. s19 와 일치"
+    },
+    {
+     "id": "s19",
+     "title": "바스프-한농화성 합작사 공장 준공 (전자신문)",
+     "url": "https://www.etnews.com/20260318000113",
+     "date": "2026-03-18",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "s18 과 같은 내용"
+    },
+    {
+     "id": "s20",
+     "title": "김응상 한농화성 회장 (비즈니스포스트)",
+     "url": "https://www.businesspost.co.kr/BP?command=article_view&num=398923",
+     "date": "2025-06-13",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "합작 공장 연 3만 톤·약 500억 원 계획, 합작사 대여금, 주요 거래처, 전고체 과제. 9월 대여 92억 원은 s21 과, 과제 내용은 s22 와 일치"
+    },
+    {
+     "id": "s21",
+     "title": "관계사에 금전 대여 92억 원 (디지털투데이)",
+     "url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=534473",
+     "date": "2024-09-23",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "92억 8,025만 원, 이자 4.60%, 2025-08-03까지"
+    },
+    {
+     "id": "s22",
+     "title": "한농화성 핵심소재 개발 (파이낸셜포스트)",
+     "url": "https://www.financialpost.co.kr/news/articleView.html?idxno=235450",
+     "date": "2025-10-24",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "전고체 전해질 국책과제 2022~2026년, LG화학·한국화학연구원 참여. 시제품 검증 단계라는 말은 회사 설명에 기댄 이 한 곳"
+    },
+    {
+     "id": "s23",
+     "title": "한농화성 재무상태표 (밸류라인)",
+     "url": "https://www.valueline.co.kr/finance/balancesheet/011500",
+     "date": "2026-12-14",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "2026년 9월 말. 부채 730.7억 ÷ 자본 1,822.6억 = 40.1%로 s24 의 부채비율과 일치. 현금·차입금·재고 항목은 이 한 곳. 날짜는 읽은 날"
+    },
+    {
+     "id": "s24",
+     "title": "한농화성 실적·재무 (봉스톡스)",
+     "url": "https://bongstocks.com/s/011500",
+     "date": "2026-12-29",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "부채비율 40.09%, 3분기 순손실 1억 원, 매출·영업이익은 분기보고서와 일치"
+    },
+    {
+     "id": "s25",
+     "title": "한농화성 종목분석 (뉴스퀘스트)",
+     "url": "https://www.newsquest.co.kr/news/articleView.html?idxno=100380",
+     "date": "2022-09-07",
+     "tier": "TIER_2_PRESS",
+     "status": "CORROBORATED",
+     "note": "글리콜에테르 용도, 고분자 전해질의 가소제·가교제 담당. 과제 내용은 s20·s22 와 일치"
+    },
+    {
+     "id": "s26",
+     "title": "국내 종가 (네이버 증권)",
+     "url": "https://m.stock.naver.com/domestic/stock/011500/total",
+     "date": "2026-12-30",
+     "tier": "TIER_2_PRESS",
+     "status": "SINGLE_SOURCE",
+     "note": "12월 30일 정규장 종가 13,750원"
+    }
+   ],
+   "core_moat": {
+    "text": "반도체 세정제와 도료에 쓰는 용제(글리콜에테르)와 세제·화장품에 쓰는 계면활성제를 만드는 정밀화학 회사예요. 부틸글리콜에테르는 정부 자료에 국내 생산자가 롯데케미칼과 이 회사 둘로 나오고, 미국·프랑스·사우디산에 덤핑방지관세가 붙어 있어요. 다만 원료값과 중국 공급과잉에 이익이 크게 흔들려, 장벽이 높은 이익으로 이어졌다고 보기는 어려워요.",
+    "src": [
+     "s2",
+     "s15",
+     "s14",
+     "s16"
+    ],
+    "points": [
+     {
+      "t": "부틸글리콜에테르 관세는 미국·프랑스산 20.10~25.00%(2027-07-25까지), 사우디산은 43.58%를 5년 더 매기자고 무역위원회가 건의했어요",
+      "src": [
+       "s14",
+       "s16",
+       "s17"
+      ]
+     },
+     {
+      "t": "2026년 1~9월 매출의 49.6%가 글리콜에테르, 41.6%가 계면활성제예요. 거래처는 400곳이 넘어요",
+      "src": [
+       "s2",
+       "s20"
+      ]
+     },
+     {
+      "t": "독일 바스프와 세운 합작사(지분 49%)가 2026년 3월 서산에 계면활성제 공장을 준공했어요",
+      "src": [
+       "s18",
+       "s19"
+      ]
+     },
+     {
+      "t": "영업이익률은 2025년 1.7%, 2026년 1~9월 약 6.1%예요(114억 ÷ 1,859억, 계산)",
+      "src": [
+       "s1",
+       "s2"
+      ]
+     }
+    ]
+   },
+   "value_chain": [
+    {
+     "stage": "원료",
+     "who": "한화토탈에너지스, LG화학 등",
+     "note": "부탄올, 프로필렌옥사이드 등을 사 와요. 업체별 금액은 확인 안 됨",
+     "src": [
+      "s2"
+     ]
+    },
+    {
+     "stage": "이 회사",
+     "who": "글리콜에테르, 계면활성제, 특수 유화제",
+     "note": "군산과 대산 공장. 2026년 1~9월 6만 6,209톤을 팔았어요",
+     "src": [
+      "s2"
+     ]
+    },
+    {
+     "stage": "관계사",
+     "who": "바스프한농화성솔루션스(지분 49%)",
+     "note": "비이온 계면활성제. 매출이 이 회사 매출에 그대로 더해지지는 않아요",
+     "src": [
+      "s18",
+      "s19"
+     ]
+    },
+    {
+     "stage": "고객",
+     "who": "LG화학, 켐트로닉스, 롯데케미칼",
+     "note": "언론이 전한 주요 거래처예요 (한 곳 보도). 거래처별 비중은 확인 안 됨",
+     "src": [
+      "s20"
+     ]
+    },
+    {
+     "stage": "최종 시장",
+     "who": "반도체·디스플레이 세정제, 도료, 화장품, 세제",
+     "note": "2026년 1~9월 수출이 712억 원으로 매출의 38.3%예요",
+     "src": [
+      "s2"
+     ]
+    }
+   ],
+   "capex_timeline": [
+    {
+     "when": "2024-12-11 ~ 2026-05-31",
+     "what": "군산 공장 카보머 설비 증설",
+     "amount": "224.4억 원",
+     "status": "투자 기간은 끝남. 가동 여부는 미확인",
+     "src": [
+      "s3"
+     ]
+    },
+    {
+     "when": "2024-12 ~ 2026-03-17",
+     "what": "서산 비이온 계면활성제 공장(합작사)",
+     "amount": "약 500억 원 계획, 연 3만 톤 (한 곳 보도)",
+     "status": "준공. 1월부터 시험 가동",
+     "src": [
+      "s18",
+      "s19",
+      "s20"
+     ]
+    },
+    {
+     "when": "2022 ~ 2026년",
+     "what": "고분자 전고체 전해질 소재 국책과제",
+     "amount": "미확인",
+     "status": "진행. 과제 기간의 마지막 해예요",
+     "src": [
+      "s20",
+      "s22"
+     ]
+    }
+   ],
+   "revenue_eta": [
+    {
+     "what": "글리콜에테르·계면활성제(기존 제품)",
+     "when": "지금 매출의 대부분",
+     "size": "2026년 1~9월 회사 전체 매출 1,859억 원",
+     "confidence": "높음",
+     "src": [
+      "s2"
+     ]
+    },
+    {
+     "what": "카보머 증설 설비",
+     "when": "미확인. 9월까지 매출이 따로 적히지 않았어요",
+     "size": "미확인",
+     "confidence": "낮음",
+     "src": [
+      "s2",
+      "s3"
+     ]
+    },
+    {
+     "what": "합작사 계면활성제 공장",
+     "when": "2026년부터. 이 회사에는 지분만큼의 손익으로 들어와요",
+     "size": "미확인",
+     "confidence": "보통",
+     "src": [
+      "s18",
+      "s19"
+     ]
+    },
+    {
+     "what": "전고체 전해질 소재",
+     "when": "미확인. 공급계약이나 매출은 확인된 것이 없어요",
+     "size": "미확인",
+     "confidence": "낮음",
+     "src": [
+      "s2",
+      "s22"
+     ]
+    }
+   ],
+   "kill_switches": [
+    {
+     "if": "4분기 영업이익도 3분기 3억 원처럼 0 가까이에 머물면",
+     "why": "2분기 78억 원이 일시적인 값 상승 덕이었고 이익 체력이 나아지지 않았다는 뜻이 돼요",
+     "check": "2027년 2월쯤 손익구조 변동 공시, 3월 사업보고서",
+     "severity": "HIGH",
+     "src": [
+      "s2"
+     ]
+    },
+    {
+     "if": "군산 공장 가동률이 30%에서 오르지 않으면",
+     "why": "224.4억 원을 들인 새 설비의 감가상각비만 늘어요. 2024년에는 73%였어요",
+     "check": "사업보고서의 생산실적·가동률 표",
+     "severity": "HIGH",
+     "src": [
+      "s2",
+      "s3"
+     ]
+    },
+    {
+     "if": "2027년 7월 뒤 미국·프랑스산 부틸글리콜에테르 관세가 연장되지 않으면",
+     "why": "값싼 수입품이 늘어 가장 큰 제품의 값이 눌릴 수 있어요",
+     "check": "무역위원회 재심사 개시·판정 발표",
+     "severity": "HIGH",
+     "src": [
+      "s14",
+      "s15"
+     ]
+    },
+    {
+     "if": "국책과제가 끝난 뒤에도 전고체 소재의 고객이나 계약이 나오지 않으면",
+     "why": "주가에 담긴 배터리 소재 기대에 숫자 근거가 없다는 뜻이 돼요",
+     "check": "단일판매·공급계약 공시, 사업보고서 연구개발 실적",
+     "severity": "MEDIUM",
+     "src": [
+      "s2",
+      "s22"
+     ]
+    },
+    {
+     "if": "합작사에 돈을 더 빌려주거나 손실이 커지면",
+     "why": "2026년 7월에도 금전대여 결정이 있었어요. 회수가 늦어지면 현금 60.3억 원인 회사에 부담이에요",
+     "check": "금전대여결정 공시, 사업보고서 관계기업 주석",
+     "severity": "MEDIUM",
+     "src": [
+      "s13",
+      "s20",
+      "s23"
+     ]
+    }
+   ],
+   "model_disagreements": [
+    {
+     "topic": "전고체 전해질 소재가 어느 단계인가",
+     "claude": "공급계약도 매출도 확인되지 않아 연구 단계로 봐요.",
+     "gemini": "",
+     "other": "파이낸셜포스트는 일부가 시제품 검증에 들어갔다고 전했지만 회사 설명에 기댄 내용이에요",
+     "resolved": false,
+     "src": [
+      "s2",
+      "s20",
+      "s22"
+     ],
+     "pending": "국책과제 최종 결과와 고객 시험 결과, 공급계약 공시"
+    },
+    {
+     "topic": "3분기 이익이 크게 준 까닭",
+     "claude": "회사 설명을 찾지 못해 까닭을 정하지 않아요. 가동률 하락과 원료값 상승은 함께 일어난 일일 뿐이에요.",
+     "gemini": "",
+     "other": "2025년과 2026년 1~9월을 견주면 주원료 값은 kg당 1,278원에서 1,570원으로, 제품 값은 2,387원에서 2,799원으로 올랐어요",
+     "resolved": false,
+     "src": [
+      "s1",
+      "s2"
+     ],
+     "pending": "사업보고서의 원재료 값·재고 평가 주석과 분기별 판매 단가"
+    },
+    {
+     "topic": "카보머 투자금액 265억 원인가 224.4억 원인가",
+     "claude": "가장 최근 정정공시 값을 써요.",
+     "gemini": "",
+     "other": "처음 공시와 일부 기사는 265억 원으로 적어요",
+     "resolved": "정정공시 기준 224.4억 원이에요. 줄어든 까닭은 원문을 열지 못해 미확인이에요.",
+     "src": [
+      "s3",
+      "s12"
+     ]
+    }
+   ],
+   "aux": {
+    "competition": [
+     {
+      "who": "롯데케미칼",
+      "position": "부틸글리콜에테르의 다른 국내 생산자이고 덤핑 조사를 신청한 회사예요. 지금 점유율은 확인 안 됨",
+      "src": [
+       "s15",
+       "s14"
+      ]
+     },
+     {
+      "who": "미국·프랑스·사우디·중국 화학회사",
+      "position": "2014년 국내 부틸글리콜에테르 시장은 미국산이 약 52.8%, 국산이 32.5%였어요. 지금 숫자는 아니에요",
+      "src": [
+       "s15"
+      ]
+     }
+    ],
+    "financial_buffer": [
+     {
+      "item": "현금 및 현금성자산",
+      "value": "60.3억 원 (한 곳 자료)",
+      "asof": "2026-09-30",
+      "note": "2025년 말 70.1억 원",
+      "src": [
+       "s23"
+      ]
+     },
+     {
+      "item": "차입금",
+      "value": "단기 47.8억 원, 장기 337.8억 원 (한 곳 자료)",
+      "asof": "2026-09-30",
+      "note": "2025년 말에는 단기 31.7억, 장기 209.3억 원이라 아홉 달 새 약 145억 원 늘었어요",
+      "src": [
+       "s23"
+      ]
+     },
+     {
+      "item": "부채비율",
+      "value": "40.1%",
+      "asof": "2026-09-30",
+      "note": "2025년 말 36.7%",
+      "src": [
+       "s1",
+       "s23",
+       "s24"
+      ]
+     },
+     {
+      "item": "합작사 대여금",
+      "value": "2023년 8월 약 59억, 2024년 9월 92.8억, 12월 113억 원이 보도됨",
+      "asof": "2025-06-13",
+      "note": "남은 잔액과 2026년 7월 대여의 상대·금액은 미확인",
+      "src": [
+       "s13",
+       "s20",
+       "s21"
+      ]
+     }
+    ],
+    "catalysts": [
+     {
+      "when": "2027년 2월쯤 (예상)",
+      "what": "2026년 연간 실적",
+      "kind": "둘 다",
+      "note": "2026년에는 2월 9일에 손익 변동 공시가 나왔어요",
+      "src": [
+       "s1",
+       "s2"
+      ]
+     },
+     {
+      "when": "2027년 3월 (예상)",
+      "what": "사업보고서",
+      "kind": "둘 다",
+      "note": "군산 가동률, 카보머 매출, 국책과제 결과를 확인할 수 있어요",
+      "src": [
+       "s2"
+      ]
+     },
+     {
+      "when": "2027-07-25",
+      "what": "미국·프랑스산 부틸글리콜에테르 관세 만료",
+      "kind": "둘 다",
+      "note": "재심사로 연장되는지가 중요해요",
+      "src": [
+       "s14"
+      ]
+     }
+    ]
+   },
+   "deep_dive": {
+    "1_customer_utility": {
+     "problem_solved": "세정제와 도료가 잘 녹고 잘 마르게 하고, 세제·화장품에서 물과 기름이 섞이게 해요",
+     "quantified_benefit": "미확인",
+     "real_world_efficacy": "거래처가 400곳이 넘어요. 고객별 사용 결과는 미확인",
+     "src": [
+      "s2",
+      "s25"
+     ]
+    },
+    "2_market_sizing": {
+     "tam": {
+      "kr": "부틸글리콜에테르 약 375억 원(2014년, 오래된 숫자). 지금은 미확인",
+      "global": "미확인",
+      "status": "ESTIMATE"
+     },
+     "sam_and_penetration": "2014년 국산 비중은 두 회사를 합쳐 32.5%. 이 회사만의 비중은 미확인",
+     "src": [
+      "s15"
+     ]
+    },
+    "3_monetization_unit_econ": {
+     "model": "화학제품을 만들어 톤 단위로 판매",
+     "upfront_milestone_royalty": "로열티 없음. 제품 값은 2025년 kg당 2,387원에서 2026년 1~9월 2,799원으로 올랐어요",
+     "partners": [
+      {
+       "name": "바스프",
+       "item": "비이온 계면활성제 합작사(이 회사 49%)",
+       "stage": "공장 준공, 가동률 미확인",
+       "expiry": "해당 없음",
+       "src": [
+        "s18",
+        "s19"
+       ]
+      }
+     ],
+     "src": [
+      "s1",
+      "s2"
+     ]
+    },
+    "4_competitive_landscape": [
+     {
+      "competitor": "롯데케미칼",
+      "region": "국내",
+      "stage": "상용화",
+      "edge_vs_gap": "부틸글리콜에테르에서 겹쳐요. 원가 비교 자료는 미확인",
+      "src": [
+       "s15"
+      ]
+     },
+     {
+      "competitor": "다우케미칼, 이네오스",
+      "region": "해외",
+      "stage": "상용화",
+      "edge_vs_gap": "덤핑방지관세 대상이에요. 관세가 끝나면 값 경쟁이 세질 수 있어요",
+      "src": [
+       "s14",
+       "s15"
+      ]
+     }
+    ],
+    "5_ip_and_disputes": {
+     "exclusivity": "기술 독점보다 설비, 오래된 거래처, 수입품 관세가 장벽이에요",
+     "patent_expiry": "미확인",
+     "active_disputes": "특허 분쟁은 확인된 것이 없어요. 공시 원문을 모두 열어 본 것은 아니에요",
+     "src": [
+      "s14",
+      "s15",
+      "s22"
+     ]
+    },
+    "6_production_margin_bridge": {
+     "current_mode": "자체생산(군산, 대산)",
+     "plant_plan": "군산 카보머 설비 224.4억 원, 2026년 5월까지. 가동 여부는 미확인",
+     "margin_impact": "가동률은 대산 79%, 군산 30%로 합쳐 62%. 새 설비가 돌지 않으면 고정비 부담이 커져요",
+     "src": [
+      "s2",
+      "s3"
+     ]
+    },
+    "7_deal_quality": {
+     "headline_vs_cash": "최근 3년 공급계약 공시가 없어요. 2022년 대죽공장 지분 51%를 1,250만 유로에 파는 계약을 했어요",
+     "option_and_termination": "합작 계약의 추가 매각이나 해지 조건은 미확인",
+     "src": [
+      "s2"
+     ]
+    },
+    "8_patent_cliff_and_loe": {
+     "loe_timeline": "해당 없음",
+     "royalty_stepdown": "해당 없음",
+     "src": []
+    },
+    "9_litigation_map": [],
+    "10_reimbursement_and_workflow": {
+     "payer_and_pricing": "보험급여는 해당 없음. 제품 값은 원료값과 수입품 값에 따라 움직여요",
+     "adoption_friction": "반도체 세정제 원료는 품질 확인이 필요할 수 있지만 고객별 절차는 미확인",
+     "src": [
+      "s2",
+      "s20"
+     ]
+    },
+    "11_supply_chain_redundancy": {
+     "spof": "부탄올과 프로필렌옥사이드를 한화토탈에너지스, LG화학 등에서 사 와요. 한 곳 의존도는 미확인",
+     "backup_option": "대만, 인도, 미국, 일본에서도 원료를 들여와요",
+     "src": [
+      "s2"
+     ]
+    },
+    "12_capital_allocation_dilution": {
+     "cash_runway": "현금 60.3억 원에 차입금 385.6억 원(계산, 한 곳 자료). 연구개발비는 1~9월 12.0억 원이에요",
+     "dilution_overhang": "최근 2년 전환사채·유상증자 공시는 자료에서 확인되지 않았어요",
+     "src": [
+      "s2",
+      "s3",
+      "s23"
+     ]
+    },
+    "13_implied_expectations": {
+     "market_cap_note": "약 2,150억 원(12월 30일 종가 13,750원 × 15,637,042주, 계산)",
+     "required_assumptions": "최근 네 분기 영업이익은 126억 원이에요(12+33+78+3, 계산). 3분기 3억 원이 아니라 상반기 수준이 이어지거나, 전고체 소재가 실제 매출이 되어야 해요",
+     "status": "ESTIMATE",
+     "src": [
+      "s2",
+      "s26"
+     ]
+    },
+    "14_disclosure_and_alignment": {
+     "undisclosed_contract_ratio": "공급계약 공시가 없어 해당 없음",
+     "restatement_and_insider": "시설투자 공시를 한 번 정정했어요. 3월에 회장이 10만 주를 시간외로 팔았고, 같은 때 관계회사 경산의 지분이 0.64%포인트 늘었어요. 합계는 48.2%로 그대로예요",
+     "src": [
+      "s2",
+      "s3",
+      "s4",
+      "s5",
+      "s13"
+     ]
+    },
+    "15_macro_sensitivity": {
+     "fx_rate_policy": "수출이 38.3%라 환율, 유가에 따른 원료값, 중국 공급과잉, 덤핑방지관세에 민감해요",
+     "src": [
+      "s2",
+      "s16"
+     ]
+    },
+    "16_scenario_matrix": {
+     "bull": {
+      "trigger": "원료값이 안정되고 군산 새 설비 가동률이 오름",
+      "financial_effect": "추정: 2분기 영업이익률 약 10.8%(78억 ÷ 724억) 쪽으로 되돌아감"
+     },
+     "base": {
+      "trigger": "기존 제품 판매가 유지되고 이익은 분기마다 오르내림",
+      "financial_effect": "추정: 한 해 영업이익이 최근 네 분기 합계 126억 원 안팎"
+     },
+     "bear": {
+      "trigger": "원료값 부담과 낮은 가동률이 이어지고 테마 기대가 식음",
+      "financial_effect": "추정: 3분기처럼 영업이익률이 1% 아래에 머묾(3억 ÷ 541억)"
+     },
+     "status": "ESTIMATE"
+    },
+    "17_ai_blind_spots": [
+     {
+      "category": "데이터 부재",
+      "finding": "주가는 전고체 배터리 소식에 움직이지만, 보고서의 품목 표에는 그 매출이 없어요",
+      "check_next": "사업보고서 연구개발 실적과 품목별 매출",
+      "src": [
+       "s2",
+       "s22"
+      ]
+     },
+     {
+      "category": "회계 처리",
+      "finding": "합작사 손익은 영업이익이 아니라 그 아래 줄에 들어와서, 영업이익만 보면 합작 공장의 손실이나 이익을 놓칠 수 있어요",
+      "check_next": "사업보고서 관계기업 투자 주석",
+      "src": [
+       "s18",
+       "s2"
+      ]
+     },
+     {
+      "category": "단일품목 집중도",
+      "finding": "매출·수익이 한 품목·한 파트너에 몰린 정도를 수치로 확인해야 해요",
+      "check_next": "정기보고서 주요 매출처·품목별 매출 비중",
+      "src": [
+       "s1",
+       "s2"
+      ],
+      "by": "pass2"
+     }
+    ],
+    "18_open_questions": [
+     "3분기 영업이익이 78억 원에서 3억 원으로 준 까닭",
+     "카보머 설비의 가동 시점과 매출",
+     "2026년 7월 금전대여의 상대와 금액",
+     "사우디산 관세 43.58%가 건의대로 확정됐는지",
+     "[자동] 고객 효용: quantified_benefit 칸이 비었거나 미확인이에요",
+     "[자동] 고객 효용: real_world_efficacy 칸에 미확인 부분이 있어요",
+     "[자동] 시장 규모·채택률: tam.global 칸이 비었거나 미확인이에요",
+     "[자동] 시장 규모·채택률: tam.kr, sam_and_penetration 칸에 미확인 부분이 있어요",
+     "[자동] 수익화·단위 경제학: partners[0].stage 칸에 미확인 부분이 있어요",
+     "[자동] 경쟁사·개발 단계: [0].edge_vs_gap 칸에 미확인 부분이 있어요",
+     "[자동] 기술 해자·분쟁: patent_expiry 칸이 비었거나 미확인이에요",
+     "[자동] 자체 생산·마진 브릿지: plant_plan 칸에 미확인 부분이 있어요",
+     "[자동] 계약의 질·옵션 함정: option_and_termination 칸에 미확인 부분이 있어요",
+     "[자동] 국가별 소송 지도: 블록이 비었어요 — 공시·IR 원문으로 채우거나 '해당 없음'",
+     "[자동] 보험·도입 마찰: adoption_friction 칸에 미확인 부분이 있어요",
+     "[자동] 공급망 단일 장애점: spof 칸에 미확인 부분이 있어요",
+     "[자동] 현금 부담·희석: 잔여 전환 가능 물량·신주 상장일·자금 사용처를 원문(증권신고서·주요사항보고서)으로 확인",
+     "[자동] 아직 안 정한 이견: 전고체 전해질 소재가 어느 단계인가 — 국책과제 최종 결과와 고객 시험 결과, 공급계약 공시",
+     "[자동] 아직 안 정한 이견: 3분기 이익이 크게 준 까닭 — 사업보고서의 원재료 값·재고 평가 주석과 분기별 판매 단가"
     ]
    }
   }

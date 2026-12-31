@@ -117,4 +117,5 @@ node --test tests/test_naverpc.mjs
 node --test tests/test_refresh.mjs
 node --test tests/test_about.mjs
 node --test tests/test_fold_click.mjs
+node --test tests/test_vinv_order.mjs
 echo "게이트 통과"
