@@ -349,7 +349,7 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 .failpop{position:fixed;z-index:20;width:min(440px,calc(100vw - 16px));max-height:60vh;overflow:auto;background:var(--sheet);color:var(--ink);border:1px solid var(--gold);border-radius:8px;padding:10px 12px;box-shadow:0 8px 24px #0008;font-size:12.5px}.failpop[hidden]{display:none}.fph{display:flex;align-items:center;gap:8px;margin-bottom:6px}.fph button{margin-left:auto;background:none;border:0;color:var(--mute);font-size:15px;cursor:pointer}.failpop table{width:100%;border-collapse:collapse}.failpop th,.failpop td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--rule)}.failpop td small{display:block;color:var(--mute);font-size:12px}.failpop tr.long td:first-child{box-shadow:inset 3px 0 0 #ff6f61}
 .wrel{margin-top:3px;font-size:12px}.wrel summary{cursor:pointer;color:var(--mute)}.wrel ul{margin:4px 0 0;padding-left:16px}.wrel li{margin:2px 0}.wnews li.ind>i{color:var(--mute);border-color:var(--rule2)}
 .wcur{font-size:12px;color:var(--mute)}
-.ivch{margin-top:12px}.ivch h4,#ivp h4{margin:12px 0 4px}.ivch .lchart{margin-bottom:6px}.ivd{font-size:13px;font-weight:700}.ivx{margin-top:10px}tr[data-ivs]{cursor:pointer}.wflt td:first-child b{white-space:nowrap}.ivdt td,.ivdt th{padding-left:4px;padding-right:4px}.ivmore{margin-top:6px}.ivmore summary{cursor:pointer}
+.ivch{margin-top:12px}.ivch h4,#ivp h4{margin:12px 0 4px}.ivch .lchart{margin-bottom:6px}.ivd{font-size:13px;font-weight:700}.ivx{margin-top:10px}tr[data-ivs]{cursor:pointer}.wflt td:first-child b{white-space:nowrap}.ivdt td,.ivdt th{padding-left:4px;padding-right:4px}.ivmore{margin-top:6px}.ivmore summary{cursor:pointer}.ivkb{margin-top:16px;border-top:1px solid var(--rule2);padding-top:4px}.ivkf{background:none;font:inherit;border:1px solid var(--tapline);color:var(--tap);padding:6px 13px;font-size:13px;cursor:pointer}.ivkh{margin:6px 0;padding-left:22px}.ivkh li{margin:4px 0}.ivkm.ok{color:var(--teal)}.ivkm.no{color:var(--gold)}.ivkp .subt{flex-wrap:wrap}
 .wtabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--rule2);padding-bottom:0;margin-top:6px}.wtabs button{font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--rule2);border-bottom:0;background:transparent;color:var(--mute);cursor:pointer;border-radius:6px 6px 0 0}.wtabs button[aria-selected="true"]{color:var(--ink);background:var(--sheet);border-color:var(--gold);font-weight:600}.wtpane{padding-top:8px}
 details.sigbox>summary{cursor:pointer;list-style:none;padding:6px 0}details.sigbox>summary::-webkit-details-marker{display:none}details.sigbox>summary::before{content:"▸ ";color:var(--gold)}details.sigbox[open]>summary::before{content:"▾ "}
 .wwhy{margin:3px 0 0;font-size:12px;line-height:1.55;color:var(--mute)}.wwhy b{color:var(--ink);font-weight:600;margin-right:4px}.wwhy.ai{color:var(--ink)}.wwhy.ai b{color:#d9b25a}.wwhy small{color:var(--mute)}.wwhy q{color:var(--ink);quotes:"‘" "’"}
@@ -4247,7 +4247,7 @@ function wtFlows(it){const F=it.flows||[];if(!F.length)return"";const sum=(k,n)=
   return `<div class="wide"><h3>누가 사고 파나 <small class="sm">순매수 추정, 억원 · ${wday(F[F.length-1][0])} 기준</small></h3>${ivTable(R)}<p class="note">+ 빨강은 산 돈이 더 많은 것(순매수), − 파랑은 판 돈이 더 많은 것(순매도)이에요.${est?" 6개월·1년의 개인은 최근 60일만 실제 값이고, 그보다 앞은 −(외국인+기관)으로 추정했어요.":""}</p>${ivChart(R,it.name)}<div class="wflw">
     <div>
     ${FS.verdict}</div>
-    <div class="wflc"><div class="kpis">${kp.join("")}</div><small class="sm">규칙으로 만든 설명이에요. 순매수가 많아도 주가가 꼭 오르는 건 아니에요. 연기금(국민연금 포함)의 종목별 하루 매매는 한국거래소가 회원에게만 공개해서 매일 숫자 대신 국민연금 보유 지분(연말 공개 자료·5% 보고)을 보여 줘요. 연기금 하루 매매는 기관 숫자 안에 들어 있어요.</small></div></div>${ivDays(R)}<p class="note">${IV_NOTE}</p>${FS.table}${say.length?`<p class="wsay">${say.filter(Boolean).map(x=>`<span class="sn">${x}</span>`).join(SGAP)}</p>`:""}</div>`}
+    <div class="wflc"><div class="kpis">${kp.join("")}</div><small class="sm">규칙으로 만든 설명이에요. 순매수가 많아도 주가가 꼭 오르는 건 아니에요. 연기금(국민연금 포함)의 종목별 하루 매매는 보드가 저절로 받아 올 수 없어서(한국거래소가 자동 수집을 금지해요) 매일 숫자 대신 국민연금 보유 지분(연말 공개 자료·5% 보고)을 보여 줘요. 연기금 하루 매매는 기관 숫자 안에 들어 있어요.</small></div></div>${ivDays(R)}<p class="note">${IV_NOTE}</p>${ivkBox(it.id,it.name,R)}${FS.table}${say.length?`<p class="wsay">${say.filter(Boolean).map(x=>`<span class="sn">${x}</span>`).join(SGAP)}</p>`:""}</div>`}
 function wtExtra(it){const e=it.extra;if(!e)return"";const m=v=>v==null?"-":(v>0?"+":v<0?"−":"")+(Math.abs(v)>=1e8?(Math.abs(v)/1e8).toFixed(1)+"억":Math.abs(v)>=1e4?Math.round(Math.abs(v)/1e4).toLocaleString()+"만":Math.round(Math.abs(v)).toLocaleString())+" XRP";
   return `<div class="kpis" style="margin-top:8px"><div><span>현물 ETF 5일 순유입</span><b class="mono ${sgn(e.etf5)}">${m(e.etf5)}</b><small>20일 ${m(e.etf20)}</small></div><div><span>거래소 지갑 1주 변화</span><b class="mono ${sgn(-(e.exb7||0))}">${m(e.exb7)}</b><small>줄면 오래 들고 가려는 쪽 · 30일 ${m(e.exb30)}</small></div><div><span>김치 프리미엄</span><b class="mono">${e.prem!=null?wpc(e.prem):"-"}</b><small>국내가 해외보다 비싼 정도</small></div><div><span>CMF(20일)</span><b class="mono ${sgn(e.cmf)}">${e.cmf!=null?e.cmf.toFixed(2):"-"}</b><small>+ 매수세 · − 매도세</small></div></div>`}
 function wtLinks(it){return `<div class="wlinks">${(it.links||[]).map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join("")}</div>`}
@@ -6802,8 +6802,8 @@ function ivDir(R,c){if(ivSum(R,c,20)==null)return ["기록 부족",0];
   if(w===m)return [m>0?"계속 사는 중":"계속 파는 중",m];
   if(!w)return [m>0?"사다가 주춤":"팔다가 주춤",m];
   return [m>0?"사다가 파는 쪽으로":"팔다가 사는 쪽으로",w]}
-function ivTable(R){return `<table class="dt wflt nst"><thead><tr><th>투자자</th>${IV_P.map(([n,l])=>`<th class="r${n>20?" hide-s":""}">${l}</th>`).join("")}<th data-al="c">추세</th><th class="hide-s">최근 20일</th></tr></thead><tbody>${IV.map(([nm,c])=>{const [t,s]=ivDir(R,c);
-  return `<tr><td><b>${nm}</b></td>${IV_P.map(([n])=>{const v=ivSum(R,c,n);return `<td class="r mono ${sgn(v)}${n>20?" hide-s":""}">${ivWon(v)}</td>`}).join("")}<td><span class="ivd ${s>0?"up":s<0?"down":""}">${t}</span></td><td class="hide-s">${barsOf(R,c,20).replace('class="bars"','class="bars" style="height:24px"')}</td></tr>`}).join("")}</tbody></table>`}
+function ivTable(R,D=IV){return `<table class="dt wflt nst"><thead><tr><th>투자자</th>${IV_P.map(([n,l])=>`<th class="r${n>20?" hide-s":""}">${l}</th>`).join("")}<th data-al="c">추세</th><th class="hide-s">최근 20일</th></tr></thead><tbody>${D.map(([nm,c])=>{const [t,s]=ivDir(R,c);
+  return `<tr><td><b${D===IV?"":' class="ivn"'}>${nm}</b></td>${IV_P.map(([n])=>{const v=ivSum(R,c,D===IVK?ivkN(R,n):n);return `<td class="r mono ${sgn(v)}${n>20?" hide-s":""}">${ivWon(v)}</td>`}).join("")}<td><span class="ivd ${s>0?"up":s<0?"down":""}">${t}</span></td><td class="hide-s">${barsOf(R,c,20).replace('class="bars"','class="bars" style="height:24px"')}</td></tr>`}).join("")}</tbody></table>`}
 function ivChart(R,nm){const P=PERS_F.slice(1),K=PN[perGet("iv")]>1?perGet("iv"):"1개월",N=PN[K],r=R.slice(-N);if(r.length<2)return "";
   const on=IV.filter(([,c])=>r.every(x=>x[c]!=null)),off=IV.length-on.length;
   const L=on.map(([name,c,col])=>{const v=[0,...cumSeries(r,c)];return {name,c:col,v,last:ivWon(Math.round(v[v.length-1]*10)/10)}});
@@ -6817,7 +6817,75 @@ function ivChart(R,nm){const P=PERS_F.slice(1),K=PN[perGet("iv")]>1?perGet("iv")
 function ivDays(R){const row=r=>`<tr><td>${fd(r[0])}</td><td class="r mono hide-s">${r[5]!=null?Math.round(r[5]).toLocaleString():"-"}</td>${IV.map(([,c])=>`<td class="r mono ${sgn(r[c])}">${ivWon(r[c])}</td>`).join("")}</tr>`,L=R.slice(-60).reverse();
   const T=a=>`<table class="dt nst ivdt"><thead><tr><th>날짜</th><th class="r hide-s">종가(원)</th>${IV.map(([n])=>`<th class="r">${n}</th>`).join("")}</tr></thead><tbody>${a.map(row).join("")}</tbody></table>`;
   return `<h4>날마다 숫자 <small class="sm">순매수, 빨강은 산 쪽 · 파랑은 판 쪽</small></h4>${T(L.slice(0,10))}${L.length>10?`<details class="ivmore"><summary>앞선 ${L.length-10}일 더 보기</summary>${T(L.slice(10))}</details>`:""}`}
-const IV_NOTE=`금액은 순매수 주식 수에 그날 종가를 곱한 추정치예요. 그 밖은 외국인·기관·개인을 뺀 나머지로 셈했고, 일반 회사(기타법인)가 주로 들어가요. 기관 안쪽의 연기금·보험·투신·은행·사모·금융투자는 지금 받는 자료가 종목별로 나눠 주지 않아서 기관 한 줄로 합쳐 보여요.`;
+const IV_NOTE=`금액은 순매수 주식 수에 그날 종가를 곱한 추정치예요. 그 밖은 외국인·기관·개인을 뺀 나머지로 셈했고, 일반 회사(기타법인)가 주로 들어가요. 기관 안쪽의 연기금·보험·투신·은행·사모·금융투자는 지금 받는 자료가 종목별로 나눠 주지 않아서 기관 한 줄로 합쳐 보여요. 나눠 보려면 아래 '기관 안쪽까지 12가지로 보기'에 한국거래소 파일을 넣으면 돼요.`;
+/* ---------- 12가지로 나눠 보기: 한국거래소에서 직접 받은 파일 (2026-12-31 사용자 선택) ----------
+   거래소는 자동 수집과 무단 복제·배포를 금지해요. 그래서 수집기로 받지 않고, 사람이 받은 파일을 이 화면 안에서만 열어요.
+   파일의 값은 이 기기의 저장 칸(ivk:아이디)에만 두고 서버·저장소로 보내지 않아요. 회귀 테스트 tests/test_ivkrx.mjs */
+const IVK=[["외국인",1,"var(--up)"],["기타외국인",2,"#ff9f7a"],["개인",3,"#a9b4c2"],["기관 합계",4,"#7aa7ff"],["금융투자",5,"#4fd1c5"],["연기금 등",6,"#f2c14e"],["투신",7,"#b794f4"],["사모",8,"#f687b3"],["보험",9,"#68d391"],["은행",10,"#63b3ed"],["기타금융",11,"#c9a27a"],["기타법인",12,"#d9b25a"]];
+const IVK_IN=["금융투자","연기금 등","투신","사모","보험","은행","기타금융"],IVK_MAX=20,IVK_URL="https://data.krx.co.kr/contents/MDC/MDI/mdiLoader/index.cmd?menuId=MDC0201020302",IVK_WAIT="아직 넣은 파일이 없어요.";
+let ivkOn=store.get("ivkon",["외국인","개인","금융투자","연기금 등","투신"]);/* 거래소에서 1년으로 받으면 거래일이 242~246일이라, 240일이 넘으면 있는 만큼을 1년으로 봐요 */
+const ivkN=(R,n)=>n===250&&R.length>=240?Math.min(250,R.length):n;const ivkMsg={},ivkRef={};
+const ivkKey=()=>"ivk:"+((typeof acct!=="undefined"&&acct&&acct.id)||""),ivkAll=()=>store.get(ivkKey(),{});
+/* 글자 → 칸. 따옴표 안의 쉼표는 나누지 않아요 */
+const csvRows=t=>t.replace(/^\ufeff/,"").split(/\r?\n/).filter(x=>x.trim()).map(l=>(l.match(/("([^"]|"")*"|[^,]*)(,|$)/g)||[]).map(x=>x.replace(/,$/,"").replace(/^"|"$/g,"").replace(/""/g,'"').trim()));
+/* 거래소 '일별추이 · 상세보기 · 순매수' 파일만 읽어요. 다른 모양이면 무엇을 바꿔서 받을지 알려요 */
+function ivkParse(t){const A=csvRows(t),H=(A[0]||[]).map(x=>x.replace(/\s/g,"")),at=n=>H.indexOf(n.replace(/\s/g,""));
+  if(at("투자자구분")>=0)return {err:"기간합계로 받은 파일이에요. 조회구분에서 '일별추이'를 고른 뒤 다시 받아 주세요."};
+  if(at("일자")<0)return {err:"한국거래소의 투자자별 거래실적 파일이 아니에요. 아래 순서대로 받은 CSV 파일인지 봐 주세요."};
+  const names=IVK.map(x=>x[0]).filter(n=>n!=="기관 합계"),no=names.filter(n=>at(n)<0);
+  if(no.length)return {err:no.includes("금융투자")?"기관을 나누지 않은 파일이에요. '상세보기'에 체크하고 조회한 뒤 다시 받아 주세요.":`파일에 ${no.join("·")} 칸이 없어요. 아래 순서대로 다시 받아 주세요.`};
+  const M=new Map();for(const x of A.slice(1)){const d=(x[at("일자")]||"").replace(/\D/g,"");if(d.length!==8)continue;const v={};for(const n of names){const q=(x[at(n)]||"").replace(/,/g,"");if(!/^-?\d+(\.\d+)?$/.test(q))return {err:`${fd(d)}의 ${n} 값을 읽지 못했어요. 파일을 고치지 말고 받은 그대로 넣어 주세요.`};v[n]=+q}
+    v["기관 합계"]=IVK_IN.reduce((a,n)=>a+v[n],0);M.set(d,[d,...IVK.map(([n])=>v[n])])}
+  const R=[...M.values()].sort((a,b)=>a[0]<b[0]?-1:1);if(!R.length)return {err:"파일에 날짜별 기록이 없어요. 조회기간을 정하고 '조회'를 누른 뒤 받아 주세요."};
+  /* 순매수는 모두 더하면 0. 매수나 매도로 받은 파일은 0이 되지 않아요 */
+  let net=0,abs=0;for(const x of R)for(const [n,c] of IVK)if(n!=="기관 합계"){net+=x[c];abs+=Math.abs(x[c])}
+  if(abs&&Math.abs(net)/abs>.01)return {err:"순매수가 아닌 파일이에요. 조회구분 옆의 칸에서 '거래대금'과 '순매수'를 고른 뒤 다시 받아 주세요."};
+  return {rows:R}}
+/* 파일에는 종목 이름이 없어서, 보드의 외국인·기관 기록과 견줘 종목과 돈 단위를 확인해요. 견줄 날이 사흘이 안 되면 확인 못 함 */
+function ivkMatch(K,B){const b=new Map((B||[]).map(x=>[x[0],x])),P=K.filter(x=>b.has(x[0])).map(x=>[x[1]+x[2],x[4],b.get(x[0])[1],b.get(x[0])[2]]),big=P.reduce((a,x)=>a+Math.abs(x[2])+Math.abs(x[3]),0);
+  if(P.length<3||big<1)return {unit:1e8,sure:false};const mine=P.reduce((a,x)=>a+Math.abs(x[0])+Math.abs(x[1]),0);if(!mine)return {bad:1};
+  const unit=[1e8,1e5,1e2,.1].sort((x,y)=>Math.abs(Math.log(mine/x/big))-Math.abs(Math.log(mine/y/big)))[0],off=P.reduce((a,x)=>a+Math.abs(x[0]/unit-x[2])+Math.abs(x[1]/unit-x[3]),0)/big;
+  return off>.35?{bad:1}:{unit,sure:true}}
+/* 앞서 넣은 파일과 날짜로 이어 붙여요. 사이가 빈 날이 있으면 기간 합계가 틀리므로 끊긴 곳 뒤만 남겨요 */
+function ivkJoin(old,add,B){const M=new Map([...(old||[]),...add].map(x=>[x[0],x])),R=[...M.values()].sort((a,b)=>a[0]<b[0]?-1:1).slice(-260),D=(B||[]).map(x=>x[0]);
+  for(let i=R.length-1;i>0;i--){const gap=D.filter(d=>d>R[i-1][0]&&d<R[i][0]).length,days=(ivkMs(R[i][0])-ivkMs(R[i-1][0]))/864e5;if(gap||days>12)return {rows:R.slice(i),cut:i}}
+  return {rows:R,cut:0}}
+const ivkMs=d=>Date.UTC(+d.slice(0,4),+d.slice(4,6)-1,+d.slice(6));
+const ivkText=buf=>{const u=new Uint8Array(buf);if(u[0]===0x50&&u[1]===0x4b||u[0]===0xd0&&u[1]===0xcf)return null;try{return new TextDecoder("utf-8",{fatal:true}).decode(u)}catch{return new TextDecoder("euc-kr").decode(u)}};
+const ivkDraw=()=>{if(cat==="money"&&msub==="who")renderMoney();else if(cat==="track")renderTrack()};
+async function ivkLoad(c,nm,file){const say=(t,ok)=>{ivkMsg[c]={t,ok};ivkDraw()};if(file.size>3e6)return say("파일이 너무 커요. 한 종목의 CSV 파일인지 봐 주세요.");
+  let t;try{t=ivkText(await file.arrayBuffer())}catch{return say("파일을 열지 못했어요. 다시 골라 주세요.")}
+  if(t==null)return say("엑셀 파일이에요. 거래소 내려받기 창에서 'CSV'를 골라 다시 받아 주세요.");
+  const k=ivkParse(t);if(k.err)return say(k.err);const g=ivkRef[c],B=Array.isArray(g)?g:null;if(!B&&g&&g.wait)return say("보드의 기록을 아직 불러오는 중이라 종목을 확인하지 못했어요. 잠시 뒤에 다시 넣어 주세요.");
+  const m=ivkMatch(k.rows,B);if(m.bad)return say(`${nm}의 기록과 숫자가 맞지 않아서 넣지 않았어요. 다른 종목의 파일이거나, '거래대금'이 아닌 '거래량'으로 받은 파일일 수 있어요.`);
+  const add=k.rows.map(x=>[x[0],...x.slice(1).map(v=>Math.round(v/m.unit*10)/10)]),all=ivkAll(),j=ivkJoin(all[c]&&all[c].rows,add,B);
+  delete all[c];const ks=Object.keys(all);if(ks.length>=IVK_MAX)delete all[ks[0]];all[c]={rows:j.rows,sure:m.sure};
+  store.set(ivkKey(),all);if(!(ivkAll()[c]||{}).rows)return say("이 기기의 저장 칸이 가득 차서 넣지 못했어요. 안 보는 종목의 파일을 지운 뒤 다시 넣어 주세요.");
+  say(`${k.rows.length}일치를 넣었어요.${j.cut?" 앞서 넣은 기록과 사이가 비어 있어서 끊긴 곳 뒤만 남겼어요. 1년으로 받으면 한 번에 이어져요.":""}`,true)}
+function ivkChart(R){const P=PERS_F.slice(1),K=PN[perGet("iv")]>1?perGet("iv"):"1개월",N=ivkN(R,PN[K]),r=R.slice(-N),lab=[fd(r[0][0]),fd(r[r.length-1][0])];
+  const L=IVK.filter(([n])=>ivkOn.includes(n)).map(([name,c,col])=>{const v=[0,...cumSeries(r,c)];return {name,c:col,v,last:ivWon(Math.round(v[v.length-1]*10)/10)}});
+  const S=IVK.filter(([n])=>n!=="기관 합계").map(([n,c])=>[n,Math.round(r.reduce((a,x)=>a+x[c],0)*10)/10]).sort((a,b)=>b[1]-a[1]),b=S[0],z=S[S.length-1],I=S.filter(x=>IVK_IN.includes(x[0])),tot=Math.round(r.reduce((a,x)=>a+x[4],0)*10)/10,top=tot>0?I[0]:I[I.length-1],span=r.length<N?`파일에 있는 ${r.length}일`:K;
+  const so=`${span} 동안 ${b[1]>0?`가장 많이 산 쪽은 ${b[0]}(${ivWon(b[1])}), 가장 많이 판 쪽은 ${z[0]}(${ivWon(z[1])})이에요.`:"산 쪽이 없어요."}${tot?` 기관은 모두 더해 ${ivWon(tot)}인데, 그 안에서 ${top[0]}(${ivWon(top[1])})의 몫이 가장 커요.`:""}`;
+  return `<div class="ivch"><div class="perbar"><b class="pick">👆 기간을 눌러 고르세요</b><span class="seg2">${P.map(([k,l])=>`<button data-per="iv:${k}" aria-pressed="${K===k}">${l}</button>`).join("")}</span><small>${lab[0]} ~ ${lab[1]}${r.length<N?` (기록 ${r.length}일치)`:""}</small></div>
+    <h4>12가지로 쌓아 본 순매수 · ${K}</h4><div class="perbar ivkp"><b>그래프에 그릴 투자자</b><span class="subt">${IVK.map(([n])=>`<button data-ivk="${n}" aria-pressed="${ivkOn.includes(n)}">${n}</button>`).join("")}</span></div>${r.length<2?'<p class="note">하루치만 있어서 선을 그리지 않았어요.</p>':L.length?lineChart(L,lab,190,v=>ivWon(v).replace("+","")):'<p class="note">그릴 투자자를 하나 이상 골라 주세요.</p>'}
+    <div class="ivx">${xBox({mean:"기관 안에서도 누가 샀는지에 따라 뜻이 달라요. 연기금과 보험은 오래 들고 가는 돈이 많고, 금융투자는 증권사가 짧게 사고파는 돈이 많아요.",so,flow:[{when:"연기금 등과 투신이 여러 주 동안 함께 사면",then:"길게 보는 돈이 들어오는 모습이라, 하루 이틀의 매수보다 흐름이 오래가는 편이에요."},{when:"기관 합계는 산 쪽인데 대부분이 금융투자라면",then:"상장지수펀드나 선물에 맞춘 짧은 거래일 수 있어서, 며칠 뒤 되파는지 확인해야 해요."},{when:"사모가 크게 사거나 팔면",then:"한두 곳의 결정일 수 있어서 같은 날 공시가 있었는지 함께 봐야 해요."}],judge:"기관 합계만 보지 말고, 그 안에서 연기금 등과 투신이 1주와 1개월 모두 같은 쪽인지 견줘 보세요. 금융투자를 빼도 방향이 그대로인지 보면 기관의 움직임이 얼마나 단단한지 알 수 있어요."})}</div></div>`}
+function ivkDays(R){const L=R.slice(-60).reverse(),row=r=>`<tr><td>${fd(r[0])}</td>${IVK.map(([,c])=>`<td class="r mono ${sgn(r[c])}">${ivWon(r[c])}</td>`).join("")}</tr>`;
+  return `<details class="ivmore"><summary>12가지 날마다 숫자 (${L.length}일)</summary><div class="tblw"><table class="dt nst ivdt"><thead><tr><th>날짜</th>${IVK.map(([n])=>`<th class="r">${n}</th>`).join("")}</tr></thead><tbody>${L.map(row).join("")}</tbody></table></div></details>`}
+function ivkBox(c,nm,B){ivkRef[c]=B;const k=ivkAll()[c],R=k&&k.rows,m=ivkMsg[c],last=R&&R[R.length-1][0],bl=Array.isArray(B)&&B.length?B[B.length-1][0]:null;
+  const pick=`<button class="ivkf" data-ivkf="${esc(c)}" data-nm="${esc(nm)}">📂 ${R?"새 파일 이어 넣기":"받은 파일 넣기"}</button>`;
+  const how=`<ol class="ivkh"><li><a href="${IVK_URL}" target="_blank" rel="noopener">한국거래소의 투자자별 거래실적(개별종목)</a>을 열어요. 로그인은 필요 없어요.</li><li>종목명 칸에 <b class="mono">${esc(c)}</b> 를 넣고 Enter 를 눌러 ${esc(nm)}을(를) 골라요.</li><li>조회구분에서 '일별추이'를 고르고, 옆 칸은 '거래대금'과 '순매수'로 둬요.</li><li>'상세보기'에 체크하고 조회기간은 '1년'을 눌러요.</li><li>'조회'를 누른 뒤 표 오른쪽 위의 내려받기 단추에서 'CSV'를 골라요.</li><li>받은 파일을 고치지 말고 그대로 이곳에 넣어요.</li></ol>`;
+  return `<div class="ivkb"><h4>기관 안쪽까지 12가지로 보기${R?` <small class="sm">${fd(R[0][0])} ~ ${fd(last)} · 내가 넣은 파일</small>`:""}</h4>${R?"":`<p class="note">${IVK_WAIT} 한국거래소에서 파일을 직접 받아 넣으면 금융투자·연기금·투신·사모·보험·은행·기타금융·기타법인·기타외국인까지 숫자와 추세, 그래프로 나와요.</p>`}
+    <div class="wctl">${pick}${R?`<button class="lnk" data-ivkx="${esc(c)}">이 종목 파일 지우기</button>`:""}</div>${m?`<p class="note ivkm ${m.ok?"ok":"no"}" role="status">${esc(m.t)}</p>`:""}
+    ${R?`${bl&&last<bl?`<p class="note">보드의 기록은 ${fd(bl)}까지 있고, 넣은 파일은 ${fd(last)}까지예요. 새로 받아 넣으면 이어져요.</p>`:""}${k.sure?"":`<p class="note ivkm no">보드에 견줄 기록이 모자라서 이 종목의 파일이 맞는지 확인하지 못했어요. 금액은 원 단위로 보고 셈했어요.</p>`}${ivTable(R,IVK)}${ivkChart(R)}${ivkDays(R)}`:""}
+    <details class="ivmore"${R?"":" open"}><summary>파일 받는 순서</summary>${how}</details>
+    <p class="note">넣은 파일은 지금 쓰는 기기에만 남고 서버로 보내지 않아요. 한국거래소가 자동 수집을 금지해서 보드가 대신 받아 오지 않아요. 여기 숫자는 거래소의 실제 거래대금이라 위 표의 추정치와 조금 달라요. 위 표의 외국인은 이곳의 외국인과 기타외국인을 더한 값이에요. 출처: 한국거래소.</p></div>`}
+/* 파일 고르는 칸은 화면 밖에 하나만 둬요. 고르는 사이에 화면이 새로 그려져도 고른 파일이 사라지지 않아요 */
+const ivkIn=Object.assign(document.createElement("input"),{type:"file",accept:".csv,text/csv"});let ivkFor=null;
+ivkIn.addEventListener("change",()=>{const f=ivkIn.files[0];if(f&&ivkFor)ivkLoad(ivkFor[0],ivkFor[1],f);ivkIn.value=""});
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-ivk],[data-ivkx],[data-ivkf]");if(!t)return;
+  if(t.dataset.ivkf){ivkFor=[t.dataset.ivkf,t.dataset.nm];ivkIn.click();return}
+  if(t.dataset.ivkx){if(!confirm("이 기기에 넣은 파일을 지울까요? 거래소에서 다시 받으면 되돌릴 수 있어요."))return;const a=ivkAll();delete a[t.dataset.ivkx];delete ivkMsg[t.dataset.ivkx];store.set(ivkKey(),a)}
+  else{const n=t.dataset.ivk;ivkOn=ivkOn.includes(n)?ivkOn.filter(x=>x!==n):ivkOn.concat(n);store.set("ivkon",ivkOn)}ivkDraw()});
 /* 고를 수 있는 종목: 내 종목(감시·★) 먼저, 나머지는 가나다순 */
 function ivList(){const all=new Map((wb&&wb.stocks||[]).map(s=>[s.c,s.n])),W=new Map((WT&&WT.items||[]).filter(x=>x.type==="kr"&&(x.flows||[]).length).map(x=>[x.id,x.name]));
   const mine=[...new Set([...(trkList().current||[]).map(x=>String(x.id)),...watch.filter(k=>k.startsWith("kr:")).map(k=>k.slice(3))])].filter(c=>W.has(c)||all.has(c));
@@ -6829,7 +6897,7 @@ function ivPanel(){const {mine,rest}=ivList(),A=[...mine,...rest];if(!A.length)r
   const op=a=>a.map(([k,n])=>`<option value="${esc(k)}"${k===c?" selected":""}>${esc(n)}</option>`).join("");
   const head=`<h3>종목별 매수·매도 추세 · ${esc(nm)}${Array.isArray(R)&&R.length?` <small class="sm">${fd(R[R.length-1][0])} 기준</small>`:""}</h3><div class="wctl"><label>종목 <select data-ivsel class="wsel">${mine.length?`<optgroup label="내 종목">${op(mine)}</optgroup>`:""}<optgroup label="그 밖의 종목(가나다순)">${op(rest)}</optgroup></select></label><small class="sm">아래 '종목별 방향' 표에서 줄을 눌러도 바뀌어요.</small></div>`;
   const body=!Array.isArray(R)?`<p class="empty">${R.fail?"이 종목의 투자자별 기록을 못 받았어요. 다음 수집(장 마감 뒤) 뒤에 다시 열어 보세요.":"불러오는 중이에요."}</p>`:R.length?`${ivTable(R)}${ivChart(R,nm)}${ivDays(R)}<p class="note">${IV_NOTE} 자료: 네이버 증권(최근 60일부터 쌓음), 그보다 앞은 다음 금융이에요.</p>`:'<p class="empty">아직 기록이 없어요.</p>';
-  return `<div class="wide" id="ivp">${head}${body}</div>`}
+  return `<div class="wide" id="ivp">${head}${body}${ivkBox(c,nm,R)}</div>`}
 /* ---------- 누가 사고 파나 ---------- */
 const WP=[[1,"하루"],[5,"1주"],[20,"1개월"],[60,"3개월"],[120,"6개월"],[250,"1년"]],WHO=[["f","외국인"],["o","기관"],["i","개인"]];
 const wpi=()=>Math.max(0,WP.map(x=>x[0]).indexOf(+wper)),wpl=()=>WP[wpi()][1];
@@ -6887,7 +6955,7 @@ function whoView(){
     <div class="wctl"><span class="seg2">${WHO.map(([k,l])=>`<button data-wwho="${k}" aria-pressed="${k===wwho}">${l}</button>`).join("")}</span><span class="seg2"><button data-wside="buy" aria-pressed="${wside==="buy"}">많이 산 종목</button><button data-wside="sell" aria-pressed="${wside==="sell"}">많이 판 종목</button></span><span class="seg2"><button data-wstar="1" aria-pressed="${wstar}">★ 관심종목만</button></span></div>
     <p class="wsay">${whoNm}${whoNm==="기관"?"이":"이"} ${P} 동안 ${wside==="buy"?"가장 많이 산":"가장 많이 판"} 종목 순서예요. 줄을 누르면 그 종목의 추세 그래프가 위에 나와요. 세 투자자 칸을 나란히 보면 누구와 누가 주고받았는지 보여요.</p>
     <table class="dt wst srt" data-part><thead><tr><th>#</th><th>종목</th>${WHO.map(([k,l])=>`<th class="r${k===wwho?" key":""}">${l}</th>`).join("")}<th class="r hide-s">${whoNm} 연속</th><th class="r hide-s">외국인 보유율<small class="sm"> 3개월 변화</small></th><th class="r hide-s">현재가</th><th class="r hide-s">1개월 주가</th><th class="spkh hide-s">한 달 흐름</th></tr></thead><tbody>${trs}</tbody></table>
-    <p class="note">금액은 날마다 순매수 주식 수 × 그날 종가로 계산한 추정치예요.${+wper>60?" 6개월·1년은 최근 60일만 개인 실제 값이고, 그보다 앞은 개인 = −(외국인+기관)으로 추정했어요.":""} 기관 안의 연기금만 따로 본 종목별 매매는 한국거래소가 회원에게만 공개해서 넣지 못했어요(연기금·국민연금 탭에서 국민연금 보유·지분 변화를 볼 수 있어요).</p></div>`;
+    <p class="note">금액은 날마다 순매수 주식 수 × 그날 종가로 계산한 추정치예요.${+wper>60?" 6개월·1년은 최근 60일만 개인 실제 값이고, 그보다 앞은 개인 = −(외국인+기관)으로 추정했어요.":""} 기관 안의 연기금만 따로 본 종목별 매매는 한국거래소가 자동 수집을 금지해서 이 표에는 넣지 못했어요. 한 종목씩은 위의 '기관 안쪽까지 12가지로 보기'에서 볼 수 있어요(연기금·국민연금 탭에서 국민연금 보유·지분 변화를 볼 수 있어요).</p></div>`;
   return h+`<p class="insnote wide">자료: 다음 금융(시장 전체 투자자별), 네이버 증권(종목별 투자자 매매, 업종) · ${wb.asof?fd(wb.asof)+" 장 마감까지":""} · 하루 한 번 갱신</p>`}
 function npsTop(){if(!wb||!wb.nps)return"";const R=wb.nps.reports||[];if(!R.length)return"";
   const NP=[[1,"하루"],[7,"1주"],[30,"1개월"],[90,"3개월"],[180,"6개월"],[365,"1년"]],pl=(NP.find(x=>x[0]===npsP)||NP[5])[1];
