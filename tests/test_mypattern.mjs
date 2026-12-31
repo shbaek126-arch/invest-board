@@ -52,9 +52,12 @@ test("내패턴_챠트 화면", { skip: chromium ? false : "playwright 없음", 
       const G = ["rounding_watch", "ma120_touch_ma60_hold", "invalidated", "expired", "none", "hold"], pic = (q) => p.locator(`${q} svg.mpex`).count();
       assert.deepEqual(await p.locator("#mpat .mpgs [data-mpg]").evaluateAll((x) => x.map((e) => e.dataset.mpg)), G);
       for (const k of G) { assert.equal(await pic(`#mpat .mpgs [data-mpg="${k}"]`), 1, k); assert.match(await txt(`#mpat .mpgs [data-mpg="${k}"]`), /무슨 뜻.*어느 위치.*실제 종목 아님|실제 종목 아님.*무슨 뜻.*어느 위치/s); }
-      await p.evaluate(() => { document.querySelector("#mpat .mprs").open = true; }); assert.equal(await pic("#mpat .mprs"), 6); assert.equal(await fit("#mpat"), "", "그림이나 글이 넘침");
+      await p.evaluate(() => { document.querySelector("#mpat .mprs").open = true; }); assert.equal(await pic("#mpat .mprs"), 7); assert.equal(await fit("#mpat"), "", "그림이나 글이 넘침");
       if (SHOT) { await p.setViewportSize({ ...viewport, height: 5200 }); await p.waitForTimeout(400); for (const [q, n] of [[".mpgs", "guide"], [".mprs", "rules"], [".stgrid", "cards"]]) await p.locator("#mpat " + q).screenshot({ path: `${SHOT}/${n}-${viewport.width}.png` }); await p.setViewportSize(viewport); }
       await p.evaluate(() => { document.querySelector("#mpat .mprs").open = false; });
+      // 그림 안내(참고용·비권고·판정 미반영), '이상' 글, 보류 기준, 막는 조건 (2026-12-31 사용자 요청)
+      assert.ok(await p.evaluate(() => [...document.querySelectorAll("#mpat svg.mpex, #mpat svg.mpmini")].every((x) => /참고용·비권고.*판정/.test(x.querySelector("title")?.textContent || ""))));
+      assert.match(await txt("#mpat .mprs"), /15% 이상 내린.*V자 반등은 빼요.*3거래일 이상.*눌림 없이 오르기만 하면.*15% 이상 떨어지거나.*보류로 두는 때.*신용 자료를 확인하지 못한.*공시 자료를 확인하지 못한.*액면분할.*지금 2차를 막는 조건.*정배열/s);
       for (const k of G) { await click(`[data-mps="${k}"]`); assert.equal(await p.locator("#mpat .mpgs").count(), 0); assert.equal(await pic(`#mpat .mpgd.full[data-mpg="${k}"]`), 1); assert.match(await txt("#mpat .mpgd.full"), /이렇게 되면 이렇게 돼요.*판단에 쓰는 법/s); assert.equal(await fit("#mpat"), "", k); }
       await click('[data-mps=""]');
       assert.deepEqual((await names()).sort(), ["이차견본", "일차견본", "해제견본"]);
@@ -72,7 +75,7 @@ assert.match(readFileSync(new URL("../docs/tips.js", import.meta.url), "utf8"), 
       if (SHOT) await p.screenshot({ path: `${SHOT}/list-${viewport.width}.png` });
       const top = () => p.evaluate(() => Math.round(document.querySelector("#mpat [data-mpo='kr:000004']").getBoundingClientRect().top));
       const open = async (id) => { if (id === "kr:000005") await click('[data-mps="hold"]'); await click(`[data-mpo="${id}"]`); await p.waitForSelector("#mpdw[open] .mpref"); };
-      for (const [id, want] of [["kr:000001", /1차 · 라운딩 안착형태.*2차 · /s], ["kr:000002", /1차 · .*120일선 터치.*2차 · .*정배열/s], ["kr:000003", /60일선 아래|60일선 종가/], ["kr:000004", /기간/], ["kr:000005", /데이터 부족\/보류/]]) {
+      for (const [id, want] of [["kr:000001", /1차 · 라운딩 안착형태.*2차 · /s], ["kr:000002", /1차 · .*120일선 터치.*2차 · .*정배열/s], ["kr:000003", /하루에 15% 이상 떨어졌어요.*공시와 기사 원문.*함께 나온 사유.*60일선 아래/s], ["kr:000004", /기간/], ["kr:000005", /데이터 부족\/보류/]]) {
         await open(id); assert.match(await txt("#mpdb"), want, id); assert.equal(await pic("#mpdb .mpgd.full"), 1, id); assert.equal(await fit("#mpdb"), "", id); assert.deepEqual(await p.locator("#mpdb figure").evaluateAll((f) => f.map((x) => x.dataset.mpr)), REF); await p.keyboard.press("Escape"); await p.waitForFunction(() => !document.querySelector("#mpdw").open);
       }
       await click('[data-mps=""]');
