@@ -6674,8 +6674,8 @@ function ivChart(R,nm){const P=PERS_F.slice(1),K=PN[perGet("iv")]>1?perGet("iv")
   const on=IV.filter(([,c])=>r.every(x=>x[c]!=null)),off=IV.length-on.length;
   const L=on.map(([name,c,col])=>{const v=[0,...cumSeries(r,c)];return {name,c:col,v,last:ivWon(Math.round(v[v.length-1]*10)/10)}});
   const base=(R[R.length-N-1]||r[0])[5],px=[base,...r.map(x=>x[5])].map(x=>x&&base?(x/base-1)*100:null),pl=px[px.length-1],lab=[fd(r[0][0]),fd(r[r.length-1][0])];
-  const S=on.map(([name,c])=>[name,r.reduce((a,x)=>a+x[c],0)]).sort((a,b)=>b[1]-a[1]),b=S[0],s=S[S.length-1],turn=IV.map(([n,c])=>[n,ivDir(R,c)[0]]).filter(x=>x[1].endsWith("쪽으로"));
-  const so=`${K} 동안 ${b[1]>0?`가장 많이 산 쪽은 ${b[0]}(${ivWon(b[1])})`:"산 쪽이 없"}${b[1]>0&&s[1]<0?`, 가장 많이 판 쪽은 ${s[0]}(${ivWon(s[1])})이에요.`:"어요."}${pl!=null?` 같은 기간 주가는 ${pl>0?"+":""}${pl.toFixed(1)}%예요.`:""}${turn.length?` 최근 1주에 방향이 바뀐 쪽은 ${turn.map(x=>`${x[0]}(${x[1]})`).join(", ")}예요.`:" 최근 1주에 방향이 뒤집힌 쪽은 없어요."}`;
+  const S=on.map(([name,c])=>[name,r.reduce((a,x)=>a+x[c],0)]).sort((a,b)=>b[1]-a[1]),b=S[0],s=S[S.length-1],turn=IV.map(([n,c])=>[n,ivDir(R,c)[0]]).filter(x=>/^(최근|사다가|팔다가)/.test(x[1]));
+  const so=`${K} 동안 ${b[1]>0?`가장 많이 산 쪽은 ${b[0]}(${ivWon(b[1])})`:"산 쪽이 없"}${b[1]>0&&s[1]<0?`, 가장 많이 판 쪽은 ${s[0]}(${ivWon(s[1])})이에요.`:"어요."}${pl!=null?` 같은 기간 주가는 ${pl>0?"+":""}${pl.toFixed(1)}%예요.`:""}${turn.length?` 최근 1주에는 ${turn.map(x=>`${x[0]}(${x[1]})`).join(", ")}의 움직임이 달라졌어요.`:" 최근 1주에 움직임이 달라진 쪽은 없어요."}`;
   return `<div class="ivch"><div class="perbar"><b class="pick">👆 기간을 눌러 고르세요</b><span class="seg2">${P.map(([k,l])=>`<button data-per="iv:${k}" aria-pressed="${K===k}">${l}</button>`).join("")}</span><small>${lab[0]} ~ ${lab[1]}${r.length<N?` (기록 ${r.length}일치)`:""}</small></div>
     <h4>쌓아 본 순매수 · ${K}</h4>${lineChart(L,lab,170,v=>ivWon(v).replace("+",""))}${off?'<p class="note">그 밖은 개인의 실제 값이 있는 날만 셈할 수 있어서 이 기간에는 선을 그리지 않았어요.</p>':""}
     ${pl!=null?`<h4>같은 기간 주가</h4>${lineChart([{name:nm||"주가",c:"var(--ink)",v:px,last:(pl>0?"+":"")+pl.toFixed(1)+"%"}],lab,150,v=>(+v.toFixed(1))+"%")}`:""}

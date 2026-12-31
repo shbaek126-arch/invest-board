@@ -52,7 +52,7 @@ test("종목별 매수·매도 추세", { skip: chromium ? false : "playwright �
       assert.deepEqual([T[1][2], T[1][3], T[1][7]], ["+40억", "-50억", "팔다가 사는 쪽으로"]);
       // 그 밖 = 0 − 셋의 합. 개인이 추정인 기간은 지어내지 않고 비워요
       assert.deepEqual(T[3].slice(1, 7), ["-1.0억", "-5.0억", "-20억", "-60억", "-", "-"]);
-      assert.match(await txt("#ivp .ivx"), /무슨 뜻.*이렇게 읽어요.*1개월 동안 가장 많이 산 쪽은 외국인.*기관\(팔다가 사는 쪽으로\).*이렇게 되면.*판단에 쓰는 법/s);
+      assert.match(await txt("#ivp .ivx"), /무슨 뜻.*이렇게 읽어요.*1개월 동안 가장 많이 산 쪽은 외국인.*최근 1주에는 기관\(팔다가 사는 쪽으로\)의 움직임이 달라졌어요.*이렇게 되면.*판단에 쓰는 법/s);
       assert.match(await txt("#ivp .lleg"), /외국인 \+200억.*기관 -50억.*그 밖 -20억/s);
       assert.equal((await cells("#ivp .ivdt tbody tr")).length, 60);
       // 기간을 바꾸면 그래프가 바뀌고, 못 셈한 선은 까닭을 적어요
