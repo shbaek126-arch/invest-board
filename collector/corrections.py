@@ -37,7 +37,7 @@ SNAP = ROOT / "data" / "corrections_snap.json"
 KST = timezone(timedelta(hours=9))
 
 CATS = {"advisor": "보이토스 비서 브리핑", "insight": "보이토스 인사이트", "gauge": "투자지표", "events": "지표해석", "crypto": "가상자산 동향", "industry": "산업 흐름", "cmdt": "원자재·산업",
-        "trade": "수출입 동향", "money": "기관·수급", "theme": "국내 테마", "staples": "필수 소비재", "vinv": "모의투자", "track": "종목 감시", "krx": "거래소 시장조치", "own": "지분구조",
+        "trade": "수출입 동향", "money": "기관·수급", "theme": "국내 테마", "staples": "필수 소비재", "vinv": "모의투자", "track": "종목 감시", "krx": "한국거래소", "own": "지분구조",
         "profile": "회사 프로필", "discover": "종목 발굴", "review": "투자검토", "my_pattern_chart": "내패턴_챠트", "xrp": "코인 추적_1종",
         "liq": "신용·유동성 모니터", "policy": "정책·규제·관세 레이더", "earn": "실적·가이던스 캘린더"}
 KEEP_VIEW = 30     # 화면 파일에 항목마다 싣는 최근 줄 수(전체는 월별 장부)
@@ -438,6 +438,13 @@ def _krx(F, j):
             F.day(x["n"], f"거래소 공시 {r}", d, t)
 
 
+def _krxpx(F, j):
+    """거래소 확정 시세의 지난 값(선물·옵션 기록). 확정 값이라 바뀌면 거래소가 고친 것이에요 (2026-12-31)"""
+    for k, nm in (("fut", "코스피200 선물"), ("opt", "코스피200 옵션")):
+        for d, v in (j.get(k) or {}).get("log") or []:
+            F.day(nm, "종가" if k == "fut" else "풋÷콜 거래대금", d, v.get("v") if k == "fut" else v.get("pcv"))
+
+
 def _grow(F, j):
     """보드 종목 늘리기(grow.json)의 주별 기록과 뺀 기록은 뒤에만 더해요 (2026-12-31)"""
     for e in j.get("log") or []:
@@ -473,7 +480,7 @@ PLAN = {
                 ("data/staples_reports.json", _staples_reports, 24 * 120, AI, None, "리포트 이력을 고침(사유 미확인)")],
     "track": [("watch.json", _watch, 3, API, "https://m.stock.naver.com/", SRC_WHY), ("watch_ai.json", _watch_ai, 48, AI, None, AI_WHY),
               ("watch_research.json", _research, 24 * 7, AI, None, AI_WHY), ("agenda.json", _agenda, 6, FIL, None, "일정이 바뀜(사유 미확인, 출처 원문 확인 필요)")],
-    "krx": [("krx.json", _krx, 6, FIL, "https://dart.fss.or.kr/dsab007/main.do", "거래소가 공시 제목을 고침(사유 미확인)")],
+    "krx": [("krx.json", _krx, 6, FIL, "https://dart.fss.or.kr/dsab007/main.do", "거래소가 공시 제목을 고침(사유 미확인)"), ("krx_px.json", _krxpx, 120, FIL, "https://www.data.go.kr/data/15094808/openapi.do", "거래소가 지난 확정 값을 고침(사유 미확인)")],
     "own": [("ownership.json", _own, 48, FIL, "https://dart.fss.or.kr/", "새 보고서에서 지난 값이 바뀜(사유 미확인)")],
     "profile": [("profile.json", _profile, 48, FIL, "https://dart.fss.or.kr/", "재무 자료의 지난 값이 바뀜(사유 미확인)"),
                 ("profile_ai.json", _ai_lines([("one_line", "한 줄 정리"), ("what", "무슨 회사")]), 48, AI, None, AI_WHY),
