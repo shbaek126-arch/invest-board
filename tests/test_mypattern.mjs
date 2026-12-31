@@ -37,7 +37,7 @@ test("내패턴_챠트 화면", { skip: chromium ? false : "playwright 없음", 
       await p.clock.install({ time: new Date(+NOW + late * 864e5) }); p.on("pageerror", (e) => errors.push(e.message));
       await p.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
       await p.goto(url); await p.waitForFunction(() => document.querySelector("#acct")?.textContent.includes("👤") && document.querySelector('#filters [data-c="my_pattern_chart"]') && !trkList().loading);
-      const click = (q) => p.evaluate((q) => document.querySelector(q).click(), q), txt = (q) => p.textContent(q), here = p.url(), names = () => p.locator("#mpat .stn b").allTextContents();
+      const click = (q) => p.evaluate((q) => document.querySelector(q).click(), q), txt = (q) => p.textContent(q), here = p.url(), names = () => p.locator("#mpat .stgrid .stn b").allTextContents();
       assert.match(await txt('#filters [data-c="my_pattern_chart"]'), /내패턴_챠트/);
       await click('#filters [data-c="my_pattern_chart"]'); await p.waitForSelector("#mpat [data-mpw]");
       assert.match(await txt("#mpat"), /나만의 차트 패턴 · 1차 라운딩 \/ 2차 지지/);
@@ -49,11 +49,12 @@ test("내패턴_챠트 화면", { skip: chromium ? false : "playwright 없음", 
       const fit = (q) => p.evaluate((q) => { const b = document.querySelector(q), r = b.getBoundingClientRect(); return [...b.querySelectorAll("svg.mpsvg, svg.mpmini, p, dd")].filter((x) => { const z = x.getBoundingClientRect(); return z.width && (z.right > r.right + 1 || z.left < r.left - 1); }).map((x) => (x.outerHTML || "").slice(0, 80)).join("|") + [...b.querySelectorAll("svg.mpsvg text")].filter((t) => { const v = t.ownerSVGElement.viewBox.baseVal, z = t.getBBox(); return z.width && (z.x < -1 || z.x + z.width > v.width + 1 || z.y < -1 || z.y + z.height > v.height + 1); }).map((t) => t.textContent + t.getBBox().x).join("|")
         + [...b.querySelectorAll("svg.mpex")].map((v) => { const T = [...v.querySelectorAll("text")].map((t) => [t.textContent, t.getBBox()]); return T.flatMap(([a, x], i) => T.slice(i + 1).filter(([, y]) => x.width && x.x < y.x + y.width - 1 && y.x < x.x + x.width - 1 && x.y < y.y + y.height - 2 && y.y < x.y + x.height - 2).map(([c]) => `겹침 ${a}/${c}`)); }).flat().join("|"); }, q);
       // 단계 이름마다 뜻풀이와 위치 그림 (2026-12-31 사용자 요청)
+      assert.ok(await p.evaluate(() => [...document.querySelectorAll("#mpat svg.mpex")].every((x) => { const r = x.getBoundingClientRect(); return !r.width || (r.width <= 582 && r.height <= 215); })), "예시 그림은 칸이 넓어도 커지지 않음(2026-12-31 사용자 요청)");
       const G = ["rounding_watch", "ma120_touch_ma60_hold", "invalidated", "expired", "none", "hold"], pic = (q) => p.locator(`${q} svg.mpex`).count();
       assert.deepEqual(await p.locator("#mpat .mpgs [data-mpg]").evaluateAll((x) => x.map((e) => e.dataset.mpg)), G);
       for (const k of G) { assert.equal(await pic(`#mpat .mpgs [data-mpg="${k}"]`), 1, k); assert.match(await txt(`#mpat .mpgs [data-mpg="${k}"]`), /무슨 뜻.*어느 위치.*실제 종목 아님|실제 종목 아님.*무슨 뜻.*어느 위치/s); }
       await p.evaluate(() => { document.querySelector("#mpat .mprs").open = true; }); assert.equal(await pic("#mpat .mprs"), 7); assert.equal(await fit("#mpat"), "", "그림이나 글이 넘침");
-      if (SHOT) { await p.setViewportSize({ ...viewport, height: 5200 }); await p.waitForTimeout(400); for (const [q, n] of [[".mpgs", "guide"], [".mprs", "rules"], [".stgrid", "cards"]]) await p.locator("#mpat " + q).screenshot({ path: `${SHOT}/${n}-${viewport.width}.png` }); await p.setViewportSize(viewport); }
+      if (SHOT) { await p.setViewportSize({ ...viewport, height: 5200 }); await p.waitForTimeout(400); for (const [q, n] of [[".mpgs", "guide"], [".mprs", "rules"], [".stgrid", "cards"], [".mpfull", "full"]]) await p.locator("#mpat " + q).screenshot({ path: `${SHOT}/${n}-${viewport.width}.png` }); await p.setViewportSize(viewport); }
       await p.evaluate(() => { document.querySelector("#mpat .mprs").open = false; });
       // 그림 안내(참고용·비권고·판정 미반영), '이상' 글, 보류 기준, 막는 조건 (2026-12-31 사용자 요청)
       assert.ok(await p.evaluate(() => [...document.querySelectorAll("#mpat svg.mpex, #mpat svg.mpmini")].every((x) => /참고용·비권고.*판정/.test(x.querySelector("title")?.textContent || ""))));
@@ -64,6 +65,13 @@ test("내패턴_챠트 화면", { skip: chromium ? false : "playwright 없음", 
       const card = (id) => txt(`#mpat .stc:has([data-mpo="${id}"])`);
       assert.match(await card("kr:000001"), /라운딩 안착형태/); assert.doesNotMatch(await card("kr:000001"), /매수/);
       assert.match(await card("kr:000002"), /120일선 터치 및 60일선 지지.*매수 검토해 볼 만함/s); assert.match(await card("kr:000003"), /60일선/); assert.doesNotMatch(await card("kr:000003"), /매수/);
+      // 모든 조건에 맞는 후보 칸: 고른 단추와 상관없이 보드 전체, 남의 종목은 빼고, 하나만 모자란 종목은 검토 표시 없이 따로 (2026-12-31 사용자 요청)
+      const full = () => txt("#mpat .mpfull"); assert.match(await full(), /모든 조건에 맞는 후보.*1곳.*이차견본.*내 종목.*매수 검토해 볼 만함.*사라는 말이 아니라|모든 조건에 맞는 후보.*1곳.*사라는 말이 아니라.*이차견본.*내 종목.*매수 검토해 볼 만함/s); assert.doesNotMatch(await full(), /남의견본|일차견본|해제견본/);
+      await p.evaluate(() => { const a = MPT.items["kr:000001"], b = MPT.items["kr:000002"]; window.keep = [a.blocked_by, b.held]; a.blocked_by = ["month"]; b.held = true; renderMpat(); });
+      assert.match(await full(), /조건을 채운 종목이 없어요.*한 가지만 모자란 종목.*1곳.*일차견본.*월봉 정배열만 아직.*✕ 월봉 정배열/s); assert.doesNotMatch(await full(), /매수 검토|이차견본/); assert.equal(await fit("#mpat"), "");
+      if (SHOT) await p.locator("#mpat .mpfull").screenshot({ path: `${SHOT}/near-${viewport.width}.png` });
+      await p.evaluate(() => { MPT.items["kr:000001"].blocked_by = ["touch"]; renderMpat(); }); assert.doesNotMatch(await full(), /일차견본/, "120일선에 닿기 전이면 세 조건이 모자람");
+      await p.evaluate(() => { MPT.items["kr:000001"].blocked_by = keep[0]; MPT.items["kr:000002"].held = keep[1]; renderMpat(); });
       // 비권고 뜻풀이
 assert.match(readFileSync(new URL("../docs/tips.js", import.meta.url), "utf8"), /"\.mprv".*사라는 말이 아니라 직접 살펴볼 까닭이 모였다는 표시/); assert.ok(await p.locator("#mpat .mprv").count());
       await click('[data-mps="hold"]'); assert.deepEqual(await names(), ["보류견본"]); assert.match(await card("kr:000005"), /데이터 부족\/보류/); await click('[data-mps=""]');
