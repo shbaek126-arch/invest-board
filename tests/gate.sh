@@ -75,6 +75,9 @@ node --test tests/test_commodities.mjs
 python3 collector/staples.py --check
 python3 tests/test_staples.py
 node --test tests/test_staples.mjs
+python3 collector/mypattern.py --check
+python3 tests/test_mypattern.py
+node --test tests/test_mypattern.mjs
 python3 tests/test_xrp.py
 python3 collector/cointrack.py --check
 python3 tests/test_cointrack.py

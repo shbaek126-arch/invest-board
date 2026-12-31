@@ -1,7 +1,7 @@
 """정정 이력 장부 (2026-12-22 사용자 요청) — 무료, AI 없음
 
 왜: 보드 자료는 새 값으로 덮어쓰기 때문에, 출처가 지난 값을 고치거나 보이토스가 글을 다시 써도 예전 내용이 사라졌어요.
-이 모듈은 21개 분석 항목에서 '이미 정해진 값'(지난 날짜의 숫자, 같은 날 브리핑, 종목별 한 줄 정리 …)을 지난번과 견줘
+이 모듈은 22개 분석 항목에서 '이미 정해진 값'(지난 날짜의 숫자, 같은 날 브리핑, 종목별 한 줄 정리 …)을 지난번과 견줘
 바뀐 것만 장부에 한 줄씩 더해요. 한 번 적은 줄은 고치거나 지우지 않아요(append-only).
 
   python collector/corrections.py            견주고 장부·화면 파일 저장 (health.yml 이 1시간마다)
@@ -38,7 +38,7 @@ KST = timezone(timedelta(hours=9))
 
 CATS = {"advisor": "보이토스 비서 브리핑", "insight": "보이토스 인사이트", "gauge": "투자지표", "events": "지표해석", "crypto": "가상자산 동향", "industry": "산업 흐름", "cmdt": "원자재·산업",
         "trade": "수출입 동향", "money": "기관·수급", "theme": "국내 테마", "staples": "필수 소비재", "vinv": "모의투자", "track": "종목 감시", "own": "지분구조",
-        "profile": "회사 프로필", "discover": "종목 발굴", "review": "투자검토", "xrp": "코인 추적_1종",
+        "profile": "회사 프로필", "discover": "종목 발굴", "review": "투자검토", "my_pattern_chart": "내패턴_챠트", "xrp": "코인 추적_1종",
         "liq": "신용·유동성 모니터", "policy": "정책·규제·관세 레이더", "earn": "실적·가이던스 캘린더"}
 KEEP_VIEW = 30     # 화면 파일에 항목마다 싣는 최근 줄 수(전체는 월별 장부)
 MAX_PER_RUN = 80   # 한 번에 항목마다 적는 줄 수. 넘으면 나머지는 한 줄로 묶어 건수를 적어요
@@ -425,6 +425,12 @@ def _trigger(F, j):
         F.day(e["name"], "매수 검토 트리거", e["d"], "켜짐" if e["on"] else "꺼짐")
 
 
+def _mypattern(F, j):
+    """내패턴_챠트의 단계 기록(log)은 뒤에만 더해요. 지난 줄이 달라지면 남겨요 (2026-12-31)"""
+    for e in j.get("log") or []:
+        F.put(e["name"], "차트 패턴 단계", e["at"], f"{e['stage']} {e['d']}")
+
+
 AI, API, FIL = "board_summary", "aggregator_api", "primary_filing"
 AI_WHY = "보이토스 정리를 새 자료로 다시 씀"
 SRC_WHY = "출처가 지난 값을 고침(사유 미확인)"
@@ -462,6 +468,7 @@ PLAN = {
                ("sprout.json", _sprout, 48, FIL, "https://dart.fss.or.kr/", "보고서를 다시 읽어 값이 바뀜(사유 미확인)"),
                ("trigger.json", _trigger, 96, API, "https://m.stock.naver.com/", "지난 기록이 바뀜(사유 미확인)"),
                ("review_ai.json", _ai_lines([("status", "단계"), ("why", "보는 이유"), ("now", "지금 상황")]), 24 * 9, AI, None, AI_WHY)],
+    "my_pattern_chart": [("my_pattern.json", _mypattern, 96, API, "https://stock.naver.com/", "지난 기록이 바뀜(사유 미확인)")],
     "xrp": [("briefing_ai.json", _brief("xrp"), 48, AI, None, AI_WHY), ("xrp.json", _xrp, 3, API, "https://xrp-insights.com/", SRC_WHY),
             ("coin_track.json", _cointrack, 3, API, "https://www.okx.com/api/v5/market/candles", "지난 날의 추적 판정이 바뀜(사유 미확인)"), ("coin_track_ai.json", _cointrack_ai, 24 * 10, AI, None, AI_WHY),
             ("data/xrp_etf.json", _xrp_etf, 24 * 120, FIL, None, "운용사가 수수료나 담는 방식을 바꿈(사유 미확인)")],
