@@ -61,6 +61,7 @@ PR 을 올릴 때는 `.github/pull_request_template.md` 체크리스트를 채�
 
 7. **정정 이력(append-only)·보류 표기 (2026-12-22 사용자 요청)**
    - 22개 분석 항목의 지난 값이 바뀌면 `collector/corrections.py`(health.yml, 1시간마다, AI 없음)가 `docs/corrections/YYYY-MM.json`(data 브랜치)에 일시·항목·사유·전/후와 출처 4칸을 한 줄씩 더해요. **앞 줄은 고치거나 지우지 않아요**(`datasync.py push` 가 거절). 새 분석 항목·자료 파일을 만들면 `PLAN` 에도 넣어요.
+   - 화면의 `정정 이력` 상자(`renderCorr`)는 그 항목의 보류·이력이 먼저예요. 국내·미국 주식 전체를 모은 `전체 종목 정정 현황`은 맨 아래 접힌 칸(`amdAll`)에 따로 두고, 디지털자산 묶음(`COIN_CATS`)에서는 빼고 코인 관측 상태(`amdCoin`)만 보여요(2026-12-31 사용자 요청). 회귀 테스트 `tests/test_corr_view.mjs`(게이트 6/11).
    - 사유를 모르면 '사유 미확인'. 2026-12-22 뒤 줄(`v: 2`)에는 `round`·`by`·`parsed`·`prev_ref`(바로 앞 서류 주소 또는 이전 값의 sha256 앞자리)가 꼭 있어요. 옛 줄에는 뒤늦게 채우지 않아요. 모의투자 수량·평단가 등 개인 값은 넣지 않아요.
    - 수집 실패를 조용히 지난 값으로 메우지 않아요: `watch.json` 의 `missing`(보류·미확인), 화면 '⏸ 이번에 못 받은 자료'. 회귀 테스트 `tests/test_corrections.py`(게이트 6/7).
    - DART 접수번호 날짜와 접수일이 다음 영업일로 어긋난 출처는 `date_check`(사유·`status: 보류`·`resolved: false`)를 적어야 `--check` 경고가 사라져요.

@@ -63,7 +63,7 @@ test("지표해석", { skip: chromium ? false : "playwright 없음", timeout: 90
         await click("[data-evx]");
       }
       // 이유와 시장 반응은 다른 칸, 다른 색
-      const W = await p.evaluate(() => { const c = [...document.querySelectorAll(".evres>div")].find((x) => /12월 회의/.test(x.textContent) && !/의사록/.test(x.textContent)), q = (s) => c.querySelector(s), k = (s) => getComputedStyle(q(s)).color; return { why: q(".evwy").textContent, mk: q(".evmr").textContent, wc: k(".evwy"), mc: k(".evmr b"), pc: k("p:not([class])"), all: document.querySelector("#evt").innerText }; });
+      const W = await p.evaluate(() => { const c = [...document.querySelectorAll(".evres>div")].find((x) => /기준금리 결정\(FOMC\).*12월 회의/s.test(x.textContent)), q = (s) => c.querySelector(s), k = (s) => getComputedStyle(q(s)).color; return { why: q(".evwy").textContent, mk: q(".evmr").textContent, wc: k(".evwy"), mc: k(".evmr b"), pc: k("p:not([class])"), all: document.querySelector("#evt").innerText }; });
       assert.match(W.why, /^이유 물가가 아직 높다고 봤어요\.$/); assert.match(W.mk, /^시장 반응 .*세 지수/);
       assert.equal(new Set([W.wc, W.mc, W.pc]).size, 3); assert.doesNotMatch(W.all, /까닭/);
       // 확인 순서: 항목마다 결과별 풀이가 바로 아래에 보임

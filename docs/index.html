@@ -316,6 +316,7 @@ td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
 /* 정정 이력 (2026-12-22): 브리핑 바로 밑 한 줄, 누르면 펼쳐짐 */
 .corr{margin:6px 0 10px;border:1px solid var(--rule);border-radius:4px;font-size:13px}.corr>summary{cursor:pointer;padding:7px 12px;color:var(--mute)}.corr>summary b{color:var(--ink)}.corr>summary .h{color:var(--ma120)}
 .corr .cb{padding:2px 12px 10px}.corr h4{margin:10px 0 4px;font-size:13.5px}.corr ul{margin:0;padding-left:18px;line-height:1.6}.corr .need{color:var(--ma120)}
+.corr .amall{margin-top:10px;padding-top:8px;border-top:1px solid var(--rule)}.corr .amall>summary{color:var(--gold);font-size:13.5px}
 .corr li.ce{margin-bottom:7px}.corr li.ce small{display:block;color:var(--mute)}.corr li.ce .k{border:1px solid var(--rule2);border-radius:3px;padding:0 5px;font-size:11.5px;margin-right:4px}
 .wcardb .amdb{align-self:flex-start;margin-right:62px;white-space:normal}
 .amwarn{border:1px solid var(--ma120);border-left-width:3px;padding:6px 10px;margin:6px 0;font-size:13px;line-height:1.6}.amwarn b.h{color:var(--ma120)}.amwarn ul{margin:2px 0 0;padding-left:18px}
@@ -3313,20 +3314,23 @@ async function loadCorr(){corrAt=Date.now();try{CORR=await getJSON("corrections.
 function renderCorr(){let el=document.getElementById("corr");if(!ANA.includes(cat)){if(el)el.hidden=true;return}
   if(!el){el=document.createElement("details");el.id="corr";el.className="corr"}
   if(BRFN.nextElementSibling!==el)BRFN.after(el);
-  if(el.dataset.cat!==cat){el.open=false;el.dataset.cat=cat}
+  const moved=el.dataset.cat!==cat;if(moved){el.open=false;el.dataset.cat=cat}
   el.hidden=false;if(Date.now()-corrAt>6e5)loadCorr();loadAmd();
   const src=e=>/^https:/.test(e.source_url||"")?`<a href="${esc(e.source_url)}" target="_blank" rel="noopener">출처</a>`:"출처 주소 미확인";
   const prov=e=>`${src(e)} · ${esc(TIER_KO[e.source_tier]||"등급 미확인")} · 기준 ${esc(String(e.as_of_timestamp||"미확인").slice(0,10))}${e.max_age_hours?` · ${e.max_age_hours}시간 지나면 다시 확인`:""}`;
-  if(!CORR){el.innerHTML=`<summary>🧾 정정 이력 <span class="h">${corrBad?"미확인 — 이력 파일을 아직 못 받았어요":"불러오는 중이에요"}</span></summary>`;return}
+  /* 자료가 새로 와도 사람이 펼친 칸과 읽던 자리는 그대로 (이 상자는 #newsgrid 밖이라 kvRestore 가 돌보지 않아요) */
+  const put=h=>{if(el._h===h&&!moved)return;const op=moved?[]:[...el.querySelectorAll("details[data-ck][open]")].map(d=>d.dataset.ck),y=moved?0:(el.querySelector(".cb")||{}).scrollTop||0;
+    el._h=h;el.innerHTML=h;for(const d of el.querySelectorAll("details[data-ck]"))if(op.includes(d.dataset.ck))d.open=true;const b=el.querySelector(".cb");if(b&&y)b.scrollTop=y};
+  if(!CORR){put(`<summary>🧾 정정 이력 <span class="h">${corrBad?"미확인 — 이력 파일을 아직 못 받았어요":"불러오는 중이에요"}</span></summary>`);return}
   const c=(CORR.cats||{})[cat]||{last:[],holds:[],n:0},H=c.holds||[],L=c.last||[];
   const old=Date.now()-new Date(CORR.updated)>CORR.max_age_hours*36e5;
-  el.innerHTML=`<summary>🧾 <b>정정 이력 ${c.n}건</b> · ${H.length?`<span class="h">보류·미확인 ${H.length}건</span>`:"보류·미확인 없음"}${old?' · <span class="h">이력 점검이 늦어지고 있어요</span>':""} <small>눌러서 보기</small></summary><div class="cb">
+  put(`<summary>🧾 <b>정정 이력 ${c.n}건</b> · ${H.length?`<span class="h">보류·미확인 ${H.length}건</span>`:"보류·미확인 없음"}${old?' · <span class="h">이력 점검이 늦어지고 있어요</span>':""} <small>눌러서 보기</small></summary><div class="cb">
     ${c.note?`<p class="note">${esc(c.note)}</p>`:""}
     ${H.length?`<h4>⏸ 보류·미확인</h4><ul>${H.map(h=>`<li><b class="need">${esc(h.status)}</b> ${esc(h.field)} — ${esc(h.reason)}${h.last_ok?` (마지막으로 받은 때 ${esc(String(h.last_ok).slice(0,16).replace("T"," "))})`:""} <small class="sm">${prov(h)}</small></li>`).join("")}</ul>`:""}
-    ${amdAll()}
     <h4>정정 이력 <small class="sm">일시 · 항목 · 사유 · 정정 전 → 후</small></h4>
     ${L.length?`<ul>${L.map(e=>`<li class="ce"><span class="k">${esc(e.kind)}</span><b>${esc(e.item)}</b> ${esc(e.field)}${e.period?` (${esc(e.period)})`:""}${e.resolved?"":` <b class="need">${e.after==null?"보류":e.kind==="공시 정정"?"각주 보류":"사유 미확인"}</b>`}${e.round||e.by?`<br><small class="sm">${[e.round?e.round+"차":"",e.by?BY_KO(e.by):"",e.parsed?"본문 읽음":e.parsed===false?"본문 미확인":""].filter(Boolean).join(" · ")}${e.prev_ref&&/^https:/.test(e.prev_ref)?` · <a href="${esc(e.prev_ref)}" target="_blank" rel="noopener">바로 앞 서류</a>`:""}</small>`:""}<br>${e.kind==="추가"?"없음":corrV(e.before)} → <b>${corrV(e.after)}</b><small>사유: ${esc(e.reason)} · 알아챈 때 ${ymdhm(e.at)}(한국)</small><small>${prov(e)}</small></li>`).join("")}</ul>${c.n>L.length?`<p class="note">최근 ${L.length}건만 보여요. 전체 ${c.n}건은 장부 파일에 그대로 남아 있어요.</p>`:""}`:cat==="vinv"?"":`<p class="note">${ymdhm(CORR.since)}부터 지켜봤고 아직 바뀐 값이 없어요.</p>`}
-    <p class="note">이 이력은 뒤에 더하기만 하고, 한 번 적은 줄은 고치거나 지우지 않아요.${c.checked?` 지금 견주는 값 ${c.checked.toLocaleString()}개.`:""}</p></div>`}
+    <p class="note">이 이력은 뒤에 더하기만 하고, 한 번 적은 줄은 고치거나 지우지 않아요.${c.checked?` 지금 견주는 값 ${c.checked.toLocaleString()}개.`:""}</p>
+    ${COIN_CATS.includes(cat)?amdCoin():amdAll()}</div>`)}
 const sbCache={};
 async function sbAudio(lines){await ttsLexLoad();const pieces=sbPieces(lines);const k=TTS_NORM_VER+JSON.stringify(pieces);if(sbCache[k])return sbCache[k];
   /* 워커는 한 번에 조각 40개·2,800자까지 받아요. 긴 브리핑은 나눠 동시에 만들고 이어 붙여요 */
@@ -4125,18 +4129,21 @@ function amdPanel(c){const x=amdOf(c);if(!x)return amdBad?'<div class="wide amwa
 /* 같은 제목으로 여러 번 내는 공급계약 정정을 계약별로 (collector/amend.py deals) */
 const dealWon=n=>n==null?"금액 미확인":Number(n).toLocaleString("ko-KR")+"원";
 function dealList(L){return L&&L.length?`<p><b>공급계약 정정 ${L.length}건(계약별)</b> <small class="sm">최근 90일 · 제목이 같아도 계약일자·계약명·상대방·금액으로 나눠요. 공시 양식에 계약번호 칸이 없어 번호는 비워 둬요.</small></p><ul>${L.map(g=>`<li><a href="${esc(g.u)}" target="_blank" rel="noopener">${esc(g.d)} ${esc(g.name||"계약명 미확인")}</a> — 상대방 <b>${esc(g.party||"미확인")}</b> · ${dealWon(g.amount)} · 계약일 ${esc(g.signed||"미확인")}${g.n>1?` · 이 계약의 정정 ${g.n}번`:""}<br><small>${!g.parsed?`<b class="need">원문 미확인</b> 계약을 가르는 값을 못 읽었어요.`:g.changed?`바뀐 내용: ${g.changes.map(c=>`<b>${esc(c.k)}</b> ${c.before||c.after?`${esc(c.before||"-")} → ${esc(c.after||"-")}`:esc(c.item)}${c.days?` (${c.days>0?c.days+"일 늦춤":-c.days+"일 당김"})`:""}${c.days>=365?' <b class="need">1년 이상 지연</b>':""}`).join(" · ")}`:"계약 상대방·금액·기간은 그대로예요(그 밖의 기재 정정)."}</small></li>`).join("")}</ul>`:""}
-function amdAll(){if(!AMD)return `<h4>전체 종목 정정 현황</h4><p class="note">${amdBad?'<b class="need">미확인</b> — 현황 파일을 아직 못 받았어요.':"불러오는 중이에요."}</p>`;
-  const s=AMD.summary,I=Object.values(AMD.items),nm=f=>{const L=I.filter(f);return L.length?`<details class="amd"><summary>종목 보기 ${L.length}곳</summary><p>${L.map(x=>`<span class="nw">${x.alerts.length?`<a href="${esc(x.alerts[0].u)}" target="_blank" rel="noopener">${esc(x.name)}</a>`:esc(x.name)}${x.status!=="확인"&&x.reason?` <small class="sm">(${esc(x.reason)})</small>`:""}</span>`).join(" · ")}</p></details>`:""};
-  return `<h4>전체 종목 정정 현황 <small class="sm">국내 ${s.kr} · 미국 ${s.us} · 가상자산 ${s.coin} = ${s.all}곳 · ${ymdhm(AMD.updated)} 확인</small></h4>
-    ${AMD.crypto?`<p class="note"><b class="need">가상자산 가드레일: 수집기 ${esc(AMD.crypto.collector)} · 관측값 ${s.crypto_obs}건 · 규제 연동 위험은 미산출(공식 기준 없음)</b><br>${esc(AMD.crypto.note)} 연결 상태: ${AMD.crypto.pipeline.map(p=>esc(p.name)+" "+(p.n?p.n+"건":"근거 대기")).join(", ")}. 값과 저장소(D1) 저장 여부는 가상자산 동향의 🛡️ 가드레일에서 볼 수 있어요.</p>`:""}
-    <ul><li>확인 ${s.ok}곳 · <b class="need">보류 ${s.hold}곳 · 미확인 ${s.unknown}곳</b> · 대상 아님 ${s.na}곳(가상자산)${nm(x=>x.status==="보류"||x.status==="미확인")}</li>
-    <li><b>고위험 정정 종목 ${s.high}곳${s.high_docs===undefined?"":` · 서류 ${s.high_docs}건`}</b> <small class="sm">최근 ${AMD.near}일, 금감원 정정요구·명령 이력, 합병·분할비율·발행가액·모집규모·일정 지연·핵심 투자위험 변경, 큰 거래의 해지·철회·중단, 365일 이상 지연</small>${nm(x=>x.grade==="high")}</li>
-    <li>다중 정정 주의 ${s.caution}곳 <small class="sm">납입일만 바뀌었거나(365일 미만) 그 밖의 정정이 거듭됨</small>${nm(x=>x.grade==="caution")}</li>
-    <li>내용 확인 전 ${s.unparsed}곳 · 원문 일부 미확인 ${s.unread}곳${nm(x=>x.unread)}</li>
-    ${s.us_unread===undefined?"":`<li>미국 <b class="need">본문 미열람</b> ${s.us_unread}곳 <small class="sm">SEC 정정 제출(/A) 건수만 셌고 본문은 읽지 않았어요. 등급을 매기지 않아요.</small>${nm(x=>x.mk==="us"&&x.n_amend)}</li>
-    <li>공급계약 정정 ${s.deals}건(계약별) 중 내용이 바뀐 계약 ${s.deals_changed}건 · 원문 미확인 ${s.deals_unread}건${s.deals_long===undefined?"":` · 기간이 365일 이상 늦춰진 계약 ${s.deals_long}건`}${nm(x=>x.n_deals_changed)}</li>`}
-    <li>조회 기간 외 정정이 있는 곳 ${s.out}곳 <small class="sm">최근 ${AMD.near}일보다 앞선 정정(최대 ${AMD.days}일 전까지 조회)</small>${nm(x=>x.n_out)}</li>
-    ${s.px_bad===undefined?"":`<li>수정주가 의심 ${s.px_bad}곳 · 큰 변동 ${s.px_jump}곳 · 일봉 미확인 ${s.px_unknown}곳 <small class="sm">하루에 제한폭(국내 ±30%)을 넘게 끊긴 가격 중 무상증자·분할 공시가 가까이 있으면 의심, 없으면 큰 변동이에요. 의심은 확정이 아니고, <b>큰 변동은 원인 미확인(공시·거래소 공지 대조 전)</b>이에요.</small>${nm(x=>["의심","큰 변동"].includes((x.px||{}).status))}</li>`}</ul>`}
+/* 코인만 다루는 항목(가상자산 동향·코인 추적_1종)에는 주식 목록 대신 코인 관측 상태만 보여요(2026-12-31 사용자 요청) */
+const COIN_CATS=AGRP.find(g=>g[0]==="디지털자산")[1];
+function amdCoin(){if(!AMD)return "";const s=AMD.summary;return AMD.crypto?`<p class="note"><b class="need">가상자산 가드레일: 수집기 ${esc(AMD.crypto.collector)} · 관측값 ${s.crypto_obs}건 · 규제 연동 위험은 미산출(공식 기준 없음)</b><br>${esc(AMD.crypto.note)} 연결 상태: ${AMD.crypto.pipeline.map(p=>esc(p.name)+" "+(p.n?p.n+"건":"근거 대기")).join(", ")}. 값과 저장소(D1) 저장 여부는 가상자산 동향의 🛡️ 가드레일에서 볼 수 있어요.</p>`:""}
+function amdAll(){const box=(t,h)=>`<details class="amd amall" data-ck="all"><summary>📂 전체 종목 정정 현황 <small class="sm">${t}</small></summary><p class="note">이 항목만의 이력이 아니라 보드가 살피는 국내·미국 주식 전체를 모은 현황이에요. 여기 적힌 종목 수는 위의 건수에 더하지 않았고, 코인 항목이 아닌 다른 분석 항목에서도 똑같이 보여요.</p>${h}</details>`;
+  if(!AMD)return box(amdBad?"미확인":"불러오는 중",amdBad?'<p class="note"><b class="need">미확인</b> — 현황 파일을 아직 못 받았어요.</p>':"");
+  const s=AMD.summary,I=Object.values(AMD.items),nm=(k,f)=>{const L=I.filter(f);return L.length?`<details class="amd" data-ck="${k}"><summary>종목 보기 ${L.length}곳</summary><p>${L.map(x=>`<span class="nw">${x.alerts.length?`<a href="${esc(x.alerts[0].u)}" target="_blank" rel="noopener">${esc(x.name)}</a>`:esc(x.name)}${x.status!=="확인"&&x.reason?` <small class="sm">(${esc(x.reason)})</small>`:""}</span>`).join(" · ")}</p></details>`:""};
+  return box(`국내 ${s.kr}곳 · 미국 ${s.us}곳 · ${ymdhm(AMD.updated)} 확인`,`
+    <ul><li>확인 ${s.ok}곳 · <b class="need">보류 ${s.hold}곳 · 미확인 ${s.unknown}곳</b>${nm("hold",x=>x.status==="보류"||x.status==="미확인")}</li>
+    <li><b>고위험 정정 종목 ${s.high}곳${s.high_docs===undefined?"":` · 서류 ${s.high_docs}건`}</b> <small class="sm">최근 ${AMD.near}일, 금감원 정정요구·명령 이력, 합병·분할비율·발행가액·모집규모·일정 지연·핵심 투자위험 변경, 큰 거래의 해지·철회·중단, 365일 이상 지연</small>${nm("high",x=>x.grade==="high")}</li>
+    <li>다중 정정 주의 ${s.caution}곳 <small class="sm">납입일만 바뀌었거나(365일 미만) 그 밖의 정정이 거듭됨</small>${nm("caution",x=>x.grade==="caution")}</li>
+    <li>내용 확인 전 ${s.unparsed}곳 · 원문 일부 미확인 ${s.unread}곳${nm("unread",x=>x.unread)}</li>
+    ${s.us_unread===undefined?"":`<li>미국 <b class="need">본문 미열람</b> ${s.us_unread}곳 <small class="sm">SEC 정정 제출(/A) 건수만 셌고 본문은 읽지 않았어요. 등급을 매기지 않아요.</small>${nm("us",x=>x.mk==="us"&&x.n_amend)}</li>
+    <li>공급계약 정정 ${s.deals}건(계약별) 중 내용이 바뀐 계약 ${s.deals_changed}건 · 원문 미확인 ${s.deals_unread}건${s.deals_long===undefined?"":` · 기간이 365일 이상 늦춰진 계약 ${s.deals_long}건`}${nm("deals",x=>x.n_deals_changed)}</li>`}
+    <li>조회 기간 외 정정이 있는 곳 ${s.out}곳 <small class="sm">최근 ${AMD.near}일보다 앞선 정정(최대 ${AMD.days}일 전까지 조회)</small>${nm("out",x=>x.n_out)}</li>
+    ${s.px_bad===undefined?"":`<li>수정주가 의심 ${s.px_bad}곳 · 큰 변동 ${s.px_jump}곳 · 일봉 미확인 ${s.px_unknown}곳 <small class="sm">하루에 제한폭(국내 ±30%)을 넘게 끊긴 가격 중 무상증자·분할 공시가 가까이 있으면 의심, 없으면 큰 변동이에요. 의심은 확정이 아니고, <b>큰 변동은 원인 미확인(공시·거래소 공지 대조 전)</b>이에요.</small>${nm("px",x=>["의심","큰 변동"].includes((x.px||{}).status))}</li>`}</ul>`)}
 function amFacts(x){const a=x.am;if(!a)return"";const yn=v=>v===true?"예":v===false?"아니오":AM_NEED;
   const hist=(a.history||[]).filter(h=>/정정/.test(h.doc||""));const last=hist[hist.length-1];
   const dem=(a.demands||[]).map(d=>`<a href="${esc(d.u)}" target="_blank" rel="noopener">${esc(d.d)} ${d.self?"공시 제목에 [정정제출요구] 표시":esc(d.by||"금융감독원")+" 정정신고서 제출요구"}</a>`).join(" · ");
