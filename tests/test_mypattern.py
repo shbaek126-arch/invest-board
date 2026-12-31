@@ -93,6 +93,18 @@ K = copy.deepcopy(J)
 K["reference_examples"] = {}
 check("참고 차트를 지워도 판정 숫자가 같음", P.rules_of(K) == P.rules_of(J) and "reference_examples" not in P.rules_of(J))
 check("규칙·참고 차트 파일 이상 없음", not P.rule_problems(J), P.rule_problems(J))
+# 설명 그림은 손으로 찍은 자리가 아니라 판정 코드가 정한 날 (2026-12-31 사용자 요청)
+X = P.load(P.EXAMPLE)["paths"]
+mk = X["main"]["marks"]
+check("예시 그림: 바닥 → 1차 → 터치 → 60일선 지지 → 2차", X["main"]["stage"] == TWO and mk["high"] < mk["low"] < mk["stage1"] <= mk["touch"] < mk["hold"] < mk["stage2"], mk)
+check("예시 그림: 2차 전까지 종가가 60일선을 지킴", all(c[0] >= c[3] for c in X["main"]["rows"][mk["stage1"]:]))
+check("예시 그림: 해제와 만료", X["invalidated"]["reason"] == "ma60_close_break" and X["expired"]["stage"] == "expired")
+bad = copy.deepcopy(J)
+bad["rules"]["drop"] = 40
+check("기준을 바꾸고 그림을 다시 만들지 않으면 막음", any("예시" in e for e in P.rule_problems(bad)))
+bad = copy.deepcopy(J)
+bad["stages"]["invalidated"]["where"] = ""
+check("단계 뜻풀이가 비면 막음", any("뜻풀이" in e for e in P.rule_problems(bad)))
 bad = copy.deepcopy(J)
 bad["reference_examples"]["long_horizon_context"]["image"] = "https://x/y.png"
 check("외부 링크 그림은 막음", any("그림" in e for e in P.rule_problems(bad)))

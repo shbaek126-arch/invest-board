@@ -8,12 +8,14 @@
 
   python collector/mypattern.py --build    docs/my_pattern.json (perf.yml 하루 한 번, data 브랜치)
   python collector/mypattern.py --check    규칙·자료 검사
+  python collector/mypattern.py --example  설명 그림의 예시 흐름을 다시 만들어요(기준 숫자를 바꾼 뒤, main 에 커밋)
 
 기준 숫자와 이름은 docs/data/chart_pattern_rules.json 한 곳에만 있어요. 그 안의 reference_examples 는 상세 창의 참고 그림일 뿐이라
 판정에 쓰지 않아요(rules_of 가 아예 버려요). 일봉을 처음부터 하루씩 되짚어 상태를 정하므로 몇 번을 돌려도 같은 답이에요.
 못 받거나 모자란 값은 짐작하지 않고 '데이터 부족/보류'로 둬요. stops(이벤트·신용)와 log 의 지난 줄은 고치지 않아요.
 """
 import json
+import math
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
@@ -24,6 +26,7 @@ sys.path.insert(0, str(ROOT / "collector"))
 D = ROOT / "docs"
 OUT = D / "my_pattern.json"
 RULES = D / "data" / "chart_pattern_rules.json"
+EXAMPLE = D / "data" / "chart_pattern_example.json"
 KST = timezone(timedelta(hours=9))
 STAGES = ("none", "rounding_watch", "ma120_touch_ma60_hold", "invalidated", "expired")
 LIVE = STAGES[1:3]
@@ -222,6 +225,36 @@ def run(rows, R, stops=(), hold_last=False):
     return out
 
 
+# ---------------------------------------------------------------- 설명 그림
+# 지어낸 주가예요(100에서 시작). [거래일, 값] 사이를 부드럽게 이어요. 단계 날짜는 손으로 찍지 않고 run 이 정한 날을 그대로 써요
+SHAPES = {
+    "main": [[0, 100], [40, 80], [85, 101], [100, 93], [125, 135], [150, 141]],
+    "invalidated": [[0, 100], [40, 80], [85, 101], [112, 84]],
+    "expired": [[0, 100], [40, 80], [85, 99], [105, 96], [130, 98]],
+}
+
+
+def example(R=None):
+    R, pre, show = R or rules_of(), 300, 50
+    days = [x.isoformat() for x in (date(2024, 1, 1) + timedelta(days=i) for i in range(900)) if x.weekday() < 5]
+    out = {}
+    for name, K in SHAPES.items():
+        v = [100.0] * pre
+        for (a, p), (b, q) in zip(K, K[1:]):
+            v += [p + (q - p) * (1 - math.cos(math.pi * (i - a) / (b - a))) / 2 for i in range(a, b)]
+        v = [round(c + .5 * math.sin(i / 3), 2) for i, c in enumerate(v + [K[-1][1]])]
+        S = run([[d, c, 1, c * 1.004, c * .996, None] for d, c in zip(days, v)], R)
+        M = {n: mas(v, n) for n in R["ma"]}
+        at = lambda d: days.index(d) - pre + show if d else None      # noqa: E731,B023
+        lo = min(range(pre, pre + 60), key=lambda i: v[i])
+        m = {"high": max(range(lo - 60, lo), key=lambda i: v[i]) - pre + show, "low": lo - pre + show, "stage1": at(S["stage1_triggered_at"]), "touch": at(S["touched_at"]), "stage2": at(S["stage2_triggered_at"]), "end": at(S["ended_at"])}
+        if m["stage2"]:       # 터치한 뒤 종가가 60일선에 가장 가까웠던 날
+            m["hold"] = min(range(m["touch"], m["stage2"]), key=lambda i: v[i + pre - show] / M[60][i + pre - show])
+        out[name] = {"stage": S["alert_stage"], "reason": S["invalidation_reason"], "marks": m,
+                     "rows": [[round(x, 1) for x in (v[i], *(M[n][i] for n in R["ma"]))] for i in range(pre - show, len(v))]}
+    return {"note": "설명하려고 지어낸 흐름이에요. 실제 종목이 아니에요.", "paths": out}
+
+
 # ---------------------------------------------------------------- 이벤트·신용
 def credit(ev, now):
     """(상태, 까닭). 경고면 바로 해제, 자료가 없거나 오래됐으면 확인 못 함"""
@@ -364,6 +397,10 @@ def problems(j, old=None):
 def rule_problems(j):
     E = [] if (j["menu_key"], j["menu_label"]) == ("my_pattern_chart", "내패턴_챠트") else ["메뉴 열쇠·이름이 바뀌었어요"]
     E += [] if tuple(j["stages"]) == STAGES else ["상태 이름이 코드와 달라요"]
+    if any(not x.get(k) for x in [*j["stages"].values(), j["hold_guide"]] for k in ("what", "where", "flow", "judge")):
+        E.append("단계 뜻풀이에 빈칸이 있어요")
+    if load(EXAMPLE) != example(rules_of(j)):
+        E.append("설명 그림의 예시가 지금 기준과 달라요. --example 로 다시 만들어요")
     if str(j["rules"]["shock"]) + "%" not in j["invalidation_reasons"]["price_shock"]:
         E.append("급락 기준과 설명의 숫자가 달라요")
     for k in ("high_retest_after_uptrend", "long_horizon_context"):
@@ -376,6 +413,9 @@ def rule_problems(j):
 
 
 def main():
+    if "--example" in sys.argv:
+        EXAMPLE.write_text(json.dumps(example(), ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+        return 0
     if "--check" in sys.argv:
         E = rule_problems(load(RULES)) + problems(load(OUT))
         print("\n".join(E) or "내패턴_챠트 규칙·자료 이상 없음")
