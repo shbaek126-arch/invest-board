@@ -49,7 +49,7 @@ test("분석 묶음·뉴스분야·세 항목", { skip: chromium ? false : "play
       const wide = viewport.width > 1100, vis = (q) => p.evaluate((q) => !!document.querySelector(q).offsetParent, q);
       const G = await p.evaluate(() => [...document.querySelectorAll("#filters section")].map((b) => ({ n: b.getAttribute("aria-label"), k: [...b.querySelectorAll("[data-c]")].map((x) => x.dataset.c) })));
       assert.deepEqual(G.map((g) => g.n), ["거시·해석", "산업·수급", "종목·기업·검증", "디지털자산", "모의투자 연습", "NEWS"]);
-      assert.deepEqual(G[3].k, ["crypto", "xrp"]); assert.deepEqual(G[4].k, ["vinv"]);
+      assert.deepEqual(G[3].k, ["crypto", "xrp"]); assert.deepEqual(G[4].k, ["vinv", "my_pattern_chart"]);
       assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
       // 묶음 제목은 항목 글씨보다 커야 해요(2026-12-24 사용자 요청)
       assert.ok(await p.evaluate(() => { const f = (q) => parseFloat(getComputedStyle(document.querySelector(q)).fontSize); return f("#filters h6") >= f("#filters .si") + 2; }));
