@@ -224,6 +224,7 @@ def build(rows, B, N, now, errors, ok_at, tries=None):
     today, lo = now.date(), (now.date() - timedelta(days=KEEP)).isoformat()
     by, market = {}, []
     for e in sorted(rows, key=lambda e: e["r"]):
+        e = {**e, "t": re.sub(r"[_\s]+", " ", e["t"]).strip()}
         k = kind(e["t"])
         if e["d"] < lo or k == "skip":
             continue
