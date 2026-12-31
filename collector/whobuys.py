@@ -1,4 +1,4 @@
-"""누가 사고 파나: 종목·분야별 외국인·기관·개인 매매 방향 + 국민연금 국내주식 보유·지분 변화 -> docs/whobuys.json
+"""누가 사고 파나: 종목·분야별 외국인·기관·개인 매매 방향 + 국민연금 국내주식 보유·지분 변화 -> docs/whobuys.json, 종목별 하루 기록 docs/inv/<코드>.json
 
 - 종목별 투자자 매매: 네이버 증권 종목 '투자자별 매매동향' (최근 60거래일, 순매수 주식 수 x 그날 종가 = 추정 금액)
   60일보다 앞은 다음 금융 종목 투자자 기록(외국인·기관, 약 300거래일)으로 한 번 채우고 캐시에 쌓는다. 그 기간 개인은 -(외국인+기관) 추정
@@ -24,6 +24,8 @@ import krclose
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "whobuys.json"
 CACHE = ROOT / "data" / "whobuys_cache.json"
+INV = ROOT / "docs" / "inv"  # 종목별 하루 기록(화면 "종목별 매수·매도 추세", 종목마다 파일 하나)
+INV_DAYS = 260
 KST = timezone(timedelta(hours=9))
 NOW = datetime.now(timezone.utc)
 T0 = time.time()
@@ -271,6 +273,24 @@ def dart_detail(rcp):
     return d
 
 
+def inv_file(code, name, rows):
+    """종목 하나의 하루 기록. 줄 = [날짜, 외국인, 기관, 개인, 외국인 보유율, 종가, (1=개인 추정)], 금액은 억원(주식 수 x 종가 추정)"""
+    rows = rows[-INV_DAYS:]
+    d = rows[-1][0]
+    return {"c": code, "n": name, "as_of_timestamp": f"{d[:4]}-{d[4:6]}-{d[6:]}T15:30:00+09:00", "max_age_hours": 96, "source_tier": "aggregator_api",
+            "source_url": f"https://m.stock.naver.com/api/stock/{code}/trend", "status": "ESTIMATE", "rows": rows}
+
+
+def write_inv(uni, hist):
+    INV.mkdir(parents=True, exist_ok=True)
+    n = 0
+    for c, s in uni.items():
+        if hist.get(c):
+            (INV / f"{c}.json").write_text(json.dumps(inv_file(c, s["name"], hist[c]), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+            n += 1
+    print("종목별 하루 기록", n, flush=True)
+
+
 def save_cache(cache):
     CACHE.write_text(json.dumps(cache, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
@@ -360,6 +380,7 @@ def main():
             cache["hist"][c] = [h[k] for k in sorted(h)][-KEEP:]
     cache["hist"] = {c: v for c, v in cache["hist"].items() if c in uni}
     save_cache(cache)
+    write_inv(uni, cache["hist"])
     for (c, s) in uni.items():
         rows = cache["hist"].get(c) or []
         if not rows:

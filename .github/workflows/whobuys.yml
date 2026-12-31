@@ -30,4 +30,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python collector/datasync.py pull
           python -u collector/whobuys.py
-          python collector/datasync.py push "종목·분야 수급, 국민연금 보유 업데이트" docs/whobuys.json data/whobuys_cache.json
+          python collector/datasync.py push "종목·분야 수급, 국민연금 보유 업데이트" docs/whobuys.json docs/inv data/whobuys_cache.json
