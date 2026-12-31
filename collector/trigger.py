@@ -254,9 +254,18 @@ def flows(x, P, sp_wind, own, th, today):
 
 
 # ---------------------------------------------------------------- 걸리는 것
+def krx_of(j, code, now=None, days=None):
+    """거래소 시장조치(krx.json) → 켜지지 않게 하는 말. 사흘 넘게 못 받은 자료는 지금 상태라고 하지 않아요 (2026-12-31)"""
+    at, now = j.get("as_of_timestamp"), now or datetime.now(KST)
+    if not at or now - datetime.fromisoformat(at) > timedelta(hours=72):
+        return []
+    return [f"거래소 시장조치: {s['l']}({s['d']} 공시)" for s in ((j.get("items") or {}).get(code) or {}).get("st") or []
+            if s["k"] in j["severe"] and not s.get("old") and not s.get("unread") and (days is None or (now.date() - date.fromisoformat(s["d"])).days <= days)]
+
+
 def blocks(x, card, am, sp, broke):
     """하나라도 있으면 켜지지 않는 것(block)과 함께 알아둘 것(care)"""
-    B, C = [], []
+    B, C = list(x.get("krx") or []), []
     if x.get("unread") or x.get("hold"):
         B.append("이번에 공시를 다 읽지 못해 위험 공시가 있는지 몰라요.")
     B += [f"위험 공시: {t}" for t in x.get("drop") or []]
@@ -415,8 +424,10 @@ def build(prices=None, now=None):
     own = {f"{i['mk']}:{i['code']}": {**i, "_t": oj.get("updated")} for i in (oi if isinstance(oi, list) else oi.values())}
     fin, sp, am, flow, th = load("card_fin.json").get("items") or {}, load("sprout.json").get("items") or {}, load("amend.json").get("items") or {}, load("flow_ai.json"), theme_map()
     J = {"industry": load("industry_ai.json"), "trade": load("trade.json"), "event": load("event_ai.json"), "guide": load("data/event_guide.json")}
-    items = {}
+    items, krx = {}, load("krx.json")
     for i, x in U.items():
+        if x["mk"] == "kr":
+            x["krx"] = krx_of(krx, x["code"], now)
         s = sp.get(i) or {}
         cf = fin.get(i) if (fin.get(i) or {}).get("resolved") else None
         items[i] = decide(x, quarter(x["mk"], cf or x.get("q"), prof.get(i)), prof.get(i), s, (ai.get("cards") or {}).get(i), am.get(x["code"]), own.get(i),

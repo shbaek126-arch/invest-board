@@ -21,6 +21,7 @@ from pathlib import Path
 import requests
 
 import mypattern
+from trigger import krx_of
 from fredcache import relay_base
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -45,7 +46,7 @@ def e(t):
     return html.escape(str(t or ""), quote=True)
 
 
-def pattern(j, watch, now, was=()):
+def pattern(j, watch, now, was=(), krx=None):
     """📈 내패턴_챠트 알림. 1차에는 '매수 검토해 볼 만함'을 적지 않고, 해제는 앞서 1차나 2차를 보낸 신호만 알려요"""
     if not j or not j.get("updated") or (now - datetime.fromisoformat(j["updated"])).total_seconds() / 3600 > j.get("max_age_hours", 96):
         return []
@@ -60,7 +61,7 @@ def pattern(j, watch, now, was=()):
         elif s == mypattern.LIVE[0]:
             t = f"<b>📈 내패턴 1차 알람 · {nm}</b>\n{e(L['label'])}\n{e(L['what'])}\n{e(r['stage1_triggered_at'])} 종가 기준"
         else:
-            if r.get("hold"):
+            if r.get("hold") or krx_of(krx or {}, r["code"], now):      # 거래소 조치가 걸린 종목은 검토 알림을 보내지 않아요
                 continue
             t = f"<b>📈 내패턴 2차 알람 · {nm}</b>\n{e(L['label'])}\n{e(R['review_label'])}: {e(R['review_note'])}\n1차 {e(r['stage1_triggered_at'])}, 2차 {e(r['stage2_triggered_at'])} 종가 기준"
         out.append((k, t))
@@ -123,7 +124,7 @@ def send(tok, chat, text, quiet):
 def main():
     now = datetime.now(timezone.utc)
     ev = events(load(D / "watch.json"), load(D / "agenda.json"), now, load(D / "indicators.json").get("watch"))
-    ev += pattern(load(D / "my_pattern.json"), load(D / "watch.json"), now, {x["k"] for x in load(OUT).get("sent") or []})
+    ev += pattern(load(D / "my_pattern.json"), load(D / "watch.json"), now, {x["k"] for x in load(OUT).get("sent") or []}, load(D / "krx.json"))
     ev += grow(load(D / "grow.json"))
     if "--dry" in sys.argv:
         for k, t in ev:
