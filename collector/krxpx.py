@@ -151,8 +151,10 @@ def etf_view(H, last):
             for a, b in zip(W, W[1:]):
                 x, y = H[a].get(c), H[b].get(c)
                 if not y or not y[0]:
-                    ok = False
-                    break
+                    if x or b == W[-1]:      # 있다가 빠진 날이 있으면 셈하지 않고 비워요. 상장 전이면 그냥 지나가요
+                        ok = False
+                        break
+                    continue
                 if not x or not x[0]:      # 이 기간에 새로 상장한 것은 상장 때 모은 돈을 유입으로 세지 않아요
                     f = 0.0
                     continue

@@ -13,17 +13,22 @@ jobs:
       - uses: actions/setup-python@v6
         with: {python-version: "3.12"}
       - run: pip install -q requests
+      - uses: actions/cache@v4
+        with:
+          path: data/krx_px_cache.json
+          key: px-${{ github.run_id }}
+          restore-keys: px-
       - env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
         run: time python -u collector/krxpx.py --budget 8
       - if: always()
         run: ls -la docs/krx_px.json docs/krx_close.json data/krx_px_cache.json
       - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: px
-          path: |
-            docs/krx_px.json
-            docs/krx_close.json
-            data/krx_px_cache.json
-          retention-days: 1
+        run: |
+          python - <<'E'
+          import base64, gzip
+          for f in ("docs/krx_px.json", "docs/krx_close.json"):
+              b = base64.b64encode(gzip.compress(open(f, "rb").read())).decode()
+              for i in range(0, len(b), 4000):
+                  print("@@" + f[5:-5] + " " + b[i:i + 4000])
+          E
