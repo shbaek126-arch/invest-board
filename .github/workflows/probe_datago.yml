@@ -25,17 +25,22 @@ jobs:
               for z in (K, k, urllib.parse.unquote(K)):
                   if z: t = t.replace(z, "***")
               return t
-          def go(p):
-              try:
-                  t = urllib.request.urlopen(f"{B}{p}?serviceKey={k}&resultType=json&numOfRows=2&pageNo=1", timeout=12).read().decode("utf-8", "replace")
-              except urllib.error.HTTPError as e:
-                  t = f"HTTP {e.code} " + e.read().decode("utf-8", "replace")[:200]
-              except Exception as e:
-                  t = "ERR " + type(e).__name__ + " " + type(getattr(e, "reason", "")).__name__
-              print("==", p); print(hide(t)[:1400], flush=True)
-          for s, o in (("GetStockSecuritiesInfoService", "getStockPriceInfo"), ("GetMarketIndexInfoService", "getStockMarketIndex"), ("GetSecuritiesProductInfoService", "getETFPriceInfo"),
-                       ("GetDerivativeProductInfoService", "getStockFuturesPriceInfo"), ("GetDerivativeProductInfoService", "getOptionsPriceInfo"), ("GetGeneralProductInfoService", "getGoldPriceInfo"),
-                       ("GetGeneralProductInfoService", "getOilPriceInfo"), ("GetKrxListedInfoService", "getItemInfo"), ("GetMarketIndexInfoService", "getDerivationProductMarketIndex"), ("GetMarketIndexInfoService", "getBondMarketIndex"), ("GetSecuritiesProductInfoService", "getETNPriceInfo"), ("GetGeneralProductInfoService", "getCertifiedEmissionReductionPriceInfo")):
-              go(f"{s}_V3/{o}_V3")
+          def go(p, n=1, cut=700, **q):
+              r = ""
+              for i in range(4):
+                  try:
+                      t = urllib.request.urlopen(f"{B}{p}?serviceKey={k}&resultType=json&numOfRows={n}&pageNo=1" + "".join(f"&{a}={urllib.parse.quote(str(b))}" for a, b in q.items()), timeout=15).read().decode("utf-8", "replace"); break
+                  except urllib.error.HTTPError as e:
+                      t = f"HTTP {e.code} " + e.read().decode("utf-8", "replace")[:200]; break
+                  except Exception as e:
+                      t = "ERR " + type(e).__name__
+              print("==", p, q, "try", i + 1); print(hide(t)[:cut], flush=True)
+          D = "GetDerivativeProductInfoService_V3/"
+          go(D + "getStockFuturesPriceInfo_V3", 2, 1200, basDt="20261229")
+          go(D + "getOptionsPriceInfo_V3", 2, 1200, basDt="20261229")
+          for s, o in (("GetStockSecuritiesInfoService", "getStockPriceInfo"), ("GetMarketIndexInfoService", "getStockMarketIndex"), ("GetSecuritiesProductInfoService", "getETFPriceInfo"), ("GetSecuritiesProductInfoService", "getETNPriceInfo")):
+              go(f"{s}_V3/{o}_V3", 1, 130, basDt="20261229")
+          go("GetMarketIndexInfoService_V3/getStockMarketIndex_V3", 1, 130, beginBasDt="20251220", idxNm="코스피 200")
+          go("GetMarketIndexInfoService_V3/getStockMarketIndex_V3", 200, 60000, basDt="20261229")
           P
           python3 /tmp/p.py
