@@ -5002,7 +5002,7 @@ function mpLines(){if(!MPT||!MPR)return["패턴 자료를 아직 받지 못했�
 /* ---------- 🏛️ 한국거래소 시장조치 (2026-12-31 사용자 요청 '거래소 내용을 보드 전체에 연결') ----------
    자료 krx.json(collector/krx.py, 1시간마다, 거래소가 전자공시에 낸 공시만), 설명 글 data/krx_guide.json(main).
    kxB(코드,이름)는 시장 표시(mkb)에 저절로 붙어서 종목 이름이 나오는 모든 화면에 보여요. 종목 상세에는 kxPanel(코드)이 나와요.
-   코스피는 거래정지·관리종목 지정이 이 목록에 없어서, 표시가 없다고 '조치 없음'이라고 적지 않아요(KRX.gap). */
+   관리종목 지정과 코스피의 거래정지는 이 목록에 거의 없어서, 표시가 없다고 '조치 없음'이라고 적지 않아요(KRX.gap). */
 var KRX=null,KXG=null,kxAt=0,kxBad=false,kxN=null,kxWho=store.get("kxwho","my"),kxSt="",kxAll=false;
 async function loadKx(){if(Date.now()-kxAt<18e5)return;kxAt=Date.now();const J=u=>getJSON(u).catch(()=>null),[a,g]=await Promise.all([J("krx.json"),KXG||J("data/krx_guide.json")]);if(g)KXG=g;kxBad=!a;if(a){KRX=a;kxN=null}
   if(!a){if(cat==="krx")renderKx();return}
@@ -5020,10 +5020,10 @@ const kxEv=(L,n=8)=>{const f=e=>`<li><b class="mono">${esc(e[0])}</b> <a href="h
 /* 종목 상세(종목 감시·지분구조·프로필·발굴·투자검토·검색)에 똑같이 나오는 칸 */
 function kxPanel(id){const c=String(id||"").replace(/^kr:/,"");if(/^(us|coin|cg):/.test(id||"")||!/^\d\w{5}$/.test(c))return"";
   if(!KRX)return kxBad?'<div class="wide amwarn"><b class="need">거래소 시장조치 미확인</b> 자료를 아직 못 받았어요.</div>':"";
-  const x=kxOf(c),st=(x&&x.st)||[],kospi=mkOf(c)==="KS",old=kxOld()?'<p><b class="need">확인한 지 오래됨</b> 지난 공시만 보여요. 지금 상태는 원문에서 확인해 주세요.</p>':"";
-  if(!x)return `<p class="note wide">🏛️ 거래소 시장조치: ${ymdOnly(KRX.from)} 이후 거래소가 낸 공시가 없어요. ${kospi?"코스피는 거래정지와 관리종목 지정이 이 목록에 따로 나오지 않아서 '조치 없음'이라는 뜻은 아니에요. ":""}${kxSrc()}</p>`;
+  const x=kxOf(c),st=(x&&x.st)||[],old=kxOld()?'<p><b class="need">확인한 지 오래됨</b> 지난 공시만 보여요. 지금 상태는 원문에서 확인해 주세요.</p>':"";
+  if(!x)return `<p class="note wide">🏛️ 거래소 시장조치: ${ymdOnly(KRX.from)} 이후 거래소가 낸 공시가 없어요. ${esc(KRX.gap)} ${kxSrc()}</p>`;
   const top=kxNow(x)[0];return `<details class="wide amwarn kxp" data-keep="kxp"${kxSev(x).length?" open":""}><summary><b class="h">🏛️ 거래소 시장조치</b> ${st.length?st.map(kxTag).join(" "):`<small class="sm">지금 걸린 조치는 공시에서 보이지 않아요 · 지난 공시 ${x.ev.length}건</small>`}</summary>${old}
-    ${st.length?`<ul>${st.map(kxLine).join("")}</ul>`:""}${top&&kxG(top.k)?xBox(kxG(top.k)):""}${kospi?`<p class="note">${esc(KRX.gap)}</p>`:""}<h5>거래소가 낸 공시</h5>${kxEv(x.ev)}${kxSrc()}</details>`}
+    ${st.length?`<ul>${st.map(kxLine).join("")}</ul>`:""}${top&&kxG(top.k)?xBox(kxG(top.k)):""}<p class="note">${esc(KRX.gap)}</p><h5>거래소가 낸 공시</h5>${kxEv(x.ev)}${kxSrc()}</details>`}
 const kxMine=()=>new Set([...trkList().current.map(c=>String(c.id)),...Object.keys(rvCards()).filter(k=>k.startsWith("kr:")).map(k=>k.slice(3)),...watch.filter(k=>k.startsWith("kr:")).map(k=>k.slice(3))]);
 function renderKx(){const box=$("krx");if(cat!=="krx")return;loadKx();
   if(!KRX||!KXG){box.innerHTML=kxBad?'<h3>거래소 시장조치 자료를 못 받았어요</h3><p>다음 수집이 끝나면 나와요. 지난 값으로 짐작하지 않아요.</p>':'<p class="empty">거래소 시장조치를 불러오는 중이에요.</p>';$("cnt").textContent="";return}
@@ -5045,7 +5045,7 @@ function renderKx(){const box=$("krx");if(cat!=="krx")return;loadKx();
 document.addEventListener("click",e=>{if(cat!=="krx"||!$("krx").contains(e.target))return;const b=e.target.closest("[data-kxw],[data-kxs],[data-kxm]");if(!b)return;const d=b.dataset;if(d.kxw){kxWho=d.kxw;store.set("kxwho",kxWho);kxAll=false}else if("kxs" in d){kxSt=d.kxs;kxAll=false}else kxAll=true;renderKx();brBtns()});
 function kxLines(){if(!KRX||!KXG)return["거래소 시장조치 자료를 아직 받지 못했어요.",BRIEF_END_REF];if(kxOld())return["거래소 시장조치를 사흘 넘게 새로 확인하지 못해서 읽지 않을게요.",BRIEF_END_REF];
   const me=kxMine(),M=Object.entries(KRX.items).filter(([c,x])=>me.has(c)&&kxNow(x).length).map(x=>x[1]);
-  return["한국거래소가 내린 시장조치를 정리해 드릴게요.",...(M.length?M.slice(0,8).flatMap(x=>{const s=kxNow(x)[0],g=kxG(s.k);return[s.unread?`${jo(x.n,"은","는")} 거래정지 공시가 있는데, 지금도 멈춰 있는지는 확인하지 못했어요.`:`${x.n}에는 ${s.l} 표시가 있어요. ${g.mean}`,g.judge]}):["내 종목에는 지금 걸린 조치가 공시에서 보이지 않아요."]),`시장 전체로는 상장폐지 심사를 받는 곳이 ${KRX.count.review}곳, 거래가 멈춘 곳이 ${KRX.count.halt}곳이에요.`,"코스피 종목의 거래정지와 관리종목 지정은 이 목록에 없어서, 표시가 없다고 조치가 없다는 뜻은 아니에요.",BRIEF_END_REF]}
+  return["한국거래소가 내린 시장조치를 정리해 드릴게요.",...(M.length?M.slice(0,8).flatMap(x=>{const s=kxNow(x)[0],g=kxG(s.k);return[s.unread?`${jo(x.n,"은","는")} 거래정지 공시가 있는데, 지금도 멈춰 있는지는 확인하지 못했어요.`:`${x.n}에는 ${s.l} 표시가 있어요. ${g.mean}`,g.judge]}):["내 종목에는 지금 걸린 조치가 공시에서 보이지 않아요."]),`시장 전체로는 상장폐지 심사를 받는 곳이 ${KRX.count.review}곳, 거래가 멈춘 곳이 ${KRX.count.halt}곳이에요.`,"관리종목 지정과 코스피 종목의 거래정지는 이 목록에 거의 없어서, 표시가 없다고 조치가 없다는 뜻은 아니에요.",BRIEF_END_REF]}
 /* ---------- 🛒 필수 소비재 (2026-12-29 사용자 요청) ----------
    업체·회사 발표 풀이 data/staples_firms.json, 기관 리포트 이력 data/staples_reports.json(둘 다 main), 시세·실적·PER 은 staples.json(collector/staples.py).
    ★ 관심종목은 watch, 추적관찰은 종목 감시 목록(TRK)을 그대로 써요. 따로 저장하는 목록은 없어요. */
